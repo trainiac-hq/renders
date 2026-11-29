@@ -1,5 +1,11 @@
 # Class 801 Azuma, LNER: detail checklist
 
+Compared again on 29 November 2026 with the photographs in SOURCES.md, side on and at
+the angle the pictures are drawn from, for LNER: dimensions,
+front, doors, windows, paint, marks, underframe and roof. The numbers are in
+the 800's `spec.json` with their sources in `trace`. The rows below are from October and
+describe the render of then.
+
 From Commons photos: 801 228 at King's Cross (front three-quarter; lamp
 cluster checked in a full-resolution crop, tail lit), 801 203 at King's
 Cross (front three-quarter, headlamp lit). The 801 shares the 800's body

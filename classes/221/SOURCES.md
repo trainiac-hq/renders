@@ -19,3 +19,5 @@ redistribution; the rest are listed for reference only.
 | [221109 at Crewe 04-05-24 (53696968162).jpg](https://commons.wikimedia.org/wiki/File:221109_at_Crewe_04-05-24_(53696968162).jpg) | Foulger Rail Photos from Basingstoke, UK | CC BY-SA 2.0 | yes |
 | [221103 at Holyhead 300424 (53690115501).jpg](https://commons.wikimedia.org/wiki/File:221103_at_Holyhead_300424_(53690115501).jpg) | Foulger Rail Photos from Basingstoke, UK | CC BY-SA 2.0 | yes |
 | [Trains 2 054.JPG](https://commons.wikimedia.org/wiki/File:Trains_2_054.JPG) | Britishrailclass91 | CC BY-SA 4.0 | yes |
+| [Weston-super-Mare - CrossCountry 221137 leaving for Manchester.JPG](https://commons.wikimedia.org/wiki/File:Weston-super-Mare_-_CrossCountry_221137_leaving_for_Manchester.JPG) | Geof Sheppard | CC BY-SA 4.0 | no |
+| [British Rail Class 221 of Grand Central at Pontefrack Monkhill railway station (9th October 2026) 003.jpg](https://commons.wikimedia.org/wiki/File:British_Rail_Class_221_of_Grand_Central_at_Pontefrack_Monkhill_railway_station_(9th_October_2026)_003.jpg) | Mtaylor848 | CC BY-SA 3.0 | no |

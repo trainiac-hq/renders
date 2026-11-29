@@ -1,5 +1,11 @@
 # Class 166 Networker Turbo Express, GWR: detail checklist
 
+Compared again on 29 November 2026 with the photographs in SOURCES.md, side on and at
+the angle the pictures are drawn from, for Great Western: dimensions,
+front, doors, windows, paint, marks, underframe and roof. The numbers are in
+`spec.json` with their sources in `trace`. The rows below are from October and
+describe the render of then.
+
 From Commons photos: 166212 at Westbury (front, slightly three-quarter,
 close; read for the lamps), 166202 at Newcourt (three-quarter). Same body as
 the 165 plus roof air conditioning; see classes/165/checklist.md. Each item is

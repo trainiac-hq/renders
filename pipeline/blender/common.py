@@ -19,7 +19,7 @@ SCENE = json.load(open(os.path.join(SRC, "scene.json")))
 H = SCENE["heights"]
 HALF = SCENE["width"] / 2
 FEATURES = SCENE["features"]
-SAMPLES = int(os.environ.get("TRAIN_SAMPLES", "256"))
+SAMPLES = int(os.environ.get("TRAIN_SAMPLES", "128"))
 # Whether the train stands on a short length of track, or on nothing but its shadow.
 TRACK = os.environ.get("TRAIN_TRACK", "none") == "track"
 DEBUG = os.environ.get("TRAIN_DEBUG")
@@ -51,13 +51,22 @@ _hw = FEATURES["halfWidth"]
 _nose = FEATURES["nose"]
 
 
-def half_width(y):
-    """Half the body's width at a height."""
-    i = (y - _hw["y0"]) / _hw["step"]
-    i = min(max(i, 0), len(_hw["w"]) - 1.001)
+def _by_height(table, y):
+    i = (y - table["y0"]) / table["step"]
+    i = min(max(i, 0), len(table["w"]) - 1.001)
     k = int(i)
     t = i - k
-    return _hw["w"][k] * (1 - t) + _hw["w"][k + 1] * t
+    return table["w"][k] * (1 - t) + table["w"][k + 1] * t
+
+
+def half_width(y):
+    """Half the body's width at a height."""
+    return _by_height(_hw, y)
+
+
+def leaf_width(y):
+    """How far out a hung door's outer face is at a height, where the doors have a section of their own."""
+    return _by_height(FEATURES["leaf"], y)
 
 
 def nose_x(y, z):
@@ -86,6 +95,35 @@ def nose_x_clamped(y, z):
         if v is not None:
             return v
     raise ValueError(f"no nose surface near y={y:.3f}, z={z:.3f}")
+
+
+def leant(x, y, z):
+    """z, the half width at y, or how far out it is at x near a car end that leans in (ClassArt.ends; shell.ts `leant`)."""
+    ends = SCENE.get("ends")
+    if not ends:
+        return z
+    away = min((way * (x - at) for at, way in ends["at"] if way * (x - at) > -0.4), default=ends["from"])
+    top = ends.get("top")
+    reach = 1.0 if top is None else min(1.0, (top - y) / (top - H["bottom"]))
+    d = ends["in"] * max(0.0, reach - max(0.0, away) / ends["from"])
+    half = ends["half"]
+    return z * (1 - d / half) if ends.get("corner") or top is not None else min(z, half - d)
+
+
+def side_z(x, y):
+    """How far out from the centre line the train's side is, x along it and y up: the bodyside's half width, less where the leading car's nose still narrows or a car end leans in."""
+    wide = leant(x, y, half_width(y))
+    if not 0 <= x < SCENE["noseLength"]:
+        return wide
+    edge = nose_x(y, wide * 0.99)
+    if edge is not None and edge <= x:
+        return wide
+    lo, hi = 0.0, wide
+    for _ in range(24):
+        mid = (lo + hi) / 2
+        at = nose_x(y, mid)
+        lo, hi = (mid, hi) if at is not None and at <= x else (lo, mid)
+    return lo
 
 
 # --- Shader node helpers -------------------------------------------------------------------

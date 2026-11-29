@@ -1,5 +1,11 @@
 # Class 150 Sprinter, GWR: detail checklist
 
+Compared again on 29 November 2026 with the photographs in SOURCES.md, side on and at
+the angle the pictures are drawn from, for Great Western, Northern, Transport for Wales and West Midlands: dimensions,
+front, doors, windows, paint, marks, underframe and roof. The numbers are in
+`spec.json` with their sources in `trace`. The rows below are from October and
+describe the render of then.
+
 From Commons photos: 150265 leaving Truro (front three-quarter, close enough
 to read the lamps), 150234 approaching Looe (three-quarter, distant). Each item
 is ticked only when a crop of the render beside the same area of a photo

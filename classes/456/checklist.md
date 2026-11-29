@@ -1,5 +1,11 @@
 # Class 456, South Western Railway: detail checklist
 
+Compared again on 29 November 2026 with the photographs in SOURCES.md, side on and at
+the angle the pictures are drawn from, for South Western: dimensions,
+front, doors, windows, paint, marks, underframe and roof. The numbers are in
+`spec.json` with their sources in `trace`. The rows below are from October and
+describe the render of then.
+
 From Commons photos: 456 003 at Clapham Junction (front three-quarter,
 close; read for the lamps), 456 014 near Guildford (front three-quarter from
 above). Compared against out/renders/456-SW-hero.png, -plate.png and

@@ -3,19 +3,19 @@
   "check": "corners",
   "name": "every outline",
   "ok": true,
-  "detail": "244 outlines, 16525 points, none turning more than 20° at a point"
+  "detail": "540 outlines, 81020 points, none turning more than 20° at a point"
  },
  {
   "check": "smooth edges",
   "name": "every paint edge",
   "ok": true,
-  "detail": "10 paint edges faired; the worst wobble 0.55 mm (limit 0.8), front panel at (0.87, 3.48)"
+  "detail": "34 paint edges faired; the worst wobble 0.55 mm (limit 0.8), front panel at (0.87, 3.48)"
  },
  {
   "check": "bodyside",
   "name": "doors and windows on the flat side",
   "ok": true,
-  "detail": "32 features, all clear of the nose's corner and the car ends"
+  "detail": "34 features, all clear of the nose's corner and the car ends"
  },
  {
   "check": "containment",
@@ -33,55 +33,55 @@
   "check": "containment",
   "name": "door window in its door",
   "ok": true,
-  "detail": "closest 100.0 mm to its parent's edge (margin 40 mm)"
+  "detail": "closest 181.0 mm to its parent's edge (margin 40 mm)"
  },
  {
   "check": "containment",
   "name": "door window in its door",
   "ok": true,
-  "detail": "closest 220.0 mm to its parent's edge (margin 40 mm)"
+  "detail": "closest 209.0 mm to its parent's edge (margin 40 mm)"
  },
  {
   "check": "containment",
   "name": "door window in its door",
   "ok": true,
-  "detail": "closest 220.0 mm to its parent's edge (margin 40 mm)"
+  "detail": "closest 209.0 mm to its parent's edge (margin 40 mm)"
  },
  {
   "check": "containment",
   "name": "door window in its door",
   "ok": true,
-  "detail": "closest 220.0 mm to its parent's edge (margin 40 mm)"
+  "detail": "closest 209.0 mm to its parent's edge (margin 40 mm)"
  },
  {
   "check": "containment",
   "name": "door window in its door",
   "ok": true,
-  "detail": "closest 220.0 mm to its parent's edge (margin 40 mm)"
+  "detail": "closest 209.0 mm to its parent's edge (margin 40 mm)"
  },
  {
   "check": "containment",
   "name": "door window in its door",
   "ok": true,
-  "detail": "closest 220.0 mm to its parent's edge (margin 40 mm)"
+  "detail": "closest 209.0 mm to its parent's edge (margin 40 mm)"
  },
  {
   "check": "containment",
   "name": "door window in its door",
   "ok": true,
-  "detail": "closest 220.0 mm to its parent's edge (margin 40 mm)"
+  "detail": "closest 209.0 mm to its parent's edge (margin 40 mm)"
  },
  {
   "check": "containment",
   "name": "door window in its door",
   "ok": true,
-  "detail": "closest 220.0 mm to its parent's edge (margin 40 mm)"
+  "detail": "closest 209.0 mm to its parent's edge (margin 40 mm)"
  },
  {
   "check": "containment",
   "name": "door window in its door",
   "ok": true,
-  "detail": "closest 220.0 mm to its parent's edge (margin 40 mm)"
+  "detail": "closest 209.0 mm to its parent's edge (margin 40 mm)"
  },
  {
   "check": "front features",
@@ -117,6 +117,42 @@
   "check": "branding",
   "name": "logo-0-CH.svg",
   "ok": true,
-  "detail": "2549 faces on the near and far side, 1.115 x 0.140 m"
+  "detail": "5551 faces on the near and far side, 1.514 x 0.190 m"
+ },
+ {
+  "check": "branding",
+  "name": "marks on the sides show",
+  "ok": true,
+  "detail": "2 stand clear of the body"
+ },
+ {
+  "check": "shadow edges",
+  "name": "hero: the shadow fades out before the frame's edges",
+  "ok": true,
+  "detail": "most shadow alpha at each edge (limit 2): top 0, bottom 0, left 0, right 0"
+ },
+ {
+  "check": "shadow edges",
+  "name": "plate: the shadow fades out before the frame's edges",
+  "ok": true,
+  "detail": "most shadow alpha at each edge (limit 2): top 0, bottom 0, left 0, right 0"
+ },
+ {
+  "check": "look",
+  "name": "whites keep their shading",
+  "ok": true,
+  "detail": "0.9% of the train is plain white (limit 8%)"
+ },
+ {
+  "check": "look",
+  "name": "the outline shows on black",
+  "ok": true,
+  "detail": "the roofline's median brightness is 168 of 255 (at least 40)"
+ },
+ {
+  "check": "look",
+  "name": "the train is clear of the frame",
+  "ok": true,
+  "detail": "31 px over it, 35 px under it (at least 10)"
  }
 ]

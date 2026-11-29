@@ -162,6 +162,7 @@ down**, **unconfirmed**. Rows with ATOC codes not in `fleet.ts` are marked **NEW
 | 390 | VT | 56 | running | Avanti | [390, WP](https://en.wikipedia.org/wiki/British_Rail_Class_390) |
 | 395 | SE | | running | Southeastern Javelin | (not re-checked) |
 | 397 | TP | 12 | running | TPE | [397, WP](https://en.wikipedia.org/wiki/British_Rail_Class_397) |
+| 398 **NEW** | AW TfW | 36 tram-trains | running on the Core Valley Lines | TfW Metro | [398, WP](https://en.wikipedia.org/wiki/British_Rail_Class_398) |
 | 444 | SW | 45 | running | SWR | [SWR, WP](https://en.wikipedia.org/wiki/South_Western_Railway) |
 | 450 | SW | 127 | running | SWR | same |
 | 455 | none | | SWR **gone** 2026-03-20 (farewell 2025-12-21); Southern 2022-05-15 | n/a | [455, WP](https://en.wikipedia.org/wiki/British_Rail_Class_455) |
@@ -192,7 +193,35 @@ down**, **unconfirmed**. Rows with ATOC codes not in `fleet.ts` are marked **NEW
 | 807 | VT | 10 | in service 2024-11-11 | Avanti (Evero) | [807, WP](https://en.wikipedia.org/wiki/British_Rail_Class_807), [RAIL](https://www.railmagazine.com/news/2024/10/29/soft-launch-for-avanti-west-coast-class-807-as-it-runs-between-euston-and-birmingham) |
 | 810 | EM | 33 | in service 2025-12-03; reduced timetable 2026; 810015 Bedford collision 2026-06-19 | EMR Aurora | [810, WP](https://en.wikipedia.org/wiki/British_Rail_Class_810) |
 
-**Off-network notes (not proposed for `fleet.ts`):** 373/374 Eurostar; 398 TfW Citylink
+## London's Underground, Docklands Light Railway and trams, November 2026
+
+Not TOPS classes. They are keyed by the stock's own name with `LT` (the Underground's code in
+the timetable), `DL` and `TM` (ours: neither is in the timetable). One livery each, the one most
+of them wear. Numbers of trains are those of TfL's information sheets unless said; each class's
+`SOURCES.md` has the links. `TFL_MARKS` in `liveries/tfl.ts` leaves every roundel, number and
+line's name off.
+
+| Class | Where | Trains | Livery |
+| --- | --- | --- | --- |
+| 1972 LT | Bakerloo | 36 | red, white and blue |
+| 1973 LT | Piccadilly | 86.5 | red, white and blue; being replaced by the 2024 |
+| 1992 LT | Central | 85 | red, white and blue |
+| 1992WC LT | Waterloo & City | 5 | the same with a grey and white front |
+| 1995 LT | Northern | 106 | red, white and blue |
+| 1996 LT | Jubilee | 63 | red, white and blue, the Jubilee's plate on the end door |
+| 2009 LT | Victoria | 47 | red, white and blue |
+| 2024 LT | Piccadilly | 94 ordered | as delivered; **not in passenger service yet** (expected December 2026 to June 2027) |
+| S7 LT | Circle, District, Hammersmith & City | 133 | red, white and blue |
+| S8 LT | Metropolitan | 58 | red, white and blue |
+| B92 DL | DLR | 72 cars left of the B90, B92 and B2K (21 November 2026) | red with the blue wave; going as the B23 comes |
+| B07 DL | DLR | 55 cars | red with the blue and turquoise wave |
+| B23 DL | DLR | 54 | turquoise and white; back in service since September 2026 |
+| CR4000 TM | Tramlink | 23 (18 July 2026) | lime green, grey and blue |
+| VARIO TM | Tramlink | 12 | lime green, white and blue |
+
+The Elizabeth line's 345 and the Overground's 378 and 710 are in the table above.
+
+**Off-network notes (not proposed for `fleet.ts`, but 398 was drawn on 2026-11-29):** 373/374 Eurostar; 398 TfW Citylink
 tram-trains (36, South Wales Metro); 399 Sheffield Supertram tram-train; 555 Tyne and Wear
 Metro. **Coming, not running Oct 2026:** 897 LNER "Serenza" (CAF, ~2027-28), 820 Grand Central
 (~2028), 222 at ScotRail (late 2027), 221 at EMR (lease reported Aug 2026, no service date),
@@ -249,7 +278,7 @@ Optional, off-network: 398 (AW), 399, 373/374, 555.
 
 ## Applied (2026-10-05)
 
-The diff below was applied to `classes/fleet.ts` with these changes: every withdrawn pair is kept, under `historical` with its last date in service (`resolve.combinations()` still renders it, `runsNow()` says it's not current); 458 SW and 769 NT stay current after a recheck (a handful of 458/4s were still in passenger service on 2026-08-20, [railforums](https://www.railforums.co.uk/threads/swr-class-458-4s-fleet-status-and-withdrawal-updates.300263/page-13), [RAIL](https://www.railmagazine.com/news/final-turns-for-south-western-railway-455s-approaching); eight Northern 769s in passenger work per [769, WP](https://en.wikipedia.org/wiki/British_Rail_Class_769)); 57, 67, 73, 139 and 230 are in the fleet with the generic unit standing in (`needsArt`) until they're measured and built. Historical dates given only to the month or year (170 LM 2023-05, 175 AW 2023-12, 379 LE 2022-02, 387 CC 2022, 769 GW 2023-04) are as precise as the sources go.
+The diff below was applied to `classes/fleet.ts` with these changes: every withdrawn pair is kept, under `historical` with its last date in service (`resolve.combinations()` still renders it, `runsNow()` says it's not current); 458 SW and 769 NT stay current after a recheck (a handful of 458/4s were still in passenger service on 2026-08-20, [railforums](https://www.railforums.co.uk/threads/swr-class-458-4s-fleet-status-and-withdrawal-updates.300263/page-13), [RAIL](https://www.railmagazine.com/news/final-turns-for-south-western-railway-455s-approaching); eight Northern 769s in passenger work per [769, WP](https://en.wikipedia.org/wiki/British_Rail_Class_769)); 57, 67, 73, 139 and 230 had the generic unit standing in until they were measured and built on 2026-11-29, when 398 joined too. Historical dates given only to the month or year (170 LM 2023-05, 175 AW 2023-12, 379 LE 2022-02, 387 CC 2022, 769 GW 2023-04) are as precise as the sources go.
 
 ## Proposed diff (as reviewed)
 

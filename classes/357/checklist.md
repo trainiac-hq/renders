@@ -1,5 +1,11 @@
 # Class 357 Electrostar, c2c: detail checklist
 
+Compared again on 29 November 2026 with the photographs in SOURCES.md, side on and at
+the angle the pictures are drawn from, for c2c: dimensions,
+front, doors, windows, paint, marks, underframe and roof. The numbers are in
+`spec.json` with their sources in `trace`. The rows below are from October and
+describe the render of then.
+
 From Commons photos: 357 024 at Fenchurch Street, June 2026 (front
 three-quarter, very close, tail lamps lit), 357 205 near Limehouse, June
 2025 (front three-quarter). Both in the current c2c white with magenta.

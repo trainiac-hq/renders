@@ -1,45 +1,48 @@
-import type { Livery, Pt } from '../model/types';
+import type { Livery, Pt, Swoosh } from '../model/types';
 import { fracOf } from '../model/spec';
 import spec378 from '../classes/378/spec.json';
 import spec710 from '../classes/710/spec.json';
-import { YELLOW, cabEnd } from './shared';
+import { YELLOW } from './shared';
 import { electrostarBranding, type SpecLogo } from './electrostar';
 
 /**
- * Overground on the 378 as measured (classes/378/spec.json, liveries.LO):
- * the original scheme, still on 46 of 57 units by their latest photos (the
- * refreshed navy-topped one is recorded there as LO-refreshed, not drawn).
- * Light grey body, a black window band, orange doors, a blue band under an
- * orange waist line, the orange line at the cantrail, the face's yellow
- * carried round onto the cab side.
+ * Overground on the 378 as measured (classes/378/spec.json,
+ * liveries.LO-refreshed, on most units now; LO there is the original):
+ * white below the windows and black from their foot up to the orange line
+ * at the cantrail, a blue band under an orange waist line, orange doors, a
+ * dark cab top, and an orange stripe down the cab's corner that sweeps
+ * forward into the face's lower edge.
  */
 function overground378(): Livery {
-  const l = spec378.liveries.LO;
+  const l = spec378.liveries['LO-refreshed'];
   const h = spec378.model.heights;
   const f = fracOf(h.bottom, h.cantrail);
   const at = (pts: number[][]): Pt[] => pts.map(([x, y, c]) => (c ? [x, f(y), 1] : [x, f(y)]) as Pt);
-  const yellow = [[-1, f(1.27), 1], ...at(l.cabEnd.poly), [-1, f(3.7), 1]] as Pt[];
+  const [, outer] = l.doorStripes.x;
+  const strip = (from: number, to: number, color: string) => ({ from, to, lo: l.doorStripes.y[0], hi: l.doorStripes.y[1], color });
   return {
     body: l.body,
     roof: l.roof,
-    windowBand: l.windowBand,
     glass: l.glass,
     doors: l.doors,
-    // The yellow warning strip on each leaf's meeting edge (its black zigzag not drawn).
-    doorStripes: [{ from: l.doorStripes.x[0], to: l.doorStripes.x[1], lo: l.doorStripes.y[0], hi: l.doorStripes.y[1], color: l.doorStripes.colour }],
+    // The zigzag on each leaf's meeting edge, black by the joint and yellow outside it.
+    doorStripes: [strip(0, outer / 2, '#1B1B1B'), strip(outer / 2, outer + 0.02, l.doorStripes.colour)],
     panel: YELLOW,
-    face: l.body,
+    face: l.navy,
+    dome: l.roof,
     bands: [
+      { lo: f(l.upperBodyY[0]), hi: f(l.upperBodyY[1]), color: l.upperBody },
       { lo: f(l.blueBand[0]), hi: f(l.blueBand[1]), color: l.blue },
       { lo: f(l.waistLine[0]), hi: f(l.waistLine[1]), color: l.orange },
       { lo: f(l.cantrailLine[0]), hi: f(l.cantrailLine[1]), color: l.orange },
     ],
     swooshes: [
-      { points: yellow, color: YELLOW, layer: 'under' },
       // The blue carried round the cab's lower corner, below the bodyside too.
       { points: at(l.cabLowerBlue.poly), color: l.blue, layer: 'under' },
+      ...l.sideShapes.map((sh) => ({ points: at(sh.poly.map((p) => [...p, 1])), color: (l as unknown as Record<string, string>)[sh.colour], radius: 0.06, ...(sh.colour === 'navy' ? { layer: 'doors' as const } : {}) })),
     ],
     branding: electrostarBranding(l.logos as SpecLogo[]),
+    numbers: l.numbers as unknown as Livery['numbers'],
   };
 }
 
@@ -55,11 +58,20 @@ function overground710(): Livery {
   const h = spec710.model.heights;
   const f = fracOf(h.bottom, h.cantrail);
   const edge = l.nose.map(([x, y]) => [x, f(y)] as Pt);
+  const length = spec710.model.cab.length;
+  const end = (x0: number, x1: number, car: 'cab' | 'next'): Swoosh => ({
+    points: [[x0, f(l.orangeLine[1]), 1], [x0, f(l.cantrailLine[0]), 1], [x1, f(l.cantrailLine[0]), 1], [x1, f(l.orangeLine[1]), 1]],
+    color: l.white,
+    car,
+  });
   return {
     body: l.white,
     roof: l.roof,
+    dome: l.roof,
     under: l.under,
     doors: l.orange,
+    // Black and yellow diamonds at the leaves' meeting edges: black by the joint, yellow outside it.
+    doorStripes: [{ from: 0, to: 0.03, lo: l.doorJoint.y[0], hi: l.doorJoint.y[1], color: l.doorJoint.color }, { from: 0.03, to: l.doorJoint.w, lo: l.doorJoint.y[0], hi: l.doorJoint.y[1], color: '#E3C21F' }],
     face: l.orange,
     panel: 'none',
     surround: l.band,
@@ -67,36 +79,30 @@ function overground710(): Livery {
       { lo: 0, hi: f(l.blueTop), color: l.blue },
       { lo: f(l.orangeLine[0]), hi: f(l.orangeLine[1]), color: l.orange },
       { lo: f(l.bandLo), hi: f(l.bandHi), color: l.band },
+      { lo: f(l.cantrailLine[0]), hi: f(l.cantrailLine[1]), color: l.orange },
     ],
     // The roundel on the grille, measured: the spec's model.livery.branding.
     branding: l.branding as unknown as Livery['branding'],
+    numbers: l.numbers as unknown as Livery['numbers'],
     swooshes: [
+      // The skirt round the cab, blue like the band above it.
+      { points: l.skirt.map(([x, y]) => [x, f(y), 1] as Pt), color: l.blue, layer: 'under' },
+      end(length - 0.5, length + 0.4, 'cab'),
+      end(-0.4, 0.51, 'next'),
       // The orange of the face carried round the nose's edge onto the side.
       { points: [[-1, f(edge[edge.length - 1][1]) - 0.1, 1], [-1, 1.3, 1], [edge[0][0] + l.noseW, 1.3, 1], ...edge.map(([x, y]) => [x + l.noseW, y] as Pt), [edge[edge.length - 1][0] + l.noseW, f(edge[edge.length - 1][1]) - 0.1, 1]], color: l.orange },
+      // The white runs forward under the headlamp to a point.
+      { points: l.noseSweep.map(([x, y, c]) => (c ? [x, f(y), 1] : [x, f(y)]) as Pt), color: l.white },
+      // The waist stripe and the blue under it drop before they reach the front.
+      { points: l.noseStripe.map(([x, y, c]) => (c ? [x, f(y), 1] : [x, f(y)]) as Pt), color: l.orange },
+      // Over the cab's side window the orange goes on up to the roof.
+      { points: l.hood.map(([x, y]) => [x, f(y)] as Pt), color: l.orange, layer: 'doors' },
     ],
   };
 }
 
 // London Overground
 export const LO: Record<string, Livery> = {
-  default: {
-    body: '#E4E6EA',
-    roof: '#A9ADB2',
-    windowBand: '#2A2D35',
-    bands: [{ lo: 0, hi: 0.15, color: '#1035A8' }, { lo: 0.15, hi: 0.18, color: '#EE7623' }],
-    doors: '#EE7623',
-    panel: YELLOW,
-  },
   '378': overground378(),
   '710': overground710(),
-  aventra: {
-    body: '#F0F0F0',
-    roof: '#B5B8BC',
-    windowBand: '#1F2228',
-    bands: [{ lo: 0, hi: 0.17, color: '#1035A8' }, { lo: 0.17, hi: 0.2, color: '#EE7623' }],
-    doors: '#EE7623',
-    panel: '#EE7623',
-    face: '#EE7623',
-    swooshes: [cabEnd(1.75, '#EE7623', 0.2)],
-  },
 };

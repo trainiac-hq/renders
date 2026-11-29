@@ -1,5 +1,11 @@
 # Class 701 Arterio, South Western Railway: detail checklist
 
+Compared again on 29 November 2026 with the photographs in SOURCES.md, side on and at
+the angle the pictures are drawn from, for South Western: dimensions,
+front, doors, windows, paint, marks, underframe and roof. The numbers are in
+`spec.json` with their sources in `trace`. The rows below are from October and
+describe the render of then.
+
 From Commons photos: 701 036 at Clapham Junction (front three-quarter,
 close; lamps checked in a full-resolution crop), 701 044 at Guildford, 2026
 (three-quarter from above). Compared with our render 701-SW (hero and

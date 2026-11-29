@@ -7,3 +7,6 @@ redistribution; the rest are listed for reference only.
 |------|--------|---------|------|
 | [755 104 1P24 1130 London Liverpool Street to Norwich Brantham 020326.jpg](https://commons.wikimedia.org/wiki/File:755_104_1P24_1130_London_Liverpool_Street_to_Norwich_Brantham_020326.jpg) | kitmasterbloke | CC BY 4.0 | yes |
 | [755 334 Stadler FLIRT bi-mode unit of Greater Anglia Chappel 300324.jpg](https://commons.wikimedia.org/wiki/File:755_334_Stadler_FLIRT_bi-mode_unit_of_Greater_Anglia_Chappel_300324.jpg) | kitmasterbloke | CC BY 2.0 | yes |
+| [755410 at Norwich railway station 2026-04-23.jpg](https://commons.wikimedia.org/wiki/File:755410_at_Norwich_railway_station_2026-04-23.jpg) | Bailey Amiss | CC BY-SA 4.0 | no |
+| [Ipswich - Greater Anglia 755410.JPG](https://commons.wikimedia.org/wiki/File:Ipswich_-_Greater_Anglia_755410.JPG) | Geof Sheppard | CC BY-SA 4.0 | no |
+| [755 403 2R20 Ipswich-Felixstowe Town Strattonhall Drift 020326.jpg](https://commons.wikimedia.org/wiki/File:755_403_2R20_Ipswich-Felixstowe_Town_Strattonhall_Drift_020326.jpg) | kitmasterbloke | CC BY 4.0 | no |

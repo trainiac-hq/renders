@@ -3,13 +3,13 @@
   "check": "corners",
   "name": "every outline",
   "ok": true,
-  "detail": "244 outlines, 39245 points, none turning more than 20° at a point"
+  "detail": "262 outlines, 44549 points, none turning more than 20° at a point"
  },
  {
   "check": "smooth edges",
   "name": "every paint edge",
   "ok": true,
-  "detail": "25 paint edges faired; the worst wobble 0.33 mm (limit 0.8), livery shape at (4.41, 1.19)"
+  "detail": "42 paint edges faired; the worst wobble 0.24 mm (limit 0.8), livery shape at (21.11, 1.15)"
  },
  {
   "check": "bodyside",
@@ -21,67 +21,67 @@
   "check": "containment",
   "name": "windscreen in its frame",
   "ok": true,
-  "detail": "closest 155.1 mm to its parent's edge (margin 8 mm)"
+  "detail": "closest 56.1 mm to its parent's edge (margin 8 mm)"
  },
  {
   "check": "containment",
   "name": "windscreen in its frame",
   "ok": true,
-  "detail": "closest 155.1 mm to its parent's edge (margin 8 mm)"
+  "detail": "closest 56.1 mm to its parent's edge (margin 8 mm)"
  },
  {
   "check": "containment",
   "name": "door window in its door",
   "ok": true,
-  "detail": "closest 115.0 mm to its parent's edge (margin 40 mm)"
+  "detail": "closest 113.0 mm to its parent's edge (margin 40 mm)"
  },
  {
   "check": "containment",
   "name": "door window in its door",
   "ok": true,
-  "detail": "closest 219.0 mm to its parent's edge (margin 40 mm)"
+  "detail": "closest 185.0 mm to its parent's edge (margin 40 mm)"
  },
  {
   "check": "containment",
   "name": "door window in its door",
   "ok": true,
-  "detail": "closest 219.0 mm to its parent's edge (margin 40 mm)"
+  "detail": "closest 185.0 mm to its parent's edge (margin 40 mm)"
  },
  {
   "check": "containment",
   "name": "door window in its door",
   "ok": true,
-  "detail": "closest 149.0 mm to its parent's edge (margin 40 mm)"
+  "detail": "closest 185.0 mm to its parent's edge (margin 40 mm)"
  },
  {
   "check": "containment",
   "name": "door window in its door",
   "ok": true,
-  "detail": "closest 149.0 mm to its parent's edge (margin 40 mm)"
+  "detail": "closest 185.0 mm to its parent's edge (margin 40 mm)"
  },
  {
   "check": "containment",
   "name": "door window in its door",
   "ok": true,
-  "detail": "closest 227.0 mm to its parent's edge (margin 40 mm)"
+  "detail": "closest 185.0 mm to its parent's edge (margin 40 mm)"
  },
  {
   "check": "containment",
   "name": "door window in its door",
   "ok": true,
-  "detail": "closest 227.0 mm to its parent's edge (margin 40 mm)"
+  "detail": "closest 185.0 mm to its parent's edge (margin 40 mm)"
  },
  {
   "check": "containment",
   "name": "door window in its door",
   "ok": true,
-  "detail": "closest 226.5 mm to its parent's edge (margin 40 mm)"
+  "detail": "closest 185.0 mm to its parent's edge (margin 40 mm)"
  },
  {
   "check": "containment",
   "name": "door window in its door",
   "ok": true,
-  "detail": "closest 226.5 mm to its parent's edge (margin 40 mm)"
+  "detail": "closest 185.0 mm to its parent's edge (margin 40 mm)"
  },
  {
   "check": "front features",
@@ -99,7 +99,7 @@
   "check": "branding",
   "name": "logos and wordmarks placed",
   "ok": true,
-  "detail": "4 placed, each on the flat bodyside clear of doors and windows, or on the front"
+  "detail": "6 placed, each on the flat bodyside clear of doors and windows, or on the front"
  },
  {
   "check": "z-fighting",
@@ -115,26 +115,74 @@
  },
  {
   "check": "branding",
-  "name": "logo-0-EM-electrics.svg",
+  "name": "logo-0-EM-connect.svg",
   "ok": true,
-  "detail": "1955 faces on the near and far side, 3.877 x 0.250 m"
+  "detail": "17326 faces on the near and far side, 2.352 x 0.180 m"
  },
  {
   "check": "branding",
-  "name": "logo-1-EM-electrics.svg",
+  "name": "logo-1-EM-connect.svg",
   "ok": true,
-  "detail": "1955 faces on the near and far side, 3.877 x 0.250 m"
+  "detail": "17326 faces on the near and far side, 2.352 x 0.180 m"
  },
  {
   "check": "branding",
   "name": "logo-2-EM-front.svg on the front",
   "ok": true,
-  "detail": "560 of 560 points laid on the front, centre at x -0.001, face normal (-1.0, 0.0, 0.0)"
+  "detail": "266 of 266 points laid on the front, centre at x -0.001, face normal (-1.0, 0.0, 0.0)"
  },
  {
   "check": "branding",
   "name": "logo-3-EM-luton.svg",
   "ok": true,
-  "detail": "3062 faces on the near and far side, 0.659 x 0.410 m"
+  "detail": "2024 faces on the near and far side, 0.691 x 0.430 m"
+ },
+ {
+  "check": "branding",
+  "name": "logo-4-EM-east.svg",
+  "ok": true,
+  "detail": "27969 faces on the near and far side, 1.168 x 0.055 m"
+ },
+ {
+  "check": "branding",
+  "name": "360109",
+  "ok": true,
+  "detail": "3064 faces on the near and far side, 0.594 x 0.120 m"
+ },
+ {
+  "check": "branding",
+  "name": "marks on the sides show",
+  "ok": true,
+  "detail": "10 stand clear of the body"
+ },
+ {
+  "check": "shadow edges",
+  "name": "hero: the shadow fades out before the frame's edges",
+  "ok": true,
+  "detail": "most shadow alpha at each edge (limit 2): top 0, bottom 0, left 0, right 0"
+ },
+ {
+  "check": "shadow edges",
+  "name": "plate: the shadow fades out before the frame's edges",
+  "ok": true,
+  "detail": "most shadow alpha at each edge (limit 2): top 0, bottom 0, left 0, right 0"
+ },
+ {
+  "check": "look",
+  "name": "whites keep their shading",
+  "ok": true,
+  "detail": "0.0% of the train is plain white (limit 8%)"
+ },
+ {
+  "check": "look",
+  "name": "the outline shows on black",
+  "ok": true,
+  "detail": "the roofline's median brightness is 109 of 255 (at least 40)"
+ },
+ {
+  "check": "look",
+  "name": "the train is clear of the frame",
+  "ok": true,
+  "detail": "17 px over it, 17 px under it (at least 10)"
  }
 ]

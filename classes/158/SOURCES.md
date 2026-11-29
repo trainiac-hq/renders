@@ -33,3 +33,8 @@ redistribution; the rest are listed for reference only.
 | [158888 and 701504 at Basingstoke 05 09 25 (54767891338).jpg](https://commons.wikimedia.org/wiki/File:158888_and_701504_at_Basingstoke_05_09_25_(54767891338).jpg) | Foulger Rail Photos from Basingstoke, UK | CC BY-SA 4.0 | yes |
 | [158890 & 159016, London Waterloo, December 1st 2025.jpg](https://commons.wikimedia.org/wiki/File:158890_%26_159016,_London_Waterloo,_December_1st_2025.jpg) | Southsea_Matt | CC BY-SA 4.0 | yes |
 | [159012 Exeter St Davids 050825.jpg](https://commons.wikimedia.org/wiki/File:159012_Exeter_St_Davids_050825.jpg) | kitmasterbloke | CC BY 4.0 | yes |
+| [158 716 and 741 Edinburgh Waverley 010926.jpg](https://commons.wikimedia.org/wiki/File:158_716_and_741_Edinburgh_Waverley_010926.jpg) | kitmasterbloke | CC BY 4.0 | no |
+| [158842 at Ashington 040725 (54633394434).jpg](https://commons.wikimedia.org/wiki/File:158842_at_Ashington_040725_(54633394434).jpg) | Foulger Rail Photos from Basingstoke, UK | CC BY-SA 4.0 | no |
+| [158787 at Redcar Central, April 2026.jpg](https://commons.wikimedia.org/wiki/File:158787_at_Redcar_Central,_April_2026.jpg) | Craigdc1982 2025 | CC BY-SA 4.0 | no |
+| [158861 departs Newcastle 050725 (54635257763).jpg](https://commons.wikimedia.org/wiki/File:158861_departs_Newcastle_050725_(54635257763).jpg) | Foulger Rail Photos from Basingstoke, UK | CC BY-SA 4.0 | no |
+| [158 861 crosses Wansbeck viaduct.jpg](https://commons.wikimedia.org/wiki/File:158_861_crosses_Wansbeck_viaduct.jpg) | kitmasterbloke | CC BY 2.0 | no |

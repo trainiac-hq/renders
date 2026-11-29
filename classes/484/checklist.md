@@ -1,5 +1,11 @@
 # Class 484, Island Line: detail checklist
 
+Compared again on 29 November 2026 with the photographs in SOURCES.md, side on and at
+the angle the pictures are drawn from, for Island Line: dimensions,
+front, doors, windows, paint, marks, underframe and roof. The numbers are in
+`spec.json` with their sources in `trace`. The rows below are from October and
+describe the render of then.
+
 From Commons photos: 484 004 at Lake, March 2026 (front three-quarter,
 close), 484 003 at Ryde Esplanade (head on, slightly angled). Compared with
 our render 484-IL (hero and plate). Ticked only when a crop of the render

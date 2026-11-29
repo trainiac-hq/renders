@@ -1,5 +1,11 @@
 # Class 345 Aventra, Elizabeth line: detail checklist
 
+Compared again on 29 November 2026 with the photographs in SOURCES.md, side on and at
+the angle the pictures are drawn from, for the Elizabeth line: dimensions,
+front, doors, windows, paint, marks, underframe and roof. The numbers are in
+`spec.json` with their sources in `trace`. The rows below are from October and
+describe the render of then.
+
 From Commons photos: 345 042 near Paddington, August 2025 (front
 three-quarter, close), a 345 at Reading, January 2026 (front three-quarter).
 Both in Elizabeth line livery. There is no yellow warning panel on this

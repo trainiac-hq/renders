@@ -1,5 +1,11 @@
 # Class 185 Desiro, TransPennine Express: detail checklist
 
+Compared again on 29 November 2026 with the photographs in SOURCES.md, side on and at
+the angle the pictures are drawn from, for TransPennine Express: dimensions,
+front, doors, windows, paint, marks, underframe and roof. The numbers are in
+`spec.json` with their sources in `trace`. The rows below are from October and
+describe the render of then.
+
 From Commons photos: 185135 at Hull Paragon (front three-quarter, close; read
 for the lamps), 185114 at Huddersfield (three-quarter). Compared against
 out/renders/185-TP-hero.png, -plate.png and -ids.png (current). Each item is

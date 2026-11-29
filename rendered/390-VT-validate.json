@@ -3,61 +3,43 @@
   "check": "corners",
   "name": "every outline",
   "ok": true,
-  "detail": "123 outlines, 13568 points, none turning more than 20° at a point"
+  "detail": "180 outlines, 42085 points, none turning more than 20° at a point"
  },
  {
   "check": "smooth edges",
   "name": "every paint edge",
   "ok": true,
-  "detail": "5 paint edges faired; the worst wobble 0.67 mm (limit 0.8), warning panel at (0.40, 0.80)"
+  "detail": "26 paint edges faired; the worst wobble 0.40 mm (limit 0.8), livery shape at (20.93, 3.04)"
  },
  {
   "check": "bodyside",
   "name": "doors and windows on the flat side",
   "ok": true,
-  "detail": "19 features, all clear of the nose's corner and the car ends"
+  "detail": "22 features, all clear of the nose's corner and the car ends"
  },
  {
   "check": "containment",
   "name": "door window in its door",
   "ok": true,
-  "detail": "closest 90.0 mm to its parent's edge (margin 40 mm)"
+  "detail": "closest 213.0 mm to its parent's edge (margin 40 mm)"
  },
  {
   "check": "containment",
   "name": "door window in its door",
   "ok": true,
-  "detail": "closest 90.0 mm to its parent's edge (margin 40 mm)"
+  "detail": "closest 213.0 mm to its parent's edge (margin 40 mm)"
  },
  {
   "check": "containment",
   "name": "door window in its door",
   "ok": true,
-  "detail": "closest 90.0 mm to its parent's edge (margin 40 mm)"
+  "detail": "closest 213.0 mm to its parent's edge (margin 40 mm)"
  },
  {
   "check": "containment",
-  "name": "lamp head",
+  "name": "door window in its door",
   "ok": true,
-  "detail": "closest 12.0 mm to its parent's edge (margin 12 mm)"
- },
- {
-  "check": "containment",
-  "name": "lamp tail",
-  "ok": true,
-  "detail": "closest 99.5 mm to its parent's edge (margin 12 mm)"
- },
- {
-  "check": "containment",
-  "name": "lamp head",
-  "ok": true,
-  "detail": "closest 12.0 mm to its parent's edge (margin 12 mm)"
- },
- {
-  "check": "containment",
-  "name": "lamp tail",
-  "ok": true,
-  "detail": "closest 99.5 mm to its parent's edge (margin 12 mm)"
+  "detail": "closest 213.0 mm to its parent's edge (margin 40 mm)"
  },
  {
   "check": "front features",
@@ -75,43 +57,67 @@
   "check": "on the body",
   "name": "panel",
   "ok": true,
-  "detail": "spans 0.619 to 2.488 m up; the nose runs 0.500 to 3.560"
+  "detail": "spans 0.560 to 2.210 m up; the nose runs 0.420 to 3.500"
+ },
+ {
+  "check": "on the body",
+  "name": "paint:#191A1C",
+  "ok": true,
+  "detail": "spans 0.440 to 0.600 m up; the nose runs 0.420 to 3.500"
+ },
+ {
+  "check": "on the body",
+  "name": "paint:#56575B",
+  "ok": true,
+  "detail": "spans 2.826 to 3.470 m up; the nose runs 0.420 to 3.500"
+ },
+ {
+  "check": "on the body",
+  "name": "paint:#F2C200",
+  "ok": true,
+  "detail": "spans 2.850 to 2.990 m up; the nose runs 0.420 to 3.500"
  },
  {
   "check": "on the body",
   "name": "dark",
   "ok": true,
-  "detail": "spans 1.560 to 2.534 m up; the nose runs 0.500 to 3.560"
+  "detail": "spans 1.525 to 3.060 m up; the nose runs 0.420 to 3.500"
  },
  {
   "check": "on the body",
   "name": "dark",
   "ok": true,
-  "detail": "spans 0.693 to 0.807 m up; the nose runs 0.500 to 3.560"
+  "detail": "spans 0.592 to 0.728 m up; the nose runs 0.420 to 3.500"
+ },
+ {
+  "check": "on the body",
+  "name": "dark",
+  "ok": true,
+  "detail": "spans 1.480 to 1.565 m up; the nose runs 0.420 to 3.500"
  },
  {
   "check": "containment",
   "name": "grille",
   "ok": true,
-  "detail": "closest 141.4 mm to its parent's edge (margin 20 mm)"
+  "detail": "closest 90.8 mm to its parent's edge (margin 20 mm)"
  },
  {
   "check": "on the body",
   "name": "grille",
   "ok": true,
-  "detail": "spans 1.938 to 2.188 m up; the nose runs 0.500 to 3.560"
+  "detail": "spans 1.755 to 1.957 m up; the nose runs 0.420 to 3.500"
  },
  {
   "check": "containment",
   "name": "grille",
   "ok": true,
-  "detail": "closest 141.4 mm to its parent's edge (margin 20 mm)"
+  "detail": "closest 90.8 mm to its parent's edge (margin 20 mm)"
  },
  {
   "check": "on the body",
   "name": "grille",
   "ok": true,
-  "detail": "spans 1.938 to 2.188 m up; the nose runs 0.500 to 3.560"
+  "detail": "spans 1.755 to 1.957 m up; the nose runs 0.420 to 3.500"
  },
  {
   "check": "front lines",
@@ -123,43 +129,73 @@
   "check": "line continuity",
   "name": "cantrail line at the nose",
   "ok": true,
-  "detail": "meets the bodyside line 0.00 mm off its centre, width 30 mm both sides, slope 0.05 at the seam"
+  "detail": "meets the bodyside line 0.00 mm off its centre, width 25 mm both sides, slope 0.11 at the seam"
  },
  {
   "check": "line continuity",
   "name": "cantrail line at the nose",
   "ok": true,
-  "detail": "meets the bodyside line 0.00 mm off its centre, width 30 mm both sides, slope 0.05 at the seam"
+  "detail": "meets the bodyside line 0.00 mm off its centre, width 25 mm both sides, slope 0.11 at the seam"
+ },
+ {
+  "check": "containment",
+  "name": "screen in its panel",
+  "ok": true,
+  "detail": "closest 100.2 mm to its parent's edge (margin 20 mm)"
  },
  {
   "check": "on the body",
   "name": "glass",
   "ok": true,
-  "detail": "spans 2.333 to 3.212 m up; the nose runs 0.500 to 3.560"
+  "detail": "spans 2.175 to 2.955 m up; the nose runs 0.420 to 3.500"
  },
  {
   "check": "on the body",
   "name": "glass",
   "ok": true,
-  "detail": "spans 2.372 to 3.030 m up; the nose runs 0.500 to 3.560"
+  "detail": "spans 2.205 to 2.903 m up; the nose runs 0.420 to 3.500"
  },
  {
   "check": "on the body",
   "name": "glass",
   "ok": true,
-  "detail": "spans 2.372 to 3.030 m up; the nose runs 0.500 to 3.560"
+  "detail": "spans 2.205 to 2.903 m up; the nose runs 0.420 to 3.500"
  },
  {
   "check": "slivers",
   "name": "panel left showing",
   "ok": true,
-  "detail": "8 thin tips where edges cross, the longest 23 mm (limit 50)"
+  "detail": "7 thin tips where edges cross, the longest 33 mm (limit 50)"
+ },
+ {
+  "check": "slivers",
+  "name": "paint:#191A1C left showing",
+  "ok": true,
+  "detail": "0 thin tips where edges cross, the longest 0 mm (limit 50)"
+ },
+ {
+  "check": "slivers",
+  "name": "paint:#56575B left showing",
+  "ok": true,
+  "detail": "2 thin tips where edges cross, the longest 18 mm (limit 50)"
+ },
+ {
+  "check": "slivers",
+  "name": "paint:#F2C200 left showing",
+  "ok": true,
+  "detail": "0 thin tips where edges cross, the longest 0 mm (limit 50)"
  },
  {
   "check": "slivers",
   "name": "dark left showing",
   "ok": true,
-  "detail": "2 thin tips where edges cross, the longest 11 mm (limit 50)"
+  "detail": "0 thin tips where edges cross, the longest 0 mm (limit 50)"
+ },
+ {
+  "check": "slivers",
+  "name": "dark left showing",
+  "ok": true,
+  "detail": "0 thin tips where edges cross, the longest 0 mm (limit 50)"
  },
  {
   "check": "slivers",
@@ -171,7 +207,7 @@
   "check": "branding",
   "name": "logos and wordmarks placed",
   "ok": true,
-  "detail": "2 placed, each on the flat bodyside clear of doors and windows, or on the front"
+  "detail": "9 placed, each on the flat bodyside clear of doors and windows, or on the front"
  },
  {
   "check": "z-fighting",
@@ -183,19 +219,19 @@
   "check": "surface",
   "name": "decal vertices laid on the shell",
   "ok": true,
-  "detail": "0 of 495261 found no shell under them"
+  "detail": "0 of 650245 found no shell under them"
  },
  {
   "check": "surface",
   "name": "decal clearance",
   "ok": true,
-  "detail": "0.60 to 2.70 mm off the body (allowed 0.4 to 3.1); furthest at (3.466, -1.236, 2.683), closest at (0.325, 0.678, 0.643)"
+  "detail": "0.59 to 2.70 mm off the body (allowed 0.3 to 3.1); furthest at (2.457, 1.26, 2.581), closest at (0.476, 1.046, 1.22)"
  },
  {
   "check": "z-fighting",
   "name": "decal layers",
   "ok": true,
-  "detail": "layers at 0.60, 1.20, 1.50, 1.80, 2.10, 2.40, 2.70 mm"
+  "detail": "layers at 0.60, 0.90, 1.20, 1.50, 1.80, 2.10, 2.40, 2.70 mm"
  },
  {
   "check": "gaps",
@@ -205,14 +241,92 @@
  },
  {
   "check": "branding",
-  "name": "logo-0-VT.svg",
+  "name": "logo-0-VT-side.svg",
   "ok": true,
-  "detail": "937 faces on the near and far side, 2.300 x 1.290 m"
+  "detail": "770 faces on the near and far side, 1.965 x 1.280 m"
  },
  {
   "check": "branding",
-  "name": "logo-1-VT.svg on the front",
+  "name": "logo-1-VT-text.svg",
   "ok": true,
-  "detail": "959 of 959 points laid on the front, centre at x 0.363, face normal (-0.8, 0.03, 0.59)"
+  "detail": "1532 faces on the near and far side, 1.893 x 0.115 m"
+ },
+ {
+  "check": "branding",
+  "name": "logo-2-VT-side.svg on the front",
+  "ok": true,
+  "detail": "786 of 786 points laid on the front, centre at x 0.324, face normal (-0.77, -0.0, 0.64)"
+ },
+ {
+  "check": "branding",
+  "name": "logo-3-VT-1.svg",
+  "ok": true,
+  "detail": "341 faces on the near and far side, 0.500 x 0.500 m"
+ },
+ {
+  "check": "branding",
+  "name": "logo-4-VT-1.svg",
+  "ok": true,
+  "detail": "341 faces on the near and far side, 0.500 x 0.500 m"
+ },
+ {
+  "check": "branding",
+  "name": "logo-5-VT-1.svg",
+  "ok": true,
+  "detail": "341 faces on the near and far side, 0.500 x 0.500 m"
+ },
+ {
+  "check": "branding",
+  "name": "logo-6-VT-1.svg",
+  "ok": true,
+  "detail": "341 faces on the near and far side, 0.500 x 0.500 m"
+ },
+ {
+  "check": "branding",
+  "name": "390 156",
+  "ok": true,
+  "detail": "3068 faces on the near and far side, 0.549 x 0.105 m"
+ },
+ {
+  "check": "branding",
+  "name": "Pride and Prosperity",
+  "ok": true,
+  "detail": "8239 faces on the near and far side, 0.963 x 0.100 m"
+ },
+ {
+  "check": "branding",
+  "name": "marks on the sides show",
+  "ok": true,
+  "detail": "16 stand clear of the body"
+ },
+ {
+  "check": "shadow edges",
+  "name": "hero: the shadow fades out before the frame's edges",
+  "ok": true,
+  "detail": "most shadow alpha at each edge (limit 2): top 0, bottom 0, left 0, right 0"
+ },
+ {
+  "check": "shadow edges",
+  "name": "plate: the shadow fades out before the frame's edges",
+  "ok": true,
+  "detail": "most shadow alpha at each edge (limit 2): top 0, bottom 0, left 0, right 0"
+ },
+ {
+  "check": "look",
+  "name": "whites keep their shading",
+  "ok": true,
+  "detail": "0.3% of the train is plain white (limit 8%)"
+ },
+ {
+  "check": "look",
+  "name": "the outline shows on black",
+  "ok": true,
+  "detail": "the roofline's median brightness is 154 of 255 (at least 40)"
+ },
+ {
+  "check": "look",
+  "name": "the train is clear of the frame",
+  "ok": true,
+  "detail": "39 px over it, 44 px under it (at least 10)"
  }
 ]

@@ -3,7 +3,8 @@ import { writeFileSync } from 'node:fs';
 import type { ClassArt, Form, Livery, Pt } from '../model/types';
 import { cantrailBand, curvePolyline } from './layout';
 import { sample } from '../model/curve';
-import { check, circle, contain, densify, distanceToEdge, fair, fillet, findings, fitLamps, paintEdge, RADIUS } from './outline';
+import { colourOf } from './colour';
+import { check, contain, densify, distanceToEdge, fair, fillet, findings, paintEdge, RADIUS } from './outline';
 
 import { type Mesh, noseHalfWidth, noseOf } from './shell';
 
@@ -495,7 +496,7 @@ export function decals(art: ClassArt, form: Form, paints: Livery): Decals | null
   }
   // A later shape is painted over the earlier ones: cut out of them, at the same height.
   const shapes = (front.shapes ?? []).map((area) => ({ outline: livery(area.pts, a.fromFront, 'painted area'), color: area.color }));
-  for (const [k, sh] of shapes.entries()) addFill(sh.outline, LIFT.shape, `paint:${sh.color}`, shapes.slice(k + 1).map((t) => t.outline));
+  for (const [k, sh] of shapes.entries()) addFill(sh.outline, LIFT.shape, `paint:${colourOf(paints, sh.color)}`, shapes.slice(k + 1).map((t) => t.outline));
   const darks = (front.dark ?? []).map((d) => livery(d, a.fromFront, 'nose dark'));
   for (const d of darks) addFill(d, LIFT.dark, 'dark');
   const flankDarks = (form.side?.dark ?? []).flatMap((d) => bothSides(livery(d, a.fromSide, 'flank dark')));

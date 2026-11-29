@@ -11,16 +11,16 @@
  },
  "model": {
   "heights": {
-   "bottom": 0.94,
-   "cantrail": 3.3,
+   "bottom": 1.03,
+   "cantrail": 3.23,
    "roof": 3.76,
    "window": [
-    1.84,
-    2.87
+    1.91,
+    2.72
    ]
   },
   "wheel": 0.84,
-  "wheelbase": 2.33,
+  "wheelbase": 2.6,
   "cab": {
    "length": 20.4,
    "doors": [
@@ -30,53 +30,62 @@
      "cab": true,
      "window": [
       1.84,
-      2.83
+      2.93
      ],
      "span": [
-      0.955,
-      3.256
+      1.05,
+      3.17
      ],
      "panes": [
-      -0.19,
-      0.31
+      -0.21,
+      0.29
      ]
     },
     {
      "x": 5.69,
-     "w": 1.63,
+     "w": 1.6,
      "leaves": 2,
      "panes": [
-      0.15,
-      0.63
+      0.26,
+      0.6
      ],
      "span": [
-      0.955,
-      3.256
+      1.08,
+      3.17
      ],
      "window": [
-      1.88,
-      2.85
-     ]
+      1.83,
+      2.84
+     ],
+     "paneRadius": 0.04
     },
     {
      "x": 15.0,
-     "w": 1.63,
+     "w": 1.6,
      "leaves": 2,
      "panes": [
-      0.15,
-      0.63
+      0.26,
+      0.6
      ],
      "span": [
-      0.955,
-      3.256
+      1.08,
+      3.17
      ],
      "window": [
-      1.88,
-      2.85
-     ]
+      1.83,
+      2.84
+     ],
+     "paneRadius": 0.04
     }
    ],
-   "panes": [],
+   "panes": [
+    [
+     0.78,
+     1.14,
+     2.3,
+     2.9
+    ]
+   ],
    "windows": [
     [
      2.36,
@@ -112,8 +121,60 @@
     ]
    ],
    "bogies": [
-    3.05,
-    17.47
+    3.276,
+    17.449
+   ],
+   "blisters": [
+    {
+     "x": 0.75,
+     "y": 3.04,
+     "w": 0.34,
+     "h": 0.25,
+     "out": 0.1,
+     "color": "face"
+    }
+   ],
+   "fittings": [
+    {
+     "kind": "lamp",
+     "x": 10.4,
+     "y": 2.98,
+     "w": 0.12,
+     "h": 0.2,
+     "color": "#8F6A3A"
+    },
+    {
+     "kind": "label",
+     "x": 1.33,
+     "y": 3.02,
+     "w": 0.1,
+     "h": 0.22,
+     "color": "#E6DFA8"
+    },
+    {
+     "kind": "label",
+     "x": 0.82,
+     "y": 1.43,
+     "w": 0.17,
+     "h": 0.3,
+     "color": "#B9BBBD"
+    },
+    {
+     "kind": "label",
+     "x": 5.69,
+     "y": 1.06,
+     "w": 1.65,
+     "h": 0.05,
+     "color": "#C9A33A"
+    },
+    {
+     "kind": "label",
+     "x": 15.0,
+     "y": 1.06,
+     "w": 1.65,
+     "h": 0.05,
+     "color": "#C9A33A"
+    }
    ]
   },
   "next": {
@@ -121,43 +182,45 @@
    "doors": [
     {
      "x": 5.367,
-     "w": 1.76,
+     "w": 1.6,
      "leaves": 2,
      "panes": [
-      0.257,
-      0.7
+      0.26,
+      0.6
      ],
      "span": [
-      0.955,
-      3.256
+      1.08,
+      3.17
      ],
      "window": [
-      1.82,
-      2.85
-     ]
+      1.83,
+      2.84
+     ],
+     "paneRadius": 0.04
     },
     {
      "x": 14.621,
-     "w": 1.76,
+     "w": 1.6,
      "leaves": 2,
      "panes": [
-      0.257,
-      0.7
+      0.26,
+      0.6
      ],
      "span": [
-      0.955,
-      3.256
+      1.08,
+      3.17
      ],
      "window": [
-      1.82,
-      2.85
-     ]
+      1.83,
+      2.84
+     ],
+     "paneRadius": 0.04
     }
    ],
    "windows": [
     [
-     1.75,
-     2.436
+     1.2,
+     2.45
     ],
     [
      2.718,
@@ -189,8 +252,18 @@
     ]
    ],
    "bogies": [
-    2.925,
-    17.063
+    2.909,
+    17.082
+   ],
+   "blisters": [
+    {
+     "x": 0.62,
+     "y": 3.04,
+     "w": 0.34,
+     "h": 0.25,
+     "out": 0.1,
+     "color": "body"
+    }
    ]
   },
   "nose": {
@@ -260,18 +333,18 @@
    "kind": "gangway",
    "gangwayFrame": {
     "half": 0.505,
-    "lo": 1.22,
-    "hi": 3.51,
+    "lo": 1.09,
+    "hi": 3.42,
     "r": 0.14,
     "depth": 0.47,
     "color": "#5A5555",
     "openingTaper": 0.03,
-    "bellows": "#87827A"
+    "bellows": "#6A6763"
    },
    "gangwayDoor": {
     "half": 0.32,
-    "lo": 1.29,
-    "hi": 3.23,
+    "lo": 1.17,
+    "hi": 3.1,
     "seams": [
      0.23,
      0.49,
@@ -289,8 +362,8 @@
     {
      "m0": -1.178,
      "m1": -0.505,
-     "lo": 2.062,
-     "hi": 3.26,
+     "lo": 1.932,
+     "hi": 3.13,
      "r": [
       0.03,
       0.02,
@@ -302,8 +375,8 @@
     {
      "m0": 0.505,
      "m1": 1.178,
-     "lo": 2.062,
-     "hi": 3.26,
+     "lo": 1.932,
+     "hi": 3.13,
      "r": [
       0.02,
       0.03,
@@ -317,9 +390,9 @@
     {
      "rrect": [
       -0.5,
-      0.43,
+      0.3,
       0.5,
-      1.22,
+      1.09,
       [
        0.12,
        0.12,
@@ -327,15 +400,30 @@
        0.0
       ]
      ]
+    },
+    {
+     "rrect": [
+      -1.4,
+      1.045,
+      1.4,
+      1.075,
+      [
+       0,
+       0,
+       0,
+       0
+      ]
+     ],
+     "what": "the gap over the valance"
     }
    ],
    "panels": [
     {
      "rrect": [
       -1.165,
-      1.436,
+      1.306,
       -0.45,
-      2.062,
+      1.932,
       [
        0.15,
        0.0,
@@ -351,41 +439,41 @@
      "poly": [
       [
        -1.17,
-       3.26,
+       3.13,
        1
       ],
       [
        -1.15,
-       3.31
+       3.18
       ],
       [
        -1.07,
-       3.341
+       3.211
       ],
       [
        -0.887,
-       3.434
+       3.304
       ],
       [
        -0.688,
-       3.494
+       3.364
       ],
       [
        -0.488,
-       3.541
+       3.411
       ],
       [
        -0.289,
-       3.574
+       3.444
       ],
       [
        0.0,
-       3.58,
+       3.45,
        1
       ],
       [
        0.0,
-       3.26,
+       3.13,
        1
       ]
      ],
@@ -395,9 +483,9 @@
     {
      "rrect": [
       -1.17,
-      3.26,
+      3.13,
       1.17,
-      3.287,
+      3.157,
       [
        0.0,
        0.0,
@@ -412,17 +500,17 @@
      "poly": [
       [
        -0.805,
-       1.781,
+       1.651,
        1
       ],
       [
        -0.619,
-       1.781,
+       1.651,
        1
       ],
       [
        -0.712,
-       1.981,
+       1.851,
        1
       ]
      ],
@@ -437,12 +525,12 @@
       "peanut": [
        [
         -0.733,
-        1.584,
+        1.454,
         0.131
        ],
        [
         -0.962,
-        1.655,
+        1.525,
         0.164
        ]
       ]
@@ -451,13 +539,13 @@
       {
        "kind": "head",
        "m": -0.962,
-       "y": 1.655,
+       "y": 1.525,
        "r": 0.114
       },
       {
        "kind": "tail",
        "m": -0.733,
-       "y": 1.584,
+       "y": 1.454,
        "r": 0.075
       }
      ],
@@ -467,7 +555,7 @@
    "number": {
     "text": "379 024",
     "m": 0.84,
-    "y": 1.945,
+    "y": 1.815,
     "height": 0.104,
     "colour": "#141414",
     "both": false
@@ -476,27 +564,27 @@
     {
      "pivot": [
       -0.85,
-      2.12
+      1.99
      ],
      "tip": [
       -0.535,
-      2.75
+      2.62
      ]
     },
     {
      "pivot": [
       0.845,
-      2.135
+      2.005
      ],
      "tip": [
       0.53,
-      2.72
+      2.59
      ]
     }
    ],
    "marker": {
     "m": 0.0,
-    "y": 3.66,
+    "y": 3.56,
     "rx": 0.12,
     "ry": 0.05
    },
@@ -506,13 +594,55 @@
     "hi": 1.15
    }
   },
-  "windowRadius": 0.08
+  "windowRadius": 0.08,
+  "joints": [
+   1.36
+  ],
+  "form": {
+   "width": 2.8,
+   "tumblehome": 0.09,
+   "tuck": [
+    [
+     1.03,
+     0.1
+    ],
+    [
+     1.2,
+     0.06
+    ],
+    [
+     1.45,
+     0.02
+    ],
+    [
+     1.7,
+     0
+    ]
+   ],
+   "setback": [
+    [
+     0,
+     0.8
+    ]
+   ],
+   "squareness": 5,
+   "glazing": "bonded"
+  },
+  "closure": {
+   "kind": "moulding",
+   "color": "paint",
+   "gap": 0.15
+  },
+  "ends": {
+   "from": 0.5,
+   "in": 0.07
+  }
  },
  "liveries": {
   "GN": {
-   "body": "#F0F0F0",
-   "doors": "#2F3436",
-   "roof": "#CFCAC7",
+   "body": "#E9E9E9",
+   "doors": "#26375A",
+   "roof": "#8D8B86",
    "orange": "#F28434",
    "yellow": "#EFB131",
    "gangwayDoor": "#E1AB4B",
@@ -523,12 +653,12 @@
    "lower": "#F0F0F0",
    "dome": "#F0F0F0",
    "orangeLine": [
-    3.288,
-    3.3
+    3.218,
+    3.23
    ],
    "firstStripY": [
-    3.205,
-    3.255
+    3.137,
+    3.185
    ],
    "windowBand": null,
    "cabEnd": null,
@@ -560,8 +690,8 @@
      "side": "both",
      "x0": 9.68,
      "x1": 10.95,
-     "y0": 1.32,
-     "y1": 1.82,
+     "y0": 1.38,
+     "y1": 1.839,
      "colour": "#392B4F",
      "colours": {
       "box": "#392B4F",
@@ -572,8 +702,8 @@
       "box": {
        "x0": 9.48,
        "x1": 10.75,
-       "y0": 1.55,
-       "y1": 1.82
+       "y0": 1.591,
+       "y1": 1.839
       },
       "triangle": {
        "right": {
@@ -604,8 +734,8 @@
      "side": "right",
      "x0": 7.26,
      "x1": 8.41,
-     "y0": 1.43,
-     "y1": 1.67,
+     "y0": 1.481,
+     "y1": 1.701,
      "colour": "#201615",
      "panel": "#F0F0F0",
      "mirrored": false,
@@ -618,19 +748,21 @@
      "side": "both",
      "x0": 9.72,
      "x1": 10.99,
-     "y0": 1.32,
-     "y1": 1.82,
+     "y0": 1.38,
+     "y1": 1.839,
      "colour": "#392B4F",
      "mirrored": false,
      "note": "seen on the right side only (g003); left side assumed as on the cab car"
     }
-   ]
+   ],
+   "ribbon": "#111316",
+   "seal": 1.1
   },
   "LE": {
    "same": "GN",
-   "body": "#F0F0F0",
+   "body": "#E9E9E9",
    "doors": "#212029",
-   "roof": "#CFCAC7",
+   "roof": "#8D8B86",
    "orange": "#F28434",
    "yellow": "#FEAE18",
    "gangwayDoor": "#FFAB0B",
@@ -641,12 +773,12 @@
    "lower": "#F0F0F0",
    "dome": "#F0F0F0",
    "orangeLine": [
-    3.288,
-    3.3
+    3.218,
+    3.23
    ],
    "firstStripY": [
-    3.205,
-    3.255
+    3.137,
+    3.185
    ],
    "windowBand": null,
    "cabEnd": null,
@@ -678,8 +810,8 @@
      "side": "both",
      "x0": 9.05,
      "x1": 11.52,
-     "y0": 1.3,
-     "y1": 1.67,
+     "y0": 1.361,
+     "y1": 1.701,
      "colour": "#B05D62",
      "colours": {
       "greater": "#B05D62",
@@ -695,8 +827,8 @@
      "side": "right",
      "x0": 7.25,
      "x1": 8.42,
-     "y0": 1.43,
-     "y1": 1.65,
+     "y0": 1.481,
+     "y1": 1.682,
      "colour": "#201615",
      "panel": "#F0F0F0",
      "mirrored": false,
@@ -709,13 +841,15 @@
      "side": "both",
      "x0": 8.85,
      "x1": 11.3,
-     "y0": 1.3,
-     "y1": 1.67,
+     "y0": 1.361,
+     "y1": 1.701,
      "colour": "#B05D62",
      "mirrored": false,
      "note": "seen on the left side only (l029b), heavily foreshortened"
     }
-   ]
+   ],
+   "ribbon": "#111316",
+   "seal": 1.1
   }
  },
  "trace": {
@@ -761,7 +895,8 @@
   "liveries.LE.logos[2]": "l029b next car row 1595, fit on its doors (2509.5/2527.5, 2594/2608 px), rms 0.01 but 1 px = 0.11 m here: red-then-grey mark 2550-2576 -> 8.6-11.5 (logo-ga-next-029b). Taken as the cab car's 2.45 m wordmark centred on 10.08; heights the cab car's.",
   "cab.faceAhead": "2026-10-05: every cab-car side position moved back 0.20 m from the face and the car lengthened to 20.40 m. Camera matches (375 p814, 379 g018, 387 pkgx/pvic) all fit better with the face further ahead of the doors (fit rms falls for 0.2-0.6 m; 379 g018 passes at 0.2-0.4); the 357 diagram, the only Electrostar nose redrawn rather than copied, puts its face 0.196 m ahead of the 377 drawing's, and the published DM length is 20.39-20.40 m for 357, 377, 379 and 387 alike, so the 377 drawing's 20.20 m face-to-end (from which these positions were carried) is short by the same amount",
   "face.gangwayFrame.bellows": "Bellows (the gangway's sides between face and frame): grey rubber, darker and warmer than the pipeline's default #9A9EA2. Sampled on 379 g018 (crop f-gangway-018, the lit side of the folds, x 20-110 y 200-800: median #5E5A51) and balanced against the white bodyside in the same light (white-018 #A7A69F -> #F0F0F0): #87827A. The same Bombardier gangway on every gangwayed Electrostar; measured here.",
-  "face.shapes.triangle.radius": "A warning triangle's corners are sharp (f-panel crops, g024, l017): rounded 12 mm, not the livery's 60 mm, which turned the 0.19 m triangle into a teardrop (pairs, 2026-10-05)."
+  "face.shapes.triangle.radius": "A warning triangle's corners are sharp (f-panel crops, g024, l017): rounded 12 mm, not the livery's 60 mm, which turned the 0.19 m triangle into a teardrop (pairs, 2026-10-05).",
+  "liveries (2026-11-29)": "379028, 379018, 379003: dark navy doors with tall narrow windows, a mid grey roof, a camera pod by the cab door, a black ribbon of glazing."
  },
  "views": {
   "ref-018": {

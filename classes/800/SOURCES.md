@@ -15,3 +15,30 @@ redistribution; the rest are listed for reference only.
 | [GWR 800 311 @ Basingstoke.jpg](https://commons.wikimedia.org/wiki/File:GWR_800_311_@_Basingstoke.jpg) | Skye Haynes | CC BY-SA 4.0 | yes |
 | [Silk Mills - GWR 800008 Exeter to Bristol.JPG](https://commons.wikimedia.org/wiki/File:Silk_Mills_-_GWR_800008_Exeter_to_Bristol.JPG) | Geof Sheppard | CC BY-SA 4.0 | yes |
 | [800307 passes Great Cheverell 30-04-26 (55248379107).jpg](https://commons.wikimedia.org/wiki/File:800307_passes_Great_Cheverell_30-04-26_(55248379107).jpg) | Foulger Rail Photos from Basingstoke, UK | CC BY-SA 4.0 | yes |
+| [Side of 801 226 Driving Pantograph (Car 1).jpg](https://commons.wikimedia.org/wiki/File:Side_of_801_226_Driving_Pantograph_(Car_1).jpg) | Three76Five43Nine72 | CC BY-SA 4.0 | no |
+| [801 226 Driving Pantograph (Car 9).jpg](https://commons.wikimedia.org/wiki/File:801_226_Driving_Pantograph_(Car_9).jpg) | Three76Five43Nine72 | CC BY-SA 4.0 | no |
+| [800206 LNER Azuma KX-York on the S curve at Offord Cluny foot crossing 050826.jpg](https://commons.wikimedia.org/wiki/File:800206_LNER_Azuma_KX-York_on_the_S_curve_at_Offord_Cluny_foot_crossing_050826.jpg) | kitmasterbloke | CC BY 4.0 | no |
+| [LNER Azuma 800 113 slowly enters Newcastle.jpg](https://commons.wikimedia.org/wiki/File:LNER_Azuma_800_113_slowly_enters_Newcastle.jpg) | kitmasterbloke | CC BY 2.0 | no |
+| [801215, Brookmans Park, December 15th 2024.jpg](https://commons.wikimedia.org/wiki/File:801215,_Brookmans_Park,_December_15th_2024.jpg) | Southsea_Matt | CC BY-SA 4.0 | no |
+| [TPE NOVA 1 YORK.jpg](https://commons.wikimedia.org/wiki/File:TPE_NOVA_1_YORK.jpg) | Scottish001real | CC BY 4.0 | no |
+| [(GBR-Greater Manchester) TransPennine Express Class 802 802211 @ Manchester Victoria 2025-06-12.jpg](https://commons.wikimedia.org/wiki/File:(GBR-Greater_Manchester)_TransPennine_Express_Class_802_802211_@_Manchester_Victoria_2025-06-12.jpg) | S5A-0043 | CC BY 4.0 | no |
+| [TPE Class 802 2.png](https://commons.wikimedia.org/wiki/File:TPE_Class_802_2.png) | WestRail642fan | CC BY-SA 4.0 | no |
+| [802303 Hull Trains with Kings CRoss-Hull Paragon service at Werrington Junc 160621.jpg](https://commons.wikimedia.org/wiki/File:802303_Hull_Trains_with_Kings_CRoss-Hull_Paragon_service_at_Werrington_Junc_160621.jpg) | kitmasterbloke | CC BY 2.0 | no |
+| [802303 at Doncaster.jpg](https://commons.wikimedia.org/wiki/File:802303_at_Doncaster.jpg) | Vanmanyo | CC BY 4.0 | no |
+| [Class 802 2 Nova 1 BMU (54966931389).jpg](https://commons.wikimedia.org/wiki/File:Class_802_2_Nova_1_BMU_(54966931389).jpg) | Samson Ng . D201@EAL | CC BY-SA 4.0 | no |
+| [Lumo 803 001 & TPE 802 207.jpg](https://commons.wikimedia.org/wiki/File:Lumo_803_001_%26_TPE_802_207.jpg) | MissCatTrap | CC BY-SA 4.0 | no |
+| [LNER Class 801 1.png](https://commons.wikimedia.org/wiki/File:LNER_Class_801_1.png) | WestRail642fan | CC BY-SA 4.0 | no |
+| [GWR Class 802 0.png](https://commons.wikimedia.org/wiki/File:GWR_Class_802_0.png) | WestRail642fan | CC BY-SA 4.0 | no |
+| [Hull Trains Class 802 3.png](https://commons.wikimedia.org/wiki/File:Hull_Trains_Class_802_3.png) | WestRail642fan | CC BY-SA 4.0 | no |
+| [803 at Stevenage.jpg](https://commons.wikimedia.org/wiki/File:803_at_Stevenage.jpg) | Three76Five43Nine72 | CC BY 4.0 | no |
+| [Class 802 3 Paragon BMU (54953012379).jpg](https://commons.wikimedia.org/wiki/File:Class_802_3_Paragon_BMU_(54953012379).jpg) | Samson Ng . D201@EAL | CC BY-SA 4.0 | no |
+| [Class 802 Dawlish sea wall.jpg](https://commons.wikimedia.org/wiki/File:Class_802_Dawlish_sea_wall.jpg) | kitmasterbloke | CC BY 4.0 | no |
+| [Lumo Class 802 on the Royal Border Bridge at Berwick upon Tweed.jpg](https://commons.wikimedia.org/wiki/File:Lumo_Class_802_on_the_Royal_Border_Bridge_at_Berwick_upon_Tweed.jpg) | kitmasterbloke | CC BY 4.0 | no |
+| [GWR 800004 (811004) leading bogie.JPG](https://commons.wikimedia.org/wiki/File:GWR_800004_(811004)_leading_bogie.JPG) | Geof Sheppard | CC BY-SA 4.0 | no |
+| [LNER 800205.jpg](https://commons.wikimedia.org/wiki/File:LNER_800205.jpg) | dunsphotos | CC BY 4.0 | no |
+| [801220, Leeds, September 28th 2022.jpg](https://commons.wikimedia.org/wiki/File:801220,_Leeds,_September_28th_2022.jpg) | Southsea_Matt | CC BY-SA 4.0 | no |
+| [802210 Hessle 111024.jpg](https://commons.wikimedia.org/wiki/File:802210_Hessle_111024.jpg) | kitmasterbloke | CC BY 2.0 | no |
+| [805 107 Chester-Euston at Atherstone 230726.jpg](https://commons.wikimedia.org/wiki/File:805_107_Chester-Euston_at_Atherstone_230726.jpg) | kitmasterbloke | CC BY 4.0 | no |
+| [Class 805 Evero BMU.jpg](https://commons.wikimedia.org/wiki/File:Class_805_Evero_BMU.jpg) | Samson Ng . D201@EAL | CC BY-SA 4.0 | no |
+| [805 005 Chester-Euston drone Cathiron 270426.jpg](https://commons.wikimedia.org/wiki/File:805_005_Chester-Euston_drone_Cathiron_270426.jpg) | kitmasterbloke | CC BY 4.0 | no |
+| [Duddeston Flyover with Avanti Class 805.jpg](https://commons.wikimedia.org/wiki/File:Duddeston_Flyover_with_Avanti_Class_805.jpg) | kitmasterbloke | CC BY 4.0 | no |

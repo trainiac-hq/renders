@@ -1,4 +1,4 @@
-import type { Band, Branding, Livery, Pt, Swoosh } from '../model/types';
+import type { Band, Branding, DoorStripe, Livery, Pt, Swoosh } from '../model/types';
 import { fracOf } from '../model/spec';
 import { YELLOW } from './shared';
 
@@ -7,7 +7,7 @@ import { YELLOW } from './shared';
 // from the nose tip, y above the rail), turned here into a Livery.
 
 type Heights = { bottom: number; cantrail: number };
-type Shape = { car?: string; poly: number[][]; colour: string };
+type Shape = { car?: string; poly: number[][]; colour: string; layer?: 'under' | 'doors' };
 
 /** A spec livery entry: colours by name, and where the lines and shapes go. */
 export type SpecLivery = {
@@ -18,20 +18,36 @@ export type SpecLivery = {
   glass?: string;
   /** The window band's colour, when the windows sit in one. */
   windowBandColour?: string | null;
+  /** The colour of the glazing's ribbon from door to door, where there is one. */
+  ribbon?: string;
   orange?: string;
   orangeLine?: number[];
   /** A line along the bodyside: its colour is `line`, unless `lineColour` names another. */
   line?: string;
   lineY?: number[];
+  /** Where along the leading car the line runs, if it isn't the whole of it. */
+  lineX?: number[][];
   lowerBand?: number[] | null;
   lower?: string;
   firstStrip?: string;
   firstStripY?: number[];
   firstStripX?: (number[] | { x: number[] })[];
+  /** A stripe on every door leaf, as Livery.doorStripes. */
+  doorStripe?: DoorStripe;
   shapes?: Shape[];
   logos?: SpecLogo[];
+  /** Where the seal down the cab door's front edge stands (`cabSeams`). */
+  seal?: number;
+  numbers?: Livery['numbers'];
   [colour: string]: unknown;
 };
+
+/** The black rubber down a gangwayed Electrostar's cab, at the front edge of its door (`x`), and the gap over its valance, from the nose back to it. */
+export function cabSeams(x: number, heights: Heights): Swoosh[] {
+  const f = fracOf(heights.bottom, heights.cantrail);
+  const box = (x0: number, x1: number, y0: number, y1: number): Swoosh => ({ points: [[x0, f(y0), 1], [x0, f(y1), 1], [x1, f(y1), 1], [x1, f(y0), 1]], color: '#17191B' });
+  return [box(x, x + 0.065, 1.03, 3.2), box(-0.2, x + 0.03, 1.045, 1.075)];
+}
 
 type Extent = { x0?: number; x1?: number; y0?: number; y1?: number };
 
@@ -53,8 +69,8 @@ export type SpecLogo = Extent & {
   parts?: Record<string, Extent>;
 };
 
-/** `within`: the piece fills only this part of the measured box, as fractions [x0, x1, y0, y1]. */
-type Art = { logo: string; color?: string | 'measured'; within?: readonly [number, number, number, number] };
+/** `within`: the piece fills only this part of the measured box, as fractions [x0, x1, y0, y1]. `door`: it's on a door's leaf. */
+type Art = { logo: string; color?: string | 'measured'; within?: readonly [number, number, number, number]; door?: boolean };
 
 // The giant GX less the window band laid over it (es-tools gxbig.ts: logos/GX.svg fitted to the
 // measured 3.40 x 1.94 m box, the band 1.73-2.90 m cut out): the tops above it and the feet below.
@@ -84,10 +100,10 @@ const ART: Record<string, Art | Record<string, Art | Art[] | null> | null> = {
   // The giant letters run under the window band: only their tops and feet show.
   'gx-letters': { gx: GX_BIG, text: { logo: 'GX-text', color: '#F0F0F0' } },
   'heathrow-express-logo': { logo: 'HX-logo' },
-  // On door leaves or glass, which the branding check keeps logos off; one unit's own; or too small to read.
+  'heathrow-express-roundel-text': { logo: 'HX-door', door: true },
+  // On glass, which the branding check keeps logos off; one unit's own; or too small to read.
   'quiet-zone-quiet': null,
   'quiet-zone-zone': null,
-  'heathrow-express-roundel-text': null,
   'business-first-text': null,
   'heathrow-express-aircraft': null,
   'heathrow-express-city-tokyo': null,
@@ -128,6 +144,7 @@ export function electrostarBranding(logos: SpecLogo[] | undefined): Branding[] {
       const color = a.color === 'measured' ? g.colour : a.color;
       out.push({
         logo: a.logo,
+        ...(a.door ? { on: 'door' as const } : {}),
         at: [(x0 + x1) / 2, (y0 + y1) / 2],
         height: y1 - y0,
         // The measured width: several vinyls are drawn narrower or wider than the operator's file
@@ -135,8 +152,8 @@ export function electrostarBranding(logos: SpecLogo[] | undefined): Branding[] {
         width: x1 - x0,
         ...(g.car === 'next' ? { car: 'next' as const } : {}),
         ...(color ? { color } : {}),
-        // Looking forward from the cab, the left side is the near one.
-        ...(g.side === 'left' ? { sides: 'near' as const } : g.side === 'right' ? { sides: 'far' as const } : {}),
+        // Looking forward from the cab, the left side is the near one. What's on the doors is on both sides' alike.
+        ...(a.door ? {} : g.side === 'left' ? { sides: 'near' as const } : g.side === 'right' ? { sides: 'far' as const } : {}),
       });
     }
   }
@@ -158,12 +175,17 @@ export function electrostarLivery(l: SpecLivery, h: Heights): Livery {
   };
   const bands: Band[] = [];
   if (l.lowerBand && l.lower) bands.push({ lo: f(l.lowerBand[0]), hi: f(l.lowerBand[1]), color: l.lower });
-  if (l.lineY && l.line) bands.push({ lo: f(l.lineY[0]), hi: f(l.lineY[1]), color: l.line });
+  if (l.lineY && l.line) {
+    const line = { lo: f(l.lineY[0]), hi: f(l.lineY[1]), color: l.line };
+    if (l.lineX) bands.push(...l.lineX.map(([from, to]): Band => ({ ...line, from, to, car: 'cab' })), { ...line, car: 'next' });
+    else bands.push(line);
+  }
   if (l.orangeLine && l.orange) bands.push({ lo: f(l.orangeLine[0]), hi: f(l.orangeLine[1]), color: l.orange });
   const swooshes: Swoosh[] = (l.shapes ?? []).map((sh) => ({
     points: at(sh.poly),
     color: colour(sh.colour),
     ...(sh.car === 'next' ? { car: 'next' as const } : {}),
+    ...(sh.layer ? { layer: sh.layer } : {}),
   }));
   if (l.firstStrip && l.firstStripY && l.firstStripX) {
     const [y0, y1] = l.firstStripY;
@@ -172,16 +194,19 @@ export function electrostarLivery(l: SpecLivery, h: Heights): Livery {
       swooshes.push({ points: at([[x0, y0, 1], [x0, y1, 1], [x1, y1, 1], [x1, y0, 1]]), color: l.firstStrip });
     }
   }
+  if (l.seal !== undefined) swooshes.push(...cabSeams(l.seal, h));
   return {
     body: l.body,
     roof: l.roof,
     face: l.face ?? l.body,
     ...(l.doors ? { doors: l.doors } : {}),
+    ...(l.doorStripe ? { doorStripes: [l.doorStripe] } : {}),
     ...(l.glass ? { glass: l.glass } : {}),
-    ...(l.windowBandColour ? { windowBand: l.windowBandColour } : {}),
+    ...(l.ribbon ? { ribbon: l.ribbon } : l.windowBandColour ? { windowBand: l.windowBandColour } : {}),
     panel: YELLOW,
     bands,
     swooshes,
     branding: electrostarBranding(l.logos),
+    ...(l.numbers ? { numbers: l.numbers } : {}),
   };
 }

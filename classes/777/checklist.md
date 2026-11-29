@@ -1,5 +1,11 @@
 # Class 777 METRO, Merseyrail: detail checklist
 
+Compared again on 29 November 2026 with the photographs in SOURCES.md, side on and at
+the angle the pictures are drawn from, for Merseyrail: dimensions,
+front, doors, windows, paint, marks, underframe and roof. The numbers are in
+`spec.json` with their sources in `trace`. The rows below are from October and
+describe the render of then.
+
 From Commons photos: 777 023 at Liverpool Central (front three-quarter,
 lamps lit), 777 021 at Ormskirk (bodyside and doors, close), 777 023 at
 Hoylake, 777 014 at James Street. Compared with our render 777-ME (hero and

@@ -1,10 +1,11 @@
 import { Resvg } from '@resvg/resvg-js';
 
 import type { Car, ClassArt, Form, Livery, Pt, Swoosh } from '../model/types';
-import { bodyside, cantrailBand, type DoorPlace, nextStartOf } from './layout';
+import { colourOf } from './colour';
+import { bodyside, cantrailBand, carIndex, carsOf, type DoorPlace } from './layout';
 import { check, fillet, findings, frontShape, line, paintShape, type Poly, RADIUS, roundRect, shape } from './outline';
 import { encodePng } from './png';
-import { noseHalfWidth, noseOf, section } from './shell';
+import { noseHalfWidth, noseOf } from './shell';
 
 // The livery and the shapes on the body, painted flat as textures that the
 // renderer projects onto the shell: the side view across both flanks, the
@@ -36,6 +37,9 @@ export type Textures = {
   files: Record<string, Uint8Array>;
 };
 
+
+/** The rubber round a door. */
+const SEAL = '#17191B';
 
 type Shape = { d: string; color?: string; opacity?: number; stroke?: number; raw?: string };
 
@@ -92,8 +96,10 @@ function rgb(rgba: Uint8Array): Uint8Array {
 
 export function paint(art: ClassArt, form: Form, livery: Livery): Textures {
   const h = art.heights;
-  const nextStart = nextStartOf(art);
-  const sec = section(art, form);
+  const cars = carsOf(art);
+  const [last, lastStart] = cars[cars.length - 1];
+  /** Where the car ahead of one ends. */
+  const ahead = (i: number) => cars[i - 1][1] + cars[i - 1][0].length;
   const nose = noseOf(art, form);
   const noseWidth = noseHalfWidth(art, form);
   // Across a face, u is taken over the body as it is at that height, or at
@@ -102,7 +108,7 @@ export function paint(art: ClassArt, form: Form, livery: Livery): Textures {
   const faceWidth = (y: number) => noseWidth(Math.min(y, h.cantrail));
   const y0 = Math.min(0, nose.lowest - 0.2);
   const y1 = h.roof + 0.05;
-  const sideX1 = nextStart + art.next.length + 0.5;
+  const sideX1 = lastStart + last.length + 0.5;
   const side: Domain = {
     x0: SIDE_X0,
     x1: sideX1,
@@ -145,35 +151,53 @@ export function paint(art: ClassArt, form: Form, livery: Livery): Textures {
 
   // Colour: the bodies' paint, bands and shapes, like the drawn art's.
   const albedo: Shape[] = [{ d: rect(side.x0, side.y0, side.x1, side.y1, 'ground'), color: under }];
-  const paintCar = (lv: Livery, car: Car, x0: number, from: number, to: number) => {
-    const lead = x0 === 0;
+  const paintCar = (lv: Livery, car: Car, i: number, x0: number, from: number, to: number) => {
+    const lead = i === 0;
     albedo.push({ d: rect(from, h.bottom - 0.02, to, h.roof + 0.1, 'body'), color: lv.body });
     // The nose may come down below the skirt; it wears the body colour there.
-    if (lead && nose.lowest < h.bottom) albedo.push({ d: rect(from, nose.lowest - 0.05, Math.min(to, 4), h.bottom, 'chin'), color: lv.body });
-    for (const band of lv.bands ?? []) {
-      if (band.car === (lead ? 'next' : 'cab')) continue;
-      const [lo, hi] = [frac(band.lo), frac(band.hi)];
-      let [a, b, slant] = lead ? [band.from ?? from, band.to ?? to, band.slant ?? 0] : [from, to, 0];
-      // A long nose carries the cantrail line over its top as a decal; on
-      // the bodyside it starts where the nose's cap ends, under the decal's end.
-      const line = cantrailBand(art, lv);
-      if (lead && form.front?.cantrailLine && line && frac(band.lo) === line.lo) {
-        const y = (line.lo + line.hi) / 2;
-        a = Math.max(a, nose.P(y) + nose.Q(y) - 0.005);
+    if (lead && nose.lowest < h.bottom) albedo.push({ d: rect(from, nose.lowest - 0.05, Math.min(to, 4), h.bottom, 'chin'), color: lv.chin ?? lv.body });
+    // The livery's bands: broad ones first, lines over the shapes painted
+    // under the windows, and those above the cantrail, or lines across it,
+    // on the roof's paint.
+    const bands = (which: 'broad' | 'line' | 'roof') => {
+      for (const band of lv.bands ?? []) {
+        if (band.car !== undefined && (band.car === 'next' ? lead : carIndex(band.car) !== i)) continue;
+        const [lo, hi] = [frac(band.lo), frac(band.hi)];
+        const thin = hi - lo <= LINE;
+        const over = lo >= h.cantrail - 1e-6 || (thin && hi > h.cantrail + 1e-6);
+        if ((over ? 'roof' : thin ? 'line' : 'broad') !== which) continue;
+        // A band of the next car's own starts and ends where it says, from that car's front.
+        const own = !lead && band.car === 'next';
+        const [a0, b, slant] = lead
+          ? [band.from ?? from, band.to ?? to, band.slant ?? 0]
+          : [own && band.from !== undefined ? Math.max(from, x0 + band.from) : from, own && band.to !== undefined ? Math.min(to, x0 + band.to) : to, 0];
+        // A long nose carries the cantrail line over its top as a decal; on
+        // the bodyside it starts where the nose's cap ends, under the decal's end.
+        const line = cantrailBand(art, lv);
+        const decal = lead && form.front?.cantrailLine && line && lo === line.lo;
+        const y = line ? (line.lo + line.hi) / 2 : 0;
+        const a = decal ? Math.max(a0, nose.P(y) + nose.Q(y) - 0.005) : a0;
+        const corners: Poly = [[a, lo], [b, lo], [b, hi], [a + slant, hi]];
+        albedo.push({ d: path(check(fillet(corners, Math.min(RADIUS.edge, (hi - lo) / 2.5)), 'band')), color: band.color });
       }
-      const corners: Poly = [[a, lo], [b, lo], [b, hi], [a + slant, hi]];
-      albedo.push({ d: path(check(fillet(corners, Math.min(RADIUS.edge, (hi - lo) / 2.5)), 'band')), color: band.color });
-    }
+    };
+    bands('broad');
     const swooshes = (layer: 'under' | 'doors' | undefined) => {
       for (const swoosh of lv.swooshes ?? []) {
-        if ((swoosh.car ?? 'cab') !== (lead ? 'cab' : 'next') || swoosh.layer !== layer) continue;
-        const pts = swoosh.points.map((p) => [x0 + p[0], frac(p[1]), ...(p.length === 3 ? [1] : [])] as unknown as Pt);
-        if (swoosh.dotFade) albedo.push(...dotField(pts, swoosh.dotFade, swoosh.color));
+        if (carIndex(swoosh.car) !== i || swoosh.layer !== layer) continue;
+        // What reaches the front of the car behind goes on over its moulding: its own front edge moves, whatever slants stays.
+        const front = Math.min(...swoosh.points.map((p) => p[0]));
+        const carried = !lead && art.closure?.color === 'paint' && front < 0.05;
+        const along = (x: number) => (carried && x <= front + 0.01 ? Math.max(x0 + front - 1, ahead(i) + 0.02) : x0 + x);
+        const pts = swoosh.points.map((p) => [along(p[0]), frac(p[1]), ...(p.length === 3 ? [1] : [])] as unknown as Pt);
+        if (swoosh.discs) albedo.push(discs(swoosh.discs.map(([x, y, r]) => [x0 + x, frac(y), r] as const), swoosh.color));
+        else if (swoosh.dotFade) albedo.push(...dotField(pts, swoosh.dotFade, swoosh.color));
         else if (swoosh.dots) albedo.push(...dots(pts, swoosh.dots, swoosh.color));
         else albedo.push({ d: painted(pts, swoosh.radius ?? RADIUS.livery, 'livery shape'), color: swoosh.color });
       }
     };
     swooshes('under');
+    bands('line');
     if (lv.windowBand) {
       const [lo, hi] = car.window ?? h.window;
       const first = Math.min(...car.windows.map((w) => w[0]), ...car.doors.filter((d) => !d.cab).map((d) => d.x - d.w / 2));
@@ -181,13 +205,20 @@ export function paint(art: ClassArt, form: Form, livery: Livery): Textures {
       albedo.push({ d: rect(start, lo - 0.1, to, hi + 0.1, 'window band', RADIUS.window), color: lv.windowBand });
     }
     swooshes(undefined);
+    if (lv.ribbon) {
+      const [lo, hi] = car.window ?? h.window;
+      for (const [a, b] of bays(car)) albedo.push({ d: rect(x0 + a, lo - 0.09, x0 + b, hi + 0.09, 'ribbon', RADIUS.door), color: lv.ribbon });
+    }
+    if (car.seal) albedo.push({ d: rect(x0 + car.seal[0], h.bottom, x0 + car.seal[1], h.cantrail, 'seal', 0.005), color: SEAL });
     // The roof colour starts where the nose meets the roof.
     const roofFrom = lead ? art.nose.profile[art.nose.profile.length - 1][0] : from;
     albedo.push({ d: rect(roofFrom, h.cantrail, to, h.roof + 0.2, 'roof'), color: lv.roof });
+    if (lead && lv.dome) albedo.push({ d: rect(from, h.cantrail, roofFrom + 0.05, h.roof + 0.2, 'dome', 0.005), color: lv.dome });
+    bands('roof');
     // Logos and wordmarks, over the paint and the doors' colour.
     const marks = () => {
       for (const mk of lv.marks ?? []) {
-        if ((mk.car ?? 'cab') !== (lead ? 'cab' : 'next')) continue;
+        if (carIndex(mk.car) !== i) continue;
         const [a, b] = mk.x;
         const [lo, hi] = mk.y;
         const w = ((b - a) * SIDE_PPM).toFixed(1);
@@ -207,7 +238,22 @@ export function paint(art: ClassArt, form: Form, livery: Livery): Textures {
     }
     swooshes('doors');
     marks();
+    if (art.doorSeal) {
+      for (const door of layout.doors) {
+        if (!door.cab && door.lead === lead) albedo.push({ d: doorPath(door), stroke: art.doorSeal * SIDE_PPM, color: SEAL });
+      }
+    }
   };
+  /** A field of discs given one by one, in metres. */
+  const discs = (all: (readonly [number, number, number])[], color: string): Shape => ({
+    d: all
+      .map(([x, y, r]) => {
+        const k = (r * SIDE_PPM).toFixed(2);
+        return `M${X(x - r)} ${Y(y)}a${k} ${k} 0 1 0 ${(2 * +k).toFixed(2)} 0a${k} ${k} 0 1 0 ${(-2 * +k).toFixed(2)} 0Z`;
+      })
+      .join(''),
+    color,
+  });
   const dots = (pts: Pt[], size: number, color: string): Shape[] => {
     const inside = (x: number, y: number) => {
       let hit = false;
@@ -258,9 +304,17 @@ export function paint(art: ClassArt, form: Form, livery: Livery): Textures {
     return d ? [{ d, color }] : [];
   };
   const layout = bodyside(art);
-  const doorPath = (door: DoorPlace) => rect(door.x - door.w / 2, door.lo, door.x + door.w / 2, door.hi, 'door', RADIUS.door);
-  paintCar(livery, art.cab, 0, side.x0, art.cab.length + 0.01);
-  paintCar(coach, art.next, nextStart, nextStart - 0.01, side.x1);
+  // A hung door's leaves are solids: the paint runs a pixel past them, so it covers their edges too.
+  const PAST = 1 / SIDE_PPM;
+  const doorPath = (door: DoorPlace) =>
+    door.hung
+      ? rect(door.x - door.w / 2 - PAST, door.lo - PAST, door.x + door.w / 2 + PAST, door.hi + PAST, 'door', (door.leafRadius ?? 0.03) + PAST)
+      : rect(door.x - door.w / 2, door.lo, door.x + door.w / 2, door.hi, 'door', door.set ? (door.leafRadius ?? RADIUS.door) : RADIUS.door);
+  for (const [i, [car, x0]] of cars.entries()) {
+    if (i === 0) paintCar(livery, car, i, x0, side.x0, car.length + 0.01);
+    // A moulding between the cars is the car behind's, so its paint starts at the one ahead.
+    else paintCar(coach, car, i, x0, art.closure?.color === 'paint' ? ahead(i) + 0.02 : x0 - 0.01, side.x1);
+  }
 
   // Glass, seams and louvres on the bodysides.
   const glass: Shape[] = [];
@@ -272,6 +326,8 @@ export function paint(art: ClassArt, form: Form, livery: Livery): Textures {
     seams.push({ d, stroke: 0.03 * SIDE_PPM, opacity: 0.6 });
   };
   for (const door of layout.doors) {
+    // A hung door's edges and joint are modelled, and a set-in one's.
+    if (door.hung || door.set) continue;
     seams.push({ d: doorPath(door), stroke: 0.035 * SIDE_PPM });
     if (door.leaves === 2) seams.push({ d: rect(door.x - 0.012, door.lo, door.x + 0.012, door.hi, 'door joint', 0.012) });
     // A cab door's handle, recessed into the leaf near its trailing edge.
@@ -284,7 +340,23 @@ export function paint(art: ClassArt, form: Form, livery: Livery): Textures {
   for (const p of layout.panes) {
     pane(Array.isArray(p) ? curve(p, RADIUS.window, 'cab window') : rect(p.x0, p.y0, p.x1, p.y1, 'window', Math.max(p.r, 0.03)));
   }
-  for (const [car, x0] of [[art.cab, 0], [art.next, nextStart]] as const) {
+  for (const [car, x0] of cars) {
+    const doors = layout.doors.filter((d) => d.x > x0 && d.x < x0 + car.length).sort((a, b) => a.x - b.x);
+    // On the leading car they start behind the cab: at its door, or where the nose ends.
+    const start = x0 ? x0 + 0.1 : doors[0]?.cab ? doors[0].x - doors[0].w / 2 : art.nose.profile[art.nose.profile.length - 1][0];
+    const ends = [start, ...doors.flatMap((d) => [d.x - d.w / 2, d.x + d.w / 2]), x0 + car.length - 0.1];
+    for (const y of art.joints ?? []) {
+      for (let k = 0; k < ends.length; k += 2) {
+        if (ends[k + 1] - ends[k] > 0.05) seams.push({ d: rect(ends[k], y - 0.006, ends[k + 1], y + 0.006, 'panel joint', 0.004), opacity: 0.55 });
+      }
+    }
+    for (const f of car.fittings ?? []) {
+      if (f.kind === 'outline') seams.push({ d: rect(x0 + f.x - f.w / 2, f.y - f.h / 2, x0 + f.x + f.w / 2, f.y + f.h / 2, 'plated window', 0.06), stroke: 0.02 * SIDE_PPM, opacity: 0.7 });
+    }
+    if (art.ribs) {
+      const from = x0 ? x0 + 0.1 : art.ribs.from;
+      for (const y of art.ribs.at) seams.push({ d: rect(from, y - 0.008, x0 + car.length - 0.1, y + 0.008, 'roof rib', 0.004), opacity: 0.4 });
+    }
     for (const [from, to] of car.louvres ?? []) {
       for (let x = from; x < to - 0.05; x += 0.16) louvres.push({ d: rect(x0 + x, h.window[0] - 0.1, x0 + x + 0.07, h.window[1], 'louvre', RADIUS.fitting) });
     }
@@ -308,7 +380,7 @@ export function paint(art: ClassArt, form: Form, livery: Livery): Textures {
   // u across the body at that height, 0 one side and 1 the other.
   const onFront = (pts: Pt[], radius: number, name: string, paint = false) => fpath(frontShape(pts, faceWidth, radius, name, paint));
   const frontLine = (pts: Pt[], name: string) =>
-    fpath(line(pts.map(([u, y]) => [(u - 0.5) * 2 * faceWidth(y), y] as Pt), name), false);
+    fpath(line(pts.map(([u, y, corner]) => (corner ? [(u - 0.5) * 2 * faceWidth(y), y, 1] : [(u - 0.5) * 2 * faceWidth(y), y]) as Pt), name), false);
   const view = form.front ?? face;
   const frontLayers = {
     panel:
@@ -322,10 +394,13 @@ export function paint(art: ClassArt, form: Form, livery: Livery): Textures {
     lines: (view?.lines ?? []).map((p) => ({ d: frontLine(p, 'front joint'), stroke: 0.03 * FRONT_PPM })),
   };
   // Painted areas on a flat face in colours of their own: a line of the
-  // livery across it, say. A long nose lays its shapes on as decals.
+  // livery across it, say. A long nose lays its shapes on as decals, all but
+  // the crown of its dome, which they stop short of.
   const frontPaint: Shape[] = form.front
-    ? []
-    : (face?.shapes ?? []).map((sh) => ({ d: onFront(sh.pts, sh.radius ?? RADIUS.livery, 'front shape', true), color: sh.color === 'under' ? under : sh.color }));
+    ? livery.dome
+      ? [{ d: fpath([[-2, livery.domeFrom ?? h.roof - 0.12], [2, livery.domeFrom ?? h.roof - 0.12], [2, h.roof + 0.3], [-2, h.roof + 0.3]]), color: livery.dome }]
+      : []
+    : (face?.shapes ?? []).map((sh) => ({ d: onFront(sh.pts, sh.radius ?? RADIUS.livery, 'front shape', true), color: colourOf(livery, sh.color) }));
 
   const s = (shapes: Shape[]) => grey(rasterise(side, shapes, '#000'));
   const f = (shapes: Shape[]) => grey(rasterise(front, shapes, '#000'));
@@ -417,7 +492,7 @@ export function paint(art: ClassArt, form: Form, livery: Livery): Textures {
     const near = (a: number[], b: number[]) => Math.max(...a.map((v, i) => Math.abs(v - b[i]))) < 12;
     const bad: string[] = [];
     for (const sh of (face?.shapes ?? []).filter((x) => x.wraps)) {
-      const colour = sh.color === 'under' ? under : sh.color;
+      const colour = colourOf(livery, sh.color);
       if (!colour.startsWith('#') || colour.length !== 7) continue;
       const pts = sh.pts.map(([u, y]) => [(u - 0.5) * 2 * faceWidth(y), y] as [number, number]);
       const edge = pts.filter(([z]) => Math.abs(z) >= faceWidth(h.bottom) - 0.03);
@@ -453,6 +528,27 @@ export function paint(art: ClassArt, form: Form, livery: Livery): Textures {
   };
   return { side, sideNose: noseDomain, front, files };
 }
+
+/**
+ * A car's bays, where a ribbon of glazing runs: between its doors, each from
+ * the first window to the last, on to the door where that's near by.
+ */
+function bays(car: Car): [number, number][] {
+  const [PAD, GAP_TO_DOOR, REACH] = [0.1, 0.14, 0.6];
+  const doors = car.doors.map((d) => [d.x - d.w / 2, d.x + d.w / 2] as const).sort((p, q) => p[0] - q[0]);
+  const windows = car.windows.filter((w) => !w[3]).map(([a, b]) => [a, b] as const).sort((p, q) => p[0] - q[0]);
+  const starts = [-Infinity, ...doors.map((d) => d[1])];
+  const ends = [...doors.map((d) => d[0]), Infinity];
+  return starts.flatMap((from, i): [number, number][] => {
+    const own = windows.filter(([a, b]) => a >= from && b <= ends[i]);
+    if (!own.length) return [];
+    const [first, last] = [own[0][0], own[own.length - 1][1]];
+    return [[first - from < REACH ? from + GAP_TO_DOOR : first - PAD, ends[i] - last < REACH ? ends[i] - GAP_TO_DOOR : last + PAD]];
+  });
+}
+
+/** A band no higher than this (metres) is a line, over the shapes painted under the windows. */
+const LINE = 0.09;
 
 /** One layer of a mask, nearest pixel to a point in metres. */
 function sampleMask(mask: Uint8Array, domain: Domain, x: number, y: number, ppm: number): number {

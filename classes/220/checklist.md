@@ -1,5 +1,11 @@
 # Class 220 Voyager, CrossCountry: detail checklist
 
+Compared again on 29 November 2026 with the photographs in SOURCES.md, side on and at
+the angle the pictures are drawn from, for CrossCountry: dimensions,
+front, doors, windows, paint, marks, underframe and roof. The numbers are in
+`spec.json` with their sources in `trace`. The rows below are from October and
+describe the render of then.
+
 From Commons photos: 220 022 at Southampton Central, June 2026 (front
 three-quarter, close, maroon and silver), and 220 at Reading, April 2026
 (front three-quarter, in the red refresh with the cream X that is spreading

@@ -1,5 +1,11 @@
 # Class 68, Chiltern Railways: detail checklist
 
+Compared again on 29 November 2026 with the photographs in SOURCES.md, side on and at
+the angle the pictures are drawn from, for Chiltern: dimensions,
+front, doors, windows, paint, marks, underframe and roof. The numbers are in
+`spec.json` with their sources in `trace`. The rows below are from October and
+describe the render of then.
+
 From Commons photos: 68012 at Marylebone (front three-quarter, close, standard
 Chiltern grey), 68014 at Warwick Parkway (front three-quarter, close; in a
 non-standard teal "Greener Future" HVO livery, so used for shape and lamps

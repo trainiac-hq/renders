@@ -1,5 +1,11 @@
 # Class 755 FLIRT bi-mode, Greater Anglia: detail checklist
 
+Compared again on 29 November 2026 with the photographs in SOURCES.md, side on and at
+the angle the pictures are drawn from, for Greater Anglia: dimensions,
+front, doors, windows, paint, marks, underframe and roof. The numbers are in
+`spec.json` with their sources in `trace`. The rows below are from October and
+describe the render of then.
+
 From Commons photos: 755 334 at Chappel, March 2024 (head on, tail lamps
 lit), 755 104 at Brantham, March 2026. The front is the 745's; lamp detail
 also checked on 745 009 at Colchester. Compared with our render 755-LE (hero and

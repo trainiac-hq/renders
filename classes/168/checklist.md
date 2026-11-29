@@ -1,5 +1,11 @@
 # Class 168 Clubman, Chiltern Railways: detail checklist
 
+Compared again on 29 November 2026 with the photographs in SOURCES.md, side on and at
+the angle the pictures are drawn from, for Chiltern: dimensions,
+front, doors, windows, paint, marks, underframe and roof. The numbers are in
+`spec.json` with their sources in `trace`. The rows below are from October and
+describe the render of then.
+
 From Commons photos: 168216 at Bicester North (front, close; read for the
 lamps), 168002 at Bicester North (three-quarter). Phase 2/3 Turbostar-style
 cab. Compared against out/renders/168-CH-hero.png, -plate.png and -ids.png

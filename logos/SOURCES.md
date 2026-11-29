@@ -1,17 +1,19 @@
 # Logos and wordmarks
 
-The operators' own artwork, laid on the trains where the real ones carry
-it (`Livery.branding`, `pipeline/branding.ts`). Each file is one piece of
-artwork as an SVG; Blender builds it from the SVG's curves
-(`pipeline/blender/branding.py`), so it stays sharp at any render size.
+The operators' own artwork, and marks drawn here, laid on the trains where
+the real ones carry them (`Livery.branding`, `pipeline/branding.ts`). Each
+file is one piece of artwork as an SVG; Blender builds it from the SVG's
+curves (`pipeline/blender/branding.py`), so it stays sharp at any render size.
 
 The first set (one per operator, named by ATOC code) was copied from the
 Trainiac app (`apps/mobile/assets/operators/`, made by its
 `scripts/fetch-operator-logos.ts`), which downloaded each file below and
 optimised it with SVGO. Those were fitted to the app's dark badge tiles, so
 most are recoloured white: a placement gives the colour the train wears
-(`color`). Add others (a wordmark, a class's own emblem, "First class") as
-`<ATOC>-<what>.svg`, listed here with their source and licence.
+(`color`). A mark made of one of these files (its shapes in other colours,
+some of them alone, or set on one line) is made as a train is built, by
+`liveries/marks.ts`, and has no file here. Add others (a wordmark, a class's
+own emblem, "First class") as `<ATOC>-<what>.svg`, listed below.
 
 The logos are trademarks of their operators and are used only to depict
 the real trains. Files marked "Fair use" are non-free on English
@@ -46,70 +48,77 @@ originality there, which does not affect their trademark status.
 | CS | [CaledonianSleeper.svg](https://en.wikipedia.org/wiki/File:CaledonianSleeper.svg) | English Wikipedia | Fair use |
 | LM | [West Midlands Railway full logo.svg](https://en.wikipedia.org/wiki/File:West_Midlands_Railway_full_logo.svg) | English Wikipedia | Fair use |
 | IL | [IslandLineFirst.svg](https://en.wikipedia.org/wiki/File:IslandLineFirst.svg) | English Wikipedia | PD |
+| GN | [GreatNorthernLogo.svg](https://en.wikipedia.org/wiki/File:GreatNorthernLogo.svg), tidied (ids and Illustrator markup dropped) | English Wikipedia | PD (textlogo) |
+| CT | [Caltrain logo.svg](https://commons.wikimedia.org/wiki/File:Caltrain_logo.svg), recoloured to the photos: the cab's red circle, near-black "Cal" | Commons | Public domain (text logo); Caltrain's trademark |
 
-Artwork no one publishes (a class's own lettering, "First class") is traced
-off a reference photo with `scripts/accuracy/trace_logo.py` and listed here
-with that photo, its author and licence.
-### Added for the Electrostars
+## Made of those files before `liveries/marks.ts`
 
-Made from the files above or drawn for the bodyside vinyls, text turned into
-paths (Blender draws only paths). Generators are outside the repository; what
-each does is below so it can be redone.
-
-| File | Made from | Licence |
-| ---- | --------- | ------- |
-| GN.svg | [GreatNorthernLogo.svg](https://en.wikipedia.org/wiki/File:GreatNorthernLogo.svg), English Wikipedia, tidied (ids and Illustrator markup dropped) | PD (textlogo) |
-| SE-wordmark.svg | SE.svg with "south" white (#F0F0F0), as carried on the navy trains | as SE |
+| File | Made of | Licence |
+| ---- | ------- | ------- |
+| SE-wordmark.svg, SE-light.svg | SE.svg with "south" white, as carried on the navy trains | as SE |
 | GX-big-top.svg, GX-big-foot.svg | GX.svg's letters fitted to the 387's measured 3.40 x 1.94 m "GX", less the window band (1.73-2.90 m) laid over their middle: the tops and the feet | as GX |
-| GX-text.svg | traced (scripts/accuracy/trace_logo.py) off [Gatwick Express at Victoria, 21 February 2026.jpg](https://commons.wikimedia.org/wiki/File:Gatwick_Express_at_Victoria,_21_February_2026.jpg) (hugh llewelyn), 387 cab car left side, square on; quad 2136,1646 3244,1647 3244,1721 2136,1720 | photo CC BY-SA 4.0 (see classes/387/SOURCES.md) |
-| GW-text.svg | "Great Western Railway", italic serif (Georgia) | drawn |
-| first-class.svg | "First Class" in a white box with a black frame (Helvetica): the only photo of it (379018, g018) gives it 110 px wide, too coarse to trace | drawn |
-| HX-door.svg, HX-logo.svg | the Heathrow Express roundel (ring and hourglass X) with "Heathrow Express" (Helvetica) | drawn |
 | LE-wordmark.svg | LE.svg with its outlines flattened into simple polygons (Blender's importer leaves its self-crossing "g" unfilled) | as LE |
+| SW-wordmark.svg, SW-wordmark-navy.svg | the glyphs of SW.svg set on one line, arrow first, as the bodyside carries them; white for the cab car, navy (#1C273B) for car 2 | as SW |
+| ME-roundel.svg | ME.svg's disc and M alone, in the colours the 507/508 front carries (classes/507 samples) | as ME |
+| NT-n.svg | NT.svg's roundel alone (the disc with the n cut out) | as NT |
 
-### Added for the Desiros
+## Drawn here
 
-| File | Made from | Licence of the source |
-| ---- | --------- | --------------------- |
-| SW-roundel | traced (`trace_logo.py`, light ink, the arrow's paths then filled #4EC1FF as sampled on 450031) off [450028, Fratton Depot, May 20th 2026](https://commons.wikimedia.org/wiki/File:450028,_Fratton_Depot,_May_20th_2026.jpg) by Southsea_Matt | CC BY-SA 4.0 |
-| SW-wordmark, SW-wordmark-navy | the glyphs of SW.svg (above) set on one line, arrow first, as the bodyside carries them; white for the cab car, navy (#1C273B) for car 2 | Fair use (SW.svg) |
-| SE-light | SE.svg (above) with "south" white instead of navy, as the 707's navy bodyside carries it | Public domain (SE.svg) |
-| EM-electrics, EM-front | lettering ("EMR ELECTRICS" on the 360's bodyside, "EMR" on its face) set in Inter SemiBold (SIL Open Font License, the copy Blender ships) to the proportions of the EMR 360 diagram and 360105 (Commons) | OFL (Inter) |
-| GN-label | the 717's bodyside label: "Great Northern" set in Inter Bold (OFL) and squeezed across, in a dark purple box with a two-blue pennant, drawn to [Class 717 023 Great Northern at Finsbury Park](https://commons.wikimedia.org/wiki/File:Class_717_023_Great_Northern_at_Finsbury_Park.jpg) | OFL (Inter) |
-| EM-luton | "LUTON AIRPORT EXPRESS" stacked, set in Inter Bold (OFL) as 360115 and 360105 (Commons) carry it by the cab door | OFL (Inter) |
-| LM-W | the LNR "W" emblem, traced (`trace_logo.py`, light ink) off [350126 at Crewe](https://commons.wikimedia.org/wiki/File:350126_at_Crewe.jpg) | CC BY 4.0 |
+Nothing in these is traced off a photograph's pixels. "Drawn by us": straight
+and curved shapes of our own, a photograph of the train beside them. "Inter
+outlines": letters of Inter as Blender ships it, and "STIX outlines": letters
+of STIX Two Text, both under the SIL Open Font License 1.1, turned into
+outlines (Blender fills only outlines, and one that crosses itself loses
+parts, so they are drawn clean). The marks they show are their owners';
+London's are left off by `TFL_MARKS` in `liveries/tfl.ts`.
 
-### Added for the DMUs
-| SW-oneline, SW-arrow | traced (wordmark and arrow separately) from [GBR London South Western Railway Class 159 159002 Vauxhall 2025-06-16](https://commons.wikimedia.org/wiki/File:%5BGBR%5D_London_South_Western_Railway_Class_159_159002_Vauxhall_2025-06-16.jpg) (classes/159/refs) with scripts/accuracy/trace_logo.py: the one-line arrow and wordmark on the 159 bodyside | Commons | photo CC BY-SA; the artwork is SWR's trademark |
-| EM-regional | traced from the EMR Class 158 diagram (classes/158/refs/Class-158-East-Midlands-Railway-Diagram.png) | Commons | diagram CC BY-SA; lettering EMR's |
-| LM-west, LM-railway | traced from the WMR Class 172 diagram (classes/172/refs) | Commons | diagram CC BY-SA; WMR's wordmark |
-| SN-first | traced from the Southern Class 171 diagram (classes/171/refs) | Commons | diagram CC BY-SA |
-
-### Added for the BR EMUs and Voyagers
-
-| File | Made from | Licence |
-| ---- | --------- | ------- |
-| ME-roundel.svg | ME.svg's disc and M alone (paths 1 and 4), in the colours the 507/508 front carries (disc #4D5B58, M #F9BF56; classes/507 samples) | as ME |
-| NT-n.svg | NT.svg's roundel alone (the disc with the n cut out), filled by a placement `color` (the 769's coloured discs) | as NT |
-| NT-n-orange.svg | NT.svg's disc in orange (#FFC472, sampled on 319366, classes/319/samples.json) with the n in white, as on the 319s | as NT |
-| NT-n-teal.svg | NT.svg's disc in teal (#2CBED0, sampled on 319366, classes/319/samples.json) with the n in white, as on the 319s | as NT |
-| NT-n-purple.svg | NT.svg's disc in purple (#8B5477, sampled on 319366, classes/319/samples.json) with the n in white, as on the 319s | as NT |
-| SW-wordmark-455.svg (the 455/456 trace; SW-wordmark.svg is the Desiros' set glyphs) | traced (scripts/accuracy/trace_logo.py) off [Class 455 December 25 cf 01.jpg](https://commons.wikimedia.org/wiki/File:Class_455_December_25_cf_01.jpg) (Secretlondon, CC BY 4.0): the one-line SWR wordmark the 455/456 bodysides carry (SW.svg is the stacked logo) | photo CC BY 4.0 |
-| EM-letters.svg | 'E M R' spaced bold capitals as on the 222's cab car (p003, classes/222) | drawn |
-| GC-bodyside.svg | traced (trace_logo.py) off [50901 Adelante of Grand CEntral at Maxey LC 111124.jpg](https://commons.wikimedia.org/wiki/File:50901_Adelante_of_Grand_CEntral_at_Maxey_LC_111124.jpg) (kitmasterbloke), quad 982,587 1095,587 1095,697 982,697: the stacked emblem and wordmark the 180s carry | photo CC BY 2.0 |
-
-### Added for the Aventras and Civitys
-
-| File | Made from | Licence |
-| ---- | --------- | ------- |
-| SW-arterio | traced (`trace_logo.py`, light ink, aspect 3.7) off [Reading - SWR 701008 Waterloo service](https://commons.wikimedia.org/wiki/File:Reading_-_SWR_701008_Waterloo_service.JPG); the A's fading left leg drawn as one stroke | see classes/701/SOURCES.md |
-| XR-345-number | the 345's skirt number set in Inter SemiBold (OFL) to the proportions on Elizabeth-Line-Class-345-EMU (Commons) | OFL (Inter) |
-
-### Added for the Caltrain KISS
-
-| File | Made from | Licence |
-| ---- | --------- | ------- |
-| CT.svg | [Caltrain logo.svg](https://commons.wikimedia.org/wiki/File:Caltrain_logo.svg), recoloured to the photos: the cab's red circle, near-black "Cal" | Public domain (text logo); Caltrain's trademark |
-| CT-308.svg, CT-308-grey.svg | the unit number, set in Seravek (macOS system font) as outlines, in the cab-side white and the far-end grey | outlines of a system font; check before relicensing |
-| Stadler.svg | the builder's wordmark on the skirt, set in Helvetica Neue Bold (macOS system font) as outlines, Stadler blue | outlines of a system font; Stadler's trademark |
-| CT-dest.svg | the LED destination sign at the top of the windscreen ("622 TAMIEN", as photographed on 330): a 5x7 dot matrix drawn here | drawn |
+| File | What it is | How |
+| ---- | ---------- | --- |
+| AW-67-DB.svg | the DB badge on the 67's side: its frame drawn by us, its letters Inter | Inter outlines |
+| AW-67025.svg, CH-68022.svg, CS-73967.svg, CS-92014.svg, GR-91127.svg, SR-43012.svg | the locomotives' numbers | Inter outlines |
+| AW-metro.svg | the three red chevrons and Metro as the 398's and 756's sides carry them | drawn by us |
+| CT-308.svg, CT-308-grey.svg | the KISS's unit number, in the cab-side white and the far-end grey | Inter outlines |
+| CT-dest.svg | the KISS's LED sign ("622 TAMIEN", as photographed on 330), a 5x7 dot matrix | drawn by us |
+| CT-lamps.svg | the two lamps in the black over the KISS's sign | drawn by us |
+| DL-roundel.svg, DL-roundel-B23.svg, DL-roundel-plain.svg | the DLR's roundel as the B07's and B23's sides carry it, and without its letters as on the B23's face | drawn by us |
+| DL-no-*.svg, DL-web.svg | the DLR's car numbers and tfl.gov.uk/dlr, after those on 120 and 211 | drawn by us |
+| DL-dest-*.svg | the DLR's destinations in dots, likewise | drawn by us |
+| EM-connect.svg, EM-east.svg, EM-front.svg, EM-luton.svg | EMR CONNECT, EAST MIDLANDS RAILWAY, EMR and LUTON AIRPORT EXPRESS as the 360 carries them | Inter outlines |
+| EM-intercity.svg, EM-railway-line.svg, EM-regional.svg | EMR INTERCITY, EAST MIDLANDS RAILWAY and EMR REGIONAL as the 222, 810, 158 and 170 carry them | Inter outlines |
+| EM-letters.svg | 'E M R' in spaced bold capitals as on the 222's cab car | Inter outlines |
+| first-class.svg | "First Class" in a white box with a black frame (379018) | Inter outlines |
+| GC-bodyside.svg | Grand Central's winged disc and the name under it, as the 180s and 221s carry it (221142) | drawn by us |
+| GN-label.svg | the 717's bodyside label: "Great Northern" in a dark purple box with a two-blue pennant (717023) | Inter outlines |
+| GR-azuma.svg | AZUMA as on the 800 and 801 | drawn by us |
+| GW-57605-plate.svg | the 57's nameplate, "Totnes Castle", its frame drawn by us | Inter outlines |
+| GW-text.svg | "Great Western Railway" in a serif italic | STIX outlines |
+| GX-text.svg | GATWICK EXPRESS along the 387's side | Inter outlines |
+| HT-paragon.svg, HT-plate.svg | the Paragon badge and 802303's plate, "Land of Green Ginger", as the 802's side and nose carry them, their frames drawn by us | Inter outlines |
+| HX-roundel.svg | the Heathrow Express roundel: a ring and an hourglass X | drawn by us |
+| HX-door.svg, HX-logo.svg | the same roundel with "Heathrow Express" | Inter outlines |
+| IL-front.svg, IL-line.svg | Island Line's name and arrow, in two lines on the 484's front and on one line on its side | drawn by us |
+| LD.svg | lumo as on the 803 and 222 | drawn by us |
+| LD-222605.svg | "222 605" as 222605 carries it on its skirt | Inter outlines |
+| LM-bletchley.svg, LM-marston.svg | "Bedford-Bletchley" and "Marston Vale" as 150139 carries them | Inter outlines |
+| LM-northwestern.svg | London Northwestern Railway's mark as the 350 carries it: the W drawn by us, three lines of lettering | Inter outlines |
+| LM-W.svg | the W alone | drawn by us |
+| LT-roundel.svg, LT-roundel-plain.svg | the Underground's roundel, a ring and a bar with UNDERGROUND on it, to the proportions of the one on car 205 ([line scan by Daniel Lu](https://commons.wikimedia.org/wiki/File:London_Underground_Piccadilly_line_1973_Tube_Stock_line_scan_profiles_01_dllu.jpg)), and without the word as on the 2024's end door | drawn by us |
+| LT-no-*.svg | the Underground's car numbers, their figures after those on car 205 | drawn by us |
+| LT-line-*.svg | lines' names as their trains carry them (the Jubilee's plate, the Victoria's strip, the Bakerloo's board) | drawn by us |
+| LT-dest-*.svg, LT-set-*.svg | destinations and set numbers in dots, each line as tall, as wide and as thick as on photographs of its train; the Bakerloo's destination in letters | drawn by us |
+| ME-bike.svg | the bicycle sign on the 777 | drawn by us |
+| SE-city-beam.svg | CITY BEAM and its skyline as the 707 carries them | drawn by us |
+| SE-javelin.svg, SE-runner.svg | the 395's Javelin lettering and athlete | drawn by us |
+| SN-first.svg | "First class" as the 377 and 171 carry it | Inter outlines |
+| SR-inter7city.svg | the Inter7City lettering, its dotted 7 drawn by us | Inter outlines |
+| SR-skyline.svg | the skyline on the near side of an Inter7City power car (castle, horseman on his rock, tower, crane, arch), drawn beside [43147 ScotRail Inter 7 Cities HST Set at Perth.jpg](https://commons.wikimedia.org/wiki/File:43147_ScotRail_Inter_7_Cities_HST_Set_at_Perth.jpg) (kitmasterbloke) | drawn by us |
+| Stadler.svg | the builder's name on the KISS's skirt | Inter outlines |
+| SW-701-number.svg, XR-345-number.svg | the 701's and the 345's numbers | Inter outlines |
+| SW-arrow.svg | South Western Railway's arrow | drawn by us |
+| SW-arterio.svg | Arterio as the 701 carries it, its A drawn by us | Inter outlines |
+| SW-roundel.svg | SW over the arrow and R, the arrow drawn by us | Inter outlines |
+| TM-roundel.svg | the trams' roundel with TRAMS on its bar, as on 2545 and 2552 | drawn by us |
+| TM-no-*.svg | the trams' numbers | drawn by us |
+| TM-dest-*.svg, TM-side-*.svg | the trams' destinations in dots, likewise | drawn by us |
+| VT-1.svg | the 1 in its ring by Avanti's first class windows | drawn by us |
+| XC-web.svg | crosscountrytrains.co.uk | Inter outlines |

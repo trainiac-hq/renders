@@ -1,5 +1,11 @@
 # Class 379 Electrostar, Greater Anglia: detail checklist
 
+Compared again on 29 November 2026 with the photographs in SOURCES.md, side on and at
+the angle the pictures are drawn from, for Great Northern and Greater Anglia: dimensions,
+front, doors, windows, paint, marks, underframe and roof. The numbers are in
+`spec.json` with their sources in `trace`. The rows below are from October and
+describe the render of then.
+
 From Commons photos: 379 017 at Bishops Stortford, July 2021 (front, close;
 read for the lamps), 379 008 on a Stansted Express (front three-quarter).
 Compared against out/renders/379-LE-hero.png, -plate.png and -ids.png

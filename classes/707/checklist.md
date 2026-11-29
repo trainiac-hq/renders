@@ -1,5 +1,11 @@
 # Class 707 Desiro City, Southeastern: detail checklist
 
+Compared again on 29 November 2026 with the photographs in SOURCES.md, side on and at
+the angle the pictures are drawn from, for Southeastern: dimensions,
+front, doors, windows, paint, marks, underframe and roof. The numbers are in
+`spec.json` with their sources in `trace`. The rows below are from October and
+describe the render of then.
+
 From Commons photos: 707 020 at London Bridge, April 2025 (front
 three-quarter, close), 707 015 at Lewisham, February 2024. The 707 uses the
 700 drawing. Compared with our render 707-SE (hero and plate). Ticked only

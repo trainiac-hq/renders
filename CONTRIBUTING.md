@@ -13,20 +13,26 @@
    This saves freely licensed photos to `classes/397/refs/` and lists every
    one in `classes/397/SOURCES.md`.
 
-2. **Geometry.** Add an entry to the family file it belongs to
-   (`classes/electric.ts`, `diesel.ts`, `hitachi.ts`, `loco.ts`), or start a
-   new file. Lengths are metres; x runs back from the nose tip, y up from the
-   rail head. See `model/types.ts` for every field. Start from a similar
-   class and change what differs:
-   - `heights`, `cab` and `next` (lengths, doors, windows, bogies, roof kit)
-     from a published side drawing or photo;
-   - `nose.profile`, the nose's silhouette from the side;
-   - `nose.face` for a flat or raked front, drawn head-on with `u` running
-     0–1 across the body;
-   - `form` for anything with a long nose: its plan (`setback`,
-     `squareness`) and its features head-on (`form.front`).
+2. **Spec.** Write `classes/397/spec.json`: the class and its liveries in
+   metres, as `DmuSpec` in `classes/dmu-spec.ts` says it (x back from the
+   nose tip, y up from the rail head, across from the centre line on the
+   face). Good ones to copy from: `333` (a flat electric), `745` (a raked
+   nose), `166` (a diesel), `800` (a long nose). It holds
+   - `model`: `heights`, `cab` and `next` (lengths, doors, windows, opening
+     lights, bogies, roof kit, what hangs under the floor), `nose.profile`
+     (its outline from the side), `form` (how round it is in plan, the
+     bodyside's shape) and `face` (the front drawn head-on);
+   - `liveries`: per operator, its colours, bands, painted shapes, logos
+     and lettering;
+   - `trace`: where every block was measured and what is unsure.
 
-3. **Fleet.** Add the class number and its operators to `classes/fleet.ts`.
+3. **Wiring.** Build it in its family file (`artFromSpec`; `longNose` in
+   `classes/longnose.ts` for a long nose), give the operators their
+   liveries (`liveryFromSpec` in `liveries/<ATOC code>.ts`), and add the
+   class number and its operators to `classes/fleet.ts`, its bogies and
+   coupler to `model/gear.ts` and how deep its doors stand in to
+   `model/doors.ts`. A railcar that runs alone says `single`, two cars
+   sharing a bogie `articulated`.
 
 4. **Checklist.** Write `classes/<code>/checklist.md`: every visible detail
    of the cab end and side, one line each, with its status. At least: nose
@@ -73,6 +79,11 @@ does not. The 377, 323 and 800 were done this way, and every class should be.
    to published heights, and cross-check against a photo along one line
    (a 1D projective fit through door edges; proportions up one vertical).
    Where a photo and the diagram disagree, the photo wins; write down why.
+   Never take heights between the skirt and the roof from a side drawing
+   alone: many are stretched there (the 150's bodyside was drawn 20% too
+   tall, the Electrostars' 17 cm too deep). Check the lower edge, the doors'
+   feet and tops, the windows and the cantrail on a photograph with the
+   rails in view, or on a side-on one against the scale along the car.
 5. **Spec.** Put every number in `spec.json` `model`, its source in `trace`.
    Build the class and its livery from the spec (`classes/electric.ts`
    `electrostar377`, `hunslet323`; `hitachi.ts` `iet800`).
@@ -123,10 +134,11 @@ from the nose tip. Add the operator to `liveries/index.ts` and its classes'
 
 ## Bogies and couplers
 
-Every class has had the same generic bogie and coupler. `model/gear.ts`
-holds the types that look different from a platform (bogies: `generic`,
-`inside-frame`; couplers: `generic`, `dellner`, `scharfenberg`, `bsi`,
-`tightlock`) and one table, `GEAR`, of which class runs on which:
+`model/gear.ts` holds the types that look different from a platform
+(bogies: `generic`, on outside frames, and `inside-frame`; couplers:
+`generic`, `dellner`, `scharfenberg`, `bsi`, `tightlock`; what hangs under
+the floor, third-rail shoes, skirts) and one table, `GEAR`, of which class
+runs on which:
 
 ```ts
 // model/gear.ts
@@ -136,12 +148,44 @@ export const GEAR = {
 ```
 
 Add your classes when you have photos of their gear (cite them in the
-spec.json `trace`); a class not in the table renders as before. A type's
+spec.json `trace`); a class not in the table gets the generic ones. A type's
 numbers are nominal: if your drawings disagree, refine the type (it is
 shared) or add one, with the Blender builder beside the others
 (`BOGIES` in `pipeline/blender/gear.py`, `typed_coupler` in
 `pipeline/blender/body.py`). `landmarks.py` reads the axle-end covers'
 offset from the type, so camera matches stay right.
+
+## The small things on the sides
+
+Only what a photograph shows, where it shows it: somebody who rides the
+train would see a guess.
+
+- `cab.fittings` and `next.fittings`: the amber lamps that light while a
+  door is open (`lamp`), and plates and marks bright enough to see
+  (`label`), each with its centre and size;
+- `cab.buttons` and `next.buttons`: the passenger doors' buttons, so far
+  from each door's centre, on the leaves or on the side by them;
+- `numbers` in a livery: the unit's number and other lettering, set in a
+  typeface rather than drawn;
+- `cab.handrails` and `next.handrails`: upright rails that stand off the
+  side, as an intercity unit's have either side of the cab door;
+- `cab.skirt` and `next.skirt`: on a class with panels between its bogies,
+  where their joints and their grilles are;
+- `joints` and `ribs`: creases along the bodyside and ribs along the roof,
+  by their heights; `doorSeal`: black rubber round the doors, where it's
+  wide enough to see;
+- `cab.cases` and `next.cases`: cases under the floor that stand out by
+  their colour or size;
+- a roof item of kind `cover`: a casing along the roof with slots low on
+  its sides; a unit less than 8 cm high (`pod` with a small `h`) lies on the
+  roof's curve in `roofKit`'s colour, with slots on its shoulders;
+- `closure`: what closes the gap between the cars: a panel, a moulding in
+  the car's own paint, or bellows of their own colour and size;
+- `ends`: how the car ends' sides lean in towards the joint;
+- `cab.seal`: the black rubber joint some have down the side by the cab door;
+- `next.running`: the wheels of a coach behind a locomotive;
+- `model/doors.ts`: how far in from the side the leaves of plug doors and
+  pocket doors stand.
 
 ## Snowploughs
 
@@ -158,8 +202,8 @@ unless given. pipeline/blender/body.py `plough()` builds it.
 Every train carries its operator's branding where the real one does (decided
 2026-10-05: every class x livery), measured like any other
 feature. The artwork is vector, one SVG per piece in `logos/` (`GW.svg`;
-add a wordmark or emblem as `GW-wordmark.svg`), with its source and licence
-in `logos/SOURCES.md`. A livery lists what it carries in `branding`; the
+add a wordmark or emblem as `GW-wordmark.svg`), with its source and licence,
+or how it was drawn, in `logos/SOURCES.md`. A livery lists what it carries in `branding`; the
 numbers come from the class's spec.json like everything else, with their
 source in `trace` (the 800 is the worked example: `classes/800/spec.json`
 `model.livery.branding` and `trace["livery.branding"]`):
@@ -179,6 +223,9 @@ source in `trace` (the 800 is the worked example: `classes/800/spec.json`
 '800': { ..., branding: spec800.model.livery.branding as unknown as Livery['branding'] },
 ```
 
+- Blender fills an outline even-odd, whatever the SVG says: one that crosses
+  itself, as the letters of a variable typeface do, comes out with parts
+  missing. Draw it clean first.
 - `at` is the artwork's centre: on a side, [x back from that car's front,
   y up]; on the front, [u across 0..1, y up]. `car: 'next'` puts it on the
   second car. `height` is the artwork's own height before `rotate`
@@ -199,12 +246,15 @@ source in `trace` (the 800 is the worked example: `classes/800/spec.json`
   or, where the camera was solved far from the cab, as proportions between
   door edges whose model positions are known. Height is safest against a
   door's height on the same photo.
+- A mark made of an operator's own file (its shapes in the colours a train
+  wears, some of them alone, or set on one line) goes into
+  `liveries/marks.ts`, which makes it as a train is built: no copy of it in
+  `logos/`.
 - No published artwork (a class's own lettering, "First class", an old
-  wordmark)? Trace it off a photo: `scripts/accuracy/trace_logo.py <photo>
-  --quad <the artwork's corners, reading order> --aspect <w/h> --out
-  logos/<ATOC>-<what>.svg` squares the box up, splits ink from paint, and
-  writes smoothed outlines (no pixel steps) plus a check image beside the
-  SVG. List the photo and its licence in `logos/SOURCES.md`.
+  wordmark)? Draw it: shapes of your own with the photograph beside you, and
+  letters as outlines of a typeface under the SIL Open Font License (Inter,
+  as Blender ships it, or STIX Two). Nothing is traced off a photograph's
+  pixels. Say in `logos/SOURCES.md` how it was made.
 - The check (`pipeline/branding.ts`) fails a missing file, and a side logo
   that reaches onto the nose's corner or a car end, off the bodyside, or
   over a door or window. Blender reports each piece it lays on, and a

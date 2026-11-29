@@ -34,7 +34,7 @@ function elizabeth345(): Livery {
     roof: l.roof,
     under: l.under,
     bands: [
-      { lo: f(l.skirtTop), hi: f(l.blueTop), color: l.blue, from: l.cabPurpleBlue, to: len + 1 },
+      { lo: f(l.skirtTop), hi: f(l.blueTop), color: l.blue, from: l.cabPurpleFoot, to: len + 1 },
       // The black skirt along the foot of every car.
       { lo: 0, hi: f(l.skirtTop), color: l.band },
       { lo: f(l.orangeLine[0]), hi: f(l.orangeLine[1]), color: l.orange },
@@ -44,18 +44,21 @@ function elizabeth345(): Livery {
     // The roundel on the grille, measured: the spec's model.livery.branding.
     branding: l.branding as unknown as Livery['branding'],
     doors: l.white,
-    doorStripes: [{ from: 0, to: l.hazardHalf, lo: 1.2, hi: 3.2, color: l.hazard }],
+    // The hazard zigzag on the leaves' meeting edges: black blobs on yellow.
+    doorStripes: [{ from: 0, to: l.hazardHalf / 2, lo: l.hazardY[0], hi: l.hazardY[1], color: '#1A1A1A' }, { from: l.hazardHalf / 2, to: l.hazardHalf + 0.025, lo: l.hazardY[0], hi: l.hazardY[1], color: l.hazard }],
     swooshes: [
       // The cab end's purple: a concave front edge sweeping down and forward, back to the cab door's rear edge.
-      { points: [[pf[0][0], below, 1], ...at(pf.slice(0, -1)), [pf[pf.length - 1][0], f(l.purpleTop), 1], [l.cabPurpleBlue, f(l.purpleTop), 1], [l.cabPurpleBlue, below, 1]], color: l.purple },
+      { points: [[pf[0][0], below, 1], ...at(pf.slice(1, -1)), [pf[pf.length - 1][0], f(l.purpleTop), 1], [l.cabPurpleBlue, f(l.purpleTop), 1], [l.cabPurpleFoot, below, 1]], color: l.purple },
       { points: [...at(l.rearPurple, true)], color: l.purple, radius: 0.02 },
+      // White behind it to the car's end (345043).
+      { points: [...at([l.rearPurple[3], l.rearPurple[2], [len + 0.5, l.rearPurple[2][1] + 0.02], [len + 0.5, l.rearPurple[3][1]]], true)], color: l.white, radius: 0.02 },
       // The black bumper carried round the corners and back along the side as a skirt, over the purple's foot;
       // its top level to where it starts down (a sharp point there, filleted: a smooth point would bulge the level run up).
       { points: [[l.bumperSide[0][0], -0.6, 1], [l.bumperSide[0][0], f(l.bumperSide[0][1]), 1], [l.bumperSide[1][0], f(l.bumperSide[1][1]), 1], [l.bumperSide[2][0], f(l.bumperSide[2][1]), 1], [l.bumperSide[2][0], -0.6, 1]] as Pt[], color: l.band, radius: 0.3 },
       cabBand,
       nextBand,
-      // The car behind starts white for a short way before its blue.
-      { points: [[-0.1, below, 1], [-0.1, f(l.blueTop), 1], [l.nextWhiteFront, f(l.blueTop), 1], [l.nextWhiteFront, below, 1]], color: l.white, car: 'next' },
+      // The car behind starts white, up to its blue, which begins on the same slant as its black.
+      { points: [[-0.6, below, 1], [-0.6, f(l.blueTop), 1], [nb0[0], f(l.blueTop), 1], [l.nextBlueFoot, below, 1]], color: l.white, car: 'next', radius: 0.02 },
     ],
   };
 }
@@ -63,13 +66,4 @@ function elizabeth345(): Livery {
 // Elizabeth line
 export const XR: Record<string, Livery> = {
   '345': elizabeth345(),
-  default: {
-    body: '#F2F2F2',
-    roof: '#C8CACD',
-    windowBand: '#2B2E3A',
-    bands: [{ lo: 0, hi: 0.18, color: '#1D2A6B' }],
-    doors: '#6950A1',
-    panel: 'none',
-    surround: '#14161B',
-  },
 };

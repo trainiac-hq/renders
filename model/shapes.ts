@@ -105,3 +105,50 @@ export function peanut(a: readonly [number, number, number], b: readonly [number
   out.push(mid([ax + ar * Math.cos(down), ay + ar * Math.sin(down)], [bx + br * Math.cos(down), by + br * Math.sin(down)], -1));
   return out;
 }
+
+/** How far an outline turns at a point before that point is a corner. */
+const CORNER = (32 * Math.PI) / 180;
+
+/**
+ * An outline as measured, its corners marked: where it turns sharply it has
+ * a corner, and a run of small turns is a curve through the points. One
+ * that marks its own corners is left as it is.
+ */
+export function corners(pts: readonly (readonly number[])[]): Pt[] {
+  if (pts.some((p) => p[2])) return pts.map((p) => (p[2] ? [p[0], p[1], 1] : [p[0], p[1]]) as Pt);
+  return pts.map((p, i) => {
+    const a = pts[(i + pts.length - 1) % pts.length];
+    const b = pts[(i + 1) % pts.length];
+    const turn = Math.atan2(b[1] - p[1], b[0] - p[0]) - Math.atan2(p[1] - a[1], p[0] - a[0]);
+    const by = Math.abs(Math.atan2(Math.sin(turn), Math.cos(turn)));
+    return (by > CORNER ? [p[0], p[1], 1] : [p[0], p[1]]) as Pt;
+  });
+}
+
+/**
+ * A measured outline of a few points as it is in metal: straight between
+ * its corners, each corner an arc of radius `r` (or as much of one as its
+ * edges leave room for). Points where it hardly turns are on a curve, and
+ * a point marked as a corner stays sharp.
+ */
+export function rounded(pts: readonly (readonly number[])[], r: number): Pt[] {
+  const n = pts.length;
+  const unit = (a: readonly number[], b: readonly number[]) => {
+    const d = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
+    return { x: (b[0] - a[0]) / d, y: (b[1] - a[1]) / d, d };
+  };
+  return pts.flatMap((p, i): Pt[] => {
+    if (p[2]) return [[p[0], p[1], 1]];
+    const into = unit(pts[(i + n - 1) % n], p);
+    const out = unit(p, pts[(i + 1) % n]);
+    const turn = Math.abs(Math.atan2(into.x * out.y - into.y * out.x, into.x * out.x + into.y * out.y));
+    if (turn <= CORNER) return [[p[0], p[1]]];
+    const reach = Math.min(r * Math.tan(turn / 2), 0.45 * into.d, 0.45 * out.d);
+    const at = (k: number): readonly [number, number] => (k < 0 ? [p[0] + into.x * k, p[1] + into.y * k] : [p[0] + out.x * k, p[1] + out.y * k]);
+    const [a, b] = [at(-reach), at(reach)];
+    // The arc's middle, on the line from the corner to the chord's middle.
+    const mid = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+    const share = 1 / (1 + Math.cos(turn / 2));
+    return [[a[0], a[1], 1], [p[0] + (mid[0] - p[0]) * share, p[1] + (mid[1] - p[1]) * share], [b[0], b[1], 1]];
+  });
+}

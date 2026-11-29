@@ -1,5 +1,11 @@
 # Class 92, Caledonian Sleeper: detail checklist
 
+Compared again on 29 November 2026 with the photographs in SOURCES.md, side on and at
+the angle the pictures are drawn from, for Caledonian Sleeper: dimensions,
+front, doors, windows, paint, marks, underframe and roof. The numbers are in
+`spec.json` with their sources in `trace`. The rows below are from October and
+describe the render of then.
+
 From Commons photos: 92014 at Glasgow Central (front three-quarter, close),
 92033 at Euston (side with the cab end). Each item is ticked only when a crop
 of the render beside the same area of a photo matches in shape, position,

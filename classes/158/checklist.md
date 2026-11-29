@@ -1,5 +1,11 @@
 # Class 158 Express Sprinter, Northern: detail checklist
 
+Compared again on 29 November 2026 with the photographs in SOURCES.md, side on and at
+the angle the pictures are drawn from, for Great Western, Northern, East Midlands, ScotRail, Transport for Wales and South Western: dimensions,
+front, doors, windows, paint, marks, underframe and roof. The numbers are in
+`spec.json` with their sources in `trace`. The rows below are from October and
+describe the render of then.
+
 From Commons photos: 158 849 at Welton (front three-quarter, close), 158 790
 at Saltaire (front), 158 755 at Huddersfield. Ticked only when a crop of the
 render beside the same area of a photo matches in shape, position, size and

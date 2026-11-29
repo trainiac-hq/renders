@@ -1,5 +1,11 @@
 # Class 444 Desiro, South Western Railway: detail checklist
 
+Compared again on 29 November 2026 with the photographs in SOURCES.md, side on and at
+the angle the pictures are drawn from, for South Western: dimensions,
+front, doors, windows, paint, marks, underframe and roof. The numbers are in
+`spec.json` with their sources in `trace`. The rows below are from October and
+describe the render of then.
+
 From Commons photos: 444 010 at Vauxhall, June 2025 (front three-quarter),
 444 043 at Weymouth (front three-quarter, close, tail lamp lit; read for the
 lamps). Compared against out/renders/444-SW-hero.png, -plate.png and

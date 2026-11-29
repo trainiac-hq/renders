@@ -28,6 +28,11 @@ import { CS } from './CS';
 import { LM } from './LM';
 import { IL } from './IL';
 import { CT } from './CT';
+import { DL } from './DL';
+import { LT } from './LT';
+import { TM } from './TM';
+import specGeneric from '../classes/generic/spec.json';
+import { liveryFromSpec, type DmuSpec } from '../classes/dmu-spec';
 
 // Liveries by operator (ATOC code), then by class code or family, with a
 // `default` for anything else the operator runs. Band heights are
@@ -35,6 +40,14 @@ import { CT } from './CT';
 // leading car are in metres from the nose tip. Each is read from photos
 // of the train as running in 2026: see SOURCES.md.
 
-export const liveries: Record<string, Record<string, Livery>> = { GW, GR, VT, XC, TP, NT, SN, TL, GN, SE, SW, LE, CC, CH, EM, XR, SR, AW, ME, LO, GX, HX, GC, HT, LD, CS, LM, IL, CT };
+const named: Record<string, Record<string, Livery>> = { GW, GR, VT, XC, TP, NT, SN, TL, GN, SE, SW, LE, CC, CH, EM, XR, SR, AW, ME, LO, GX, HX, GC, HT, LD, CS, LM, IL, CT, LT, DL, TM };
 
-export { neutral } from './shared';
+const generic = specGeneric as unknown as DmuSpec;
+
+// A train of no known class wears its operator's colours on the stand-in (classes/generic/spec.json).
+export const liveries: Record<string, Record<string, Livery>> = Object.fromEntries(
+  Object.entries(named).map(([op, own]) => [op, own.default || !generic.liveries[op] ? own : { ...own, default: liveryFromSpec(generic, op) }]),
+);
+
+/** No operator: plain grey. */
+export const neutral: Livery = liveryFromSpec(generic, 'none');

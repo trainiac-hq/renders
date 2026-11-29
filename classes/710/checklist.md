@@ -1,5 +1,11 @@
 # Class 710 Aventra, London Overground: detail checklist
 
+Compared again on 29 November 2026 with the photographs in SOURCES.md, side on and at
+the angle the pictures are drawn from, for London Overground: dimensions,
+front, doors, windows, paint, marks, underframe and roof. The numbers are in
+`spec.json` with their sources in `trace`. The rows below are from October and
+describe the render of then.
+
 From Commons photos: 710 267 at Carpenders Park, March 2026 (front, slightly
 angled, close), 710 375 at Kensal Green, March 2026 (front, slightly
 angled). Compared with our render 710-LO (hero and plate). Ticked only when

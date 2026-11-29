@@ -1,5 +1,11 @@
 # Class 360 Desiro, East Midlands Railway: detail checklist
 
+Compared again on 29 November 2026 with the photographs in SOURCES.md, side on and at
+the angle the pictures are drawn from, for East Midlands: dimensions,
+front, doors, windows, paint, marks, underframe and roof. The numbers are in
+`spec.json` with their sources in `trace`. The rows below are from October and
+describe the render of then.
+
 From Commons photos: 360 105 departing Bedford, 2024 (front, slight
 three-quarter, close), 360 121 at Bedford, September 2025 (front
 three-quarter). Compared against out/renders/360-EM-hero.png and -plate.png.

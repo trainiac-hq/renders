@@ -27,21 +27,22 @@
    "length": 20.52,
    "doors": [
     {
-     "x": 2.18,
-     "w": 0.44,
+     "x": 2.3,
+     "w": 0.7,
      "cab": true,
      "window": [
-      2.0,
-      2.97
+      1.82,
+      3.15
      ],
      "panes": [
-      -0.16,
-      0.16
+      -0.2,
+      0.15
      ],
      "span": [
       0.94,
-      3.41
-     ]
+      3.45
+     ],
+     "paneRadius": 0.02
     },
     {
      "x": 6.508,
@@ -107,8 +108,9 @@
    "roof": [
     {
      "kind": "pod",
-     "x": 9.0,
-     "w": 3.0
+     "x": 5.6,
+     "w": 6.2,
+     "h": 0.02
     }
    ],
    "under": [
@@ -116,6 +118,160 @@
      5.0,
      15.6
     ]
+   ],
+   "fittings": [
+    {
+     "kind": "lamp",
+     "x": 10.54,
+     "y": 3.02,
+     "w": 0.12,
+     "h": 0.23,
+     "color": "#4B4038"
+    },
+    {
+     "kind": "label",
+     "x": 2.3,
+     "y": 3.3,
+     "w": 0.1,
+     "h": 0.22,
+     "color": "#E3D7A0"
+    },
+    {
+     "kind": "label",
+     "x": 2.3,
+     "y": 3.08,
+     "w": 0.1,
+     "h": 0.07,
+     "color": "#D8D93A"
+    },
+    {
+     "kind": "label",
+     "x": 2.59,
+     "y": 2.37,
+     "w": 0.05,
+     "h": 0.2,
+     "color": "#1D2433"
+    },
+    {
+     "kind": "label",
+     "x": 2.95,
+     "y": 2.42,
+     "w": 0.07,
+     "h": 0.13,
+     "color": "#A9ADB0"
+    },
+    {
+     "kind": "label",
+     "x": 2.35,
+     "y": 1.28,
+     "w": 0.11,
+     "h": 0.13,
+     "color": "#A9ADB0"
+    },
+    {
+     "kind": "label",
+     "x": 2.36,
+     "y": 1.0,
+     "w": 0.08,
+     "h": 0.13,
+     "color": "#D6A23A"
+    },
+    {
+     "kind": "label",
+     "x": 2.95,
+     "y": 1.36,
+     "w": 0.07,
+     "h": 0.12,
+     "color": "#A9ADB0"
+    },
+    {
+     "kind": "label",
+     "x": 2.85,
+     "y": 1.14,
+     "w": 0.42,
+     "h": 0.12,
+     "color": "#4E8F6E"
+    },
+    {
+     "kind": "label",
+     "x": 7.6,
+     "y": 1.12,
+     "w": 0.25,
+     "h": 0.12,
+     "color": "#4E8F6E"
+    },
+    {
+     "kind": "label",
+     "x": 5.5,
+     "y": 1.85,
+     "w": 0.06,
+     "h": 0.16,
+     "color": "#E9E3C6"
+    },
+    {
+     "kind": "label",
+     "x": 7.55,
+     "y": 1.87,
+     "w": 0.06,
+     "h": 0.16,
+     "color": "#E9E3C6"
+    },
+    {
+     "kind": "label",
+     "x": 7.55,
+     "y": 1.66,
+     "w": 0.07,
+     "h": 0.3,
+     "color": "#1D2433"
+    },
+    {
+     "kind": "label",
+     "x": 13.55,
+     "y": 1.87,
+     "w": 0.06,
+     "h": 0.16,
+     "color": "#E9E3C6"
+    },
+    {
+     "kind": "label",
+     "x": 15.6,
+     "y": 1.87,
+     "w": 0.06,
+     "h": 0.16,
+     "color": "#E9E3C6"
+    },
+    {
+     "kind": "label",
+     "x": 15.6,
+     "y": 1.66,
+     "w": 0.07,
+     "h": 0.3,
+     "color": "#1D2433"
+    },
+    {
+     "kind": "label",
+     "x": 6.5,
+     "y": 0.9,
+     "w": 1.8,
+     "h": 0.05,
+     "color": "#C9CCC9"
+    },
+    {
+     "kind": "label",
+     "x": 14.55,
+     "y": 0.9,
+     "w": 1.8,
+     "h": 0.05,
+     "color": "#C9CCC9"
+    },
+    {
+     "kind": "label",
+     "x": 19.3,
+     "y": 3.12,
+     "w": 0.2,
+     "h": 0.16,
+     "color": "#1A1C22"
+    }
    ]
   },
   "next": {
@@ -189,8 +345,9 @@
    "roof": [
     {
      "kind": "pod",
-     "x": 8.6,
-     "w": 3.0
+     "x": 5.4,
+     "w": 6.2,
+     "h": 0.02
     }
    ],
    "under": [
@@ -198,30 +355,48 @@
      5.0,
      15.2
     ]
+   ],
+   "fittings": [
+    {
+     "kind": "label",
+     "x": 6.0,
+     "y": 0.9,
+     "w": 1.8,
+     "h": 0.05,
+     "color": "#C9CCC9"
+    }
    ]
   },
   "nose": {
    "profile": [
     [
-     0.7,
+     0.5,
      0.5,
      1
     ],
     [
-     0.0,
-     0.84
+     0.08,
+     0.5
     ],
     [
      0.02,
-     0.97
+     0.53
+    ],
+    [
+     0.0,
+     0.6
+    ],
+    [
+     0.0,
+     0.95
+    ],
+    [
+     0.012,
+     1.1
     ],
     [
      0.05,
-     1.09
-    ],
-    [
-     0.06,
-     1.21
+     1.22
     ],
     [
      0.1,
@@ -350,15 +525,16 @@
    },
    "lower": {
     "half": 0.67,
-    "lo": 0.5,
-    "hi": 1.155
+    "lo": 0.62,
+    "hi": 1.155,
+    "depth": 0.25
    },
    "number": {
     "text": "707022",
     "m": 0.0,
     "y": 1.72,
     "height": 0.13,
-    "color": "#A82A22",
+    "color": "#3A2B20",
     "weight": "regular"
    },
    "wiper": {
@@ -421,13 +597,13 @@
    "glazedTail": "red"
   },
   "livery": {
-   "navy": "#1F2D61",
+   "navy": "#24305F",
    "yellow": "#FFCC2D",
    "orange": "#E06A20",
    "black": "#141518",
    "glass": "#1A1D22",
-   "doors": "#2FA6D8",
-   "roof": "#2A3150",
+   "doors": "#57B3DC",
+   "roof": "#B4B9BE",
    "branding": [
     {
      "logo": "SE-light",
@@ -445,8 +621,33 @@
       1.52
      ],
      "height": 0.217
+    },
+    {
+     "logo": "SE-city-beam",
+     "at": [
+      4.23,
+      1.52
+     ],
+     "height": 0.18,
+     "width": 1.5,
+     "color": "#E9EAEB"
     }
-   ]
+   ],
+   "dome": "#5E646F",
+   "windowBand": "#4E5963"
+  },
+  "plough": {
+   "top": 0.43,
+   "bottom": 0.17,
+   "halfWidth": 1.2,
+   "ahead": -0.55,
+   "sides": -1.3,
+   "color": "#5E5650"
+  },
+  "doorSeal": 0.04,
+  "closure": {
+   "kind": "panel",
+   "color": "#1B2238"
   }
  },
  "trace": {
@@ -463,7 +664,8 @@
   "body": "dia (Southeastern 707 diagram) row 120: doors 492-635 and 1148-1291 px, windows 317-439, 689-870, 913-1094, 1344-1466, 1510-1632 px: the 700's to the pixel",
   "livery.branding": "SE-light (the Southeastern wordmark with 'south' white instead of navy, as on the navy bodyside, 'eastern' sky blue): dia px 817-969, rows 205-224 at 81.6/81.3 px/m: 9.6-11.5 m, 1.40-1.64 m; car 2 px 2504-2670 from 1765 at 81.0 px/m: 9.1-11.2 m. 1.9 m long at the artwork's 8.75 aspect is 0.217 m tall",
   "face.outlines": "707022 (p022, near head-on from the right), scaled across by the lamps (tails 336 px apart for 2.38 m, heads 277 px for 1.98 m: 141 px/m) and up from the tails' centre (1.73 m): the windscreen is one trapezoid in a thin dark frame, +-1.11 m at its top (3.21 m) to +-0.88 m at its foot, which is the yellow's top (1.94 m); the glass within it to 3-4 cm; the yellow runs the full width from 1.155 to 1.94 m with the black pods set in it at its ends (0.80-1.33 m out, 1.50-1.89 m); below it navy cheeks and the coupler's recess between them, +-0.67 m, down to the face's foot (0.5 m; the photo's 0.45 m is below it). Before: {\"mask\": {\"half\": 1.12, \"lo\": 1.95, \"hi\": 3.25, \"r\": 0.2}, \"glass\": {\"half\": 1.08, \"lo\": 1.99, \"hi\": 3.21, \"r\": 0.18}, \"pods\": {\"inner\": 0.72, \"outer\": 1.37, \"lo\": 1.46, \"hi\": 1.85, \"r\": 0.1}, \"lower\": {\"half\": 0.75, \"lo\": 0.5, \"hi\": 1.14}}; the face is drawn in metres of a 1.4 m half-width scaled to the body's width at each height (1.32 m at 3.2 m), so the top widths measured on the photo are drawn 6% wider: mask 1.175 m, glass 1.12 m; review of the overlay: the black runs up past the destination display to just under the orange line (3.54 m) and is nearly the full width of the cab there (drawn 1.34 m: about 1.27 m on the body at that height), tapering onto the pods (was 3.21 m and 1.175 m, which left a band of body colour over the screen)",
-  "face.pods": "review (crop of 707022): measured on 707022 at 141 px/m from the tail lamps' 336 px spacing, centre 376.9 px, up from the tails at 1.73 m: each pod a slanted quadrilateral of dark smoked glass, its inner edge sharply angled along the centre panel's edge from 0.918 m out at 1.836 m to 0.811 m at 1.50 m, its top rising slightly outward to 1.88 m, its outer end rounded at 1.29-1.305 m, its foot rising outward to 1.63 m; two large round lamps nearly filling its height, the red tail outboard (1.193 m, 1.739 m, r 0.075) and the white headlamp inboard (0.95-1.01 m, 1.68 m, r 0.072); the yellow centre panel has its own outline (0.93 m at 1.90 m to 0.79 m at its foot); the number thin dark-red lettering; the seam drawn 3-4 cm inboard of the pods' inner edges (the joint and the pod's edge are a few cm apart on 707022); first render (a crop): the lamps read as small dots in a black box: the pod is dark smoked glass over a red LED cluster and a chrome headlamp nearly filling it, so the lamps are drawn glazed (Face.lampStyle) at their measured size; second render: the lamps still read small against the photo's (their lenses nearly fill the pod's height): tail r 0.095, head r 0.09; the number regular weight in a stronger red (light was barely visible); third pass (a closeup): the lenses are big round units nearly the pod's full height, side by side: tail r 0.105, head r 0.09; the unlit tail a red lens over its LEDs (Face.glazedTail); the centre panel's seam straight edges (a trapezoid following the pods' inner edges), not a rounded loop"
+  "face.pods": "review (crop of 707022): measured on 707022 at 141 px/m from the tail lamps' 336 px spacing, centre 376.9 px, up from the tails at 1.73 m: each pod a slanted quadrilateral of dark smoked glass, its inner edge sharply angled along the centre panel's edge from 0.918 m out at 1.836 m to 0.811 m at 1.50 m, its top rising slightly outward to 1.88 m, its outer end rounded at 1.29-1.305 m, its foot rising outward to 1.63 m; two large round lamps nearly filling its height, the red tail outboard (1.193 m, 1.739 m, r 0.075) and the white headlamp inboard (0.95-1.01 m, 1.68 m, r 0.072); the yellow centre panel has its own outline (0.93 m at 1.90 m to 0.79 m at its foot); the number thin dark-red lettering; the seam drawn 3-4 cm inboard of the pods' inner edges (the joint and the pod's edge are a few cm apart on 707022); first render (a crop): the lamps read as small dots in a black box: the pod is dark smoked glass over a red LED cluster and a chrome headlamp nearly filling it, so the lamps are drawn glazed (Face.lampStyle) at their measured size; second render: the lamps still read small against the photo's (their lenses nearly fill the pod's height): tail r 0.095, head r 0.09; the number regular weight in a stronger red (light was barely visible); third pass (a closeup): the lenses are big round units nearly the pod's full height, side by side: tail r 0.105, head r 0.09; the unlit tail a red lens over its LEDs (Face.glazedTail); the centre panel's seam straight edges (a trapezoid following the pods' inner edges), not a rounded loop",
+  "livery (2026-11-29)": "707020, 707022 (London Bridge, 2025): the roof from the cantrail up light grey with black equipment lying low in it, the dome over the screen a mid grey, doors a duller light blue."
  },
  "views": {
   "match-p142": {

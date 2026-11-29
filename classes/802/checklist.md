@@ -1,5 +1,11 @@
 # Class 802 IET (bi-mode), Great Western Railway: detail checklist
 
+Compared again on 29 November 2026 with the photographs in SOURCES.md, side on and at
+the angle the pictures are drawn from, for Great Western, TransPennine Express and Hull Trains: dimensions,
+front, doors, windows, paint, marks, underframe and roof. The numbers are in
+the 800's `spec.json` with their sources in `trace`. The rows below are from October and
+describe the render of then.
+
 From Commons photos: 802 014 at Bridgwater (front three-quarter, close,
 headlamp lit), 802 001 at Oxford, 2026. The 802 shares the 800's body and
 nose drawing (`hitachi.at300`) and GWR livery, so shape items follow

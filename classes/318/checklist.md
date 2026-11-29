@@ -1,5 +1,11 @@
 # Class 318, ScotRail: detail checklist
 
+Compared again on 29 November 2026 with the photographs in SOURCES.md, side on and at
+the angle the pictures are drawn from, for ScotRail: dimensions,
+front, doors, windows, paint, marks, underframe and roof. The numbers are in
+`spec.json` with their sources in `trace`. The rows below are from October and
+describe the render of then.
+
 From Commons photos: 318 250 departing Balloch, May 2025 (head-on, slightly
 three-quarter, lamps lit), 318 257 + 318 269 at Dalmuir, August 2026 (front
 three-quarter). Both in Saltire livery.

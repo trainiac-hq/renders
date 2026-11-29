@@ -1,5 +1,11 @@
 # Class 803, Lumo: detail checklist
 
+Compared again on 29 November 2026 with the photographs in SOURCES.md, side on and at
+the angle the pictures are drawn from, for Lumo: dimensions,
+front, doors, windows, paint, marks, underframe and roof. The numbers are in
+the 800's `spec.json` with their sources in `trace`. The rows below are from October and
+describe the render of then.
+
 From Commons photos: 803 001 at King's Cross, 2026 (front three-quarter,
 close, tail lamp lit), 803 001 at Welham Green, December 2024. The 803
 shares the 800's body and nose drawing (`hitachi.at300`), so shape items

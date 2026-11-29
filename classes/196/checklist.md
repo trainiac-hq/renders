@@ -1,5 +1,11 @@
 # Class 196 Civity, West Midlands Railway: detail checklist
 
+Compared again on 29 November 2026 with the photographs in SOURCES.md, side on and at
+the angle the pictures are drawn from, for West Midlands: dimensions,
+front, doors, windows, paint, marks, underframe and roof. The numbers are in
+`spec.json` with their sources in `trace`. The rows below are from October and
+describe the render of then.
+
 From Commons photos: 196 111 at Wolverhampton, October 2025 (near head-on,
 headlamps lit), 196 002 at Coventry Arena, March 2025 (front three-quarter,
 close). Both in WMR orange and purple. Compared against

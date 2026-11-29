@@ -1,5 +1,11 @@
 # Class 334 Juniper, ScotRail: detail checklist
 
+Compared again on 29 November 2026 with the photographs in SOURCES.md, side on and at
+the angle the pictures are drawn from, for ScotRail: dimensions,
+front, doors, windows, paint, marks, underframe and roof. The numbers are in
+`spec.json` with their sources in `trace`. The rows below are from October and
+describe the render of then.
+
 From Commons photos: 334 015 at Airdrie, September 2026 (front three-quarter,
 headlamps lit), 334 006 at Dalmuir (front three-quarter, very close, tail
 lamps lit; 2018 but the livery is unchanged). Both in Saltire livery.

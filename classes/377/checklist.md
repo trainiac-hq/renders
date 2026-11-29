@@ -1,5 +1,11 @@
 # Class 377/4 Electrostar, Southern: detail checklist
 
+Compared again on 29 November 2026 with the photographs in SOURCES.md, side on and at
+the angle the pictures are drawn from, for Southern and Southeastern: dimensions,
+front, doors, windows, paint, marks, underframe and roof. The numbers are in
+`spec.json` with their sources in `trace`. The rows below are from October and
+describe the render of then.
+
 Measured, not drawn by eye: every number is in `spec.json` with its source
 in `trace`; the references, crops and colour samples are in
 `evidence.json`. Checked on 2026-10-05 against the render's `elevation`

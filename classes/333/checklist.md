@@ -1,5 +1,11 @@
 # Class 333 Desiro, Northern: detail checklist
 
+Compared again on 29 November 2026 with the photographs in SOURCES.md, side on and at
+the angle the pictures are drawn from, for Northern: dimensions,
+front, doors, windows, paint, marks, underframe and roof. The numbers are in
+`spec.json` with their sources in `trace`. The rows below are from October and
+describe the render of then.
+
 From Commons photos: 333 008 at Kirkstall Forge (front three-quarter,
 close, one headlamp and markers lit; uploaded 2026), 333 014 at Leeds,
 December 2024 (front three-quarter). Both in Northern livery.

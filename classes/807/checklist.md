@@ -1,5 +1,11 @@
 # Class 807 Evero, Avanti West Coast: detail checklist
 
+Compared again on 29 November 2026 with the photographs in SOURCES.md, side on and at
+the angle the pictures are drawn from, for Avanti West Coast: dimensions,
+front, doors, windows, paint, marks, underframe and roof. The numbers are in
+the 800's `spec.json` with their sources in `trace`. The rows below are from October and
+describe the render of then.
+
 From Commons photos: 807 003 at Euston, April 2026 (front three-quarter,
 close, tail lamp lit), 807 004 at Crewe (front three-quarter). Lamp detail
 also checked on 805 013 at Chester. The Evero nose is drawn more simply than the

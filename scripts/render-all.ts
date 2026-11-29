@@ -16,7 +16,9 @@ import { availableParallelism } from 'node:os';
 import { basename, join, resolve } from 'node:path';
 
 import { artFor, combinations } from '../resolve';
+import { mark } from '../liveries/marks';
 import { prepareIsolated } from '../pipeline/isolated';
+import { look } from '../validate/look';
 
 const BLENDER = process.env.BLENDER ?? '/Applications/Blender.app/Contents/MacOS/Blender';
 
@@ -40,10 +42,20 @@ const todo = combinations()
   .filter((c) => !only || only.includes(c.name))
   .filter((c) => force || !views.every((v) => existsSync(join(out, `${c.name}-${v}.png`))) || stale(c));
 
+/** Everything a render is made with, whatever the train: the pipeline's own code and the samples. */
+const machinery = (() => {
+  const root = join(import.meta.dir, '..');
+  const hash = createHash('sha256').update(process.env.TRAIN_SAMPLES ?? '');
+  for (const pattern of ['pipeline/**/*.ts', 'pipeline/**/*.py', 'model/*.ts']) {
+    for (const file of [...new Bun.Glob(pattern).scanSync(root)].filter((f) => !f.endsWith('.test.ts')).sort()) hash.update(file).update(readFileSync(join(root, file)));
+  }
+  return hash.digest('hex');
+})();
+
 /**
- * Whether a train's data has changed since it was rendered: each render
- * leaves a hash of its class and livery beside it. Changes to the pipeline
- * itself need --force.
+ * Whether anything a train is made from has changed since it was rendered:
+ * each render leaves a hash of its class, its livery, its artwork and the
+ * pipeline beside it.
  */
 function stale(c: { classCode: string | null; operator: string | null; name: string }) {
   const path = join(out, `${c.name}.inputs`);
@@ -51,7 +63,8 @@ function stale(c: { classCode: string | null; operator: string | null; name: str
 }
 function inputsOf(c: { classCode: string | null; operator: string | null }) {
   const { art, livery } = artFor(c.classCode, c.operator);
-  return createHash('sha256').update(JSON.stringify({ art, livery, track })).digest('hex');
+  const artwork = (livery.branding ?? []).map((b) => mark(b.logo) ?? '');
+  return createHash('sha256').update(JSON.stringify({ art, livery, track, artwork, machinery })).digest('hex');
 }
 
 type Finding = { check: string; name: string; ok: boolean; detail: string };
@@ -132,7 +145,8 @@ async function worker() {
     } finally {
       // One validation report per train: the checks made here and in Blender.
       const read = (path: string) => (existsSync(path) ? (JSON.parse(readFileSync(path, 'utf8')) as Finding[]) : []);
-      const report = [...read(join(dir, 'validate.json')), ...read(`${prefix}-validate.json`)];
+      const hero = `${prefix}-hero.png`;
+      const report = [...read(join(dir, 'validate.json')), ...read(`${prefix}-validate.json`), ...(!failures.includes(job.name) && views.includes('hero') && existsSync(hero) ? look(hero) : [])];
       if (report.length) writeFileSync(`${prefix}-validate.json`, JSON.stringify(report, null, 1));
       const failed = report.filter((r) => !r.ok);
       console.log(`${job.name} validation: ${report.length - failed.length}/${report.length} passed${failed.map((f) => `

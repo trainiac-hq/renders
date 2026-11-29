@@ -6,6 +6,7 @@
     "resolveJsonModule": true,
     "strict": true,
     "noEmit": true,
+    "noUnusedLocals": true,
     "skipLibCheck": true,
     "types": ["bun"]
   },

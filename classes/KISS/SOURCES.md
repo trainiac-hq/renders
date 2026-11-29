@@ -22,3 +22,6 @@ the scan: 4.52 m against 4.8 m, `wells` in `classes/electric.ts`.
 
 Not modelled: the drop centre's skirt below 0.75 m (dark `under`
 instead), so the low doors stop at 0.79 m rather than 0.54 m.
+| [Caltrain Stadler KISS at Hayward Park.jpg](https://commons.wikimedia.org/wiki/File:Caltrain_Stadler_KISS_at_Hayward_Park.jpg) | Mliu92 | CC BY-SA 4.0 | no |
+| [Caltrain train 636 arriving at South San Francisco January 2026 2.jpg](https://commons.wikimedia.org/wiki/File:Caltrain_train_636_arriving_at_South_San_Francisco_January_2026_2.jpg) | 4300streetcar | CC BY 4.0 | no |
+| [Caltrain EMU at Palo Alto Station.jpg](https://commons.wikimedia.org/wiki/File:Caltrain_EMU_at_Palo_Alto_Station.jpg) | DJTechYT | CC BY-SA 4.0 | no |

@@ -1,5 +1,11 @@
 # Class 458/5 Juniper, South Western Railway: detail checklist
 
+Compared again on 29 November 2026 with the photographs in SOURCES.md, side on and at
+the angle the pictures are drawn from, for South Western: dimensions,
+front, doors, windows, paint, marks, underframe and roof. The numbers are in
+`spec.json` with their sources in `trace`. The rows below are from October and
+describe the render of then.
+
 From Commons photos: 458 420 at Vauxhall, June 2025 (front, close; read for
 the lamps), 458 415 at Waterloo, June 2024 (front three-quarter). Compared
 against out/renders/458-SW-hero.png, -plate.png and -ids.png (re-rendered

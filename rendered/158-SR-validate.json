@@ -3,91 +3,91 @@
   "check": "corners",
   "name": "every outline",
   "ok": true,
-  "detail": "237 outlines, 21219 points, none turning more than 20° at a point"
+  "detail": "263 outlines, 26347 points, none turning more than 20° at a point"
  },
  {
   "check": "smooth edges",
   "name": "every paint edge",
   "ok": true,
-  "detail": "18 paint edges faired; the worst wobble 0.48 mm (limit 0.8), front shape at (-0.82, 0.22)"
+  "detail": "35 paint edges faired; the worst wobble 0.28 mm (limit 0.8), face dark at (-0.48, 3.20)"
  },
  {
   "check": "bodyside",
   "name": "doors and windows on the flat side",
   "ok": true,
-  "detail": "35 features, all clear of the nose's corner and the car ends"
+  "detail": "33 features, all clear of the nose's corner and the car ends"
  },
  {
   "check": "containment",
   "name": "windscreen in its frame",
   "ok": true,
-  "detail": "closest 51.0 mm to its parent's edge (margin 8 mm)"
+  "detail": "closest 19.8 mm to its parent's edge (margin 8 mm)"
  },
  {
   "check": "containment",
   "name": "windscreen in its frame",
   "ok": true,
-  "detail": "closest 51.0 mm to its parent's edge (margin 8 mm)"
+  "detail": "closest 19.8 mm to its parent's edge (margin 8 mm)"
  },
  {
   "check": "containment",
   "name": "windscreen in its frame",
   "ok": true,
-  "detail": "closest 70.2 mm to its parent's edge (margin 8 mm)"
+  "detail": "closest 22.2 mm to its parent's edge (margin 8 mm)"
  },
  {
   "check": "containment",
   "name": "windscreen in its frame",
   "ok": true,
-  "detail": "closest 70.2 mm to its parent's edge (margin 8 mm)"
+  "detail": "closest 22.2 mm to its parent's edge (margin 8 mm)"
  },
  {
   "check": "containment",
   "name": "door window in its door",
   "ok": true,
-  "detail": "closest 109.0 mm to its parent's edge (margin 40 mm)"
+  "detail": "closest 119.0 mm to its parent's edge (margin 40 mm)"
  },
  {
   "check": "containment",
   "name": "door window in its door",
   "ok": true,
-  "detail": "closest 109.0 mm to its parent's edge (margin 40 mm)"
+  "detail": "closest 119.0 mm to its parent's edge (margin 40 mm)"
  },
  {
   "check": "containment",
   "name": "door window in its door",
   "ok": true,
-  "detail": "closest 109.0 mm to its parent's edge (margin 40 mm)"
+  "detail": "closest 119.0 mm to its parent's edge (margin 40 mm)"
  },
  {
   "check": "containment",
   "name": "door window in its door",
   "ok": true,
-  "detail": "closest 109.0 mm to its parent's edge (margin 40 mm)"
+  "detail": "closest 119.0 mm to its parent's edge (margin 40 mm)"
  },
  {
   "check": "containment",
   "name": "door window in its door",
   "ok": true,
-  "detail": "closest 109.0 mm to its parent's edge (margin 40 mm)"
+  "detail": "closest 119.0 mm to its parent's edge (margin 40 mm)"
  },
  {
   "check": "containment",
   "name": "door window in its door",
   "ok": true,
-  "detail": "closest 109.0 mm to its parent's edge (margin 40 mm)"
+  "detail": "closest 119.0 mm to its parent's edge (margin 40 mm)"
  },
  {
   "check": "containment",
   "name": "door window in its door",
   "ok": true,
-  "detail": "closest 109.0 mm to its parent's edge (margin 40 mm)"
+  "detail": "closest 119.0 mm to its parent's edge (margin 40 mm)"
  },
  {
   "check": "containment",
   "name": "door window in its door",
   "ok": true,
-  "detail": "closest 109.0 mm to its parent's edge (margin 40 mm)"
+  "detail": "closest 119.0 mm to its parent's edge (margin 40 mm)"
  },
  {
   "check": "front features",
@@ -123,12 +123,48 @@
   "check": "branding",
   "name": "logo-0-SR.svg",
   "ok": true,
-  "detail": "15605 faces on the near and far side, 2.113 x 0.730 m"
+  "detail": "15616 faces on the near and far side, 2.026 x 0.700 m"
  },
  {
   "check": "branding",
   "name": "logo-1-SR.svg",
   "ok": true,
-  "detail": "15605 faces on the near and far side, 2.113 x 0.730 m"
+  "detail": "15616 faces on the near and far side, 2.113 x 0.730 m"
+ },
+ {
+  "check": "branding",
+  "name": "marks on the sides show",
+  "ok": true,
+  "detail": "4 stand clear of the body"
+ },
+ {
+  "check": "shadow edges",
+  "name": "hero: the shadow fades out before the frame's edges",
+  "ok": true,
+  "detail": "most shadow alpha at each edge (limit 2): top 0, bottom 0, left 0, right 0"
+ },
+ {
+  "check": "shadow edges",
+  "name": "plate: the shadow fades out before the frame's edges",
+  "ok": true,
+  "detail": "most shadow alpha at each edge (limit 2): top 0, bottom 0, left 0, right 0"
+ },
+ {
+  "check": "look",
+  "name": "whites keep their shading",
+  "ok": true,
+  "detail": "0.4% of the train is plain white (limit 8%)"
+ },
+ {
+  "check": "look",
+  "name": "the outline shows on black",
+  "ok": true,
+  "detail": "the roofline's median brightness is 159 of 255 (at least 40)"
+ },
+ {
+  "check": "look",
+  "name": "the train is clear of the frame",
+  "ok": true,
+  "detail": "32 px over it, 36 px under it (at least 10)"
  }
 ]

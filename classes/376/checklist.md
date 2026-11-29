@@ -1,5 +1,11 @@
 # Class 376 Electrostar, Southeastern (navy): detail checklist
 
+Compared again on 29 November 2026 with the photographs in SOURCES.md, side on and at
+the angle the pictures are drawn from, for Southeastern: dimensions,
+front, doors, windows, paint, marks, underframe and roof. The numbers are in
+`spec.json` with their sources in `trace`. The rows below are from October and
+describe the render of then.
+
 Compared against the 376-SE renders of 2026-10-05 20:08 (64 samples: `elevation`, `ref-016`,
 `ref-019`, `ref-026`, `ref-035`, `match-p016`), built from `spec.json` by `electrostarFromSpec`.
 These renders predate the shared paint-edge merge and the operator logos (wordmark, wheelchair

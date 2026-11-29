@@ -3,19 +3,19 @@
   "check": "corners",
   "name": "every outline",
   "ok": true,
-  "detail": "190 outlines, 17762 points, none turning more than 20° at a point"
+  "detail": "183 outlines, 18518 points, none turning more than 20° at a point"
  },
  {
   "check": "smooth edges",
   "name": "every paint edge",
   "ok": true,
-  "detail": "14 paint edges faired; the worst wobble 0.24 mm (limit 0.8), livery shape at (18.91, 1.13)"
+  "detail": "11 paint edges faired; the worst wobble 0.33 mm (limit 0.8), livery shape at (0.10, 0.35)"
  },
  {
   "check": "bodyside",
   "name": "doors and windows on the flat side",
   "ok": true,
-  "detail": "25 features, all clear of the nose's corner and the car ends"
+  "detail": "24 features, all clear of the nose's corner and the car ends"
  },
  {
   "check": "containment",
@@ -27,7 +27,7 @@
   "check": "containment",
   "name": "door window in its door",
   "ok": true,
-  "detail": "closest 60.0 mm to its parent's edge (margin 40 mm)"
+  "detail": "closest 150.0 mm to its parent's edge (margin 40 mm)"
  },
  {
   "check": "containment",
@@ -102,6 +102,12 @@
   "detail": "layers between 0.6 and 2.7 mm"
  },
  {
+  "check": "plough",
+  "name": "snowplough",
+  "ok": true,
+  "detail": "2.40 m wide, 0.17-0.43 m up, point -0.55 m ahead of the face"
+ },
+ {
   "check": "gaps",
   "name": "body colour showing between regions",
   "ok": true,
@@ -111,12 +117,48 @@
   "check": "branding",
   "name": "logo-0-TL.svg",
   "ok": true,
-  "detail": "856 faces on the near and far side, 1.882 x 0.230 m"
+  "detail": "2034 faces on the near and far side, 1.750 x 0.250 m"
  },
  {
   "check": "branding",
   "name": "logo-1-TL.svg",
   "ok": true,
-  "detail": "856 faces on the near and far side, 1.882 x 0.230 m"
+  "detail": "2034 faces on the near and far side, 1.882 x 0.230 m"
+ },
+ {
+  "check": "branding",
+  "name": "marks on the sides show",
+  "ok": true,
+  "detail": "4 stand clear of the body"
+ },
+ {
+  "check": "shadow edges",
+  "name": "hero: the shadow fades out before the frame's edges",
+  "ok": true,
+  "detail": "most shadow alpha at each edge (limit 2): top 0, bottom 0, left 0, right 0"
+ },
+ {
+  "check": "shadow edges",
+  "name": "plate: the shadow fades out before the frame's edges",
+  "ok": true,
+  "detail": "most shadow alpha at each edge (limit 2): top 0, bottom 0, left 0, right 0"
+ },
+ {
+  "check": "look",
+  "name": "whites keep their shading",
+  "ok": true,
+  "detail": "3.0% of the train is plain white (limit 8%)"
+ },
+ {
+  "check": "look",
+  "name": "the outline shows on black",
+  "ok": true,
+  "detail": "the roofline's median brightness is 166 of 255 (at least 40)"
+ },
+ {
+  "check": "look",
+  "name": "the train is clear of the frame",
+  "ok": true,
+  "detail": "23 px over it, 28 px under it (at least 10)"
  }
 ]

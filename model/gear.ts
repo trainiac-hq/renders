@@ -28,6 +28,15 @@ export const BOGIES = {
    * on the wheel's hub.
    */
   'inside-frame': { axlebox: 0.86 },
+  /**
+   * A London Underground motor bogie: a plated outside frame with an
+   * opening at each axlebox, rubber chevrons either side of it, and on
+   * cars that collect current (`Car.shoegear`) the beam along the bogie
+   * that carries the shoe over the outside rail.
+   */
+  underground: { axlebox: 1.12 },
+  /** A locomotive's with three axles in a long outside frame, coil springs at every axlebox and rubber stacks to the body. */
+  'three-axle': { axlebox: 1.13 },
 } as const;
 
 export const COUPLERS = {
@@ -54,11 +63,68 @@ export const COUPLERS = {
    * stock and some DMUs.
    */
   tightlock: { face: 0.28, electrical: false },
+  /**
+   * London Underground's Wedgelock: a wide head with rounded ends, a wedge
+   * standing out of one half and the pocket another's wedge goes into in
+   * the other.
+   */
+  wedgelock: { face: 0.56, electrical: false },
+  /** None: a class draws its own as fittings (`Car.parts`). */
+  none: { face: 0, electrical: false },
 } as const;
 
+/** What hangs under the floor: engines, radiators and fuel tanks, or a traction unit's cases. */
+export type UnderType = 'electric' | 'diesel';
+
+export type Gear = {
+  bogie?: BogieType;
+  coupler?: CouplerType;
+  under?: UnderType;
+  /** Third-rail collector shoes, on a beam outside the bogies' wheels. */
+  shoes?: boolean;
+  /** Panels carried down the sides between the bogies, hiding what hangs there. */
+  skirts?: boolean;
+};
+
+const each = (codes: string, gear: Gear): Record<string, Gear> => Object.fromEntries(codes.split(' ').map((code) => [code, gear]));
+
 /**
- * Which classes run on which type. Add a class here when its gear is
- * measured (with the photos in its spec.json trace); the renders of every
- * class not listed are unchanged.
+ * Which classes run on which type. Inside frames: Bombardier's FLEXX Eco
+ * (172, the Voyager's B5005 before it, every Aventra) and Siemens' SF7000;
+ * the 221 tilted, on outside frames. Couplers as each class carries on its
+ * cab end; a long nose shows none. Diesels have their engines under the
+ * floor, as the bi-mode Hitachis do (a FLIRT's are in a car of their own); third-rail units their shoes.
  */
-export const GEAR: Record<string, { bogie?: BogieType; coupler?: CouplerType }> = {};
+export const GEAR: Record<string, Gear> = {
+  ...each('150 153 155 156 158 159 165 166 168 170', { coupler: 'bsi', under: 'diesel' }),
+  ...each('171', { coupler: 'dellner', under: 'diesel' }),
+  ...each('172', { bogie: 'inside-frame', coupler: 'bsi', under: 'diesel' }),
+  ...each('175 180 185 195 196 197', { coupler: 'scharfenberg', under: 'diesel' }),
+  ...each('220 222', { bogie: 'inside-frame', coupler: 'dellner', under: 'diesel', skirts: true }),
+  ...each('221', { coupler: 'dellner', under: 'diesel', skirts: true }),
+  ...each('800 801 802 803 805 807 810', { skirts: true }),
+  ...each('390', { skirts: true }),
+  ...each('43 67 68 73', { under: 'diesel' }),
+  ...each('57', { bogie: 'three-axle', under: 'diesel' }),
+  ...each('92', { bogie: 'three-axle' }),
+  ...each('318 319 320', { coupler: 'tightlock' }),
+  ...each('455 456 465 466 507 508', { coupler: 'tightlock', shoes: true }),
+  ...each('769', { coupler: 'tightlock', under: 'diesel' }),
+  ...each('323', { coupler: 'tightlock' }),
+  ...each('333', { coupler: 'scharfenberg', skirts: true }),
+  ...each('334', { coupler: 'scharfenberg' }),
+  ...each('350 357 360 378 379 380 385', { coupler: 'dellner' }),
+  ...each('375 376 377 387', { coupler: 'dellner', shoes: true }),
+  ...each('444 450 458', { coupler: 'dellner', shoes: true }),
+  ...each('331 397', { coupler: 'scharfenberg' }),
+  ...each('345 710 720 730', { bogie: 'inside-frame', coupler: 'dellner' }),
+  ...each('701', { bogie: 'inside-frame', coupler: 'dellner', shoes: true }),
+  ...each('700', { bogie: 'inside-frame', coupler: 'dellner', shoes: true }),
+  ...each('707', { bogie: 'inside-frame', coupler: 'dellner', shoes: true }),
+  ...each('717', { bogie: 'inside-frame', coupler: 'dellner', shoes: true }),
+  ...each('484', { shoes: true }),
+  ...each('230', { under: 'diesel' }),
+  ...each('395', { skirts: true, shoes: true }),
+  ...each('231 745 755 756', { coupler: 'scharfenberg' }),
+  ...each('777', { coupler: 'scharfenberg', shoes: true }),
+};

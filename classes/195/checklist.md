@@ -1,5 +1,11 @@
 # Class 195 Civity, Northern: detail checklist
 
+Compared again on 29 November 2026 with the photographs in SOURCES.md, side on and at
+the angle the pictures are drawn from, for Northern: dimensions,
+front, doors, windows, paint, marks, underframe and roof. The numbers are in
+`spec.json` with their sources in `trace`. The rows below are from October and
+describe the render of then.
+
 From Commons photos: 195 126 near York (front three-quarter, from above),
 195 015 at Lincoln (side and front). Ticked only when a crop of the render
 beside the same area of a photo matches in shape, position, size and

@@ -1,5 +1,11 @@
 # Class 378 Capitalstar, London Overground: detail checklist
 
+Compared again on 29 November 2026 with the photographs in SOURCES.md, side on and at
+the angle the pictures are drawn from, for London Overground: dimensions,
+front, doors, windows, paint, marks, underframe and roof. The numbers are in
+`spec.json` with their sources in `trace`. The rows below are from October and
+describe the render of then.
+
 Table rows updated 2026-10-05 from the pairs below (renders of 2026-10-05
 19:56, which predate the shared paint-edge merge and the logo meshes). Ticked only when a
 crop of the render beside the same area of a photo matches in shape,

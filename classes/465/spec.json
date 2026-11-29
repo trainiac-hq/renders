@@ -12,12 +12,12 @@
  },
  "model": {
   "heights": {
-   "bottom": 1.0,
-   "cantrail": 3.36,
+   "bottom": 1.11,
+   "cantrail": 3.31,
    "roof": 3.77,
    "window": [
-    1.9,
-    2.85
+    1.955,
+    2.81
    ]
   },
   "wheel": 0.84,
@@ -30,16 +30,16 @@
      "w": 0.9,
      "cab": true,
      "window": [
-      1.77,
-      3.02
+      1.79,
+      3.01
      ],
      "span": [
-      1.15,
-      3.22
+      1.11,
+      3.21
      ],
      "panes": [
-      -0.24,
-      0.36
+      -0.22,
+      0.3
      ]
     },
     {
@@ -47,34 +47,36 @@
      "w": 1.6,
      "leaves": 2,
      "window": [
-      1.73,
+      1.8,
       2.95
      ],
      "span": [
-      0.98,
-      3.25
+      1.11,
+      3.21
      ],
      "panes": [
-      0.18,
-      0.62
-     ]
+      0.2,
+      0.6
+     ],
+     "paneRadius": 0.17
     },
     {
      "x": 15.917,
      "w": 1.6,
      "leaves": 2,
      "window": [
-      1.73,
+      1.8,
       2.95
      ],
      "span": [
-      0.98,
-      3.25
+      1.11,
+      3.21
      ],
      "panes": [
-      0.18,
-      0.62
-     ]
+      0.2,
+      0.6
+     ],
+     "paneRadius": 0.17
     }
    ],
    "windows": [
@@ -132,7 +134,146 @@
      5.8,
      16.0
     ]
-   ]
+   ],
+   "fittings": [
+    {
+     "kind": "label",
+     "x": 1.14,
+     "y": 3.09,
+     "w": 0.13,
+     "h": 0.21,
+     "color": "#D9C24A",
+     "what": "overhead line warning ahead of the cab door (white plate, yellow triangle)"
+    },
+    {
+     "kind": "label",
+     "x": 1.71,
+     "y": 1.55,
+     "w": 0.07,
+     "h": 0.22,
+     "color": "#B9B6AC",
+     "what": "cab door handle, a pale recess"
+    },
+    {
+     "kind": "label",
+     "x": 6.197,
+     "y": 1.085,
+     "w": 1.62,
+     "h": 0.05,
+     "color": "#9A958A",
+     "what": "edge of the step under door 1"
+    },
+    {
+     "kind": "label",
+     "x": 1.14,
+     "y": 1.65,
+     "w": 0.11,
+     "h": 0.15,
+     "color": "#8B8880",
+     "what": "steel lock plate"
+    },
+    {
+     "kind": "lamp",
+     "x": 11.6,
+     "y": 2.98,
+     "w": 0.13,
+     "h": 0.27,
+     "color": "#3A3C40"
+    },
+    {
+     "kind": "label",
+     "x": 3.87,
+     "y": 2.99,
+     "w": 0.5,
+     "h": 0.13,
+     "color": "#34363A",
+     "what": "black louvre with three white bars"
+    },
+    {
+     "kind": "label",
+     "x": 11.1,
+     "y": 2.99,
+     "w": 0.5,
+     "h": 0.13,
+     "color": "#34363A",
+     "what": "black louvre"
+    },
+    {
+     "kind": "label",
+     "x": 4.9,
+     "y": 2.94,
+     "w": 0.16,
+     "h": 0.18,
+     "color": "#8B8880",
+     "what": "square plate with two dots ahead of door 1"
+    },
+    {
+     "kind": "label",
+     "x": 7.55,
+     "y": 2.94,
+     "w": 0.16,
+     "h": 0.18,
+     "color": "#8B8880",
+     "what": "square plate behind door 1"
+    },
+    {
+     "kind": "label",
+     "x": 2.8,
+     "y": 1.27,
+     "w": 0.25,
+     "h": 0.25,
+     "color": "#3E3B39",
+     "what": "round grey cover over the bogie (a disc)"
+    }
+   ],
+   "buttons": {
+    "dx": [
+     -0.69,
+     0.69
+    ],
+    "y": 2.28,
+    "w": 0.075,
+    "h": 0.2,
+    "color": "#E0A81E",
+    "on": "leaf"
+   },
+   "hoppers": {
+    "at": 2.51,
+    "windows": [
+     [
+      3.146,
+      4.561
+     ],
+     [
+      7.078,
+      8.493
+     ],
+     [
+      8.713,
+      10.129
+     ],
+     [
+      10.349,
+      11.765
+     ],
+     [
+      11.985,
+      13.4
+     ],
+     [
+      13.621,
+      15.036
+     ],
+     [
+      16.798,
+      18.213
+     ],
+     [
+      18.433,
+      19.849
+     ]
+    ]
+   }
   },
   "next": {
    "length": 20.06,
@@ -142,34 +283,36 @@
      "w": 1.6,
      "leaves": 2,
      "window": [
-      1.73,
+      1.8,
       2.95
      ],
      "span": [
-      0.98,
-      3.25
+      1.11,
+      3.21
      ],
      "panes": [
-      0.18,
-      0.62
-     ]
+      0.2,
+      0.6
+     ],
+     "paneRadius": 0.17
     },
     {
      "x": 14.989,
      "w": 1.6,
      "leaves": 2,
      "window": [
-      1.73,
+      1.8,
       2.95
      ],
      "span": [
-      0.98,
-      3.25
+      1.11,
+      3.21
      ],
      "panes": [
-      0.18,
-      0.62
-     ]
+      0.2,
+      0.6
+     ],
+     "paneRadius": 0.17
     }
    ],
    "windows": [
@@ -227,7 +370,59 @@
      5.0,
      15.0
     ]
-   ]
+   ],
+   "buttons": {
+    "dx": [
+     -0.69,
+     0.69
+    ],
+    "y": 2.28,
+    "w": 0.075,
+    "h": 0.2,
+    "color": "#E0A81E",
+    "on": "leaf"
+   },
+   "hoppers": {
+    "at": 2.51,
+    "windows": [
+     [
+      1.059,
+      2.503
+     ],
+     [
+      2.728,
+      4.172
+     ],
+     [
+      5.97,
+      7.414
+     ],
+     [
+      7.639,
+      9.083
+     ],
+     [
+      9.308,
+      10.752
+     ],
+     [
+      10.977,
+      12.421
+     ],
+     [
+      12.646,
+      14.09
+     ],
+     [
+      15.888,
+      17.332
+     ],
+     [
+      17.557,
+      19.001
+     ]
+    ]
+   }
   },
   "nose": {
    "profile": [
@@ -460,22 +655,6 @@
      }
     ]
    ],
-   "lines": [
-    {
-     "rect": [
-      -1.04,
-      1.731,
-      1.04,
-      2.078
-     ],
-     "r": [
-      0,
-      0,
-      0,
-      0
-     ]
-    }
-   ],
    "shapes": [
     {
      "shape": {
@@ -605,6 +784,116 @@
       ]
      },
      "color": "#F5803F"
+    },
+    {
+     "shape": {
+      "rect": [
+       -1.052,
+       1.745,
+       -1.028,
+       2.065
+      ],
+      "r": [
+       0.004,
+       0.004,
+       0.004,
+       0.004
+      ]
+     },
+     "color": "#12151B"
+    },
+    {
+     "shape": {
+      "rect": [
+       1.028,
+       1.745,
+       1.052,
+       2.065
+      ],
+      "r": [
+       0.004,
+       0.004,
+       0.004,
+       0.004
+      ]
+     },
+     "color": "#12151B"
+    },
+    {
+     "shape": {
+      "poly": [
+       [
+        -1.5,
+        4.2
+       ],
+       [
+        -1.5,
+        3.128
+       ],
+       [
+        -1.405,
+        3.128
+       ],
+       [
+        -1.38,
+        3.218
+       ],
+       [
+        -1.3,
+        3.258
+       ],
+       [
+        -1.0,
+        3.333
+       ],
+       [
+        -0.63,
+        3.365
+       ],
+       [
+        -0.4,
+        3.375
+       ],
+       [
+        -0.0,
+        3.382
+       ],
+       [
+        0.4,
+        3.375
+       ],
+       [
+        0.63,
+        3.365
+       ],
+       [
+        1.0,
+        3.333
+       ],
+       [
+        1.3,
+        3.258
+       ],
+       [
+        1.38,
+        3.218
+       ],
+       [
+        1.405,
+        3.128
+       ],
+       [
+        1.5,
+        3.128
+       ],
+       [
+        1.5,
+        4.2
+       ]
+      ]
+     },
+     "color": "#DBDAD6",
+     "what": "dome"
     }
    ],
    "number": {
@@ -669,16 +958,24 @@
     ]
    ],
    "squareness": 8,
-   "glazing": "gasket"
+   "glazing": "gasket",
+   "chin": {
+    "to": 2.15,
+    "ramp": 0.65
+   }
+  },
+  "doorSeal": 0.03,
+  "closure": {
+   "kind": "moulding",
+   "color": "paint",
+   "gap": 0.1
   }
  },
  "liveries": {
   "SE": {
    "body": "#EDEDEA",
-   "roof": "#E6E5E1",
-   "windowBand": "#2B313E",
-   "windowBandFrom": 2.2,
-   "doors": "#7792C4",
+   "roof": "#DBDAD6",
+   "doors": "#9AB0D8",
    "panel": "#E6A317",
    "face": "#EDEDEA",
    "surround": "#2B313E",
@@ -690,8 +987,8 @@
       30
      ],
      "y": [
-      3.29,
-      3.32
+      3.21,
+      3.24
      ],
      "color": "#F5803F"
     },
@@ -701,20 +998,20 @@
       30
      ],
      "y": [
-      3.29,
-      3.32
+      3.21,
+      3.24
      ],
      "color": "#F5803F",
      "car": "next"
     },
     {
      "x": [
-      4.4,
-      30
+      2.2,
+      3.6
      ],
      "y": [
-      1.0,
-      1.49
+      1.11,
+      1.14
      ],
      "color": "#171822"
     },
@@ -724,8 +1021,8 @@
       30
      ],
      "y": [
-      1.0,
-      1.49
+      1.11,
+      1.56
      ],
      "color": "#171822",
      "car": "next"
@@ -733,91 +1030,189 @@
    ],
    "shapes": [
     {
+     "color": "#1D2129",
      "points": [
       [
-       3.6,
-       1.0
+       2.2,
+       2.845,
+       1
       ],
       [
-       4.4,
-       1.0
-      ],
-      [
-       4.4,
-       1.49
-      ],
-      [
-       3.6,
-       1.475
-      ]
-     ],
-     "color": "#171822",
-     "dots": 0.05
-    },
-    {
-     "points": [
-      [
-       2.9,
-       1.0
-      ],
-      [
-       3.6,
-       1.0
-      ],
-      [
-       3.6,
-       1.475
-      ],
-      [
-       3.3,
-       1.47
-      ],
-      [
-       2.9,
-       1.336
-      ]
-     ],
-     "color": "#171822",
-     "dots": 0.035
-    },
-    {
-     "points": [
-      [
+       2.2,
        1.9,
-       1.0
+       1
       ],
       [
-       2.9,
-       1.0
+       30,
+       1.9,
+       1
       ],
       [
-       2.9,
-       1.336
+       30,
+       2.845,
+       1
       ]
-     ],
+     ]
+    },
+    {
+     "color": "#1D2129",
+     "car": "next",
+     "points": [
+      [
+       -2,
+       2.845,
+       1
+      ],
+      [
+       -2,
+       1.9,
+       1
+      ],
+      [
+       30,
+       1.9,
+       1
+      ],
+      [
+       30,
+       2.845,
+       1
+      ]
+     ]
+    },
+    {
      "color": "#171822",
-     "dots": 0.022
+     "points": [
+      [
+       4.66,
+       1.56,
+       1
+      ],
+      [
+       30,
+       1.56,
+       1
+      ],
+      [
+       30,
+       1.11,
+       1
+      ],
+      [
+       3.1,
+       1.11,
+       1
+      ],
+      [
+       3.1,
+       1.15,
+       1
+      ],
+      [
+       3.25,
+       1.165
+      ]
+     ]
+    },
+    {
+     "color": "#E6A317",
+     "points": [
+      [
+       -0.5,
+       0.66,
+       1
+      ],
+      [
+       0.1,
+       0.66,
+       1
+      ],
+      [
+       0.36,
+       1.09,
+       1
+      ],
+      [
+       0.66,
+       1.13,
+       1
+      ],
+      [
+       0.67,
+       1.25
+      ],
+      [
+       0.78,
+       1.8
+      ],
+      [
+       0.82,
+       2.4
+      ],
+      [
+       0.8,
+       2.9
+      ],
+      [
+       0.74,
+       3.21,
+       1
+      ],
+      [
+       -0.5,
+       3.21,
+       1
+      ]
+     ]
+    },
+    {
+     "color": "#191B1E",
+     "layer": "doors",
+     "points": [
+      [
+       1.385,
+       3.2,
+       1
+      ],
+      [
+       1.385,
+       1.12,
+       1
+      ],
+      [
+       1.31,
+       1.12,
+       1
+      ],
+      [
+       1.31,
+       3.2,
+       1
+      ]
+     ]
     }
    ],
    "branding": [
     {
-     "logo": "SE",
+     "logo": "SE-networker",
      "at": [
-      11.06,
-      1.69
+      11.2,
+      1.72
      ],
      "height": 0.18
     },
     {
-     "logo": "SE",
+     "logo": "SE-networker",
      "car": "next",
      "at": [
       10.03,
-      1.69
+      1.72
      ],
      "height": 0.18
     }
-   ]
+   ],
+   "chin": "#1C2338",
+   "dome": "#DBDAD6"
   }
  },
  "trace": {
@@ -858,7 +1253,8 @@
   "cab.doors[0].panes.order": "layout.ts draws a single leaf's pane from x-b to x-a: [-0.24, 0.36] puts it at 1.39-1.99 as measured (the elevation check read 1.52-2.09 with [-0.36, 0.24]).",
   "face.number.side": "Mirrored: the face's m is positive on the viewer's left as the builder places it (the renders put the number on the opposite side to every photo: 465014 right as seen, 466040/466009 left as seen); m sign flipped.",
   "face.lights.bottom": "Housing bottom 1.375 (photo 1.36): it sat on the bumper's top step (1.356) and the cut through the step left a toothed edge; 1.5 cm up.",
-  "face.pockets": "The coupler opening between the bumper blocks (p014: m ±0.66, from under the beam 1.164 down past the blocks' foot) is a void, not a painted black panel: cut 0.28 m back into the face (the blocks stand 0.29 m proud, dia profile), dark inside, the coupler and drawgear in it. The render showed a flat black block on the yellow (review, 2026-10-06, on the 465035 sheet)."
+  "face.pockets": "The coupler opening between the bumper blocks (p014: m \u00b10.66, from under the beam 1.164 down past the blocks' foot) is a void, not a painted black panel: cut 0.28 m back into the face (the blocks stand 0.29 m proud, dia profile), dark inside, the coupler and drawgear in it. The render showed a flat black block on the yellow (review, 2026-10-06, on the 465035 sheet).",
+  "liveries.SE (2026-11-29)": "465033 (Elmstead Woods, May 2025), 465175, 465035; 466025, 466040, 466015: door blue a pale lilac; the navy foot begins in a fine halftone (465) or a dozen thin lines (466) that slope down to a point at the cab door; the white cab side ends on the floor line over a dark step panel; door windows round-ended, about 0.4 by 1.05 m."
  },
  "views": {
   "match-p173": {

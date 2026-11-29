@@ -4,12 +4,12 @@
  "method": "stage A 153+156",
  "model": {
   "heights": {
-   "bottom": 1.0,
-   "cantrail": 3.28,
-   "roof": 3.746,
+   "bottom": 1.18,
+   "cantrail": 3.27,
+   "roof": 3.75,
    "window": [
-    2.15,
-    2.95
+    2.115,
+    2.885
    ]
   },
   "wheel": 0.84,
@@ -18,17 +18,38 @@
    "length": 22.43,
    "doors": [
     {
-     "x": 1.039,
-     "w": 0.747,
-     "cab": true
-    },
-    {
      "x": 2.139,
-     "w": 1.088
+     "w": 1.088,
+     "window": [
+      2.11,
+      2.89
+     ],
+     "panes": [
+      -0.35,
+      0.35
+     ],
+     "paneRadius": 0.1,
+     "span": [
+      1.15,
+      3.15
+     ]
     },
     {
-     "x": 21.18,
-     "w": 0.94
+     "x": 21.23,
+     "w": 1.1,
+     "window": [
+      2.11,
+      2.89
+     ],
+     "panes": [
+      -0.35,
+      0.35
+     ],
+     "paneRadius": 0.1,
+     "span": [
+      1.15,
+      3.15
+     ]
     }
    ],
    "windows": [
@@ -77,8 +98,8 @@
      18.285
     ],
     [
-     21.89,
-     22.29
+     21.94,
+     22.28
     ]
    ],
    "bogies": [
@@ -90,23 +111,207 @@
      5.5,
      17.5
     ]
+   ],
+   "opening": {
+    "at": 2.645,
+    "windows": [
+     [
+      2.92,
+      4.085
+     ],
+     [
+      4.34,
+      5.505
+     ],
+     [
+      5.76,
+      6.925
+     ],
+     [
+      7.18,
+      8.345
+     ],
+     [
+      8.6,
+      9.765
+     ],
+     [
+      10.02,
+      11.185
+     ],
+     [
+      11.44,
+      12.605
+     ],
+     [
+      12.86,
+      14.025
+     ],
+     [
+      14.28,
+      15.445
+     ],
+     [
+      15.7,
+      16.865
+     ],
+     [
+      17.12,
+      18.285
+     ]
+    ]
+   },
+   "fittings": [
+    {
+     "kind": "lamp",
+     "x": 13.44,
+     "y": 3.03,
+     "w": 0.19,
+     "h": 0.16,
+     "color": "#8B8E91"
+    },
+    {
+     "kind": "label",
+     "x": 0.09,
+     "y": 2.97,
+     "w": 0.12,
+     "h": 0.2,
+     "color": "#E6C93A"
+    },
+    {
+     "kind": "label",
+     "x": 1.39,
+     "y": 1.83,
+     "w": 0.26,
+     "h": 0.29,
+     "color": "#C8202A"
+    },
+    {
+     "kind": "label",
+     "x": 1.39,
+     "y": 1.83,
+     "w": 0.14,
+     "h": 0.18,
+     "color": "#7A6E66"
+    },
+    {
+     "kind": "label",
+     "x": 1.58,
+     "y": 2.47,
+     "w": 0.05,
+     "h": 0.14,
+     "color": "#E0C23A"
+    },
+    {
+     "kind": "label",
+     "x": 12.0,
+     "y": 3.02,
+     "w": 0.95,
+     "h": 0.14,
+     "color": "#3A3D42"
+    },
+    {
+     "kind": "label",
+     "x": 18.15,
+     "y": 1.68,
+     "w": 0.015,
+     "h": 0.42,
+     "color": "#4A4D52"
+    },
+    {
+     "kind": "label",
+     "x": 20.07,
+     "y": 1.545,
+     "w": 0.44,
+     "h": 0.1,
+     "color": "#2A2C30"
+    },
+    {
+     "kind": "label",
+     "x": 19.64,
+     "y": 1.59,
+     "w": 0.12,
+     "h": 0.11,
+     "color": "#DDE3DF"
+    },
+    {
+     "kind": "label",
+     "x": 19.64,
+     "y": 1.58,
+     "w": 0.08,
+     "h": 0.06,
+     "color": "#3E9A63"
+    },
+    {
+     "kind": "label",
+     "x": 20.79,
+     "y": 2.46,
+     "w": 0.1,
+     "h": 0.1,
+     "color": "#2F6FB0"
+    },
+    {
+     "kind": "label",
+     "x": 21.82,
+     "y": 2.48,
+     "w": 0.05,
+     "h": 0.14,
+     "color": "#E0C23A"
+    },
+    {
+     "kind": "label",
+     "x": 22.05,
+     "y": 1.83,
+     "w": 0.26,
+     "h": 0.29,
+     "color": "#C8202A"
+    },
+    {
+     "kind": "label",
+     "x": 22.05,
+     "y": 1.83,
+     "w": 0.14,
+     "h": 0.18,
+     "color": "#7A6E66"
+    }
    ]
   },
   "next": {
    "length": 22.43,
    "doors": [
     {
-     "x": 1.039,
-     "w": 0.747,
-     "cab": true
-    },
-    {
      "x": 2.139,
-     "w": 1.088
+     "w": 1.088,
+     "window": [
+      2.11,
+      2.89
+     ],
+     "panes": [
+      -0.35,
+      0.35
+     ],
+     "paneRadius": 0.1,
+     "span": [
+      1.15,
+      3.15
+     ]
     },
     {
-     "x": 21.18,
-     "w": 0.94
+     "x": 21.23,
+     "w": 1.1,
+     "window": [
+      2.11,
+      2.89
+     ],
+     "panes": [
+      -0.35,
+      0.35
+     ],
+     "paneRadius": 0.1,
+     "span": [
+      1.15,
+      3.15
+     ]
     }
    ],
    "windows": [
@@ -155,8 +360,8 @@
      18.285
     ],
     [
-     21.89,
-     22.29
+     21.94,
+     22.28
     ]
    ],
    "bogies": [
@@ -168,6 +373,89 @@
      5.5,
      17.5
     ]
+   ],
+   "opening": {
+    "at": 2.645,
+    "windows": [
+     [
+      2.92,
+      4.085
+     ],
+     [
+      4.34,
+      5.505
+     ],
+     [
+      5.76,
+      6.925
+     ],
+     [
+      7.18,
+      8.345
+     ],
+     [
+      8.6,
+      9.765
+     ],
+     [
+      10.02,
+      11.185
+     ],
+     [
+      11.44,
+      12.605
+     ],
+     [
+      12.86,
+      14.025
+     ],
+     [
+      14.28,
+      15.445
+     ],
+     [
+      15.7,
+      16.865
+     ],
+     [
+      17.12,
+      18.285
+     ]
+    ]
+   },
+   "fittings": [
+    {
+     "kind": "label",
+     "x": 0.09,
+     "y": 2.97,
+     "w": 0.12,
+     "h": 0.2,
+     "color": "#E6C93A"
+    },
+    {
+     "kind": "label",
+     "x": 1.39,
+     "y": 1.83,
+     "w": 0.26,
+     "h": 0.29,
+     "color": "#C8202A"
+    },
+    {
+     "kind": "label",
+     "x": 1.39,
+     "y": 1.83,
+     "w": 0.14,
+     "h": 0.18,
+     "color": "#7A6E66"
+    },
+    {
+     "kind": "label",
+     "x": 1.58,
+     "y": 2.47,
+     "w": 0.05,
+     "h": 0.14,
+     "color": "#E0C23A"
+    }
    ]
   },
   "nose": {
@@ -204,20 +492,24 @@
    "glazing": [
     [
      [
-      0.75,
-      2.85
+      0.77,
+      2.163,
+      1
      ],
      [
-      0.75,
-      2.28
+      0.77,
+      2.837,
+      1
      ],
      [
-      1.33,
-      2.28
+      1.3,
+      2.837,
+      1
      ],
      [
-      1.33,
-      2.85
+      1.3,
+      2.163,
+      1
      ]
     ]
    ]
@@ -232,7 +524,11 @@
     ]
    ],
    "squareness": 5,
-   "glazing": "gasket"
+   "glazing": "gasket",
+   "frame": {
+    "color": "#8E9396",
+    "width": 0.02
+   }
   },
   "face": {
    "halfWidth": 1.35,
@@ -240,14 +536,50 @@
    "bottom": 0.69,
    "panel": [
     {
-     "m": [
-      -1.35,
-      1.35
+     "pts": [
+      [
+       0,
+       1.0,
+       1
+      ],
+      [
+       1.35,
+       1.0,
+       1
+      ],
+      [
+       1.35,
+       3.2,
+       1
+      ],
+      [
+       1.31,
+       3.28
+      ],
+      [
+       1.22,
+       3.36
+      ],
+      [
+       1.08,
+       3.43
+      ],
+      [
+       0.9,
+       3.485
+      ],
+      [
+       0.6,
+       3.535
+      ],
+      [
+       0,
+       3.565
+      ]
      ],
-     "y": [
-      1.0,
-      3.49
-     ]
+     "mirror": true,
+     "what": "to the arch",
+     "lo": 1.0
     },
     {
      "m": [
@@ -278,22 +610,6 @@
       0.03
      ],
      "mirror": true
-    },
-    {
-     "m": [
-      -0.545,
-      0.545
-     ],
-     "y": [
-      1.01,
-      3.49
-     ],
-     "r": [
-      0.02,
-      0.12,
-      0.12,
-      0.02
-     ]
     },
     {
      "m": [
@@ -395,7 +711,27 @@
       2.69
      ]
     }
-   ]
+   ],
+   "gangwayFrame": {
+    "outline": {
+     "m": [
+      -0.56,
+      0.56
+     ],
+     "y": [
+      1.0,
+      3.46
+     ],
+     "r": [
+      0.03,
+      0.13,
+      0.13,
+      0.03
+     ]
+    },
+    "depth": 0.3,
+    "color": "#232426"
+   }
   },
   "plough": {
    "top": 0.67,
@@ -405,194 +741,1943 @@
    "sides": 0.02,
    "rake": 0.08,
    "color": "#2A2A2A"
+  },
+  "joints": [
+   2.0,
+   3.1
+  ],
+  "closure": {
+   "kind": "bellows",
+   "color": "#1C1D1F",
+   "half": 0.75,
+   "span": [
+    1.2,
+    3.4
+   ]
+  },
+  "variants": {
+   "SR": {
+    "cab": {
+     "fittings": [
+      {
+       "kind": "lamp",
+       "x": 13.44,
+       "y": 3.03,
+       "w": 0.19,
+       "h": 0.16,
+       "color": "#8B8E91"
+      },
+      {
+       "kind": "label",
+       "x": 0.09,
+       "y": 2.97,
+       "w": 0.12,
+       "h": 0.2,
+       "color": "#E6C93A"
+      },
+      {
+       "kind": "label",
+       "x": 1.39,
+       "y": 1.83,
+       "w": 0.26,
+       "h": 0.29,
+       "color": "#E6B325"
+      },
+      {
+       "kind": "label",
+       "x": 1.39,
+       "y": 1.83,
+       "w": 0.14,
+       "h": 0.18,
+       "color": "#7A6E66"
+      },
+      {
+       "kind": "label",
+       "x": 1.58,
+       "y": 2.47,
+       "w": 0.05,
+       "h": 0.14,
+       "color": "#E0C23A"
+      },
+      {
+       "kind": "label",
+       "x": 12.0,
+       "y": 3.02,
+       "w": 0.95,
+       "h": 0.14,
+       "color": "#3A3D42"
+      },
+      {
+       "kind": "label",
+       "x": 18.15,
+       "y": 1.68,
+       "w": 0.015,
+       "h": 0.42,
+       "color": "#4A4D52"
+      },
+      {
+       "kind": "label",
+       "x": 20.07,
+       "y": 1.545,
+       "w": 0.44,
+       "h": 0.1,
+       "color": "#2A2C30"
+      },
+      {
+       "kind": "label",
+       "x": 19.64,
+       "y": 1.59,
+       "w": 0.12,
+       "h": 0.11,
+       "color": "#DDE3DF"
+      },
+      {
+       "kind": "label",
+       "x": 19.64,
+       "y": 1.58,
+       "w": 0.08,
+       "h": 0.06,
+       "color": "#3E9A63"
+      },
+      {
+       "kind": "label",
+       "x": 20.79,
+       "y": 2.46,
+       "w": 0.1,
+       "h": 0.1,
+       "color": "#2F6FB0"
+      },
+      {
+       "kind": "label",
+       "x": 21.82,
+       "y": 2.48,
+       "w": 0.05,
+       "h": 0.14,
+       "color": "#E0C23A"
+      },
+      {
+       "kind": "label",
+       "x": 22.05,
+       "y": 1.83,
+       "w": 0.26,
+       "h": 0.29,
+       "color": "#E6B325"
+      },
+      {
+       "kind": "label",
+       "x": 22.05,
+       "y": 1.83,
+       "w": 0.14,
+       "h": 0.18,
+       "color": "#7A6E66"
+      }
+     ]
+    },
+    "next": {
+     "fittings": [
+      {
+       "kind": "label",
+       "x": 0.09,
+       "y": 2.97,
+       "w": 0.12,
+       "h": 0.2,
+       "color": "#E6C93A"
+      },
+      {
+       "kind": "label",
+       "x": 1.39,
+       "y": 1.83,
+       "w": 0.26,
+       "h": 0.29,
+       "color": "#E6B325"
+      },
+      {
+       "kind": "label",
+       "x": 1.39,
+       "y": 1.83,
+       "w": 0.14,
+       "h": 0.18,
+       "color": "#7A6E66"
+      },
+      {
+       "kind": "label",
+       "x": 1.58,
+       "y": 2.47,
+       "w": 0.05,
+       "h": 0.14,
+       "color": "#E0C23A"
+      }
+     ]
+    }
+   }
   }
  },
  "liveries": {
   "AW": {
-   "body": "#B4B4B4",
-   "roof": "#585F6F",
-   "doors": "#DD2E22",
-   "panel": "#FEC424",
-   "face": "#FEC424",
-   "gangway": "#FEC424",
+   "body": "#E6E6E3",
+   "roof": "#5B5E60",
+   "doors": "#D22B2B",
+   "panel": "#F2B70F",
+   "face": "#F2B70F",
+   "gangway": "#F2B70F",
    "surround": "#2E222E",
    "under": "#2A2A2A",
-   "glass": "#23222B",
+   "glass": "#1C1F23",
    "bands": [
     {
      "y": [
-      2.04,
-      3.08
+      3.13,
+      3.27
      ],
-     "color": "#23222B",
-     "from": 2.7,
-     "to": 21.7,
-     "car": "cab"
+     "color": "#D22B2B"
+    }
+   ],
+   "dome": "#5B5E60",
+   "chin": "#2B2B2D",
+   "shapes": [
+    {
+     "car": "cab",
+     "pts": [
+      [
+       2.75,
+       1.99,
+       1
+      ],
+      [
+       2.75,
+       3.03,
+       1
+      ],
+      [
+       18.42,
+       3.03,
+       1
+      ],
+      [
+       18.42,
+       1.99,
+       1
+      ]
+     ],
+     "color": "#1F2327",
+     "layer": "under",
+     "radius": 0.04
     },
     {
-     "y": [
-      2.04,
-      3.08
+     "car": "next",
+     "pts": [
+      [
+       2.75,
+       1.99,
+       1
+      ],
+      [
+       2.75,
+       3.03,
+       1
+      ],
+      [
+       18.42,
+       3.03,
+       1
+      ],
+      [
+       18.42,
+       1.99,
+       1
+      ]
      ],
-     "color": "#23222B",
-     "from": 2.7,
-     "to": 21.7,
-     "car": "next"
+     "color": "#1F2327",
+     "layer": "under",
+     "radius": 0.04
+    }
+   ],
+   "branding": [
+    {
+     "logo": "AW",
+     "at": [
+      16.94,
+      1.68
+     ],
+     "height": 0.456
+    }
+   ],
+   "faceShapes": [
+    {
+     "pts": [
+      [
+       1.35,
+       3.2,
+       1
+      ],
+      [
+       1.31,
+       3.28
+      ],
+      [
+       1.22,
+       3.36
+      ],
+      [
+       1.08,
+       3.43
+      ],
+      [
+       0.9,
+       3.485
+      ],
+      [
+       0.6,
+       3.535
+      ],
+      [
+       0,
+       3.565
+      ],
+      [
+       -0.6,
+       3.535
+      ],
+      [
+       -0.9,
+       3.485
+      ],
+      [
+       -1.08,
+       3.43
+      ],
+      [
+       -1.22,
+       3.36
+      ],
+      [
+       -1.31,
+       3.28
+      ],
+      [
+       -1.35,
+       3.2,
+       1
+      ],
+      [
+       -1.6,
+       3.2,
+       1
+      ],
+      [
+       -1.6,
+       3.95,
+       1
+      ],
+      [
+       1.6,
+       3.95,
+       1
+      ],
+      [
+       1.6,
+       3.2,
+       1
+      ]
+     ],
+     "color": "dome",
+     "what": "the dome"
+    }
+   ],
+   "numbers": [
+    {
+     "text": "Cymru",
+     "at": [
+      18.436,
+      1.767
+     ],
+     "height": 0.142,
+     "width": 0.455,
+     "color": "#4A4D52",
+     "sides": "near",
+     "what": "words"
     },
     {
-     "y": [
-      3.19,
-      3.28
+     "text": "a'r Go",
+     "at": [
+      18.926,
+      1.784
      ],
-     "color": "#DD2E22"
+     "height": 0.113,
+     "width": 0.408,
+     "color": "#4A4D52",
+     "sides": "near",
+     "what": "words"
     },
     {
-     "y": [
-      3.167,
-      3.186
+     "text": "rorau",
+     "at": [
+      19.329,
+      1.769
      ],
-     "color": "#E07A2C"
+     "height": 0.083,
+     "width": 0.365,
+     "color": "#4A4D52",
+     "sides": "near",
+     "what": "words"
+    },
+    {
+     "text": "Wales",
+     "at": [
+      18.407,
+      1.614
+     ],
+     "height": 0.108,
+     "width": 0.398,
+     "color": "#4A4D52",
+     "sides": "near",
+     "what": "words"
+    },
+    {
+     "text": "and Bo",
+     "at": [
+      18.89,
+      1.614
+     ],
+     "height": 0.108,
+     "width": 0.456,
+     "color": "#4A4D52",
+     "sides": "near",
+     "what": "words"
+    },
+    {
+     "text": "rders",
+     "at": [
+      19.303,
+      1.614
+     ],
+     "height": 0.108,
+     "width": 0.338,
+     "color": "#4A4D52",
+     "sides": "near",
+     "what": "words"
     }
    ]
   },
   "SR": {
-   "body": "#242854",
-   "roof": "#4D4545",
-   "doors": "#80807E",
-   "panel": "#8C602B",
-   "face": "#8C602B",
-   "gangway": "#8C602B",
-   "surround": "#454655",
+   "body": "#1C2270",
+   "roof": "#5A5C5E",
+   "doors": "#A9ABAD",
+   "panel": "#F0B020",
+   "face": "#F0B020",
+   "gangway": "#F0B020",
+   "surround": "#2A2B2E",
    "under": "#2A2A2A",
    "shapes": [
     {
      "car": "cab",
      "pts": [
       [
-       0.479,
-       3.206
+       5.3,
+       1.13,
+       1
       ],
       [
-       0.44,
-       3.017
+       5.3,
+       3.291,
+       1
       ],
       [
-       0.399,
-       2.72
+       20.68,
+       3.291,
+       1
       ],
       [
-       0.223,
-       2.559
-      ],
-      [
-       0.08,
-       2.396
-      ],
-      [
-       0.12,
-       2.072
-      ],
-      [
-       0.184,
-       1.883
-      ],
-      [
-       0.44,
-       1.738
-      ],
-      [
-       0.599,
-       1.586
-      ],
-      [
-       0.743,
-       1.452
-      ],
-      [
-       0.879,
-       1.317
-      ],
-      [
-       1.478,
-       1.317
-      ],
-      [
-       1.382,
-       1.452
-      ],
-      [
-       1.278,
-       1.586
-      ],
-      [
-       1.402,
-       1.738
-      ],
-      [
-       1.282,
-       1.883
-      ],
-      [
-       1.162,
-       2.072
-      ],
-      [
-       1.186,
-       2.396
-      ],
-      [
-       1.241,
-       2.559
-      ],
-      [
-       0.999,
-       2.72
-      ],
-      [
-       1.038,
-       3.017
-      ],
-      [
-       0.839,
-       3.206
+       20.68,
+       1.13,
+       1
       ]
      ],
-     "color": "#F0F0F0",
+     "color": "#B9DFD6",
+     "radius": 0.02,
+     "layer": "under"
+    },
+    {
+     "car": "cab",
+     "pts": [
+      [
+       5.3,
+       3.291,
+       1
+      ],
+      [
+       5.3,
+       3.017,
+       1
+      ],
+      [
+       8.0,
+       3.07
+      ],
+      [
+       10.5,
+       2.925
+      ],
+      [
+       13.0,
+       3.09
+      ],
+      [
+       16.0,
+       2.951
+      ],
+      [
+       20.68,
+       3.07,
+       1
+      ],
+      [
+       20.68,
+       3.291,
+       1
+      ]
+     ],
+     "color": "#7FD0CF",
+     "radius": 0.02,
+     "layer": "under"
+    },
+    {
+     "car": "cab",
+     "pts": [
+      [
+       5.4,
+       1.13,
+       1
+      ],
+      [
+       5.4,
+       2.356
+      ],
+      [
+       6.6,
+       2.5
+      ],
+      [
+       7.6,
+       2.163
+      ],
+      [
+       8.8,
+       2.452
+      ],
+      [
+       9.8,
+       2.001
+      ],
+      [
+       10.6,
+       1.713,
+       1
+      ],
+      [
+       10.6,
+       1.13,
+       1
+      ]
+     ],
+     "color": "#5E93BF",
+     "radius": 0.02,
+     "layer": "under"
+    },
+    {
+     "car": "cab",
+     "pts": [
+      [
+       8.2,
+       1.13,
+       1
+      ],
+      [
+       8.6,
+       1.876
+      ],
+      [
+       9.4,
+       2.259
+      ],
+      [
+       10.2,
+       1.957
+      ],
+      [
+       11.0,
+       1.631,
+       1
+      ],
+      [
+       11.0,
+       1.13,
+       1
+      ]
+     ],
+     "color": "#8F7DB5",
+     "radius": 0.02,
+     "layer": "under"
+    },
+    {
+     "car": "cab",
+     "pts": [
+      [
+       10.2,
+       1.13,
+       1
+      ],
+      [
+       10.6,
+       1.876
+      ],
+      [
+       11.8,
+       2.211
+      ],
+      [
+       13.2,
+       1.835
+      ],
+      [
+       14.6,
+       2.163
+      ],
+      [
+       16.0,
+       1.794
+      ],
+      [
+       17.2,
+       1.957
+      ],
+      [
+       18.4,
+       2.548
+      ],
+      [
+       19.4,
+       2.163
+      ],
+      [
+       20.68,
+       1.876,
+       1
+      ],
+      [
+       20.68,
+       1.13,
+       1
+      ]
+     ],
+     "color": "#4F8F63",
+     "radius": 0.02,
+     "layer": "under"
+    },
+    {
+     "car": "cab",
+     "pts": [
+      [
+       5.4,
+       1.13,
+       1
+      ],
+      [
+       5.4,
+       1.729
+      ],
+      [
+       7.0,
+       1.778
+      ],
+      [
+       8.4,
+       1.713
+      ],
+      [
+       9.6,
+       1.55
+      ],
+      [
+       10.6,
+       1.439,
+       1
+      ],
+      [
+       10.6,
+       1.13,
+       1
+      ]
+     ],
+     "color": "#6FB08A",
+     "radius": 0.02,
+     "layer": "under"
+    },
+    {
+     "car": "cab",
+     "pts": [
+      [
+       6.4,
+       1.13,
+       1
+      ],
+      [
+       8.0,
+       1.402
+      ],
+      [
+       10.0,
+       1.55
+      ],
+      [
+       12.0,
+       1.417
+      ],
+      [
+       14.0,
+       1.566
+      ],
+      [
+       16.0,
+       1.439
+      ],
+      [
+       17.6,
+       1.55
+      ],
+      [
+       18.6,
+       1.402,
+       1
+      ],
+      [
+       18.6,
+       1.13,
+       1
+      ]
+     ],
+     "color": "#9BBF66",
+     "radius": 0.02,
+     "layer": "under"
+    },
+    {
+     "car": "cab",
+     "pts": [
+      [
+       16.1,
+       1.513,
+       1
+      ],
+      [
+       16.1,
+       2.001,
+       1
+      ],
+      [
+       16.5,
+       2.001,
+       1
+      ],
+      [
+       16.5,
+       1.835,
+       1
+      ],
+      [
+       17.0,
+       1.835,
+       1
+      ],
+      [
+       17.0,
+       2.058,
+       1
+      ],
+      [
+       17.5,
+       2.058,
+       1
+      ],
+      [
+       17.5,
+       1.513,
+       1
+      ]
+     ],
+     "color": "#D9CCB2",
+     "radius": 0.02,
+     "layer": "under"
+    },
+    {
+     "car": "cab",
+     "pts": [
+      [
+       15.2,
+       1.513,
+       1
+      ],
+      [
+       15.2,
+       1.794,
+       1
+      ],
+      [
+       16.1,
+       1.794,
+       1
+      ],
+      [
+       16.1,
+       1.513,
+       1
+      ]
+     ],
+     "color": "#8D6A8F",
+     "radius": 0.02,
+     "layer": "under"
+    },
+    {
+     "car": "cab",
+     "pts": [
+      [
+       18.75,
+       1.13,
+       1
+      ],
+      [
+       18.8,
+       1.55
+      ],
+      [
+       18.7,
+       1.754
+      ],
+      [
+       18.95,
+       2.163
+      ],
+      [
+       19.15,
+       2.308
+      ],
+      [
+       19.45,
+       2.259
+      ],
+      [
+       19.65,
+       2.001
+      ],
+      [
+       20.1,
+       1.957
+      ],
+      [
+       20.45,
+       1.754
+      ],
+      [
+       20.5,
+       1.13,
+       1
+      ]
+     ],
+     "color": "#9C5530",
+     "radius": 0.02,
+     "layer": "under"
+    },
+    {
+     "car": "cab",
+     "pts": [
+      [
+       18.72,
+       1.778
+      ],
+      [
+       18.95,
+       2.182
+      ],
+      [
+       19.2,
+       2.317
+      ],
+      [
+       19.3,
+       2.058
+      ],
+      [
+       19.1,
+       1.631
+      ],
+      [
+       18.9,
+       1.55
+      ]
+     ],
+     "color": "#6E3A23",
+     "radius": 0.02,
+     "layer": "under"
+    },
+    {
+     "car": "cab",
+     "pts": [
+      [
+       18.9,
+       2.163,
+       1
+      ],
+      [
+       18.62,
+       2.452
+      ],
+      [
+       18.55,
+       2.789,
+       1
+      ],
+      [
+       18.66,
+       2.548
+      ],
+      [
+       18.98,
+       2.259,
+       1
+      ]
+     ],
+     "color": "#E6D9BE",
+     "radius": 0.02,
+     "layer": "under"
+    },
+    {
+     "car": "cab",
+     "pts": [
+      [
+       19.35,
+       2.259,
+       1
+      ],
+      [
+       19.6,
+       2.5
+      ],
+      [
+       19.66,
+       2.885,
+       1
+      ],
+      [
+       19.72,
+       2.548
+      ],
+      [
+       19.46,
+       2.221,
+       1
+      ]
+     ],
+     "color": "#3A2A22",
+     "radius": 0.02,
+     "layer": "under"
+    },
+    {
+     "car": "cab",
+     "pts": [
+      [
+       5.3,
+       1.13,
+       1
+      ],
+      [
+       5.3,
+       1.247,
+       1
+      ],
+      [
+       20.68,
+       1.247,
+       1
+      ],
+      [
+       20.68,
+       1.13,
+       1
+      ]
+     ],
+     "color": "#2F8F8E",
+     "radius": 0.02,
+     "layer": "under"
+    },
+    {
+     "car": "cab",
+     "pts": [
+      [
+       -0.4,
+       0.5,
+       1
+      ],
+      [
+       -0.4,
+       3.291,
+       1
+      ],
+      [
+       5.35,
+       3.291,
+       1
+      ],
+      [
+       5.35,
+       0.5,
+       1
+      ]
+     ],
+     "color": "#1C2270",
+     "radius": 0.02,
+     "layer": "under"
+    },
+    {
+     "car": "cab",
+     "pts": [
+      [
+       20.62,
+       0.5,
+       1
+      ],
+      [
+       20.62,
+       3.291,
+       1
+      ],
+      [
+       22.9,
+       3.291,
+       1
+      ],
+      [
+       22.9,
+       0.5,
+       1
+      ]
+     ],
+     "color": "#1C2270",
+     "radius": 0.02,
+     "layer": "under"
+    },
+    {
+     "car": "cab",
+     "pts": [
+      [
+       5.35,
+       1.13,
+       1
+      ],
+      [
+       5.35,
+       3.291,
+       1
+      ],
+      [
+       6.3,
+       3.291,
+       1
+      ],
+      [
+       6.3,
+       1.13,
+       1
+      ]
+     ],
+     "color": "#1C2270",
+     "layer": "under",
      "dotFade": {
-      "pitch": 0.21,
-      "rowPitch": 0.22,
-      "from": 0.1,
-      "to": 0.06,
-      "stagger": false
+      "pitch": 0.13,
+      "rowPitch": 0.12,
+      "from": 0.066,
+      "to": 0.012
      }
     },
     {
      "car": "cab",
      "pts": [
       [
-       2.7,
-       2.1
+       3.052,
+       2.041,
+       1
       ],
       [
-       5.42,
-       2.1
+       3.055,
+       2.008
       ],
       [
-       6.02,
-       1.05
+       3.061,
+       1.979
       ],
       [
-       2.7,
-       1.05
+       3.069,
+       1.956
+      ],
+      [
+       3.079,
+       1.933
+      ],
+      [
+       3.091,
+       1.911
+      ],
+      [
+       3.105,
+       1.89
+      ],
+      [
+       3.121,
+       1.869
+      ],
+      [
+       3.139,
+       1.85
+      ],
+      [
+       3.159,
+       1.832
+      ],
+      [
+       3.18,
+       1.815
+      ],
+      [
+       3.202,
+       1.799
+      ],
+      [
+       3.226,
+       1.785
+      ],
+      [
+       3.252,
+       1.772
+      ],
+      [
+       3.278,
+       1.761
+      ],
+      [
+       3.305,
+       1.751
+      ],
+      [
+       3.333,
+       1.743
+      ],
+      [
+       3.362,
+       1.737
+      ],
+      [
+       3.391,
+       1.733
+      ],
+      [
+       3.42,
+       1.73
+      ],
+      [
+       3.45,
+       1.729
+      ],
+      [
+       3.48,
+       1.73
+      ],
+      [
+       3.509,
+       1.733
+      ],
+      [
+       3.538,
+       1.737
+      ],
+      [
+       3.567,
+       1.743
+      ],
+      [
+       3.595,
+       1.751
+      ],
+      [
+       3.622,
+       1.761
+      ],
+      [
+       3.648,
+       1.772
+      ],
+      [
+       3.674,
+       1.785
+      ],
+      [
+       3.698,
+       1.799
+      ],
+      [
+       3.72,
+       1.815
+      ],
+      [
+       3.741,
+       1.832
+      ],
+      [
+       3.761,
+       1.85
+      ],
+      [
+       3.779,
+       1.869
+      ],
+      [
+       3.795,
+       1.89
+      ],
+      [
+       3.809,
+       1.911
+      ],
+      [
+       3.821,
+       1.933
+      ],
+      [
+       3.831,
+       1.956
+      ],
+      [
+       3.839,
+       1.979
+      ],
+      [
+       3.845,
+       2.008
+      ],
+      [
+       3.848,
+       2.041,
+       1
+      ],
+      [
+       3.804,
+       2.046,
+       1
+      ],
+      [
+       3.8,
+       2.016
+      ],
+      [
+       3.795,
+       1.988
+      ],
+      [
+       3.788,
+       1.967
+      ],
+      [
+       3.779,
+       1.947
+      ],
+      [
+       3.768,
+       1.927
+      ],
+      [
+       3.756,
+       1.909
+      ],
+      [
+       3.742,
+       1.891
+      ],
+      [
+       3.726,
+       1.873
+      ],
+      [
+       3.709,
+       1.857
+      ],
+      [
+       3.69,
+       1.842
+      ],
+      [
+       3.67,
+       1.828
+      ],
+      [
+       3.649,
+       1.816
+      ],
+      [
+       3.626,
+       1.804
+      ],
+      [
+       3.603,
+       1.794
+      ],
+      [
+       3.579,
+       1.785
+      ],
+      [
+       3.554,
+       1.779
+      ],
+      [
+       3.528,
+       1.773
+      ],
+      [
+       3.502,
+       1.769
+      ],
+      [
+       3.476,
+       1.767
+      ],
+      [
+       3.45,
+       1.766
+      ],
+      [
+       3.424,
+       1.767
+      ],
+      [
+       3.398,
+       1.769
+      ],
+      [
+       3.372,
+       1.773
+      ],
+      [
+       3.346,
+       1.779
+      ],
+      [
+       3.321,
+       1.785
+      ],
+      [
+       3.297,
+       1.794
+      ],
+      [
+       3.274,
+       1.804
+      ],
+      [
+       3.251,
+       1.816
+      ],
+      [
+       3.23,
+       1.828
+      ],
+      [
+       3.21,
+       1.842
+      ],
+      [
+       3.191,
+       1.857
+      ],
+      [
+       3.174,
+       1.873
+      ],
+      [
+       3.158,
+       1.891
+      ],
+      [
+       3.144,
+       1.909
+      ],
+      [
+       3.132,
+       1.927
+      ],
+      [
+       3.121,
+       1.947
+      ],
+      [
+       3.112,
+       1.967
+      ],
+      [
+       3.105,
+       1.988
+      ],
+      [
+       3.1,
+       2.016
+      ],
+      [
+       3.096,
+       2.046,
+       1
       ]
      ],
-     "color": "#46AFF8",
-     "dotFade": {
-      "pitch": 0.29,
-      "rowPitch": 0.13,
-      "from": 0.08,
-      "to": 0.03
-     }
+     "color": "#EDEEF0",
+     "radius": 0.004,
+     "layer": "under"
+    },
+    {
+     "car": "cab",
+     "pts": [
+      [
+       4.502,
+       2.041,
+       1
+      ],
+      [
+       4.505,
+       2.008
+      ],
+      [
+       4.511,
+       1.979
+      ],
+      [
+       4.519,
+       1.956
+      ],
+      [
+       4.529,
+       1.933
+      ],
+      [
+       4.541,
+       1.911
+      ],
+      [
+       4.555,
+       1.89
+      ],
+      [
+       4.571,
+       1.869
+      ],
+      [
+       4.589,
+       1.85
+      ],
+      [
+       4.609,
+       1.832
+      ],
+      [
+       4.63,
+       1.815
+      ],
+      [
+       4.652,
+       1.799
+      ],
+      [
+       4.676,
+       1.785
+      ],
+      [
+       4.702,
+       1.772
+      ],
+      [
+       4.728,
+       1.761
+      ],
+      [
+       4.755,
+       1.751
+      ],
+      [
+       4.783,
+       1.743
+      ],
+      [
+       4.812,
+       1.737
+      ],
+      [
+       4.841,
+       1.733
+      ],
+      [
+       4.87,
+       1.73
+      ],
+      [
+       4.9,
+       1.729
+      ],
+      [
+       4.93,
+       1.73
+      ],
+      [
+       4.959,
+       1.733
+      ],
+      [
+       4.988,
+       1.737
+      ],
+      [
+       5.017,
+       1.743
+      ],
+      [
+       5.045,
+       1.751
+      ],
+      [
+       5.072,
+       1.761
+      ],
+      [
+       5.098,
+       1.772
+      ],
+      [
+       5.124,
+       1.785
+      ],
+      [
+       5.148,
+       1.799
+      ],
+      [
+       5.17,
+       1.815
+      ],
+      [
+       5.191,
+       1.832
+      ],
+      [
+       5.211,
+       1.85
+      ],
+      [
+       5.229,
+       1.869
+      ],
+      [
+       5.245,
+       1.89
+      ],
+      [
+       5.259,
+       1.911
+      ],
+      [
+       5.271,
+       1.933
+      ],
+      [
+       5.281,
+       1.956
+      ],
+      [
+       5.289,
+       1.979
+      ],
+      [
+       5.295,
+       2.008
+      ],
+      [
+       5.298,
+       2.041,
+       1
+      ],
+      [
+       5.254,
+       2.046,
+       1
+      ],
+      [
+       5.25,
+       2.016
+      ],
+      [
+       5.245,
+       1.988
+      ],
+      [
+       5.238,
+       1.967
+      ],
+      [
+       5.229,
+       1.947
+      ],
+      [
+       5.218,
+       1.927
+      ],
+      [
+       5.206,
+       1.909
+      ],
+      [
+       5.192,
+       1.891
+      ],
+      [
+       5.176,
+       1.873
+      ],
+      [
+       5.159,
+       1.857
+      ],
+      [
+       5.14,
+       1.842
+      ],
+      [
+       5.12,
+       1.828
+      ],
+      [
+       5.099,
+       1.816
+      ],
+      [
+       5.076,
+       1.804
+      ],
+      [
+       5.053,
+       1.794
+      ],
+      [
+       5.029,
+       1.785
+      ],
+      [
+       5.004,
+       1.779
+      ],
+      [
+       4.978,
+       1.773
+      ],
+      [
+       4.952,
+       1.769
+      ],
+      [
+       4.926,
+       1.767
+      ],
+      [
+       4.9,
+       1.766
+      ],
+      [
+       4.874,
+       1.767
+      ],
+      [
+       4.848,
+       1.769
+      ],
+      [
+       4.822,
+       1.773
+      ],
+      [
+       4.796,
+       1.779
+      ],
+      [
+       4.771,
+       1.785
+      ],
+      [
+       4.747,
+       1.794
+      ],
+      [
+       4.724,
+       1.804
+      ],
+      [
+       4.701,
+       1.816
+      ],
+      [
+       4.68,
+       1.828
+      ],
+      [
+       4.66,
+       1.842
+      ],
+      [
+       4.641,
+       1.857
+      ],
+      [
+       4.624,
+       1.873
+      ],
+      [
+       4.608,
+       1.891
+      ],
+      [
+       4.594,
+       1.909
+      ],
+      [
+       4.582,
+       1.927
+      ],
+      [
+       4.571,
+       1.947
+      ],
+      [
+       4.562,
+       1.967
+      ],
+      [
+       4.555,
+       1.988
+      ],
+      [
+       4.55,
+       2.016
+      ],
+      [
+       4.546,
+       2.046,
+       1
+      ]
+     ],
+     "color": "#EDEEF0",
+     "radius": 0.004,
+     "layer": "under"
+    },
+    {
+     "car": "cab",
+     "pts": [
+      [
+       1.63,
+       2.93,
+       1
+      ],
+      [
+       1.63,
+       3.12,
+       1
+      ],
+      [
+       2.65,
+       3.12,
+       1
+      ],
+      [
+       2.65,
+       2.93,
+       1
+      ]
+     ],
+     "color": "#3C4A8C",
+     "radius": 0.02,
+     "layer": "doors"
+    }
+   ],
+   "chin": "#1C2270",
+   "dome": "#5A5C5E",
+   "bands": [
+    {
+     "y": [
+      3.194,
+      3.223
+     ],
+     "color": "#E8782C"
+    }
+   ],
+   "branding": [
+    {
+     "logo": "SR",
+     "at": [
+      3.95,
+      1.491
+     ],
+     "height": 0.46,
+     "color": "#F2F2F2"
+    }
+   ],
+   "number": {
+    "text": "153 377"
+   },
+   "faceShapes": [
+    {
+     "pts": [
+      [
+       1.35,
+       3.2,
+       1
+      ],
+      [
+       1.31,
+       3.28
+      ],
+      [
+       1.22,
+       3.36
+      ],
+      [
+       1.08,
+       3.43
+      ],
+      [
+       0.9,
+       3.485
+      ],
+      [
+       0.6,
+       3.535
+      ],
+      [
+       0,
+       3.565
+      ],
+      [
+       -0.6,
+       3.535
+      ],
+      [
+       -0.9,
+       3.485
+      ],
+      [
+       -1.08,
+       3.43
+      ],
+      [
+       -1.22,
+       3.36
+      ],
+      [
+       -1.31,
+       3.28
+      ],
+      [
+       -1.35,
+       3.2,
+       1
+      ],
+      [
+       -1.6,
+       3.2,
+       1
+      ],
+      [
+       -1.6,
+       3.95,
+       1
+      ],
+      [
+       1.6,
+       3.95,
+       1
+      ],
+      [
+       1.6,
+       3.2,
+       1
+      ]
+     ],
+     "color": "dome",
+     "what": "the dome"
+    },
+    {
+     "pts": [
+      [
+       1.3419,
+       3.17,
+       1
+      ],
+      [
+       1.30214,
+       3.25
+      ],
+      [
+       1.21268,
+       3.33
+      ],
+      [
+       1.07352,
+       3.4
+      ],
+      [
+       0.8946000000000001,
+       3.455
+      ],
+      [
+       0.5963999999999999,
+       3.505
+      ],
+      [
+       0,
+       3.535,
+       1
+      ],
+      [
+       0,
+       3.565,
+       1
+      ],
+      [
+       0.6,
+       3.535
+      ],
+      [
+       0.9,
+       3.485
+      ],
+      [
+       1.08,
+       3.43
+      ],
+      [
+       1.22,
+       3.36
+      ],
+      [
+       1.31,
+       3.28
+      ],
+      [
+       1.35,
+       3.2,
+       1
+      ]
+     ],
+     "mirror": true,
+     "color": "#E8782C",
+     "what": "line along the arch"
     }
    ]
   }
@@ -608,14 +2693,16 @@
   "model.nose": "profile not measured (the old flat 155 front kept); cab side window between the cab door's edges, glass 2.28-2.85 (cab-end window glass, side photo)",
   "model.face": "A-end head-on (Whitchurch, 162 mm, 154.07 px/m): face +-1.35; windscreen dark +-0.589-1.186 y 2.25-3.39 (glass ~0.60-1.18; its heights taken 5 cm inside the dark, not read); gangway surround +-0.545 y 1.01-3.49; door leaf +-0.325 y 1.15-3.06; lamp housing +-0.602-1.142 y 1.283-1.531; head m 0.915 r 0.092 (outboard), LED tail m 0.714 r 0.079, both y 1.42; dark recess 1.00-1.25; lower yellow cowls +-0.57-1.25 y 0.73-1.00; number on the near side only (viewer's right on every A-end photo) m 0.893 y 1.90 h 0.11; wipers not mirrored, both leaning the same way (viewer's left pivot (-0.93,2.15) tip (-0.61,2.68), right (0.89,2.18) to (1.18,2.69): in the model's m the viewer's left is the far side, positive) ; glass drawn 2.5 cm inside the dark surround (0.614-1.161): the reading '~0.60-1.18' is within a centimetre of the surround's edge, closer than a gasket can be",
   "liveries.AW": "samples (bh canopy light, grey-bh the neutral): body #B8B3AD, door red red-922 balanced #DD2E22, roof roof-922 #585F6F (seen side-on in sun, not the top: no sky correction), window band pillar-sd #23222B (2.04-3.08, from the first door's rear to the B-end door), red cantrail band 3.19-3.28, face yellow yellow-wh #FEC424 (head-on), lamp box lampbox-wh",
-  "liveries.SR": "ScotRail: blue sr-blue-we balanced #242854 against the grey door sr-grey-we #80807E; face yellow sr-yellow-qs #8C602B (pqs, in shade, used as is); roof dome sr-roof-qs #786C6C divided by 2.5 for sky light (as the 158); the dotted half-saltire and the West Highland Explorer wrap are not drawn",
+  "liveries.SR": "153377 at Glasgow Queen Street (Commons), both ends: saltire blue with white dots at the cabs, grey doors with a blue header, the Highland Explorer picture between the doors put simply (sky, hills, heather, a castle and the cow in its colours, not its drawing), the bicycle's wheels in white on the blue, golden yellow front.",
   "notes": "Not drawn: the B-end's own small cab face (the hero view sees only the A-end), the SR saltire dots and wrap, the data plate; the A-end's nose profile is the old one.",
   "check": "side check: psd (153362 side-on, B-end, nearly orthographic) agrees with the diagram's B-end door and small cab window within 0.05 m (stage A); the A-end, the one the hero view sees, has no side-on photo yet: pbh/paro are close three-quarter views from the front, not used for positions",
   "liveries.AW.body": "grey-bh #B8B3AD is the neutral patch itself (white balance only), so drawn as the grey of its luminance #B4B4B4 (the warm median rendered beige)",
   "liveries.SR.saltire": "the dotted saltire as the 158 SR's (classes/158/spec.json liveries.SR: white saltire dots at the cab end, light blue graded dots low on the bodyside, from the ScotRail diagram) placed for this class from pwe (153377 at Queen Street, the A-end): the white dots fill the cab end from the corner to 1.59 m (the 158's 0-1.63 m scaled to it), heights scaled between skirt and cantrail; the blue graded dots start 2.70 m (the 158's 2.76 m, just behind its first door, moved to this class's), heights scaled to end at the window bottom, as on the photo. Dot pitch as the 158's (0.10 / 0.29 m)",
   "liveries.SR.dots": "third pass, outlines traced on pgc (pgcfull grid; along: door 1's front edge u 1330 = 1.65 m and the cab corner u 1530 = 0, 121 px/m; up: cantrail v 930 = 3.3 m, solebar v ~1340 = 1.0 m, 178 px/m). White saltire arm: row by row from v 940 to 1290 its rear and front ends (u 1425-1470 at the top ... 1407-1520 at mid height, reaching the corner ... 1345-1420 at the foot): a diagonal band, narrow at the top beside the cab window, reaching the corner at about 1.9 m and leaning back towards the door at the bottom. Light blue: from the window bottom (1.90) down to near the solebar (1.05), 7 rows (row pitch 0.13), from the door back about 3 m, its rear boundary a slanted diagonal (5.4 m at the top, 6.0 m at the foot). Other classes: the 156's outlines scaled to their own cab end (white: to their first door; blue: from behind the door) and heights ; the white arm widened by one column (0.21 m, scaled) at mid height (rows 4-8) after a comparison with pgc",
   "model.nose.profile.lower": "below the body: the diagrams (150 dia2, 153, 155, 156) draw the cab face flat and vertical down to its lowest painted item, with the headstock, coupler and snowplough under it; there is no sloping chin (the old flatProfile slanted back from 1.05 to 0.55 m at 0.25 m). Now the face runs straight down to 0.730 m (the lowest face item measured head-on) and steps back 6 cm to 0.690, the coupler and plough below as the pipeline draws them",
-  "model.plough": "the side diagram draws a black plough under the face (153, 155, 156 diagrams, nose crops): its blade from just under the face down to 0.36 m (155 diagram rows 349-439 at 117.7 px/m from rail row 481), its front about 0.06-0.12 m ahead of the face; its width and V not seen side-on: the 150's half-width 1.19 used. Black as drawn"
+  "model.plough": "the side diagram draws a black plough under the face (153, 155, 156 diagrams, nose crops): its blade from just under the face down to 0.36 m (155 diagram rows 349-439 at 117.7 px/m from rail row 481), its front about 0.06-0.12 m ahead of the face; its width and V not seen side-on: the 150's half-width 1.19 used. Black as drawn",
+  "model (2026-11-29)": "153305, 153377 (Commons): a black gangway frame 0.3 m deep, an upright cab side window and no crew door; opening toplights with pale bars.",
+  "liveries.AW (2026-11-29)": "153323, 153362 (side view, June 2024), 153329: white, a black panel round the windows that stops short of the rear door, red door and shoulder band, the names under the first windows and a dark roundel near the rear."
  },
  "views": {}
 }

@@ -1,0 +1,273 @@
+import type { Car, ClassArt, Door, Face, Form, LampSpot, Part, Pt, RoofItem, Windows } from '../model/types';
+import { sample } from '../model/curve';
+import { peanut, rrect } from '../model/shapes';
+import { mirror } from '../model/spec';
+import { curvePolyline } from '../pipeline/layout';
+import { densify } from '../pipeline/outline';
+import { noseHalfWidth } from '../pipeline/shell';
+import spec1972 from './1972/spec.json';
+import spec1973 from './1973/spec.json';
+import spec1992 from './1992/spec.json';
+import spec1992wc from './1992WC/spec.json';
+import spec1995 from './1995/spec.json';
+import spec1996 from './1996/spec.json';
+import spec2009 from './2009/spec.json';
+import spec2024 from './2024/spec.json';
+import specB07 from './B07/spec.json';
+import specB23 from './B23/spec.json';
+import specB92 from './B92/spec.json';
+import specCR4000 from './CR4000/spec.json';
+import specVario from './VARIO/spec.json';
+import specS7 from './S7/spec.json';
+import specS8 from './S8/spec.json';
+
+// London's trains that aren't on the National Rail network: the Tube, the
+// DLR and the trams. Each is built from its measured spec
+// (classes/<code>/spec.json, every number's source in its `trace`).
+//
+// A spec's face is in metres: m across from the centre line, positive to
+// the right as seen head-on (the near side, the one the hero view sees),
+// and y up from the rail.
+
+/** A shape on a face: a polygon (a third element of 1 is a sharp corner), a rounded rectangle, a circle or two circles joined; on both sides with `mirror`. */
+type Shape = {
+  poly?: number[][];
+  /** [m0, lo, m1, hi, radius] or one radius a corner: bottom-left, top-left, top-right, bottom-right. */
+  box?: [number, number, number, number, (number | number[])?];
+  circle?: [number, number, number];
+  /** Two circles joined, [m, y, r] each, pinched in between them by `waist`. */
+  joined?: { a: [number, number, number]; b: [number, number, number]; waist: number };
+  mirror?: boolean;
+};
+type Painted = Shape & { color: string; radius?: number; wraps?: boolean };
+type Lamp = { kind: 'head' | 'tail' | 'marker'; m: number; y: number; r: number };
+
+type FaceSpec = {
+  /** Black and dark parts: windscreen surrounds, bezels, the destination display. */
+  dark?: Shape[];
+  screens: Shape[];
+  shapes?: Painted[];
+  panels?: Shape[];
+  lamps: { housing: Shape; units: Lamp[]; mirror?: boolean }[];
+  grooves?: Shape[];
+  lines?: number[][][];
+  grilles?: Shape[];
+  pockets?: (Shape & { depth: number })[];
+  blocks?: (Shape & { depth: number; ribs?: number })[];
+  pillar?: { outline: Shape; front: [number, number][] };
+  valance?: Face['valance'];
+  wipers?: { pivot: number[]; tip: number[]; blade?: number[][]; mirror?: boolean }[];
+  number?: { text: string; m: number; y: number; height: number; color?: string; weight?: 'regular' | 'light' };
+  lampStyle?: Face['lampStyle'];
+  lampRim?: Face['lampRim'];
+  lampBack?: string;
+  tailLens?: Face['tailLens'];
+  headlamps?: Face['headlamps'];
+};
+
+type CarSpec = {
+  length: number;
+  doors: (Omit<Door, 'x'> & { x: number })[];
+  /** Window glass, [from, to] along the car, or with heights of its own. */
+  windows: number[][];
+  bogies: number[];
+  shoegear?: boolean;
+  roof?: RoofItem[];
+  under?: number[][];
+  parts?: Part[];
+  /** The cab's own side windows, in metres. */
+  glazing?: number[][][];
+};
+
+export type TubeSpec = {
+  heights: { bottom: number; cantrail: number; roof: number; window: number[] };
+  wheel: number;
+  wheelbase: number;
+  windowRadius?: number;
+  endRadius?: number;
+  gap: number;
+  heroReach?: number;
+  between: ClassArt['between'];
+  /** Its two halves share a bogie at the joint. */
+  articulated?: boolean;
+  gear?: ClassArt['gear'];
+  cab: CarSpec;
+  next: CarSpec;
+  more?: CarSpec[];
+  nose: { profile: Pt[]; coupler?: { x: number; y: number } };
+  form: Form;
+  face: FaceSpec;
+};
+
+const toPt = (p: number[]): Pt => (p[2] === 1 ? [p[0], p[1], 1] : [p[0], p[1]]);
+
+/** A face shape as outlines in metres, one a side it's on. */
+function outlines(s: Shape): Pt[][] {
+  const one = (): Pt[] => {
+    if (s.poly) return s.poly.map(toPt);
+    if (s.box) {
+      const [m0, lo, m1, hi, r = 0] = s.box;
+      const [bl, tl, tr, br] = Array.isArray(r) ? r : [r, r, r, r];
+      return rrect(m0, lo, m1, hi, [bl, tl, tr, br]);
+    }
+    if (s.circle) {
+      const [m, y, r] = s.circle;
+      return Array.from({ length: 40 }, (_, k): Pt => [m + r * Math.cos((k / 40) * 2 * Math.PI), y + r * Math.sin((k / 40) * 2 * Math.PI)]);
+    }
+    if (s.joined) return peanut(s.joined.a, s.joined.b, s.joined.waist, 16);
+    throw new Error('a face shape needs a poly, box, circle or two joined circles');
+  };
+  const pts = one();
+  return s.mirror ? [pts, mirror(pts)] : [pts];
+}
+
+/** How finely a face's outlines are cut, in metres. */
+const FINE = 0.02;
+
+/** An outline as straight pieces no longer than FINE: its curves are drawn in metres, not in u. */
+const cutFine = (pts: Pt[], closed: boolean): Pt[] => densify(closed ? curvePolyline(pts, 16, 'chordal') : sample(pts, 16), FINE, closed).map(([x, y]): Pt => [x, y, 1]);
+
+/**
+ * Metres across a face as u across it: u is taken over the body's width at
+ * each height, held at the cantrail above it, as the pipeline places it, so
+ * a point measured m metres from the centre line lands m metres out. The
+ * width changes between the points an outline is given by, so it is cut
+ * fine first.
+ */
+function acrossFace(art: ClassArt, form: Form): { point: (p: readonly number[]) => Pt; outline: (pts: Pt[]) => Pt[]; line: (pts: Pt[]) => Pt[] } {
+  const hw = noseHalfWidth(art, form);
+  const point = (p: readonly number[]): Pt => {
+    const u = Math.min(1, Math.max(0, 0.5 - p[0] / (2 * hw(Math.min(p[1], art.heights.cantrail)))));
+    return p.length === 3 ? [u, p[1], 1] : [u, p[1]];
+  };
+  return { point, outline: (pts) => cutFine(pts, true).map(point), line: (pts) => cutFine(pts, false).map(point) };
+}
+
+function faceOf(f: FaceSpec, across: ReturnType<typeof acrossFace>): Face {
+  const u = across.outline;
+  const all = (shapes: Shape[] | undefined) => (shapes ?? []).flatMap(outlines).map(u);
+  const at = (p: number[]) => {
+    const q = across.point([p[0], p[1]]);
+    return [q[0], q[1]] as const;
+  };
+  const sides = <T>(mirrored: boolean | undefined, make: (s: 1 | -1) => T): T[] => (mirrored ? [make(1), make(-1)] : [make(1)]);
+  const lights: Pt[][] = [];
+  const lampUnits: LampSpot[][] = [];
+  for (const l of f.lamps) {
+    for (const s of sides(l.mirror, (side) => side)) {
+      const [housing] = outlines({ ...l.housing, mirror: false });
+      lights.push(u(s > 0 ? housing : mirror(housing)));
+      lampUnits.push(l.units.map((x) => ({ kind: x.kind, at: at([s * x.m, x.y]), r: x.r })));
+    }
+  }
+  return {
+    depth: 1.5,
+    bottom: 0.4,
+    panels: all(f.panels),
+    dark: all(f.dark),
+    screens: all(f.screens),
+    lights,
+    lampUnits,
+    shapes: (f.shapes ?? []).flatMap((s) => outlines(s).map((pts) => ({ pts: u(pts), color: s.color, ...(s.radius !== undefined ? { radius: s.radius } : {}), ...(s.wraps ? { wraps: true } : {}) }))),
+    grooves: all(f.grooves),
+    grilles: all(f.grilles),
+    lines: (f.lines ?? []).map((l) => across.line(l.map(toPt))),
+    pockets: (f.pockets ?? []).flatMap((k) => outlines(k).map((pts) => ({ outline: u(pts), depth: k.depth }))),
+    blocks: (f.blocks ?? []).flatMap((b) => outlines(b).map((pts) => ({ outline: u(pts), depth: b.depth, ...(b.ribs ? { ribs: b.ribs } : {}) }))),
+    ...(f.pillar ? { pillar: { outline: u(outlines(f.pillar.outline)[0]), front: f.pillar.front } } : {}),
+    ...(f.valance ? { valance: f.valance } : {}),
+    wipers: (f.wipers ?? []).flatMap((w) =>
+      sides(w.mirror, (s) => {
+        const over = (p: number[]) => at([s * p[0], p[1]]);
+        return { pivot: over(w.pivot), tip: over(w.tip), ...(w.blade ? { blade: [over(w.blade[0]), over(w.blade[1])] as const } : {}) };
+      }),
+    ),
+    ...(f.number ? { number: { text: f.number.text, at: at([f.number.m, f.number.y]), height: f.number.height, ...(f.number.color ? { color: f.number.color } : {}), ...(f.number.weight ? { weight: f.number.weight } : {}) } } : {}),
+    ...(f.lampStyle ? { lampStyle: f.lampStyle } : {}),
+    ...(f.lampRim ? { lampRim: f.lampRim } : {}),
+    ...(f.lampBack ? { lampBack: f.lampBack } : {}),
+    ...(f.tailLens ? { tailLens: f.tailLens } : {}),
+    ...(f.headlamps ? { headlamps: f.headlamps } : {}),
+  };
+}
+
+const carOf = (c: CarSpec): Car => ({
+  length: c.length,
+  doors: c.doors,
+  windows: c.windows.map(([a, b, lo, hi]): Windows => (lo === undefined ? [a, b, 1] : [a, b, 1, [lo, hi]])),
+  bogies: c.bogies,
+  ...(c.shoegear ? { shoegear: true } : {}),
+  ...(c.roof ? { roof: c.roof } : {}),
+  ...(c.under ? { under: c.under.map(([a, b]) => [a, b] as const) } : {}),
+  ...(c.parts ? { parts: c.parts } : {}),
+});
+
+/** A train built from its measured spec. */
+export function tube(m: TubeSpec, family: ClassArt['family']): ClassArt {
+  const body: ClassArt = {
+    family,
+    nose: {
+      profile: m.nose.profile,
+      ...(m.nose.coupler ? { coupler: m.nose.coupler } : {}),
+      ...(m.cab.glazing ? { glazing: m.cab.glazing.map((g) => g.map(toPt)) } : {}),
+    },
+    heights: { ...m.heights, window: [m.heights.window[0], m.heights.window[1]] },
+    ...(m.windowRadius !== undefined ? { windowRadius: m.windowRadius } : {}),
+    ...(m.endRadius !== undefined ? { endRadius: m.endRadius } : {}),
+    wheel: m.wheel,
+    wheelbase: m.wheelbase,
+    gap: m.gap,
+    between: m.between,
+    ...(m.articulated ? { articulated: true } : {}),
+    ...(m.heroReach ? { heroReach: m.heroReach } : {}),
+    ...(m.gear ? { gear: m.gear } : {}),
+    cab: carOf(m.cab),
+    next: carOf(m.next),
+    ...(m.more ? { more: m.more.map(carOf) } : {}),
+    form: m.form,
+  };
+  return { ...body, nose: { ...body.nose, face: faceOf(m.face, acrossFace(body, m.form)) } };
+}
+
+/** The Bakerloo line's 1972 Stock (classes/1972/spec.json). */
+export const class1972: ClassArt = tube(spec1972.model as unknown as TubeSpec, 'tube');
+
+/** The Piccadilly line's 1973 Stock (classes/1973/spec.json). */
+export const class1973: ClassArt = tube(spec1973.model as unknown as TubeSpec, 'tube');
+
+/** The Central line's 1992 Stock (classes/1992/spec.json). */
+export const class1992: ClassArt = tube(spec1992.model as unknown as TubeSpec, 'tube');
+
+/** The Waterloo & City line's 1992 Stock: the same cars, refurbished and painted apart (classes/1992WC/spec.json). */
+export const class1992WC: ClassArt = tube(spec1992wc.model as unknown as TubeSpec, 'tube');
+
+/** The Northern line's 1995 Stock (classes/1995/spec.json) and the Jubilee's 1996 (classes/1996/spec.json): one shape. */
+export const class1995: ClassArt = tube(spec1995.model as unknown as TubeSpec, 'tube');
+export const class1996: ClassArt = tube(spec1996.model as unknown as TubeSpec, 'tube');
+
+/** The Victoria line's 2009 Stock as measured (classes/2009/spec.json). */
+export const class2009: ClassArt = tube(spec2009.model as unknown as TubeSpec, 'tube');
+
+/** The Piccadilly line's 2024 Stock (classes/2024/spec.json), not yet in passenger service. */
+export const class2024: ClassArt = tube(spec2024.model as unknown as TubeSpec, 'tube');
+
+/** London Trams' CR4000 (classes/CR4000/spec.json). */
+export const classCR4000: ClassArt = tube(specCR4000.model as unknown as TubeSpec, 'other');
+
+/** London Trams' Variobahn (classes/VARIO/spec.json). */
+export const classVario: ClassArt = tube(specVario.model as unknown as TubeSpec, 'other');
+
+/** The Docklands Light Railway's B23 (classes/B23/spec.json). */
+export const classB23: ClassArt = tube(specB23.model as unknown as TubeSpec, 'other');
+
+/** The Docklands Light Railway's B92, and the B90 and B2K (classes/B92/spec.json). */
+export const classB92: ClassArt = tube(specB92.model as unknown as TubeSpec, 'other');
+
+/** The Docklands Light Railway's B07 (classes/B07/spec.json). */
+export const classB07: ClassArt = tube(specB07.model as unknown as TubeSpec, 'other');
+
+/** The Circle, District and Hammersmith & City lines' S7 as measured (classes/S7/spec.json). */
+export const classS7: ClassArt = tube(specS7.model as unknown as TubeSpec, 'tube');
+
+/** The Metropolitan line's S8: the S7 outside, with a car more (classes/S8/spec.json). */
+export const classS8: ClassArt = tube(specS8.model as unknown as TubeSpec, 'tube');

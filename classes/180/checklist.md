@@ -1,5 +1,11 @@
 # Class 180 Adelante, Grand Central: detail checklist
 
+Compared again on 29 November 2026 with the photographs in SOURCES.md, side on and at
+the angle the pictures are drawn from, for Grand Central: dimensions,
+front, doors, windows, paint, marks, underframe and roof. The numbers are in
+`spec.json` with their sources in `trace`. The rows below are from October and
+describe the render of then.
+
 From Commons photos: 180107 at Northallerton (front, close; read for the
 lamps), 180 at York platform 9 (three-quarter, distant). Compared against
 out/renders/180-GC-hero.png, -plate.png and -ids.png (current). Each item is

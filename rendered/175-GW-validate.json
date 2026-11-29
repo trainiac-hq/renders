@@ -3,85 +3,259 @@
   "check": "corners",
   "name": "every outline",
   "ok": true,
-  "detail": "160 outlines, 12493 points, none turning more than 20° at a point"
+  "detail": "237 outlines, 61670 points, none turning more than 20° at a point"
  },
  {
   "check": "smooth edges",
   "name": "every paint edge",
   "ok": true,
-  "detail": "7 paint edges faired; the worst wobble 0.79 mm (limit 0.8), face dark at (-1.20, 3.15)"
+  "detail": "50 paint edges faired; the worst wobble 0.49 mm (limit 0.8), nose dark at (0.88, 2.23)"
  },
  {
   "check": "bodyside",
   "name": "doors and windows on the flat side",
   "ok": true,
-  "detail": "25 features, all clear of the nose's corner and the car ends"
- },
- {
-  "check": "containment",
-  "name": "windscreen in its frame",
-  "ok": true,
-  "detail": "closest 74.7 mm to its parent's edge (margin 8 mm)"
+  "detail": "26 features, all clear of the nose's corner and the car ends"
  },
  {
   "check": "containment",
   "name": "door window in its door",
   "ok": true,
-  "detail": "closest 100.0 mm to its parent's edge (margin 40 mm)"
+  "detail": "closest 110.0 mm to its parent's edge (margin 40 mm)"
  },
  {
   "check": "containment",
   "name": "door window in its door",
   "ok": true,
-  "detail": "closest 90.0 mm to its parent's edge (margin 40 mm)"
+  "detail": "closest 190.0 mm to its parent's edge (margin 40 mm)"
  },
  {
   "check": "containment",
   "name": "door window in its door",
   "ok": true,
-  "detail": "closest 90.0 mm to its parent's edge (margin 40 mm)"
+  "detail": "closest 350.0 mm to its parent's edge (margin 40 mm)"
  },
  {
   "check": "containment",
   "name": "door window in its door",
   "ok": true,
-  "detail": "closest 90.0 mm to its parent's edge (margin 40 mm)"
+  "detail": "closest 350.0 mm to its parent's edge (margin 40 mm)"
  },
  {
   "check": "containment",
-  "name": "lamp head",
+  "name": "door window in its door",
   "ok": true,
-  "detail": "closest 12.0 mm to its parent's edge (margin 12 mm)"
- },
- {
-  "check": "containment",
-  "name": "lamp tail",
-  "ok": true,
-  "detail": "closest 36.5 mm to its parent's edge (margin 12 mm)"
- },
- {
-  "check": "containment",
-  "name": "lamp head",
-  "ok": true,
-  "detail": "closest 12.0 mm to its parent's edge (margin 12 mm)"
- },
- {
-  "check": "containment",
-  "name": "lamp tail",
-  "ok": true,
-  "detail": "closest 36.5 mm to its parent's edge (margin 12 mm)"
+  "detail": "closest 350.0 mm to its parent's edge (margin 40 mm)"
  },
  {
   "check": "front features",
   "name": "nothing set into the front overlaps",
   "ok": true,
-  "detail": "3 features, at least 10 mm apart"
+  "detail": "5 features, at least 10 mm apart"
  },
  {
-  "check": "corner paint",
-  "name": "face paint meets the side paint at the corner",
+  "check": "front lines",
+  "name": "seams are joints, not paint edges",
   "ok": true,
-  "detail": "continuous"
+  "detail": "1 lines inside painted areas, clear of their edges"
+ },
+ {
+  "check": "on the body",
+  "name": "panel",
+  "ok": true,
+  "detail": "spans 1.534 to 2.215 m up; the nose runs 0.420 to 3.750"
+ },
+ {
+  "check": "on the body",
+  "name": "paint:#767B7E",
+  "ok": true,
+  "detail": "spans 3.258 to 3.720 m up; the nose runs 0.420 to 3.750"
+ },
+ {
+  "check": "on the body",
+  "name": "paint:#D2232E",
+  "ok": true,
+  "detail": "spans 1.631 to 3.503 m up; the nose runs 0.420 to 3.750"
+ },
+ {
+  "check": "on the body",
+  "name": "paint:#D2232E",
+  "ok": true,
+  "detail": "spans 1.631 to 3.503 m up; the nose runs 0.420 to 3.750"
+ },
+ {
+  "check": "on the body",
+  "name": "paint:#E07A3A",
+  "ok": true,
+  "detail": "spans 3.284 to 3.314 m up; the nose runs 0.420 to 3.750"
+ },
+ {
+  "check": "on the body",
+  "name": "paint:#E07A3A",
+  "ok": true,
+  "detail": "spans 3.284 to 3.314 m up; the nose runs 0.420 to 3.750"
+ },
+ {
+  "check": "on the body",
+  "name": "paint:#E07A3A",
+  "ok": true,
+  "detail": "spans 3.214 to 3.260 m up; the nose runs 0.420 to 3.750"
+ },
+ {
+  "check": "on the body",
+  "name": "paint:#8E9295",
+  "ok": true,
+  "detail": "spans 3.380 to 3.620 m up; the nose runs 0.420 to 3.750"
+ },
+ {
+  "check": "on the body",
+  "name": "paint:#3E4245",
+  "ok": true,
+  "detail": "spans 3.470 to 3.560 m up; the nose runs 0.420 to 3.750"
+ },
+ {
+  "check": "on the body",
+  "name": "paint:#3E4245",
+  "ok": true,
+  "detail": "spans 3.470 to 3.560 m up; the nose runs 0.420 to 3.750"
+ },
+ {
+  "check": "on the body",
+  "name": "paint:#ECECE6",
+  "ok": true,
+  "detail": "spans 2.970 to 3.150 m up; the nose runs 0.420 to 3.750"
+ },
+ {
+  "check": "on the body",
+  "name": "paint:#ECECE6",
+  "ok": true,
+  "detail": "spans 2.970 to 3.150 m up; the nose runs 0.420 to 3.750"
+ },
+ {
+  "check": "on the body",
+  "name": "paint:#17181A",
+  "ok": true,
+  "detail": "spans 0.470 to 1.190 m up; the nose runs 0.420 to 3.750"
+ },
+ {
+  "check": "on the body",
+  "name": "dark",
+  "ok": true,
+  "detail": "spans 2.225 to 3.205 m up; the nose runs 0.420 to 3.750"
+ },
+ {
+  "check": "front lines",
+  "name": "joints run to the paint's edge or stop clear of it",
+  "ok": true,
+  "detail": "1 joints: every end on the paint's edge, on another joint, or clear of the edge"
+ },
+ {
+  "check": "containment",
+  "name": "screen in its panel",
+  "ok": true,
+  "detail": "closest 30.5 mm to its parent's edge (margin 20 mm)"
+ },
+ {
+  "check": "on the body",
+  "name": "glass",
+  "ok": true,
+  "detail": "spans 2.265 to 3.174 m up; the nose runs 0.420 to 3.750"
+ },
+ {
+  "check": "containment",
+  "name": "screen in its panel",
+  "ok": true,
+  "detail": "closest 30.5 mm to its parent's edge (margin 20 mm)"
+ },
+ {
+  "check": "on the body",
+  "name": "glass",
+  "ok": true,
+  "detail": "spans 2.265 to 3.174 m up; the nose runs 0.420 to 3.750"
+ },
+ {
+  "check": "slivers",
+  "name": "panel left showing",
+  "ok": true,
+  "detail": "1 thin tips where edges cross, the longest 8 mm (limit 50)"
+ },
+ {
+  "check": "slivers",
+  "name": "paint:#767B7E left showing",
+  "ok": true,
+  "detail": "2 thin tips where edges cross, the longest 38 mm (limit 50)"
+ },
+ {
+  "check": "slivers",
+  "name": "paint:#D2232E left showing",
+  "ok": true,
+  "detail": "5 thin tips where edges cross, the longest 27 mm (limit 50)"
+ },
+ {
+  "check": "slivers",
+  "name": "paint:#D2232E left showing",
+  "ok": true,
+  "detail": "5 thin tips where edges cross, the longest 27 mm (limit 50)"
+ },
+ {
+  "check": "slivers",
+  "name": "paint:#E07A3A left showing",
+  "ok": true,
+  "detail": "2 thin tips where edges cross, the longest 13 mm (limit 50)"
+ },
+ {
+  "check": "slivers",
+  "name": "paint:#E07A3A left showing",
+  "ok": true,
+  "detail": "2 thin tips where edges cross, the longest 9 mm (limit 50)"
+ },
+ {
+  "check": "slivers",
+  "name": "paint:#E07A3A left showing",
+  "ok": true,
+  "detail": "2 thin tips where edges cross, the longest 10 mm (limit 50)"
+ },
+ {
+  "check": "slivers",
+  "name": "paint:#8E9295 left showing",
+  "ok": true,
+  "detail": "0 thin tips where edges cross, the longest 0 mm (limit 50)"
+ },
+ {
+  "check": "slivers",
+  "name": "paint:#3E4245 left showing",
+  "ok": true,
+  "detail": "0 thin tips where edges cross, the longest 0 mm (limit 50)"
+ },
+ {
+  "check": "slivers",
+  "name": "paint:#3E4245 left showing",
+  "ok": true,
+  "detail": "0 thin tips where edges cross, the longest 0 mm (limit 50)"
+ },
+ {
+  "check": "slivers",
+  "name": "paint:#ECECE6 left showing",
+  "ok": true,
+  "detail": "0 thin tips where edges cross, the longest 0 mm (limit 50)"
+ },
+ {
+  "check": "slivers",
+  "name": "paint:#ECECE6 left showing",
+  "ok": true,
+  "detail": "0 thin tips where edges cross, the longest 0 mm (limit 50)"
+ },
+ {
+  "check": "slivers",
+  "name": "paint:#17181A left showing",
+  "ok": true,
+  "detail": "0 thin tips where edges cross, the longest 0 mm (limit 50)"
+ },
+ {
+  "check": "slivers",
+  "name": "dark left showing",
+  "ok": true,
+  "detail": "0 thin tips where edges cross, the longest 0 mm (limit 50)"
  },
  {
   "check": "z-fighting",
@@ -90,9 +264,63 @@
   "detail": "layers between 0.6 and 2.7 mm"
  },
  {
+  "check": "surface",
+  "name": "decal vertices laid on the shell",
+  "ok": true,
+  "detail": "0 of 424530 found no shell under them"
+ },
+ {
+  "check": "surface",
+  "name": "decal clearance",
+  "ok": true,
+  "detail": "0.60 to 2.40 mm off the body (allowed 0.3 to 3.1); furthest at (0.492, 0.152, 3.174), closest at (0.138, -0.777, 1.664)"
+ },
+ {
+  "check": "z-fighting",
+  "name": "decal layers",
+  "ok": true,
+  "detail": "layers at 0.60, 0.90, 1.20, 1.80, 2.40 mm"
+ },
+ {
+  "check": "plough",
+  "name": "snowplough",
+  "ok": true,
+  "detail": "1.90 m wide, 0.20-0.60 m up, point -0.20 m ahead of the face"
+ },
+ {
   "check": "gaps",
   "name": "body colour showing between regions",
   "ok": true,
   "detail": "0 pixels in the ID pass at 1800x1400"
+ },
+ {
+  "check": "shadow edges",
+  "name": "hero: the shadow fades out before the frame's edges",
+  "ok": true,
+  "detail": "most shadow alpha at each edge (limit 2): top 0, bottom 0, left 0, right 0"
+ },
+ {
+  "check": "shadow edges",
+  "name": "plate: the shadow fades out before the frame's edges",
+  "ok": true,
+  "detail": "most shadow alpha at each edge (limit 2): top 0, bottom 0, left 0, right 0"
+ },
+ {
+  "check": "look",
+  "name": "whites keep their shading",
+  "ok": true,
+  "detail": "0.1% of the train is plain white (limit 8%)"
+ },
+ {
+  "check": "look",
+  "name": "the outline shows on black",
+  "ok": true,
+  "detail": "the roofline's median brightness is 127 of 255 (at least 40)"
+ },
+ {
+  "check": "look",
+  "name": "the train is clear of the frame",
+  "ok": true,
+  "detail": "32 px over it, 37 px under it (at least 10)"
  }
 ]

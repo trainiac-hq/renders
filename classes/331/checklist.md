@@ -1,5 +1,11 @@
 # Class 331 Civity, Northern: detail checklist
 
+Compared again on 29 November 2026 with the photographs in SOURCES.md, side on and at
+the angle the pictures are drawn from, for Northern: dimensions,
+front, doors, windows, paint, marks, underframe and roof. The numbers are in
+`spec.json` with their sources in `trace`. The rows below are from October and
+describe the render of then.
+
 From Commons photos: 331 020 at Blackpool North, August 2026 (front
 three-quarter, close, tail lamps lit), 331 003 at Leeds, December 2024
 (front three-quarter). Both in Northern livery. Same Civity cab as the 195.

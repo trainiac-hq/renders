@@ -3,13 +3,13 @@
   "check": "corners",
   "name": "every outline",
   "ok": true,
-  "detail": "240 outlines, 24853 points, none turning more than 20° at a point"
+  "detail": "269 outlines, 31582 points, none turning more than 20° at a point"
  },
  {
   "check": "smooth edges",
   "name": "every paint edge",
   "ok": true,
-  "detail": "20 paint edges faired; the worst wobble 0.80 mm (limit 0.8), face dark at (-0.45, 0.27)"
+  "detail": "26 paint edges faired; the worst wobble 0.74 mm (limit 0.8), face dark at (-0.45, 0.27)"
  },
  {
   "check": "bodyside",
@@ -33,7 +33,7 @@
   "check": "containment",
   "name": "door window in its door",
   "ok": true,
-  "detail": "closest 60.0 mm to its parent's edge (margin 40 mm)"
+  "detail": "closest 110.0 mm to its parent's edge (margin 40 mm)"
  },
  {
   "check": "containment",
@@ -87,7 +87,7 @@
   "check": "front features",
   "name": "nothing set into the front overlaps",
   "ok": true,
-  "detail": "7 features, at least 10 mm apart"
+  "detail": "9 features, at least 10 mm apart"
  },
  {
   "check": "corner paint",
@@ -117,12 +117,48 @@
   "check": "branding",
   "name": "logo-0-CC.svg",
   "ok": true,
-  "detail": "1217 faces on the near and far side, 0.810 x 0.350 m"
+  "detail": "4677 faces on the near and far side, 0.810 x 0.321 m"
  },
  {
   "check": "branding",
   "name": "logo-1-CC.svg",
   "ok": true,
-  "detail": "1217 faces on the near and far side, 0.800 x 0.330 m"
+  "detail": "4677 faces on the near and far side, 0.800 x 0.302 m"
+ },
+ {
+  "check": "branding",
+  "name": "marks on the sides show",
+  "ok": true,
+  "detail": "4 stand clear of the body"
+ },
+ {
+  "check": "shadow edges",
+  "name": "hero: the shadow fades out before the frame's edges",
+  "ok": true,
+  "detail": "most shadow alpha at each edge (limit 2): top 0, bottom 0, left 0, right 0"
+ },
+ {
+  "check": "shadow edges",
+  "name": "plate: the shadow fades out before the frame's edges",
+  "ok": true,
+  "detail": "most shadow alpha at each edge (limit 2): top 0, bottom 0, left 0, right 0"
+ },
+ {
+  "check": "look",
+  "name": "whites keep their shading",
+  "ok": true,
+  "detail": "3.9% of the train is plain white (limit 8%)"
+ },
+ {
+  "check": "look",
+  "name": "the outline shows on black",
+  "ok": true,
+  "detail": "the roofline's median brightness is 146 of 255 (at least 40)"
+ },
+ {
+  "check": "look",
+  "name": "the train is clear of the frame",
+  "ok": true,
+  "detail": "24 px over it, 28 px under it (at least 10)"
  }
 ]

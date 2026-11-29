@@ -1,5 +1,11 @@
 # Class 159, South Western Railway: detail checklist
 
+Compared again on 29 November 2026 with the photographs in SOURCES.md, side on and at
+the angle the pictures are drawn from, for South Western: dimensions,
+front, doors, windows, paint, marks, underframe and roof. The numbers are in
+`spec.json` with their sources in `trace`. The rows below are from October and
+describe the render of then.
+
 From Commons photos: 159006 (front three-quarter, close, current SWR navy and
 silver livery; read for the lamps), 159009 at Exeter St Davids (three-quarter,
 same livery, newly refurbished). Also in refs/: 159103 at Salisbury and 159104

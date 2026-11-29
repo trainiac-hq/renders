@@ -1,6 +1,6 @@
-import type { ClassArt, Face, LampSpot, Nose, Pt } from '../model/types';
-import { box, gangwayLines, lamps, pair, panes, peanut, rrect, saloon } from '../model/shapes';
-import { carOf, faceU, mirror, type CarSpec } from '../model/spec';
+import type { ClassArt, Face, Form, LampSpot, Pt } from '../model/types';
+import { box, peanut, rrect } from '../model/shapes';
+import { besides, carOf, faceU, mirror, type CarSpec } from '../model/spec';
 import { defaultForm, noseHalfWidth } from '../pipeline/shell';
 import spec357 from './357/spec.json';
 import spec375 from './375/spec.json';
@@ -12,33 +12,7 @@ import spec377 from './377/spec.json';
 
 // The Bombardier Electrostar family: 357, 375, 376, 377, 378, 379, 387.
 
-const coupler = box(0.41, 0.45, 0.59, 0.85, 0.03);
-
 // --- Electrostar ------------------------------------------------------------
-
-/** The gangwayed Electrostar: a yellow door in a black mask, lamps in pods. */
-const electrostarGangway: Nose = {
-  profile: [[0.45, 0.45, 1], [0.44, 1.0], [0.05, 1.15], [0.0, 1.3], [0.0, 3.2], [0.3, 3.45], [0.6, 3.6], [1.0, 3.78, 1]],
-  face: {
-    depth: 1.7,
-    bottom: 0.9,
-    panel: box(0, 0.9, 1, 1.92),
-    dark: [...pair(0.02, 1.9, 0.43, 3.28, 0.12), ...pair(0.03, 1.02, 0.32, 1.55, 0.1), coupler],
-    gangway: box(0.38, 0.95, 0.62, 3.42, 0.08),
-    lines: gangwayLines(0.38, 0.62, 0.95, 3.42),
-    screens: pair(0.06, 1.98, 0.37, 3.2, 0.08),
-    lights: pair(0.06, 1.12, 0.26, 1.42, 0.045),
-  },
-};
-
-const electrostarCab = (length: number, doors: [number, number], bogies: number[]) => ({
-  length,
-  doors: [{ x: 1.9, w: 0.75, cab: true }, { x: doors[0], w: 1.4, leaves: 2 as const }, { x: doors[1], w: 1.4, leaves: 2 as const }],
-  windows: panes([2.45, 3.16], [3.37, 5.0], [7.04, 8.67], [8.87, 10.46], [10.66, 12.24], [12.44, 14.08], [16.17, 17.75], [17.95, 19.58]),
-  bogies,
-  roof: [{ kind: 'pod' as const, x: doors[0] - 1.1, w: 2.2 }, { kind: 'pod' as const, x: doors[1] - 1.1, w: 2.2 }],
-  under: [[5.0, 15.8] as const],
-});
 
 /**
  * The 377/4 as measured (classes/377/spec.json): the gangway standing out
@@ -57,8 +31,8 @@ function electrostar377(): ClassArt {
   const pn = f.panel;
   const panel = rrect(pn.inner, pn.lo, pn.outer, pn.hi, [0, 0, 0, pn.rOuterBottom]);
   const cap: Pt[] = [
-    [-1.36, f.cap.lo, 1], [1.36, f.cap.lo, 1], [1.34, f.cap.hiSide - 0.03], [1.24, f.cap.hiSide + 0.05], [1.0, f.cap.hiSide + 0.12],
-    [0.55, f.cap.hiCentre - 0.03], [0, f.cap.hiCentre], [-0.55, f.cap.hiCentre - 0.03], [-1.0, f.cap.hiSide + 0.12], [-1.24, f.cap.hiSide + 0.05], [-1.34, f.cap.hiSide - 0.03],
+    [-1.11, f.cap.lo, 1], [1.11, f.cap.lo, 1], [1.09, f.cap.hiSide - 0.025], [1.03, f.cap.hiSide + 0.035], [0.86, f.cap.hiSide + 0.105],
+    [0.5, f.cap.hiCentre - 0.025], [0, f.cap.hiCentre], [-0.5, f.cap.hiCentre - 0.025], [-0.86, f.cap.hiSide + 0.105], [-1.03, f.cap.hiSide + 0.035], [-1.09, f.cap.hiSide - 0.025],
   ];
   const { head, tail, rim } = f.lamps;
   const bezel = peanut([tail.m, tail.y, tail.r + rim], [head.m, head.y, head.r + rim], 0.025);
@@ -69,9 +43,9 @@ function electrostar377(): ClassArt {
     depth: 1.7,
     bottom: 0.4,
     panels: [...both(panel), u(cap)],
-    dark: [...both(surround), box(0.38, 0.45, 0.62, 0.86, 0.03)],
+    dark: [...both(surround), box(0.3, 0.45, 0.7, 1.05, 0.03), box(0, 1.045, 1, 1.075, 0)],
     gangway: u(rrect(-gd.half, gd.lo, gd.half, gd.hi, [0.03, 0.06, 0.06, 0.03])),
-    gangwayFrame: { outline: u(rrect(-gf.half, gf.lo, gf.half, gf.hi, [0.04, gf.r, gf.r, 0.04])), depth: gf.depth, seams: gd.seams, color: gf.color },
+    gangwayFrame: { outline: u(rrect(-gf.half, gf.lo, gf.half, gf.hi, [0.04, gf.r, gf.r, 0.04])), depth: gf.depth, seams: gd.seams, color: gf.color, bellows: gf.bellows },
     screens: both(glass),
     lights: both(bezel),
     shapes: [{ pts: u(rrect(-1.36, f.capLine.lo, 1.36, f.capLine.hi, [0, 0, 0, 0])), color: spec377.model.livery.orange }],
@@ -87,11 +61,13 @@ function electrostar377(): ClassArt {
   const [x0, x1, y0, y1] = m.cab.panes[0];
   return {
     family: 'electrostar',
-    nose: { profile: m.nose.profile as unknown as Pt[], glazing: [box(x0, y0, x1, y1, 0.06)], face },
+    nose: { profile: m.nose.profile as unknown as Pt[], glazing: [box(x0, y0, x1, y1, 0.06)], glazingOnNose: true, face },
     heights: { ...m.heights, window: m.heights.window as [number, number] },
+    form: m.form as unknown as Form,
     windowRadius: m.windowRadius,
     wheel: m.wheel,
     wheelbase: m.wheelbase,
+    ...besides(m),
     cab: { ...cab, under: [[4.6, 15.6]] },
     next: { ...carOf(m.next as unknown as CarSpec), under: [[4.6, 15.4]] },
   };
@@ -137,6 +113,8 @@ type SpecFace = {
   tailLens?: 'red' | 'clear';
   /** The recessed lamp housing's back, a livery colour name (the 375's yellow plate). */
   lampBack?: string;
+  /** How the lamps are set in (Face.lampStyle). */
+  lampStyle?: Face['lampStyle'];
 };
 export type ElectrostarSpec = {
   model: {
@@ -147,6 +125,8 @@ export type ElectrostarSpec = {
     cab: CarSpec & { panes?: number[][] };
     next: CarSpec;
     nose: { profile: number[][] };
+    form?: Form;
+    joints?: number[];
     face: SpecFace;
   };
 };
@@ -190,13 +170,15 @@ export function electrostarFromSpec(spec: ElectrostarSpec, colours: Record<strin
     family: 'electrostar',
     nose: {
       profile: m.nose.profile.map(toPt),
-      ...(m.cab.panes?.length ? { glazing: m.cab.panes.map(([x0, x1, y0, y1]) => box(x0, y0, x1, y1, 0.06)) } : {}),
+      ...(m.cab.panes?.length ? { glazing: m.cab.panes.map(([x0, x1, y0, y1]) => box(x0, y0, x1, y1, 0.06)), glazingOnNose: !!m.form } : {}),
       face,
     },
+    ...(m.form ? { form: m.form } : {}),
     heights: { ...m.heights, window: [m.heights.window[0], m.heights.window[1]] },
     ...(m.windowRadius !== undefined ? { windowRadius: m.windowRadius } : {}),
     wheel: m.wheel,
     wheelbase: m.wheelbase,
+    ...besides(m),
     cab: { ...cab, under: cab.under ?? [[4.6, 15.6]] },
     next: { ...carOf(m.next), under: m.next.under ?? [[4.6, 15.4]] },
   });
@@ -246,7 +228,7 @@ function faceOf(spec: ElectrostarSpec, colours: Record<string, unknown>, u: (pts
     for (const s of sides) {
       const housing = outlines({ ...l.housing, mirror: false })[0];
       lights.push(u(s > 0 ? housing : mirror(housing)));
-      lampUnits.push(l.units.map((x) => ({ kind: x.kind === 'tail' ? ('tail' as const) : ('head' as const), at: u([[s * x.m, x.y]])[0] as [number, number], r: x.r })));
+      lampUnits.push(l.units.map((x) => ({ kind: x.kind === 'tail' ? ('tail' as const) : x.kind === 'marker' ? ('marker' as const) : ('head' as const), at: u([[s * x.m, x.y]])[0] as [number, number], r: x.r })));
     }
   }
   const at = (p: number[]) => u([[p[0], p[1]]])[0] as [number, number];
@@ -266,6 +248,7 @@ function faceOf(spec: ElectrostarSpec, colours: Record<string, unknown>, u: (pts
     lampRim: 'black',
     tailLens: f.tailLens ?? 'clear',
     ...(f.lampBack ? { lampBack: colourOf(colours, f.lampBack) } : {}),
+    ...(f.lampStyle ? { lampStyle: f.lampStyle } : {}),
   };
   if (f.kind === 'gangway' && f.gangwayFrame && f.gangwayDoor) {
     const gf = f.gangwayFrame;
@@ -295,21 +278,6 @@ function faceFor(art: ClassArt, spec: ElectrostarSpec, shapes: SpecShape[], colo
   const extra = shapes.flatMap((sh) => outlines(sh).map((pts) => ({ pts: u(pts), color: colourOf(colours, sh.colour), ...(sh.radius !== undefined ? { radius: sh.radius } : {}) })));
   return { nose: { ...art.nose, face: { ...face, shapes: [...(face.shapes ?? []), ...extra] } } };
 }
-
-/** The Electrostar as first drawn, before the 377 was measured: the 375, 379 and 387 still use it. */
-const electrostarBase: ClassArt = {
-  family: 'electrostar',
-  nose: electrostarGangway,
-  heights: { bottom: 0.9, cantrail: 3.43, roof: 3.78, window: [1.95, 2.95] },
-  wheel: 0.84,
-  wheelbase: 2.6,
-  cab: electrostarCab(20.4, [6.02, 15.15], [3.37, 17.54]),
-  next: {
-    ...saloon(19.99, [4.9, 15.0], [2.9, 17.1], 1.4, 1.65),
-    roof: [{ kind: 'pod', x: 3.8, w: 2.2 }, { kind: 'pod', x: 13.9, w: 2.2 }],
-    under: [[5.0, 15.0]],
-  },
-};
 
 export const class375: ClassArt = electrostarFromSpec(spec375 as unknown as ElectrostarSpec, spec375.liveries.SE);
 
@@ -357,7 +325,8 @@ export const class387: ClassArt = {
  * clusters in black bezels with a round lamp over the left one; yellow
  * above an orange waist line and a blue band; doors 1.55 m wide.
  */
-export const class378: ClassArt = electrostarFromSpec(spec378 as unknown as ElectrostarSpec, spec378.liveries.LO);
+const base378 = electrostarFromSpec(spec378 as unknown as ElectrostarSpec, spec378.liveries.LO);
+export const class378: ClassArt = { ...base378, ...faceFor(base378, spec378 as unknown as ElectrostarSpec, spec378.liveries['LO-refreshed'].faceShapes as unknown as SpecShape[], spec378.liveries['LO-refreshed']) };
 
 /**
  * The 376 as measured (classes/376/spec.json): no gangway, three equal

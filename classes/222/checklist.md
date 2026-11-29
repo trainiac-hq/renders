@@ -1,5 +1,11 @@
 # Class 222 Meridian, East Midlands Railway: detail checklist
 
+Compared again on 29 November 2026 with the photographs in SOURCES.md, side on and at
+the angle the pictures are drawn from, for East Midlands and Lumo: dimensions,
+front, doors, windows, paint, marks, underframe and roof. The numbers are in
+`spec.json` with their sources in `trace`. The rows below are from October and
+describe the render of then.
+
 From Commons photos: 222 003 at Leicester, August 2025 (front three-quarter,
 close, tail lamps lit), 222 006 at Market Harborough, September 2025 (front
 three-quarter). Both in EMR purple.

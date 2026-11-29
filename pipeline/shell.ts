@@ -1,5 +1,5 @@
 import { frontOf, sample } from '../model/curve';
-import type { ClassArt, Form, Heights } from '../model/types';
+import type { ClassArt, Form, Heights, Pt } from '../model/types';
 
 // The body shells as meshes. A car is one closed surface: a cross-section
 // (the loading gauge's flat sides, tumblehome and roof curve) carried
@@ -10,7 +10,8 @@ import type { ClassArt, Form, Heights } from '../model/types';
 // with a small Q and a square f, so every class is built the same way.
 
 /** Where a car's shell starts and ends, along the train. */
-export type ShellCar = { x0: number; length: number; nose: boolean; wells?: readonly (readonly [number, number])[] };
+/** `tail`: its rear end is its nose turned round. */
+export type ShellCar = { x0: number; length: number; nose: boolean; tail?: boolean; wells?: readonly (readonly [number, number])[] };
 
 const WELL_RAMP = 0.5;
 /** How far under the cantrail a well starts pressing the section down. */
@@ -31,8 +32,14 @@ export type Mesh = { vertices: number[]; quads: number[]; tris: number[] };
 export const defaultForm: Form = { width: 2.75, tumblehome: 0.1, setback: [[0, 0.22]], squareness: 6 };
 
 const PERIMETER = 240;
+/** A drawn section has corners of its own (a moulding standing out over the doors), so it's cut finer. */
+const DRAWN_PERIMETER = 480;
+/** Points round the section of a car whose nose has a ledge. */
+const LEDGE_PERIMETER = 480;
 const RINGS = 72;
 const END_RINGS = 14;
+/** How close to a step in the body its edges' rows lie. */
+const STEP_EDGE = 0.004;
 const CORNER = 0.1;
 
 export type Section = {
@@ -45,11 +52,27 @@ export type Section = {
 };
 
 export function section(art: ClassArt, form: Form): Section {
-  const h = art.heights;
+  const crown = form.section?.at(-1)?.[1];
+  if (crown !== undefined && Math.abs(crown - art.heights.roof) > 1e-6) throw new Error(`section: its crown is at ${crown} m and the roof at ${art.heights.roof}`);
+  return sectionOf(art.heights, form, form.section, ledgeOf(art.nose.profile));
+}
+
+/** The leading car's section at its nose: its mask's, where it has one. */
+export function noseSection(art: ClassArt, form: Form): Section {
+  return sectionOf(art.heights, form, form.mask?.section ?? form.section, ledgeOf(art.nose.profile));
+}
+
+function sectionOf(h: Heights, form: Form, curve: Pt[] | undefined, step: [number, number] | null = null): Section {
   const W = form.width / 2;
   const waist = Math.min(h.window[0], h.cantrail - 0.3);
   const cant = W - form.tumblehome;
+  const drawn = curve ? sectionCurve(curve, h) : null;
+  // A mask's crown may be lower than the roof behind it.
+  const crown = curve ? curve[curve.length - 1][1] : h.roof;
+  // How far in the sides stand below the waist, where they curve under (Form.tuck).
+  const tuck = form.tuck ? smoothTable(form.tuck) : () => 0;
   const halfWidth = (y: number) => {
+    if (drawn) return drawn(y);
     if (y >= h.cantrail) {
       const t = Math.min(1, (y - h.cantrail) / (h.roof - h.cantrail));
       const p = form.roofSquareness ?? 2;
@@ -58,30 +81,72 @@ export function section(art: ClassArt, form: Form): Section {
     if (y >= waist) return W - form.tumblehome * ((y - waist) / (h.cantrail - waist)) ** 1.5;
     if (y < h.bottom + CORNER) {
       const d = h.bottom + CORNER - y;
-      return W - CORNER + Math.sqrt(Math.max(0, CORNER * CORNER - d * d));
+      return W - CORNER + Math.sqrt(Math.max(0, CORNER * CORNER - d * d)) - tuck(y);
     }
-    return W;
+    return W - tuck(y);
   };
+  const foot = drawn ? drawn(h.bottom) : W - CORNER - tuck(h.bottom);
 
   // The right half, bottom centre to roof centre, finely, then resampled
   // evenly by length so the mesh's rows are evenly spaced round it.
   const fine: [number, number][] = [];
-  for (let i = 0; i <= 40; i++) fine.push([h.bottom, ((W - CORNER) * i) / 40]);
+  for (let i = 0; i <= 40; i++) fine.push([h.bottom, (foot * i) / 40]);
   for (let i = 1; i <= 600; i++) {
     // Heights crowd towards the roof, where the outline turns fastest.
     const t = i / 600;
-    const y = h.bottom + (h.roof - h.bottom) * (t < 0.85 ? t / 0.85 * 0.8 : 0.8 + 0.2 * Math.sin(((t - 0.85) / 0.15) * (Math.PI / 2)));
+    const y = h.bottom + (crown - h.bottom) * (t < 0.85 ? t / 0.85 * 0.8 : 0.8 + 0.2 * Math.sin(((t - 0.85) / 0.15) * (Math.PI / 2)));
     fine.push([y, halfWidth(y)]);
   }
-  fine.push([h.roof, 0]);
-  const half = resample(fine, PERIMETER / 2);
+  fine.push([crown, 0]);
+  // Round a nose's corner each ring of the front cap meets a ledge at
+  // another height: more points, most of them at the ledge, or it's toothed.
+  const ledge = drawn ? null : step;
+  const half = ledge
+    ? resample(fine, LEDGE_PERIMETER / 2, ([y]) => (y > ledge[0] - 0.3 && y < ledge[1] + 0.35 ? 4 : 1))
+    : resample(fine, (drawn ? DRAWN_PERIMETER : PERIMETER) / 2);
   const outline = [...half, ...half.slice(1, -1).reverse().map(([y, z]) => [y, -z] as [number, number])];
   return { halfWidth, outline, bottom: h.bottom, roof: h.roof };
 }
 
-function resample(pts: [number, number][], segments: number): [number, number][] {
+/**
+ * Half a body's width by height, read off its section drawn as a curve from
+ * the skirt's foot up to the crown. The curve must climb all the way: a
+ * height it passes twice would have two widths.
+ */
+function sectionCurve(drawn: Pt[], h: Heights): (y: number) => number {
+  const pts = sample(drawn, 64);
+  const [first, last] = [pts[0], pts[pts.length - 1]];
+  if (Math.abs(first[1] - h.bottom) > 1e-6 || last[1] > h.roof + 1e-6 || Math.abs(last[0]) > 1e-6)
+    throw new Error(`section: it runs from [${first}] to [${last}], not from the skirt's foot (${h.bottom} m) to a crown on the centre line (at most ${h.roof} m up)`);
+  for (let i = 1; i < pts.length; i++) if (pts[i][1] < pts[i - 1][1] - 1e-9) throw new Error(`section: it turns down at ${pts[i][1].toFixed(3)} m`);
+  return (y) => {
+    if (y <= first[1]) return first[0];
+    if (y >= last[1]) return 0;
+    let lo = 0;
+    let hi = pts.length - 1;
+    while (hi - lo > 1) {
+      const mid = (lo + hi) >> 1;
+      if (pts[mid][1] <= y) lo = mid;
+      else hi = mid;
+    }
+    const t = (y - pts[lo][1]) / (pts[hi][1] - pts[lo][1] || 1);
+    return Math.max(0, pts[lo][0] + (pts[hi][0] - pts[lo][0]) * t);
+  };
+}
+
+/** Where a nose steps back over a bumper, nearly level and more than 0.17 m deep: the step's foot and top. */
+function ledgeOf(profile: ClassArt['nose']['profile']): [number, number] | null {
+  for (let i = 1; i < profile.length; i++) {
+    const [x0, y0] = profile[i - 1];
+    const [x1, y1] = profile[i];
+    if (y0 > 0.6 && y1 > y0 && y1 < 1.6 && x1 - x0 > 0.17 && x1 - x0 > 1.9 * (y1 - y0)) return [y0, y1];
+  }
+  return null;
+}
+
+function resample(pts: [number, number][], segments: number, weight: (p: [number, number]) => number = () => 1): [number, number][] {
   const lengths = [0];
-  for (let i = 1; i < pts.length; i++) lengths.push(lengths[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
+  for (let i = 1; i < pts.length; i++) lengths.push(lengths[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]) * weight(pts[i]));
   const total = lengths[lengths.length - 1];
   const out: [number, number][] = [];
   let j = 0;
@@ -138,15 +203,40 @@ export function noseOf(art: ClassArt, form: Form) {
   const P = (y: number) => front(Math.min(hi - 1e-4, Math.max(lo + 1e-4, y)));
   const Q = smoothTable(form.setback);
   const m = form.squareness;
+  const plan = form.plan ? drawnPlan(form.plan) : null;
+  const { hollow } = form;
+  const depth = hollow ? smoothTable(hollow.depth) : () => 0;
+  const half = hollow ? smoothTable(hollow.half) : () => 0;
   return {
     P,
     Q,
+    /** How far the front's middle is set back at (y, z) (Form.hollow). */
+    hollow: (y: number, z: number) => {
+      if (!hollow) return 0;
+      const t = Math.min(1, Math.max(0, (half(y) - Math.abs(z)) / hollow.ease));
+      return depth(y) * t * t * (3 - 2 * t);
+    },
     lowest: Math.min(lo, art.heights.bottom),
     /** How far back from the centre line the front is, as a fraction of Q, at u across from it. */
-    plan: (u: number) => 1 - Math.sqrt(Math.max(0, 1 - Math.min(1, u) ** m)),
+    plan: plan?.at ?? ((u: number) => 1 - Math.sqrt(Math.max(0, 1 - Math.min(1, u) ** m))),
     /** The inverse: how far across a point is that stands `f` of Q back. */
-    across: (f: number) => Math.max(0, 1 - (1 - Math.min(1, Math.max(0, f))) ** 2) ** (1 / m),
+    across: plan?.across ?? ((f: number) => Math.max(0, 1 - (1 - Math.min(1, Math.max(0, f))) ** 2) ** (1 / m)),
   };
+}
+
+/** A front's plan as drawn (Form.plan), both ways. */
+function drawnPlan(drawn: Pt[]): { at: (u: number) => number; across: (f: number) => number } {
+  const pts = sample(drawn, 64);
+  const along = (from: 0 | 1, to: 0 | 1) => (v: number) => {
+    if (v <= pts[0][from]) return pts[0][to];
+    let i = 1;
+    while (i < pts.length - 1 && pts[i][from] < v) i++;
+    const [a, b] = [pts[i - 1], pts[i]];
+    return a[to] + (b[to] - a[to]) * Math.min(1, (v - a[from]) / (b[from] - a[from] || 1));
+  };
+  const at = along(0, 1);
+  const across = along(1, 0);
+  return { at: (u) => at(Math.min(1, Math.max(0, u))), across: (f) => across(Math.min(1, Math.max(0, f))) };
 }
 
 /**
@@ -161,8 +251,18 @@ export function noseField(art: ClassArt, form: Form): (y: number, z: number) => 
     if (y < n.lowest || y > art.heights.roof) return null;
     const hw = halfWidth(y);
     if (Math.abs(z) > hw) return null;
-    return n.P(y) + n.Q(y) * n.plan(Math.abs(z) / Math.max(1e-4, hw));
+    return n.P(y) + n.Q(y) * n.plan(Math.abs(z) / Math.max(1e-4, hw)) + n.hollow(y, z);
   };
+}
+
+/** A hollow front that's cut (Form.hollow) at heights a little apart, from its foot to where it dies out: half its width there, and how far back it's set. */
+export function hollowRows(form: Form): { y: number; half: number; depth: number }[] {
+  if (!form.hollow?.cut) return [];
+  const { depth, half } = form.hollow;
+  const [d, w] = [smoothTable(depth), smoothTable(half)];
+  const [from, to] = [depth[0][0], depth[depth.length - 1][0]];
+  const rows = Array.from({ length: Math.ceil((to - from) / 0.025) + 1 }, (_, i) => Math.min(to, from + i * 0.025)).map((y) => ({ y, half: w(y), depth: d(y) }));
+  return rows.filter((r) => r.depth > 0.015);
 }
 
 /**
@@ -171,7 +271,7 @@ export function noseField(art: ClassArt, form: Form): (y: number, z: number) => 
  * height there is first taken back to the section height it came from.
  */
 export function noseHalfWidth(art: ClassArt, form: Form): (y: number) => number {
-  const sec = section(art, form);
+  const sec = noseSection(art, form);
   const h = art.heights;
   const lowest = noseOf(art, form).lowest;
   const band = 0.4;
@@ -186,8 +286,17 @@ export function noseHalfWidth(art: ClassArt, form: Form): (y: number) => number 
 export function shell(art: ClassArt, form: Form, car: ShellCar, firstWheel: number): Mesh {
   const sec = section(art, form);
   const h = art.heights;
-  const n = noseOf(art, form);
-  const endR = art.endRadius ?? 0.3;
+  // The front cap's section: the cab's own, where its mask is wider than the
+  // car behind it, or at a plain end the moulding round it; and the rear cap's.
+  const rim = form.rim ? { ...sectionOf(h, form, form.rim.section), to: form.rim.length } : null;
+  const mask = form.mask ? { ...noseSection(art, form), to: form.mask.to, rear: form.mask.rear ? sectionOf(h, form, form.mask.rear).outline : null } : null;
+  const own = car.nose ? mask : rim;
+  const cap = own ?? sec;
+  const tail = rim ?? sec;
+  // A hollow with walls too steep to mesh is cut into the shell afterwards (blender/body.py `hollow_cutter`).
+  const n = noseOf(art, form.hollow?.cut ? { ...form, hollow: undefined } : form);
+  // Cars end square: the roof's edge barely eased, the sides' corner tight.
+  const endR = art.endRadius ?? 0.06;
   const outline = sec.outline;
   const centre = (h.bottom + h.roof) / 2;
 
@@ -200,7 +309,18 @@ export function shell(art: ClassArt, form: Form, car: ShellCar, firstWheel: numb
     return endR - Math.sqrt(Math.max(0, endR * endR - d * d));
   };
   const endF = (u: number) => 1 - Math.sqrt(Math.max(0, 1 - Math.min(1, u) ** 8));
-  const end = (y: number, z: number) => endP(y) + 0.12 * endF(Math.abs(z) / Math.max(1e-4, sec.halfWidth(y)));
+  const end = (y: number, z: number, at: Section) => endP(y) + 0.06 * endF(Math.abs(z) / Math.max(1e-4, at.halfWidth(y)));
+
+  // Where the car ends lean in, no point stands further out than the facet there.
+  const leant = (z: number, x: number, y: number) => {
+    if (!art.ends) return z;
+    const { from, in: depth, corner, top } = art.ends;
+    const away = Math.min(car.nose ? Infinity : x, car.tail ? Infinity : car.length - x);
+    const reach = top === undefined ? 1 : Math.min(1, (top - y) / (top - h.bottom));
+    const d = depth * Math.max(0, reach - Math.max(0, away) / from);
+    const half = form.width / 2;
+    return corner || top !== undefined ? z * (1 - d / half) : Math.sign(z) * Math.min(Math.abs(z), half - d);
+  };
 
   // Under the nose the shell can come lower than the skirt (a fairing or
   // the valance over the coupler); it rises back to the skirt before the
@@ -218,17 +338,58 @@ export function shell(art: ClassArt, form: Form, car: ShellCar, firstWheel: numb
     return from + ((y - from) * (top - from)) / (h.roof - from);
   };
   const front = (y: number, z: number) => {
-    if (!car.nose) return end(y, z);
+    if (!car.nose) return end(y, z, cap);
     const yy = remapBottom(y, n.lowest);
-    return n.P(yy) + n.Q(yy) * n.plan(Math.abs(z) / Math.max(1e-4, sec.halfWidth(y)));
+    return n.P(yy) + n.Q(yy) * n.plan(Math.abs(z) / Math.max(1e-4, cap.halfWidth(y))) + n.hollow(yy, z);
   };
-  const lowerFront = Math.max(...outline.filter(([y]) => y < h.bottom + 0.4).map(([y, z]) => front(y, z)));
-  const chinEnd = Math.max(lowerFront + 0.3, Math.min(lowerFront + 1.5, firstWheel));
+  const lowerFront = Math.max(...cap.outline.filter(([y]) => y < h.bottom + 0.4).map(([y, z]) => front(y, z)));
+  const flat = !!art.nose.face;
+  const chinEnd = form.chin?.to ?? Math.max(lowerFront + 0.3, Math.min(lowerFront + (flat ? 0.8 : 1.5), firstWheel));
+  // A long nose's valance ends under the nose itself, ahead of the lower front's corners, and so does a face's whose corners are deep.
+  const deep = flat && !!car.nose && !!form.chin && form.chin.to < lowerFront + 0.2;
+  const chinX = (flat && !deep) || !form.chin ? lowerFront : 0;
+  const chinStart = Math.max(chinX, chinEnd - (form.chin?.ramp ?? (flat ? 0.3 : Infinity)));
+  // A mask comes down to its own foot, and ends there.
+  const maskEnd = mask && car.nose ? Math.max(mask.to, ...cap.outline.map(([y, z]) => front(y, z))) + 1e-3 : null;
   const bottomAt = (x: number) => {
-    if (!car.nose || n.lowest >= h.bottom || x <= lowerFront) return car.nose ? n.lowest : h.bottom;
-    const t = Math.min(1, (x - lowerFront) / (chinEnd - lowerFront));
+    if (maskEnd !== null) return x <= maskEnd ? n.lowest : h.bottom;
+    if (!car.nose || n.lowest >= h.bottom || x <= chinStart) return car.nose ? n.lowest : h.bottom;
+    const t = Math.min(1, (x - chinStart) / (chinEnd - chinStart));
     return n.lowest + (h.bottom - n.lowest) * t * t * (3 - 2 * t);
   };
+
+  // A long nose's valance rises steeply just behind the nose's own lower
+  // corners. The rows it lifts leave the front cap where the rise starts,
+  // all at one place along, and widen with the nose on from there: a grid
+  // that shears up the edge and never folds. Above them the rows ease back
+  // to leaving it where the nose ends.
+  const swept = !!car.nose && !flat && !!form.chin;
+  const lifted = (y: number) => (swept ? Math.max(0, Math.min(1, (h.bottom + 0.75 - y) / 0.35)) : 0);
+  /** How far across the nose is at x, on the row that starts at this height. */
+  const across = (x: number, y: number) => {
+    const yy = remapBottom(y, bottomAt(x));
+    return Math.max(1e-4, sec.halfWidth(y)) * n.across((x - n.P(yy)) / Math.max(1e-4, n.Q(yy)));
+  };
+  const leaves = (y: number, z: number) => {
+    const x = capAt(y, z)[0];
+    return x > chinStart || lifted(y) > 0 ? x + (chinStart - x) * lifted(y) : x;
+  };
+  const narrowed = (y: number, z: number, x: number) => (lifted(y) > 0 ? Math.sign(z) * Math.min(Math.abs(z), across(x, y)) : z);
+  // Across a deep-cornered face the foot already rises: at each place, to
+  // the height the valance's end has that far back.
+  const footAcross = (y: number, z: number) => {
+    if (!deep) return n.lowest;
+    const u = n.plan(Math.abs(z) / Math.max(1e-4, cap.halfWidth(y)));
+    let foot = n.lowest;
+    for (let k = 0; k < 40; k++) foot += (bottomAt(n.P(foot) + n.Q(foot) * u + n.hollow(foot, z)) - foot) * 0.5;
+    return foot;
+  };
+  const capAt = (y: number, z: number): [number, number] => {
+    if (!deep) return [front(y, z), car.nose ? remapBottom(y, n.lowest) : y];
+    const at = remapBottom(y, footAcross(y, z));
+    return [n.P(at) + n.Q(at) * n.plan(Math.abs(z) / Math.max(1e-4, cap.halfWidth(y))) + n.hollow(at, z), at];
+  };
+  const capOutline = cap.outline.map(([y, z]) => [y, narrowed(y, z, leaves(y, z))] as const);
 
   const vertices: number[] = [];
   const add = (x: number, y: number, z: number) => {
@@ -242,29 +403,37 @@ export function shell(art: ClassArt, form: Form, car: ShellCar, firstWheel: numb
     for (let i = 0; i < P; i++) quads.push(prev[i], prev[(i + 1) % P], indices[(i + 1) % P], indices[i]);
   };
 
+  const rings = form.hollow?.fine ? RINGS * 2 : RINGS;
   // Front cap: rings shrinking to a pole at the section's middle, each
   // point pushed forward or back by the nose function.
   const frontRings: number[][] = [];
   const pole = add(front(centre, 0), remapBottom(centre, bottomAt(0)), 0);
-  for (let k = 1; k <= RINGS; k++) {
-    const r = 1 - (1 - k / RINGS) ** 2;
+  for (let k = 1; k <= rings; k++) {
+    const r = 1 - (1 - k / rings) ** 2;
     frontRings.push(
-      outline.map(([y, z]) => {
+      capOutline.map(([y, z]) => {
         const yy = centre + (y - centre) * r;
         const zz = z * r;
-        const x = front(yy, zz);
-        return add(x, remapTop(car.nose ? remapBottom(yy, n.lowest) : yy, topAt(x)), zz);
+        const [x, at] = capAt(yy, zz);
+        return add(x, remapTop(at, topAt(x)), leant(zz, x, at));
       }),
     );
   }
   for (let i = 0; i < P; i++) tris.push(pole, frontRings[0][(i + 1) % P], frontRings[0][i]);
-  for (let k = 1; k < RINGS; k++) ring(frontRings[k], frontRings[k - 1]);
+  for (let k = 1; k < rings; k++) ring(frontRings[k], frontRings[k - 1]);
 
   // Along the car: stations spaced finely near the front, where the nose
   // still curves, then evenly. Each outline point runs from where the
   // front cap left it to where the rear cap takes it.
-  const startX = outline.map(([y, z]) => front(y, z));
-  const endX = outline.map(([y, z]) => car.length - end(y, z));
+  const startX = cap.outline.map(([y, z]) => leaves(y, z));
+  const rear = (y: number, z: number): [number, number] => {
+    if (!car.tail) return [car.length - end(y, z, tail), y];
+    const [x, at] = capAt(y, z);
+    return [car.length - x, at];
+  };
+  const endX = tail.outline.map(([y, z]) => rear(y, z)[0]);
+  // How low the body comes at a place along it: a tail's as its nose's.
+  const footAt = (x: number) => bottomAt(car.tail ? Math.min(x, car.length - x) : x);
   if (car.wells?.length) {
     // Over a well the roof drops along the car, so each row across the band it
     // presses down must be level: the nose (or end) reaches the crown's centre
@@ -277,37 +446,80 @@ export function shell(art: ClassArt, form: Form, car: ShellCar, firstWheel: numb
       if (b) [startX[i], endX[i]] = [s0, s1];
     });
   }
-  const fineTo = car.nose ? Math.max(...startX) + 2 : 1;
+  // Behind a deep face's corner each row eases from the foot it left the face with.
+  const left = cap.outline.map(([y, z]) => footAcross(y, z));
+  const footOf = (i: number, x: number) => {
+    const t = Math.max(0, Math.min(1, Math.min(x - startX[i], car.tail ? endX[i] - x : Infinity) / 0.2));
+    return deep ? left[i] + (footAt(x) - left[i]) * t * t * (3 - 2 * t) : footAt(x);
+  };
+  // A short section (a tram's middle one) is fine all along.
+  const short = Math.min(1, car.length / 2);
+  const fineTo = car.nose ? Math.max(...startX) + 2 : short;
+  const rearFine = car.tail ? fineTo : short;
   const stations: number[] = [];
-  for (let x = 0; x < fineTo; x += 0.08) stations.push(x);
-  for (let x = fineTo; x < car.length - 1; x += 0.4) stations.push(x);
-  for (let x = car.length - 1; x <= car.length; x += 0.08) stations.push(x);
+  for (let x = 0; x < fineTo; x += (!flat || deep) && form.chin ? 0.03 : 0.08) stations.push(x);
+  for (let x = fineTo; x < car.length - rearFine; x += 0.4) stations.push(x);
+  for (let x = car.length - rearFine; x <= car.length; x += 0.08) stations.push(x);
   const span = car.length;
-  let prev = frontRings[RINGS - 1];
+  let prev = frontRings[rings - 1];
+  if (own) {
+    // The mask runs back to its end, then steps in to the car's own section.
+    const ends = Math.max(own.to, ...startX) + 1e-3;
+    const last = (car.nose && mask?.rear) || own.outline;
+    const lay = (at: (i: number) => [x: number, y: number, z: number]) => {
+      const row = last.map((_, i) => {
+        const [x, y, z] = at(i);
+        return add(x, remapTop(remapBottom(y, bottomAt(x)), topAt(x)), z);
+      });
+      ring(row, prev);
+      prev = row;
+    };
+    // Rows just short of the step and just past it, so that its edges shade within a few millimetres.
+    for (const t of [0.2, 0.4, 0.6, 0.8, 1])
+      lay((i) => {
+        const f = t * Math.max(0.8, 1 - STEP_EDGE / (ends - startX[i]));
+        const x = startX[i] + (ends - startX[i]) * f;
+        const [a, b] = [cap.outline[i], last[i]];
+        return [x, a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f];
+      });
+    for (const [x, from] of [[ends, last], [ends + 1e-3, outline], [ends + 1e-3 + STEP_EDGE, outline]] as const) lay((i) => [x, ...from[i]]);
+    startX.fill(ends + 1e-3 + STEP_EDGE);
+  }
+  // Where the rear moulding starts, the car's own section stops short of it.
+  const stop = rim ? car.length - rim.to : null;
   for (let j = 1; j < stations.length; j++) {
     const t = stations[j] / span;
     const row = outline.map(([y, z], i) => {
       // Points keep their place in the fine front region, then spread to
       // reach the rear cap.
-      const x = startX[i] + (endX[i] - startX[i]) * t;
-      return add(x, remapTop(remapBottom(y, bottomAt(x)), topAt(x)), z);
+      const x = startX[i] + ((stop === null ? endX[i] : stop - 1e-3) - startX[i]) * t;
+      return add(x, remapTop(remapBottom(y, footOf(i, x)), topAt(x)), leant(narrowed(y, z, x), x, y));
     });
     ring(row, prev);
     prev = row;
+  }
+  if (stop !== null) {
+    for (const at of [tail.outline.map(() => stop), endX]) {
+      const row = tail.outline.map(([y, z], i) => add(at[i], remapTop(y, topAt(at[i])), z));
+      ring(row, prev);
+      prev = row;
+    }
   }
 
   // Rear cap, mirrored: rings shrinking to a pole.
-  for (let k = END_RINGS - 1; k >= 1; k--) {
-    const r = 1 - (1 - k / END_RINGS) ** 2;
-    const row = outline.map(([y, z]) => {
+  const endRings = car.tail ? rings : END_RINGS;
+  for (let k = endRings - 1; k >= 1; k--) {
+    const r = 1 - (1 - k / endRings) ** 2;
+    const row = tail.outline.map(([y, z]) => {
       const yy = centre + (y - centre) * r;
       const zz = z * r;
-      return add(car.length - end(yy, zz), remapTop(yy, topAt(car.length)), zz);
+      const [x, at] = rear(yy, zz);
+      return add(x, remapTop(at, topAt(car.length)), leant(zz, x, at));
     });
     ring(row, prev);
     prev = row;
   }
-  const back = add(car.length - end(centre, 0), centre, 0);
+  const back = add(rear(centre, 0)[0], centre, 0);
   for (let i = 0; i < P; i++) tris.push(back, prev[i], prev[(i + 1) % P]);
 
   return { vertices, quads, tris };

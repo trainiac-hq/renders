@@ -1,0 +1,6 @@
+# Class 73: checked against photographs
+
+Compared on 29 November 2026 with the photographs in SOURCES.md, side on and at
+the angle the pictures are drawn from, for Caledonian Sleeper: dimensions,
+front, doors, windows, paint, marks, underframe and roof. The numbers are in
+`spec.json` with their sources in `trace`.

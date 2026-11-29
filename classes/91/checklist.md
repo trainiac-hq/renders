@@ -1,5 +1,11 @@
 # Class 91, LNER: detail checklist
 
+Compared again on 29 November 2026 with the photographs in SOURCES.md, side on and at
+the angle the pictures are drawn from, for LNER: dimensions,
+front, doors, windows, paint, marks, underframe and roof. The numbers are in
+`spec.json` with their sources in `trace`. The rows below are from October and
+describe the render of then.
+
 From Commons photos: 91127 at Finsbury Park (front three-quarter, close),
 91127 'Neville Hill' at Stevenage (front three-quarter, side visible; carries
 a maroon LNER panel on the bodyside that the standard livery lacks). Each item

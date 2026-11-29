@@ -24,6 +24,7 @@ import bpy  # noqa: E402
 import body  # noqa: E402
 import branding  # noqa: E402
 import gear  # noqa: E402
+import parts  # noqa: E402
 import studio  # noqa: E402
 import json  # noqa: E402
 
@@ -38,6 +39,8 @@ scene.render.engine = "CYCLES"
 prefs = bpy.context.preferences.addons["cycles"].preferences
 prefs.compute_device_type = "METAL" if sys.platform == "darwin" else "OPTIX"
 prefs.get_devices()
+# The kernels as shipped, not recompiled to suit each scene: a render here is too short to earn that back.
+prefs.kernel_optimization_level = "OFF"
 for d in prefs.devices:
     d.use = True
 scene.cycles.device = "GPU"
@@ -52,9 +55,9 @@ SUPERSAMPLE = int(os.environ.get("TRAIN_SUPERSAMPLE", "2"))
 scene.render.image_settings.file_format = "PNG"
 scene.render.image_settings.color_mode = "RGBA"
 scene.render.image_settings.color_depth = "8"
-scene.view_settings.view_transform = "Khronos PBR Neutral"
+scene.view_settings.view_transform = os.environ.get("TRAIN_VIEW", "Standard")
 scene.view_settings.look = "None"
-scene.view_settings.exposure = -0.2
+scene.view_settings.exposure = float(os.environ.get("TRAIN_EXPOSURE", "-0.05"))
 
 # Each stage announced, for render-all's progress line and <train>.log.
 T0 = time.time()
@@ -68,17 +71,22 @@ stage("building the model")
 palette = Palette()
 body.build(palette)
 body.bellows(palette)
+before = set(bpy.data.objects)
 body.coupler(palette)
+body.buffers(palette)
 body.plough(palette)
-gear.build(palette)
+low = [o for o in bpy.data.objects if o not in before] + gear.build(palette) + parts.build(palette)
 studio.ground()
-studio.lights()
+# Skirts stand out at the body's side, in its light.
+studio.lights([o for o in low if not o.name.startswith("skirt") or o.name.startswith("skirt floor")])
 # Geometry checks first; the gap check renders an ID pass of the cab end.
 stage("checking for gaps")
 studio.id_check(OUT)
 # Logos after the ID pass: the body shows through their lettering by design.
 stage("laying on logos")
+before = set(bpy.data.objects)
 branding.build()
+studio.light_up([o for o in bpy.data.objects if o not in before])
 json.dump(REPORT, open(f"{OUT}-validate.json", "w"), indent=1)
 if os.environ.get("TRAIN_STRICT", "1") == "1" and not all(r["ok"] for r in REPORT):
     raise SystemExit("validation failed: see " + f"{OUT}-validate.json")
@@ -87,6 +95,7 @@ for view in VIEWS:
     cam = studio.camera(view)
     w, h = scene.render.resolution_x, scene.render.resolution_y
     path = f"{OUT}-{view}.png"
+    lamps = studio.glows(cam, body.HEADS)
     scene.render.filepath = path
     studio.write_camera(cam, f"{OUT}-{view}.camera.json")
     if view == "elevation" or studio.VIEW.get(view, {}).get("flat"):
@@ -99,7 +108,7 @@ for view in VIEWS:
         scene.render.resolution_percentage = 100 * SUPERSAMPLE
         bpy.ops.render.render(write_still=True)
         scene.render.resolution_percentage = 100
-    studio.finish(path, SUPERSAMPLE, studio.OVERSCAN_PX)
+    studio.finish(path, SUPERSAMPLE, studio.OVERSCAN_PX, lamps)
     if view in ("hero", "plate"):
         # What the app shows: its shadow must not be cut off by the frame.
         studio.shadow_edge_check(view, path, studio.train_mask(f"{OUT}-{view}-train.png"))

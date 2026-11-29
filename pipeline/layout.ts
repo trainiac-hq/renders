@@ -1,5 +1,5 @@
 import { beziers } from '../model/curve';
-import type { ClassArt, Livery, Pt } from '../model/types';
+import type { Car, CarName, ClassArt, Livery, Pt } from '../model/types';
 
 // Where the windows and doors are along both cars, in metres from the nose
 // tip: the one reading of the class data that both the painted textures
@@ -13,40 +13,91 @@ export const GAP = 0.7;
  */
 export function cantrailBand(art: ClassArt, livery: Livery): { lo: number; hi: number; color: string } | null {
   const h = art.heights;
-  const bands = (livery.bands ?? []).filter((b) => b.car !== 'next' && b.lo >= 0.85 && b.from === undefined);
+  const bands = (livery.bands ?? []).filter((b) => carIndex(b.car) === 0 && b.lo >= 0.85 && b.from === undefined);
   if (!bands.length) return null;
   const band = bands.reduce((p, q) => (q.lo > p.lo ? q : p));
   const at = (f: number) => h.bottom + f * (h.cantrail - h.bottom);
   return { lo: at(band.lo), hi: at(band.hi), color: band.color };
 }
-export const nextStartOf = (art: ClassArt) => art.cab.length + (art.articulated ? 0.35 : GAP);
+export const nextStartOf = (art: ClassArt) => art.cab.length + (art.gap ?? (art.articulated ? 0.35 : GAP));
+
+/** Every car drawn, and where along the train it starts: the leading one by itself where it runs alone. */
+export function carsOf(art: ClassArt): [Car, number][] {
+  const gap = nextStartOf(art) - art.cab.length;
+  const out: [Car, number][] = [];
+  let x = 0;
+  for (const car of art.single ? [art.cab] : [art.cab, art.next, ...(art.more ?? [])]) {
+    out.push([car, x]);
+    x += car.length + gap;
+  }
+  return out;
+}
+
+/** Which of them a livery means: the leading car when it doesn't say. */
+export const carIndex = (name: CarName | undefined): number => (name === undefined || name === 'cab' ? 0 : name === 'next' ? 1 : name);
 
 /** A rectangle with rounded corners. */
 export type Rounded = { x0: number; y0: number; x1: number; y1: number; r: number };
 
-export type DoorPlace = { x: number; w: number; lo: number; hi: number; leaves: 1 | 2; cab: boolean; lead: boolean };
+export type DoorPlace = {
+  x: number;
+  w: number;
+  lo: number;
+  hi: number;
+  leaves: 1 | 2;
+  cab: boolean;
+  lead: boolean;
+  /** Hand rails beside it: a cab door's. */
+  rails: 'proud' | 'recessed' | 'none';
+  /** A leaf hung outside the body: how far out, and its corners' radius. */
+  hung?: number;
+  /** A leaf let into the body: how far in. */
+  set?: number;
+  leafRadius?: number;
+  rubber?: { trailing?: number; meeting?: number; leading?: number };
+  button?: { from: number; y: number; r: number };
+  /** How far in it stands from the side. */
+  recess: number;
+};
 
 export type Bodyside = {
   doors: DoorPlace[];
   /** Every pane on the bodysides: saloon windows, door windows, the cab's own. */
   panes: (Rounded | Pt[])[];
+  /** Bars across opening windows, and between their hoppers: [x0, x1, y0, y1]. */
+  bars: [number, number, number, number][];
 };
 
 const PILLAR = 0.22;
+/** Half the width of a window's bar. */
+const BAR = 0.02;
 
 export function bodyside(art: ClassArt): Bodyside {
   const h = art.heights;
-  const nextStart = nextStartOf(art);
+  const rails = art.form?.glazing === 'gasket' || art.family === 'loco' || art.family === 'hst' ? 'proud' : 'none';
   const doors: DoorPlace[] = [];
   const panes: (Rounded | Pt[])[] = [];
-  for (const [car, x0] of [
-    [art.cab, 0],
-    [art.next, nextStart],
-  ] as const) {
+  const bars: Bodyside['bars'] = [];
+  for (const [car, x0] of carsOf(art)) {
     for (const door of car.doors) {
       const [lo, hi] = door.span ?? [h.bottom + 0.18, door.cab ? h.window[1] + 0.12 : Math.min(h.cantrail - 0.04, h.window[1] + 0.22)];
-      const place: DoorPlace = { x: x0 + door.x, w: door.w, lo, hi, leaves: door.leaves ?? 1, cab: !!door.cab, lead: x0 === 0 };
+      const place: DoorPlace = {
+        x: x0 + door.x,
+        w: door.w,
+        lo,
+        hi,
+        leaves: door.leaves ?? 1,
+        cab: !!door.cab,
+        lead: x0 === 0,
+        rails: door.cab ? (door.rails ?? rails) : 'none',
+        recess: door.cab ? 0 : (art.doorRecess ?? 0),
+        ...(door.hung ? { hung: door.hung, leafRadius: door.leafRadius ?? 0.03 } : {}),
+        ...(door.set ? { set: door.set, leafRadius: door.leafRadius ?? 0.03 } : {}),
+        ...(door.rubber ? { rubber: door.rubber } : {}),
+        ...(door.button ? { button: door.button } : {}),
+      };
       doors.push(place);
+      if (door.blind) continue;
       const [wlo, whi] = door.window ?? [h.window[0] + 0.08, h.window[1] - 0.02];
       const inset = door.cab ? 0.1 : 0.09;
       const half = door.w / 2;
@@ -61,6 +112,12 @@ export function bodyside(art: ClassArt): Bodyside {
       } else {
         panes.push({ x0: place.x - half + inset, y0: wlo, x1: place.x + half - inset, y1: whi, r: 0.07 });
       }
+    }
+    for (const [a, b] of car.hoppers?.windows ?? []) {
+      const { at, split } = car.hoppers!;
+      bars.push([x0 + a, x0 + b, at - BAR, at + BAR]);
+      const mid = x0 + (a + b) / 2;
+      if (split) bars.push([mid - BAR, mid + BAR, at, (car.window ?? h.window)[1]]);
     }
     for (const [from, to, count, heights] of car.windows) {
       const [lo, hi] = heights ?? car.window ?? h.window;
@@ -77,7 +134,9 @@ export function bodyside(art: ClassArt): Bodyside {
   }
   // A long nose's own glazing is laid on as decals (decals.ts) rather than cut.
   if (!art.form?.front) panes.push(...(art.nose.glazing ?? []));
-  return { doors, panes };
+  // A railcar's rear cab is its front turned round.
+  if (art.single) panes.push(...(art.nose.glazing ?? []).map((pts) => pts.map((p): Pt => (p.length === 3 ? [art.cab.length - p[0], p[1], 1] : [art.cab.length - p[0], p[1]])).reverse()));
+  return { doors, panes, bars };
 }
 
 /** A rounded rectangle as a closed polyline, anticlockwise from its bottom edge. */

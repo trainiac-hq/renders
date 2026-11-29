@@ -1,18 +1,14 @@
 {
  "class": "701",
  "subject": "Class 701 Aventra (Arterio), South Western Railway, 2025",
- "method": "Body from the 710's measurement (the 701 diagram is the same template); face measured head-on on 701042; every number's source in `trace`.",
+ "method": "Six photographs solved together as cameras (701008, 701013, 701036, 701042 twice, 701044), 0.7 to 3 cm; length of the driving car 20.8 m, published (sremg.org.uk).",
  "calibration": {
-  "ref": "dia",
-  "pxPerM": 33.06,
-  "pxPerMVertical": 33.1,
-  "railY": 185.5,
-  "faceX": 0,
-  "notes": "dia LO-Class-710-1: car 1 0-709 px = 21.446 m (published DM) -> 33.06 px/m; car 2 722-1391 px = 19.99 m -> 33.47; vertical 33.1 px/m from the rail row 185.5"
+  "ref": "photographs",
+  "notes": "x from the nose tip; scale checked by the leading bogie (2.25 m, read 2.25 to 2.27) and the near rail (0 up, 0.75 across). Heights of windows and doors as on the 710 and 720."
  },
  "model": {
   "heights": {
-   "bottom": 1.1,
+   "bottom": 1.04,
    "cantrail": 3.32,
    "roof": 3.76,
    "window": [
@@ -24,27 +20,28 @@
   "wheelbase": 2.25,
   "windowRadius": 0.1,
   "cab": {
-   "length": 21.446,
+   "length": 19.75,
    "doors": [
     {
-     "x": 2.238,
-     "w": 0.817,
+     "x": 1.675,
+     "w": 0.79,
      "cab": true,
      "window": [
-      2.45,
-      2.97
+      1.86,
+      2.98
      ],
      "panes": [
-      -0.12,
-      0.15
+      -0.19,
+      0.12
      ],
      "span": [
       1.13,
       3.2
-     ]
+     ],
+     "paneRadius": 0.1
     },
     {
-     "x": 6.7,
+     "x": 5.85,
      "w": 1.724,
      "leaves": 2,
      "panes": [
@@ -52,17 +49,17 @@
       0.6
      ],
      "window": [
-      1.95,
-      2.94
+      1.92,
+      2.99
      ],
      "span": [
-      1.16,
+      1.12,
       3.22
      ],
      "paneRadius": 0.21
     },
     {
-     "x": 15.926,
+     "x": 15.075,
      "w": 1.724,
      "leaves": 2,
      "panes": [
@@ -70,11 +67,11 @@
       0.6
      ],
      "window": [
-      1.95,
-      2.94
+      1.92,
+      2.99
      ],
      "span": [
-      1.16,
+      1.12,
       3.22
      ],
      "paneRadius": 0.21
@@ -82,126 +79,244 @@
    ],
    "windows": [
     [
-     3.902,
-     5.354
+     3.05,
+     4.5
     ],
     [
-     8.046,
-     9.498
+     7.195,
+     8.65
     ],
     [
-     9.74,
-     11.192
+     8.89,
+     10.345
     ],
     [
-     11.434,
-     12.886
+     10.585,
+     12.04
     ],
     [
-     13.128,
-     14.58
+     12.28,
+     13.73
     ],
     [
-     17.272,
-     18.724
+     16.48,
+     17.54
     ],
     [
-     18.966,
-     20.417
+     17.81,
+     18.88
     ]
    ],
    "bogies": [
-    4.159,
-    18.436
+    3.6,
+    17.4
    ],
    "roof": [
     {
      "kind": "pod",
-     "x": 3.6,
-     "w": 2.1
+     "x": 2.6,
+     "w": 1.75,
+     "h": 0.03
     },
     {
      "kind": "pod",
-     "x": 9.9,
-     "w": 4.6
+     "x": 9.4,
+     "w": 4.5,
+     "h": 0.03
     }
    ],
    "under": [
     [
-     7.0,
-     11.4
-    ],
-    [
-     12.4,
-     15.2
+     12.9,
+     14.6
     ]
    ],
    "glazing": [
     [
      [
       1.02,
-      2.62
-     ],
-     [
-      1.36,
-      3.18
-     ],
-     [
-      1.62,
-      3.2,
+      3.1,
       1
      ],
      [
-      1.7,
-      3.12
+      0.775,
+      3.085
      ],
      [
-      1.7,
-      2.66
+      0.65,
+      2.637
      ],
      [
-      1.64,
-      2.58,
+      1.0,
+      2.637,
       1
      ]
     ]
+   ],
+   "fittings": [
+    {
+     "kind": "lamp",
+     "x": 10.5,
+     "y": 2.98,
+     "w": 0.14,
+     "h": 0.06,
+     "color": "#B8762C"
+    },
+    {
+     "kind": "label",
+     "x": 1.09,
+     "y": 2.51,
+     "w": 0.09,
+     "h": 0.1,
+     "color": "#B9BEC6"
+    },
+    {
+     "kind": "label",
+     "x": 0.91,
+     "y": 2.105,
+     "w": 0.12,
+     "h": 0.11,
+     "color": "#A9A9A4"
+    },
+    {
+     "kind": "label",
+     "x": 1.04,
+     "y": 1.395,
+     "w": 0.1,
+     "h": 0.09,
+     "color": "#8A857B"
+    },
+    {
+     "kind": "label",
+     "x": 4.33,
+     "y": 1.505,
+     "w": 0.5,
+     "h": 0.07,
+     "color": "#5F666E"
+    },
+    {
+     "kind": "label",
+     "x": 13.55,
+     "y": 1.52,
+     "w": 0.2,
+     "h": 0.1,
+     "color": "#7FA08C"
+    },
+    {
+     "kind": "label",
+     "x": 5.85,
+     "y": 2.5,
+     "w": 0.16,
+     "h": 0.09,
+     "color": "#E0B93A"
+    },
+    {
+     "kind": "label",
+     "x": 15.075,
+     "y": 2.5,
+     "w": 0.16,
+     "h": 0.09,
+     "color": "#E0B93A"
+    },
+    {
+     "kind": "label",
+     "x": 5.85,
+     "y": 1.13,
+     "w": 1.8,
+     "h": 0.05,
+     "color": "#B7A98A"
+    },
+    {
+     "kind": "label",
+     "x": 15.08,
+     "y": 1.13,
+     "w": 1.8,
+     "h": 0.05,
+     "color": "#B7A98A"
+    },
+    {
+     "kind": "label",
+     "x": 5.92,
+     "y": 2.01,
+     "w": 0.06,
+     "h": 0.06,
+     "color": "#E0B93A"
+    },
+    {
+     "kind": "label",
+     "x": 15.14,
+     "y": 2.01,
+     "w": 0.06,
+     "h": 0.06,
+     "color": "#E0B93A"
+    }
+   ],
+   "buttons": {
+    "dx": [
+     0.14
+    ],
+    "y": 1.95,
+    "w": 0.1,
+    "h": 0.2,
+    "color": "#17191C",
+    "on": "leaf"
+   },
+   "cases": [
+    {
+     "x": 7.35,
+     "w": 1.8,
+     "h": 0.6,
+     "color": "#8D8B86"
+    },
+    {
+     "x": 9.3,
+     "w": 1.9,
+     "h": 0.6,
+     "color": "#8D8B86"
+    },
+    {
+     "x": 11.45,
+     "w": 2.1,
+     "h": 0.6,
+     "color": "#8D8B86"
+    }
    ]
   },
   "next": {
-   "length": 19.99,
+   "length": 18.45,
    "doors": [
     {
-     "x": 5.422,
-     "w": 1.703,
+     "x": 4.61,
+     "w": 1.724,
      "leaves": 2,
      "panes": [
       0.17,
       0.6
      ],
      "window": [
-      1.95,
-      2.94
+      1.92,
+      2.99
      ],
      "span": [
-      1.16,
+      1.12,
       3.22
      ],
      "paneRadius": 0.21
     },
     {
-     "x": 14.535,
-     "w": 1.703,
+     "x": 13.84,
+     "w": 1.724,
      "leaves": 2,
      "panes": [
       0.17,
       0.6
      ],
      "window": [
-      1.95,
-      2.94
+      1.92,
+      2.99
      ],
      "span": [
-      1.16,
+      1.12,
       3.22
      ],
      "paneRadius": 0.21
@@ -209,51 +324,48 @@
    ],
    "windows": [
     [
-     0.986,
-     2.42
+     0.87,
+     1.93
     ],
     [
-     2.659,
-     4.093
+     2.22,
+     3.23
     ],
     [
-     6.752,
-     8.186
+     5.956,
+     7.408
     ],
     [
-     8.425,
-     9.86
+     7.65,
+     9.102
     ],
     [
-     10.099,
-     11.533
+     9.344,
+     10.796
     ],
     [
-     11.772,
-     13.206
+     11.038,
+     12.49
     ],
     [
-     15.865,
-     17.299
+     15.22,
+     16.23
     ],
     [
-     17.538,
-     18.972
+     16.52,
+     17.58
     ]
    ],
    "bogies": [
-    2.943,
-    17.015
+    2.13,
+    16.32
    ],
    "roof": [
     {
-     "kind": "pantograph",
-     "x": 3.6
-    },
-    {
      "kind": "pod",
-     "x": 9.0,
-     "w": 4.5
+     "x": 8.23,
+     "w": 4.5,
+     "h": 0.03
     }
    ],
    "under": [
@@ -261,22 +373,50 @@
      5.5,
      10.5
     ]
-   ]
+   ],
+   "fittings": [
+    {
+     "kind": "label",
+     "x": 4.75,
+     "y": 1.97,
+     "w": 0.06,
+     "h": 0.06,
+     "color": "#E0B93A"
+    },
+    {
+     "kind": "label",
+     "x": 13.98,
+     "y": 1.97,
+     "w": 0.06,
+     "h": 0.06,
+     "color": "#E0B93A"
+    }
+   ],
+   "buttons": {
+    "dx": [
+     0.14
+    ],
+    "y": 1.95,
+    "w": 0.1,
+    "h": 0.2,
+    "color": "#17191C",
+    "on": "leaf"
+   }
   },
   "nose": {
    "profile": [
     [
-     0.32,
-     0.5,
+     0.3,
+     0.52,
      1
     ],
     [
-     0.15,
-     0.59
+     0.12,
+     0.62
     ],
     [
      0.03,
-     0.71
+     0.77
     ],
     [
      0.0,
@@ -284,164 +424,254 @@
     ],
     [
      0.0,
-     1.19
+     1.2
     ],
     [
-     0.03,
-     1.43
+     0.01,
+     1.4
     ],
     [
-     0.12,
-     1.67
+     0.02,
+     1.5
     ],
     [
-     0.22,
-     1.91
+     0.045,
+     1.7
     ],
     [
-     0.34,
-     2.15
+     0.08,
+     1.9
     ],
     [
-     0.46,
-     2.39
+     0.11,
+     2.05
     ],
     [
-     0.62,
-     2.64
+     0.17,
+     2.3
     ],
     [
-     0.8,
-     2.88
+     0.25,
+     2.55
     ],
     [
-     0.99,
-     3.12
+     0.33,
+     2.8
     ],
     [
-     1.21,
-     3.36
+     0.41,
+     3.05
     ],
     [
-     1.42,
+     0.48,
+     3.22
+    ],
+    [
+     0.53,
+     3.35
+    ],
+    [
+     0.58,
+     3.48
+    ],
+    [
+     0.66,
      3.6
     ],
     [
-     1.64,
-     3.72
+     0.8,
+     3.69
     ],
     [
-     1.85,
+     1.05,
+     3.75
+    ],
+    [
+     1.2,
      3.76,
      1
     ]
    ]
   },
   "form": {
-   "width": 2.772,
+   "width": 2.78,
    "tumblehome": 0.1,
    "setback": [
     [
      0,
-     0.45
+     0.39
     ]
    ],
    "squareness": 3,
-   "glazing": "bonded"
+   "glazing": "bonded",
+   "chin": {
+    "to": 1.24,
+    "ramp": 0.27
+   }
   },
   "face": {
    "halfWidth": 1.386,
    "panelPaths": [
     [
      [
-      0,
-      1.23
+      -0.01,
+      1.403,
+      1
      ],
      [
-      1.02,
-      1.23
+      0.5,
+      1.407
      ],
      [
-      1.2,
-      1.29
+      0.774,
+      1.438
      ],
      [
-      1.3,
-      1.45
+      0.9,
+      1.478
      ],
      [
-      1.33,
-      2.0
+      0.977,
+      1.528
      ],
      [
-      1.33,
-      3.0
+      1.03,
+      1.65
      ],
      [
-      1.3,
-      3.38
+      1.072,
+      1.82
      ],
      [
-      1.24,
-      3.55
+      1.097,
+      2.04
      ],
      [
-      1.16,
-      3.57
+      1.125,
+      2.3
      ],
      [
-      1.2,
-      3.4
+      1.15,
+      2.56
      ],
      [
-      1.22,
-      3.0
+      1.18,
+      2.84
      ],
      [
-      1.22,
-      2.25
+      1.207,
+      3.12
      ],
      [
-      1.16,
-      2.02
+      1.225,
+      3.25
      ],
      [
-      1.0,
-      1.96
+      1.26,
+      3.29
      ],
      [
-      0,
-      1.96
+      1.31,
+      3.302
+     ],
+     [
+      1.5,
+      3.304,
+      1
+     ],
+     [
+      1.5,
+      3.395,
+      1
+     ],
+     [
+      1.25,
+      3.395
+     ],
+     [
+      1.12,
+      3.385
+     ],
+     [
+      1.085,
+      3.31
+     ],
+     [
+      1.06,
+      3.2
+     ],
+     [
+      1.03,
+      3.02
+     ],
+     [
+      0.985,
+      2.7
+     ],
+     [
+      0.94,
+      2.4
+     ],
+     [
+      0.885,
+      2.15
+     ],
+     [
+      0.82,
+      2.07
+     ],
+     [
+      0.7,
+      2.052
+     ],
+     [
+      -0.01,
+      2.046,
+      1
      ]
     ]
    ],
    "darkCentre": [
     {
-     "half": 1.2,
-     "lo": 1.94,
-     "hi": 3.45,
+     "half": 0.885,
+     "halfTop": 1.035,
+     "lo": 2.046,
+     "hi": 3.256,
      "r": [
-      0.15,
-      0.3,
-      0.3,
-      0.15
+      0.11,
+      0.16,
+      0.16,
+      0.11
      ]
     },
     {
-     "half": 0.62,
-     "lo": 3.44,
-     "hi": 3.68,
+     "half": 0.55,
+     "halfTop": 0.43,
+     "lo": 3.265,
+     "hi": 3.485,
      "r": [
       0.02,
-      0.06,
-      0.06,
+      0.03,
+      0.03,
       0.02
      ]
     },
     {
-     "half": 0.88,
+     "half": 0.148,
+     "halfTop": 0.12,
+     "lo": 3.47,
+     "hi": 3.695,
+     "r": [
+      0,
+      0.08,
+      0.08,
+      0
+     ]
+    },
+    {
+     "half": 0.76,
      "lo": 0.45,
-     "hi": 0.94,
+     "hi": 1.193,
      "r": [
       0,
       0.06,
@@ -451,49 +681,54 @@
     }
    ],
    "screen": {
-    "half": 1.12,
-    "halfTop": 1.15,
-    "lo": 2.0,
-    "hi": 3.37,
+    "half": 0.815,
+    "halfTop": 0.93,
+    "lo": 2.15,
+    "hi": 3.175,
     "r": [
-     0.12,
-     0.25,
-     0.25,
-     0.12
+     0.05,
+     0.1,
+     0.1,
+     0.05
     ]
    },
    "pods": [],
    "podPaths": [
     [
      [
-      0.69,
-      1.93,
+      0.972,
+      2.025,
       1
      ],
      [
-      0.98,
-      1.98
+      0.8,
+      1.945
      ],
      [
-      1.08,
-      1.96
-     ],
-     [
-      1.11,
-      1.86
-     ],
-     [
-      1.1,
-      1.72
-     ],
-     [
-      1.05,
-      1.67
-     ],
-     [
-      0.7,
-      1.52,
+      0.64,
+      1.872,
       1
+     ],
+     [
+      0.612,
+      1.73
+     ],
+     [
+      0.59,
+      1.585,
+      1
+     ],
+     [
+      0.735,
+      1.603
+     ],
+     [
+      0.868,
+      1.66
+     ],
+     [
+      0.945,
+      1.835
      ]
     ]
    ],
@@ -501,80 +736,192 @@
    "lampRim": "black",
    "lineBoxes": [
     {
-     "half": 0.69,
-     "lo": 1.25,
-     "hi": 1.78,
-     "r": 0.03
+     "half": 0.18,
+     "halfTop": 0.205,
+     "lo": 1.612,
+     "hi": 1.872,
+     "r": 0.02
     }
+   ],
+   "lines": [
+    [
+     [
+      0.508,
+      1.435
+     ],
+     [
+      0.575,
+      1.82
+     ],
+     [
+      0.584,
+      1.865
+     ],
+     [
+      0.56,
+      1.885
+     ],
+     [
+      0,
+      1.885
+     ]
+    ],
+    [
+     [
+      0.503,
+      1.385
+     ],
+     [
+      0.471,
+      1.22
+     ]
+    ],
+    [
+     [
+      0.978,
+      1.526
+     ],
+     [
+      1.2,
+      1.19
+     ]
+    ]
    ],
    "number": {
     "text": "701       042",
     "m": 0,
-    "y": 1.545,
-    "height": 0.11,
+    "y": 1.729,
+    "height": 0.103,
     "color": "#1A1A1A"
    },
    "wipers": [
     {
      "pivot": [
-      -0.05,
-      1.6
+      0.0,
+      1.69
      ],
      "tip": [
-      -0.97,
-      2.96
+      0.76,
+      2.9
      ]
     }
    ]
   },
   "livery": {
-   "navy": "#0E2034",
-   "white": "#EEF0F2",
+   "navy": "#1B2840",
+   "white": "#E7E9EB",
    "yellow": "#F2D23A",
-   "roof": "#B8BCC2",
-   "under": "#1C1E22",
+   "roof": "#DDE0E4",
+   "under": "#24262A",
    "black": "#14161A",
    "diagonal": [
     [
-     12.25,
-     0.9
+     11.88,
+     1.385
     ],
     [
-     15.5,
-     3.3
+     13.55,
+     3.24
     ]
    ],
    "yellowLine": [
-    1.13,
-    1.17
+    1.18,
+    1.225
    ],
    "door1": "#EEF0F2",
    "branding": [
     {
      "logo": "SW-roundel",
      "at": [
-      3.35,
-      2.44
+      2.585,
+      2.43
      ],
-     "height": 0.86
+     "height": 0.78
     },
     {
      "logo": "SW-arterio",
      "at": [
-      3.56,
-      1.51
+      2.79,
+      1.555
      ],
-     "height": 0.33
+     "height": 0.31
+    },
+    {
+     "logo": "SW-wordmark",
+     "at": [
+      9.495,
+      1.63
+     ],
+     "height": 0.424
     },
     {
      "logo": "SW-wordmark-navy",
      "at": [
-      10.5,
-      1.79
+      9.18,
+      1.63
      ],
-     "height": 0.3
+     "height": 0.415,
+     "car": "next"
+    },
+    {
+     "logo": "SW-701-number",
+     "at": [
+      0.66,
+      1.405
+     ],
+     "height": 0.097
     }
+   ],
+   "foot": [
+    0.9,
+    1.385
+   ],
+   "doorTop": [
+    3.15,
+    3.2
+   ],
+   "doorTopColour": "#2BA3DC",
+   "yellowLineFrom": 0.3,
+   "yellowTail": [
+    [
+     0.93,
+     3.302,
+     1
+    ],
+    [
+     0.93,
+     3.395,
+     1
+    ],
+    [
+     1.05,
+     3.392
+    ],
+    [
+     1.12,
+     3.385,
+     1
+    ],
+    [
+     1.14,
+     3.302,
+     1
+    ]
    ]
+  },
+  "doorSeal": 0.03,
+  "closure": {
+   "kind": "moulding",
+   "color": "body",
+   "gap": 0.12
+  },
+  "plough": {
+   "top": 0.48,
+   "bottom": 0.2,
+   "halfWidth": 1.15,
+   "ahead": -0.35,
+   "sides": -0.85,
+   "color": "#55554F"
   }
  },
  "trace": {
@@ -590,7 +937,10 @@
   "nose": "the 345's profile and plan: the 710 diagram's nose matches the 345's within a pixel",
   "face": "701042 head-on (Vauxhall, 2025), scaled by the body's width under the pods (1611 px for 2.77 m: 582 px/m), centre on the wiper housing, up from the pods' centres taken at 1.655 m (the 710's): the yellow wraps the screen as a band up both sides to 3.55 m (outer edge 1.33 m out) and fills the lower face from the screen's foot (1.96 m) to 1.23 m; the black frame round the screen +-1.20 m, 1.94-3.45 m, the glass +-1.12 to 1.15, 2.00-3.37; the destination display box +-0.62, 3.44-3.68 m; pods 0.67-1.13 m out, 1.44-1.94 m; number plate +-0.69, 1.25-1.78, its digits 0.11 m tall split either side of the wiper housing; navy bumper below with the coupler's recess +-0.88 m up to 0.94 m",
   "livery": "SWR navy (#061B2B in the diagram; photos 701008, 701042 a dark navy, taken #0E2034); the cab car navy back to a diagonal that leans back (dia rows 40/75: 14.61 m at 2.63, 13.13 at 1.56 m), white behind it; the first double door white, the others navy; car 2 white with navy doors; a thin yellow line along the foot (701008)",
-  "livery.branding": "701008 (Reading, side of the cab car) read along the car by a projective fit through six door and window edges of known place (cab door 1.83/2.65, window 3.90/5.35, door 1 5.84/7.56 m; residuals to 9 cm), heights from the window (1.98-2.95 m, 261 px/m) and door 1 (1.16-3.22 m, 227 px/m) beside each mark: SW-roundel (white letters, sky-blue arrow, as on the 450/444) 2.92-3.77 m, 2.01-2.87 m; SW-arterio ('Arterio' in gold, traced off this photo at its true 3.7 aspect) 2.96-4.17 m, 1.34-1.67 m; the navy wordmark (SW-wordmark-navy) on the white behind the diagonal 8.97-12.03 m, 1.67-2.04 m, drawn centred 1.79 m so it clears the window bottoms (1.98 m) as it does on the train"
+  "livery.branding": "701008 (Reading, side of the cab car) read along the car by a projective fit through six door and window edges of known place (cab door 1.83/2.65, window 3.90/5.35, door 1 5.84/7.56 m; residuals to 9 cm), heights from the window (1.98-2.95 m, 261 px/m) and door 1 (1.16-3.22 m, 227 px/m) beside each mark: SW-roundel (white letters, sky-blue arrow, as on the 450/444) 2.92-3.77 m, 2.01-2.87 m; SW-arterio ('Arterio' in gold) 2.96-4.17 m, 1.34-1.67 m; the navy wordmark (SW-wordmark-navy) on the white behind the diagonal 8.97-12.03 m, 1.67-2.04 m, drawn centred 1.79 m so it clears the window bottoms (1.98 m) as it does on the train",
+  "livery (2026-11-29)": "701008 at Reading (side of the cab car, projected through the window edges): the white wordmark under windows 1 to 4, about 0.36 m high over all, white on navy; navy foot 1.36 down to the solebar under the white parts too, the yellow line near its bottom; light blue over every door's top; a tall glazed cab door; cab side window a small upright pane with a vertical rear edge. 701036 at Clapham Junction: white roof and casings, no pantograph (third rail only). SWR-Class-701-5.png: the white begins on a line from (12.63, 1.36) to (14.26, 3.24), leaning the same way as seen on both sides.",
+  "model.cab (2026-11-29)": "701008 at Reading fitted on the drawing's layout (its seven windows and two doors within 0.1 m): the car ends 0.5 m behind the last window, so 20.6 m, not the 710's 21.4 (the feed's 701 driving cars are 20.43 m); the cab door is 2.25 to 3.0 m and the cab's side window 1.6 to 1.97 m, 0.4 m further back than the 710's; SWR 3.1 to 3.9 m, Arterio 3.2 to 4.2 m.",
+  "solved (2026-11-29)": "cab door 1.28-2.07, its glass 1.48-1.80; first window from 3.05, doors 4.99-6.71 and 14.21-15.94; bogies 3.6 and 17.4; yellow 1.40 up; lamps z 0.59-0.97, 1.585-2.025; frame 2.046-3.256; display 3.265-3.485; marks and the diagonal from 701042 at Wimbledon."
  },
  "views": {}
 }

@@ -1,6 +1,6 @@
 {
  "class": "730",
- "subject": "Class 730/2 Aventra, London Northwestern Railway, 2025-26",
+ "subject": "Class 730/0 Aventra, West Midlands Railway: the driving car and the next (three-car units, Cross-City line).",
  "method": "Body from the LNR 730/2 diagram (the 710's template behind a gangway) at the published 24 m, the nose profile from the same diagram, face measured head-on on 730234; every number's source in `trace`.",
  "calibration": {
   "ref": "dia",
@@ -24,32 +24,33 @@
   "wheelbase": 2.25,
   "windowRadius": 0.1,
   "cab": {
-   "length": 24.0,
+   "length": 23.68,
    "doors": [
     {
-     "x": 2.478,
-     "w": 0.916,
+     "x": 2.105,
+     "w": 0.85,
      "cab": true,
      "window": [
-      2.45,
-      2.97
+      1.79,
+      2.98
      ],
      "panes": [
-      -0.12,
-      0.15
+      -0.295,
+      0.065
      ],
      "span": [
       1.13,
       3.2
-     ]
+     ],
+     "paneRadius": 0.12
     },
     {
-     "x": 7.486,
-     "w": 1.935,
+     "x": 6.405,
+     "w": 1.76,
      "leaves": 2,
      "panes": [
-      0.17,
-      0.6
+      0.16,
+      0.57
      ],
      "window": [
       1.95,
@@ -62,12 +63,12 @@
      "paneRadius": 0.21
     },
     {
-     "x": 17.838,
-     "w": 1.935,
+     "x": 17.545,
+     "w": 1.76,
      "leaves": 2,
      "panes": [
-      0.17,
-      0.6
+      0.16,
+      0.57
      ],
      "window": [
       1.95,
@@ -82,71 +83,221 @@
    ],
    "windows": [
     [
-     4.345,
-     5.975
+     3.55,
+     5.03
     ],
     [
-     8.996,
-     10.625
+     7.779,
+     9.259
     ],
     [
-     10.897,
-     12.526
+     9.507,
+     10.987
     ],
     [
-     12.798,
-     14.427
+     11.235,
+     12.715
     ],
     [
-     14.699,
-     16.328
+     12.963,
+     14.443
     ],
     [
-     19.349,
-     20.979
+     14.691,
+     16.171
     ],
     [
-     21.25,
-     22.88
+     18.918,
+     20.398
+    ],
+    [
+     20.646,
+     22.126
     ]
    ],
    "bogies": [
-    4.634,
-    20.656
+    4.0,
+    20.106
    ],
    "roof": [
     {
      "kind": "pod",
-     "x": 4.6,
-     "w": 2.1
+     "x": 3.8,
+     "w": 1.9,
+     "h": 0.03
     },
     {
      "kind": "pod",
-     "x": 12.0,
-     "w": 5.0
+     "x": 10.5,
+     "w": 4.5,
+     "h": 0.03
     }
    ],
    "under": [
     [
-     7.5,
-     13.5
+     6.4,
+     11.9
     ],
     [
-     14.5,
-     18.0
+     12.8,
+     16.0
     ]
-   ]
+   ],
+   "glazing": [
+    [
+     [
+      0.983,
+      2.565,
+      1
+     ],
+     [
+      0.972,
+      2.97
+     ],
+     [
+      1.0,
+      3.085
+     ],
+     [
+      1.06,
+      3.115
+     ],
+     [
+      1.42,
+      3.12
+     ],
+     [
+      1.47,
+      3.06
+     ],
+     [
+      1.505,
+      2.637,
+      1
+     ]
+    ]
+   ],
+   "blisters": [
+    {
+     "x": 0.72,
+     "y": 2.93,
+     "w": 0.25,
+     "h": 0.18,
+     "out": 0.1,
+     "color": "face"
+    }
+   ],
+   "fittings": [
+    {
+     "kind": "label",
+     "x": 5.033,
+     "y": 1.51,
+     "w": 0.3,
+     "h": 0.08,
+     "color": "#3DA56E"
+    },
+    {
+     "kind": "label",
+     "x": 4.714,
+     "y": 1.51,
+     "w": 0.12,
+     "h": 0.12,
+     "color": "#22131C"
+    },
+    {
+     "kind": "label",
+     "x": 16.265,
+     "y": 1.6,
+     "w": 0.3,
+     "h": 0.08,
+     "color": "#3DA56E"
+    },
+    {
+     "kind": "label",
+     "x": 1.41,
+     "y": 2.33,
+     "w": 0.1,
+     "h": 0.14,
+     "color": "#8C867C"
+    },
+    {
+     "kind": "label",
+     "x": 1.17,
+     "y": 1.8,
+     "w": 0.12,
+     "h": 0.17,
+     "color": "#9A958C"
+    },
+    {
+     "kind": "label",
+     "x": 1.45,
+     "y": 1.35,
+     "w": 0.12,
+     "h": 0.14,
+     "color": "#8C867C"
+    },
+    {
+     "kind": "label",
+     "x": 0.72,
+     "y": 2.93,
+     "w": 0.24,
+     "h": 0.2,
+     "color": "#D9802F"
+    },
+    {
+     "kind": "label",
+     "x": 6.525,
+     "y": 2.08,
+     "w": 0.08,
+     "h": 0.1,
+     "color": "#8A8A8A"
+    },
+    {
+     "kind": "label",
+     "x": 6.505,
+     "y": 2.76,
+     "w": 0.08,
+     "h": 0.1,
+     "color": "#3A3A3C"
+    },
+    {
+     "kind": "label",
+     "x": 17.665,
+     "y": 2.08,
+     "w": 0.08,
+     "h": 0.1,
+     "color": "#8A8A8A"
+    },
+    {
+     "kind": "label",
+     "x": 17.645,
+     "y": 2.76,
+     "w": 0.08,
+     "h": 0.1,
+     "color": "#3A3A3C"
+    }
+   ],
+   "buttons": {
+    "dx": [
+     0.12
+    ],
+    "y": 1.96,
+    "w": 0.08,
+    "h": 0.1,
+    "color": "#2B2B2C",
+    "on": "leaf"
+   }
   },
   "next": {
-   "length": 24.0,
+   "length": 23.7,
    "doors": [
     {
-     "x": 6.521,
-     "w": 2.048,
+     "x": 6.28,
+     "w": 1.76,
      "leaves": 2,
      "panes": [
-      0.17,
-      0.6
+      0.16,
+      0.57
      ],
      "window": [
       1.95,
@@ -159,12 +310,12 @@
      "paneRadius": 0.21
     },
     {
-     "x": 17.479,
-     "w": 2.048,
+     "x": 17.42,
+     "w": 1.76,
      "leaves": 2,
      "panes": [
-      0.17,
-      0.6
+      0.16,
+      0.57
      ],
      "window": [
       1.95,
@@ -179,69 +330,122 @@
    ],
    "windows": [
     [
-     1.186,
-     2.91
+     1.7,
+     3.18
     ],
     [
-     3.198,
-     4.922
+     3.427,
+     4.907
     ],
     [
-     8.12,
-     9.844
+     7.654,
+     9.134
     ],
     [
-     10.132,
-     11.856
+     9.382,
+     10.862
     ],
     [
-     12.144,
-     13.868
+     11.11,
+     12.59
     ],
     [
-     14.156,
-     15.88
+     12.838,
+     14.318
     ],
     [
-     19.078,
-     20.802
+     14.566,
+     16.046
     ],
     [
-     21.09,
-     22.814
+     18.793,
+     20.273
+    ],
+    [
+     20.521,
+     22.001
     ]
    ],
    "bogies": [
-    3.539,
-    20.461
+    3.72,
+    19.98
    ],
    "roof": [
     {
-     "kind": "pantograph",
-     "x": 4.2
-    },
-    {
      "kind": "pod",
-     "x": 11.5,
-     "w": 5.0
+     "x": 11.3,
+     "w": 4.5,
+     "h": 0.03
     }
    ],
    "under": [
     [
-     7.0,
-     12.5
+     6.6,
+     11.9
     ]
-   ]
+   ],
+   "fittings": [
+    {
+     "kind": "label",
+     "x": 6.4,
+     "y": 2.08,
+     "w": 0.08,
+     "h": 0.1,
+     "color": "#8A8A8A"
+    },
+    {
+     "kind": "label",
+     "x": 6.38,
+     "y": 2.76,
+     "w": 0.08,
+     "h": 0.1,
+     "color": "#3A3A3C"
+    },
+    {
+     "kind": "label",
+     "x": 17.54,
+     "y": 2.08,
+     "w": 0.08,
+     "h": 0.1,
+     "color": "#8A8A8A"
+    },
+    {
+     "kind": "label",
+     "x": 17.52,
+     "y": 2.76,
+     "w": 0.08,
+     "h": 0.1,
+     "color": "#3A3A3C"
+    }
+   ],
+   "buttons": {
+    "dx": [
+     0.12
+    ],
+    "y": 1.96,
+    "w": 0.08,
+    "h": 0.1,
+    "color": "#2B2B2C",
+    "on": "leaf"
+   }
   },
   "nose": {
    "profile": [
     [
-     0.4,
-     0.55,
+     0.3,
+     0.42,
      1
     ],
     [
-     0.05,
+     0.12,
+     0.55
+    ],
+    [
+     0.04,
+     0.72
+    ],
+    [
+     0.01,
      0.92
     ],
     [
@@ -297,150 +501,199 @@
     ]
    ],
    "squareness": 4,
-   "glazing": "bonded"
+   "glazing": "bonded",
+   "chin": {
+    "to": 1.62,
+    "ramp": 0.35
+   }
   },
   "face": {
    "halfWidth": 1.386,
    "mask": [
     [
      0,
-     3.47
+     3.53
     ],
     [
-     1.0,
-     3.47
+     0.29,
+     3.515
     ],
     [
-     1.22,
-     3.36
+     0.76,
+     3.44
     ],
     [
-     1.32,
-     3.1
+     1.08,
+     3.33
     ],
     [
-     1.33,
-     2.34
+     1.18,
+     3.22
     ],
     [
-     0.93,
-     1.82
+     1.205,
+     3.08
     ],
     [
-     0.6,
-     1.82,
+     1.238,
+     2.62
+    ],
+    [
+     1.25,
+     2.22
+    ],
+    [
+     1.228,
+     2.02
+    ],
+    [
+     1.16,
+     1.92
+    ],
+    [
+     1.04,
+     1.857
+    ],
+    [
+     0.826,
+     1.75,
+     1
+    ],
+    [
+     0.55,
+     1.75,
      1
     ],
     [
      0,
-     1.82,
+     1.75,
      1
     ]
    ],
    "darkCentre": [
     {
-     "half": 0.66,
-     "lo": 0.4,
-     "hi": 1.1,
+     "half": 0.69,
+     "lo": 0.36,
+     "hi": 1.8,
      "r": [
       0,
-      0.04,
-      0.04,
+      0.02,
+      0.02,
       0
      ]
     }
    ],
    "screens": [
     {
-     "inner": 0.68,
-     "outer": 1.22,
-     "lo": 2.13,
-     "hi": 3.25,
+     "inner": 0.5,
+     "outer": 1.155,
+     "lo": 2.135,
+     "hi": 3.17,
      "r": [
-      0.06,
+      0.08,
       0.1,
-      0.2,
-      0.08
-     ]
-    }
-   ],
-   "pods": [
-    {
-     "inner": 0.86,
-     "outer": 1.3,
-     "lo": 1.34,
-     "hi": 1.7,
-     "r": [
-      0.06,
-      0.06,
       0.14,
       0.1
      ]
     }
    ],
-   "dark": [
-    {
-     "inner": 0.62,
-     "outer": 1.34,
-     "lo": 1.3,
-     "hi": 1.74,
-     "r": [
-      0.04,
-      0.04,
-      0.12,
-      0.1
-     ]
-    }
-   ],
+   "pods": [],
+   "dark": [],
    "lampRim": "black",
    "shapes": [
     {
-     "color": "#1A1C1E",
+     "color": "#17181B",
      "pts": [
       [
-       0.72,
-       0.5,
+       0.6,
+       1.297,
        1
       ],
       [
-       0.72,
+       0.71,
+       1.3
+      ],
+      [
        1.0,
+       1.357
+      ],
+      [
+       1.08,
+       1.4
+      ],
+      [
+       1.145,
+       1.53
+      ],
+      [
+       1.205,
+       1.72
+      ],
+      [
+       1.262,
+       1.95
+      ],
+      [
+       1.276,
+       2.2
+      ],
+      [
+       1.27,
+       2.4,
        1
       ],
       [
-       1.3,
-       1.0,
-       1
-      ],
-      [
-       1.3,
-       0.5,
+       0.6,
+       2.4,
        1
       ]
      ]
     },
     {
-     "color": "#1A1C1E",
+     "color": "#17181B",
      "pts": [
       [
-       -1.3,
-       0.5,
+       -0.6,
+       1.297,
        1
       ],
       [
-       -1.3,
-       1.0,
+       -0.6,
+       2.4,
        1
       ],
       [
-       -0.72,
-       1.0,
+       -1.27,
+       2.4,
        1
       ],
       [
-       -0.72,
-       0.5,
-       1
+       -1.276,
+       2.2
+      ],
+      [
+       -1.262,
+       1.95
+      ],
+      [
+       -1.205,
+       1.72
+      ],
+      [
+       -1.145,
+       1.53
+      ],
+      [
+       -1.08,
+       1.4
+      ],
+      [
+       -1.0,
+       1.357
+      ],
+      [
+       -0.71,
+       1.3
       ]
      ]
     },
@@ -448,24 +701,48 @@
      "color": "#EEF0F0",
      "pts": [
       [
-       1.36,
-       2.26,
+       0.826,
+       1.671,
        1
       ],
       [
-       1.38,
-       2.15,
+       0.826,
+       1.75,
        1
       ],
       [
-       0.98,
-       1.66,
+       1.04,
+       1.857
+      ],
+      [
+       1.16,
+       1.92
+      ],
+      [
+       1.228,
+       2.02
+      ],
+      [
+       1.25,
+       2.22,
        1
       ],
       [
-       0.92,
-       1.73,
+       1.277,
+       2.22,
        1
+      ],
+      [
+       1.27,
+       2.03
+      ],
+      [
+       1.215,
+       1.89
+      ],
+      [
+       1.04,
+       1.778
       ]
      ]
     },
@@ -473,39 +750,113 @@
      "color": "#EEF0F0",
      "pts": [
       [
-       -1.36,
-       2.26,
+       -0.826,
+       1.671,
        1
       ],
       [
-       -0.92,
-       1.73,
+       -1.04,
+       1.778
+      ],
+      [
+       -1.215,
+       1.89
+      ],
+      [
+       -1.27,
+       2.03
+      ],
+      [
+       -1.277,
+       2.22,
        1
       ],
       [
-       -0.98,
-       1.66,
+       -1.25,
+       2.22,
        1
       ],
       [
-       -1.38,
-       2.15,
+       -1.228,
+       2.02
+      ],
+      [
+       -1.16,
+       1.92
+      ],
+      [
+       -1.04,
+       1.857
+      ],
+      [
+       -0.826,
+       1.75,
+       1
+      ]
+     ]
+    },
+    {
+     "color": "#1A1C1E",
+     "pts": [
+      [
+       0.77,
+       0.71,
+       1
+      ],
+      [
+       0.77,
+       1.046,
+       1
+      ],
+      [
+       1.1,
+       1.046,
+       1
+      ],
+      [
+       1.1,
+       0.71,
+       1
+      ]
+     ]
+    },
+    {
+     "color": "#1A1C1E",
+     "pts": [
+      [
+       -1.1,
+       0.71,
+       1
+      ],
+      [
+       -1.1,
+       1.046,
+       1
+      ],
+      [
+       -0.77,
+       1.046,
+       1
+      ],
+      [
+       -0.77,
+       0.71,
        1
       ]
      ]
     }
    ],
    "gangwayDoor": {
-    "half": 0.58,
-    "lo": 1.12,
-    "hi": 3.42,
+    "half": 0.36,
+    "lo": 1.1,
+    "hi": 3.17,
     "r": 0.04
    },
    "gangwayFrame": {
     "box": {
-     "half": 0.63,
-     "lo": 1.07,
-     "hi": 3.49,
+     "half": 0.45,
+     "lo": 1.04,
+     "hi": 3.36,
      "r": 0.06
     },
     "depth": 0.37,
@@ -513,142 +864,521 @@
    },
    "number": {
     "text": "234",
-    "m": -1.0,
-    "y": 3.37,
-    "height": 0.09,
+    "m": -0.61,
+    "y": 3.38,
+    "height": 0.085,
     "color": "#E8E8E8"
    },
    "wipers": [
     {
      "pivot": [
-      -1.05,
-      2.15
+      -0.88,
+      1.92
      ],
      "tip": [
-      -0.95,
-      3.15
+      -1.11,
+      3.05
      ]
     },
     {
      "pivot": [
-      1.05,
-      2.15
+      0.88,
+      1.92
      ],
      "tip": [
-      0.95,
-      3.15
+      1.11,
+      3.05
      ]
     }
+   ],
+   "podPaths": [
+    [
+     [
+      1.1,
+      1.765
+     ],
+     [
+      1.16,
+      1.73
+     ],
+     [
+      1.17,
+      1.63
+     ],
+     [
+      1.09,
+      1.4
+     ],
+     [
+      1.05,
+      1.365
+     ],
+     [
+      0.865,
+      1.35
+     ],
+     [
+      0.838,
+      1.375
+     ],
+     [
+      0.838,
+      1.58
+     ],
+     [
+      0.862,
+      1.63
+     ]
+    ]
    ]
   },
   "livery": {
-   "green": "#0F4F4A",
-   "white": "#E9EAEA",
-   "stripe": "#14A04E",
-   "pale": "#B8E8C4",
-   "band": "#17191B",
-   "roof": "#3C4044",
+   "orange": "#EF7B2E",
+   "plum": "#5E2A4D",
+   "band": "#17181B",
+   "roof": "#7C838A",
    "under": "#1C1E22",
-   "orange": "#E9802E",
-   "orangeLine": [
-    3.28,
-    3.31
+   "dark": "#C5702F",
+   "bandY": [
+    1.88,
+    3.02
    ],
-   "bandLo": 1.88,
-   "bandHi": 3.0,
-   "cabGreen": [
-    [
-     3.02,
-     3.19
+   "cab": {
+    "front": 4.6,
+    "valley": 4.14,
+    "shade": [
+     3.94,
+     4.37
     ],
-    [
-     3.9,
-     1.19
-    ]
-   ],
-   "cabRear": {
-    "stripe": [
+    "diamonds": 5.14,
+    "band": [
      [
-      19.89,
-      20.91,
-      3.19
+      3.47,
+      5.55
      ],
      [
-      20.78,
-      21.79,
-      1.19
+      7.26,
+      16.69
+     ],
+     [
+      18.4,
+      22.2
      ]
     ],
-    "pale": [
-     [
-      21.73,
-      22.0,
-      3.19
-     ],
-     [
-      21.79,
-      21.86,
-      1.19
-     ]
+    "rear": 21.9,
+    "rearValley": 21.7,
+    "rearDiamonds": 20.72,
+    "diamondsAt": [
+     {
+      "color": "#F08043",
+      "pts": [
+       [
+        3.541,
+        3.22
+       ],
+       [
+        3.71,
+        3.22
+       ],
+       [
+        3.888,
+        3.01
+       ],
+       [
+        3.635,
+        3.01
+       ]
+      ]
+     },
+     {
+      "color": "#FFA54A",
+      "pts": [
+       [
+        3.804,
+        3.22
+       ],
+       [
+        3.992,
+        3.22
+       ],
+       [
+        4.01,
+        3.16
+       ],
+       [
+        3.954,
+        3.01
+       ]
+      ]
+     },
+     {
+      "color": "#FFA54A",
+      "pts": [
+       [
+        4.067,
+        3.11
+       ],
+       [
+        4.142,
+        3.01
+       ],
+       [
+        4.029,
+        3.01
+       ]
+      ]
+     },
+     {
+      "color": "#F08043",
+      "pts": [
+       [
+        4.254,
+        3.19
+       ],
+       [
+        4.348,
+        3.09
+       ],
+       [
+        4.292,
+        3.01
+       ],
+       [
+        4.226,
+        3.09
+       ]
+      ]
+     },
+     {
+      "color": "#F08043",
+      "pts": [
+       [
+        4.442,
+        3.19
+       ],
+       [
+        4.527,
+        3.12
+       ],
+       [
+        4.498,
+        3.03
+       ],
+       [
+        4.433,
+        3.11
+       ]
+      ]
+     },
+     {
+      "color": "#F08043",
+      "pts": [
+       [
+        3.607,
+        1.88
+       ],
+       [
+        3.691,
+        1.77
+       ],
+       [
+        3.71,
+        1.67
+       ],
+       [
+        3.645,
+        1.57
+       ],
+       [
+        3.795,
+        1.41
+       ],
+       [
+        3.917,
+        1.47
+       ],
+       [
+        3.776,
+        1.86
+       ]
+      ]
+     },
+     {
+      "color": "#FFA54A",
+      "pts": [
+       [
+        3.691,
+        1.88
+       ],
+       [
+        3.804,
+        1.85
+       ],
+       [
+        3.879,
+        1.7
+       ],
+       [
+        3.785,
+        1.47
+       ],
+       [
+        3.701,
+        1.69
+       ]
+      ]
+     },
+     {
+      "color": "#FFA54A",
+      "pts": [
+       [
+        4.029,
+        1.84
+       ],
+       [
+        4.142,
+        1.62
+       ],
+       [
+        3.992,
+        1.37
+       ],
+       [
+        3.935,
+        1.61
+       ]
+      ]
+     },
+     {
+      "color": "#F08043",
+      "pts": [
+       [
+        4.236,
+        1.87
+       ],
+       [
+        4.348,
+        1.73
+       ],
+       [
+        4.254,
+        1.56
+       ],
+       [
+        4.179,
+        1.72
+       ]
+      ]
+     },
+     {
+      "color": "#F08043",
+      "pts": [
+       [
+        4.545,
+        1.75
+       ],
+       [
+        4.583,
+        1.67
+       ],
+       [
+        4.536,
+        1.58
+       ],
+       [
+        4.498,
+        1.67
+       ]
+      ]
+     },
+     {
+      "color": "#F08043",
+      "pts": [
+       [
+        4.376,
+        1.57
+       ],
+       [
+        4.433,
+        1.48
+       ],
+       [
+        4.348,
+        1.36
+       ],
+       [
+        4.301,
+        1.46
+       ]
+      ]
+     },
+     {
+      "color": "#FFA54A",
+      "pts": [
+       [
+        4.161,
+        1.48
+       ],
+       [
+        4.208,
+        1.36
+       ],
+       [
+        4.029,
+        1.16
+       ],
+       [
+        4.029,
+        1.31
+       ]
+      ]
+     },
+     {
+      "color": "#FFA54A",
+      "pts": [
+       [
+        3.898,
+        1.47
+       ],
+       [
+        3.926,
+        1.37
+       ],
+       [
+        3.738,
+        1.15
+       ],
+       [
+        3.776,
+        1.4
+       ]
+      ]
+     },
+     {
+      "color": "#F08043",
+      "pts": [
+       [
+        4.564,
+        1.43
+       ],
+       [
+        4.602,
+        1.39
+       ],
+       [
+        4.517,
+        1.29
+       ],
+       [
+        4.498,
+        1.36
+       ]
+      ]
+     }
     ],
-    "green": [
+    "orangeTo": [
      [
-      22.0,
-      3.19
+      3.71,
+      3.32
      ],
      [
-      22.88,
-      1.19
+      3.888,
+      3.0
+     ],
+     [
+      3.776,
+      1.88
+     ],
+     [
+      3.785,
+      1.45
+     ],
+     [
+      3.588,
+      1.1
      ]
     ]
    },
-   "nextFront": {
-    "green": [
-     [
-      1.18,
-      3.19
-     ],
-     [
-      2.12,
-      1.19
-     ]
+   "next": {
+    "front": 1.97,
+    "valley": 1.71,
+    "shade": [
+     1.25,
+     1.75
     ],
-    "pale": [
+    "diamonds": 2.56,
+    "band": [
      [
-      2.26,
-      2.33,
-      3.19
+      1.58,
+      5.42
      ],
      [
-      2.12,
-      2.41,
-      1.19
-     ]
-    ],
-    "stripe": [
-     [
-      2.33,
-      3.41,
-      3.19
+      7.14,
+      16.56
      ],
      [
-      3.27,
-      4.34,
-      1.19
+      18.28,
+      22.12
      ]
     ]
    },
+   "pitch": 0.65,
+   "peak": 1.1,
+   "diamond": [
+    0.11,
+    0.16
+   ],
    "branding": [
     {
-     "logo": "LM-W",
+     "logo": "LM-mark",
      "at": [
-      1.67,
-      2.37
+      1.14,
+      2.23
      ],
-     "height": 0.33,
-     "color": "#E6E7E8"
+     "height": 0.28,
+     "color": "#F2F2F2"
+    },
+    {
+     "logo": "LM-oneline",
+     "at": [
+      12.18,
+      1.64
+     ],
+     "height": 0.25
+    },
+    {
+     "logo": "LM-oneline",
+     "at": [
+      12.14,
+      1.64
+     ],
+     "height": 0.25,
+     "car": "next"
     }
+   ],
+   "numbers": [
+    {
+     "text": "730 031",
+     "at": [
+      0.885,
+      0.865
+     ],
+     "height": 0.115,
+     "color": "#3A2A22",
+     "on": "flank"
+    }
+   ],
+   "domeTo": [
+    1.66,
+    1.5
    ]
+  },
+  "joints": [],
+  "doorSeal": 0.04,
+  "closure": {
+   "kind": "moulding",
+   "color": "#EF7B2E",
+   "gap": 0.35
   }
  },
  "trace": {
@@ -664,7 +1394,119 @@
   "face.overlay": "first render overlaid on 730234 (scaled by the headlamps): the white chevrons were hidden under the mask (painted shapes sit under the dark): the mask now stops at the chevron's upper edge (1.33 m at 2.34 down to 0.93 at 1.82), the pod a separate dark box under it; the pods enlarged to the photo's (0.86-1.30 m, 1.34-1.70); the number on the other side (right as seen)",
   "face": "730234 head-on (Stafford), scaled across by the body's half-width (603 px for 1.386 m: 435 px/m) and up along the gangway (1.07-3.49 m from the diagram): each side a black mask from under the roof's orange line down to 1.32 m holding the side screen (0.68-1.22 m out, 2.13-3.25 m) and the lamp pod (0.93-1.23 m, 1.38-1.68), a white chevron from the cheek in toward the pod; green below the mask to 1.15 m, black skirts and the coupler below; the unit's last three digits on the mask's top right",
   "livery": "dia colours (#006842 LNR green, #00A742 stripe, #B2FFBB pale, #E5E5E5 white) toned to the photos by eye (730234, 730232: the green a deep teal): the cab end green back to an edge leaning back (3.02 m at 3.19 m, 3.90 at 1.19: rows 80/146), the green doors, black window band rows 85-123 (1.88-3.0 m), white elsewhere; the car ends' green with a leaning green stripe and a pale sliver before it (rows 80/146)",
-  "livery.branding": "LM-W (the LNR 'W', traced off 350126) white on the green cab end ahead of the cab door, under the side window: 730223 (Crewe), against the cab door's height (272 px/m): 0.33 m tall centred 2.37 m; about 0.35 m ahead of the cab door's front edge (2.02 m): 1.67 m"
+  "livery.branding": "LM-W (the LNR 'W') white on the green cab end ahead of the cab door, under the side window: 730223 (Crewe), against the cab door's height (272 px/m): 0.33 m tall centred 2.37 m; about 0.35 m ahead of the cab door's front edge (2.02 m): 1.67 m",
+  "choice (2026-11-29)": "By the rule (most units today): on Thursday 26 November 2026 the allocation feed (Gemini) had 43 730/0s in traffic on 1,018 workings and 26 730/2s on 777; the fleet is 48 orange and plum 730/0s (West Midlands Railway) and 36 green 730/2s (London Northwestern, kept as liveryLNR). Until now the 730/2 was drawn.",
+  "730/0": "West-Midland-Trains-Class-730-0.png: the same template as the 730/2's; the driving car's 707 px are 23.25 m and the next car's 668 px are 23.31 m (the feed's lengths), so every place along the car is scaled from the 24.0 m it was drawn at. Livery: orange to a zigzag edge with its peaks at 5.0 m every 0.65 m up, small orange diamonds at 5.54 m, black glazing from door to door, the car ends the other way round; 730031 (New Street, April 2026) and 730035: colours (white lettering as the reference), the grey roof, no pantograph on the first two cars' front, the diamonds by the cab and the wordmark between the doors.",
+  "solved (2026-11-29)": "730008, 730020, 730031 as cameras together (0.9 to 1.7 cm): lamp lens z 0.995, 1.517; chevron tip z 0.842, 1.673; panel 0.687 at 1.064 and 1.294; ribs z 0.766-1.102, 0.71-1.046; the face stands 0.40 ahead of where the first window at 3.95 put it; gangway frame z 0.45, 1.04 to 3.25."
  },
- "views": {}
+ "views": {},
+ "liveryLNR": {
+  "green": "#0F4F4A",
+  "white": "#E9EAEA",
+  "stripe": "#14A04E",
+  "pale": "#B8E8C4",
+  "band": "#17191B",
+  "roof": "#3C4044",
+  "under": "#1C1E22",
+  "orange": "#E9802E",
+  "orangeLine": [
+   3.28,
+   3.31
+  ],
+  "bandLo": 1.88,
+  "bandHi": 3.0,
+  "cabGreen": [
+   [
+    3.02,
+    3.19
+   ],
+   [
+    3.9,
+    1.19
+   ]
+  ],
+  "cabRear": {
+   "stripe": [
+    [
+     19.89,
+     20.91,
+     3.19
+    ],
+    [
+     20.78,
+     21.79,
+     1.19
+    ]
+   ],
+   "pale": [
+    [
+     21.73,
+     22.0,
+     3.19
+    ],
+    [
+     21.79,
+     21.86,
+     1.19
+    ]
+   ],
+   "green": [
+    [
+     22.0,
+     3.19
+    ],
+    [
+     22.88,
+     1.19
+    ]
+   ]
+  },
+  "nextFront": {
+   "green": [
+    [
+     1.18,
+     3.19
+    ],
+    [
+     2.12,
+     1.19
+    ]
+   ],
+   "pale": [
+    [
+     2.26,
+     2.33,
+     3.19
+    ],
+    [
+     2.12,
+     2.41,
+     1.19
+    ]
+   ],
+   "stripe": [
+    [
+     2.33,
+     3.41,
+     3.19
+    ],
+    [
+     3.27,
+     4.34,
+     1.19
+    ]
+   ]
+  },
+  "branding": [
+   {
+    "logo": "LM-W",
+    "at": [
+     1.67,
+     2.37
+    ],
+    "height": 0.33,
+    "color": "#E6E7E8"
+   }
+  ]
+ }
 }

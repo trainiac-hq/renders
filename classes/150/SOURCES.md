@@ -25,3 +25,7 @@ redistribution; the rest are listed for reference only.
 | [(GBR-Greater Manchester) Northern Class 150 150108 @ Manchester Piccadilly 2025-06-13.jpg](https://commons.wikimedia.org/wiki/File:(GBR-Greater_Manchester)_Northern_Class_150_150108_@_Manchester_Piccadilly_2025-06-13.jpg) | S5A-0043 | CC BY 4.0 | yes |
 | [150218 at Manchester Piccadilly.jpg](https://commons.wikimedia.org/wiki/File:150218_at_Manchester_Piccadilly.jpg) | Three76Five43Nine72 | CC BY 4.0 | yes |
 | [150139 at Bletchley.jpg](https://commons.wikimedia.org/wiki/File:150139_at_Bletchley.jpg) | Myaj47 | CC0 | yes |
+| [Exeter TMD - GWR 150207 coming out of the shed.JPG](https://commons.wikimedia.org/wiki/File:Exeter_TMD_-_GWR_150207_coming_out_of_the_shed.JPG) | Geof Sheppard | CC BY-SA 4.0 | no |
+| [Cored Radur - TfW 150251 trên i Pontypridd.JPG](https://commons.wikimedia.org/wiki/File:Cored_Radur_-_TfW_150251_tr%C3%AAn_i_Pontypridd.JPG) | Geof Sheppard | CC BY-SA 4.0 | no |
+| [Northern rail Class 150 Attercliffe viaduct 280825.jpg](https://commons.wikimedia.org/wiki/File:Northern_rail_Class_150_Attercliffe_viaduct_280825.jpg) | kitmasterbloke | CC BY 4.0 | no |
+| [St Ives - GWR 150265+150261 arriving from St Erth.JPG](https://commons.wikimedia.org/wiki/File:St_Ives_-_GWR_150265%2B150261_arriving_from_St_Erth.JPG) | Geof Sheppard | CC BY-SA 4.0 | no |

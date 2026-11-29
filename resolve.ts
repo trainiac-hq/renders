@@ -1,5 +1,6 @@
 import { fleet, generic } from './classes/fleet';
 import { liveries, neutral } from './liveries';
+import { DOORS } from './model/doors';
 import { GEAR } from './model/gear';
 import type { ClassArt, Livery } from './model/types';
 
@@ -12,7 +13,8 @@ export function artFor(classCode: string | null, operator: string | null): { art
   const base = (classCode && fleet[classCode]) || generic;
   const forOperator = operator && base.byOperator?.[operator] ? { ...base, ...base.byOperator[operator] } : base;
   const gear = classCode ? GEAR[classCode] : undefined;
-  const art = gear ? { ...forOperator, gear: { ...gear, ...forOperator.gear } } : forOperator;
+  const doorRecess = classCode ? DOORS[classCode] : undefined;
+  const art = { ...forOperator, ...(gear ? { gear: { ...gear, ...forOperator.gear } } : {}), ...(doorRecess && forOperator.doorRecess === undefined ? { doorRecess } : {}) };
   const own = operator ? liveries[operator] : undefined;
   const livery = own ? (classCode && own[classCode]) || own[art.family] || own.default : neutral;
   return { art, livery };

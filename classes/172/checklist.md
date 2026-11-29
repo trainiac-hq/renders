@@ -1,5 +1,11 @@
 # Class 172 Turbostar, West Midlands Railway: detail checklist
 
+Compared again on 29 November 2026 with the photographs in SOURCES.md, side on and at
+the angle the pictures are drawn from, for West Midlands: dimensions,
+front, doors, windows, paint, marks, underframe and roof. The numbers are in
+`spec.json` with their sources in `trace`. The rows below are from October and
+describe the render of then.
+
 From Commons photos: 172213 at Henley-in-Arden (front three-quarter, close;
 read for the lamps), 172222 at Birmingham Moor Street (front). Compared
 against out/renders/172-LM-hero.png, -plate.png and -ids.png (current). Each

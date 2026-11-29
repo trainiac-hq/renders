@@ -1,5 +1,11 @@
 # Class 508, Merseyrail: detail checklist
 
+Compared again on 29 November 2026 with the photographs in SOURCES.md, side on and at
+the angle the pictures are drawn from, for Merseyrail: dimensions,
+front, doors, windows, paint, marks, underframe and roof. The numbers are in
+`spec.json` with their sources in `trace`. The rows below are from October and
+describe the render of then.
+
 From Commons photos: 508108 at Meols (p108), 508112 at Bromborough (p112), 508138 at Walton (p138w); face also from 507014 (p014). Compared with our renders 508-ME (elevation, close,
 hero, 2026-10-06) and with five solved cameras (classes/507/notes.md). Ticked only when a
 crop of the render beside the same area of a photo matches in shape, position, size and

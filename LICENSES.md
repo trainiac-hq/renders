@@ -38,7 +38,7 @@ The files in `logos/` are not covered by this repository's licences. They
 are the train operators' trademarks and belong to them. They are here only
 so the renders can show the trains as they really run. Each file's source
 and copyright status (public domain, CC, or non-free "fair use" on English
-Wikipedia) is in `logos/SOURCES.md`. Trademark rights apply whatever a
+Wikipedia), or that it was drawn here, is in `logos/SOURCES.md`. Trademark rights apply whatever a
 file's copyright status.
 
 The renders show these logos as the trains carry them. The licence on a

@@ -27,21 +27,22 @@
    "length": 20.52,
    "doors": [
     {
-     "x": 2.18,
-     "w": 0.44,
+     "x": 2.3,
+     "w": 0.7,
      "cab": true,
      "window": [
-      2.0,
-      2.97
+      1.82,
+      3.15
      ],
      "panes": [
-      -0.16,
-      0.16
+      -0.2,
+      0.15
      ],
      "span": [
       0.94,
-      3.41
-     ]
+      3.45
+     ],
+     "paneRadius": 0.02
     },
     {
      "x": 6.508,
@@ -107,8 +108,9 @@
    "roof": [
     {
      "kind": "pod",
-     "x": 9.0,
-     "w": 3.0
+     "x": 5.6,
+     "w": 6.2,
+     "h": 0.02
     }
    ],
    "under": [
@@ -116,6 +118,136 @@
      5.0,
      15.6
     ]
+   ],
+   "fittings": [
+    {
+     "kind": "lamp",
+     "x": 10.54,
+     "y": 3.02,
+     "w": 0.12,
+     "h": 0.23,
+     "color": "#4B4038"
+    },
+    {
+     "kind": "label",
+     "x": 7.55,
+     "y": 1.93,
+     "w": 0.07,
+     "h": 0.42,
+     "color": "#BFC3C8"
+    },
+    {
+     "kind": "label",
+     "x": 7.55,
+     "y": 1.81,
+     "w": 0.07,
+     "h": 0.08,
+     "color": "#2B4E7E"
+    },
+    {
+     "kind": "label",
+     "x": 15.6,
+     "y": 1.93,
+     "w": 0.07,
+     "h": 0.42,
+     "color": "#BFC3C8"
+    },
+    {
+     "kind": "label",
+     "x": 15.6,
+     "y": 1.81,
+     "w": 0.07,
+     "h": 0.08,
+     "color": "#2B4E7E"
+    },
+    {
+     "kind": "label",
+     "x": 5.5,
+     "y": 1.82,
+     "w": 0.06,
+     "h": 0.2,
+     "color": "#E7D27A"
+    },
+    {
+     "kind": "label",
+     "x": 2.85,
+     "y": 1.12,
+     "w": 0.24,
+     "h": 0.19,
+     "color": "#4E8F6E"
+    },
+    {
+     "kind": "label",
+     "x": 7.6,
+     "y": 1.1,
+     "w": 0.2,
+     "h": 0.16,
+     "color": "#4E8F6E"
+    },
+    {
+     "kind": "label",
+     "x": 12.66,
+     "y": 1.12,
+     "w": 0.2,
+     "h": 0.16,
+     "color": "#4E8F6E"
+    },
+    {
+     "kind": "label",
+     "x": 2.95,
+     "y": 1.37,
+     "w": 0.07,
+     "h": 0.2,
+     "color": "#5A5750"
+    },
+    {
+     "kind": "label",
+     "x": 2.59,
+     "y": 2.37,
+     "w": 0.05,
+     "h": 0.26,
+     "color": "#9A9CA0"
+    },
+    {
+     "kind": "label",
+     "x": 2.36,
+     "y": 3.35,
+     "w": 0.06,
+     "h": 0.16,
+     "color": "#E8D36A"
+    },
+    {
+     "kind": "label",
+     "x": 2.02,
+     "y": 1.06,
+     "w": 0.06,
+     "h": 0.17,
+     "color": "#E8D36A"
+    },
+    {
+     "kind": "label",
+     "x": 2.74,
+     "y": 0.74,
+     "w": 0.1,
+     "h": 0.1,
+     "color": "#E9D33A"
+    },
+    {
+     "kind": "label",
+     "x": 6.5,
+     "y": 0.9,
+     "w": 1.8,
+     "h": 0.04,
+     "color": "#B7A98A"
+    },
+    {
+     "kind": "label",
+     "x": 14.55,
+     "y": 0.9,
+     "w": 1.8,
+     "h": 0.04,
+     "color": "#B7A98A"
+    }
    ]
   },
   "next": {
@@ -189,8 +321,9 @@
    "roof": [
     {
      "kind": "pod",
-     "x": 8.6,
-     "w": 3.0
+     "x": 5.4,
+     "w": 6.2,
+     "h": 0.02
     }
    ],
    "under": [
@@ -198,30 +331,48 @@
      5.0,
      15.2
     ]
+   ],
+   "fittings": [
+    {
+     "kind": "label",
+     "x": 5.0,
+     "y": 1.82,
+     "w": 0.06,
+     "h": 0.2,
+     "color": "#E7D27A"
+    }
    ]
   },
   "nose": {
    "profile": [
     [
-     0.7,
+     0.5,
      0.5,
      1
     ],
     [
-     0.0,
-     0.84
+     0.08,
+     0.5
     ],
     [
      0.02,
-     0.97
+     0.53
+    ],
+    [
+     0.0,
+     0.6
+    ],
+    [
+     0.0,
+     0.95
+    ],
+    [
+     0.012,
+     1.1
     ],
     [
      0.05,
-     1.09
-    ],
-    [
-     0.06,
-     1.21
+     1.22
     ],
     [
      0.1,
@@ -348,8 +499,9 @@
    },
    "lower": {
     "half": 0.66,
-    "lo": 0.5,
-    "hi": 1.03
+    "lo": 0.62,
+    "hi": 1.03,
+    "depth": 0.25
    },
    "number": {
     "text": "717023",
@@ -413,24 +565,37 @@
    "glazedTail": "red"
   },
   "livery": {
-   "white": "#E8EAEC",
-   "grey": "#C9CCD0",
-   "blue": "#3E8FD0",
+   "white": "#EEF0F1",
+   "grey": "#CED1D4",
    "orange": "#E07A2A",
    "black": "#141518",
    "glass": "#1A1D22",
-   "doors": "#9CC8EA",
-   "roof": "#2A2C30",
+   "doors": "#5C9AC6",
+   "roof": "#B7BBBE",
    "branding": [
     {
      "logo": "GN-label",
      "at": [
-      10.53,
-      1.39
+      10.45,
+      1.37
      ],
-     "height": 0.875
+     "height": 0.67,
+     "width": 1.55
     }
-   ]
+   ],
+   "dome": "#1B1C1F"
+  },
+  "plough": {
+   "top": 0.43,
+   "bottom": 0.17,
+   "halfWidth": 1.2,
+   "ahead": -0.55,
+   "sides": -1.3,
+   "color": "#3A3C3F"
+  },
+  "closure": {
+   "kind": "panel",
+   "color": "#C4C5C4"
   }
  },
  "trace": {
@@ -446,7 +611,8 @@
   "livery.branding": "GN-label (white 'Great Northern' in a dark purple box, a blue pennant under its right half; logos/SOURCES.md), under the window pair between door 1 and door 2: on 717023 (p023) read along the car by a projective fit through six window and door edges of known place (7.39, 8.04, 10.27, 10.78, 13.02, 13.66 m; residuals up to 0.21 m: p023's solved camera is fitted to the face only, so not used here): the box 9.64-11.44 m (9.7-11.37 m at mid-height), so 1.67 m long; up its side from the windows' foot (1.97 m) and the bodyside's (0.94 m) at 148 px/m: box 1.26-1.83 m, the pennant's tip near the foot. Artwork 290 x 152 for box and pennant: 0.875 m tall, centred 10.53 m, 1.39 m. Car 2 not seen",
   "face.number": "717023 (p023): the number sits on the black of the front door, its top level with the side screens' foot (2.12 m) and clear of the mask's lower edge (1.97 m): centred 2.10 m (it was 2.02 m, which ran its foot 3 cm off the black onto the white, as the render showed)",
   "face.outlines": "717023 (p023) head-on, scaled by its picked tail lamps (1072 px for 2.42 m: 443 px/m) from their centre (1.74 m): one black mask across the whole upper face, +-1.31 m, from the orange line (3.48-3.51 m) straight down to 1.93 m, holding both screens and the front door's upper half; the door's lower half white with its outline down to 1.03 m; the lamp pods' tops meet the mask (1.93 m); white cheeks below and the coupler's recess between them, +-0.66 m, up to 1.03 m (it was +-0.75 m to 1.14 m, a broad black block). Before: {\"mask\": {\"half\": 1.31, \"lo\": 1.97, \"hi\": 3.4, \"r\": 0.22}, \"pods\": {\"inner\": 0.89, \"outer\": 1.38, \"lo\": 1.47, \"hi\": 1.86, \"r\": 0.1}, \"lower\": {\"half\": 0.75, \"lo\": 0.5, \"hi\": 1.14}, \"door\": {\"half\": 0.53, \"lo\": 1.97, \"hi\": 3.38, \"window\": [2.55, 3.25]}}; the front door's window doesn't show: on 717023 its upper half is one black with the mask (the window dark behind it), so it is no longer drawn as a lighter pane; as on the 700, the black reaches up to just under the orange line (3.54 m) nearly the cab's full width (drawn 1.36 m), was 3.48 m and 1.31 m",
-  "face.pods": "717023 (p023, the right pod at 443 px/m from the tail lamps, centre 1141 px, up from the tails at 1.74 m; the view is a little off-axis so the outer end reads wide): the same slanted quadrilateral as the 700/707, its inner edge from 0.98 m at 1.86 m to 0.84 m at 1.44 m, the outer end rounded at 1.33-1.375 m; the red tail a large LED cluster (r 0.09) outboard, the small white headlamp below and inboard; first render (a crop): the lamps read as small dots in a black box: the pod is dark smoked glass over a red LED cluster and a chrome headlamp nearly filling it, so the lamps are drawn glazed (Face.lampStyle) at their measured size; third pass (a closeup): the lenses are big round units nearly the pod's full height, side by side: tail r 0.1, head r 0.06; the unlit tail a red lens over its LEDs (Face.glazedTail)"
+  "face.pods": "717023 (p023, the right pod at 443 px/m from the tail lamps, centre 1141 px, up from the tails at 1.74 m; the view is a little off-axis so the outer end reads wide): the same slanted quadrilateral as the 700/707, its inner edge from 0.98 m at 1.86 m to 0.84 m at 1.44 m, the outer end rounded at 1.33-1.375 m; the red tail a large LED cluster (r 0.09) outboard, the small white headlamp below and inboard; first render (a crop): the lamps read as small dots in a black box: the pod is dark smoked glass over a red LED cluster and a chrome headlamp nearly filling it, so the lamps are drawn glazed (Face.lampStyle) at their measured size; third pass (a closeup): the lenses are big round units nearly the pod's full height, side by side: tail r 0.1, head r 0.06; the unlit tail a red lens over its LEDs (Face.glazedTail)",
+  "livery (2026-11-29)": "717021 (Finsbury Park) and Great-Northern-Class-717.png: light grey body with white diagonals on the cab and at the car ends (the 700's, same body), a black dome above the orange line back over the roof's front, the orange line along every car, mid blue doors, the front's middle standing back between the bumpers."
  },
  "views": {
   "match-p142": {

@@ -21,3 +21,6 @@ redistribution; the rest are listed for reference only.
 | [Virgin cross-country train - geograph.org.uk - 406955.jpg](https://commons.wikimedia.org/wiki/File:Virgin_cross-country_train_-_geograph.org.uk_-_406955.jpg) | Stanley Howe | CC BY-SA 2.0 | yes |
 | [Next Stop Bodmin Parkway - geograph.org.uk - 731277.jpg](https://commons.wikimedia.org/wiki/File:Next_Stop_Bodmin_Parkway_-_geograph.org.uk_-_731277.jpg) | Tony Atkin | CC BY-SA 2.0 | yes |
 | [Class 220 CrossCountry Diagram.png](https://commons.wikimedia.org/wiki/File:Class_220_CrossCountry_Diagram.png) | FuSSionZ | CC BY-SA 3.0 | yes |
+| [CrossCountry British Rail Class 220 at Wakefield Westgate railway station (9th October 2026) 001.jpg](https://commons.wikimedia.org/wiki/File:CrossCountry_British_Rail_Class_220_at_Wakefield_Westgate_railway_station_(9th_October_2026)_001.jpg) | Mtaylor848 | CC BY-SA 3.0 | no |
+| [Derby - CrossCountry 220028 southbound.JPG](https://commons.wikimedia.org/wiki/File:Derby_-_CrossCountry_220028_southbound.JPG) | Geof Sheppard | CC BY-SA 4.0 | no |
+| [Oake - CrossCountry 220025 down train.JPG](https://commons.wikimedia.org/wiki/File:Oake_-_CrossCountry_220025_down_train.JPG) | Geof Sheppard | CC BY-SA 4.0 | no |

@@ -47,6 +47,10 @@ shadow, nose to the left.
 - `renders.generated.json`: this manifest;
 - `art.generated.ts`: the classes and liveries as plain data, with their
   types, for the app's flat 2D drawing shown while a render loads or when
-  it can't be fetched.
+  it can't be fetched. Only what that drawing reads is written
+  (`scripts/flat.ts`): a new field it should draw is added there.
+
+A class the app has a picture of that isn't drawn here keeps its picture,
+its shape and its livery.
 
 `--website <public dir>` copies the WebPs to `<public dir>/trains/`.

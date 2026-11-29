@@ -1,28 +1,20 @@
-import type { Car, Door, Pt, RoofItem } from './types';
+import type { Car, ClassArt, Pt } from './types';
 
 // A class's measured spec (classes/<code>/spec.json): every number taken
 // from a side diagram or a photo, with where it came from in its `trace`.
 // The class's geometry is built from these rather than typed in by hand.
 
-export type CarSpec = {
-  length: number;
-  doors: Door[];
-  /** Window glass, [from, to] along the car. */
-  windows: (readonly [number, number])[];
-  bogies: number[];
-  roof?: RoofItem[];
-  under?: (readonly [number, number])[];
-};
+/** A car as measured: the class data's Car, its windows one [from, to] per pane, with [foot, top] too for one that isn't as high as the rest. */
+export type CarSpec = Omit<Car, 'windows'> & { windows: (readonly [from: number, to: number, heights?: readonly [number, number]])[] };
 
 /** A car of the spec as the class data's Car: each window its own pane. */
-export const carOf = (c: CarSpec): Car => ({
-  length: c.length,
-  doors: c.doors,
-  windows: c.windows.map(([a, b]) => [a, b, 1] as const),
-  bogies: c.bogies,
-  ...(c.roof ? { roof: c.roof } : {}),
-  ...(c.under ? { under: c.under } : {}),
-});
+export const carOf = ({ windows, ...car }: CarSpec): Car => ({ ...car, windows: windows.map(([a, b, heights]) => (heights ? ([a, b, 1, heights] as const) : ([a, b, 1] as const))) });
+
+/** What a spec's model may give of a class beside its shape, as the class data has it. */
+export const besides = (m: object): Pick<ClassArt, 'joints' | 'ribs' | 'plough' | 'doorSeal' | 'closure' | 'ends'> => {
+  const { joints, ribs, plough, doorSeal, closure, ends } = m as ClassArt;
+  return { ...(joints ? { joints } : {}), ...(ribs ? { ribs } : {}), ...(plough ? { plough } : {}), ...(doorSeal ? { doorSeal } : {}), ...(closure ? { closure } : {}), ...(ends ? { ends } : {}) };
+};
 
 /** Points measured in metres across a flat face (0 on its centre line) as u across it, 0 to 1. */
 export const faceU = (halfWidth: number) => (pts: Pt[]): Pt[] =>

@@ -1,5 +1,11 @@
 # Class 171 Turbostar, Southern: detail checklist
 
+Compared again on 29 November 2026 with the photographs in SOURCES.md, side on and at
+the angle the pictures are drawn from, for Southern: dimensions,
+front, doors, windows, paint, marks, underframe and roof. The numbers are in
+`spec.json` with their sources in `trace`. The rows below are from October and
+describe the render of then.
+
 From Commons photos: 171807 at Rye (front three-quarter, close; read for the
 lamps), 171805 at Uckfield (three-quarter, close). Compared against
 out/renders/171-SN-hero.png, -plate.png and -ids.png (current). Each item is

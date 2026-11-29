@@ -8,7 +8,7 @@
 
 /** The most alpha, out of 255, the shadow may have at the frame's edge: none but the denoiser's noise. */
 export const SHADOW_EDGE_ALPHA = 2;
-/** How far in from each edge the shadow fades to nothing, in pixels of the 3x render, as in studio.py. */
+/** How far in from each edge the shadow fades to nothing, in pixels of the 3x render, where a render needs it (studio.py fades it over more at the ends). */
 export const SHADOW_FADE_PX = 24;
 
 export type Edges = { top: number; bottom: number; left: number; right: number };
@@ -18,9 +18,9 @@ export type Edges = { top: number; bottom: number; left: number; right: number }
  * it when there is one (`<render>-train.png`, the train alone). Without one,
  * from the picture: the shadow catcher writes its shadow black, never
  * brighter than 3 in any channel, so anything coloured or opaque is the
- * train. Either way widened by a pixel: the mask and the render anti-alias
- * the silhouette a little differently, and where black underframe meets its
- * own shadow the silhouette's edge is black too. (Checked against the masks
+ * train. Either way widened by two pixels: the mask and the render anti-alias
+ * the silhouette a little differently, the render is sharpened, and where black
+ * underframe meets its own shadow the silhouette's edge is black too. (Checked against the masks
  * of 800-GW, 150-GW and 390-VT: fading everything else changes at most one
  * pixel of train, by 7.)
  */
@@ -33,6 +33,10 @@ export function trainMask(rgba: Uint8Array, width: number, height: number, mask?
       train[p] = rgba[o + 3] >= 250 || Math.max(rgba[o], rgba[o + 1], rgba[o + 2]) > 3 ? 1 : 0;
     }
   }
+  return widened(widened(train, width, height), width, height);
+}
+
+function widened(train: Uint8Array, width: number, height: number): Uint8Array {
   const grown = train.slice();
   for (let y = 0; y < height; y++) {
     for (let x = 0; x < width; x++) {

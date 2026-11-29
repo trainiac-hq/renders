@@ -1,5 +1,11 @@
 # Class 319, Northern: detail checklist
 
+Compared again on 29 November 2026 with the photographs in SOURCES.md, side on and at
+the angle the pictures are drawn from, for Northern: dimensions,
+front, doors, windows, paint, marks, underframe and roof. The numbers are in
+`spec.json` with their sources in `trace`. The rows below are from October and
+describe the render of then.
+
 From Commons photos: 319 367 at Liverpool Lime Street, November 2023 (front
 three-quarter, close, tail lamps lit), 319 386 at Manchester Piccadilly,
 February 2022 (front three-quarter). Northern's 319s are the last in

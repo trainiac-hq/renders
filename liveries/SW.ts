@@ -1,10 +1,10 @@
+import spec458 from '../classes/458/spec.json';
 import type { Livery, Pt, Swoosh } from '../model/types';
 import { frontAt, sample } from '../model/curve';
 import { fracOf } from '../model/spec';
 import spec444 from '../classes/444/spec.json';
 import spec450 from '../classes/450/spec.json';
 import spec701 from '../classes/701/spec.json';
-import { YELLOW } from './shared';
 import { liveryFromSpec, type DmuSpec } from '../classes/dmu-spec';
 import spec158 from '../classes/158/spec.json';
 import spec159 from '../classes/159/spec.json';
@@ -13,6 +13,9 @@ import spec455 from '../classes/455/spec.json';
 import spec456 from '../classes/456/spec.json';
 
 type DesiroSpec = typeof spec450 | typeof spec444;
+
+/** The Desiro's face and the moulding round it, beside the navy of its sides (450028, 450031, 444010). */
+const CHARCOAL = '#2D2E33';
 
 /**
  * SWR's painted livery on a Desiro, as measured (classes/<code>/spec.json,
@@ -36,12 +39,14 @@ export function swrDesiro(spec: DesiroSpec): Livery {
   const along = (y: number) => xb + ((y - yb) * (xt - xb)) / (yt - yb);
   const top = h.cantrail;
   const r = l.diagonalRadius;
+  // Where the navy runs on over the cantrail, the diagonal is rounded up there instead.
+  const onRoof = 'navyOverCantrail' in l;
   const navy: Pt[] = [
     [-2, f(l.bottomLine[1]), 1],
     [-2, f(top), 1],
-    [along(top) - r, f(top)],
-    [along(top - r * 0.3) - r * 0.25, f(top - r * 0.12)],
-    [along(top - r * 0.4), f(top - r * 0.4)],
+    ...(onRoof
+      ? [[along(top), f(top), 1] as Pt]
+      : [[along(top) - r, f(top)] as Pt, [along(top - r * 0.3) - r * 0.25, f(top - r * 0.12)] as Pt, [along(top - r * 0.4), f(top - r * 0.4)] as Pt]),
     [along(l.bottomLine[1]), f(l.bottomLine[1]), 1],
   ];
   // The crescent is the yellow's side half. On the cab corner the face's
@@ -77,6 +82,25 @@ export function swrDesiro(spec: DesiroSpec): Livery {
   // The cab's dome over the face is navy back to where the roof starts; the bodyside's white would show through it.
   const domeTo = profile[profile.length - 1][0];
   const dome: Pt[] = [[-2, f(h.cantrail - 0.05), 1], [-2, f(h.roof + 0.1), 1], [domeTo, f(h.roof + 0.1), 1], [domeTo, f(h.cantrail - 0.05), 1]];
+  // The face's moulding is charcoal back to a seam just behind the crescent, which leans forward over the dome.
+  const seam = Math.max(...c.map(([x]) => x)) + 0.06;
+  const moulding: Pt[] = [[-2, f(h.cantrail - 0.05), 1], [-2, f(h.roof + 0.1), 1], [seam - 0.41, f(h.roof + 0.1), 1], [seam - 0.41, f(3.8)], [seam - 0.1, f(3.66)], [seam, f(3.53)], [seam, f(3.47), 1], [c[2][0], f(c[2][1]), 1], [c[1][0], f(h.cantrail - 0.05), 1]];
+  // The navy runs a little way on to the roof, and slants forward over the cab's dome behind that seam.
+  const overCantrail = (y: number, edge: number[][]): Swoosh => ({
+    points: [
+      [seam, f(y - 0.1), 1],
+      [along(top) - 0.01, f(y - 0.1), 1],
+      [along(top) - 0.05, f(y - 0.06)],
+      [along(top) - 0.13, f(y - 0.02)],
+      [along(top) - r, f(y), 1],
+      ...edge.map(([x, at]): Pt => [x, f(at), 1]),
+      [seam - 0.41, f(edge[edge.length - 1][1]), 1],
+      [seam - 0.1, f(3.66)],
+      [seam, f(3.53)],
+    ],
+    color: l.navy,
+    layer: 'doors',
+  });
   // Below the bodyside the nose's lower front is dark (skirts, coupler), not body colour.
   const chin: Pt[] = [[-2, f(0.2), 1], [-2, f(h.bottom), 1], [4, f(h.bottom), 1], [4, f(0.2), 1]];
   const cab = spec.model.cab;
@@ -86,17 +110,22 @@ export function swrDesiro(spec: DesiroSpec): Livery {
   const { front, rear, w, flag } = l.door1Outline;
   // The first-class line at the cantrail: spans along the car, an open end meeting door 1's outline.
   const spans = l.firstLineSpans.map(([a, b]) => [a ?? d1 + w, b ?? d0 - w] as const);
+  // Between the bodyside's navy and the roof's, wherever the yellow line doesn't run.
+  const yellowAlong = [...spans, [d0 - w, d1 + flag.w] as const].sort(([p], [q]) => p - q);
+  const gaps = [seam, ...yellowAlong.flat(), along(top)].reduce<[number, number][]>((out, x, i, xs) => (i % 2 || x >= xs[i + 1] ? out : [...out, [x, xs[i + 1]]]), []);
   return {
     // The roundel and the wordmark, measured: spec model.livery.branding.
     branding: l.branding as unknown as Livery['branding'],
     body: l.white,
     roof: l.roof,
+    roofKit: '#AEB4BA',
     bands: [
       { lo: f(l.lowerBand[0]), hi: f(l.lowerBand[1]), color: l.navy },
-      { lo: 0, hi: f(l.bottomLine[1]), color: l.yellow },
+      { lo: 0, hi: f(l.bottomLine[1]), color: l.yellow, ...('bottomLineFrom' in l ? { from: l.bottomLineFrom as number } : {}) },
     ],
-    doorStripes: [{ from: 0, to: first.w / 2, lo: l.doorTopBand[0], hi: l.doorTopBand[1], color: l.blue }],
-    face: l.navy,
+    // Right across the door, whether it's one leaf or two.
+    doorStripes: [{ from: -first.w / 2, to: first.w / 2, lo: l.doorTopBand[0], hi: l.doorTopBand[1], color: l.blue }],
+    face: CHARCOAL,
     panel: l.yellow,
     gangway: l.black,
     surround: l.black,
@@ -104,13 +133,18 @@ export function swrDesiro(spec: DesiroSpec): Livery {
     swooshes: [
       { points: navy, color: l.navy },
       { points: dome, color: l.navy },
+      { points: moulding, color: CHARCOAL },
+      ...('navyOverCantrail' in l ? [overCantrail(l.navyOverCantrail as number, l.domeTo as number[][]), ...gaps.map(([p, q]): Swoosh => ({ ...box(p, top - 0.03, q, (l.navyOverCantrail as number) - 0.09, l.navy), layer: 'doors' }))] : []),
       { points: crescent, color: l.yellow },
       { points: chin, color: l.black, layer: 'under' },
-      ...spans.map(([a, b]) => box(a, l.firstLine[0], b, l.firstLine[1], l.yellow)),
-      box(d0 - w, l.firstLine[0], d1 + w, l.firstLine[1], l.yellow),
+      // Ahead of the yellow line the navy comes down to the foot.
+      ...('bottomLineFrom' in l ? [box(-2, h.bottom - 0.02, l.bottomLineFrom as number, l.bottomLine[1] + 0.02, l.navy)] : []),
+      // Over the roof's paint, which starts at the cantrail, half way up the line.
+      ...[...spans, [d0 - w, d1 + w] as const].map(([a, b]): Swoosh => ({ ...box(a, l.firstLine[0], b, l.firstLine[1], l.yellow), layer: 'doors' })),
       box(d0 - w, front, d0, l.firstLine[1], l.yellow),
       box(d1, rear, d1 + w, l.firstLine[1], l.yellow),
       box(d1, flag.down, d1 + flag.w, l.firstLine[1], l.yellow),
+      ...('secondFlag' in l ? [box(cab.doors[2].x + cab.doors[2].w / 2, l.secondFlag.down, cab.doors[2].x + cab.doors[2].w / 2 + l.secondFlag.w, l.firstLine[1], l.blue)] : []),
       box(d0, h.bottom, d1, doorTop, l.firstDoor),
       ...cab.doors.slice(2).map((d) => box(d.x - d.w / 2, h.bottom, d.x + d.w / 2, doorTop, l.navy)),
       ...spec.model.next.doors.map((d) => box(d.x - d.w / 2, h.bottom, d.x + d.w / 2, doorTop, l.navy, 'next')),
@@ -130,13 +164,19 @@ function swr701(): Livery {
   const h = spec701.model.heights;
   const f = fracOf(h.bottom, h.cantrail);
   const [[xb, yb], [xt, yt]] = l.diagonal;
+  const along = (y: number) => xb + ((y - yb) * (xt - xb)) / (yt - yb);
   const d1 = spec701.model.cab.doors[1];
   // Doors take the colour painted under them (the doors' own colour would cover door 1's white).
-  const box = (x0: number, x1: number, color: string, car: 'cab' | 'next' = 'cab') => ({ points: [[x0, -0.3, 1], [x0, 1.0, 1], [x1, 1.0, 1], [x1, -0.3, 1]] as Pt[], color, car });
-  const navyDoors = [
-    ...spec701.model.cab.doors.slice(2).map((d) => box(d.x - d.w / 2, d.x + d.w / 2, l.navy)),
-    ...spec701.model.next.doors.map((d) => box(d.x - d.w / 2, d.x + d.w / 2, l.navy, 'next')),
-  ];
+  const box = (x0: number, x1: number, color: string, car: 'cab' | 'next' = 'cab', y0 = -0.5, y1 = 3.2): Swoosh => ({
+    points: [[x0, f(y0), 1], [x0, f(y1), 1], [x1, f(y1), 1], [x1, f(y0), 1]],
+    color,
+    car,
+  });
+  const foot = (car: 'cab' | 'next', from: number) => box(from, 30, l.navy, car, l.foot[0], l.foot[1]);
+  const door = (d: { x: number; w: number }, color: string, car: 'cab' | 'next') => box(d.x - d.w / 2, d.x + d.w / 2, color, car, 1.11);
+  // The yellow line stops at the doors, which go down past it (701008).
+  const between = (doors: { x: number; w: number }[], from: number): [number, number][] =>
+    [...doors, { x: 31, w: 2 }].map((d, i): [number, number] => [i === 0 ? from : doors[i - 1].x + doors[i - 1].w / 2, d.x - d.w / 2]);
   return {
     body: l.white,
     roof: l.roof,
@@ -144,55 +184,36 @@ function swr701(): Livery {
     face: l.navy,
     panel: l.yellow,
     surround: l.black,
-    bands: [{ lo: f(l.yellowLine[0]), hi: f(l.yellowLine[1]), color: l.yellow }],
-    // The roundel, Arterio and the wordmark, measured: the spec's model.livery.branding.
+    doorStripes: [{ from: 0, to: d1.w / 2, lo: l.doorTop[0], hi: l.doorTop[1], color: l.doorTopColour }],
+    // The roundel, Arterio, the wordmarks and the number, measured: the spec's model.livery.branding.
     branding: l.branding as unknown as Livery['branding'],
     swooshes: [
-      { points: [[-2, -0.3, 1], [-2, 1.3, 1], [xt + ((1.3 - f(yt)) * (xt - xb)) / (f(yt) - f(yb)), 1.3, 1], [xb + ((-0.3 - f(yb)) * (xt - xb)) / (f(yt) - f(yb)), -0.3, 1]] as Pt[], color: l.navy },
-      box(d1.x - d1.w / 2, d1.x + d1.w / 2, l.door1),
-      ...navyDoors,
-      { points: [[-2, f(l.yellowLine[0]), 1], [-2, f(l.yellowLine[1]), 1], [30, f(l.yellowLine[1]), 1], [30, f(l.yellowLine[0]), 1]] as Pt[], color: l.yellow },
+      { points: [[-2, f(0), 1], [-2, f(3.95), 1], [along(3.95), f(3.95), 1], [along(l.foot[1]), f(l.foot[1]), 1], [along(l.foot[1]), f(0), 1]] as Pt[], color: l.navy, layer: 'under' },
+      foot('cab', along(l.foot[1]) - 0.3),
+      foot('next', -1),
+      door(d1, l.door1, 'cab'),
+      ...spec701.model.cab.doors.slice(2).map((d) => door(d, l.navy, 'cab')),
+      ...spec701.model.next.doors.map((d) => door(d, l.navy, 'next')),
+      ...between(spec701.model.cab.doors.slice(1), l.yellowLineFrom).map(([a, b]) => box(a, b, l.yellow, 'cab', l.yellowLine[0], l.yellowLine[1])),
+      // The yellow beside the screen turns back over the cantrail and runs to the dome's seam.
+      { points: l.yellowTail.map(([x, y, c]) => (c ? [x, f(y), 1] : [x, f(y)]) as Pt), color: l.yellow },
+      ...between(spec701.model.next.doors, -1).map(([a, b]) => box(a, b, l.yellow, 'next', l.yellowLine[0], l.yellowLine[1])),
     ],
   };
 }
 
 // South Western Railway: white with a navy cab
 export const SW: Record<string, Livery> = {
+  // The 458 as measured (classes/458/spec.json, liveries.SW).
+  '458': liveryFromSpec(spec458 as unknown as DmuSpec, 'SW'),
   // The 158 as measured (classes/158/spec.json, liveries.SW).
   '158': liveryFromSpec(spec158 as unknown as DmuSpec, 'SW'),
   // The 159 as measured (classes/159/spec.json, liveries.SW).
   '159': liveryFromSpec(spec159 as unknown as DmuSpec, 'SW'),
-  default: {
-    body: '#ECEEF1',
-    roof: '#8E9297',
-    windowBand: '#2A2E36',
-    bands: [{ lo: 0, hi: 0.2, color: '#1F2E4F' }, { lo: 0.02, hi: 0.05, color: '#F2C318' }],
-    doors: '#E9EAEA',
-    face: '#1F2E4F',
-    panel: YELLOW,
-    swooshes: [{ points: [[-1, -0.2, 1], [-1, 1.2, 1], [1.6, 1.2], [3.4, -0.2]], color: '#1F2E4F' }],
-  },
   // The 455 and 456 as measured (classes/455, 456 spec.json, liveries.SW): South West Trains red as SWR ran them.
   '455': liveryOf(spec455, 'SW'),
   '456': liveryOf(spec456, 'SW'),
-  sprinter: {
-    body: '#BCC2C9',
-    roof: '#4E555E',
-    windowBand: '#2A2E36',
-    bands: [{ lo: 0.06, hi: 0.085, color: '#F2C318' }, { lo: 0.03, hi: 0.05, color: '#C8102E' }],
-    doors: '#D2D6DB',
-    panel: YELLOW,
-    swooshes: [{ points: [[-2, -0.2, 1], [-2, 1.2, 1], [4.5, 1.2], [3.6, 0.5], [2.6, -0.2]], color: '#1F2E4F' }],
-  },
   '444': swrDesiro(spec444),
   '450': swrDesiro(spec450),
   '701': swr701(),
-  aventra: {
-    body: '#1D2B4F',
-    roof: '#6E7379',
-    doors: '#C9CDD2',
-    windowBand: '#121826',
-    panel: YELLOW,
-    bands: [{ lo: 0.94, hi: 0.96, color: '#F2C500' }],
-  },
 };

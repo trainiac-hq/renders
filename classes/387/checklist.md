@@ -1,5 +1,11 @@
 # Class 387 Electrostar, GWR: detail checklist
 
+Compared again on 29 November 2026 with the photographs in SOURCES.md, side on and at
+the angle the pictures are drawn from, for Great Western, Great Northern, Gatwick Express, Heathrow Express, Southern and c2c: dimensions,
+front, doors, windows, paint, marks, underframe and roof. The numbers are in
+`spec.json` with their sources in `trace`. The rows below are from October and
+describe the render of then.
+
 From Commons photos: 387 159 at Didcot (front three-quarter, close), 387 174
 at Southampton Central (front three-quarter, close), 387 149 and 387 163 at
 Ealing Broadway (front three-quarter, lamps lit; read for the lamps), plus

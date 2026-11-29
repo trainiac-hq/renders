@@ -11,12 +11,12 @@
  },
  "model": {
   "heights": {
-   "bottom": 1.04,
-   "cantrail": 3.59,
-   "roof": 3.85,
+   "bottom": 0.97,
+   "cantrail": 3.41,
+   "roof": 3.76,
    "window": [
-    1.85,
-    2.83
+    1.9,
+    2.785
    ]
   },
   "wheel": 0.84,
@@ -26,57 +26,59 @@
    "length": 24.026,
    "doors": [
     {
-     "x": 2.026,
-     "w": 0.554,
+     "x": 2.035,
+     "w": 0.8,
      "cab": true,
      "window": [
-      2.3,
-      2.85
+      1.96,
+      3.0
      ],
      "panes": [
-      -0.1,
-      0.1
+      -0.08,
+      0.22
      ],
      "span": [
-      1.06,
-      3.2
-     ]
+      1.26,
+      3.22
+     ],
+     "paneRadius": 0.03,
+     "rails": "proud"
     },
     {
-     "x": 7.625,
+     "x": 7.525,
      "w": 1.545,
      "leaves": 2,
      "panes": [
-      0.2,
-      0.55
+      0.15,
+      0.6
      ],
      "window": [
-      1.9,
-      2.75
+      1.93,
+      3.02
      ],
      "span": [
-      1.06,
-      3.12
+      1.14,
+      3.29
      ],
-     "paneRadius": 0.12
+     "paneRadius": 0.21
     },
     {
-     "x": 17.043,
+     "x": 17.12,
      "w": 1.545,
      "leaves": 2,
      "panes": [
-      0.2,
-      0.55
+      0.15,
+      0.6
      ],
      "window": [
-      1.9,
-      2.75
+      1.93,
+      3.02
      ],
      "span": [
-      1.06,
-      3.12
+      1.14,
+      3.29
      ],
-     "paneRadius": 0.12
+     "paneRadius": 0.21
     }
    ],
    "windows": [
@@ -125,12 +127,14 @@
     {
      "kind": "pod",
      "x": 2.6,
-     "w": 4.0
+     "w": 4.0,
+     "h": 0.09
     },
     {
      "kind": "pod",
      "x": 12.3,
-     "w": 3.2
+     "w": 3.2,
+     "h": 0.09
     }
    ],
    "under": [
@@ -138,7 +142,377 @@
      6.4,
      15.6
     ]
-   ]
+   ],
+   "glazing": [
+    [
+     [
+      0.88,
+      2.22,
+      1
+     ],
+     [
+      1.08,
+      2.92
+     ],
+     [
+      1.14,
+      2.98,
+      1
+     ],
+     [
+      1.36,
+      2.86,
+      1
+     ],
+     [
+      1.33,
+      2.25,
+      1
+     ]
+    ]
+   ],
+   "fittings": [
+    {
+     "kind": "label",
+     "x": 6.825,
+     "y": 2.61,
+     "w": 0.12,
+     "h": 0.42,
+     "color": "#DDBB4A",
+     "what": "yellow label"
+    },
+    {
+     "kind": "label",
+     "x": 8.225,
+     "y": 2.61,
+     "w": 0.12,
+     "h": 0.42,
+     "color": "#DDBB4A",
+     "what": "yellow label"
+    },
+    {
+     "kind": "label",
+     "x": 7.135000000000001,
+     "y": 3.1,
+     "w": 0.08,
+     "h": 0.08,
+     "color": "#E2E4E6"
+    },
+    {
+     "kind": "label",
+     "x": 7.915,
+     "y": 3.1,
+     "w": 0.08,
+     "h": 0.08,
+     "color": "#E2E4E6"
+    },
+    {
+     "kind": "label",
+     "x": 7.485,
+     "y": 1.97,
+     "w": 0.08,
+     "h": 0.08,
+     "color": "#7C8084"
+    },
+    {
+     "kind": "label",
+     "x": 7.525,
+     "y": 3.335,
+     "w": 1.95,
+     "h": 0.025,
+     "color": "#2A2C30",
+     "what": "gutter"
+    },
+    {
+     "kind": "label",
+     "x": 7.525,
+     "y": 1.12,
+     "w": 1.98,
+     "h": 0.03,
+     "color": "#C9C6C0",
+     "what": "step"
+    },
+    {
+     "kind": "label",
+     "x": 16.42,
+     "y": 2.61,
+     "w": 0.12,
+     "h": 0.42,
+     "color": "#DDBB4A",
+     "what": "yellow label"
+    },
+    {
+     "kind": "label",
+     "x": 17.82,
+     "y": 2.61,
+     "w": 0.12,
+     "h": 0.42,
+     "color": "#DDBB4A",
+     "what": "yellow label"
+    },
+    {
+     "kind": "label",
+     "x": 16.73,
+     "y": 3.1,
+     "w": 0.08,
+     "h": 0.08,
+     "color": "#E2E4E6"
+    },
+    {
+     "kind": "label",
+     "x": 17.51,
+     "y": 3.1,
+     "w": 0.08,
+     "h": 0.08,
+     "color": "#E2E4E6"
+    },
+    {
+     "kind": "label",
+     "x": 17.080000000000002,
+     "y": 1.97,
+     "w": 0.08,
+     "h": 0.08,
+     "color": "#7C8084"
+    },
+    {
+     "kind": "label",
+     "x": 17.12,
+     "y": 3.335,
+     "w": 1.95,
+     "h": 0.025,
+     "color": "#2A2C30",
+     "what": "gutter"
+    },
+    {
+     "kind": "label",
+     "x": 17.12,
+     "y": 1.12,
+     "w": 1.98,
+     "h": 0.03,
+     "color": "#C9C6C0",
+     "what": "step"
+    },
+    {
+     "kind": "label",
+     "x": 1.98,
+     "y": 3.34,
+     "w": 0.93,
+     "h": 0.02,
+     "color": "#2A2C30",
+     "what": "gutter"
+    },
+    {
+     "kind": "lamp",
+     "x": 3.25,
+     "y": 3.06,
+     "w": 0.28,
+     "h": 0.12,
+     "color": "#C9CBCD"
+    },
+    {
+     "kind": "label",
+     "x": 3.17,
+     "y": 3.33,
+     "w": 0.17,
+     "h": 0.06,
+     "color": "#D9C27A"
+    },
+    {
+     "kind": "label",
+     "x": 1.15,
+     "y": 1.885,
+     "w": 0.26,
+     "h": 0.06,
+     "color": "#C8202A",
+     "what": "CAF"
+    },
+    {
+     "kind": "label",
+     "x": 1.03,
+     "y": 1.47,
+     "w": 0.28,
+     "h": 0.06,
+     "color": "#3C8F5A"
+    },
+    {
+     "kind": "label",
+     "x": 1.03,
+     "y": 1.37,
+     "w": 0.24,
+     "h": 0.1,
+     "color": "#26282C"
+    },
+    {
+     "kind": "label",
+     "x": 1.476,
+     "y": 2.3,
+     "w": 0.09,
+     "h": 0.09,
+     "color": "#C8202A"
+    },
+    {
+     "kind": "label",
+     "x": 1.41,
+     "y": 1.53,
+     "w": 0.09,
+     "h": 0.08,
+     "color": "#C8202A"
+    },
+    {
+     "kind": "label",
+     "x": 4.555,
+     "y": 1.68,
+     "w": 0.015,
+     "h": 0.28,
+     "color": "#8E9296"
+    },
+    {
+     "kind": "label",
+     "x": 5.64,
+     "y": 1.47,
+     "w": 0.34,
+     "h": 0.07,
+     "color": "#3C8F5A"
+    },
+    {
+     "kind": "label",
+     "x": 5.62,
+     "y": 1.36,
+     "w": 0.28,
+     "h": 0.14,
+     "color": "#D3D5D6"
+    },
+    {
+     "kind": "label",
+     "x": 5.62,
+     "y": 1.36,
+     "w": 0.12,
+     "h": 0.1,
+     "color": "#26282C"
+    },
+    {
+     "kind": "label",
+     "x": 6.56,
+     "y": 2.72,
+     "w": 0.2,
+     "h": 0.15,
+     "color": "#E2E4E6"
+    },
+    {
+     "kind": "label",
+     "x": 6.56,
+     "y": 2.51,
+     "w": 0.2,
+     "h": 0.17,
+     "color": "#E2E4E6"
+    },
+    {
+     "kind": "label",
+     "x": 8.48,
+     "y": 2.72,
+     "w": 0.2,
+     "h": 0.15,
+     "color": "#E2E4E6"
+    },
+    {
+     "kind": "label",
+     "x": 8.48,
+     "y": 2.51,
+     "w": 0.2,
+     "h": 0.17,
+     "color": "#E2E4E6"
+    },
+    {
+     "kind": "label",
+     "x": 16.14,
+     "y": 2.7,
+     "w": 0.2,
+     "h": 0.15,
+     "color": "#E2E4E6"
+    },
+    {
+     "kind": "label",
+     "x": 18.08,
+     "y": 2.72,
+     "w": 0.18,
+     "h": 0.15,
+     "color": "#E2E4E6"
+    },
+    {
+     "kind": "label",
+     "x": 18.08,
+     "y": 2.52,
+     "w": 0.18,
+     "h": 0.15,
+     "color": "#5567A6"
+    },
+    {
+     "kind": "label",
+     "x": 18.08,
+     "y": 2.34,
+     "w": 0.18,
+     "h": 0.12,
+     "color": "#E2E4E6"
+    },
+    {
+     "kind": "lamp",
+     "x": 12.3,
+     "y": 3.05,
+     "w": 0.19,
+     "h": 0.16,
+     "color": "#4A1E1E"
+    },
+    {
+     "kind": "label",
+     "x": 12.29,
+     "y": 2.87,
+     "w": 0.16,
+     "h": 0.13,
+     "color": "#DDE3EA"
+    },
+    {
+     "kind": "label",
+     "x": 15.16,
+     "y": 1.45,
+     "w": 0.36,
+     "h": 0.07,
+     "color": "#3C8F5A"
+    },
+    {
+     "kind": "label",
+     "x": 15.14,
+     "y": 1.35,
+     "w": 0.28,
+     "h": 0.12,
+     "color": "#D3D5D6"
+    },
+    {
+     "kind": "lamp",
+     "x": 22.0,
+     "y": 3.07,
+     "w": 0.22,
+     "h": 0.12,
+     "color": "#26282C"
+    },
+    {
+     "kind": "label",
+     "x": 22.5,
+     "y": 1.4,
+     "w": 0.25,
+     "h": 0.08,
+     "color": "#8E9296"
+    }
+   ],
+   "buttons": {
+    "dx": [
+     0.0
+    ],
+    "y": 2.15,
+    "w": 0.09,
+    "h": 0.09,
+    "color": "#8A3038",
+    "on": "leaf"
+   }
   },
   "next": {
    "length": 23.35,
@@ -148,36 +522,36 @@
      "w": 1.544,
      "leaves": 2,
      "panes": [
-      0.2,
-      0.55
+      0.15,
+      0.6
      ],
      "window": [
-      1.9,
-      2.75
+      1.93,
+      3.02
      ],
      "span": [
-      1.06,
-      3.12
+      1.14,
+      3.29
      ],
-     "paneRadius": 0.12
+     "paneRadius": 0.21
     },
     {
      "x": 16.377,
      "w": 1.544,
      "leaves": 2,
      "panes": [
-      0.2,
-      0.55
+      0.15,
+      0.6
      ],
      "window": [
-      1.9,
-      2.75
+      1.93,
+      3.02
      ],
      "span": [
-      1.06,
-      3.12
+      1.14,
+      3.29
      ],
-     "paneRadius": 0.12
+     "paneRadius": 0.21
     }
    ],
    "windows": [
@@ -230,12 +604,14 @@
     {
      "kind": "pod",
      "x": 3.3,
-     "w": 2.4
+     "w": 2.4,
+     "h": 0.09
     },
     {
      "kind": "pod",
      "x": 11.5,
-     "w": 3.2
+     "w": 3.2,
+     "h": 0.09
     }
    ],
    "under": [
@@ -243,6 +619,154 @@
      6.5,
      15.5
     ]
+   ],
+   "buttons": {
+    "dx": [
+     0.0
+    ],
+    "y": 2.15,
+    "w": 0.09,
+    "h": 0.09,
+    "color": "#8A3038",
+    "on": "leaf"
+   },
+   "fittings": [
+    {
+     "kind": "label",
+     "x": 0.95,
+     "y": 3.02,
+     "w": 0.3,
+     "h": 0.2,
+     "color": "#C9CACB"
+    },
+    {
+     "kind": "lamp",
+     "x": 1.4,
+     "y": 3.06,
+     "w": 0.2,
+     "h": 0.15,
+     "color": "#E4E6E8"
+    },
+    {
+     "kind": "label",
+     "x": 6.273,
+     "y": 2.61,
+     "w": 0.12,
+     "h": 0.42,
+     "color": "#DDBB4A",
+     "what": "yellow label"
+    },
+    {
+     "kind": "label",
+     "x": 7.673,
+     "y": 2.61,
+     "w": 0.12,
+     "h": 0.42,
+     "color": "#DDBB4A",
+     "what": "yellow label"
+    },
+    {
+     "kind": "label",
+     "x": 6.583,
+     "y": 3.1,
+     "w": 0.08,
+     "h": 0.08,
+     "color": "#E2E4E6"
+    },
+    {
+     "kind": "label",
+     "x": 7.3629999999999995,
+     "y": 3.1,
+     "w": 0.08,
+     "h": 0.08,
+     "color": "#E2E4E6"
+    },
+    {
+     "kind": "label",
+     "x": 6.933,
+     "y": 1.97,
+     "w": 0.08,
+     "h": 0.08,
+     "color": "#7C8084"
+    },
+    {
+     "kind": "label",
+     "x": 6.973,
+     "y": 3.335,
+     "w": 1.95,
+     "h": 0.025,
+     "color": "#2A2C30",
+     "what": "gutter"
+    },
+    {
+     "kind": "label",
+     "x": 6.973,
+     "y": 1.12,
+     "w": 1.98,
+     "h": 0.03,
+     "color": "#C9C6C0",
+     "what": "step"
+    },
+    {
+     "kind": "label",
+     "x": 15.677,
+     "y": 2.61,
+     "w": 0.12,
+     "h": 0.42,
+     "color": "#DDBB4A",
+     "what": "yellow label"
+    },
+    {
+     "kind": "label",
+     "x": 17.076999999999998,
+     "y": 2.61,
+     "w": 0.12,
+     "h": 0.42,
+     "color": "#DDBB4A",
+     "what": "yellow label"
+    },
+    {
+     "kind": "label",
+     "x": 15.986999999999998,
+     "y": 3.1,
+     "w": 0.08,
+     "h": 0.08,
+     "color": "#E2E4E6"
+    },
+    {
+     "kind": "label",
+     "x": 16.767,
+     "y": 3.1,
+     "w": 0.08,
+     "h": 0.08,
+     "color": "#E2E4E6"
+    },
+    {
+     "kind": "label",
+     "x": 16.337,
+     "y": 1.97,
+     "w": 0.08,
+     "h": 0.08,
+     "color": "#7C8084"
+    },
+    {
+     "kind": "label",
+     "x": 16.377,
+     "y": 3.335,
+     "w": 1.95,
+     "h": 0.025,
+     "color": "#2A2C30",
+     "what": "gutter"
+    },
+    {
+     "kind": "label",
+     "x": 16.377,
+     "y": 1.12,
+     "w": 1.98,
+     "h": 0.03,
+     "color": "#C9C6C0",
+     "what": "step"
+    }
    ]
   },
   "nose": {
@@ -259,19 +783,19 @@
     ],
     [
      0.0,
-     3.4
+     3.323
     ],
     [
      0.08,
-     3.62
+     3.45
     ],
     [
      0.35,
-     3.8
+     3.693
     ],
     [
      1.55,
-     3.85,
+     3.76,
      1
     ]
    ]
@@ -286,7 +810,11 @@
     ]
    ],
    "squareness": 4,
-   "glazing": "bonded"
+   "glazing": "bonded",
+   "chin": {
+    "to": 1.65,
+    "ramp": 0.6
+   }
   },
   "face": {
    "halfWidth": 1.356,
@@ -294,8 +822,8 @@
     {
      "inner": 0.55,
      "outer": 1.24,
-     "lo": 1.98,
-     "hi": 3.3,
+     "lo": 2.017,
+     "hi": 3.279,
      "r": [
       0.06,
       0.08,
@@ -306,8 +834,8 @@
    ],
    "darkCentre": [
     {
-     "half": 0.62,
-     "lo": 0.45,
+     "half": 0.6,
+     "lo": 0.02,
      "hi": 1.0,
      "r": 0
     }
@@ -316,8 +844,8 @@
     {
      "inner": 0.59,
      "outer": 1.19,
-     "lo": 2.03,
-     "hi": 3.24,
+     "lo": 2.063,
+     "hi": 3.253,
      "r": [
       0.04,
       0.06,
@@ -330,8 +858,8 @@
     {
      "inner": 0.76,
      "outer": 1.32,
-     "lo": 1.3,
-     "hi": 1.79,
+     "lo": 1.304,
+     "hi": 1.835,
      "r": [
       0.1,
       0.2,
@@ -343,42 +871,72 @@
    "lampRim": "black",
    "shapes": [
     {
-     "half": true,
-     "color": "#9CA1A8",
+     "color": "#D22B2B",
      "pts": [
       [
-       0,
-       0.62
+       1.5,
+       3.323,
+       1
       ],
       [
-       1.36,
-       0.62
+       1.5,
+       3.95,
+       1
       ],
       [
-       1.36,
-       1.03
+       -1.5,
+       3.95,
+       1
       ],
       [
-       0,
-       1.03
+       -1.5,
+       3.323,
+       1
       ]
-     ]
+     ],
+     "what": "the dome"
+    },
+    {
+     "color": "#F08A1E",
+     "pts": [
+      [
+       1.5,
+       3.29,
+       1
+      ],
+      [
+       1.5,
+       3.323,
+       1
+      ],
+      [
+       -1.5,
+       3.323,
+       1
+      ],
+      [
+       -1.5,
+       3.29,
+       1
+      ]
+     ],
+     "what": "line over the windscreens"
     }
    ],
    "gangwayDoor": {
     "half": 0.36,
-    "lo": 1.06,
-    "hi": 3.48,
+    "lo": 1.003,
+    "hi": 3.358,
     "r": 0.03
    },
    "gangwayFrame": {
     "box": {
      "half": 0.57,
-     "lo": 0.96,
-     "hi": 3.66,
+     "lo": 0.903,
+     "hi": 3.504,
      "r": 0.08
     },
-    "depth": 0.32,
+    "depth": 0.4,
     "color": "#1E1F21"
    },
    "wipers": [
@@ -405,23 +963,259 @@
    ]
   },
   "livery": {
-   "body": "#DCE0E6",
-   "red": "#E12A2A",
+   "body": "#DFE2E5",
+   "red": "#D22B2B",
    "orange": "#F08A1E",
-   "roof": "#B9BEC4",
+   "roof": "#4C4F53",
    "band": "#1C1E24",
    "under": "#2A2C30",
-   "redTop": 3.39,
+   "redTop": 3.319,
    "branding": [
     {
      "logo": "AW",
      "at": [
-      4.86,
-      1.48
+      3.71,
+      1.67
      ],
-     "height": 0.34
+     "height": 0.3
+    },
+    {
+     "logo": "AW",
+     "at": [
+      20.1,
+      1.66
+     ],
+     "height": 0.28
+    },
+    {
+     "logo": "AW",
+     "at": [
+      3.35,
+      1.66
+     ],
+     "height": 0.28,
+     "car": "next"
+    },
+    {
+     "text": "Cymru",
+     "at": [
+      4.797,
+      1.738
+     ],
+     "height": 0.094,
+     "width": 0.303,
+     "color": "#7C8084",
+     "sides": "near",
+     "what": "words"
+    },
+    {
+     "text": "a'r Go",
+     "at": [
+      5.124,
+      1.749
+     ],
+     "height": 0.075,
+     "width": 0.272,
+     "color": "#7C8084",
+     "sides": "near",
+     "what": "words"
+    },
+    {
+     "text": "rorau",
+     "at": [
+      5.393,
+      1.739
+     ],
+     "height": 0.055,
+     "width": 0.243,
+     "color": "#7C8084",
+     "sides": "near",
+     "what": "words"
+    },
+    {
+     "text": "Wales",
+     "at": [
+      4.776,
+      1.629
+     ],
+     "height": 0.071,
+     "width": 0.262,
+     "color": "#7C8084",
+     "sides": "near",
+     "what": "words"
+    },
+    {
+     "text": "and Bo",
+     "at": [
+      5.093,
+      1.629
+     ],
+     "height": 0.071,
+     "width": 0.299,
+     "color": "#7C8084",
+     "sides": "near",
+     "what": "words"
+    },
+    {
+     "text": "rders",
+     "at": [
+      5.364,
+      1.629
+     ],
+     "height": 0.071,
+     "width": 0.222,
+     "color": "#7C8084",
+     "sides": "near",
+     "what": "words"
+    },
+    {
+     "text": "www.tr",
+     "at": [
+      11.038,
+      1.57
+     ],
+     "height": 0.114,
+     "width": 0.558,
+     "color": "#7C8084",
+     "sides": "near",
+     "what": "words"
+    },
+    {
+     "text": "c.cymru",
+     "at": [
+      11.648,
+      1.542
+     ],
+     "height": 0.128,
+     "width": 0.624,
+     "color": "#7C8084",
+     "sides": "near",
+     "what": "words"
+    },
+    {
+     "text": "www.tf",
+     "at": [
+      12.828,
+      1.577
+     ],
+     "height": 0.125,
+     "width": 0.539,
+     "color": "#7C8084",
+     "sides": "near",
+     "what": "words"
+    },
+    {
+     "text": "w.wales",
+     "at": [
+      13.418,
+      1.577
+     ],
+     "height": 0.125,
+     "width": 0.605,
+     "color": "#7C8084",
+     "sides": "near",
+     "what": "words"
+    },
+    {
+     "text": "Cymru",
+     "at": [
+      21.105,
+      1.723
+     ],
+     "height": 0.105,
+     "width": 0.338,
+     "color": "#7C8084",
+     "sides": "near",
+     "what": "words"
+    },
+    {
+     "text": "a'r Go",
+     "at": [
+      21.469,
+      1.735
+     ],
+     "height": 0.084,
+     "width": 0.303,
+     "color": "#7C8084",
+     "sides": "near",
+     "what": "words"
+    },
+    {
+     "text": "rorau",
+     "at": [
+      21.768,
+      1.724
+     ],
+     "height": 0.062,
+     "width": 0.271,
+     "color": "#7C8084",
+     "sides": "near",
+     "what": "words"
+    },
+    {
+     "text": "Wales",
+     "at": [
+      21.082,
+      1.626
+     ],
+     "height": 0.08,
+     "width": 0.293,
+     "color": "#7C8084",
+     "sides": "near",
+     "what": "words"
+    },
+    {
+     "text": "and Bo",
+     "at": [
+      21.437,
+      1.626
+     ],
+     "height": 0.08,
+     "width": 0.335,
+     "color": "#7C8084",
+     "sides": "near",
+     "what": "words"
+    },
+    {
+     "text": "rders",
+     "at": [
+      21.74,
+      1.626
+     ],
+     "height": 0.08,
+     "width": 0.248,
+     "color": "#7C8084",
+     "sides": "near",
+     "what": "words"
     }
-   ]
+   ],
+   "dome": "#D22B2B",
+   "chin": "#8F959A",
+   "shoulder": [
+    3.305,
+    3.423
+   ],
+   "joint": [
+    2.32,
+    2.82
+   ],
+   "sole": {
+    "y": [
+     0.97,
+     1.1
+    ],
+    "seam": [
+     1.1,
+     1.125
+    ],
+    "from": 1.65,
+    "what": "a sole bar of the body colour under the sides, a dark seam over it; needs drawing in civity.ts"
+   }
+  },
+  "closure": {
+   "kind": "moulding",
+   "color": "#17181A",
+   "gap": 0.05
   }
  },
  "trace": {
@@ -431,7 +1225,8 @@
   "cab.doors": "dia row 50: cab door 71-90 px, doors 246-299, 569-622 (red #FF0C0C); windows 120-165 ... 766-797; wheels 106-127/178-199, 669-690/741-762",
   "next": "dia from 853: doors 1066-1119, 1389-1442; windows 877-922 ... 1586-1631; wheels 926-947/998-1019, 1489-1510/1561-1582",
   "livery": "dia: light grey body (#D0D6E2), red doors; 197006 (photo): the cab's top red down to 3.39 m with an orange line under it, red roof edges",
-  "livery.branding": "AW (the Transport for Wales logo: red T roundel, two lines of lettering) low under the windows between the cab door and door 1: 197003 (Chester) read along by a projective fit through seven door and window edges (residuals to 17 cm), 3.99-5.72 m; up from the window's foot (1.85 m, 169 px/m) 1.32-1.65 m; width and height agree with the artwork's 5.1 aspect (0.34 m). The 'Cymru a'r Gororau / Wales and Borders' line after it not drawn"
+  "livery.branding": "AW (the Transport for Wales logo: red T roundel, two lines of lettering) low under the windows between the cab door and door 1: 197003 (Chester) read along by a projective fit through seven door and window edges (residuals to 17 cm), 3.99-5.72 m; up from the window's foot (1.85 m, 169 px/m) 1.32-1.65 m; width and height agree with the artwork's 5.1 aspect (0.34 m). The 'Cymru a'r Gororau / Wales and Borders' line after it not drawn",
+  "livery (2026-11-29)": "197042 (New Street, April 2026) and 197112 (Crewe): each window its own dark pane on silver-white, a red shoulder over the cantrail and a red dome, dark grey roof, black and yellow at the doors' joint, a dark cab side window and silver hand rails, a black gangway with a red door, silver-grey chin."
  },
  "views": {}
 }

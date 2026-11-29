@@ -1,0 +1,18 @@
+# B92: sources
+
+Not a TOPS class: keyed `B92`, operator `DL` (our own letters: the Docklands Light Railway isn't in the national
+timetable). Nothing here is kept in the repository: the drawings were
+read and the photographs looked at and measured.
+
+| Reference | Author | Licence | Used for |
+|------|--------|---------|------|
+| [B92 general vehicle lay-out](https://foi.tfl.gov.uk/FOI-1738-1920/DLR%20LRV%20Layout.pdf) | Docklands Light Railway | published under the FOI Act | lengths, heights, widths, the section, the face, doors, windows, bogies |
+| [Docklands Light Railway fleet](https://www.britishtramsonline.co.uk/fleets/docklands.html) | British Trams Online | published | how many of each are left |
+| [DLR unit 61 at Lewisham.jpg](https://commons.wikimedia.org/wiki/File:DLR_unit_61_at_Lewisham.jpg) | srfurley | Public domain | the face and the near side, colours, its number |
+| [B92 Stock No 52 Limehouse DLR station 2024-08-16.jpg](https://commons.wikimedia.org/wiki/File:B92_Stock_No_52_Limehouse_DLR_station_2024-08-16.jpg) | Tom Page | CC BY-SA 2.0 | the face, the bumper and coupler |
+| [DLR 04 and 65 - Heron Quays.jpg](https://commons.wikimedia.org/wiki/File:DLR_04_and_65_-_Heron_Quays.jpg) | SmoIchopper | CC BY 2.0 | the side, put on the drawing by its windows: the waves |
+| [DLR Unit 49 - SRA.jpg](https://commons.wikimedia.org/wiki/File:DLR_Unit_49_-_SRA.jpg) | SmoIchopper | CC BY 2.0 | looked at |
+
+The B90 and the B2K are made like it and wear the same paint; this stands for
+all three. The layout drawing says it may not be copied: its dimensions were
+read and nothing of it is here.

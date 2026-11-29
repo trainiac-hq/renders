@@ -1,5 +1,11 @@
 # Class 769 Flex, Transport for Wales: detail checklist
 
+Compared again on 29 November 2026 with the photographs in SOURCES.md, side on and at
+the angle the pictures are drawn from, for Northern, Transport for Wales and Great Western: dimensions,
+front, doors, windows, paint, marks, underframe and roof. The numbers are in
+`spec.json` with their sources in `trace`. The rows below are from October and
+describe the render of then.
+
 From Commons photos: 769 002 at Penarth (front three-quarter), 769 008 at
 Caerphilly (front from above, lamps lit). The 769 uses the 319 drawing.
 Compared with our render 769-AW (hero and plate). Ticked only when a crop of

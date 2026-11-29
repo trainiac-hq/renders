@@ -10,12 +10,14 @@ is adding data, not modelling by hand.
 
 ```
 classes/        the trains
-  diesel.ts, electric.ts, hitachi.ts, loco.ts   geometry, one entry per class
+  <code>/       per class: spec.json (the class and its liveries in metres, each
+                number's source in `trace`), checklist.md, SOURCES.md, refs/
+                (reference photos and side diagrams); for some also evidence.json
+                (every reference, crop and colour sample) and samples.json
+  dmu-spec.ts, longnose.ts, ...   what builds a train from its spec
+  sprinter.ts, electrostar.ts, hitachi.ts, ...  the classes, a file a family
   fleet.ts      class number -> geometry, and the operators running it
-  <code>/       per class: checklist.md, SOURCES.md, refs/ (reference photos and
-                side diagrams); for measured classes also evidence.json (every
-                reference, crop and colour sample), spec.json (the measured
-                numbers, each with its source in `trace`) and samples.json
+  generic/      the plain unit that stands for a train whose class isn't known
 liveries/       one file per operator (ATOC code), shared.ts for what they share
 logos/          operators' logos and wordmarks as SVGs, laid on as the trains carry them
 model/          the data's types (types.ts), curve and shape helpers
@@ -49,7 +51,8 @@ bun scripts/contact-sheet.ts                   # out/contact-sheet-hero.png
 A train's name is `<class>-<operator>` (`390-VT`), `generic-<operator>` for
 an unknown class, or `generic-none`. Views: `hero` (the cab car and the start
 of the next, catalogue angle), `plate` (the cab end), and for checking
-`close`, `corner`, `side`, `face`, `top`. `--threads N` (or `BLENDER_THREADS`) caps Blender's CPU threads; `TRAIN_SAMPLES` (default 256),
+`close`, `corner`, `side`, `face`, `top`. `--threads N` (or
+`BLENDER_THREADS`) caps Blender's CPU threads; `TRAIN_SAMPLES` (default 128),
 `TRAIN_SUPERSAMPLE` (default 2) and `--track` (stand it on track) change how
 it's rendered. Each render writes `<name>-validate.json`; a failed check
 stops the render (set `TRAIN_STRICT=0` to render anyway).
@@ -93,11 +96,17 @@ hang off the body. Inside Blender, every laid-on vertex is ray-cast onto the
 shell and must sit 0.4–3.1 mm off it; every door and window must sit on the
 flat bodyside, clear of the nose's corner and the car ends, layers must be at least 0.25 mm apart,
 and an ID render of the cab end must show no body colour between regions.
+After a render, `validate/look.ts` looks at the picture itself: how much of
+the train is burnt out to white, whether its roof shows against black,
+whether it is clear of the frame. And `validate` says where a car's length
+matches none published for its class (`validate/facts.json`), which fails
+nothing: some lengths are published over couplers and some over the body.
 
 ## Measuring a class
 
-The 377, 323 and 800 are built from measurements rather than by eye
-(Python 3 with Pillow and NumPy):
+A class is built from measurements, not by eye: its spec.json has each
+number and, in `trace`, the photograph or drawing it comes from. These are
+the tools for it (Python 3 with Pillow and NumPy):
 
 ```sh
 python3 scripts/accuracy/grid.py <ref> grid.png [x0 y0 x1 y1]   # read off boxes

@@ -16,7 +16,7 @@ from mathutils import Vector
 from mathutils.bvhtree import BVHTree
 
 from body import link, mesh_from
-from common import SCENE, SRC, half_width, report
+from common import SCENE, SRC, half_width, leant, report
 from materials import paint
 from common import srgb
 
@@ -29,12 +29,16 @@ RESOLUTION = 24
 # the SVG paints them (later over earlier), so a letter on a box never
 # shares the box's plane.
 STACK = 0.0002
+# On a nose's flank, where each shape bends to the curve in its own facets,
+# and on a side, which bends at its waist.
+FLANK_STACK = 0.0015
+SIDE_STACK = 0.001
 
 
-def artwork(path):
+def artwork(path, longest):
     """The SVG's filled shapes as one mesh in its own plane (x right, y up),
     centred, 1 unit high; the colour of each face's fill; and each vertex's
-    layer, its shape's place in the SVG's painting order."""
+    layer: its shape's place over the earlier ones it may overlap."""
     addon_utils.enable("io_curve_svg", default_set=False)
     before = set(bpy.data.objects)
     bpy.ops.import_curve.svg(filepath=path)
@@ -42,9 +46,9 @@ def artwork(path):
     curves = sorted((o for o in bpy.data.objects if o not in before and o.type == "CURVE"), key=lambda o: o.name)
     if not curves:
         raise SystemExit(f"branding: nothing to draw in {path}")
-    verts, faces, colours, layers = [], [], [], []
+    verts, faces, colours, layers, boxes = [], [], [], [], []
     depsgraph = bpy.context.evaluated_depsgraph_get()
-    for layer, obj in enumerate(curves):
+    for obj in curves:
         obj.data.dimensions = "2D"
         obj.data.fill_mode = "BOTH"
         obj.data.resolution_u = RESOLUTION
@@ -53,7 +57,11 @@ def artwork(path):
         m = obj.matrix_world
         base = len(verts)
         verts.extend((m @ v.co).to_tuple() for v in me.vertices)
-        layers.extend([layer] * len(me.vertices))
+        mine = verts[base:]
+        x0, x1, y0, y1 = (f(v[i] for v in mine) for i in (0, 1) for f in (min, max)) if mine else (0, 0, 0, 0)
+        layer = 1 + max((l for a0, a1, b0, b1, l in boxes if x0 < a1 and x1 > a0 and y0 < b1 and y1 > b0), default=-1)
+        boxes.append((x0, x1, y0, y1, layer))
+        layers.extend([layer] * len(mine))
         for p in me.polygons:
             faces.append(tuple(base + i for i in p.vertices))
             colours.append(tuple(fill))
@@ -64,7 +72,35 @@ def artwork(path):
     cx, cy = (min(xs) + max(xs)) / 2, (min(ys) + max(ys)) / 2
     k = 1.0 / (max(ys) - min(ys))
     flat = [((x - cx) * k, (y - cy) * k) for x, y, _ in verts]
-    faces, colours = split(flat, faces, colours, layers)
+    faces, colours = split(flat, faces, colours, layers, longest)
+    return flat, faces, colours, (max(xs) - min(xs)) * k, layers
+
+
+def lettering(text, slant):
+    """Figures set in Inter, as `artwork` gives a logo: their mesh 1 unit high, centred."""
+    curve = bpy.data.curves.new("lettering", "FONT")
+    curve.body = text
+    curve.resolution_u = RESOLUTION
+    curve.shear = slant
+    # A touch heavier than the typeface's regular: vinyl figures are.
+    curve.offset = 0.008
+    path = os.path.join(bpy.utils.resource_path("LOCAL"), "datafiles", "fonts", "Inter.woff2")
+    if os.path.exists(path):
+        curve.font = bpy.data.fonts.load(path, check_existing=True)
+    obj = bpy.data.objects.new("lettering", curve)
+    bpy.context.scene.collection.objects.link(obj)
+    depsgraph = bpy.context.evaluated_depsgraph_get()
+    me = obj.evaluated_get(depsgraph).to_mesh()
+    verts = [v.co.to_tuple() for v in me.vertices]
+    faces = [tuple(p.vertices) for p in me.polygons]
+    obj.evaluated_get(depsgraph).to_mesh_clear()
+    bpy.data.objects.remove(obj, do_unlink=True)
+    xs, ys = [v[0] for v in verts], [v[1] for v in verts]
+    cx, cy = (min(xs) + max(xs)) / 2, (min(ys) + max(ys)) / 2
+    k = 1.0 / (max(ys) - min(ys))
+    flat = [((x - cx) * k, (y - cy) * k) for x, y, _ in verts]
+    layers = [0] * len(flat)
+    faces, colours = split(flat, faces, [(1, 1, 1, 1)] * len(faces), layers)
     return flat, faces, colours, (max(xs) - min(xs)) * k, layers
 
 
@@ -72,33 +108,35 @@ def artwork(path):
 MAX_EDGE = 0.25
 
 
-def split(flat, faces, colours, layers):
-    """Long triangles cut in four until short, so a large shape (a sign's
-    panel) follows a curved face rather than cutting under it. Adds the
-    new points to `flat` and `layers`."""
-    out_f, out_c = [], []
+def split(flat, faces, colours, layers, longest=MAX_EDGE):
+    """Triangles cut across their longest edge until every edge is short, so a
+    large shape (a sign's panel) follows a curved face rather than cutting
+    under it. Adds the new points to `flat` and `layers`."""
+    out_f, out_c, mids = [], [], {}
 
-    def go(tri, c, depth):
-        i, j, k = tri
-        if depth >= 6 or max(math.dist(flat[i], flat[j]), math.dist(flat[j], flat[k]), math.dist(flat[k], flat[i])) <= MAX_EDGE:
-            out_f.append(tri)
-            out_c.append(c)
-            return
-        mids = []
-        for p, q in ((i, j), (j, k), (k, i)):
+    def middle(p, q):
+        key = (min(p, q), max(p, q))
+        if key not in mids:
             flat.append(((flat[p][0] + flat[q][0]) / 2, (flat[p][1] + flat[q][1]) / 2))
             layers.append(layers[p])
-            mids.append(len(flat) - 1)
-        a, b, d = mids
-        for t in ((i, a, d), (a, j, b), (d, b, k), (a, b, d)):
-            go(t, c, depth + 1)
+            mids[key] = len(flat) - 1
+        return mids[key]
 
     for f, c in zip(faces, colours):
-        if len(f) == 3:
-            go(f, c, 0)
-        else:
+        todo = [f] if len(f) == 3 else []
+        if len(f) != 3:
             out_f.append(f)
             out_c.append(c)
+        while todo:
+            i, j, k = todo.pop()
+            edges = sorted(((math.dist(flat[p], flat[q]), p, q, r) for p, q, r in ((i, j, k), (j, k, i), (k, i, j))), reverse=True)
+            length, p, q, r = edges[0]
+            if length <= longest:
+                out_f.append((i, j, k))
+                out_c.append(c)
+                continue
+            m = middle(p, q)
+            todo += [(p, m, r), (m, q, r)]
     return out_f, out_c
 
 
@@ -121,7 +159,8 @@ def caster(depsgraph, reach=6.0):
     call, which took half an hour for a front logo of a thousand points."""
     trees = []
     for o in bpy.context.scene.objects:
-        if o.type != "MESH" or min((o.matrix_world @ Vector(c)).x for c in o.bound_box) > reach:
+        # Not the solids that cut the openings: they reach ahead of the face.
+        if o.type != "MESH" or o.hide_render or min((o.matrix_world @ Vector(c)).x for c in o.bound_box) > reach:
             continue
         m = o.matrix_world
         inv = m.inverted()
@@ -143,8 +182,9 @@ def caster(depsgraph, reach=6.0):
 
 def build():
     places = SCENE.get("branding") or []
+    laid = []
     for k, b in enumerate(places):
-        flat, faces, colours, width, layers = artwork(os.path.join(SRC, b["file"]))
+        flat, faces, colours, width, layers = lettering(b["text"], b["slant"]) if b.get("text") else artwork(os.path.join(SRC, b["file"]), MAX_EDGE if b["on"] == "front" else MAX_EDGE / 3)
         mats, index = materials_for(colours, b["color"])
         h = b["height"]
         # Stretched across where the measured width differs from the artwork's proportions.
@@ -170,16 +210,33 @@ def build():
                 verts = []
                 for (x, y), layer in zip(flat, layers):
                     X, Y = turned(x, y, flip)
-                    verts.append(Vector((X, sgn * (half_width(Y) + LIFT + layer * STACK), Y)))
+                    verts.append(Vector((X, sgn * (leant(X, Y, half_width(Y)) - b.get("sink", 0.0) - (b.get("inset") or 0) + LIFT + layer * SIDE_STACK), Y)))
                 obj = mesh_from(f"branding {k} {side}", verts, faces if sgn < 0 or flip else [f[::-1] for f in faces], mats, index, smooth=False)
                 link(obj)
-            report("branding", f"{b['file']}", True, f"{len(faces)} faces on the {' and '.join(b['sides'])} side, {width * h * sx:.3f} x {h:.3f} m")
+                laid.append((f"{b['file'] or b['text']} on the {side} side", sgn, verts))
+            report("branding", f"{b['file'] or b['text']}", True, f"{len(faces)} faces on the {' and '.join(b['sides'])} side, {width * h * sx:.3f} x {h:.3f} m")
         elif b["on"] == "flank":
             for side in b["sides"]:
                 flip = side == "far" and b["far"] == "reads"
                 flank(k, b, side, flat, faces if side == "near" or flip else [f[::-1] for f in faces], mats, index, lambda x, y, fl=flip: turned(x, y, fl), layers)
         else:
             front(k, b, flat, faces, mats, index, lambda x, y: turned(x, y, False), layers)
+    if laid:
+        showing(laid)
+
+
+def showing(laid):
+    """Checks that what's laid on the sides stands clear of the body as built, so that it shows."""
+    depsgraph = bpy.context.evaluated_depsgraph_get()
+    trees = [BVHTree.FromObject(bpy.data.objects[car["mesh"]], depsgraph) for car in SCENE["cars"]]
+    sunk = []
+    for name, sgn, verts in laid:
+        some = verts[:: max(1, len(verts) // 80)]
+        hits = [(v, tree.ray_cast(Vector((v.x, sgn * 3.0, v.z)), Vector((0.0, -sgn, 0.0)), 3.0)[0]) for v in some for tree in trees]
+        under = {tuple(v) for v, loc in hits if loc is not None and abs(loc.y) > abs(v.y)}
+        if under:
+            sunk.append(f"{name}: {len(under)} of {len(some)} points")
+    report("branding", "marks on the sides show", not sunk, "; ".join(sunk) or f"{len(laid)} stand clear of the body")
 
 
 def flank(k, b, side, flat, faces, mats, index, turned, layers):
@@ -196,9 +253,9 @@ def flank(k, b, side, flat, faces, mats, index, turned, layers):
             missed += 1
             loc, nn = Vector((X, sgn * half_width(Y), Y)), Vector((0.0, sgn, 0.0))
         nn = nn if nn.y * sgn > 0 else -nn
-        verts.append(loc + nn * (LIFT + layer * STACK))
+        verts.append(loc + nn * (LIFT + layer * FLANK_STACK))
     link(mesh_from(f"branding {k} flank {side}", verts, faces, mats, index, smooth=False))
-    report("branding", f"{b['file']} on the {side} flank", missed == 0, f"{len(verts) - missed} of {len(verts)} points laid on the nose")
+    report("branding", f"{b['file'] or b['text']} on the {side} flank", missed == 0, f"{len(verts) - missed} of {len(verts)} points laid on the nose")
 
 
 def front(k, b, flat, faces, mats, index, turned, layers):
@@ -209,7 +266,7 @@ def front(k, b, flat, faces, mats, index, turned, layers):
     cz, cy = b["at"]
     hit, centre, normal = cast(Vector((-5.0, cz, cy)), Vector((1.0, 0.0, 0.0)))
     if not hit:
-        report("branding", f"{b['file']} on the front", False, f"nothing on the front at [{cz:.3f}, {cy:.3f}]")
+        report("branding", f"{b['file'] or b['text']} on the front", False, f"nothing on the front at [{cz:.3f}, {cy:.3f}]")
         return
     n = normal.normalized()
     if n.x > 0:
@@ -231,5 +288,5 @@ def front(k, b, flat, faces, mats, index, turned, layers):
         nn = nn if nn.dot(n) > 0 else -nn
         verts.append(loc + nn * (LIFT + layer * STACK))
     link(mesh_from(f"branding {k} front", verts, faces, mats, index, smooth=False))
-    report("branding", f"{b['file']} on the front", missed == 0,
+    report("branding", f"{b['file'] or b['text']} on the front", missed == 0,
            f"{len(verts) - missed} of {len(verts)} points laid on the front, centre at x {centre.x:.3f}, face normal {tuple(round(v, 2) for v in n)}")

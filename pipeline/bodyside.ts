@@ -1,7 +1,7 @@
 import type { ClassArt, Form } from '../model/types';
-import { bodyside, nextStartOf } from './layout';
+import { bodyside, carsOf } from './layout';
 import { findings } from './outline';
-import { noseOf } from './shell';
+import { noseOf, section } from './shell';
 
 // Whether everything set into the bodyside sits on the flat of it. The
 // side elevation can't tell: a door drawn half round the cab corner
@@ -22,8 +22,11 @@ export function sideFeatures(art: ClassArt): SideFeature[] {
   const layout = bodyside(art);
   const out: SideFeature[] = [];
   for (const d of layout.doors) {
-    const pad = d.cab ? RAIL : 0;
-    out.push({ name: `${d.cab ? 'cab door' : 'door'} at ${d.x.toFixed(2)} m${d.cab ? ' (with its grab rails)' : ''}`, x0: d.x - d.w / 2 - pad, x1: d.x + d.w / 2 + pad, y0: d.lo, y1: d.hi });
+    const pad = d.rails === 'none' ? 0 : RAIL;
+    out.push({ name: `${d.cab ? 'cab door' : 'door'} at ${d.x.toFixed(2)} m${d.rails === 'none' ? '' : ' (with its grab rails)'}`, x0: d.x - d.w / 2 - pad, x1: d.x + d.w / 2 + pad, y0: d.lo, y1: d.hi });
+  }
+  for (const [car, x0] of carsOf(art)) {
+    for (const r of car.handrails ?? []) out.push({ name: `hand rail at ${(x0 + r.x).toFixed(2)} m`, x0: x0 + r.x - r.w / 2, x1: x0 + r.x + r.w / 2, y0: r.span[0], y1: r.span[1] });
   }
   for (const p of layout.panes) {
     if (Array.isArray(p)) {
@@ -44,6 +47,17 @@ export function flatStart(art: ClassArt, form: Form): (y: number) => number {
   return (y) => n.P(y) + n.Q(y);
 }
 
+/** How far a car end's corner, or the facet it leans in by (shell.ts `leant`), reaches back along the side, at a height. */
+function endsOf(art: ClassArt, form: Form): (y: number) => number {
+  const ends = art.ends;
+  if (!ends) return () => END_CORNER;
+  const { halfWidth } = section(art, form);
+  return (y) => {
+    const reach = ends.top !== undefined ? (ends.top - y) / (ends.top - art.heights.bottom) : ends.corner ? 1 : 1 - (form.width / 2 - halfWidth(y)) / ends.in;
+    return Math.max(END_CORNER, ends.from * Math.min(1, reach));
+  };
+}
+
 /**
  * Records a finding for every feature that isn't on the flat side, with
  * how far it reaches onto the nose's corner or a car end's, and throws if
@@ -51,12 +65,16 @@ export function flatStart(art: ClassArt, form: Form): (y: number) => number {
  */
 export function checkBodyside(art: ClassArt, form: Form) {
   const start = flatStart(art, form);
-  const nextStart = nextStartOf(art);
+  const cars = carsOf(art);
+  const corner = endsOf(art, form);
   const bad: string[] = [];
   let count = 0;
   for (const f of sideFeatures(art)) {
     count++;
-    const lead = f.x0 < art.cab.length;
+    const end = Math.max(...[0, 0.25, 0.5, 0.75, 1].map((t) => corner(f.y0 + (f.y1 - f.y0) * t)));
+    const at = cars.findIndex(([car, x0]) => f.x0 < x0 + car.length);
+    const [car, x0] = cars[at < 0 ? cars.length - 1 : at];
+    const lead = x0 === 0;
     let over = 0;
     let where = '';
     if (lead) {
@@ -65,11 +83,11 @@ export function checkBodyside(art: ClassArt, form: Form) {
         const d = start(y) - f.x0;
         if (d > over) [over, where] = [d, `onto the nose's corner at ${y.toFixed(2)} m up`];
       }
-      const rear = f.x1 - (art.cab.length - END_CORNER);
+      const rear = f.x1 - (art.cab.length - end);
       if (rear > over) [over, where] = [rear, "onto the cab car's rear corner"];
     } else {
-      const front = nextStart + END_CORNER - f.x0;
-      const rear = f.x1 - (nextStart + art.next.length - END_CORNER);
+      const front = x0 + end - f.x0;
+      const rear = f.x1 - (x0 + car.length - end);
       if (front > over) [over, where] = [front, "onto the next car's front corner"];
       if (rear > over) [over, where] = [rear, "onto the next car's rear corner"];
     }

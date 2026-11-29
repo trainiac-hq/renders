@@ -1,5 +1,11 @@
 # Class 395 Javelin, Southeastern: detail checklist
 
+Compared again on 29 November 2026 with the photographs in SOURCES.md, side on and at
+the angle the pictures are drawn from, for Southeastern: dimensions,
+front, doors, windows, paint, marks, underframe and roof. The numbers are in
+`spec.json` with their sources in `trace`. The rows below are from October and
+describe the render of then.
+
 From Commons photos: 395 near Stratford (front three-quarter from above,
 close), 395 007 at Gravesend (front three-quarter, close; read for the
 lamps). Compared against out/renders/395-SE-hero.png, -plate.png and

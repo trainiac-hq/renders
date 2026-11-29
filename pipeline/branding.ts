@@ -1,14 +1,15 @@
-import { copyFileSync, existsSync, readFileSync } from 'node:fs';
+import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import type { Branding, ClassArt, Form, Livery } from '../model/types';
+import { mark } from '../liveries/marks';
+import type { Branding, ClassArt, Form, Lettering, Livery } from '../model/types';
 import { flatStart, sideFeatures } from './bodyside';
-import { nextStartOf } from './layout';
+import { bodyside, carIndex, carsOf } from './layout';
 import { findings } from './outline';
 import { noseHalfWidth } from './shell';
 
-// Logos and wordmarks: the operator's own vector artwork (logos/*.svg),
-// laid on the train where the real one carries it, at its measured size.
+// Logos and wordmarks: vector artwork (logos/*.svg, and the marks
+// liveries/marks.ts makes of them) laid on the train where the real one carries it, at its measured size.
 // Blender builds each from the SVG's curves (blender/branding.py), so it
 // is as sharp in a close-up as in a thumbnail. Here they are placed in
 // the train's coordinates and checked: the artwork exists, and on a side
@@ -16,12 +17,12 @@ import { noseHalfWidth } from './shell';
 // ends, and every door and window (paint can't go over glass or a door's
 // gap).
 
-export const LOGOS = join(import.meta.dir, '..', 'logos');
-
 /** Where Blender lays one piece of branding. */
 export type BrandingPlace = {
-  /** The SVG, copied into the scene's directory. */
-  file: string;
+  /** The SVG, in the scene's directory; or lettering to set instead. */
+  file: string | null;
+  text?: string;
+  slant?: number;
   on: 'side' | 'front' | 'flank';
   /** Its centre: [x along the train, y up] on a side; [z across, y up] on the front. */
   at: [number, number];
@@ -32,6 +33,10 @@ export type BrandingPlace = {
   color: string | null;
   sides: ('near' | 'far')[];
   far: 'reads' | 'mirrored';
+  /** How far in from the bodyside it's laid: a label on a window's glass. */
+  sink?: number;
+  /** On a door's leaf, how far in from the side that stands. */
+  inset?: number;
 };
 
 /** The artwork's width over its height, from its viewBox (or width and height). */
@@ -51,31 +56,43 @@ function corners(cx: number, cy: number, w: number, h: number, degrees: number):
   return [[-w / 2, -h / 2], [w / 2, -h / 2], [w / 2, h / 2], [-w / 2, h / 2]].map(([x, y]) => [cx + x * c - y * s, cy + x * s + y * c]);
 }
 
+/** How wide lettering comes out, for its height: figures, and the space between two groups of them. */
+const letteringWidth = (text: string, height: number) => [...text].reduce((w, c) => w + (c === ' ' ? 0.4 : 0.87), 0) * height;
+
+/** One piece's artwork: its SVG written into `dir`, or the lettering to set; null where there is none of its name. */
+function artworkOf(item: Branding | Lettering, k: number, dir: string): { name: string; w: number; what: Pick<BrandingPlace, 'file' | 'text' | 'slant'> } | null {
+  if ('text' in item) return { name: `"${item.text}"`, w: letteringWidth(item.text, item.height), what: { file: null, text: item.text, slant: item.slant ?? 0 } };
+  const svg = mark(item.logo);
+  if (svg === null) return null;
+  const file = `logo-${k}-${item.logo}.svg`;
+  writeFileSync(join(dir, file), svg);
+  return { name: `${item.logo} (${k})`, w: item.width ?? item.height * aspect(svg), what: { file } };
+}
+
 /**
- * The livery's branding placed on this class, its SVGs copied into `dir`.
+ * The livery's branding placed on this class, its SVGs written into `dir`.
  * Throws (and records a finding) for a missing artwork or one that leaves
  * the flat bodyside or overlaps a door or window.
  */
 export function placeBranding(art: ClassArt, form: Form, livery: Livery, dir: string): BrandingPlace[] {
-  const items = livery.branding ?? [];
+  const items: (Branding | Lettering)[] = [...(livery.branding ?? []), ...(livery.numbers ?? [])];
   if (!items.length) return [];
-  const nextStart = nextStartOf(art);
+  const cars = carsOf(art);
   const start = flatStart(art, form);
   const features = sideFeatures(art);
+  const layout = bodyside(art);
   const halfWidth = noseHalfWidth(art, form);
   const h = art.heights;
   const bad: string[] = [];
   const out: BrandingPlace[] = [];
-  items.forEach((b: Branding, k) => {
-    const name = `${b.logo} (${k})`;
-    const src = join(LOGOS, `${b.logo}.svg`);
-    if (!existsSync(src)) {
-      bad.push(`${name}: no logos/${b.logo}.svg`);
+  items.forEach((item, k) => {
+    const found = artworkOf(item, k, dir);
+    if (!found) {
+      bad.push(`${(item as Branding).logo} (${k}): no logos/${(item as Branding).logo}.svg`);
       return;
     }
-    const w = b.width ?? b.height * aspect(readFileSync(src, 'utf8'));
-    const file = `logo-${k}-${b.logo}.svg`;
-    copyFileSync(src, join(dir, file));
+    const { name, w, what } = found;
+    const b: Omit<Branding, 'logo'> = item;
     const on = b.on ?? 'side';
     const rotate = b.rotate ?? 0;
     if (on === 'flank') {
@@ -83,14 +100,26 @@ export function placeBranding(art: ClassArt, form: Form, livery: Livery, dir: st
       const [cx, cy] = b.at;
       const box = corners(cx, cy, w, b.height, rotate);
       const ys = box.map((p) => p[1]);
-      if ((b.car ?? 'cab') !== 'cab') bad.push(`${name}: a flank logo goes on the leading car`);
+      if (carIndex(b.car) !== 0) bad.push(`${name}: a flank logo goes on the leading car`);
       if (Math.min(...ys) < h.bottom - 0.3 || Math.max(...ys) > h.cantrail) bad.push(`${name} runs off the nose's flank`);
       const sides = b.sides === 'near' ? ['near'] : b.sides === 'far' ? ['far'] : ['near', 'far'];
-      out.push({ file, on, at: [cx, cy], height: b.height, width: b.width ?? null, rotate, color: b.color ?? null, sides: sides as ('near' | 'far')[], far: b.far ?? 'reads' });
+      out.push({ ...what, on, at: [cx, cy], height: b.height, width: b.width ?? null, rotate, color: b.color ?? null, sides: sides as ('near' | 'far')[], far: b.far ?? 'reads' });
+    } else if (on === 'door') {
+      // On a passenger door: inside one leaf, clear of its window, as far in as the leaf stands.
+      const [, x0] = cars[carIndex(b.car)];
+      const box = corners(x0 + b.at[0], b.at[1], w, b.height, rotate);
+      const [bx0, bx1] = [Math.min(...box.map((p) => p[0])), Math.max(...box.map((p) => p[0]))];
+      const [by0, by1] = [Math.min(...box.map((p) => p[1])), Math.max(...box.map((p) => p[1]))];
+      const door = layout.doors.find((d) => !d.cab && bx0 > d.x - d.w / 2 && bx1 < d.x + d.w / 2 && by0 > d.lo && by1 < d.hi && (d.leaves === 1 || bx1 < d.x || bx0 > d.x));
+      if (!door) bad.push(`${name} isn't inside a door's leaf`);
+      for (const f of features) {
+        if (f.name.startsWith('window') && f.x0 < bx1 && f.x1 > bx0 && f.y0 < by1 && f.y1 > by0) bad.push(`${name} overlaps the ${f.name}`);
+      }
+      const sides = b.sides === 'near' ? ['near'] : b.sides === 'far' ? ['far'] : ['near', 'far'];
+      out.push({ ...what, on: 'side', inset: door?.recess ?? 0, at: [x0 + b.at[0], b.at[1]], height: b.height, width: b.width ?? null, rotate, color: b.color ?? null, sides: sides as ('near' | 'far')[], far: b.far ?? 'reads' });
     } else if (on === 'side') {
-      const lead = (b.car ?? 'cab') === 'cab';
-      const x0 = lead ? 0 : nextStart;
-      const length = lead ? art.cab.length : art.next.length;
+      const lead = carIndex(b.car) === 0;
+      const [{ length }, x0] = cars[carIndex(b.car)];
       const [cx, cy] = [x0 + b.at[0], b.at[1]];
       const box = corners(cx, cy, w, b.height, rotate);
       const xs = box.map((p) => p[0]);
@@ -105,17 +134,18 @@ export function placeBranding(art: ClassArt, form: Form, livery: Livery, dir: st
       if (bx1 > x0 + length - 0.12) bad.push(`${name} reaches onto the car's rear corner`);
       if (by0 < h.bottom || by1 > h.cantrail) bad.push(`${name} runs off the bodyside (${by0.toFixed(2)} to ${by1.toFixed(2)} m up; the side runs ${h.bottom} to ${h.cantrail})`);
       for (const f of features) {
+        if (b.glass !== undefined && f.name.startsWith('window')) continue;
         if (f.x0 < bx1 && f.x1 > bx0 && f.y0 < by1 && f.y1 > by0) bad.push(`${name} overlaps the ${f.name}`);
       }
       const sides = b.sides === 'near' ? ['near'] : b.sides === 'far' ? ['far'] : ['near', 'far'];
-      out.push({ file, on, at: [cx, cy], height: b.height, width: b.width ?? null, rotate, color: b.color ?? null, sides: sides as ('near' | 'far')[], far: b.far ?? 'reads' });
+      out.push({ ...what, on, at: [cx, cy], height: b.height, width: b.width ?? null, rotate, color: b.color ?? null, sides: sides as ('near' | 'far')[], far: b.far ?? 'reads', ...('glass' in b && b.glass !== undefined ? { sink: b.glass } : {}) });
     } else {
       const [u, y] = b.at;
       const hw = halfWidth(Math.min(y, h.cantrail));
       const z = (u - 0.5) * 2 * hw;
       const box = corners(z, y, w, b.height, rotate);
       if (box.some(([zz, yy]) => Math.abs(zz) > halfWidth(Math.min(yy, h.cantrail)) - 0.02)) bad.push(`${name} runs off the front's edge`);
-      out.push({ file, on, at: [z, y], height: b.height, width: b.width ?? null, rotate, color: b.color ?? null, sides: ['near'], far: 'reads' });
+      out.push({ ...what, on, at: [z, y], height: b.height, width: b.width ?? null, rotate, color: b.color ?? null, sides: ['near'], far: 'reads' });
     }
   });
   findings.push({

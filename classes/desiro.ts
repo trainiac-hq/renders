@@ -1,6 +1,6 @@
 import type { ClassArt, Face, Form, Pt } from '../model/types';
 import { rrect } from '../model/shapes';
-import { carOf, faceU, mirror, type CarSpec } from '../model/spec';
+import { besides, carOf, faceU, mirror, type CarSpec } from '../model/spec';
 import spec444 from './444/spec.json';
 import spec350 from './350/spec.json';
 import spec360 from './360/spec.json';
@@ -39,11 +39,12 @@ function leaning(pts: Pt[], b: Box): Pt[] {
 type GangwayModel = {
   face: {
     halfWidth: number;
-    surround: Box & { rOuterTop: number; r: number };
+    /** With `path`, the right half's outline itself, as with the panel and the strip. */
+    surround: Box & { rOuterTop: number; r: number; path?: Pt[] };
     glass: Box & { r: number };
-    panel: Box & { rOuterBottom: number };
+    panel: Box & { rOuterBottom: number; path?: Pt[] };
     /** Up the outer edge; with `curveFrom`, its inner edge curves out from that height to meet the outer edge at the top. */
-    strip: Box & { rTop: number; curveFrom?: number };
+    strip: Box & { rTop: number; curveFrom?: number; path?: Pt[] };
     lamps: { head: Lamp; marker?: Lamp; tail: Lamp; ring: number };
     gangwayFrame: { half: number; lo: number; hi: number; r: number; depth: number; color: string; bellows?: string; rake?: number };
     gangwayDoor: { half: number; lo: number; hi: number; seams: number[]; lowerTo: number | null };
@@ -61,7 +62,7 @@ type GangwayModel = {
     number: { text: string; m: number; y: number; height: number; weight?: 'regular' | 'light' };
     wiper: { pivot: number[]; tip: number[] };
   };
-  livery: { yellow: string; orange?: string };
+  livery: { yellow: string; orange?: string; dome?: string };
 };
 
 /** A round outline about a centre, for a lamp's black ring. */
@@ -140,10 +141,10 @@ export function desiroGangway(spec: { model: unknown }, family: ClassArt['family
     depth: 1.7,
     bottom: 0.4,
     panels: [
-      ...both(rrect(pn.inner, pn.lo, pn.outer, pn.hi, [0.04, 0.02, 0, pn.rOuterBottom])),
-      ...both(st.curveFrom === undefined ? rrect(st.inner, st.lo, st.outer, st.hi, [0, st.rTop * 0.6, st.rTop, 0]) : strip(st, st.curveFrom)),
+      ...both(pn.path ?? rrect(pn.inner, pn.lo, pn.outer, pn.hi, [0.04, 0.02, 0, pn.rOuterBottom])),
+      ...both(st.path ? st.path : st.curveFrom === undefined ? rrect(st.inner, st.lo, st.outer, st.hi, [0, st.rTop * 0.6, st.rTop, 0]) : strip(st, st.curveFrom)),
     ],
-    dark: both(leaning(rrect(s.inner, s.lo, s.outer, s.hi, [s.r, s.r, s.rOuterTop, s.r]), s)),
+    dark: both(s.path ?? leaning(rrect(s.inner, s.lo, s.outer, s.hi, [s.r, s.r, s.rOuterTop, s.r]), s)),
     screens: both(leaning(rrect(g.inner, g.lo, g.outer, g.hi, [g.r, g.r, s.rOuterTop * 0.7, g.r]), g)),
     lights: lamps.flatMap((l) => both(ring(l.m, l.y, l.r + f.lamps.ring))),
     lampUnits: lamps.flatMap((l) => [
@@ -181,6 +182,7 @@ export function desiroGangway(spec: { model: unknown }, family: ClassArt['family
     windowRadius: m.windowRadius,
     wheel: m.wheel,
     wheelbase: m.wheelbase,
+    ...besides(m),
     cab: carOf(m.cab as unknown as CarSpec),
     next: carOf(m.next as unknown as CarSpec),
   };
@@ -192,7 +194,8 @@ export const class350: ClassArt = desiroGangway(spec350);
 export const class380: ClassArt = desiroGangway(spec380);
 
 type FlatModel = typeof spec360.model & {
-  face: { housing?: number[][]; lamps: { marker?: { m: number; y: number; r: number }; ring?: number }; number?: { text: string; m: number; y: number; height: number } };
+  nose: { glazing?: number[][][] };
+  face: { panel: { /** Right half, from the foot's middle up to the top's. */ outline?: number[][] }; housing?: number[][]; /** More painted areas, under the orange line. */ shapes?: { pts: number[][]; color: string }[]; lampBack?: string; lamps: { marker?: { m: number; y: number; r: number }; ring?: number }; number?: { text: string; m: number; y: number; height: number } };
 };
 
 /**
@@ -217,12 +220,12 @@ export function desiroFlat(spec: { model: unknown }, family: ClassArt['family'] 
   ];
   const both = (pts: Pt[]) => [u(pts), u(mirror(pts))];
   // One housing a side holding its lamps (the 185's teardrop), or each lamp in its own black ring.
-  const housing = f.housing?.map(([x, y]) => [x, y] as Pt);
+  const housing = f.housing?.map(([x, y, corner]) => (corner ? [x, y, 1] : [x, y]) as Pt);
   const face: Face = {
     depth: 1.6,
     bottom: 0.4,
-    panel: u(rrect(-1.5, pn.lo, 1.5, pn.hi, [pn.rBottom, 0, 0, pn.rBottom])),
-    dark: [u(f.surround.map(([x, y]) => [x, y] as Pt))],
+    panel: pn.outline ? u([...pn.outline, ...mirror(pn.outline as unknown as Pt[])] as Pt[]) : u(rrect(-1.5, pn.lo, 1.5, pn.hi, [pn.rBottom, 0, 0, pn.rBottom])),
+    dark: [u(f.surround.map(([x, y, corner]) => (corner ? [x, y, 1] : [x, y]) as Pt))],
     screens: [
       u(rrect(g.left[0], g.lo, g.left[1], g.hi, [g.r, g.rOuterTop, g.r, g.r])),
       u(rrect(g.right[0], g.lo, g.right[1], g.hi, [g.r, g.r, g.rOuterTop, g.r])),
@@ -235,20 +238,23 @@ export function desiroFlat(spec: { model: unknown }, family: ClassArt['family'] 
     shapes: [
       { pts: u(rrect(-1.5, 0.2, 1.5, f.lower.top, [0, 0, 0, 0])), color: 'under' },
       ...lowerFront(f.lower as GangwayModel['face']['lower']).map(([pts, color]) => ({ pts: u(pts), color })),
+      ...(f.shapes ?? []).map((sh) => ({ pts: u(sh.pts as unknown as Pt[]), color: (lv as unknown as Record<string, string>)[sh.color] ?? sh.color })),
       { pts: u(rrect(-1.5, f.topLine.lo, 1.5, f.topLine.hi, [0, 0, 0, 0])), color: lv.orange },
     ],
     wipers: f.wipers.map((w) => ({ pivot: at(w.pivot[0], w.pivot[1]), tip: at(w.tip[0], w.tip[1]) })),
     ...(f.number ? { number: { text: f.number.text, at: at(f.number.m, f.number.y), height: f.number.height, color: '#1A1A1A' } } : {}),
     lampRim: housing ? 'chrome' : 'black',
+    ...(f.lampBack ? { lampBack: f.lampBack } : {}),
   };
   return {
     family,
-    nose: { profile: m.nose.profile as unknown as Pt[], face },
+    nose: { profile: m.nose.profile as unknown as Pt[], face, ...(m.nose.glazing ? { glazing: m.nose.glazing.map((g) => g as unknown as Pt[]) } : {}) },
     form: { ...(m.form as unknown as Form), glazing: 'bonded' },
     heights: { ...m.heights, window: m.heights.window as [number, number] },
     windowRadius: m.windowRadius,
     wheel: m.wheel,
     wheelbase: m.wheelbase,
+    ...besides(m),
     cab: carOf(m.cab as unknown as CarSpec),
     next: carOf(m.next as unknown as CarSpec),
   };
@@ -259,6 +265,8 @@ export const class185: ClassArt = desiroFlat(spec185);
 
 type CityModel = typeof spec700.model & {
   face: {
+    /** The dark opening the coupler stands in, and how far back it goes from the panel over it. */
+    lower: { depth?: number };
     door?: { half: number; lo: number; hi: number; window?: number[] };
     number: { color?: string; weight?: 'regular' | 'light' };
     /** The lamp pod as measured, right half ([m, y], third element 1 = sharp): a slanted quadrilateral with a rounded outer end. */
@@ -284,6 +292,26 @@ function tapered(pts: Pt[], half: number, halfLo: number | undefined, lo: number
     return (p.length === 3 ? [x, p[1], 1] : [x, p[1]]) as Pt;
   });
 }
+
+/**
+ * The Desiro City's front: the yellow panel and the coupler stand back
+ * between two bumpers (700121, 700040: about 0.35 m at their foot, meeting
+ * the screen's foot at 1.9 m).
+ */
+const CITY: Form = {
+  width: 2.75,
+  tumblehome: 0.1,
+  setback: [[0, 0.22]],
+  squareness: 6,
+  // The valance runs back to the cab door's front edge (717016, 717023).
+  chin: { to: 1.85, ramp: 0.42 },
+  hollow: {
+    depth: [[0.5, 0.34], [1.0, 0.38], [1.3, 0.36], [1.46, 0.28], [1.6, 0.18], [1.75, 0.07], [1.88, 0]],
+    half: [[0.5, 0.6], [1.1, 0.615], [1.437, 0.708], [1.7, 0.798], [1.88, 0.858]],
+    ease: 0.06,
+    cut: true,
+  },
+};
 
 /**
  * The Desiro City: a long raked nose, one black mask round a single
@@ -357,8 +385,10 @@ export function desiroCity(spec: { model: unknown }, family: ClassArt['family'] 
       { kind: l.kind, at: at(-l.m, l.y), r: l.r },
       { kind: l.kind, at: at(l.m, l.y), r: l.r },
     ]),
+    ...(lower.depth ? { recesses: [{ outline: u(rrect(-lower.half, lower.lo - 0.06, lower.half, lower.hi, [0.02, 0.05, 0.05, 0.02])), depth: lower.depth }] } : {}),
     shapes: [
       { pts: u(rrect(-lower.half, lower.lo, lower.half, lower.hi, [0.08, 0.04, 0.04, 0.08])), color: 'under' },
+      ...(lv.dome ? [{ pts: u(rrect(-1.5, f.topLine.hi, 1.5, m.heights.roof + 0.1, [0, 0, 0, 0])), color: lv.dome }] : []),
       { pts: u(rrect(-1.5, f.topLine.lo, 1.5, f.topLine.hi, [0, 0, 0, 0])), color: lv.orange },
     ],
     wipers: [{ pivot: at(w.pivot[0], w.pivot[1]), tip: at(w.tip[0], w.tip[1]) }],
@@ -374,6 +404,8 @@ export function desiroCity(spec: { model: unknown }, family: ClassArt['family'] 
     windowRadius: m.windowRadius,
     wheel: m.wheel,
     wheelbase: m.wheelbase,
+    ...besides(m),
+    form: CITY,
     cab: carOf(m.cab as unknown as CarSpec),
     next: carOf(m.next as unknown as CarSpec),
   };

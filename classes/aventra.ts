@@ -1,6 +1,6 @@
 import type { ClassArt, Face, Form, Pt } from '../model/types';
 import { rrect } from '../model/shapes';
-import { carOf, faceU, mirror, type CarSpec } from '../model/spec';
+import { besides, carOf, faceU, mirror, type CarSpec } from '../model/spec';
 import spec345 from './345/spec.json';
 import spec710 from './710/spec.json';
 import spec701 from './701/spec.json';
@@ -159,6 +159,7 @@ export function aventra(m: AventraSpec, family: ClassArt['family'] = 'aventra'):
     ...(m.windowRadius !== undefined ? { windowRadius: m.windowRadius } : {}),
     wheel: m.wheel,
     wheelbase: m.wheelbase,
+    ...besides(m),
     cab: { ...carOf(m.cab), ...under(m.cab) },
     next: { ...carOf(m.next), ...under(m.next) },
   };
@@ -176,5 +177,5 @@ export const class701: ClassArt = aventra(spec701.model as unknown as AventraSpe
 /** Greater Anglia's and c2c's 720 as measured (classes/720/spec.json). */
 export const class720: ClassArt = aventra(spec720.model as unknown as AventraSpec);
 
-/** London Northwestern's 730/2 as measured (classes/730/spec.json). */
+/** West Midlands Railway's 730/0 as measured (classes/730/spec.json). */
 export const class730: ClassArt = aventra(spec730.model as unknown as AventraSpec);

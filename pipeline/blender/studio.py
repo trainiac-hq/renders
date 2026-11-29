@@ -13,7 +13,12 @@ from mathutils import Vector
 from body import box, link
 from common import DEBUG, SCENE, TRACK, Graph, new_material, output, principled, report, srgb
 
-HDRI = os.environ.get("TRAIN_HDRI", "city")
+# How bright the sky all round, the light on the running gear, the floor's own sky, what is reflected and the sky over the roof are.
+AMBIENT = float(os.environ.get("TRAIN_AMBIENT", "0.45"))
+GEAR_LIGHT = float(os.environ.get("TRAIN_GEAR_LIGHT", "900"))
+FLOOR_SKY = float(os.environ.get("TRAIN_FLOOR_SKY", "30000"))
+REFLECTION = float(os.environ.get("TRAIN_REFLECTION", "0.3"))
+OVERHEAD = float(os.environ.get("TRAIN_OVERHEAD", "4200"))
 
 
 def area(name, location, target, size, power, colour=(1, 1, 1)):
@@ -32,37 +37,82 @@ def area(name, location, target, size, power, colour=(1, 1, 1)):
     return link(obj)
 
 
-def lights():
+def collect(name, objects):
+    c = bpy.data.collections.new(name)
+    for obj in objects:
+        c.objects.link(obj)
+    return c
+
+
+def lights(gear):
+    """The lights, all soft. `gear` is what hangs under the floor: in the
+    train's own shade, so it has a light of its own, low down in front,
+    or it would be a black bar on white and nothing at all on black."""
     mid = (SCENE["extent"][0] + SCENE["extent"][1]) / 2
     key = area("key", (mid - 30, -28, 18), (mid - 6, 0, 1.5), (30, 20), 9000, (1.0, 0.97, 0.93))
     fill = area("fill", (mid, -40, 3), (mid, 0, 2), (60, 10), 3500, (0.94, 0.97, 1.0))
     rim = area("rim", (mid + 10, 25, 12), (mid, 0, 2), (60, 10), 2000)
-    area("overhead", (mid, 0, 12), (mid, 0, 0), (60, 10), 3500)
-    # The shadow on the floor comes only from overhead and the sky, so it
-    # gathers softly under the train rather than being thrown aside.
-    lit = bpy.data.collections.new("lit")
-    for obj in bpy.context.scene.objects:
-        if obj.type in {"MESH", "CURVE"} and not obj.is_shadow_catcher:
-            lit.objects.link(obj)
-    for light in (key, fill, rim):
+    over = area("overhead", (mid, 0, 12), (mid, 0, 0), (60, 10), OVERHEAD)
+    low = area("low", (mid - 4, -9, 1.6), (mid, 0, 0.5), (60, 2.4), GEAR_LIGHT, (1.0, 0.97, 0.94))
+    train = [o for o in bpy.context.scene.objects if o.type in {"MESH", "CURVE"} and not o.is_shadow_catcher]
+    lit, under = collect("lit", train), collect("under", gear)
+    for light in (key, fill, rim, over):
         light.light_linking.receiver_collection = lit
+    low.light_linking.receiver_collection = under
+    # The floor has a sky of its own, wide and high, so the shadow gathers
+    # under the train and thins out evenly, with no edge of a lamp in it.
+    sky = area("floor sky", (mid, 0, 30), (mid, 0, 0), (110, 80), FLOOR_SKY)
+    sky.light_linking.receiver_collection = collect("floor", [o for o in bpy.context.scene.objects if o.is_shadow_catcher])
+    sky.light_linking.blocker_collection = collect("blockers", train)
+    world()
 
-    world = bpy.data.worlds.new("studio")
-    bpy.context.scene.world = world
-    g = Graph(world.node_tree)
+
+def light_up(objects):
+    """Lets objects made after the lights (logos) be lit by them too."""
+    for obj in objects:
+        if obj.type in {"MESH", "CURVE"}:
+            bpy.data.collections["lit"].objects.link(obj)
+
+
+def world():
+    """What lights and reflects from all round, the same at every point of
+    the compass, so shadows gather evenly: for light, an overcast sky over
+    pale ground; for reflections, an open-air horizon, so glass and paint
+    read the same on every train."""
+    w = bpy.data.worlds.new("studio")
+    bpy.context.scene.world = w
+    g = Graph(w.node_tree)
     g.nodes.clear()
-    env = g.node("ShaderNodeTexEnvironment")
-    folder = bpy.utils.system_resource("DATAFILES", path=os.path.join("studiolights", "world"))
-    env.image = bpy.data.images.load(os.path.join(folder, f"{HDRI}.exr"))
-    mapping = g.node("ShaderNodeMapping")
-    mapping.inputs["Rotation"].default_value = (0, 0, math.radians(200))
-    g.link(g.node("ShaderNodeTexCoord").outputs["Generated"], mapping.inputs["Vector"])
-    g.link(mapping.outputs[0], env.inputs["Vector"])
-    bg = g.node("ShaderNodeBackground")
-    bg.inputs["Strength"].default_value = 0.7
-    g.link(env.outputs["Color"], bg.inputs["Color"])
+    up = g.node("ShaderNodeSeparateXYZ")
+    g.link(g.node("ShaderNodeTexCoord").outputs["Generated"], up.inputs[0])
+    height = g.math("ADD", 0.5, g.math("MULTIPLY", up.outputs["Z"], 0.5))
+
+    def sky(stops, strength):
+        """A background by the sine of the angle above the horizon."""
+        ramp = g.node("ShaderNodeValToRGB")
+        g.link(height, ramp.inputs[0])
+        els = ramp.color_ramp.elements
+        for k, (z, c) in enumerate(stops):
+            e = els[k] if k < 2 else els.new((z + 1) / 2)
+            e.position = (z + 1) / 2
+            e.color = (*c, 1)
+        bg = g.node("ShaderNodeBackground")
+        bg.inputs["Strength"].default_value = strength
+        g.link(ramp.outputs["Color"], bg.inputs["Color"])
+        return bg.outputs[0]
+
+    ambient = sky([(-1.0, (0.30, 0.30, 0.30)), (0.0, (0.55, 0.55, 0.56)), (0.25, (0.8, 0.82, 0.85)), (1.0, (1.0, 1.0, 1.0))], AMBIENT)
+    # Lit ballast and platform below (brighter than the train's shaded side,
+    # since they face the sky), a treeline, sky brightest just above it.
+    mirrored = sky([(-1.0, (0.07, 0.07, 0.07)), (-0.35, (0.21, 0.205, 0.195)), (-0.05, (0.37, 0.36, 0.345)), (-0.005, (0.40, 0.39, 0.375)),
+                    (0.015, (0.16, 0.165, 0.16)), (0.075, (0.20, 0.205, 0.205)), (0.13, (0.70, 0.74, 0.78)), (0.4, (0.68, 0.74, 0.82)),
+                    (0.8, (0.58, 0.63, 0.71)), (1.0, (0.7, 0.74, 0.8))], REFLECTION)
+    pick = g.node("ShaderNodeMixShader")
+    g.link(g.node("ShaderNodeLightPath").outputs["Is Glossy Ray"], pick.inputs[0])
+    g.link(ambient, pick.inputs[1])
+    g.link(mirrored, pick.inputs[2])
     out = g.node("ShaderNodeOutputWorld")
-    g.link(bg.outputs[0], out.inputs[0])
+    g.link(pick.outputs[0], out.inputs[0])
 
 
 # --- The ground ---------------------------------------------------------------------------
@@ -139,12 +189,15 @@ def ground():
     floor = bpy.context.active_object
     floor.scale = (x1 - x0 + 60, 80, 1)
     floor.is_shadow_catcher = True
+    # Reflections see the world's ground, the same under every train, not this.
+    floor.visible_glossy = False
     floor.data.materials.append(catcher_material())
 
 
 # How far in from each edge of the frame the shadow fades to nothing, in
-# pixels of the finished render.
-SHADOW_FADE_PX = 24
+# pixels of the finished render: under the train's end and where the train
+# leaves the picture over long enough to look like a shadow's own edge.
+SHADOW_FADE_PX = {"left": 64, "right": 72, "foot": 24, "top": 24}
 # How much wider than the picture, all round, it is rendered before being
 # cropped, in pixels of the finished render: the denoiser leaves junk along
 # the edges of what it denoises (alpha up to 50 in a corner, where there
@@ -163,19 +216,18 @@ def catcher_material():
     window = g.node("ShaderNodeSeparateXYZ")
     g.link(g.node("ShaderNodeTexCoord").outputs["Window"], window.inputs[0])
     shown = 1.0
-    for axis in ("x", "y"):
+    x, y = window.outputs["X"], window.outputs["Y"]
+    for edge, distance in (("left", x), ("right", g.math("SUBTRACT", 1.0, x)), ("foot", y), ("top", g.math("SUBTRACT", 1.0, y))):
         # No fade until a view places one.
-        start = g.node("ShaderNodeValue", name=f"fade {axis} start").outputs[0]
+        start = g.node("ShaderNodeValue", name=f"fade {edge} start").outputs[0]
         start.default_value = -1.0
-        end = g.node("ShaderNodeValue", name=f"fade {axis} end").outputs[0]
+        end = g.node("ShaderNodeValue", name=f"fade {edge} end").outputs[0]
         end.default_value = -0.5
-        coord = window.outputs[axis.upper()]
-        for distance in (coord, g.math("SUBTRACT", 1.0, coord)):
-            ramp = g.node("ShaderNodeMapRange", interpolation_type="SMOOTHSTEP")
-            g.link(start, ramp.inputs["From Min"])
-            g.link(end, ramp.inputs["From Max"])
-            g.link(distance, ramp.inputs["Value"])
-            shown = g.math("MULTIPLY", shown, ramp.outputs[0])
+        ramp = g.node("ShaderNodeMapRange", interpolation_type="SMOOTHSTEP")
+        g.link(start, ramp.inputs["From Min"])
+        g.link(end, ramp.inputs["From Max"])
+        g.link(distance, ramp.inputs["Value"])
+        shown = g.math("MULTIPLY", shown, ramp.outputs[0])
     camera_ray = g.node("ShaderNodeLightPath").outputs["Is Camera Ray"]
     shown = g.math("SUBTRACT", 1.0, g.math("MULTIPLY", camera_ray, g.math("SUBTRACT", 1.0, shown)))
     mix = g.node("ShaderNodeMixShader")
@@ -193,10 +245,10 @@ def set_shadow_fade(width, height, margin=0):
     m = bpy.data.materials.get("shadow catcher")
     if m is None:
         return
-    for axis, size in (("x", width), ("y", height)):
-        full = size + 2 * margin
-        m.node_tree.nodes[f"fade {axis} start"].outputs[0].default_value = margin / full
-        m.node_tree.nodes[f"fade {axis} end"].outputs[0].default_value = (margin + SHADOW_FADE_PX) / full
+    for edge, fade in SHADOW_FADE_PX.items():
+        full = (width if edge in ("left", "right") else height) + 2 * margin
+        m.node_tree.nodes[f"fade {edge} start"].outputs[0].default_value = margin / full
+        m.node_tree.nodes[f"fade {edge} end"].outputs[0].default_value = (margin + fade) / full
 
 
 class overscan:
@@ -235,9 +287,74 @@ def read_png(path):
     return px
 
 
-def finish(path, factor, margin):
+# A lit lamp's glow: how strong it is at the lamp and round it, and how far each reaches, in lamp radii.
+GLOW = ((0.5, 1.1), (0.12, 3.0))
+GLOW_COLOUR = (1.0, 0.985, 0.95)
+
+
+def glows(cam, heads):
+    """Each head lamp the camera sees, as (x, y, radius, strength): px from the top left of the picture."""
+    from bpy_extras.object_utils import world_to_camera_view
+    scene = bpy.context.scene
+    bpy.context.view_layer.update()
+    w, h = scene.render.resolution_x, scene.render.resolution_y
+    seen, eye = [], cam.matrix_world.translation
+    for centre, normal, r in heads:
+        to = (eye - centre).normalized()
+        facing = normal.dot(to)
+        if facing < 0.05 or scene.ray_cast(bpy.context.evaluated_depsgraph_get(), centre + normal * 0.03, to)[0]:
+            continue
+        at = world_to_camera_view(scene, cam, centre)
+        seen.append((at.x * w, (1 - at.y) * h, r * w * cam.data.lens / cam.data.sensor_width / at.z, facing ** 0.5))
+    return seen
+
+
+def glow(px, lamps):
+    """Light round each lamp, laid over the picture as a lens would see it: it brightens what's there and shows over nothing too."""
+    h, w = px.shape[:2]
+    ys, xs = np.mgrid[0:h, 0:w] + 0.5
+    light = np.zeros((h, w))
+    for x, y, r, strength in lamps:
+        d2 = (xs - x) ** 2 + (ys - y) ** 2
+        light = np.maximum(light, strength * sum(s * np.exp(-d2 / (reach * r) ** 2) for s, reach in GLOW))
+    light = light[..., None]
+    a = px[..., 3:]
+    alpha = a + light * (1 - a)
+    colour = px[..., :3] * a * (1 - light) + np.array(GLOW_COLOUR) * light
+    return np.concatenate([np.where(alpha > 0, colour / np.maximum(alpha, 1e-8), 0), alpha], axis=-1).clip(0, 1)
+
+
+# How much crisper a picture is made after it's scaled down, and over how far (px).
+SHARPEN, SHARPEN_PX = float(os.environ.get("TRAIN_SHARPEN", "0.4")), 0.7
+
+
+def sharpened(px):
+    """The picture with each colour pushed away from what's round it. Only
+    the train's own colours count, weighted by how solid they are, so its
+    outline gets no halo."""
+    reach = int(3 * SHARPEN_PX) + 1
+    k = np.exp(-(np.arange(-reach, reach + 1) ** 2) / (2 * SHARPEN_PX**2))
+    k /= k.sum()
+
+    def blur(c):
+        c = np.pad(c, reach, mode="edge")
+        c = np.apply_along_axis(lambda r: np.convolve(r, k, mode="valid"), 1, c)
+        return np.apply_along_axis(lambda r: np.convolve(r, k, mode="valid"), 0, c)
+
+    a = px[..., 3]
+    round_a = np.maximum(blur(a), 1e-3)
+    out = px.copy()
+    for i in range(3):
+        mean = blur(px[..., i] * a) / round_a
+        out[..., i] = (px[..., i] + SHARPEN * (px[..., i] - mean)).clip(0, 1)
+    out[..., :3] = np.where(px[..., 3:] > 0, out[..., :3], 0)
+    return out
+
+
+def finish(path, factor, margin, lamps=()):
     """Crops the overscan border off a render and scales it down by a whole
-    factor, averaging each block with its colour weighted by alpha."""
+    factor, averaging each block with its colour weighted by alpha, then
+    crispens it and lights the lamps."""
     px = read_png(path)
     cut = margin * factor
     if cut:
@@ -247,6 +364,10 @@ def finish(path, factor, margin):
     blocks = np.concatenate([px[..., :3] * alpha, alpha], axis=-1).reshape(h, factor, w, factor, 4).mean(axis=(1, 3))
     a = blocks[..., 3:]
     blocks[..., :3] = np.where(a > 0, blocks[..., :3] / np.maximum(a, 1e-8), 0)
+    if SHARPEN:
+        blocks = sharpened(blocks)
+    if lamps:
+        blocks = glow(blocks, lamps)
     img = bpy.data.images.new("finished", w, h, alpha=True)
     img.pixels.foreach_set(np.ascontiguousarray(blocks[::-1]).ravel())
     img.filepath_raw = path
@@ -258,8 +379,8 @@ def finish(path, factor, margin):
 def train_mask(path):
     """Renders the frame again with only the train in it, flat and quick,
     and returns where the train is: the shadow is whatever else has alpha.
-    Widened by a pixel, since this pass and the render anti-alias the
-    silhouette a little differently."""
+    Widened by two pixels, since this pass and the render anti-alias the
+    silhouette a little differently and the render is sharpened."""
     scene = bpy.context.scene
     keep = scene.render.filepath
     with flat_albedo():
@@ -267,12 +388,14 @@ def train_mask(path):
         bpy.ops.render.render(write_still=True)
     scene.render.filepath = keep
     train = read_png(path)[..., 3] > 0
-    grown = train.copy()
-    grown[1:] |= train[:-1]
-    grown[:-1] |= train[1:]
-    grown[:, 1:] |= train[:, :-1]
-    grown[:, :-1] |= train[:, 1:]
-    return grown
+    for _ in range(2):
+        grown = train.copy()
+        grown[1:] |= train[:-1]
+        grown[:-1] |= train[1:]
+        grown[:, 1:] |= train[:, :-1]
+        grown[:, :-1] |= train[:, 1:]
+        train = grown
+    return train
 
 
 # The most alpha the shadow may have where it meets the frame's edge, out
@@ -458,6 +581,61 @@ class flat_albedo:
          scene.cycles.samples, scene.cycles.use_denoising) = self.keep
 
 
+# A hero's train starts this far in from the left, with at least this much above and below it (less where a pantograph stands up), px.
+HERO_LEFT, HERO_CLEAR, HERO_HEAD = 22, 16, 10.5
+
+
+def settle(cam, data, pts, direction, centre, w, h):
+    """A short train fills the frame's height before its width: back off
+    until there's room over and under it, then put its nose as far from the
+    left as every other train's (a railcar alone goes in the middle)."""
+    from bpy_extras.object_utils import world_to_camera_view
+    scene = bpy.context.scene
+
+    def box():
+        bpy.context.view_layer.update()
+        seen = [world_to_camera_view(scene, cam, p) for p in pts]
+        return min(s.x for s in seen) * w, max(s.x for s in seen) * w, min(s.y for s in seen) * h, max(s.y for s in seen) * h
+
+    _, _, low, high = box()
+    room = h - 2 * HERO_CLEAR
+    if high - low > room:
+        cam.location -= direction * (cam.location - centre).length * ((high - low) / room - 1)
+    left, right, low, high = box()
+    if left > HERO_LEFT * 1.5:
+        data.shift_x = (left - HERO_LEFT) / w if len(SCENE["cars"]) > 1 else ((left + right) / 2 - w / 2) / w
+        data.shift_y = ((low + high) / 2 - h / 2) / w
+
+
+def headroom(cam, data, pts, direction, centre, w, h):
+    """Gives room to what stands further back than what's framed and higher (a pantograph on the second car):
+    backs off till the frame holds it and the train's foot, then lifts the view to it. The second car still
+    runs out of the frame, as every train's does: the nose goes a little further in if it would end in it."""
+    from bpy_extras.object_utils import world_to_camera_view
+    scene = bpy.context.scene
+
+    def seen(points):
+        bpy.context.view_layer.update()
+        at = [world_to_camera_view(scene, cam, p) for p in points]
+        return [(s.x * w, s.y * h) for s in at]
+
+    def top():
+        return max(y for x, y in seen(outline_points()) if 0 <= x <= w)
+
+    if top() <= h - HERO_HEAD:
+        return
+    tall, room = top() - min(y for _, y in seen(pts)), h - 2 * HERO_HEAD
+    if tall > room:
+        cam.location -= direction * (cam.location - centre).length * (tall / room - 1)
+        data.shift_x += (min(x for x, _ in seen(pts)) - HERO_LEFT) / w
+    data.shift_y += (top() - (h - HERO_HEAD)) / w
+    rear = [p for p in outline_points() if p.x > SCENE["extent"][1] - 0.1]
+    near = min(p.y for p in rear)
+    end = min(x for x, _ in seen([p for p in rear if p.y < 0.8 * near]))
+    if len(SCENE["cars"]) > 1 and 0 < w + 2 - end < 2 * HERO_LEFT:
+        data.shift_x -= (w + 2 - end) / w
+
+
 def camera(view):
     if view == "elevation":
         return elevation_camera()
@@ -494,6 +672,8 @@ def camera(view):
     obj.rotation_mode = "QUATERNION"
     obj.rotation_quaternion = direction.to_track_quat("-Z", "Y")
     reach = spec["frame"]
+    if view == "hero" and SCENE.get("heroReach"):
+        reach = SCENE["heroReach"]
     if isinstance(reach, str):
         reach = SCENE["cars"][0]["length"] + float(reach.split("+")[1])
     pts = [p for p in outline_points() if p.x < SCENE["extent"][0] + reach]
@@ -506,6 +686,9 @@ def camera(view):
         # Back off a little so the train has room inside the frame.
         centre = sum(pts, Vector()) / len(pts)
         obj.location = Vector(co) - direction * (Vector(co) - centre).length * 0.04
+        if view == "hero":
+            settle(obj, data, pts, direction, centre, w, h)
+            headroom(obj, data, pts, direction, centre, w, h)
     else:
         data.ortho_scale = scale * 1.05
         obj.location = Vector(co) - direction * 40

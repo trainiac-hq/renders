@@ -16,3 +16,6 @@ redistribution; the rest are listed for reference only.
 | [377 side on.jpg](https://commons.wikimedia.org/wiki/File:377_side_on.jpg) | train_photos | CC BY-SA 2.0 | yes |
 | [377317, Portsmouth & Southsea, June 2nd 2026.jpg](https://commons.wikimedia.org/wiki/File:377317,_Portsmouth_%26_Southsea,_June_2nd_2026.jpg) | Southsea_Matt | CC BY-SA 4.0 | yes |
 | [377302, Lewes, May 15th 2026.jpg](https://commons.wikimedia.org/wiki/File:377302,_Lewes,_May_15th_2026.jpg) | Southsea_Matt | CC BY-SA 4.0 | yes |
+| [377 522 at London Victoria.jpg](https://commons.wikimedia.org/wiki/File:377_522_at_London_Victoria.jpg) | Three76Five43Nine72 | CC BY 4.0 | no |
+| [377 515 at Bromley South, 24 January 2026.jpg](https://commons.wikimedia.org/wiki/File:377_515_at_Bromley_South,_24_January_2026.jpg) | hugh llewelyn | CC BY-SA 4.0 | no |
+| [377516 & 377501, Elmstead Woods, May 29th 2025.jpg](https://commons.wikimedia.org/wiki/File:377516_%26_377501,_Elmstead_Woods,_May_29th_2025.jpg) | Southsea_Matt | CC BY-SA 4.0 | no |

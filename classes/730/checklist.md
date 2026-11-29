@@ -1,5 +1,11 @@
 # Class 730 Aventra, West Midlands Trains (LM): detail checklist
 
+Compared again on 29 November 2026 with the photographs in SOURCES.md, side on and at
+the angle the pictures are drawn from, for West Midlands: dimensions,
+front, doors, windows, paint, marks, underframe and roof. The numbers are in
+`spec.json` with their sources in `trace`. The rows below are from October and
+describe the render of then.
+
 Our render 730-LM is in London Northwestern green, so it is compared with
 the LNR photos: 730 223 at Crewe, 2026 (front three-quarter, very close),
 730 212 (three-quarter). West Midlands Railway photos 730 031 at Birmingham

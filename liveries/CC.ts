@@ -3,13 +3,13 @@ import { fracOf } from '../model/spec';
 import spec357 from '../classes/357/spec.json';
 import { YELLOW } from './shared';
 import spec387 from '../classes/387/spec.json';
-import { electrostarBranding, electrostarLivery, type SpecLivery, type SpecLogo } from './electrostar';
+import { cabSeams, electrostarBranding, electrostarLivery, type SpecLivery, type SpecLogo } from './electrostar';
 import { aventra720 } from './aventra720';
 
 /**
  * c2c on the 357 as measured (classes/357/spec.json, liveries.CC): the
- * 2024 scheme. White, windows in their own black frames, magenta door leaves, a magenta
- * swoosh leaning back from the skirt ahead of the first door to the
+ * 2024 scheme. White, a black ribbon of glazing from door to door, magenta door leaves, a
+ * magenta swoosh leaning back from the skirt ahead of the first door to the
  * cantrail over the second window, under the glazing, the face's magenta
  * carried round the cab corner, the orange line at the cantrail.
  */
@@ -22,18 +22,24 @@ function c2c357(): Livery {
   return {
     body: l.body,
     roof: l.roof,
-    // No band: each window is its own dark glass in a thin black frame on the white (p013, p024, p045).
+    dome: l.dome,
     doors: l.doors,
     panel: YELLOW,
     face: l.body,
     glass: l.glass,
+    ribbon: l.ribbon,
     bands: [{ lo: f(l.orangeLine[0]), hi: f(l.orangeLine[1]), color: l.orange }],
     swooshes: [
       { points: at(l.swoosh.poly), color: l.magenta, layer: 'under' },
+      // The ribbon of the second car's front bay starts ahead of its window.
+      { points: [[1.1, f(h.window[0] - 0.09), 1], [1.1, f(h.window[1] + 0.09), 1], [1.8, f(h.window[1] + 0.09), 1], [1.8, f(h.window[0] - 0.09), 1]], color: l.ribbon, car: 'next' },
       // The dark mullion of the first window, one glazed unit (spec: liveries.CC.mullion).
       { points: at(l.mullion.poly), color: l.windowBand },
       // The face's band round the corner: its front edge is the corner itself, so it runs on ahead of it.
       { points: at([[-1, top[1], 1], [top[0], top[1], 1], [foot[0], foot[1], 1], [-1, foot[1], 1]]), color: l.magenta },
+      // The dark dome back to the cab door's seal.
+      { points: at([[-1, l.orangeLine[1], 1], [1.16, l.orangeLine[1], 1], [1.45, 3.85, 1], [-1, 3.85, 1]]), color: l.dome, layer: 'doors' },
+      ...cabSeams(1.11, h),
     ],
     branding: electrostarBranding(l.logos as SpecLogo[]),
   };
@@ -42,24 +48,7 @@ function c2c357(): Livery {
 // c2c: white, magenta at the cab and the doors
 export const CC: Record<string, Livery> = {
   // The 720 as measured (classes/720/spec.json); colours from the photos by eye: no clean neutral patch
-  '720': aventra720({ body: '#F0F1F3', accent: '#D6318F', roof: '#4A4D54', yellow: '#F2C318', band: '#17191C', branded: 'CC' }),
-  default: {
-    body: '#F0F1F3',
-    roof: '#8E9297',
-    windowBand: '#2A2E33',
-    bands: [{ lo: 0, hi: 0.18, color: '#4A4F56' }],
-    doors: '#E23F9A',
-    panel: YELLOW,
-    swooshes: [{ points: [[1.15, -0.1], [1.4, -0.1], [1.4, 1.2], [1.15, 1.2]], color: '#D6007E' }],
-  },
-  electrostar: {
-    body: '#F0F1F3',
-    roof: '#8E9297',
-    windowBand: '#2A2E33',
-    bands: [{ lo: 0, hi: 0.18, color: '#4A4F56' }, { lo: 0.94, hi: 0.96, color: '#E8742A' }],
-    doors: '#1E2A3A',
-    panel: YELLOW,
-  },
+  '720': aventra720({ body: '#E9EAEC', accent: '#C8528F', roof: '#4A4D54', yellow: '#F2C318', skirt: '#E9EAEC' }, 'CC'),
   '357': c2c357(),
   // The 387 as measured (classes/387/spec.json, liveries.CC): c2c white (2016-22), the 387/3s.
   '387': electrostarLivery(spec387.liveries.CC as SpecLivery, spec387.model.heights),

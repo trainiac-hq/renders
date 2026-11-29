@@ -1,5 +1,11 @@
 # Class 465 Networker, Southeastern: detail checklist
 
+Compared again on 29 November 2026 with the photographs in SOURCES.md, side on and at
+the angle the pictures are drawn from, for Southeastern: dimensions,
+front, doors, windows, paint, marks, underframe and roof. The numbers are in
+`spec.json` with their sources in `trace`. The rows below are from October and
+describe the render of then.
+
 From Commons photos: 465 151 at St Johns, February 2024 (front, close; read
 for the lamps), 465 044 at Grove Park, 2023 (front three-quarter, close).
 Compared against out/renders/465-SE-hero.png, -plate.png and -ids.png

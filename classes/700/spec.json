@@ -27,21 +27,22 @@
    "length": 20.52,
    "doors": [
     {
-     "x": 2.18,
-     "w": 0.44,
+     "x": 2.3,
+     "w": 0.7,
      "cab": true,
      "window": [
-      2.0,
-      2.97
+      1.82,
+      3.15
      ],
      "panes": [
-      -0.16,
-      0.16
+      -0.2,
+      0.15
      ],
      "span": [
       0.94,
-      3.41
-     ]
+      3.45
+     ],
+     "paneRadius": 0.02
     },
     {
      "x": 6.508,
@@ -107,8 +108,9 @@
    "roof": [
     {
      "kind": "pod",
-     "x": 9.0,
-     "w": 3.0
+     "x": 5.6,
+     "w": 6.2,
+     "h": 0.02
     }
    ],
    "under": [
@@ -116,6 +118,160 @@
      5.0,
      15.6
     ]
+   ],
+   "fittings": [
+    {
+     "kind": "lamp",
+     "x": 10.54,
+     "y": 3.02,
+     "w": 0.12,
+     "h": 0.23,
+     "color": "#4B4038"
+    },
+    {
+     "kind": "label",
+     "x": 7.55,
+     "y": 1.93,
+     "w": 0.07,
+     "h": 0.42,
+     "color": "#BFC3C8"
+    },
+    {
+     "kind": "label",
+     "x": 7.55,
+     "y": 1.81,
+     "w": 0.07,
+     "h": 0.08,
+     "color": "#2B4E7E"
+    },
+    {
+     "kind": "label",
+     "x": 15.6,
+     "y": 1.93,
+     "w": 0.07,
+     "h": 0.42,
+     "color": "#BFC3C8"
+    },
+    {
+     "kind": "label",
+     "x": 15.6,
+     "y": 1.81,
+     "w": 0.07,
+     "h": 0.08,
+     "color": "#2B4E7E"
+    },
+    {
+     "kind": "label",
+     "x": 5.5,
+     "y": 1.82,
+     "w": 0.06,
+     "h": 0.2,
+     "color": "#E7D27A"
+    },
+    {
+     "kind": "label",
+     "x": 2.85,
+     "y": 1.12,
+     "w": 0.24,
+     "h": 0.19,
+     "color": "#4E8F6E"
+    },
+    {
+     "kind": "label",
+     "x": 7.6,
+     "y": 1.1,
+     "w": 0.2,
+     "h": 0.16,
+     "color": "#4E8F6E"
+    },
+    {
+     "kind": "label",
+     "x": 12.66,
+     "y": 1.12,
+     "w": 0.2,
+     "h": 0.16,
+     "color": "#4E8F6E"
+    },
+    {
+     "kind": "label",
+     "x": 2.95,
+     "y": 1.37,
+     "w": 0.07,
+     "h": 0.2,
+     "color": "#5A5750"
+    },
+    {
+     "kind": "label",
+     "x": 2.59,
+     "y": 2.37,
+     "w": 0.05,
+     "h": 0.26,
+     "color": "#9A9CA0"
+    },
+    {
+     "kind": "label",
+     "x": 2.36,
+     "y": 3.35,
+     "w": 0.06,
+     "h": 0.16,
+     "color": "#E8D36A"
+    },
+    {
+     "kind": "label",
+     "x": 2.02,
+     "y": 1.06,
+     "w": 0.06,
+     "h": 0.17,
+     "color": "#E8D36A"
+    },
+    {
+     "kind": "label",
+     "x": 2.74,
+     "y": 0.74,
+     "w": 0.1,
+     "h": 0.1,
+     "color": "#E9D33A"
+    },
+    {
+     "kind": "label",
+     "x": 6.5,
+     "y": 0.9,
+     "w": 1.8,
+     "h": 0.04,
+     "color": "#B7A98A"
+    },
+    {
+     "kind": "label",
+     "x": 14.55,
+     "y": 0.9,
+     "w": 1.8,
+     "h": 0.04,
+     "color": "#B7A98A"
+    },
+    {
+     "kind": "label",
+     "x": 5.59,
+     "y": 2.64,
+     "w": 0.17,
+     "h": 0.27,
+     "color": "#8C9096"
+    },
+    {
+     "kind": "label",
+     "x": 7.53,
+     "y": 2.64,
+     "w": 0.17,
+     "h": 0.27,
+     "color": "#8C9096"
+    },
+    {
+     "kind": "label",
+     "x": 15.6,
+     "y": 2.59,
+     "w": 0.3,
+     "h": 0.42,
+     "color": "#A9ADB2"
+    }
    ]
   },
   "next": {
@@ -158,10 +314,6 @@
    ],
    "windows": [
     [
-     0.938,
-     2.457
-    ],
-    [
      2.988,
      4.506
     ],
@@ -189,8 +341,9 @@
    "roof": [
     {
      "kind": "pod",
-     "x": 8.6,
-     "w": 3.0
+     "x": 5.4,
+     "w": 6.2,
+     "h": 0.02
     }
    ],
    "under": [
@@ -198,30 +351,55 @@
      5.0,
      15.2
     ]
+   ],
+   "fittings": [
+    {
+     "kind": "label",
+     "x": 5.0,
+     "y": 1.82,
+     "w": 0.06,
+     "h": 0.2,
+     "color": "#E7D27A"
+    },
+    {
+     "kind": "outline",
+     "x": 1.7,
+     "y": 2.47,
+     "w": 1.5,
+     "h": 1.0
+    }
    ]
   },
   "nose": {
    "profile": [
     [
-     0.7,
+     0.5,
      0.5,
      1
     ],
     [
-     0.0,
-     0.84
+     0.08,
+     0.5
     ],
     [
      0.02,
-     0.97
+     0.53
+    ],
+    [
+     0.0,
+     0.6
+    ],
+    [
+     0.0,
+     0.95
+    ],
+    [
+     0.012,
+     1.1
     ],
     [
      0.05,
-     1.09
-    ],
-    [
-     0.06,
-     1.21
+     1.22
     ],
     [
      0.1,
@@ -324,11 +502,11 @@
     "halfLo": 0.86
    },
    "panel": {
-    "half": 0.88,
+    "half": 0.865,
     "lo": 1.1,
     "hi": 1.9,
     "r": 0.12,
-    "halfLo": 0.66
+    "halfLo": 0.612
    },
    "pods": {
     "inner": 0.72,
@@ -351,8 +529,9 @@
    },
    "lower": {
     "half": 0.62,
-    "lo": 0.42,
-    "hi": 1.1
+    "lo": 0.62,
+    "hi": 1.1,
+    "depth": 0.25
    },
    "number": {
     "text": "700142",
@@ -410,18 +589,51 @@
    "glazedTail": "red"
   },
   "livery": {
-   "white": "#E9EBEC",
-   "grey": "#C8CBCE",
+   "white": "#EEF0F1",
+   "grey": "#CED1D4",
    "yellow": "#F2B90F",
    "orange": "#E06A20",
    "black": "#141518",
    "glass": "#1A1D22",
-   "doors": "#1E9AD6",
-   "roof": "#8E9297",
+   "doors": "#4F9FD0",
+   "roof": "#B4B8BD",
    "purple": "#4B1E5E",
    "yellow1": "#F2D21A",
    "shapes": {
     "cab": [
+     {
+      "colour": "white",
+      "pts": [
+       [
+        3.718,
+        3.75
+       ],
+       [
+        2.652,
+        3.75
+       ],
+       [
+        2.652,
+        3.542
+       ],
+       [
+        1.49,
+        2.1
+       ],
+       [
+        1.49,
+        0.947
+       ],
+       [
+        1.634,
+        0.947
+       ],
+       [
+        3.718,
+        3.542
+       ]
+      ]
+     },
      {
       "colour": "white",
       "pts": [
@@ -463,76 +675,6 @@
       "colour": "white",
       "pts": [
        [
-        1.672,
-        2.3
-       ],
-       [
-        1.488,
-        2.079
-       ],
-       [
-        1.488,
-        0.947
-       ],
-       [
-        1.648,
-        0.959
-       ],
-       [
-        1.758,
-        1.095
-       ],
-       [
-        1.672,
-        1.119
-       ]
-      ]
-     },
-     {
-      "colour": "white",
-      "pts": [
-       [
-        2.407,
-        3.235
-       ],
-       [
-        2.285,
-        3.087
-       ],
-       [
-        2.285,
-        1.87
-       ],
-       [
-        1.844,
-        1.857
-       ],
-       [
-        1.831,
-        2.509
-       ],
-       [
-        1.697,
-        2.337
-       ],
-       [
-        1.697,
-        1.132
-       ],
-       [
-        1.782,
-        1.132
-       ],
-       [
-        2.407,
-        1.907
-       ]
-      ]
-     },
-     {
-      "colour": "white",
-      "pts": [
-       [
         20.502,
         3.542
        ],
@@ -559,27 +701,6 @@
        [
         20.502,
         3.124
-       ]
-      ]
-     },
-     {
-      "colour": "white",
-      "pts": [
-       [
-        3.718,
-        3.542
-       ],
-       [
-        2.652,
-        3.542
-       ],
-       [
-        2.432,
-        3.272
-       ],
-       [
-        2.432,
-        1.943
        ]
       ]
      }
@@ -731,10 +852,11 @@
     {
      "logo": "TL",
      "at": [
-      11.5,
-      1.69
+      10.45,
+      1.47
      ],
-     "height": 0.23
+     "height": 0.25,
+     "width": 1.75
     },
     {
      "logo": "TL",
@@ -745,7 +867,28 @@
      ],
      "height": 0.23
     }
-   ]
+   ],
+   "firstLine": [
+    3.43,
+    3.53
+   ],
+   "firstLineX": [
+    3.55,
+    12.9
+   ],
+   "dome": "#1B1C1F"
+  },
+  "plough": {
+   "top": 0.43,
+   "bottom": 0.17,
+   "halfWidth": 1.2,
+   "ahead": -0.55,
+   "sides": -1.3,
+   "color": "#3A3C3F"
+  },
+  "closure": {
+   "kind": "panel",
+   "color": "#88898A"
   }
  },
  "trace": {
@@ -761,7 +904,8 @@
   "face": "Camera solved on p142 (700142, EXIF focal 2224 px) from the first window's corners and the four lamps (rms 7.4 px; held-out lamp 3.2 cm, window corner 10.8 cm), then each face feature measured onto the shell (match.py surface): yellow panel 1.16-1.93 m, +-0.93 m at its top; black mask 1.95-3.25 m; glass 2.29-3.10 m; pods 0.72-1.37 m out, 1.46-1.85 m; lamps: tail outboard (+-1.19 m, 1.74 m), headlamp inboard (+-0.99 m, 1.66 m); number centred at 1.72 m",
   "livery.branding": "TL (the Thameslink wordmark, its own dark grey with the pink slash): on 700121 (p121, three-quarter) it is small lettering under the pair of windows between door 1 and door 2, nearer door 2, not the purple banner the diagram draws (that was an earlier livery). Read along the car between the pair's outer edges (8.04 and 13.015 m at px 755 and 690, no perspective correction): 10.56-12.40 m; up from the windows' foot (1.97 m at row 395, 65 px/m there): centred 1.69 m, 0.23 m tall (1.9 m long at the artwork's 8.2 aspect). Car 2 kept at the diagram's offset from the cab car's (0.43 m nearer its front): 11.07 m; unmeasured",
   "face.outlines": "700129 head-on (p129, brightened; Canon R50 at 39 mm), scaled across by the lamps (tails 1.179 m out at 404 px apart, heads 1.002 m at 335 px: 170 px/m) and up from the tail lamps' centre (1.71 m): the black mask is a trapezoid, +-1.10 m under the roof line (3.20 m) narrowing to +-0.89 m at its foot, which is the yellow's top (1.89-1.90 m), its lower corners sitting on the lamp pods so the black runs unbroken from the screen into the pods; the glass fills it to a few centimetres (+-1.04 m at 3.10 m, +-0.86 m at 1.97 m, the wipers' foot); the yellow a trapezoid too, +-0.88 m at its top to +-0.66 m at its foot (1.10 m); pods 0.72-1.35 m out, 1.44-1.87 m; white cheeks below the pods and the coupler's recess between them, +-0.62 m, from the yellow's foot to 0.42 m; number centred 1.69 m. Before (from p142's camera, which fails held-out at 11 cm): {\"mask\": {\"half\": 1.22, \"lo\": 1.95, \"hi\": 3.25, \"r\": 0.25}, \"glass\": {\"half\": 1.08, \"lo\": 2.29, \"hi\": 3.1, \"r\": 0.18}, \"panel\": {\"half\": 0.93, \"lo\": 1.16, \"hi\": 1.93, \"r\": 0.12}, \"pods\": {\"inner\": 0.72, \"outer\": 1.37, \"lo\": 1.46, \"hi\": 1.85, \"r\": 0.1}, \"lower\": {\"half\": 0.75, \"lo\": 0.5, \"hi\": 1.14}}; the face is drawn in metres of a 1.4 m half-width scaled to the body's width at each height (1.32 m at 3.2 m), so the top widths measured on the photo are drawn 6% wider: mask 1.165 m, glass 1.094 m; review of the overlay: the black runs up past the destination display to just under the orange line (3.54 m) and is nearly the full width of the cab there (drawn 1.36 m: about 1.27 m on the body at that height), tapering onto the pods (was 3.2 m and 1.165 m, which left a band of body colour over the screen)",
-  "face.pods": "review: measured on 700129 (brightened) at 171 px/m from the tail lamps' 404 px spacing, centre 1051.75 px, up from the tails at 1.71 m: each pod a slanted quadrilateral, its inner edge along the yellow's edge from 0.870 m at 1.804 m to 0.712 m at 1.437 m, its top 1.80-1.84 m, its outer end rounded at 1.32-1.345 m, its foot rising outward to 1.58 m; the red tail outboard (1.172 m, 1.704 m, r 0.09) and the white headlamp inboard (0.954 m, 1.637 m, r 0.072); first render (a crop): the lamps read as small dots in a black box: the pod is dark smoked glass over a red LED cluster and a chrome headlamp nearly filling it, so the lamps are drawn glazed (Face.lampStyle) at their measured size; second render: the lamps still read small against the photo's (their lenses nearly fill the pod's height): tail r 0.1, head r 0.085; third pass (a closeup): the lenses are big round units nearly the pod's full height, side by side: tail r 0.11, head r 0.09; the unlit tail a red lens over its LEDs (Face.glazedTail)"
+  "face.pods": "review: measured on 700129 (brightened) at 171 px/m from the tail lamps' 404 px spacing, centre 1051.75 px, up from the tails at 1.71 m: each pod a slanted quadrilateral, its inner edge along the yellow's edge from 0.870 m at 1.804 m to 0.712 m at 1.437 m, its top 1.80-1.84 m, its outer end rounded at 1.32-1.345 m, its foot rising outward to 1.58 m; the red tail outboard (1.172 m, 1.704 m, r 0.09) and the white headlamp inboard (0.954 m, 1.637 m, r 0.072); first render (a crop): the lamps read as small dots in a black box: the pod is dark smoked glass over a red LED cluster and a chrome headlamp nearly filling it, so the lamps are drawn glazed (Face.lampStyle) at their measured size; second render: the lamps still read small against the photo's (their lenses nearly fill the pod's height): tail r 0.1, head r 0.085; third pass (a closeup): the lenses are big round units nearly the pod's full height, side by side: tail r 0.11, head r 0.09; the unlit tail a red lens over its LEDs (Face.glazedTail)",
+  "livery (2026-11-29)": "700121 (Harpenden) and 700040 (Cambridge South): light grey body against a white cab, the roof's shoulders pale with black wells let into its top, a black dome from the orange line over the screen back about 0.8 m, the orange line along the cantrail of every car, the first-class line from 3.55 to 12.9 m (Class-700-Thameslink-Diagram.png, 83.9 px/m). Door blue from 700121 with the cab's white as the reference, and the published pastel blue."
  },
  "views": {
   "match-p142": {

@@ -1,5 +1,11 @@
 # Class 320, ScotRail: detail checklist
 
+Compared again on 29 November 2026 with the photographs in SOURCES.md, side on and at
+the angle the pictures are drawn from, for ScotRail: dimensions,
+front, doors, windows, paint, marks, underframe and roof. The numbers are in
+`spec.json` with their sources in `trace`. The rows below are from October and
+describe the render of then.
+
 From Commons photos: 320 415 at Airdrie, September 2026 (front three-quarter,
 tail lamps lit), a 320 at Motherwell, April 2026 (front three-quarter). Both
 in Saltire livery.

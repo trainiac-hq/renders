@@ -1,23 +1,14 @@
+import spec91 from '../classes/91/spec.json';
+import spec800 from '../classes/800/spec.json';
 import type { Livery } from '../model/types';
-import { YELLOW } from './shared';
+import { liveryFromSpec, type DmuSpec } from '../classes/dmu-spec';
+import { numbered } from './shared';
 
 // LNER: white, a red band sweeping up from the nose
 export const GR: Record<string, Livery> = {
-  default: {
-    body: '#F2F2F2',
-    roof: '#8A8F94',
-    windowBand: '#7A0E1B',
-    windowBandFrom: 7,
-    swooshes: [{ points: [[-1, 0.1, 1], [0.6, 0.62], [3.5, 0.8], [7.0, 0.73, 1], [9.0, 0.37, 1], [4.0, 0.33], [1.5, 0.22]], color: '#C8102E' }],
-    doors: '#3A3D40',
-    under: '#55595E',
-    panel: '#F2C500',
-  },
-  loco: {
-    body: '#EDEDED',
-    roof: '#6E7378',
-    bands: [{ lo: 0.05, hi: 0.15, color: '#C8102E' }],
-    panel: YELLOW,
-    coach: { body: '#EDEDED', roof: '#8A8F94', windowBand: '#2A2D33', bands: [{ lo: 0, hi: 0.2, color: '#C8102E' }] },
-  },
+  // The Azumas as measured on the 800's body (classes/800/spec.json, liveries.GR).
+  '800': liveryFromSpec(spec800 as unknown as DmuSpec, 'GR'),
+  '801': numbered(liveryFromSpec(spec800 as unknown as DmuSpec, 'GR'), '801 220'),
+  // The 91 and its Mark 4s as measured (classes/91/spec.json, liveries.GR).
+  '91': liveryFromSpec(spec91 as unknown as DmuSpec, 'GR'),
 };

@@ -1,5 +1,11 @@
 # Class 720 Aventra, Greater Anglia: detail checklist
 
+Compared again on 29 November 2026 with the photographs in SOURCES.md, side on and at
+the angle the pictures are drawn from, for Greater Anglia and c2c: dimensions,
+front, doors, windows, paint, marks, underframe and roof. The numbers are in
+`spec.json` with their sources in `trace`. The rows below are from October and
+describe the render of then.
+
 From Commons photos: 720 524 at Colchester (front three-quarter, close),
 720 117 (three-quarter), 720 511 at Brantham, March 2026, 720 547 at Lower
 Sheering, January 2025 (both at distance). Compared with our render 720-LE

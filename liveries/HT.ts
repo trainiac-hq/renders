@@ -1,11 +1,8 @@
+import spec800 from '../classes/800/spec.json';
 import type { Livery } from '../model/types';
+import { liveryFromSpec, type DmuSpec } from '../classes/dmu-spec';
 
 export const HT: Record<string, Livery> = {
-  default: {
-    body: '#2D4A8F',
-    roof: '#2A3A6A',
-    bands: [{ lo: 0.96, hi: 0.98, color: '#E8792B' }],
-    panel: '#3A4556',
-    swooshes: [{ points: [[-1, -0.2, 1], [-1, 1.2, 1], [1.8, 1.2], [3.4, 0.6], [3.9, -0.2, 1]], color: '#26407C' }],
-  },
+  // The 802 as measured on the 800's body (classes/800/spec.json, liveries.HT).
+  '802': liveryFromSpec(spec800 as unknown as DmuSpec, 'HT'),
 };

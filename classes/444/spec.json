@@ -31,17 +31,18 @@
      "w": 0.81,
      "cab": true,
      "window": [
-      1.92,
-      3.17
+      1.76,
+      3.12
      ],
      "panes": [
-      -0.12,
-      0.29
+      -0.25,
+      0.19
      ],
      "span": [
       0.95,
       3.41
-     ]
+     ],
+     "paneRadius": 0.06
     },
     {
      "x": 3.489,
@@ -51,13 +52,14 @@
       0.242
      ],
      "window": [
-      2.0,
-      3.14
+      1.94,
+      3.17
      ],
      "span": [
       0.95,
       3.41
-     ]
+     ],
+     "paneRadius": 0.05
     },
     {
      "x": 21.999,
@@ -67,13 +69,14 @@
       0.317
      ],
      "window": [
-      2.0,
-      3.14
+      1.94,
+      3.17
      ],
      "span": [
       0.95,
       3.41
-     ]
+     ],
+     "paneRadius": 0.05
     }
    ],
    "windows": [
@@ -122,7 +125,8 @@
     {
      "kind": "pod",
      "x": 10,
-     "w": 3.0
+     "w": 3.0,
+     "h": 0.06
     }
    ],
    "under": [
@@ -130,7 +134,83 @@
      5.2,
      18.2
     ]
-   ]
+   ],
+   "fittings": [
+    {
+     "kind": "lamp",
+     "x": 12.25,
+     "y": 3.1,
+     "w": 0.14,
+     "h": 0.22,
+     "color": "#6C6A68"
+    },
+    {
+     "kind": "label",
+     "x": 3.96,
+     "y": 2.5,
+     "w": 0.13,
+     "h": 0.28,
+     "color": "#15171B"
+    },
+    {
+     "kind": "label",
+     "x": 3.0,
+     "y": 1.1,
+     "w": 0.1,
+     "h": 0.1,
+     "color": "#3E9A63"
+    },
+    {
+     "kind": "label",
+     "x": 2.75,
+     "y": 1.1,
+     "w": 0.28,
+     "h": 0.1,
+     "color": "#37382F"
+    },
+    {
+     "kind": "label",
+     "x": 6.2,
+     "y": 1.1,
+     "w": 0.4,
+     "h": 0.1,
+     "color": "#45513F"
+    },
+    {
+     "kind": "label",
+     "x": 19.7,
+     "y": 1.1,
+     "w": 0.4,
+     "h": 0.1,
+     "color": "#45513F"
+    },
+    {
+     "kind": "label",
+     "x": 21.65,
+     "y": 2.5,
+     "w": 0.12,
+     "h": 0.3,
+     "color": "#3E9AD0"
+    },
+    {
+     "kind": "label",
+     "x": 1.0,
+     "y": 1.19,
+     "w": 0.13,
+     "h": 0.13,
+     "color": "#8D887E"
+    }
+   ],
+   "buttons": {
+    "dx": [
+     -0.42
+    ],
+    "y": 2.1,
+    "w": 0.09,
+    "h": 0.3,
+    "color": "#B9BEC4",
+    "on": "leaf"
+   }
   },
   "next": {
    "length": 23.57,
@@ -143,13 +223,14 @@
       0.27
      ],
      "window": [
-      2.0,
-      3.14
+      1.94,
+      3.17
      ],
      "span": [
       0.95,
       3.41
-     ]
+     ],
+     "paneRadius": 0.05
     },
     {
      "x": 16.895,
@@ -159,13 +240,14 @@
       0.345
      ],
      "window": [
-      2.0,
-      3.14
+      1.94,
+      3.17
      ],
      "span": [
       0.95,
       3.41
-     ]
+     ],
+     "paneRadius": 0.05
     }
    ],
    "windows": [
@@ -218,7 +300,8 @@
     {
      "kind": "pod",
      "x": 10,
-     "w": 3.0
+     "w": 3.0,
+     "h": 0.06
     }
    ],
    "under": [
@@ -226,7 +309,17 @@
      5.2,
      18.2
     ]
-   ]
+   ],
+   "buttons": {
+    "dx": [
+     -0.42
+    ],
+    "y": 2.1,
+    "w": 0.09,
+    "h": 0.3,
+    "color": "#B9BEC4",
+    "on": "leaf"
+   }
   },
   "nose": {
    "profile": [
@@ -399,13 +492,13 @@
    }
   },
   "livery": {
-   "navy": "#1C273B",
+   "navy": "#1B2840",
    "white": "#D5D8DD",
    "roof": "#A9AEB5",
    "yellow": "#EED348",
    "firstDoor": "#C9D3E0",
-   "blue": "#4EC1FF",
-   "glass": "#3A4652",
+   "blue": "#2BA3DC",
+   "glass": "#1B2025",
    "black": "#141518",
    "bottomLine": [
     0.95,
@@ -435,38 +528,38 @@
    "crescent": [
     [
      0.0,
-     3.518
+     3.44
     ],
     [
-     0.38,
-     3.53
+     0.3,
+     3.44
     ],
     [
-     0.48,
-     3.494
+     0.45,
+     3.41
     ],
     [
-     0.62,
-     3.421
+     0.58,
+     3.35
+    ],
+    [
+     0.67,
+     3.27
+    ],
+    [
+     0.71,
+     3.18
     ],
     [
      0.72,
-     3.324
+     3.05
     ],
     [
-     0.77,
-     3.2
-    ],
-    [
-     0.78,
-     3.1
-    ],
-    [
-     0.74,
+     0.71,
      2.9
     ],
     [
-     0.7,
+     0.69,
      2.7
     ],
     [
@@ -474,28 +567,36 @@
      2.5
     ],
     [
-     0.6,
+     0.62,
      2.32
     ],
     [
-     0.53,
+     0.57,
      2.12
     ],
     [
-     0.43,
+     0.51,
      1.92
     ],
     [
-     0.33,
+     0.45,
      1.74
     ],
     [
-     0.27,
-     1.6
+     0.38,
+     1.58
     ],
     [
-     0.25,
-     1.52
+     0.3,
+     1.45
+    ],
+    [
+     0.2,
+     1.36
+    ],
+    [
+     0.1,
+     1.32
     ]
    ],
    "diagonal": [
@@ -519,10 +620,10 @@
     {
      "logo": "SW-roundel",
      "at": [
-      2.55,
-      2.45
+      2.455,
+      2.47
      ],
-     "height": 0.74
+     "height": 0.8
     },
     {
      "logo": "SW-wordmark",
@@ -531,8 +632,37 @@
       1.58
      ],
      "height": 0.4
+    },
+    {
+     "logo": "SW-roundel-navy",
+     "at": [
+      1.1,
+      2.45
+     ],
+     "height": 0.8,
+     "car": "next"
     }
-   ]
+   ],
+   "bottomLineFrom": 0.88,
+   "domeTo": [
+    [
+     2.42,
+     3.55
+    ],
+    [
+     1.9,
+     3.66
+    ],
+    [
+     1.2,
+     3.8
+    ]
+   ],
+   "navyOverCantrail": 3.55,
+   "secondFlag": {
+    "w": 0.1,
+    "down": 2.8
+   }
   },
   "form": {
    "width": 2.8,
@@ -544,6 +674,24 @@
     ]
    ],
    "squareness": 8
+  },
+  "plough": {
+   "top": 0.5,
+   "bottom": 0.2,
+   "halfWidth": 1.15,
+   "ahead": 0.1,
+   "sides": -0.3,
+   "color": "#3B3733"
+  },
+  "closure": {
+   "kind": "panel",
+   "color": "#75787A",
+   "notice": true
+  },
+  "ends": {
+   "from": 0.3,
+   "in": 0.12,
+   "corner": true
   }
  },
  "trace": {
@@ -572,7 +720,8 @@
   "face.strip": "450082 head-on (f-face-082) and 450031/450113: the yellow on the face runs from the screen surround's outer edge (1.32 m, adjacent to the black frame) round the cab corner and up; head-on its band narrows from the corner side over the top 0.1-0.15 m and ends at about 3.40-3.45 m, so the inner edge curves out from the glass top (3.15 m; 450031: it has begun to lean out by the frame's top) to meet the outer edge at 3.40 m, where the crescent takes over: its front edge rounds back onto the side from there to the tip at 3.52 m (one edge, so no step where the two meet). On the side it continues as the crescent (livery.crescent), its top rounded at 3.49 m; the face strip draws the corner, the crescent only the part facing sideways, so the two views never disagree where the renderer blends them",
   "face.surround": "head-on 450082: the black frame stands 0.09 m above the glass (17 px at 186 px/m: 3.24 m, clear of the number) and 0.07 m outboard (1.32 m); earlier read through p031/p082 surfaces as 3.26-3.29 m, which put the number on the frame",
   "livery.glass": "review of v3 (450031): the windscreen reads as glass inside a black frame; at #1A1D22 it was as dark as the frame and the window read as one black block. #3A4652, a mid blue-grey for glass reflecting a bright sky, as on 450031, 450082 and 450113",
-  "livery.branding": "SW-roundel: on 444016 (p016) it stands between the cab door's rear grab rail (2.18 m) and the first-class door's front edge (2.93 m), 2.00-2.90 m up; its back-projection 1.94-2.73 m starts under the rail (perspective on an oblique mark): 2.22-2.88 m, so 0.66 m wide, 0.74 m tall at the artwork's 0.89 aspect. SW-wordmark: 444016 back-projected 5.21-9.15 m, 1.41-1.77 m; diagram px 449-777 at 72.64 px/m, rows 198-225: 5.04-9.55 m, 1.40-1.73 m: 4.1 m long, so 0.40 m tall, centred 7.2 m, 1.58 m"
+  "livery.branding": "SW-roundel: on 444016 (p016) it stands between the cab door's rear grab rail (2.18 m) and the first-class door's front edge (2.93 m), 2.00-2.90 m up; its back-projection 1.94-2.73 m starts under the rail (perspective on an oblique mark): 2.22-2.88 m, so 0.66 m wide, 0.74 m tall at the artwork's 0.89 aspect. SW-wordmark: 444016 back-projected 5.21-9.15 m, 1.41-1.77 m; diagram px 449-777 at 72.64 px/m, rows 198-225: 5.04-9.55 m, 1.40-1.73 m: 4.1 m long, so 0.40 m tall, centred 7.2 m, 1.58 m",
+  "livery (2026-11-29)": "450028, 450044, 450031 and 444016, 444003, 444001 (Commons, 2025-26): near-black glass, door windows straight-sided with tight corners from the side windows' foot to 0.2 m above their tops, flush roof hatches, the light blue line right across each door's top (and on the 450 a flag of it down the second doors' rear edge); on the 444 the roundel clear of the first door's yellow edge, and a navy one at the front of the second car."
  },
  "views": {
   "match-p031side": {

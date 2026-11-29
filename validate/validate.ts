@@ -6,14 +6,16 @@
 // check made before Blender (corners, containment, slivers, lines
 // meeting, decals on the body), and prints the findings. The checks that
 // need the model itself (decals on the shell, the ID pass) run in
-// Blender as part of every render.
+// Blender as part of every render. What differs from what is published of
+// a class (facts.ts) is said too, but fails nothing.
 
 import { mkdtempSync, readFileSync } from 'node:fs';
 import { availableParallelism, tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { combinations } from '../resolve';
+import { artFor, combinations } from '../resolve';
 import { prepareIsolated } from '../pipeline/isolated';
+import { carLengths } from './facts';
 
 const i = process.argv.indexOf('--only');
 const only = i >= 0 ? process.argv[i + 1].split(',') : null;
@@ -44,7 +46,13 @@ async function worker() {
       const report = JSON.parse(readFileSync(join(dir, key, 'validate.json'), 'utf8')) as Finding[];
       const bad = report.filter((r) => !r.ok);
       failed += bad.length;
-      text = [`${key}: ${report.length - bad.length}/${report.length} passed`, ...bad.map((r) => `  FAILED ${r.check}: ${r.name}: ${r.detail}`)].join('\n');
+      const { classCode, operator } = todo[n];
+      const notes = classCode ? carLengths(classCode, artFor(classCode, operator).art) : [];
+      text = [
+        `${key}: ${report.length - bad.length}/${report.length} passed`,
+        ...bad.map((r) => `  FAILED ${r.check}: ${r.name}: ${r.detail}`),
+        ...notes.map((r) => `  look at ${r.check}: ${r.name}: ${r.detail}`),
+      ].join('\n');
     } catch (e) {
       failed++;
       text = `${key}: FAILED ${(e as Error).message}`;

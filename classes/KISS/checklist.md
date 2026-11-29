@@ -1,5 +1,11 @@
 # Stadler KISS, Caltrain: detail checklist
 
+Compared again on 29 November 2026 with the photographs in SOURCES.md, side on and at
+the angle the pictures are drawn from, for Caltrain: dimensions,
+front, doors, windows, paint, marks, underframe and roof. The numbers are in
+`classes/electric.ts` and `liveries/CT.ts`. The rows below are from October and
+describe the render of then.
+
 Compared against the line scan of 321-322 (side) and private photos
 (front, three-quarter). Status: `todo`, `partial`, `done`.
 

@@ -1,6 +1,6 @@
 import type { Band, ClassArt, Face, Form, Livery, Pt, RoofItem, Swoosh } from '../model/types';
-import { rrect } from '../model/shapes';
-import { carOf, faceU, fracOf, mirror, type CarSpec } from '../model/spec';
+import { corners, rrect } from '../model/shapes';
+import { besides, carOf, faceU, fracOf, mirror, type CarSpec } from '../model/spec';
 import spec318 from './318/spec.json';
 import spec320 from './320/spec.json';
 import spec465 from './465/spec.json';
@@ -16,7 +16,6 @@ import spec222 from './222/spec.json';
 import spec221 from './221/spec.json';
 import spec180 from './180/spec.json';
 import spec390 from './390/spec.json';
-import { class390 as pilot390 } from './electric';
 
 // BR second-generation EMUs (and the family's later classes) built from
 // their measured specs, classes/<code>/spec.json. Every number lives in
@@ -87,6 +86,8 @@ export type ModelSpec = {
   form: Form;
   windowRadius?: number;
   endRadius?: number;
+  /** What an operator's cars have where they differ: fittings, buttons. */
+  variants?: Record<string, { cab?: Partial<ModelSpec['cab']>; next?: Partial<ModelSpec['next']> }>;
 };
 
 const pt = (p: number[]): Pt => (p.length === 3 ? [p[0], p[1], 1] : [p[0], p[1]]);
@@ -146,7 +147,7 @@ export function faceOf(f: FaceSpec): Face {
 }
 
 /** A class from its measured spec. */
-export function fromSpec(m: ModelSpec, family: ClassArt['family'] = 'other'): ClassArt {
+function artOf(m: ModelSpec, family: ClassArt['family']): ClassArt {
   const under = (u?: number[][]) => (u ? { under: u.map(([a, b]) => [a, b] as const) } : {});
   const nextRoof: RoofItem[] = [...(m.next.roof ?? []), ...(m.next.pantograph !== undefined ? [{ kind: 'pantograph' as const, x: m.next.pantograph }] : [])];
   return {
@@ -166,6 +167,7 @@ export function fromSpec(m: ModelSpec, family: ClassArt['family'] = 'other'): Cl
     heights: { ...m.heights, window: [m.heights.window[0], m.heights.window[1]] },
     wheel: m.wheel,
     wheelbase: m.wheelbase,
+    ...besides(m),
     cab: { ...carOf(m.cab), ...under(m.cab.under), ...(m.cab.roof ? { roof: m.cab.roof } : {}) },
     next: { ...carOf(m.next), ...under(m.next.under), ...(nextRoof.length ? { roof: nextRoof } : {}) },
     ...(m.windowRadius !== undefined ? { windowRadius: m.windowRadius } : {}),
@@ -173,25 +175,52 @@ export function fromSpec(m: ModelSpec, family: ClassArt['family'] = 'other'): Cl
   };
 }
 
+/** A class from its spec, with what an operator's cars have of their own. */
+export function fromSpec(m: ModelSpec, family: ClassArt['family'] = 'other'): ClassArt {
+  const byOperator = Object.fromEntries(
+    Object.entries(m.variants ?? {}).map(([op, v]) => {
+      const own = artOf({ ...m, cab: { ...m.cab, ...v.cab }, next: { ...m.next, ...v.next } }, family);
+      return [op, { ...(v.cab ? { cab: own.cab } : {}), ...(v.next ? { next: own.next } : {}) }];
+    }),
+  );
+  return { ...artOf(m, family), ...(Object.keys(byOperator).length ? { byOperator } : {}) };
+}
+
 /**
  * A livery measured in metres (classes/<code>/spec.json `liveries`, by operator): bands
  * and shapes with heights in metres above the rail, turned into the
  * fractions of the bodyside the livery data uses.
  */
+type BandSpec = Omit<Band, 'lo' | 'hi'> & { y: [number, number] };
+type ShapeSpec = Omit<Swoosh, 'points'> & { points: number[][] };
+
 export type LiverySpec = Omit<Livery, 'bands' | 'swooshes' | 'coach'> & {
-  bands?: (Omit<Band, 'lo' | 'hi'> & { y: [number, number] })[];
-  shapes?: (Omit<Swoosh, 'points'> & { points: number[][] })[];
+  bands?: BandSpec[];
+  shapes?: ShapeSpec[];
   rects?: { x: [number, number]; y: [number, number]; color: string; car?: 'cab' | 'next'; layer?: 'under'; dots?: number }[];
+  /** What the car behind wears where it differs, its bands and shapes in metres too, from that car's front. */
+  coach?: Omit<Partial<Livery>, 'bands' | 'swooshes'> & { bands?: BandSpec[]; swooshes?: ShapeSpec[] };
 };
 
 export function liveryOf(spec: { model: { heights: { bottom: number; cantrail: number } }; liveries: Record<string, unknown> }, operator: string): Livery {
-  const { bands, shapes, rects, ...rest } = spec.liveries[operator] as LiverySpec;
+  const { bands, shapes, rects, coach, ...rest } = spec.liveries[operator] as LiverySpec;
   const f = fracOf(spec.model.heights.bottom, spec.model.heights.cantrail);
+  const bandOf = ({ y, ...b }: BandSpec): Band => ({ ...b, lo: f(y[0]), hi: f(y[1]) });
+  const shapeOf = ({ points, ...s }: ShapeSpec): Swoosh => ({ ...s, points: corners(points).map(([x, y, c]) => (c ? [x, f(y), 1] : [x, f(y)]) as Pt) });
   return {
     ...rest,
-    ...(bands ? { bands: bands.map(({ y, ...b }) => ({ ...b, lo: f(y[0]), hi: f(y[1]) })) } : {}),
+    ...(bands ? { bands: bands.map(bandOf) } : {}),
+    ...(coach
+      ? {
+          coach: {
+            ...coach,
+            ...(coach.bands ? { bands: coach.bands.map(bandOf) } : {}),
+            ...(coach.swooshes ? { swooshes: coach.swooshes.map((s) => shapeOf({ car: 'next', ...s })) } : {}),
+          } as Partial<Livery>,
+        }
+      : {}),
     swooshes: [
-      ...(shapes ?? []).map(({ points, ...s }) => ({ ...s, points: points.map((p) => (p.length === 3 ? [p[0], f(p[1]), 1] : [p[0], f(p[1])]) as Pt) })),
+      ...(shapes ?? []).map(shapeOf),
       ...(rects ?? []).map(({ x, y, ...s }): Swoosh => ({
         ...s,
         points: [[x[0], f(y[0]), 1], [x[0], f(y[1]), 1], [x[1], f(y[1]), 1], [x[1], f(y[0]), 1]],
@@ -201,7 +230,6 @@ export function liveryOf(spec: { model: { heights: { bottom: number; cantrail: n
 }
 
 // --- The classes -------------------------------------------------------------
-
 
 /** The 320: the 317 family's raked cab, two screens in one black band, a yellow panel over the lamp strips. */
 export const class320: ClassArt = fromSpec(spec320.model as unknown as ModelSpec);
@@ -245,13 +273,5 @@ export const class221: ClassArt = fromSpec(spec221.model as unknown as ModelSpec
 /** The 180 Adelante: its long nose and body from its diagram, cab door and face from photos. */
 export const class180: ClassArt = fromSpec(spec180.model as unknown as ModelSpec);
 
-/**
- * The 390 Pendolino: its body along both cars and heights measured from
- * the diagram (classes/390/spec.json); the nose and its face kept from the
- * pilot until they are measured on a photo.
- */
-export const class390: ClassArt = (() => {
-  const m = spec390.model as unknown as ModelSpec;
-  const built = fromSpec({ ...m, nose: { profile: [] }, form: pilot390.form! });
-  return { ...pilot390, heights: built.heights, wheel: m.wheel, wheelbase: m.wheelbase, cab: { ...pilot390.cab, ...built.cab }, next: { ...pilot390.next, ...built.next } };
-})();
+/** The 390 Pendolino: its nose, body and roof from its diagram and a side-on photograph (classes/390/spec.json). */
+export const class390: ClassArt = fromSpec(spec390.model as unknown as ModelSpec, 'pendolino');

@@ -1,5 +1,11 @@
 # Class 197 Civity, Transport for Wales: detail checklist
 
+Compared again on 29 November 2026 with the photographs in SOURCES.md, side on and at
+the angle the pictures are drawn from, for Transport for Wales: dimensions,
+front, doors, windows, paint, marks, underframe and roof. The numbers are in
+`spec.json` with their sources in `trace`. The rows below are from October and
+describe the render of then.
+
 From Commons photos: 197 112 at Crewe, September 2025 (near head-on,
 headlamps lit), 197 042 at Birmingham New Street, April 2026 (front
 three-quarter). Both in TfW grey and red. Compared against

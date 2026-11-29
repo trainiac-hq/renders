@@ -1,5 +1,11 @@
 # Class 810 Aurora, East Midlands Railway: detail checklist
 
+Compared again on 29 November 2026 with the photographs in SOURCES.md, side on and at
+the angle the pictures are drawn from, for East Midlands: dimensions,
+front, doors, windows, paint, marks, underframe and roof. The numbers are in
+`spec.json` with their sources in `trace`. The rows below are from October and
+describe the render of then.
+
 From Commons photos: an 810 at Kilby Bridge, April 2025 (front
 three-quarter, headlamps lit), an 810 at Newark, and EMR's Aurora publicity
 photo. The Aurora nose is drawn more simply than the 800's, from the side

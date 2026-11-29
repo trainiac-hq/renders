@@ -1,11 +1,10 @@
 # Rendered
 
-The final render of every train as of 2026-10-06, copied from `out/` so it survives without a re-render.
+The final render of every train as of 2026-11-29, copied from `out/` so it survives without a re-render.
 
-Per train (`<class>-<operator>`, 147 of them):
+Per train (`<class>-<operator>`, 168 of them):
 
 - `-hero.png`, `-plate.png`: the two published views, full size
-- `-ids.png`: the part-id pass the validator reads
 - `-hero.camera.json`, `-plate.camera.json`: the camera each view used
 - `-validate.json`: the validator's report for that render
 - `.inputs`: hash of everything the render was made from; `render-all.ts`

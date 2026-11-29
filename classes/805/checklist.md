@@ -1,5 +1,11 @@
 # Class 805 Evero, Avanti West Coast: detail checklist
 
+Compared again on 29 November 2026 with the photographs in SOURCES.md, side on and at
+the angle the pictures are drawn from, for Avanti West Coast: dimensions,
+front, doors, windows, paint, marks, underframe and roof. The numbers are in
+the 800's `spec.json` with their sources in `trace`. The rows below are from October and
+describe the render of then.
+
 From Commons photos: 805 009 at Watford Junction, March 2026 (front
 three-quarter, close), 805 013 at Chester, October 2025 (front
 three-quarter, tail lamps lit). The Evero nose is drawn more simply than the

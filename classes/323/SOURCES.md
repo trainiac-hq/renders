@@ -14,3 +14,5 @@ redistribution; the rest are listed for reference only.
 | [323222 at Four Oaks 05 03 23 (52728551468).jpg](https://commons.wikimedia.org/wiki/File:323222_at_Four_Oaks_05_03_23_(52728551468).jpg) | Foulger Rail Photos from Basingstoke, UK | CC BY-SA 2.0 | yes |
 | [323214 Aston (crop).jpg](https://commons.wikimedia.org/wiki/File:323214_Aston_(crop).jpg) | PeterSkuce | CC BY-SA 4.0 | yes |
 | [West Midlands Railway Class 323 220 at Birmingham New Street Platform 5A.jpg](https://commons.wikimedia.org/wiki/File:West_Midlands_Railway_Class_323_220_at_Birmingham_New_Street_Platform_5A.jpg) | davwheat | CC BY-SA 2.0 | yes |
+| [Class 323 EMU (Northern 323232).jpg](https://commons.wikimedia.org/wiki/File:Class_323_EMU_(Northern_323232).jpg) | Samson Ng . D201@EAL | CC BY-SA 4.0 | no |
+| [NT 323234 Guide Bridge (1).jpg](https://commons.wikimedia.org/wiki/File:NT_323234_Guide_Bridge_(1).jpg) | TL9027 | CC BY-SA 4.0 | no |

@@ -8,8 +8,13 @@ import bpy
 
 from common import FEATURES, H, SCENE, SRC, Graph, image, new_material, output, principled, projection, srgb
 
+INTERIOR = float(os.environ.get("TRAIN_INTERIOR", "1.0"))
+COAT = float(os.environ.get("TRAIN_COAT", "0.7"))
+# How brightly the head lamps shine.
+LAMPS = float(os.environ.get("TRAIN_LAMPS", "2.5"))
 GRIME = srgb("#3A3228")
-BRAKE_DUST = srgb("#4A3E35")
+# What running gear is the colour of, whatever it was painted: brake dust, dry and brown.
+BRAKE_DUST = srgb("#5A4D40")
 
 
 def weathered(g, colour, z, amount=1.0):
@@ -51,11 +56,12 @@ def albedo_of(g, colour):
     g.link(colour, n.inputs[0])
 
 
-def body():
+def body(head_on=False):
     """The bodyshell: livery from the textures, nose features from the side
     or front view by which faces the point more squarely, satin paint over
-    faint orange peel, weathered."""
-    m, g = new_material("body")
+    faint orange peel, weathered. `head_on`: the front view alone, for a
+    front cut back further than its nose is deep."""
+    m, g = new_material("front" if head_on else "body")
     tex = SCENE["textures"]
     side_uv = projection(g, tex["side"], "side")
     front_uv = projection(g, tex["front"], "front")
@@ -79,6 +85,8 @@ def body():
     on_nose = g.math("SUBTRACT", 1.0, g.smoothstep(pos["X"], SCENE["noseLength"] - 0.5, SCENE["noseLength"]))
     zone = image(g, "side-zone.png", projection(g, tex["sideNose"], "side"))[0]
     w = g.math("MULTIPLY", g.math("MULTIPLY", g.math("MULTIPLY", ahead, forward), on_nose), zone)
+    if head_on:
+        w = g.math("MAXIMUM", w, 1.0)
 
     panel, dark, screen, lamp = (g.mixf(sn[i], fn[i], w) for i in range(4))
     gangway = g.math("MULTIPLY", fm[0], w)
@@ -129,7 +137,7 @@ def body():
     g.link(peel.outputs["Normal"], bump.inputs["Normal"])
     normal_out = bump.outputs["Normal"]
 
-    paint = principled(g, **{"Base Color": colour, "Roughness": rough, "Specular IOR Level": 0.2, "Normal": normal_out})
+    paint = principled(g, **{"Base Color": colour, "Roughness": rough, "Specular IOR Level": 0.2, "Normal": normal_out, **lacquer(g, dirt)})
     # Painted-on glass, for flush glazing the model doesn't cut: on a long
     # nose's windscreen, say.
     glass = glass_shader(g, normal_out)
@@ -151,14 +159,21 @@ def paint(name, colour):
     base, dirt = weathered(g, colour, pos["Z"])
     rough = g.math("ADD", 0.56, g.math("MULTIPLY", g.math("SUBTRACT", g.noise(0.8, detail=2), 0.5), 0.1))
     rough = g.math("ADD", rough, g.math("MULTIPLY", dirt, 0.25), clamp=True)
-    output(g, principled(g, **{"Base Color": base, "Roughness": rough, "Specular IOR Level": 0.2}).outputs[0])
+    output(g, principled(g, **{"Base Color": base, "Roughness": rough, "Specular IOR Level": 0.2, **lacquer(g, dirt)}).outputs[0])
     return m
 
 
-def glass_shader(g, normal=None):
+def lacquer(g, dirt):
+    """The clear coat over a train's paint: it mirrors the ground and the sky
+    (studio.world) faintly, the more so at a glance, and dulls where it's dirty."""
+    dull = g.math("MULTIPLY", dirt, 0.5)
+    return {"Coat Weight": g.math("SUBTRACT", COAT, dull, clamp=True), "Coat Roughness": g.math("ADD", 0.07, g.math("MULTIPLY", dull, 0.4)), "Coat IOR": 1.5}
+
+
+def glass_shader(g, normal=None, colour=None):
     """Dark tinted glass: where the reflections belong, with faint smudging."""
     smudge = g.math("ADD", 0.025, g.math("MULTIPLY", g.noise(6.0, detail=4), 0.05))
-    values = {"Base Color": srgb(SCENE["colours"]["glass"]), "Roughness": smudge, "Specular IOR Level": 0.7, "IOR": 1.52}
+    values = {"Base Color": colour if colour is not None else srgb(SCENE["colours"]["glass"]), "Roughness": smudge, "Specular IOR Level": 0.7, "IOR": 1.52}
     if normal is not None:
         values["Normal"] = normal
     return principled(g, **values)
@@ -170,15 +185,61 @@ def glass():
     return m
 
 
+def saloon(g):
+    """What shows through a bodyside window by day, very dimly: the seats'
+    backs along the sill, the windows on the far side, the ceiling's lights."""
+    pos = g.position()
+    lo, hi = H["window"]
+    t = g.math("DIVIDE", g.math("SUBTRACT", pos["Z"], lo), hi - lo)
+
+    def wave(pitch, offset, a, b):
+        """1 within the middle of each `pitch` metres along the train, easing to 0 from `b` to `a` either side."""
+        f = g.math("FRACT", g.math("ADD", g.math("DIVIDE", pos["X"], pitch), offset))
+        off = g.math("ABSOLUTE", g.math("SUBTRACT", f, 0.5))
+        return g.math("SUBTRACT", 1.0, g.smoothstep(off, a, b))
+
+    def between(x0, x1, x2, x3):
+        return g.math("MULTIPLY", g.smoothstep(t, x0, x1), g.math("SUBTRACT", 1.0, g.smoothstep(t, x2, x3)))
+
+    colour = srgb(SCENE["colours"]["glass"])
+    far = g.math("MULTIPLY", wave(1.93, 0.17, 0.34, 0.46), between(0.2, 0.32, 0.7, 0.8))
+    colour = g.mix(colour, (0.042, 0.05, 0.057, 1), g.math("MULTIPLY", far, INTERIOR))
+    ceiling = g.math("MULTIPLY", wave(1.6, 0.4, 0.36, 0.48), between(0.85, 0.89, 0.9, 0.95))
+    colour = g.mix(colour, (0.085, 0.085, 0.08, 1), g.math("MULTIPLY", ceiling, INTERIOR))
+    # Headrests: round-shouldered, so the taller the point the narrower the seat there.
+    top = g.math("SUBTRACT", 1.0, g.smoothstep(t, 0.2, 0.38))
+    seat = g.math("MULTIPLY", wave(0.9, 0.0, 0.14, 0.34), top)
+    seat = g.smoothstep(seat, 0.25, 0.6)
+    return g.mix(colour, (0.016, 0.02, 0.03, 1), g.math("MULTIPLY", seat, INTERIOR))
+
+
+def pane():
+    """A saloon window: the glass over what's inside."""
+    m, g = new_material("pane")
+    colour = saloon(g)
+    albedo_of(g, srgb(SCENE["colours"]["glass"]))
+    output(g, glass_shader(g, colour=colour).outputs[0])
+    return m
+
+
 def plain(name, colour, roughness=0.6, metallic=0.0, specular=0.5, grime=0.0):
     """A plain material, dirtied towards the rails by `grime`."""
     m, g = new_material(name)
     base = colour
     if grime:
+        # Thickest low down, patchy, and lighter on what faces up.
         pos = g.position()
-        low = g.math("SUBTRACT", 1.0, g.smoothstep(pos["Z"], 0.2, 1.4))
-        dust = g.math("MULTIPLY", g.math("MULTIPLY", low, g.math("ADD", 0.3, g.noise(3.0, detail=5))), grime)
+        low = g.math("SUBTRACT", 1.0, g.smoothstep(pos["Z"], 0.3, 1.5))
+        up = g.node("ShaderNodeSeparateXYZ")
+        g.link(g.node("ShaderNodeNewGeometry").outputs["Normal"], up.inputs[0])
+        settled = g.math("MULTIPLY", g.math("MAXIMUM", up.outputs["Z"], 0.0), 0.35)
+        patchy = g.math("ADD", 0.35, g.math("MULTIPLY", g.noise(2.2, detail=6), 0.8))
+        dust = g.math("MULTIPLY", g.math("ADD", g.math("MULTIPLY", low, patchy), settled), grime, clamp=True)
         base = g.mix(colour, BRAKE_DUST, dust)
+        # Oil and dark where parts meet and light can't reach.
+        ao = g.node("ShaderNodeAmbientOcclusion", samples=6)
+        ao.inputs["Distance"].default_value = 0.22
+        base = g.mix(base, srgb("#0E0D0C"), g.math("MULTIPLY", g.math("SUBTRACT", 1.0, ao.outputs["AO"]), 0.7, clamp=True))
     variation = g.math("ADD", roughness, g.math("MULTIPLY", g.math("SUBTRACT", g.noise(4.0), 0.5), 0.1))
     output(g, principled(g, **{"Base Color": base, "Roughness": variation, "Metallic": metallic,
                                "Specular IOR Level": specular}).outputs[0])
@@ -247,6 +308,14 @@ def tail_lamp(name):
     return m
 
 
+def side_lens(name, colour):
+    """An unlit coloured lens: a lamp on a car's side."""
+    m, g = new_material(name)
+    output(g, principled(g, **{"Base Color": colour, "Roughness": 0.25, "Coat Weight": 1.0, "Coat Roughness": 0.05,
+                               "Emission Color": colour, "Emission Strength": 0.12}).outputs[0])
+    return m
+
+
 def led_cluster(name):
     """A round LED cluster seen unlit through its cover: a dark disc packed
     with small pale emitters in a honeycomb."""
@@ -309,22 +378,34 @@ class Palette:
     def __init__(self):
         c = SCENE["colours"]
         self.body = body()
+        self._front = None
         self.glass = glass()
+        self.pane = pane()
         self.panel = paint("panel", srgb(c["panel"]))
         self.rubber = plain("rubber", srgb("#121314"), roughness=0.85, specular=0.25)
+        # Between the cars, lit only by what finds its way in.
+        self.corridor = plain("corridor bellows", srgb("#2B2C2E"), roughness=0.8, specular=0.3)
         self.studded = studded("gangway surround", srgb("#161718"))
         self.black = plain("black plastic", srgb("#16181A"), roughness=0.5)
         self.metal = plain("metal", srgb("#2C2E31"), roughness=0.4, metallic=0.7)
         self.chrome = plain("reflector", (0.8, 0.8, 0.82, 1), roughness=0.12, metallic=1.0)
-        self.under = plain("under", srgb(c["under"]), roughness=0.75, grime=0.35)
-        self.frame = plain("bogie", srgb("#26282B"), roughness=0.7, grime=0.45)
-        self.wheel = plain("wheel", srgb("#34312E"), roughness=0.7, metallic=0.3, grime=0.3)
-        self.tread = plain("tread", (0.6, 0.6, 0.6, 1), roughness=0.22, metallic=1.0)
-        self.spring = plain("spring", srgb("#2A2A2A"), roughness=0.55, metallic=0.4, grime=0.25)
+        self.under = plain("under", srgb(c["under"]), roughness=0.8, specular=0.3, grime=0.75)
+        self.lid = plain("under lid", srgb(c["under"]), roughness=0.75, specular=0.3, grime=0.55)
+        self.frame = plain("bogie", srgb("#33322F"), roughness=0.8, specular=0.3, grime=0.75)
+        self.axlebox = plain("axlebox", srgb("#3B3936"), roughness=0.75, specular=0.35, grime=0.8)
+        self.wheel = plain("wheel", srgb("#4A4641"), roughness=0.75, specular=0.3, grime=0.6)
+        self.disc = plain("brake disc", srgb("#6A6763"), roughness=0.5, metallic=0.5, grime=0.5)
+        self.tread = plain("tread", (0.5, 0.5, 0.5, 1), roughness=0.3, metallic=1.0)
+        self.spring = plain("spring", srgb("#2E2D2B"), roughness=0.65, specular=0.4, grime=0.6)
+        self.damper = plain("damper", srgb("#7E7C78"), roughness=0.55, specular=0.4, grime=0.5)
+        self.beam = plain("shoe beam", srgb("#4A3F33"), roughness=0.85, specular=0.2, grime=0.35)
+        self.dust = plain("silencer", srgb("#57493E"), roughness=0.85, specular=0.2, grime=0.5)
+        self.roof_grille = plain("roof grille", srgb("#23262A"), roughness=0.7, specular=0.3)
         self.roof = plain("roof", srgb(c["roof"]), roughness=0.7, grime=0.0)
         self.kit = plain("roof kit", srgb(c["kit"]), roughness=0.6, grime=0.0) if c.get("kit", c["roof"]) != c["roof"] else self.roof
         self.insulator = plain("insulator", srgb("#C8BBA0"), roughness=0.3)
         self.bulb = emissive("lamp", (1.0, 0.96, 0.9, 1), 6.0)
+        self.lit = emissive("lit lamp", (1.0, 0.98, 0.94, 1), LAMPS)
         self.tail = plain("tail lamp", srgb("#5A0A0A"), roughness=0.15)
         self.cover = clear_glass("lamp glass")
         self.lens = lens("lamp lens")
@@ -347,9 +428,29 @@ class Palette:
         self.lamp_glass = clear_glass("glazed lamp glass", tint=(0.93, 0.95, 0.97, 1), reflect=0.6)
         # A glazed tail lamp's own red lens over its LEDs (Face.glazedTail 'red').
         self.red_lens = clear_glass("glazed tail lens", tint=(0.85, 0.06, 0.05, 1), reflect=0.5)
-        self.bellows = plain("bellows", srgb("#9A9EA2"), roughness=0.8, specular=0.3)
+        self.bellows = plain("bellows", srgb("#2C2D2F"), roughness=0.8, specular=0.3)
         self.gangway_door = paint("gangway door", srgb(c["gangway"]))
         self._paints = {}
+
+    def cased(self, colour):
+        """A case under the floor in a colour of its own, cleaner than what's bolted round it."""
+        name = f"case {colour}"
+        if name not in self._paints:
+            self._paints[name] = plain(name, srgb(colour), roughness=0.7, specular=0.3, grime=0.35)
+        return self._paints[name]
+
+    def lamp_of(self, colour):
+        """The lens of a lamp on the side, by its colour."""
+        name = f"side lens {colour}"
+        if name not in self._paints:
+            self._paints[name] = side_lens(name, srgb(colour))
+        return self._paints[name]
+
+    @property
+    def front(self):
+        """The body's paint as the front view alone has it, made when something asks."""
+        self._front = self._front or body(head_on=True)
+        return self._front
 
     def named(self, name):
         """A material by the name scene.ts gives it."""

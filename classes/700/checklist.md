@@ -1,5 +1,11 @@
 # Class 700 Desiro City, Thameslink: detail checklist
 
+Compared again on 29 November 2026 with the photographs in SOURCES.md, side on and at
+the angle the pictures are drawn from, for Thameslink: dimensions,
+front, doors, windows, paint, marks, underframe and roof. The numbers are in
+`spec.json` with their sources in `trace`. The rows below are from October and
+describe the render of then.
+
 From Commons photos: 700 121 at Harpenden, September 2025 (front
 three-quarter, close), 700 040 at Cambridge South, August 2026 (front
 three-quarter). Compared with our render 700-TL (hero and plate). Ticked

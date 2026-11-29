@@ -3,85 +3,85 @@
   "check": "corners",
   "name": "every outline",
   "ok": true,
-  "detail": "244 outlines, 35310 points, none turning more than 20° at a point"
+  "detail": "254 outlines, 35966 points, none turning more than 20° at a point"
  },
  {
   "check": "smooth edges",
   "name": "every paint edge",
   "ok": true,
-  "detail": "25 paint edges faired; the worst wobble 0.35 mm (limit 0.8), front panel at (0.46, 1.83)"
+  "detail": "29 paint edges faired; the worst wobble 0.80 mm (limit 0.8), front panel at (1.19, 1.65)"
  },
  {
   "check": "bodyside",
   "name": "doors and windows on the flat side",
   "ok": true,
-  "detail": "31 features, all clear of the nose's corner and the car ends"
+  "detail": "30 features, all clear of the nose's corner and the car ends"
  },
  {
   "check": "containment",
   "name": "windscreen in its frame",
   "ok": true,
-  "detail": "closest 69.7 mm to its parent's edge (margin 8 mm)"
+  "detail": "closest 65.0 mm to its parent's edge (margin 8 mm)"
  },
  {
   "check": "containment",
   "name": "windscreen in its frame",
   "ok": true,
-  "detail": "closest 69.7 mm to its parent's edge (margin 8 mm)"
+  "detail": "closest 65.0 mm to its parent's edge (margin 8 mm)"
  },
  {
   "check": "containment",
   "name": "door window in its door",
   "ok": true,
-  "detail": "closest 140.0 mm to its parent's edge (margin 40 mm)"
+  "detail": "closest 120.0 mm to its parent's edge (margin 40 mm)"
  },
  {
   "check": "containment",
   "name": "door window in its door",
   "ok": true,
-  "detail": "closest 185.0 mm to its parent's edge (margin 40 mm)"
+  "detail": "closest 200.0 mm to its parent's edge (margin 40 mm)"
  },
  {
   "check": "containment",
   "name": "door window in its door",
   "ok": true,
-  "detail": "closest 185.0 mm to its parent's edge (margin 40 mm)"
+  "detail": "closest 200.0 mm to its parent's edge (margin 40 mm)"
  },
  {
   "check": "containment",
   "name": "door window in its door",
   "ok": true,
-  "detail": "closest 185.0 mm to its parent's edge (margin 40 mm)"
+  "detail": "closest 200.0 mm to its parent's edge (margin 40 mm)"
  },
  {
   "check": "containment",
   "name": "door window in its door",
   "ok": true,
-  "detail": "closest 185.0 mm to its parent's edge (margin 40 mm)"
+  "detail": "closest 200.0 mm to its parent's edge (margin 40 mm)"
  },
  {
   "check": "containment",
   "name": "door window in its door",
   "ok": true,
-  "detail": "closest 180.0 mm to its parent's edge (margin 40 mm)"
+  "detail": "closest 200.0 mm to its parent's edge (margin 40 mm)"
  },
  {
   "check": "containment",
   "name": "door window in its door",
   "ok": true,
-  "detail": "closest 180.0 mm to its parent's edge (margin 40 mm)"
+  "detail": "closest 200.0 mm to its parent's edge (margin 40 mm)"
  },
  {
   "check": "containment",
   "name": "door window in its door",
   "ok": true,
-  "detail": "closest 180.0 mm to its parent's edge (margin 40 mm)"
+  "detail": "closest 200.0 mm to its parent's edge (margin 40 mm)"
  },
  {
   "check": "containment",
   "name": "door window in its door",
   "ok": true,
-  "detail": "closest 180.0 mm to its parent's edge (margin 40 mm)"
+  "detail": "closest 200.0 mm to its parent's edge (margin 40 mm)"
  },
  {
   "check": "front features",
@@ -117,66 +117,102 @@
   "check": "branding",
   "name": "logo-0-GX-big-top.svg",
   "ok": true,
-  "detail": "115 faces on the near side, 3.224 x 0.330 m"
+  "detail": "10271 faces on the near side, 3.224 x 0.308 m"
  },
  {
   "check": "branding",
   "name": "logo-1-GX-big-foot.svg",
   "ok": true,
-  "detail": "152 faces on the near side, 3.280 x 0.440 m"
+  "detail": "6911 faces on the near side, 3.280 x 0.410 m"
  },
  {
   "check": "branding",
   "name": "logo-2-GX-text.svg",
   "ok": true,
-  "detail": "1163 faces on the near side, 2.210 x 0.150 m"
+  "detail": "12459 faces on the near side, 2.210 x 0.138 m"
  },
  {
   "check": "branding",
   "name": "logo-3-GX.svg",
   "ok": true,
-  "detail": "1103 faces on the far side, 1.090 x 0.410 m"
+  "detail": "1876 faces on the far side, 1.090 x 0.376 m"
  },
  {
   "check": "branding",
   "name": "logo-4-GX-text.svg",
   "ok": true,
-  "detail": "1163 faces on the far side, 2.770 x 0.150 m"
+  "detail": "12459 faces on the far side, 2.770 x 0.137 m"
  },
  {
   "check": "branding",
   "name": "logo-5-GX-big-top.svg",
   "ok": true,
-  "detail": "115 faces on the far side, 3.034 x 0.330 m"
+  "detail": "10271 faces on the far side, 3.034 x 0.308 m"
  },
  {
   "check": "branding",
   "name": "logo-6-GX-big-foot.svg",
   "ok": true,
-  "detail": "152 faces on the far side, 3.087 x 0.440 m"
+  "detail": "6911 faces on the far side, 3.087 x 0.410 m"
  },
  {
   "check": "branding",
   "name": "logo-7-GX-text.svg",
   "ok": true,
-  "detail": "1163 faces on the far side, 2.630 x 0.150 m"
+  "detail": "12459 faces on the far side, 2.630 x 0.138 m"
  },
  {
   "check": "branding",
   "name": "logo-8-GX-big-top.svg",
   "ok": true,
-  "detail": "115 faces on the near side, 3.224 x 0.330 m"
+  "detail": "10271 faces on the near side, 3.224 x 0.308 m"
  },
  {
   "check": "branding",
   "name": "logo-9-GX-big-foot.svg",
   "ok": true,
-  "detail": "152 faces on the near side, 3.280 x 0.440 m"
+  "detail": "6911 faces on the near side, 3.280 x 0.410 m"
  },
  {
   "check": "branding",
   "name": "logo-10-GX-text.svg",
   "ok": true,
-  "detail": "1163 faces on the near side, 2.210 x 0.150 m"
+  "detail": "12459 faces on the near side, 2.210 x 0.138 m"
+ },
+ {
+  "check": "branding",
+  "name": "marks on the sides show",
+  "ok": true,
+  "detail": "11 stand clear of the body"
+ },
+ {
+  "check": "shadow edges",
+  "name": "hero: the shadow fades out before the frame's edges",
+  "ok": true,
+  "detail": "most shadow alpha at each edge (limit 2): top 0, bottom 0, left 0, right 0"
+ },
+ {
+  "check": "shadow edges",
+  "name": "plate: the shadow fades out before the frame's edges",
+  "ok": true,
+  "detail": "most shadow alpha at each edge (limit 2): top 0, bottom 0, left 0, right 0"
+ },
+ {
+  "check": "look",
+  "name": "whites keep their shading",
+  "ok": true,
+  "detail": "0.3% of the train is plain white (limit 8%)"
+ },
+ {
+  "check": "look",
+  "name": "the outline shows on black",
+  "ok": true,
+  "detail": "the roofline's median brightness is 132 of 255 (at least 40)"
+ },
+ {
+  "check": "look",
+  "name": "the train is clear of the frame",
+  "ok": true,
+  "detail": "25 px over it, 29 px under it (at least 10)"
  }
 ]

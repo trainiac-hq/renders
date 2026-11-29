@@ -1,6 +1,6 @@
-import type { ClassArt, Form, Pt } from '../model/types';
-import { carOf, type CarSpec } from '../model/spec';
+import type { ClassArt } from '../model/types';
 import { aventra, type AventraSpec } from './aventra';
+import { fromSpec, type ModelSpec } from './bremu';
 import spec195 from './195/spec.json';
 import spec331 from './331/spec.json';
 import spec196 from './196/spec.json';
@@ -25,24 +25,8 @@ export const class196: ClassArt = aventra(spec196.model as unknown as AventraSpe
 export const class197: ClassArt = aventra(spec197.model as unknown as AventraSpec, 'civity');
 
 /**
- * TransPennine's 397 (Nova 2) as measured (classes/397/spec.json): the long
- * pointed Civity nose drawn from the side (its glazing, surround and lamp
- * band follow the nose's curve), single-leaf doors at the car ends.
+ * TransPennine's 397 (Nova 2) from its diagram and photographs
+ * (classes/397/spec.json): the long pointed Civity nose, its screen, lamps
+ * and coupler hatch seen head-on, single-leaf doors at the car ends.
  */
-const m397 = spec397.model;
-export const class397: ClassArt = {
-  family: 'civity',
-  nose: {
-    profile: m397.nose.profile as unknown as Pt[],
-    surround: m397.nose.surround as unknown as Pt[],
-    windscreen: m397.nose.windscreen as unknown as Pt[],
-    lights: m397.nose.lights as unknown as Pt[][],
-  },
-  form: m397.form as unknown as Form,
-  heights: { ...m397.heights, window: m397.heights.window as [number, number] },
-  windowRadius: m397.windowRadius,
-  wheel: m397.wheel,
-  wheelbase: m397.wheelbase,
-  cab: { ...carOf(m397.cab as unknown as CarSpec), under: m397.cab.under.map(([a, b]) => [a, b] as const) },
-  next: { ...carOf(m397.next as unknown as CarSpec), under: m397.next.under.map(([a, b]) => [a, b] as const) },
-};
+export const class397: ClassArt = fromSpec(spec397.model as unknown as ModelSpec, 'civity');
