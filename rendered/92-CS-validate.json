@@ -3,7 +3,7 @@
   "check": "corners",
   "name": "every outline",
   "ok": true,
-  "detail": "197 outlines, 45957 points, none turning more than 20° at a point"
+  "detail": "197 outlines, 45958 points, none turning more than 20° at a point"
  },
  {
   "check": "smooth edges",
@@ -57,73 +57,73 @@
   "check": "on the body",
   "name": "panel",
   "ok": true,
-  "detail": "spans 1.456 to 2.366 m up; the nose runs 1.200 to 3.960"
+  "detail": "spans 1.456 to 2.366 m up; the nose runs 1.200 to 3.840"
  },
  {
   "check": "on the body",
   "name": "paint:#2A2C2E",
   "ok": true,
-  "detail": "spans 2.253 to 2.277 m up; the nose runs 1.200 to 3.960"
+  "detail": "spans 2.253 to 2.277 m up; the nose runs 1.200 to 3.840"
  },
  {
   "check": "on the body",
   "name": "paint:#ECECE6",
   "ok": true,
-  "detail": "spans 1.996 to 2.191 m up; the nose runs 1.200 to 3.960"
+  "detail": "spans 1.996 to 2.191 m up; the nose runs 1.200 to 3.840"
  },
  {
   "check": "on the body",
   "name": "paint:#ECECE6",
   "ok": true,
-  "detail": "spans 1.996 to 2.191 m up; the nose runs 1.200 to 3.960"
+  "detail": "spans 1.996 to 2.191 m up; the nose runs 1.200 to 3.840"
  },
  {
   "check": "on the body",
   "name": "paint:#E2B31F",
   "ok": true,
-  "detail": "spans 2.090 to 2.170 m up; the nose runs 1.200 to 3.960"
+  "detail": "spans 2.090 to 2.170 m up; the nose runs 1.200 to 3.840"
  },
  {
   "check": "on the body",
   "name": "paint:#E2B31F",
   "ok": true,
-  "detail": "spans 2.090 to 2.170 m up; the nose runs 1.200 to 3.960"
+  "detail": "spans 2.090 to 2.170 m up; the nose runs 1.200 to 3.840"
  },
  {
   "check": "on the body",
   "name": "paint:#E0622B",
   "ok": true,
-  "detail": "spans 3.288 to 3.314 m up; the nose runs 1.200 to 3.960"
+  "detail": "spans 3.288 to 3.314 m up; the nose runs 1.200 to 3.840"
  },
  {
   "check": "on the body",
   "name": "paint:#1B2A33",
   "ok": true,
-  "detail": "spans 3.470 to 3.630 m up; the nose runs 1.200 to 3.960"
+  "detail": "spans 3.470 to 3.630 m up; the nose runs 1.200 to 3.840"
  },
  {
   "check": "on the body",
   "name": "paint:#5F7480",
   "ok": true,
-  "detail": "spans 3.500 to 3.600 m up; the nose runs 1.200 to 3.960"
+  "detail": "spans 3.500 to 3.600 m up; the nose runs 1.200 to 3.840"
  },
  {
   "check": "on the body",
   "name": "paint:#141517",
   "ok": true,
-  "detail": "spans 3.583 to 3.707 m up; the nose runs 1.200 to 3.960"
+  "detail": "spans 3.583 to 3.707 m up; the nose runs 1.200 to 3.840"
  },
  {
   "check": "on the body",
   "name": "paint:#141517",
   "ok": true,
-  "detail": "spans 3.583 to 3.707 m up; the nose runs 1.200 to 3.960"
+  "detail": "spans 3.583 to 3.707 m up; the nose runs 1.200 to 3.840"
  },
  {
   "check": "on the body",
   "name": "dark",
   "ok": true,
-  "detail": "spans 2.400 to 3.270 m up; the nose runs 1.200 to 3.960"
+  "detail": "spans 2.400 to 3.270 m up; the nose runs 1.200 to 3.840"
  },
  {
   "check": "front lines",
@@ -141,7 +141,7 @@
   "check": "on the body",
   "name": "glass",
   "ok": true,
-  "detail": "spans 2.455 to 3.231 m up; the nose runs 1.200 to 3.960"
+  "detail": "spans 2.455 to 3.231 m up; the nose runs 1.200 to 3.840"
  },
  {
   "check": "containment",
@@ -153,43 +153,43 @@
   "check": "on the body",
   "name": "glass",
   "ok": true,
-  "detail": "spans 2.455 to 3.231 m up; the nose runs 1.200 to 3.960"
+  "detail": "spans 2.455 to 3.231 m up; the nose runs 1.200 to 3.840"
  },
  {
   "check": "on the body",
   "name": "glass",
   "ok": true,
-  "detail": "spans 2.505 to 3.170 m up; the nose runs 1.200 to 3.960"
+  "detail": "spans 2.505 to 3.170 m up; the nose runs 1.200 to 3.840"
  },
  {
   "check": "on the body",
   "name": "glass",
   "ok": true,
-  "detail": "spans 2.505 to 3.170 m up; the nose runs 1.200 to 3.960"
+  "detail": "spans 2.505 to 3.170 m up; the nose runs 1.200 to 3.840"
  },
  {
   "check": "on the body",
   "name": "glass",
   "ok": true,
-  "detail": "spans 2.505 to 3.170 m up; the nose runs 1.200 to 3.960"
+  "detail": "spans 2.505 to 3.170 m up; the nose runs 1.200 to 3.840"
  },
  {
   "check": "on the body",
   "name": "glass",
   "ok": true,
-  "detail": "spans 2.505 to 3.170 m up; the nose runs 1.200 to 3.960"
+  "detail": "spans 2.505 to 3.170 m up; the nose runs 1.200 to 3.840"
  },
  {
   "check": "on the body",
   "name": "glass",
   "ok": true,
-  "detail": "spans 2.505 to 3.170 m up; the nose runs 1.200 to 3.960"
+  "detail": "spans 2.505 to 3.170 m up; the nose runs 1.200 to 3.840"
  },
  {
   "check": "on the body",
   "name": "glass",
   "ok": true,
-  "detail": "spans 2.505 to 3.170 m up; the nose runs 1.200 to 3.960"
+  "detail": "spans 2.505 to 3.170 m up; the nose runs 1.200 to 3.840"
  },
  {
   "check": "slivers",
@@ -231,7 +231,7 @@
   "check": "slivers",
   "name": "paint:#E0622B left showing",
   "ok": true,
-  "detail": "2 thin tips where edges cross, the longest 12 mm (limit 50)"
+  "detail": "1 thin tips where edges cross, the longest 10 mm (limit 50)"
  },
  {
   "check": "slivers",
@@ -279,13 +279,13 @@
   "check": "surface",
   "name": "decal vertices laid on the shell",
   "ok": true,
-  "detail": "0 of 274714 found no shell under them"
+  "detail": "0 of 274709 found no shell under them"
  },
  {
   "check": "surface",
   "name": "decal clearance",
   "ok": true,
-  "detail": "0.51 to 2.40 mm off the body (allowed 0.3 to 3.1); furthest at (0.603, 0.252, 2.984), closest at (0.455, 1.082, 1.482)"
+  "detail": "0.53 to 2.47 mm off the body (allowed 0.3 to 3.1); furthest at (1.759, -1.275, 3.069), closest at (0.445, 1.054, 1.481)"
  },
  {
   "check": "z-fighting",
@@ -321,7 +321,7 @@
   "check": "branding",
   "name": "logo-1-CS-stag.svg",
   "ok": true,
-  "detail": "1460 faces on the near and far side, 0.904 x 1.690 m"
+  "detail": "2179 faces on the near and far side, 0.904 x 1.690 m"
  },
  {
   "check": "branding",
@@ -339,7 +339,7 @@
   "check": "shadow edges",
   "name": "plate: the shadow fades out before the frame's edges",
   "ok": true,
-  "detail": "most shadow alpha at each edge (limit 2): top 0, bottom 0, left 0, right 0"
+  "detail": "most shadow alpha at each edge (limit 2): top 0, bottom 0, left 0, right 1"
  },
  {
   "check": "look",
@@ -351,12 +351,12 @@
   "check": "look",
   "name": "the outline shows on black",
   "ok": true,
-  "detail": "the roofline's median brightness is 100 of 255 (at least 40)"
+  "detail": "the roofline's median brightness is 94 of 255 (at least 40)"
  },
  {
   "check": "look",
   "name": "the train is clear of the frame",
   "ok": true,
-  "detail": "17 px over it, 17 px under it (at least 10)"
+  "detail": "16 px over it, 18 px under it (at least 10)"
  }
 ]

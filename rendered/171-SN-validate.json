@@ -117,19 +117,19 @@
   "check": "branding",
   "name": "logo-0-SN.svg",
   "ok": true,
-  "detail": "2966 faces on the near and far side, 0.720 x 0.310 m"
+  "detail": "10395 faces on the near and far side, 0.720 x 0.310 m"
  },
  {
   "check": "branding",
   "name": "logo-1-SN.svg",
   "ok": true,
-  "detail": "2966 faces on the near and far side, 0.720 x 0.310 m"
+  "detail": "10395 faces on the near and far side, 0.720 x 0.310 m"
  },
  {
   "check": "branding",
   "name": "logo-2-SN-first.svg",
   "ok": true,
-  "detail": "1816 faces on the near and far side, 1.800 x 0.310 m"
+  "detail": "8076 faces on the near and far side, 1.800 x 0.310 m"
  },
  {
   "check": "branding",
@@ -153,18 +153,18 @@
   "check": "look",
   "name": "whites keep their shading",
   "ok": true,
-  "detail": "3.3% of the train is plain white (limit 8%)"
+  "detail": "3.2% of the train is plain white (limit 8%)"
  },
  {
   "check": "look",
   "name": "the outline shows on black",
   "ok": true,
-  "detail": "the roofline's median brightness is 124 of 255 (at least 40)"
+  "detail": "the roofline's median brightness is 123 of 255 (at least 40)"
  },
  {
   "check": "look",
   "name": "the train is clear of the frame",
   "ok": true,
-  "detail": "31 px over it, 35 px under it (at least 10)"
+  "detail": "27 px over it, 35 px under it (at least 10)"
  }
 ]

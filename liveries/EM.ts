@@ -7,6 +7,7 @@ import spec158 from '../classes/158/spec.json';
 import spec170 from '../classes/170/spec.json';
 import { liveryOf } from '../classes/bremu';
 import spec222 from '../classes/222/spec.json';
+import { drawn } from './shared';
 
 /** A line this wide along a path, as a shape. */
 function stroke(path: [number, number][], w: number): [number, number][] {
@@ -28,7 +29,7 @@ function stroke(path: [number, number][], w: number): [number, number][] {
 function emr360(): Livery {
   const l = spec360.model.livery;
   const h = spec360.model.heights;
-  const f = fracOf(h.bottom, h.cantrail);
+  const f = drawn(fracOf(h.bottom, h.cantrail));
   const n = l.lens;
   const end = spec360.model.cab.length;
   const line = (path: [number, number][], color: string, car: 'cab' | 'next' = 'cab', w = n.w): Swoosh => ({ points: stroke(path, w).map(([x, y]) => [x, f(y), 1] as Pt), color, car, layer: 'under' });
@@ -44,11 +45,11 @@ function emr360(): Livery {
   const nextLens = [n.hi, n.lo].map((y) => line([[-0.5, n.y], ...opening(2.94, 4.87, y), ...opening(17.4, 15.47, y).reverse(), [20.4, n.y]], l.line, 'next'));
   // The bundles at the car ends, as 360109 has them side on: five stripes in the doors' blue-grey falling over the joint, four gold lines under them on this car and over them on the next.
   const nextStripes: [number, number][][] = [
-    [[-0.6, 2.78], [-0.14, 2.505], [0.145, 2.315], [0.45, 2.085], [0.72, 1.845], [0.955, 1.58], [1.2, 1.25], [1.35, 0.95]],
-    [[-0.6, 2.56], [-0.14, 2.29], [0.22, 2.02], [0.45, 1.81], [0.685, 1.58], [0.97, 1.23], [1.1, 0.95]],
-    [[-0.6, 2.36], [-0.12, 2.035], [0.12, 1.84], [0.39, 1.585], [0.72, 1.22], [0.86, 0.95]],
-    [[-0.6, 2.15], [-0.1, 1.795], [0.125, 1.59], [0.3, 1.42], [0.55, 1.19], [0.685, 0.95]],
-    [[-0.6, 1.98], [-0.07, 1.6], [0.14, 1.4], [0.33, 1.18], [0.45, 0.95]],
+    [[-0.6, 2.78], [-0.14, 2.505], [0.145, 2.315], [0.45, 2.085], [0.72, 1.845], [0.955, 1.58], [1.2, 1.25], [1.35, 0.8]],
+    [[-0.6, 2.56], [-0.14, 2.29], [0.22, 2.02], [0.45, 1.81], [0.685, 1.58], [0.97, 1.23], [1.1, 0.8]],
+    [[-0.6, 2.36], [-0.12, 2.035], [0.12, 1.84], [0.39, 1.585], [0.72, 1.22], [0.86, 0.8]],
+    [[-0.6, 2.15], [-0.1, 1.795], [0.125, 1.59], [0.3, 1.42], [0.55, 1.19], [0.685, 0.8]],
+    [[-0.6, 1.98], [-0.07, 1.6], [0.14, 1.4], [0.33, 1.18], [0.45, 0.8]],
   ];
   const ends = [
     ...[0, 1, 2, 3, 4].map((k) =>

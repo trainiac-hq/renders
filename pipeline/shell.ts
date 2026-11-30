@@ -11,13 +11,14 @@ import type { ClassArt, Form, Heights, Pt } from '../model/types';
 
 /** Where a car's shell starts and ends, along the train. */
 /** `tail`: its rear end is its nose turned round. */
-export type ShellCar = { x0: number; length: number; nose: boolean; tail?: boolean; wells?: readonly (readonly [number, number])[] };
+export type ShellCar = { x0: number; length: number; nose: boolean; tail?: boolean; wells?: readonly (readonly [number, number])[]; crown?: readonly (readonly [number, number])[] };
 
 const WELL_RAMP = 0.5;
 /** How far under the cantrail a well starts pressing the section down. */
 const WELL_BAND = 0.15;
-/** The roof's height x along a car: `roof`, or lower over a well, eased down over WELL_RAMP either side of it. */
-export function roofAt(h: Heights, wells: readonly (readonly [number, number])[], x: number): number {
+/** The roof's height x along a car: `roof`, or lower over a well, eased down over WELL_RAMP either side of it, or the car's own line (Car.crown). */
+export function roofAt(h: Heights, wells: readonly (readonly [number, number])[], x: number, crown?: readonly (readonly [number, number])[]): number {
+  if (crown) return smoothTable(crown)(x);
   let top = h.roof;
   for (const [a, b] of wells) {
     const t = Math.min(1, Math.max(0, (Math.min(x - a, b - x) + WELL_RAMP) / WELL_RAMP));
@@ -330,11 +331,11 @@ export function shell(art: ClassArt, form: Form, car: ShellCar, firstWheel: numb
     if (y >= h.bottom + band || bottom >= h.bottom) return y;
     return bottom + ((y - h.bottom) / band) * (h.bottom + band - bottom);
   };
-  // Over a well the roof comes down: heights from just under the cantrail up are pressed down to meet it.
-  const topAt = (x: number) => roofAt(h, car.wells ?? [], x);
+  // Over a well the roof comes down, and over a hump up: heights from just under the cantrail up are pressed or drawn out to meet it.
+  const topAt = car.crown ? smoothTable(car.crown) : (x: number) => roofAt(h, car.wells ?? [], x);
   const remapTop = (y: number, top: number) => {
     const from = h.cantrail - WELL_BAND;
-    if (top >= h.roof || y <= from) return y;
+    if (top === h.roof || y <= from) return y;
     return from + ((y - from) * (top - from)) / (h.roof - from);
   };
   const front = (y: number, z: number) => {
@@ -434,7 +435,7 @@ export function shell(art: ClassArt, form: Form, car: ShellCar, firstWheel: numb
   const endX = tail.outline.map(([y, z]) => rear(y, z)[0]);
   // How low the body comes at a place along it: a tail's as its nose's.
   const footAt = (x: number) => bottomAt(car.tail ? Math.min(x, car.length - x) : x);
-  if (car.wells?.length) {
+  if (car.wells?.length || car.crown) {
     // Over a well the roof drops along the car, so each row across the band it
     // presses down must be level: the nose (or end) reaches the crown's centre
     // ahead of the points beside it, and a row starting there would twist. The
@@ -458,7 +459,7 @@ export function shell(art: ClassArt, form: Form, car: ShellCar, firstWheel: numb
   const rearFine = car.tail ? fineTo : short;
   const stations: number[] = [];
   for (let x = 0; x < fineTo; x += (!flat || deep) && form.chin ? 0.03 : 0.08) stations.push(x);
-  for (let x = fineTo; x < car.length - rearFine; x += 0.4) stations.push(x);
+  for (let x = fineTo; x < car.length - rearFine; x += car.crown ? 0.1 : 0.4) stations.push(x);
   for (let x = car.length - rearFine; x <= car.length; x += 0.08) stations.push(x);
   const span = car.length;
   let prev = frontRings[rings - 1];

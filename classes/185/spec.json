@@ -14,7 +14,7 @@
   "heights": {
    "bottom": 1.05,
    "cantrail": 3.38,
-   "roof": 3.71,
+   "roof": 3.78,
    "window": [
     1.99,
     2.96
@@ -56,7 +56,11 @@
       0.19,
       0.66
      ],
-     "paneRadius": 0.06
+     "paneRadius": 0.06,
+     "span": [
+      1.2,
+      3.32
+     ]
     },
     {
      "x": 17.44,
@@ -70,7 +74,11 @@
       0.19,
       0.66
      ],
-     "paneRadius": 0.06
+     "paneRadius": 0.06,
+     "span": [
+      1.2,
+      3.32
+     ]
     }
    ],
    "windows": [
@@ -109,22 +117,63 @@
    ],
    "roof": [
     {
-     "kind": "pod",
-     "x": 3.0,
-     "w": 2.6,
-     "h": 0.12
+     "kind": "block",
+     "x": 1.55,
+     "w": 1.65,
+     "z": [
+      -0.5,
+      0.5
+     ],
+     "h": 0.1,
+     "color": "#1E1F21",
+     "near": true,
+     "lean": 0.2
     },
     {
-     "kind": "pod",
-     "x": 9.4,
+     "kind": "plate",
+     "x": 1.7,
+     "w": 1.25,
+     "y": [
+      3.53,
+      3.63
+     ],
+     "h": 0.008,
+     "color": "#17181A"
+    },
+    {
+     "kind": "block",
+     "x": 9.2,
+     "w": 5.6,
+     "z": [
+      -0.55,
+      0.55
+     ],
+     "h": 0.13,
+     "color": "#1E1F21",
+     "near": true,
+     "lean": 0.2
+    },
+    {
+     "kind": "plate",
+     "x": 10.2,
      "w": 4.0,
-     "h": 0.1
+     "y": [
+      3.57,
+      3.66
+     ],
+     "h": 0.008,
+     "color": "#17181A"
     },
     {
-     "kind": "pod",
+     "kind": "plate",
      "x": 15.2,
-     "w": 2.4,
-     "h": 0.1
+     "w": 2.0,
+     "z": [
+      0.0,
+      0.95
+     ],
+     "h": 0.03,
+     "color": "#6E7276"
     }
    ],
    "under": [
@@ -362,7 +411,334 @@
     "h": 0.08,
     "color": "#C9A53A",
     "on": "leaf"
-   }
+   },
+   "hung": [
+    {
+     "kind": "case",
+     "x": 2.05,
+     "w": 0.05,
+     "foot": 0.33,
+     "top": 0.8,
+     "in": 0.06,
+     "color": "#6A6258",
+     "doors": 0,
+     "what": "step frame hung on the leading bogie's first axlebox"
+    },
+    {
+     "kind": "case",
+     "x": 2.35,
+     "w": 0.05,
+     "foot": 0.33,
+     "top": 0.8,
+     "in": 0.06,
+     "color": "#6A6258",
+     "doors": 0
+    },
+    {
+     "kind": "case",
+     "x": 2.05,
+     "w": 0.35,
+     "foot": 0.63,
+     "top": 0.74,
+     "in": 0.07,
+     "color": "#6A6258",
+     "doors": 0,
+     "what": "its upper plate"
+    },
+    {
+     "kind": "rail",
+     "x": 2.05,
+     "w": 0.35,
+     "foot": 0.75,
+     "top": 0.8,
+     "in": 0.04,
+     "color": "#8E8A82"
+    },
+    {
+     "kind": "rail",
+     "x": 2.05,
+     "w": 0.35,
+     "foot": 0.33,
+     "top": 0.37,
+     "in": 0.04,
+     "color": "#8E8A82"
+    },
+    {
+     "kind": "rail",
+     "x": 2.45,
+     "w": 0.85,
+     "foot": 0.62,
+     "top": 0.7,
+     "in": 0.1,
+     "color": "#5F574D",
+     "what": "anti-roll bar's tube from the step frame to the frame's middle"
+    },
+    {
+     "kind": "case",
+     "x": 5.8,
+     "w": 0.25,
+     "foot": 0.89,
+     "top": 1.0,
+     "in": 0.06,
+     "color": "#85827A",
+     "doors": 0,
+     "chamfer": 0.06,
+     "what": "hanger, a pale tooth under the sole"
+    },
+    {
+     "kind": "case",
+     "x": 6.25,
+     "w": 0.25,
+     "foot": 0.9,
+     "top": 1.0,
+     "in": 0.06,
+     "color": "#85827A",
+     "doors": 0,
+     "chamfer": 0.06,
+     "what": "hanger, a pale tooth under the sole"
+    },
+    {
+     "kind": "case",
+     "x": 6.6,
+     "w": 0.33,
+     "foot": 0.87,
+     "top": 1.0,
+     "in": 0.06,
+     "color": "#85827A",
+     "doors": 0,
+     "chamfer": 0.06,
+     "what": "hanger, a pale tooth under the sole"
+    },
+    {
+     "kind": "case",
+     "x": 7.12,
+     "w": 0.22,
+     "foot": 0.9,
+     "top": 1.0,
+     "in": 0.06,
+     "color": "#85827A",
+     "doors": 0,
+     "chamfer": 0.06,
+     "what": "hanger, a pale tooth under the sole"
+    },
+    {
+     "kind": "case",
+     "x": 7.45,
+     "w": 0.35,
+     "foot": 0.87,
+     "top": 1.0,
+     "in": 0.06,
+     "color": "#85827A",
+     "doors": 0,
+     "chamfer": 0.06,
+     "what": "hanger, a pale tooth under the sole"
+    },
+    {
+     "kind": "case",
+     "x": 7.98,
+     "w": 0.32,
+     "foot": 0.87,
+     "top": 1.0,
+     "in": 0.06,
+     "color": "#85827A",
+     "doors": 0,
+     "chamfer": 0.06,
+     "what": "hanger, a pale tooth under the sole"
+    },
+    {
+     "kind": "case",
+     "x": 8.72,
+     "w": 0.28,
+     "foot": 0.89,
+     "top": 1.0,
+     "in": 0.06,
+     "color": "#85827A",
+     "doors": 0,
+     "chamfer": 0.06,
+     "what": "hanger, a pale tooth under the sole"
+    },
+    {
+     "kind": "case",
+     "x": 9.4,
+     "w": 0.35,
+     "foot": 0.87,
+     "top": 1.0,
+     "in": 0.06,
+     "color": "#85827A",
+     "doors": 0,
+     "chamfer": 0.06,
+     "what": "hanger, a pale tooth under the sole"
+    },
+    {
+     "kind": "case",
+     "x": 10.08,
+     "w": 0.33,
+     "foot": 0.87,
+     "top": 1.0,
+     "in": 0.06,
+     "color": "#85827A",
+     "doors": 0,
+     "chamfer": 0.06,
+     "what": "hanger, a pale tooth under the sole"
+    },
+    {
+     "kind": "case",
+     "x": 10.73,
+     "w": 0.18,
+     "foot": 0.86,
+     "top": 1.0,
+     "in": 0.06,
+     "color": "#85827A",
+     "doors": 0,
+     "chamfer": 0.06,
+     "what": "hanger, a pale tooth under the sole"
+    },
+    {
+     "kind": "case",
+     "x": 11.33,
+     "w": 0.27,
+     "foot": 0.89,
+     "top": 1.0,
+     "in": 0.06,
+     "color": "#85827A",
+     "doors": 0,
+     "chamfer": 0.06,
+     "what": "hanger, a pale tooth under the sole"
+    },
+    {
+     "kind": "case",
+     "x": 12.55,
+     "w": 0.27,
+     "foot": 0.88,
+     "top": 1.0,
+     "in": 0.06,
+     "color": "#85827A",
+     "doors": 0,
+     "chamfer": 0.06,
+     "what": "hanger, a pale tooth under the sole"
+    },
+    {
+     "kind": "case",
+     "x": 5.75,
+     "w": 0.34,
+     "foot": 0.63,
+     "top": 0.86,
+     "in": 0.12,
+     "color": "#77705F",
+     "doors": 0,
+     "what": "small box"
+    },
+    {
+     "kind": "case",
+     "x": 6.45,
+     "w": 0.98,
+     "foot": 0.46,
+     "top": 0.85,
+     "in": 0.18,
+     "color": "#625C53",
+     "doors": 0
+    },
+    {
+     "kind": "case",
+     "x": 6.98,
+     "w": 0.46,
+     "foot": 0.52,
+     "top": 0.73,
+     "in": 0.08,
+     "color": "#6A655C",
+     "doors": 0,
+     "what": "lid standing out of it"
+    },
+    {
+     "kind": "case",
+     "x": 7.48,
+     "w": 1.72,
+     "foot": 0.41,
+     "top": 0.85,
+     "in": 0.16,
+     "color": "#645E54",
+     "doors": 0,
+     "what": "fuel tank, plain"
+    },
+    {
+     "kind": "case",
+     "x": 9.27,
+     "w": 0.38,
+     "foot": 0.41,
+     "top": 0.78,
+     "in": 0.16,
+     "color": "#5A554D",
+     "doors": 0
+    },
+    {
+     "kind": "drum",
+     "x": 9.83,
+     "w": 0.4,
+     "foot": 0.43,
+     "top": 0.82,
+     "in": 0.16,
+     "color": "#54504A"
+    },
+    {
+     "kind": "rail",
+     "x": 10.45,
+     "w": 0.45,
+     "foot": 0.6,
+     "top": 0.8,
+     "in": 0.22,
+     "color": "#86806F",
+     "what": "exhaust bend, coming down to the rear"
+    },
+    {
+     "kind": "silencer",
+     "x": 10.95,
+     "w": 1.35,
+     "foot": 0.4,
+     "top": 0.52,
+     "in": 0.22,
+     "color": "#86806F",
+     "what": "exhaust pipe, pale grey, low"
+    },
+    {
+     "kind": "rail",
+     "x": 10.6,
+     "w": 1.75,
+     "foot": 0.67,
+     "top": 0.72,
+     "in": 0.3
+    },
+    {
+     "kind": "case",
+     "x": 12.55,
+     "w": 0.3,
+     "foot": 0.45,
+     "top": 0.88,
+     "in": 0.25,
+     "doors": 0,
+     "what": "dark upright"
+    },
+    {
+     "kind": "case",
+     "x": 12.95,
+     "w": 4.35,
+     "foot": 0.41,
+     "top": 0.99,
+     "in": 0.08,
+     "color": "#78736A",
+     "doors": 3,
+     "what": "cooler group: one long flat pale case, the biggest thing under the car, a dark handle at 13.15, joints at 15.2 and 16.0"
+    },
+    {
+     "kind": "tank",
+     "x": 21.9,
+     "w": 0.95,
+     "foot": 0.62,
+     "top": 0.87,
+     "in": 0.22,
+     "color": "#857A68",
+     "what": "reservoir behind the second bogie"
+    }
+   ]
   },
   "next": {
    "length": 23.76,
@@ -379,7 +755,11 @@
       0.19,
       0.66
      ],
-     "paneRadius": 0.06
+     "paneRadius": 0.06,
+     "span": [
+      1.2,
+      3.32
+     ]
     },
     {
      "x": 17.63,
@@ -393,7 +773,11 @@
       0.19,
       0.66
      ],
-     "paneRadius": 0.06
+     "paneRadius": 0.06,
+     "span": [
+      1.2,
+      3.32
+     ]
     }
    ],
    "windows": [
@@ -448,16 +832,17 @@
    ],
    "roof": [
     {
-     "kind": "pod",
-     "x": 3.4,
-     "w": 2.4,
-     "h": 0.1
-    },
-    {
-     "kind": "pod",
-     "x": 9.4,
-     "w": 4.0,
-     "h": 0.1
+     "kind": "block",
+     "x": 8.9,
+     "w": 5.6,
+     "z": [
+      -0.55,
+      0.55
+     ],
+     "h": 0.13,
+     "color": "#1E1F21",
+     "near": true,
+     "lean": 0.2
     }
    ],
    "under": [
@@ -554,22 +939,26 @@
   "nose": {
    "profile": [
     [
-     0.3,
-     0.5,
+     0.95,
+     0.71,
+     1
+    ],
+    [
+     0.05,
+     0.72
+    ],
+    [
+     -0.22,
+     0.76,
      1
     ],
     [
      -0.22,
-     0.6,
-     1
-    ],
-    [
-     -0.22,
-     1.05
+     1.17
     ],
     [
      0.0,
-     1.15,
+     1.19,
      1
     ],
     [
@@ -610,15 +999,15 @@
     ],
     [
      0.41,
-     3.43
+     3.441
     ],
     [
      0.56,
-     3.62
+     3.671
     ],
     [
      1.1,
-     3.71,
+     3.78,
      1
     ]
    ],
@@ -674,6 +1063,10 @@
    "frame": {
     "color": "#A9ADAF",
     "width": 0.05
+   },
+   "chin": {
+    "to": 1.45,
+    "ramp": 0.45
    }
   },
   "face": {
@@ -1461,6 +1854,41 @@
         1
        ]
       ]
+     },
+     {
+      "colour": "chin",
+      "pts": [
+       [
+        -0.4,
+        0.5,
+        1
+       ],
+       [
+        -0.4,
+        1.17,
+        1
+       ],
+       [
+        1.02,
+        1.15,
+        1
+       ],
+       [
+        1.02,
+        1.03,
+        1
+       ],
+       [
+        1.5,
+        1.03,
+        1
+       ],
+       [
+        1.5,
+        0.5,
+        1
+       ]
+      ]
      }
     ],
     "next": [
@@ -1825,6 +2253,15 @@
   "ends": {
    "from": 0.9,
    "in": 0.15
+  },
+  "plough": {
+   "top": 0.55,
+   "bottom": 0.36,
+   "halfWidth": 1.05,
+   "ahead": 0.7,
+   "sides": 0.0,
+   "rake": 0.05,
+   "color": "#2B2A29"
   }
  },
  "trace": {
@@ -1836,7 +2273,10 @@
   "livery": "diagram shapes (trace.py, colours #00A6E6 cyan, #80CFF4 pale blue, #50BDE5 blue, #1E234F navy, #6B3070/#753172 purple); hues toned to p121/p119 by eye (no clean neutral patch on the glossy side); yellow #E9C255 (p121 #E4C659 raw, the clean patch under the far lamp; no neutral on the face)",
   "livery.branding": "TP (the TransPennine Express logo, its own colours: star over 'TRANSPENNINE EXPRESS'), between the cab door and door 1: dia px 304-390, rows 190-247 through the door map, 3.8-5.2 m, 1.15-1.75 m; p119 shows it there. 0.6 m tall at the artwork's 2.0 aspect is 1.21 m long, centred 4.5 m, 1.45 m",
   "livery.shapes": "cab end re-traced from the diagram, px 40-1190 (to 16.2 m, the whole cab car up to door 2) between the cantrail and the body's foot: every pixel given its nearest livery colour (#00A6E6 cyan, #80CFF4 pale, #50BDE5 blue, #1E234F navy, the purple's gradient, the silver's gradient as body), the windows, doors, lettering and outline strokes filled from their surroundings, each colour's regions outlined, mapped through the class's px:m map, smoothed (re-rastered at 400 px/m, blurred, simplified to 8 mm, sharper turns kept as corners). The first trace dropped thin regions (its fill test) and left the navy rays and much of the blue out: the cab end read silver where the 185s are blue. Car 2 as before. ",
-  "model.livery": "185135 (the hero's own side, first class end) fitted through its doors, and the diagram: four navy rays from low on the nose, cab blue ahead of the first, pale blue between the first two, mid blue to the windows, silver under the third, purple under the fourth. Cab side window 0.68 to 1.18 m (driver's side only); no window between the cab door and door 1 at this end. Dome and valance dark grey, door leaves grey-blue with pale edges, dark panels round the windows. 185119 for the blues in daylight."
+  "model.livery": "185135 (the hero's own side, first class end) fitted through its doors, and the diagram: four navy rays from low on the nose, cab blue ahead of the first, pale blue between the first two, mid blue to the windows, silver under the third, purple under the fourth. Cab side window 0.68 to 1.18 m (driver's side only); no window between the cab door and door 1 at this end. Dome and valance dark grey, door leaves grey-blue with pale edges, dark panels round the windows. 185119 for the blues in daylight.",
+  "cab.hung": "185135 at Hull Paragon (185135-Hull-Paragon-121024.jpg, 3840); 185145 (Siemens-Class-185-Desiro-3-car-DMU.jpg). Sure to 0.08 m along to 12 m, 0.2 m behind it, 0.03 m up",
+  "cab.roof": "185135 at Hull, left, solved (185135-Hull-Paragon-121024.jpg); 185125 at Cleethorpes against the sky; 185145 (Siemens-Class-185-Desiro-3-car-DMU.jpg). Sure to 0.3 m along, 0.03 m up",
+  "nose.profile (corners)": "185135 at Hull, left, solved and laid flat; 185119, 185125 and three more: dark ribbed boxes under the front. Sure to 0.04 m"
  },
  "views": {
   "match-p135": {

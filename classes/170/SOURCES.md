@@ -43,3 +43,4 @@ redistribution; the rest are listed for reference only.
 | [Birmingham New Street - WMT 170506 platform 11.JPG](https://commons.wikimedia.org/wiki/File:Birmingham_New_Street_-_WMT_170506_platform_11.JPG) | Geof Sheppard | CC BY-SA 4.0 | yes |
 | [20200119 Shrewsbury station plt 5 west midlands train.jpg](https://commons.wikimedia.org/wiki/File:20200119_Shrewsbury_station_plt_5_west_midlands_train.jpg) | WFan | CC BY-SA 4.0 | yes |
 | [170115 Arriva Nottingham-Birmingham service at Lea Marston.jpg](https://commons.wikimedia.org/wiki/File:170115_Arriva_Nottingham-Birmingham_service_at_Lea_Marston.jpg) | kitmasterbloke | CC BY 4.0 | no |
+| [175006 ex-TfW on a crew training turn Plymouth-Exeter-Plymouth Dawlish Viaduct 170826.jpg](https://commons.wikimedia.org/wiki/File:175006_ex-TfW_on_a_crew_training_turn_Plymouth-Exeter-Plymouth_Dawlish_Viaduct_170826.jpg) | kitmasterbloke | CC BY 4.0 | no |

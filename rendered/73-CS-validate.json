@@ -3,19 +3,19 @@
   "check": "corners",
   "name": "every outline",
   "ok": true,
-  "detail": "296 outlines, 52256 points, none turning more than 20° at a point"
+  "detail": "306 outlines, 55668 points, none turning more than 20° at a point"
  },
  {
   "check": "smooth edges",
   "name": "every paint edge",
   "ok": true,
-  "detail": "164 paint edges faired; the worst wobble 0.37 mm (limit 0.8), livery shape at (8.99, 3.06)"
+  "detail": "180 paint edges faired; the worst wobble 0.37 mm (limit 0.8), livery shape at (8.99, 3.06)"
  },
  {
   "check": "bodyside",
   "name": "doors and windows on the flat side",
   "ok": true,
-  "detail": "24 features, all clear of the nose's corner and the car ends"
+  "detail": "23 features, all clear of the nose's corner and the car ends"
  },
  {
   "check": "containment",
@@ -81,13 +81,13 @@
   "check": "branding",
   "name": "logo-0-CS-73967.svg",
   "ok": true,
-  "detail": "917 faces on the near and far side, 0.560 x 0.150 m"
+  "detail": "5324 faces on the near and far side, 0.560 x 0.150 m"
  },
  {
   "check": "branding",
   "name": "logo-1-CS-stag.svg",
   "ok": true,
-  "detail": "1460 faces on the near and far side, 0.920 x 1.720 m"
+  "detail": "2179 faces on the near and far side, 0.920 x 1.720 m"
  },
  {
   "check": "branding",
@@ -105,7 +105,7 @@
   "check": "shadow edges",
   "name": "plate: the shadow fades out before the frame's edges",
   "ok": true,
-  "detail": "most shadow alpha at each edge (limit 2): top 0, bottom 0, left 0, right 1"
+  "detail": "most shadow alpha at each edge (limit 2): top 0, bottom 0, left 0, right 0"
  },
  {
   "check": "look",

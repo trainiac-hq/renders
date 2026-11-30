@@ -3,7 +3,7 @@
   "check": "corners",
   "name": "every outline",
   "ok": true,
-  "detail": "289 outlines, 35743 points, none turning more than 20° at a point"
+  "detail": "287 outlines, 35719 points, none turning more than 20° at a point"
  },
  {
   "check": "smooth edges",
@@ -21,13 +21,13 @@
   "check": "containment",
   "name": "windscreen in its frame",
   "ok": true,
-  "detail": "closest 27.4 mm to its parent's edge (margin 8 mm)"
+  "detail": "closest 27.5 mm to its parent's edge (margin 8 mm)"
  },
  {
   "check": "containment",
   "name": "windscreen in its frame",
   "ok": true,
-  "detail": "closest 27.4 mm to its parent's edge (margin 8 mm)"
+  "detail": "closest 27.5 mm to its parent's edge (margin 8 mm)"
  },
  {
   "check": "containment",
@@ -39,49 +39,49 @@
   "check": "containment",
   "name": "door window in its door",
   "ok": true,
-  "detail": "closest 150.0 mm to its parent's edge (margin 40 mm)"
+  "detail": "closest 180.0 mm to its parent's edge (margin 40 mm)"
  },
  {
   "check": "containment",
   "name": "door window in its door",
   "ok": true,
-  "detail": "closest 150.0 mm to its parent's edge (margin 40 mm)"
+  "detail": "closest 180.0 mm to its parent's edge (margin 40 mm)"
  },
  {
   "check": "containment",
   "name": "door window in its door",
   "ok": true,
-  "detail": "closest 150.0 mm to its parent's edge (margin 40 mm)"
+  "detail": "closest 180.0 mm to its parent's edge (margin 40 mm)"
  },
  {
   "check": "containment",
   "name": "door window in its door",
   "ok": true,
-  "detail": "closest 150.0 mm to its parent's edge (margin 40 mm)"
+  "detail": "closest 180.0 mm to its parent's edge (margin 40 mm)"
  },
  {
   "check": "containment",
   "name": "door window in its door",
   "ok": true,
-  "detail": "closest 150.0 mm to its parent's edge (margin 40 mm)"
+  "detail": "closest 180.0 mm to its parent's edge (margin 40 mm)"
  },
  {
   "check": "containment",
   "name": "door window in its door",
   "ok": true,
-  "detail": "closest 150.0 mm to its parent's edge (margin 40 mm)"
+  "detail": "closest 180.0 mm to its parent's edge (margin 40 mm)"
  },
  {
   "check": "containment",
   "name": "door window in its door",
   "ok": true,
-  "detail": "closest 150.0 mm to its parent's edge (margin 40 mm)"
+  "detail": "closest 180.0 mm to its parent's edge (margin 40 mm)"
  },
  {
   "check": "containment",
   "name": "door window in its door",
   "ok": true,
-  "detail": "closest 150.0 mm to its parent's edge (margin 40 mm)"
+  "detail": "closest 180.0 mm to its parent's edge (margin 40 mm)"
  },
  {
   "check": "front features",
@@ -117,19 +117,19 @@
   "check": "branding",
   "name": "logo-0-LM-oneline.svg",
   "ok": true,
-  "detail": "3697 faces on the near and far side, 2.888 x 0.270 m"
+  "detail": "14156 faces on the near and far side, 2.888 x 0.270 m"
  },
  {
   "check": "branding",
   "name": "logo-1-LM-oneline.svg",
   "ok": true,
-  "detail": "3697 faces on the near and far side, 2.888 x 0.270 m"
+  "detail": "14156 faces on the near and far side, 2.888 x 0.270 m"
  },
  {
   "check": "branding",
   "name": "logo-2-LM-mark.svg",
   "ok": true,
-  "detail": "1276 faces on the near and far side, 0.303 x 0.300 m"
+  "detail": "4108 faces on the near and far side, 0.303 x 0.300 m"
  },
  {
   "check": "branding",
@@ -153,7 +153,7 @@
   "check": "look",
   "name": "whites keep their shading",
   "ok": true,
-  "detail": "0.1% of the train is plain white (limit 8%)"
+  "detail": "0.0% of the train is plain white (limit 8%)"
  },
  {
   "check": "look",
@@ -165,6 +165,6 @@
   "check": "look",
   "name": "the train is clear of the frame",
   "ok": true,
-  "detail": "32 px over it, 37 px under it (at least 10)"
+  "detail": "32 px over it, 36 px under it (at least 10)"
  }
 ]

@@ -1,7 +1,7 @@
 import type { Livery } from '../model/types';
 import { fracOf } from '../model/spec';
 import spec717 from '../classes/717/spec.json';
-import { cityDome, citySlashes } from './shared';
+import { cityDome, citySlashes, drawn } from './shared';
 import spec379 from '../classes/379/spec.json';
 import { electrostarLivery, type SpecLivery } from './electrostar';
 import spec387 from '../classes/387/spec.json';
@@ -15,7 +15,7 @@ import spec387 from '../classes/387/spec.json';
 function greatNorthern717(): Livery {
   const l = spec717.model.livery;
   const h = spec717.model.heights;
-  const f = fracOf(h.bottom, h.cantrail);
+  const f = drawn(fracOf(h.bottom, h.cantrail));
   return {
     body: l.grey,
     roof: l.roof,

@@ -3,7 +3,7 @@
   "check": "corners",
   "name": "every outline",
   "ok": true,
-  "detail": "235 outlines, 51644 points, none turning more than 20° at a point"
+  "detail": "234 outlines, 51624 points, none turning more than 20° at a point"
  },
  {
   "check": "smooth edges",
@@ -147,12 +147,12 @@
   "check": "look",
   "name": "the outline shows on black",
   "ok": true,
-  "detail": "the roofline's median brightness is 119 of 255 (at least 40)"
+  "detail": "the roofline's median brightness is 91 of 255 (at least 40)"
  },
  {
   "check": "look",
   "name": "the train is clear of the frame",
   "ok": true,
-  "detail": "21 px over it, 24 px under it (at least 10)"
+  "detail": "20 px over it, 25 px under it (at least 10)"
  }
 ]

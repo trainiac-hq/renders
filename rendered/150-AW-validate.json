@@ -3,7 +3,7 @@
   "check": "corners",
   "name": "every outline",
   "ok": true,
-  "detail": "223 outlines, 27909 points, none turning more than 20° at a point"
+  "detail": "215 outlines, 27669 points, none turning more than 20° at a point"
  },
  {
   "check": "smooth edges",
@@ -21,13 +21,13 @@
   "check": "containment",
   "name": "windscreen in its frame",
   "ok": true,
-  "detail": "closest 51.8 mm to its parent's edge (margin 8 mm)"
+  "detail": "closest 51.0 mm to its parent's edge (margin 8 mm)"
  },
  {
   "check": "containment",
   "name": "windscreen in its frame",
   "ok": true,
-  "detail": "closest 51.8 mm to its parent's edge (margin 8 mm)"
+  "detail": "closest 51.0 mm to its parent's edge (margin 8 mm)"
  },
  {
   "check": "containment",
@@ -135,19 +135,19 @@
   "check": "branding",
   "name": "logo-0-AW.svg",
   "ok": true,
-  "detail": "2455 faces on the near and far side, 1.640 x 0.320 m"
+  "detail": "4217 faces on the near and far side, 1.640 x 0.320 m"
  },
  {
   "check": "branding",
   "name": "logo-1-AW-T.svg",
   "ok": true,
-  "detail": "168 faces on the near and far side, 0.776 x 0.760 m"
+  "detail": "472 faces on the near and far side, 0.776 x 0.760 m"
  },
  {
   "check": "branding",
   "name": "logo-2-AW.svg",
   "ok": true,
-  "detail": "2455 faces on the near and far side, 1.538 x 0.300 m"
+  "detail": "4217 faces on the near and far side, 1.538 x 0.300 m"
  },
  {
   "check": "branding",
@@ -243,18 +243,18 @@
   "check": "look",
   "name": "whites keep their shading",
   "ok": true,
-  "detail": "2.7% of the train is plain white (limit 8%)"
+  "detail": "2.8% of the train is plain white (limit 8%)"
  },
  {
   "check": "look",
   "name": "the outline shows on black",
   "ok": true,
-  "detail": "the roofline's median brightness is 115 of 255 (at least 40)"
+  "detail": "the roofline's median brightness is 89 of 255 (at least 40)"
  },
  {
   "check": "look",
   "name": "the train is clear of the frame",
   "ok": true,
-  "detail": "22 px over it, 25 px under it (at least 10)"
+  "detail": "21 px over it, 25 px under it (at least 10)"
  }
 ]

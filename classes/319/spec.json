@@ -12,7 +12,7 @@
  },
  "model": {
   "heights": {
-   "bottom": 1.12,
+   "bottom": 0.98,
    "cantrail": 3.14,
    "roof": 3.774,
    "window": [
@@ -249,6 +249,133 @@
      "h": 0.1,
      "color": "#1B1B2B"
     }
+   ],
+   "hung": [
+    {
+     "kind": "drum",
+     "x": 4.75,
+     "w": 0.35,
+     "foot": 0.55,
+     "top": 0.8,
+     "in": 0.4,
+     "color": "#3F3C39"
+    },
+    {
+     "kind": "case",
+     "x": 6.1,
+     "w": 0.6,
+     "foot": 0.58,
+     "top": 0.85,
+     "in": 0.35,
+     "color": "#4A4541",
+     "doors": 0
+    },
+    {
+     "kind": "case",
+     "x": 8.2,
+     "w": 0.4,
+     "foot": 0.48,
+     "top": 0.78,
+     "in": 0.3,
+     "color": "#6A655F",
+     "doors": 0,
+     "what": "grey-brown box"
+    },
+    {
+     "kind": "case",
+     "x": 9.2,
+     "w": 3.3,
+     "foot": 0.5,
+     "top": 0.85,
+     "in": 0.55,
+     "color": "#2E2C2B",
+     "doors": 0,
+     "what": "dark, deep in shadow; nothing stands out"
+    }
+   ],
+   "roof": [
+    {
+     "kind": "plate",
+     "x": 2.0,
+     "w": 17.63,
+     "z": [
+      0.275,
+      0.325
+     ],
+     "h": 0.025
+    },
+    {
+     "kind": "plate",
+     "x": 2.0,
+     "w": 17.63,
+     "z": [
+      0.525,
+      0.575
+     ],
+     "h": 0.025
+    },
+    {
+     "kind": "plate",
+     "x": 2.0,
+     "w": 17.63,
+     "z": [
+      0.775,
+      0.825
+     ],
+     "h": 0.025
+    },
+    {
+     "kind": "plate",
+     "x": 2.0,
+     "w": 17.63,
+     "z": [
+      0.975,
+      1.025
+     ],
+     "h": 0.025
+    },
+    {
+     "kind": "drum",
+     "x": 1.75,
+     "w": 0.16,
+     "z": 0,
+     "h": 0.1,
+     "color": "#8C9094"
+    },
+    {
+     "kind": "block",
+     "x": 3.75,
+     "w": 0.1,
+     "z": [
+      -0.02,
+      0.02
+     ],
+     "h": 0.07,
+     "near": true,
+     "lean": 0.04,
+     "color": "#9EA3A7"
+    },
+    {
+     "kind": "block",
+     "x": 4.05,
+     "w": 0.28,
+     "z": [
+      -0.1,
+      0.1
+     ],
+     "h": 0.05,
+     "near": true,
+     "lean": 0.02,
+     "color": "#202123"
+    },
+    {
+     "kind": "drum",
+     "x": 9.05,
+     "w": 0.14,
+     "z": 0,
+     "h": 0.05,
+     "color": "#6F7478"
+    }
    ]
   },
   "next": {
@@ -355,7 +482,49 @@
      ]
     ],
     "split": true
-   }
+   },
+   "roof": [
+    {
+     "kind": "plate",
+     "x": 0.15,
+     "w": 19.57,
+     "z": [
+      0.275,
+      0.325
+     ],
+     "h": 0.025
+    },
+    {
+     "kind": "plate",
+     "x": 0.15,
+     "w": 19.57,
+     "z": [
+      0.525,
+      0.575
+     ],
+     "h": 0.025
+    },
+    {
+     "kind": "plate",
+     "x": 0.15,
+     "w": 19.57,
+     "z": [
+      0.775,
+      0.825
+     ],
+     "h": 0.025
+    },
+    {
+     "kind": "plate",
+     "x": 0.15,
+     "w": 19.57,
+     "z": [
+      0.975,
+      1.025
+     ],
+     "h": 0.025
+    }
+   ]
   },
   "nose": {
    "profile": [
@@ -1022,7 +1191,7 @@
      "points": [
       [
        -1.0,
-       1.1,
+       0.95,
        1
       ],
       [
@@ -1076,8 +1245,8 @@
        1.148
       ],
       [
-       3.45,
-       1.1,
+       2.98,
+       0.95,
        1
       ]
      ],
@@ -1301,7 +1470,9 @@
   "face.shapes.orangeArc.ends": "The orange arc's ends run on past the face's edge (halfWidth 1.408), so no 2 cm end cap is drawn on the face (the smooth-edge check failed it at 5 mm).",
   "elevation.cantrailLine": "The orange cantrail line (3.49-3.515, 2.5 cm) is 2 px in the elevation render and reads blended with the body at any row: checked by eye on the pairs instead of by elevation.py.",
   "face.gangwayMount": "The gangway door is flush in the yellow face, only its seam showing (p366, p386w, gangway pair): no raised surround.",
-  "face.number.side": "m sign flipped: the render put the number under the left screen as seen; p366 and p386w have it under the right."
+  "face.number.side": "m sign flipped: the render put the number under the left screen as seen; p366 and p386w have it under the right.",
+  "cab.hung": "Stockport-Arriva-319368-Hazel-Grove-service.jpg. Sure to 0.15 m along, 0.04 m up",
+  "cab.roof": "319368 at Stockport. Sure to 0.2 m along"
  },
  "views": {
   "match-p366": {

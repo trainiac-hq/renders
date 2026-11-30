@@ -111,13 +111,13 @@
   "check": "branding",
   "name": "logo-0-LO.svg",
   "ok": true,
-  "detail": "1337 faces on the near and far side, 0.492 x 0.400 m"
+  "detail": "3911 faces on the near and far side, 0.492 x 0.400 m"
  },
  {
   "check": "branding",
   "name": "logo-1-LO.svg",
   "ok": true,
-  "detail": "1337 faces on the near and far side, 0.492 x 0.400 m"
+  "detail": "3911 faces on the near and far side, 0.492 x 0.400 m"
  },
  {
   "check": "branding",
@@ -141,13 +141,13 @@
   "check": "look",
   "name": "whites keep their shading",
   "ok": true,
-  "detail": "1.6% of the train is plain white (limit 8%)"
+  "detail": "1.5% of the train is plain white (limit 8%)"
  },
  {
   "check": "look",
   "name": "the outline shows on black",
   "ok": true,
-  "detail": "the roofline's median brightness is 180 of 255 (at least 40)"
+  "detail": "the roofline's median brightness is 179 of 255 (at least 40)"
  },
  {
   "check": "look",

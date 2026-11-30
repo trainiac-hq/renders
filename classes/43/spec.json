@@ -64,10 +64,182 @@
    ],
    "roof": [
     {
-     "kind": "pod",
-     "x": 3.3,
-     "w": 3.4,
-     "h": 0.05
+     "kind": "block",
+     "x": 3.05,
+     "w": 2.1,
+     "z": [
+      -1.05,
+      1.05
+     ],
+     "h": 0.05,
+     "color": "#22252B",
+     "near": true,
+     "lean": 0.05,
+     "ends": [
+      0.05,
+      0.35
+     ]
+    },
+    {
+     "kind": "block",
+     "x": 5.9,
+     "w": 0.7,
+     "z": [
+      -0.3,
+      0.3
+     ],
+     "h": 0.06,
+     "color": "#17181A",
+     "near": true
+    },
+    {
+     "kind": "block",
+     "x": 9.7,
+     "w": 0.5,
+     "z": [
+      -0.3,
+      0.3
+     ],
+     "h": 0.04,
+     "color": "#22252B",
+     "near": true
+    }
+   ],
+   "hung": [
+    {
+     "kind": "panel",
+     "x": 4.0,
+     "w": 0.4,
+     "foot": 0.98,
+     "top": 1.2,
+     "in": 0.0,
+     "color": "face",
+     "what": "damper's bracket, the body's colour"
+    },
+    {
+     "kind": "drum",
+     "x": 6.0,
+     "w": 0.46,
+     "foot": 0.4,
+     "top": 0.86,
+     "in": 0.2,
+     "color": "#2E2C29",
+     "what": "black drum behind the bogie, a white label on it"
+    },
+    {
+     "kind": "rail",
+     "x": 5.8,
+     "w": 1.4,
+     "foot": 0.98,
+     "top": 1.08,
+     "in": 0.1,
+     "color": "#8E8372",
+     "what": "lagged pipes under the sole"
+    },
+    {
+     "kind": "rail",
+     "x": 6.2,
+     "w": 0.5,
+     "foot": 0.86,
+     "top": 0.96,
+     "in": 0.12,
+     "color": "#A59A86"
+    },
+    {
+     "kind": "case",
+     "x": 7.5,
+     "w": 1.33,
+     "foot": 0.38,
+     "in": 0.1,
+     "color": "#5E564B",
+     "doors": 0,
+     "chamfer": 0.15,
+     "what": "fuel tank, its foot rounded in, a white dial at 8.5, 0.75 up"
+    },
+    {
+     "kind": "case",
+     "x": 8.86,
+     "w": 0.75,
+     "foot": 0.38,
+     "in": 0.12,
+     "color": "#5E564B",
+     "doors": 1
+    },
+    {
+     "kind": "case",
+     "x": 9.62,
+     "w": 1.78,
+     "foot": 0.38,
+     "in": 0.08,
+     "color": "#665D50",
+     "doors": 2,
+     "what": "battery case, two lids with small yellow plates"
+    },
+    {
+     "kind": "drum",
+     "x": 16.57,
+     "w": 0.46,
+     "foot": 0.39,
+     "top": 0.85,
+     "in": 0.3,
+     "color": "#4C4A46",
+     "what": "tank end behind the second bogie"
+    },
+    {
+     "kind": "rail",
+     "x": 14.78,
+     "w": 0.37,
+     "foot": 0.27,
+     "top": 0.31,
+     "in": 0.06,
+     "color": "#6F6C67",
+     "what": "step frame on the second bogie, under the luggage door"
+    },
+    {
+     "kind": "rail",
+     "x": 14.78,
+     "w": 0.37,
+     "foot": 0.67,
+     "top": 0.71,
+     "in": 0.06,
+     "color": "#6F6C67"
+    },
+    {
+     "kind": "rail",
+     "x": 14.78,
+     "w": 0.75,
+     "foot": 1.0,
+     "top": 1.04,
+     "in": 0.04,
+     "color": "#6F6C67"
+    },
+    {
+     "kind": "case",
+     "x": 14.78,
+     "w": 0.04,
+     "foot": 0.28,
+     "top": 1.0,
+     "in": 0.06,
+     "doors": 0
+    },
+    {
+     "kind": "case",
+     "x": 15.13,
+     "w": 0.04,
+     "foot": 0.28,
+     "top": 1.0,
+     "in": 0.06,
+     "doors": 0
+    },
+    {
+     "kind": "panel",
+     "x": 13.51,
+     "w": 0.4,
+     "foot": 0.98,
+     "top": 1.2,
+     "in": 0.0,
+     "color": "body",
+     "what": "the same bracket on the second bogie, the body's colour"
     }
    ]
   },
@@ -5053,7 +5225,9 @@
   "next": "same square-on view: door +-0.1 m (the body narrows there), panel and windows +-3 cm, pitch 2.15.",
   "colours": "S2 under cloud on the white figures and S1 in sun; the navy lies between #012B56 (sun) and #2A4471 (sky): #20355F.",
   "unsure": "chin below the ridge (silhouettes only), the louvres (lines only), the hatch on the chin.",
-  "liveries.GW": "Great Western's Castle sets, which ran until December 2025, from the side drawing on Wikimedia Commons (GWR HST png.png): dark green, the grilles, doors and rails as ScotRail's."
+  "liveries.GW": "Great Western's Castle sets, which ran until December 2025, from the side drawing on Wikimedia Commons (GWR HST png.png): dark green, the grilles, doors and rails as ScotRail's.",
+  "cab.hung": "43133 at Perth, left (43133-ScotRail-Inter-7-Cities-HST-Set-at-Perth.jpg); 43055's rear end. Sure to 0.25 m along, 0.05 m up",
+  "cab.roof": "43124 at Perth, right, solved at 3.2 px of 100 a metre (43124-ScotRail*); 43147 at Perth, left, and 43012 at Drumochter from above for what they are. Sure to 0.2 m along, 0.03 m up"
  },
  "views": {},
  "pairs": []

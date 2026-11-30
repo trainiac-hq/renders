@@ -13,6 +13,7 @@ import * as tube from './tube';
 import * as turbostar from './turbostar';
 import { artFromSpec, type DmuSpec } from './dmu-spec';
 import specGeneric from './generic/spec.json';
+import { SHAPES } from '../model/bogies';
 import type { ClassArt } from '../model/types';
 
 // Every class we can draw, by its TOPS class number, with the operators
@@ -20,8 +21,8 @@ import type { ClassArt } from '../model/types';
 // from Commons side drawings and photos (see SOURCES.md); adding a class
 // is adding an entry there and a line here.
 
-/** A modern multiple unit with no class in particular, for anything we can't name (classes/generic/spec.json). */
-export const generic: ClassArt = artFromSpec(specGeneric as unknown as DmuSpec, 'other', 'none');
+/** A modern multiple unit with no class in particular, for anything we can't name (classes/generic/spec.json), on the commonest of the modern units' bogies. */
+export const generic: ClassArt = { ...artFromSpec(specGeneric as unknown as DmuSpec, 'other', 'none'), gear: { shape: SHAPES['379'] } };
 
 /** A class, the operators running it now, and those that ran it until a date (FLEET.md). */
 const runs = (art: ClassArt, operators: string[], historical?: Record<string, string>): ClassArt => ({

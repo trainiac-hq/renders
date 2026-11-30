@@ -13,7 +13,7 @@
   "heights": {
    "bottom": 0.965,
    "cantrail": 3.35,
-   "roof": 3.75,
+   "roof": 3.79,
    "window": [
     2.03,
     2.82
@@ -28,7 +28,7 @@
      "x": 3.205,
      "w": 0.65,
      "cab": true,
-     "rails": "recessed",
+     "rails": "none",
      "span": [
       1.35,
       3.14
@@ -104,22 +104,199 @@
    ],
    "roof": [
     {
-     "kind": "pod",
-     "x": 3.4,
-     "w": 1.4,
-     "h": 0.05
+     "kind": "plate",
+     "x": 3.6,
+     "w": 0.085,
+     "y": [
+      3.45,
+      3.68
+     ],
+     "h": 0.008,
+     "color": "#14161B"
     },
     {
-     "kind": "pod",
-     "x": 9.5,
-     "w": 3.2,
-     "h": 0.05
+     "kind": "plate",
+     "x": 3.77,
+     "w": 0.085,
+     "y": [
+      3.45,
+      3.68
+     ],
+     "h": 0.008,
+     "color": "#14161B"
     },
     {
-     "kind": "pod",
-     "x": 15.0,
-     "w": 3.2,
-     "h": 0.05
+     "kind": "plate",
+     "x": 3.94,
+     "w": 0.085,
+     "y": [
+      3.45,
+      3.68
+     ],
+     "h": 0.008,
+     "color": "#14161B"
+    },
+    {
+     "kind": "plate",
+     "x": 4.11,
+     "w": 0.085,
+     "y": [
+      3.45,
+      3.68
+     ],
+     "h": 0.008,
+     "color": "#14161B"
+    },
+    {
+     "kind": "plate",
+     "x": 4.28,
+     "w": 0.085,
+     "y": [
+      3.45,
+      3.68
+     ],
+     "h": 0.008,
+     "color": "#14161B"
+    },
+    {
+     "kind": "plate",
+     "x": 5.45,
+     "w": 2.65,
+     "z": [
+      -0.75,
+      0.75
+     ],
+     "h": 0.03,
+     "near": true
+    },
+    {
+     "kind": "plate",
+     "x": 5.1,
+     "w": 0.35,
+     "z": [
+      -0.75,
+      0.75
+     ],
+     "h": 0.013,
+     "color": "#1E1F21",
+     "near": true
+    },
+    {
+     "kind": "plate",
+     "x": 5.75,
+     "w": 2.05,
+     "z": [
+      0.76,
+      0.81
+     ],
+     "h": 0.02,
+     "color": "#1E1F21"
+    },
+    {
+     "kind": "plate",
+     "x": 6.375,
+     "w": 0.8,
+     "z": [
+      -0.25,
+      0.25
+     ],
+     "h": 0.036,
+     "color": "#26282B",
+     "near": true
+    },
+    {
+     "kind": "plate",
+     "x": 8.0,
+     "w": 1.0,
+     "z": [
+      -0.3,
+      0.3
+     ],
+     "h": 0.02,
+     "color": "#14161B"
+    },
+    {
+     "kind": "block",
+     "x": 13.1,
+     "w": 3.85,
+     "z": [
+      -0.75,
+      0.75
+     ],
+     "h": 0.05,
+     "color": "#0E0F12",
+     "near": true,
+     "lean": 0.16
+    },
+    {
+     "kind": "plate",
+     "x": 19.1,
+     "w": 0.55,
+     "y": [
+      3.45,
+      3.7
+     ],
+     "h": 0.008,
+     "color": "#0E0F12"
+    },
+    {
+     "kind": "plate",
+     "x": 19.5,
+     "w": 2.85,
+     "z": [
+      -0.75,
+      0.75
+     ],
+     "h": 0.07,
+     "near": true
+    },
+    {
+     "kind": "plate",
+     "x": 19.15,
+     "w": 0.35,
+     "z": [
+      -0.75,
+      0.75
+     ],
+     "h": 0.032,
+     "color": "#1E1F21",
+     "near": true
+    },
+    {
+     "kind": "plate",
+     "x": 19.8,
+     "w": 2.25,
+     "z": [
+      0.76,
+      0.81
+     ],
+     "h": 0.02,
+     "color": "#1E1F21"
+    },
+    {
+     "kind": "plate",
+     "x": 20.525,
+     "w": 0.8,
+     "z": [
+      -0.25,
+      0.25
+     ],
+     "h": 0.076,
+     "color": "#26282B",
+     "near": true
+    },
+    {
+     "kind": "block",
+     "x": 22.35,
+     "w": 1.05,
+     "z": [
+      -0.6,
+      0.8
+     ],
+     "h": 0.05,
+     "color": "#6E7178",
+     "near": true,
+     "lean": 0.06
     }
    ],
    "fittings": [
@@ -220,6 +397,184 @@
      "h": 0.17,
      "color": "#E6D9A8",
      "what": "small cream label by the first car's end"
+    },
+    {
+     "kind": "label",
+     "x": 3.22,
+     "y": 1.19,
+     "w": 0.4,
+     "h": 0.13,
+     "color": "#141414",
+     "what": "step let into the body under the cab door"
+    },
+    {
+     "kind": "label",
+     "x": 3.22,
+     "y": 1.11,
+     "w": 0.42,
+     "h": 0.02,
+     "color": "#B9A14A",
+     "what": "its edge, yellow"
+    }
+   ],
+   "hung": [
+    {
+     "kind": "skirt",
+     "x": 6.4,
+     "w": 11.6,
+     "foot": 0.4,
+     "color": "#5F5751",
+     "lean": 0.23,
+     "joints": [
+      7.75,
+      9.22,
+      10.6,
+      12.15,
+      14.2,
+      16.35
+     ],
+     "vents": [
+      [
+       9.25,
+       10.5,
+       0.45,
+       0.9
+      ],
+      [
+       12.2,
+       12.45,
+       0.43,
+       0.84
+      ],
+      [
+       14.72,
+       15.78,
+       0.42,
+       0.86
+      ],
+      [
+       16.8,
+       17.25,
+       0.54,
+       0.68
+      ]
+     ]
+    },
+    {
+     "kind": "panel",
+     "x": 1.83,
+     "w": 0.4,
+     "foot": 0.39,
+     "top": 0.98,
+     "in": 0.1,
+     "color": "#655E57",
+     "what": "grey plate behind the valance, its rear edge curved round the wheel, a round boss low on it"
+    },
+    {
+     "kind": "rail",
+     "x": 3.0,
+     "w": 0.32,
+     "foot": 0.79,
+     "top": 0.82,
+     "in": 0.06,
+     "color": "#C9C9C7",
+     "what": "upper rung of the cab door's ladder, bright"
+    },
+    {
+     "kind": "rail",
+     "x": 3.0,
+     "w": 0.3,
+     "foot": 0.41,
+     "top": 0.44,
+     "in": 0.06,
+     "color": "#C9C9C7",
+     "what": "lower rung"
+    },
+    {
+     "kind": "case",
+     "x": 2.98,
+     "w": 0.03,
+     "foot": 0.42,
+     "top": 0.98,
+     "in": 0.06,
+     "color": "#6F7072",
+     "doors": 0
+    },
+    {
+     "kind": "case",
+     "x": 3.31,
+     "w": 0.03,
+     "foot": 0.42,
+     "top": 0.98,
+     "in": 0.06,
+     "color": "#6F7072",
+     "doors": 0
+    },
+    {
+     "kind": "case",
+     "x": 10.6,
+     "w": 0.35,
+     "foot": 0.62,
+     "top": 0.84,
+     "in": 0.1,
+     "color": "#1E1D1C",
+     "doors": 0,
+     "what": "dark recess in the skirt with a pale lip under it"
+    },
+    {
+     "kind": "case",
+     "x": 15.88,
+     "w": 0.2,
+     "foot": 0.72,
+     "top": 0.86,
+     "in": 0.08,
+     "color": "#1E1D1C",
+     "doors": 0,
+     "what": "dark recess"
+    },
+    {
+     "kind": "case",
+     "x": 14.3,
+     "w": 0.1,
+     "foot": 0.7,
+     "top": 0.82,
+     "in": 0.06,
+     "color": "#1E1D1C",
+     "doors": 0
+    },
+    {
+     "kind": "case",
+     "x": 22.4,
+     "w": 1.15,
+     "foot": 0.34,
+     "in": 0.15,
+     "color": "#4A4947",
+     "doors": 0,
+     "what": "plain dark box between the second bogie and the car's end, a small yellow label on it at 22.95, 0.6 up"
+    }
+   ],
+   "handrails": [
+    {
+     "x": 2.82,
+     "span": [
+      1.08,
+      2.6
+     ],
+     "w": 0.03,
+     "out": 0.0,
+     "color": "#2A2627",
+     "slot": 0.1
+    },
+    {
+     "x": 3.77,
+     "span": [
+      1.16,
+      2.59
+     ],
+     "w": 0.03,
+     "out": 0.0,
+     "color": "#2A2627",
+     "slot": 0.11
     }
    ]
   },
@@ -299,16 +654,76 @@
    ],
    "roof": [
     {
-     "kind": "pod",
-     "x": 5.0,
-     "w": 3.2,
-     "h": 0.05
+     "kind": "block",
+     "x": 0.2,
+     "w": 0.9,
+     "z": [
+      -0.6,
+      0.8
+     ],
+     "h": 0.05,
+     "color": "#6E7178",
+     "near": true,
+     "lean": 0.06
     },
     {
-     "kind": "pod",
-     "x": 13.0,
-     "w": 3.2,
-     "h": 0.05
+     "kind": "plate",
+     "x": 1.1,
+     "w": 2.85,
+     "z": [
+      -0.75,
+      0.75
+     ],
+     "h": 0.07,
+     "near": true
+    },
+    {
+     "kind": "plate",
+     "x": 0.75,
+     "w": 0.35,
+     "z": [
+      -0.75,
+      0.75
+     ],
+     "h": 0.032,
+     "color": "#1E1F21",
+     "near": true
+    },
+    {
+     "kind": "plate",
+     "x": 1.4,
+     "w": 2.25,
+     "z": [
+      0.76,
+      0.81
+     ],
+     "h": 0.02,
+     "color": "#1E1F21"
+    },
+    {
+     "kind": "plate",
+     "x": 2.125,
+     "w": 0.8,
+     "z": [
+      -0.25,
+      0.25
+     ],
+     "h": 0.076,
+     "color": "#26282B",
+     "near": true
+    },
+    {
+     "kind": "block",
+     "x": 5.6,
+     "w": 3.85,
+     "z": [
+      -0.75,
+      0.75
+     ],
+     "h": 0.05,
+     "color": "#0E0F12",
+     "near": true,
+     "lean": 0.16
     }
    ],
    "fittings": [
@@ -411,19 +826,19 @@
     ],
     [
      1.489,
-     3.479
+     3.492
     ],
     [
      1.636,
-     3.6
+     3.625
     ],
     [
      2.154,
-     3.679
+     3.712
     ],
     [
      2.6,
-     3.75,
+     3.79,
      1
     ]
    ],
@@ -968,8 +1383,8 @@
     ]
    },
    "chin": {
-    "to": 1.82,
-    "ramp": 0.28
+    "to": 1.9,
+    "ramp": 0.1
    }
   },
   "closure": {
@@ -989,8 +1404,8 @@
  "liveries": {
   "XC": {
    "body": "#BE1C32",
-   "roof": "#55585C",
-   "dome": "#1B1C1F",
+   "roof": "#3E4147",
+   "dome": "#33363B",
    "chin": "#BE1C32",
    "doors": "#7FC9CF",
    "panel": "#F2B70F",
@@ -1354,14 +1769,17 @@
   "model.next": "dia car 2 from its body start (col 1854): doors 1.03-2.11, 19.79-20.87; windows as listed; body 1854-3492 = 21.90 m; axles 1975/2165, 3181/3371.",
   "model.form": "setback and tumblehome provisional (not yet measured): to be fitted on the three-quarter photos (ped, prd).",
   "model.form.front": "The old scheme's face, as the 221's (classes/221 trace model.form.front): yellow round the screen to the roof. The 2026 red scheme's face (black above the screen) is kept as alternates.XC-red.",
-  "model.form.setback": "Provisional, read from ptr/ped/ptg (\u00b10.15 m): the nose's flank stands 0.3-0.35 m behind the centre-line profile at the bumper and lamps, 0.7-0.75 m at the windscreen, closing to 0 at the roof. To refine on a camera with off-plane picks.",
-  "liveries.XC": "CrossCountry as refreshed from Feb 2026 (ped, ptmr, prd, ptg, ptm1: 2026 photos; the maroon and silver scheme is still on unrefurbished units, pso 2026-06: which is the default is open). Colours from samples.json (ptm1 overcast, balanced on the canopy white): red #B90B20, teal doors #76D2E5, car 2 dark grey #3B3F43, cream cantrail line #FAD091, roof #414A58; yellow #FFBA2F (pkn). The cream X on the cab car side: rear arm from the cantrail at 3.51-5.11 m to the solebar at 3.30-5.02 with the red '<' notch at 4.0/2.14, front arm from the cab door's front (2.4-2.74 at 2.1-2.4 m) down to the solebar at 1.1-1.9, back-projected through the ped camera (\u00b10.2 m on the nose's curve).",
+  "model.form.setback": "Provisional, read from ptr/ped/ptg (±0.15 m): the nose's flank stands 0.3-0.35 m behind the centre-line profile at the bumper and lamps, 0.7-0.75 m at the windscreen, closing to 0 at the roof. To refine on a camera with off-plane picks.",
+  "liveries.XC": "CrossCountry as refreshed from Feb 2026 (ped, ptmr, prd, ptg, ptm1: 2026 photos; the maroon and silver scheme is still on unrefurbished units, pso 2026-06: which is the default is open). Colours from samples.json (ptm1 overcast, balanced on the canopy white): red #B90B20, teal doors #76D2E5, car 2 dark grey #3B3F43, cream cantrail line #FAD091, roof #414A58; yellow #FFBA2F (pkn). The cream X on the cab car side: rear arm from the cantrail at 3.51-5.11 m to the solebar at 3.30-5.02 with the red '<' notch at 4.0/2.14, front arm from the cab door's front (2.4-2.74 at 2.1-2.4 m) down to the solebar at 1.1-1.9, back-projected through the ped camera (±0.2 m on the nose's curve).",
   "liveries.XC.branding": "The 'crosscountry X' wordmark in cream on the lower bodyside. Cab car: ped (220023, 2026), its corners back-projected through the ped camera (held-out 3.8/7.9 cm): 8.81-11.76 m, 1.12-1.69 m (the X's tips). Car 2: ptm1 (side-on, 2026), against its door 1 (1.03-2.11): 2.85-5.64 m, 1.14-1.58. Width given: the vinyl is squatter than logos/XC.svg (5.2-6.3 against 5.8). Colour the cream of the X stripes.",
   "model.form.front.panelFoot": "The yellow's foot at the sides 1.40 (photo 1.32): at 1.32 its corners sat in the crease where the bumper's top lip meets the face and the decal clearance check read 0.15 mm off the body.",
-  "model.form.front.couplerRecess": "The coupler recess between the two red bumper blocks (ptg levelled, 466 px/m: \u00b10.55 m, from the bottom to the yellow's notch at 1.55), black: the render showed a solid red nose there.",
+  "model.form.front.couplerRecess": "The coupler recess between the two red bumper blocks (ptg levelled, 466 px/m: ±0.55 m, from the bottom to the yellow's notch at 1.55), black: the render showed a solid red nose there.",
   "liveries.XC.choice": "The livery rule (2026-10-06, FLEET.md): the livery most units carry today, newer on a near tie. Commons photos dated 2026 (fetched 2026-10-06), each unit's latest: refreshed red 220007, 021, 023, 025, 027, 028, 033 (7); maroon and silver 220002, 004, 010, 012, 014, 015, 017, 020, 022, 031, 034 (11), the latest of them August 2026; refurbishment began February 2026 (Wikipedia). So the maroon and silver scheme, as on the 221 (classes/221/spec.json liveries.XC, the same scheme on the same body, with its flank mark); the red refresh is kept as liveries.XC-red (with its face, alternates.XC-red) for when it becomes the majority.",
   "model.form.front.pockets": "The coupler opening between the bumper blocks cut 0.3 m back (a void with the coupler in it), not painted black.",
-  "liveries.XC choice (2026-11-29)": "By the rule (most units today, the newer on a near tie): 220003, 016, 021, 023, 025, 027, 028 and 033 seen in red by 31 October 2026 at about one set a week since April, and no maroon 220 dated after 18 August in the Commons categories, so red leads or nearly does; 24 of the class ran on 26 November. The maroon is kept as XC-maroon. Shapes: 220023 (Edinburgh, 1 September 2026), 220028 (Bristol, Derby); coaches dark grey."
+  "liveries.XC choice (2026-11-29)": "By the rule (most units today, the newer on a near tie): 220003, 016, 021, 023, 025, 027, 028 and 033 seen in red by 31 October 2026 at about one set a week since April, and no maroon 220 dated after 18 August in the Commons categories, so red leads or nearly does; 24 of the class ran on 26 November. The maroon is kept as XC-maroon. Shapes: 220023 (Edinburgh, 1 September 2026), 220028 (Bristol, Derby); coaches dark grey.",
+  "cab.hung": "220025 at Oake, left (Oake-CrossCountry-220025-down-train.JPG); 220028 at Bristol (). Sure to 0.15 m along, 0.03 m up",
+  "cab.roof": "220025 at Oake, a true side elevation, solved on five windows and the wheels at 3 px of 89 a metre (Oake-CrossCountry-220025-down-train.JPG); 220008 at Tilehurst East from above. Sure to 0.1 m along, 0.02 m up",
+  "form.chin": "220025 at Oake, a true side elevation, solved; 222003, solved: where the skirt under the nose ends. Sure to 0.06 m"
  },
  "views": {
   "match-ped": {

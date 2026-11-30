@@ -28,6 +28,17 @@ export const cabEnd = (to: number, color: string, from = 0): Swoosh => ({
  * A Desiro City's cab dome from the orange line up, in metres: back to a
  * line leaning forward, over the front of the roof.
  */
+/**
+ * Heights on the drawings the Desiros' liveries were traced from, which are
+ * stretched upright below the roof, and where each is on the train.
+ */
+const DRAWN: [number, number][] = [[-9, -7.643], [3.45, 3.375], [3.54, 3.38], [3.555, 3.39], [3.58, 3.412], [3.65, 3.5], [3.77, 3.77], [9, 9]];
+export const drawn = (f: (y: number) => number) => (y: number): number => {
+  const k = DRAWN.findIndex(([at]) => at >= y);
+  const [[a, b], [c, d]] = [DRAWN[k - 1], DRAWN[k]];
+  return f(b + ((y - a) * (d - b)) / (c - a));
+};
+
 export const cityDome = (f: (y: number) => number, color: string): Swoosh => ({
   points: [[-1, f(3.585), 1], [1.2, f(3.585), 1], [1.9, f(3.8), 1], [-1, f(3.95), 1]],
   color,
@@ -43,8 +54,8 @@ export function citySlashes(f: (y: number) => number, color: string, cabRear: nu
     // The nose, white to a leaning edge; the grey slash behind it runs from the seam at the top down the nose's side, and the white one after it the same way (717023, 700121).
     slash([[-2, 0.2], [-2, 3.75], [1.95, 3.75], [1.66, 3.05], [1.3, 2.33], [1.1, 1.93], [0.93, 1.65], [0.65, 1.2], [0.4, 0.8], [0.1, 0.35], [0.1, 0.2]], 'cab'),
     slash([[2.652, 3.75], [2.652, 3.542], [1.49, 2.1], [1.25, 1.65], [0.95, 1.2], [0.72, 0.85], [0.55, 0.6], [1.42, 0.6], [1.634, 0.947], [3.718, 3.542], [3.718, 3.75]], 'cab'),
-    slash([[cabRear - 0.735, 3.6], [cabRear - 2.757, 0.947], [cabRear - 1.728, 0.947], [cabRear, 3.124], [cabRear, 3.6]], 'cab', faint),
-    slash([[nextFront + 0.759, 3.6], [nextFront + 2.796, 0.947], [nextFront + 1.759, 0.947], [nextFront - 0.2, 3.35], [nextFront - 0.2, 3.6]], 'next', faint),
+    slash([[cabRear - 0.735, 3.6], [cabRear - 2.934, 0.715], [cabRear - 1.905, 0.715], [cabRear, 3.124], [cabRear, 3.6]], 'cab', faint),
+    slash([[nextFront + 0.759, 3.6], [nextFront + 2.973, 0.715], [nextFront + 1.936, 0.715], [nextFront - 0.2, 3.35], [nextFront - 0.2, 3.6]], 'next', faint),
   ];
 }
 

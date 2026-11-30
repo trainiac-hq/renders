@@ -3,13 +3,13 @@
   "check": "corners",
   "name": "every outline",
   "ok": true,
-  "detail": "318 outlines, 27453 points, none turning more than 20° at a point"
+  "detail": "319 outlines, 28073 points, none turning more than 20° at a point"
  },
  {
   "check": "smooth edges",
   "name": "every paint edge",
   "ok": true,
-  "detail": "55 paint edges faired; the worst wobble 0.62 mm (limit 0.8), face dark at (1.12, 3.24)"
+  "detail": "56 paint edges faired; the worst wobble 0.62 mm (limit 0.8), face dark at (-1.16, 3.16)"
  },
  {
   "check": "bodyside",
@@ -132,6 +132,12 @@
   "detail": "layers between 0.6 and 2.7 mm"
  },
  {
+  "check": "plough",
+  "name": "snowplough",
+  "ok": true,
+  "detail": "2.20 m wide, 0.34-0.70 m up, point 1.25 m ahead of the face"
+ },
+ {
   "check": "gaps",
   "name": "body colour showing between regions",
   "ok": true,
@@ -141,19 +147,19 @@
   "check": "branding",
   "name": "logo-0-LM-oneline.svg",
   "ok": true,
-  "detail": "3697 faces on the near and far side, 2.781 x 0.260 m"
+  "detail": "14156 faces on the near and far side, 2.781 x 0.260 m"
  },
  {
   "check": "branding",
   "name": "logo-1-LM-oneline.svg",
   "ok": true,
-  "detail": "3697 faces on the near and far side, 2.781 x 0.260 m"
+  "detail": "14156 faces on the near and far side, 2.781 x 0.260 m"
  },
  {
   "check": "branding",
   "name": "logo-2-LM-mark.svg",
   "ok": true,
-  "detail": "1276 faces on the near and far side, 0.293 x 0.290 m"
+  "detail": "4108 faces on the near and far side, 0.293 x 0.290 m"
  },
  {
   "check": "branding",
@@ -183,12 +189,12 @@
   "check": "look",
   "name": "the outline shows on black",
   "ok": true,
-  "detail": "the roofline's median brightness is 130 of 255 (at least 40)"
+  "detail": "the roofline's median brightness is 133 of 255 (at least 40)"
  },
  {
   "check": "look",
   "name": "the train is clear of the frame",
   "ok": true,
-  "detail": "32 px over it, 37 px under it (at least 10)"
+  "detail": "34 px over it, 39 px under it (at least 10)"
  }
 ]

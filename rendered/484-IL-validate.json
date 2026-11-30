@@ -147,7 +147,7 @@
   "check": "shadow edges",
   "name": "plate: the shadow fades out before the frame's edges",
   "ok": true,
-  "detail": "most shadow alpha at each edge (limit 2): top 0, bottom 0, left 0, right 0"
+  "detail": "most shadow alpha at each edge (limit 2): top 0, bottom 0, left 0, right 1"
  },
  {
   "check": "look",

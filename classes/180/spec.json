@@ -4,8 +4,8 @@
  "method": "Side from the WestRail642fan Grand Central 180 diagram (31.3 px/m along: car 742 px = 23.71 m published; 30.9 px/m up: rail row 117, roof row 1 = 3.75), the cab and first door along the car from the Maxey photo (180, 2024-11, side-on three-quarter) by a 1D projective fit on seven window edges (rms 4 px), the face head-on from the Northallerton photo (180107: 235 px/m across from the 2.73 m body; heights by the same scale from the roof line, provisional: the raked face makes heights read low further up).",
  "model": {
   "heights": {
-   "bottom": 1.11,
-   "cantrail": 3.33,
+   "bottom": 0.985,
+   "cantrail": 3.35,
    "roof": 3.77,
    "window": [
     2.105,
@@ -331,6 +331,215 @@
      "color": "#F1E6E0",
      "what": "first door plate"
     }
+   ],
+   "hung": [
+    {
+     "kind": "skirt",
+     "x": 8.0,
+     "w": 9.92,
+     "foot": 0.3,
+     "color": "#7E6E58",
+     "lean": 0.16,
+     "curved": true,
+     "joints": [
+      10.82,
+      13.8,
+      16.06
+     ],
+     "mesh": [
+      [
+       8.28,
+       9.3,
+       0.36,
+       0.93
+      ],
+      [
+       12.55,
+       13.57,
+       0.34,
+       0.93
+      ],
+      [
+       14.1,
+       15.04,
+       0.7,
+       0.93
+      ],
+      [
+       15.18,
+       15.78,
+       0.7,
+       0.93
+      ],
+      [
+       16.36,
+       16.94,
+       0.7,
+       0.93
+      ],
+      [
+       17.11,
+       17.58,
+       0.7,
+       0.93
+      ]
+     ]
+    },
+    {
+     "kind": "case",
+     "x": 5.96,
+     "w": 1.6,
+     "foot": 0.38,
+     "top": 1.0,
+     "in": 0.12,
+     "color": "#7E6E58",
+     "doors": 0,
+     "lean": 0.12,
+     "what": "tank on its own ahead of the long skirt, three webs at its top"
+    },
+    {
+     "kind": "case",
+     "x": 7.6,
+     "w": 0.35,
+     "foot": 0.6,
+     "top": 1.0,
+     "in": 0.35,
+     "color": "#4A4238",
+     "doors": 0,
+     "what": "dark things between it and the skirt"
+    },
+    {
+     "kind": "case",
+     "x": 9.49,
+     "w": 1.13,
+     "foot": 0.4,
+     "top": 0.93,
+     "in": 0.05,
+     "color": "#7A6B55",
+     "doors": 0,
+     "what": "opening in the skirt with a box set in it: its rear 0.2 m is black (10.4 to 10.62)",
+     "lean": 0.16
+    },
+    {
+     "kind": "case",
+     "x": 10.42,
+     "w": 0.2,
+     "foot": 0.4,
+     "top": 0.93,
+     "in": 0.04,
+     "color": "#1F1C18",
+     "doors": 0,
+     "what": "the opening's black end",
+     "lean": 0.16
+    },
+    {
+     "kind": "case",
+     "x": 11.2,
+     "w": 0.1,
+     "foot": 0.8,
+     "top": 0.95,
+     "in": 0.01,
+     "color": "#1F1C18",
+     "doors": 0,
+     "what": "black slot"
+    }
+   ],
+   "roof": [
+    {
+     "kind": "drum",
+     "x": 5.0,
+     "w": 0.2,
+     "z": 0,
+     "h": 0.08
+    },
+    {
+     "kind": "block",
+     "x": 5.85,
+     "w": 0.65,
+     "z": [
+      -0.25,
+      0.25
+     ],
+     "h": 0.07,
+     "color": "#1C1C1E",
+     "near": true
+    },
+    {
+     "kind": "block",
+     "x": 6.55,
+     "w": 1.95,
+     "z": [
+      -0.6,
+      0.6
+     ],
+     "h": 0.085,
+     "color": "#3C3733",
+     "near": true,
+     "lean": 0.3
+    },
+    {
+     "kind": "drum",
+     "x": 9.55,
+     "w": 0.42,
+     "z": 0,
+     "h": 0.07,
+     "color": "#37322E"
+    },
+    {
+     "kind": "plate",
+     "x": 10.3,
+     "w": 3.8,
+     "z": [
+      0,
+      0.95
+     ],
+     "h": 0.01,
+     "color": "#7A7F86"
+    },
+    {
+     "kind": "drum",
+     "x": 14.35,
+     "w": 0.42,
+     "z": 0,
+     "h": 0.07,
+     "color": "#37322E"
+    },
+    {
+     "kind": "drum",
+     "x": 15.72,
+     "w": 0.42,
+     "z": 0,
+     "h": 0.07,
+     "color": "#37322E"
+    },
+    {
+     "kind": "drum",
+     "x": 17.15,
+     "w": 0.42,
+     "z": 0,
+     "h": 0.07,
+     "color": "#37322E"
+    },
+    {
+     "kind": "drum",
+     "x": 18.55,
+     "w": 0.42,
+     "z": 0,
+     "h": 0.07,
+     "color": "#37322E"
+    },
+    {
+     "kind": "block",
+     "x": 22.6,
+     "w": 0.9,
+     "z": [
+      -0.25,
+      0.25
+     ],
+     "h": 0.06,
+     "color": "#1C1C1E",
+     "near": true
+    }
    ]
   },
   "next": {
@@ -506,23 +715,69 @@
      "h": 0.12,
      "color": "#2A2C30"
     }
+   ],
+   "roof": [
+    {
+     "kind": "block",
+     "x": 0.6,
+     "w": 0.9,
+     "z": [
+      -0.25,
+      0.25
+     ],
+     "h": 0.06,
+     "color": "#1C1C1E",
+     "near": true
+    },
+    {
+     "kind": "drum",
+     "x": 5.2,
+     "w": 0.42,
+     "z": 0,
+     "h": 0.07,
+     "color": "#37322E"
+    },
+    {
+     "kind": "drum",
+     "x": 6.6,
+     "w": 0.42,
+     "z": 0,
+     "h": 0.07,
+     "color": "#37322E"
+    },
+    {
+     "kind": "drum",
+     "x": 8.0,
+     "w": 0.42,
+     "z": 0,
+     "h": 0.07,
+     "color": "#37322E"
+    },
+    {
+     "kind": "drum",
+     "x": 9.4,
+     "w": 0.42,
+     "z": 0,
+     "h": 0.07,
+     "color": "#37322E"
+    }
    ]
   },
   "nose": {
    "profile": [
     [
-     1.4,
-     0.33,
+     1.57,
+     0.57,
      1
     ],
     [
-     0.032,
-     0.419,
-     1
+     0.6,
+     0.655
     ],
     [
-     0.032,
-     0.548
+     0.02,
+     0.71,
+     1
     ],
     [
      0.0,
@@ -1007,8 +1262,8 @@
     "lampBack": "#75777A"
    },
    "chin": {
-    "to": 2.72,
-    "ramp": 1.25
+    "to": 2.35,
+    "ramp": 0.78
    }
   },
   "closure": {
@@ -1018,6 +1273,15 @@
   "ends": {
    "from": 0.6,
    "in": 0.15
+  },
+  "plough": {
+   "top": 0.7,
+   "bottom": 0.27,
+   "halfWidth": 1.05,
+   "ahead": 1.27,
+   "sides": 0.77,
+   "rake": 0.05,
+   "color": "#2A2A2A"
   }
  },
  "liveries": {
@@ -1343,7 +1607,11 @@
   "model.form.front": "Northallerton 180107 head-on: screens (two panes with a centre pillar), the yellow with its V top and its narrowing below the pods to 0.77 m, teardrop pods with the red tail outboard over the headlamp, the round marker over the screen between two vent grilles; u from the face centre at 235 px/m. Heights provisional (head-on vertical scale assumed equal to the horizontal).",
   "liveries.GC": "Grand Central as carried 2023-24 (Maxey 2024-11: 'Grand Central by Arriva'; 180101 King's Cross 2023): near-black (#191C1E raw, the sky reads #DAE6E6 so close to neutral), the yellow band (#FECE01) rows 66-77 of the diagram (1.29-1.65 m) sweeping down at the cab end to the skirt (Maxey fit: its top at 2.36/3.27/3.98 m, its foot at 1.15/1.91/2.81), yellow face #EABF1A, a thin orange cantrail line (dia row 11). The 'GRAND CENTRAL' logo is not drawn yet.",
   "liveries.GC.branding": "The winged Grand Central emblem over 'GRAND CENTRAL' and 'by arriva', between door 1 and the first window: Maxey (2024-11) 1D projective fit on seven window edges: 5.28-6.57 m along; heights against the windows' 2.20-2.91 at the same column (162 px/m up): 2.17-2.76. Traced off the same photo (logos/GC-bodyside.svg: 113 px wide in the source, so the letters are soft); stretched to the measured width (the photo foreshortens it to aspect 1.0, the panel is 2.2). 'by arriva' is red on the train, cream here (one ink).",
-  "liveries.GC (2026-11-29)": "Commons photographs of Grand Central 180s: amber-orange stripe that sweeps down in one broad curve to the floor behind the nose and runs on across the front door and the next car, silver-grey rear doors."
+  "liveries.GC (2026-11-29)": "Commons photographs of Grand Central 180s: amber-orange stripe that sweeps down in one broad curve to the floor behind the nose and runs on across the front door and the next car, silver-grey rear doors.",
+  "cab.hung": "50901 at Maxey, side on, left (50901-Adelante-of-Grand-CEntral-at-Maxey-LC-111124.jpg); 180 approaching Peterborough, right (). Sure to 0.08 m along, 0.05 m up (the foot's height is read on the right side's photograph)",
+  "cab.roof": "180 at Maxey, left, solved and laid flat (50901-Adelante-of-Grand-CEntral-at-Maxey-LC-111124.jpg). Sure to 0.15 m along for what is on the middle, 0.4 for the cover, 0.01 m up",
+  "nose.profile (valance)": "50901 at Maxey, left, solved, and six others: today's Grand Central sets have lost the skirt's lower panel. Sure to 0.04 m",
+  "heights.bottom": "50901 at Maxey, solved and laid flat: the paint goes down to 0.985 the whole car. Sure to 0.04 m"
  },
  "views": {
   "ref-nth": {

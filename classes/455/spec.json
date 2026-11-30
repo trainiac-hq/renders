@@ -12,7 +12,7 @@
  },
  "model": {
   "heights": {
-   "bottom": 1.12,
+   "bottom": 0.98,
    "cantrail": 3.14,
    "roof": 3.774,
    "window": [
@@ -104,8 +104,8 @@
     ]
    ],
    "bogies": [
-    2.004,
-    16.175
+    2.75,
+    16.92
    ],
    "under": [
     [
@@ -218,6 +218,155 @@
      "h": 0.95,
      "color": "#E9E4E2"
     }
+   ],
+   "hung": [
+    {
+     "kind": "mesh",
+     "x": 0.45,
+     "w": 0.35,
+     "foot": 0.52,
+     "top": 0.82,
+     "in": 0.3,
+     "color": "#6E6458",
+     "doors": 0,
+     "what": "a perforated box ahead of the first wheel"
+    },
+    {
+     "kind": "rail",
+     "x": 1.8,
+     "w": 0.45,
+     "foot": 0.3,
+     "top": 0.82,
+     "in": 0.1,
+     "color": "#6E675E",
+     "what": "the cab’s step: two round posts and a tread at 0.80"
+    },
+    {
+     "kind": "panel",
+     "x": 2.4,
+     "w": 1.1,
+     "foot": 0.88,
+     "top": 1.0,
+     "in": 0.06,
+     "color": "#C6303A",
+     "what": "a red lifting bracket under the side (the side’s red), a yellow block 0.2 wide ahead of it at 2.2"
+    },
+    {
+     "kind": "case",
+     "x": 5.75,
+     "w": 0.8,
+     "foot": 0.6,
+     "top": 0.76,
+     "in": 0.35,
+     "color": "#7B6F60",
+     "doors": 0,
+     "what": "small box"
+    },
+    {
+     "kind": "case",
+     "x": 8.15,
+     "w": 0.5,
+     "foot": 0.55,
+     "top": 0.88,
+     "in": 0.3,
+     "color": "#7B6F60",
+     "doors": 0,
+     "what": "plain box"
+    },
+    {
+     "kind": "tank",
+     "x": 11.25,
+     "w": 0.85,
+     "foot": 0.57,
+     "top": 0.78,
+     "in": 0.35,
+     "color": "#7B6F60",
+     "what": "compressor, a fat cylinder with pipes"
+    },
+    {
+     "kind": "case",
+     "x": 13.1,
+     "w": 1.35,
+     "foot": 0.38,
+     "top": 0.7,
+     "in": 0.3,
+     "color": "#6A6054",
+     "doors": 1,
+     "what": "brake gear in a frame"
+    },
+    {
+     "kind": "panel",
+     "x": 16.9,
+     "w": 1.1,
+     "foot": 0.9,
+     "top": 1.0,
+     "in": 0.06,
+     "color": "#C6303A",
+     "what": "the second red lifting bracket"
+    }
+   ],
+   "roof": [
+    {
+     "kind": "plate",
+     "x": 2.9,
+     "w": 16.4,
+     "z": [
+      0.275,
+      0.325
+     ],
+     "h": 0.025
+    },
+    {
+     "kind": "plate",
+     "x": 2.9,
+     "w": 16.4,
+     "z": [
+      0.525,
+      0.575
+     ],
+     "h": 0.025
+    },
+    {
+     "kind": "plate",
+     "x": 2.9,
+     "w": 16.4,
+     "z": [
+      0.775,
+      0.825
+     ],
+     "h": 0.025
+    },
+    {
+     "kind": "plate",
+     "x": 2.9,
+     "w": 16.4,
+     "z": [
+      0.975,
+      1.025
+     ],
+     "h": 0.025
+    },
+    {
+     "kind": "block",
+     "x": 4.46,
+     "w": 0.34,
+     "z": [
+      -0.13,
+      0.13
+     ],
+     "h": 0.06,
+     "near": true,
+     "lean": 0.03,
+     "color": "#232426"
+    },
+    {
+     "kind": "drum",
+     "x": 2.55,
+     "w": 0.28,
+     "z": 0,
+     "h": 0.08,
+     "color": "#232426"
+    }
    ]
   },
   "next": {
@@ -323,7 +472,49 @@
      ]
     ],
     "split": true
-   }
+   },
+   "roof": [
+    {
+     "kind": "plate",
+     "x": 0.15,
+     "w": 19.57,
+     "z": [
+      0.275,
+      0.325
+     ],
+     "h": 0.025
+    },
+    {
+     "kind": "plate",
+     "x": 0.15,
+     "w": 19.57,
+     "z": [
+      0.525,
+      0.575
+     ],
+     "h": 0.025
+    },
+    {
+     "kind": "plate",
+     "x": 0.15,
+     "w": 19.57,
+     "z": [
+      0.775,
+      0.825
+     ],
+     "h": 0.025
+    },
+    {
+     "kind": "plate",
+     "x": 0.15,
+     "w": 19.57,
+     "z": [
+      0.975,
+      1.025
+     ],
+     "h": 0.025
+    }
+   ]
   },
   "nose": {
    "profile": [
@@ -1127,7 +1318,9 @@
   "liveries.SW.shapes": "Cab-end sweep from the diagram (per-row extents of #000080 and #FF8000 on the cab side, sweep.py), smoothed with a spline (max residual 4 cm) and sampled every 0.25 m: blue ahead of B, orange from B to O. Checked on p864 (row 1450, y about 2.1: blue from 1.25, orange to about 1.95) and pvx (row 790, y about 2.0: blue from 1.11, orange 1.15..1.87 then the cab door's edge to 2.22) against the diagram's 1.23/2.09 at those heights: within 15 cm.",
   "liveries.SW.rects": "Orange cantrail line: dia rows 65..67 -> 3.425..3.445 m, full length on both cars. Orange waist line: dia rows 220..223 -> 1.517..1.554 m; on the cab car from behind the wordmark to the rear end (dia: from 852 px, behind the old logo; p864 shows it from door 2 back), on the MSO full length less the wordmark (p864 s-mso crop). Door surrounds: yellow bands on the body either side of the leaves, 0.29 m wide (dia 21 px; p864 door 1 near side 5.405..5.70), from the leaf edge at +-0.76 to +-1.05 about each door centre, rows 74..268 -> 0.97..3.33 m. The yellow is carried over the top of each door, 0.07 m deep (p864 and p004 show a yellow arch; second reader agrees; the drawing omits it).",
   "liveries.SW.branding": "SWR wordmark (arrow + 'South Western Railway', white vinyl) on each car between doors 1 and 2. Cab car: p864 1D fit puts it at 8.70..11.70 m, pvx at 8.43..11.27 -> centre 10.0, length 3.0 m; its box 0.357 m high there (p864: the S's cap height 59 px = 0.30 m at 194 px/m, the box 1.2 times that); centre y 1.49 (p864 1.49, pvx 1.50). MSO: between its doors, centred (p864). Artwork: logos/SW-wordmark.svg.",
-  "face.heights": "2026-10-06: every face height moved by y' = 1.167 + 0.93 (y - 0.897). Camera matches on p864 and p701 both put the face 0.24-0.32 m higher relative to the bodyside windows than p861's anchor (red band foot = 0.897) gave; the p864 horizons agree (windows: camera 2.47 m above rail, old face 2.2 m) and so does the leading wheel. With this map p861's roof ridge reads 3.78 (published 3.77). Across (z) left as measured. The y values in face.* traces above are the pre-correction ones. Below the red band (now 1.123..1.371) the face is the dark headstock and buffer beam down to 0.85 (f-panel-861, p864, p701): a #2E3033 shape, so the lifted red band does not leave a deep red skirt (the 06:30 render showed one)."
+  "face.heights": "2026-10-06: every face height moved by y' = 1.167 + 0.93 (y - 0.897). Camera matches on p864 and p701 both put the face 0.24-0.32 m higher relative to the bodyside windows than p861's anchor (red band foot = 0.897) gave; the p864 horizons agree (windows: camera 2.47 m above rail, old face 2.2 m) and so does the leading wheel. With this map p861's roof ridge reads 3.78 (published 3.77). Across (z) left as measured. The y values in face.* traces above are the pre-correction ones. Below the red band (now 1.123..1.371) the face is the dark headstock and buffer beam down to 0.85 (f-panel-861, p864, p701): a #2E3033 shape, so the lifted red band does not leave a deep red skirt (the 06:30 render showed one).",
+  "cab.hung": "20220912-SWR-455864.jpg. Sure to 0.1 m along, 0.03 m up",
+  "cab.roof": "455864. Sure to 0.3 m along"
  },
  "elevation": {
   "colours": {

@@ -3,13 +3,13 @@
   "check": "corners",
   "name": "every outline",
   "ok": true,
-  "detail": "191 outlines, 26256 points, none turning more than 20° at a point"
+  "detail": "191 outlines, 25972 points, none turning more than 20° at a point"
  },
  {
   "check": "smooth edges",
   "name": "every paint edge",
   "ok": true,
-  "detail": "9 paint edges faired; the worst wobble 0.22 mm (limit 0.8), livery shape at (1.20, 3.59)"
+  "detail": "9 paint edges faired; the worst wobble 0.31 mm (limit 0.8), livery shape at (1.20, 3.42)"
  },
  {
   "check": "bodyside",
@@ -21,7 +21,7 @@
   "check": "containment",
   "name": "windscreen in its frame",
   "ok": true,
-  "detail": "closest 40.0 mm to its parent's edge (margin 8 mm)"
+  "detail": "closest 25.0 mm to its parent's edge (margin 8 mm)"
  },
  {
   "check": "containment",
@@ -33,49 +33,49 @@
   "check": "containment",
   "name": "door window in its door",
   "ok": true,
-  "detail": "closest 262.5 mm to its parent's edge (margin 40 mm)"
+  "detail": "closest 250.0 mm to its parent's edge (margin 40 mm)"
  },
  {
   "check": "containment",
   "name": "door window in its door",
   "ok": true,
-  "detail": "closest 262.5 mm to its parent's edge (margin 40 mm)"
+  "detail": "closest 250.0 mm to its parent's edge (margin 40 mm)"
  },
  {
   "check": "containment",
   "name": "door window in its door",
   "ok": true,
-  "detail": "closest 262.5 mm to its parent's edge (margin 40 mm)"
+  "detail": "closest 250.0 mm to its parent's edge (margin 40 mm)"
  },
  {
   "check": "containment",
   "name": "door window in its door",
   "ok": true,
-  "detail": "closest 262.5 mm to its parent's edge (margin 40 mm)"
+  "detail": "closest 250.0 mm to its parent's edge (margin 40 mm)"
  },
  {
   "check": "containment",
   "name": "door window in its door",
   "ok": true,
-  "detail": "closest 269.0 mm to its parent's edge (margin 40 mm)"
+  "detail": "closest 250.0 mm to its parent's edge (margin 40 mm)"
  },
  {
   "check": "containment",
   "name": "door window in its door",
   "ok": true,
-  "detail": "closest 269.0 mm to its parent's edge (margin 40 mm)"
+  "detail": "closest 250.0 mm to its parent's edge (margin 40 mm)"
  },
  {
   "check": "containment",
   "name": "door window in its door",
   "ok": true,
-  "detail": "closest 269.0 mm to its parent's edge (margin 40 mm)"
+  "detail": "closest 250.0 mm to its parent's edge (margin 40 mm)"
  },
  {
   "check": "containment",
   "name": "door window in its door",
   "ok": true,
-  "detail": "closest 269.0 mm to its parent's edge (margin 40 mm)"
+  "detail": "closest 250.0 mm to its parent's edge (margin 40 mm)"
  },
  {
   "check": "front features",
@@ -111,7 +111,7 @@
   "check": "plough",
   "name": "snowplough",
   "ok": true,
-  "detail": "2.40 m wide, 0.17-0.43 m up, point -0.55 m ahead of the face"
+  "detail": "2.40 m wide, 0.30-0.64 m up, point -0.55 m ahead of the face"
  },
  {
   "check": "gaps",
@@ -123,19 +123,19 @@
   "check": "branding",
   "name": "logo-0-SE-light.svg",
   "ok": true,
-  "detail": "5163 faces on the near and far side, 1.898 x 0.217 m"
+  "detail": "30516 faces on the near and far side, 1.679 x 0.192 m"
  },
  {
   "check": "branding",
   "name": "logo-1-SE-light.svg",
   "ok": true,
-  "detail": "5163 faces on the near and far side, 1.898 x 0.217 m"
+  "detail": "30516 faces on the near and far side, 1.679 x 0.192 m"
  },
  {
   "check": "branding",
   "name": "logo-2-SE-city-beam.svg",
   "ok": true,
-  "detail": "840 faces on the near and far side, 1.500 x 0.180 m"
+  "detail": "5508 faces on the near and far side, 1.500 x 0.180 m"
  },
  {
   "check": "branding",
@@ -159,18 +159,18 @@
   "check": "look",
   "name": "whites keep their shading",
   "ok": true,
-  "detail": "0.0% of the train is plain white (limit 8%)"
+  "detail": "0.1% of the train is plain white (limit 8%)"
  },
  {
   "check": "look",
   "name": "the outline shows on black",
   "ok": true,
-  "detail": "the roofline's median brightness is 167 of 255 (at least 40)"
+  "detail": "the roofline's median brightness is 170 of 255 (at least 40)"
  },
  {
   "check": "look",
   "name": "the train is clear of the frame",
   "ok": true,
-  "detail": "23 px over it, 28 px under it (at least 10)"
+  "detail": "24 px over it, 27 px under it (at least 10)"
  }
 ]

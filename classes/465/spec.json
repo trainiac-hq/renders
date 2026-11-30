@@ -126,8 +126,8 @@
     ]
    ],
    "bogies": [
-    3.979,
-    18.04
+    3.76,
+    18.01
    ],
    "under": [
     [
@@ -273,7 +273,141 @@
       19.849
      ]
     ]
-   }
+   },
+   "hung": [
+    {
+     "kind": "case",
+     "x": 5.48,
+     "w": 2.07,
+     "foot": 0.4,
+     "in": 0.1,
+     "color": "#4B4D52",
+     "doors": 2,
+     "chamfer": 0.05,
+     "what": "a deep plain case nearly flush with the side, slate grey; its front end slants; a seam at 6.6; a recess 0.45 by 0.25 at 5.6 to 6.05, 0.62 to 0.87 with a yellow label in it"
+    },
+    {
+     "kind": "mesh",
+     "x": 7.6,
+     "w": 2.0,
+     "foot": 0.42,
+     "top": 0.93,
+     "in": 0.2,
+     "color": "#474643",
+     "doors": 0,
+     "what": "a dark open panel crossed by four pale bars that slant up rearwards (each 0.05 wide); yellow marks at their feet"
+    },
+    {
+     "kind": "case",
+     "x": 9.15,
+     "w": 0.45,
+     "foot": 0.42,
+     "top": 0.6,
+     "in": 0.2,
+     "color": "#57534C",
+     "doors": 0,
+     "what": "a yellow label at 9.35, 0.5"
+    },
+    {
+     "kind": "case",
+     "x": 10.2,
+     "w": 1.9,
+     "foot": 0.42,
+     "top": 0.6,
+     "in": 0.3,
+     "color": "#4A4744",
+     "doors": 0
+    },
+    {
+     "kind": "mesh",
+     "x": 10.55,
+     "w": 1.55,
+     "foot": 0.62,
+     "top": 0.88,
+     "in": 0.22,
+     "color": "#5F5C57",
+     "doors": 1,
+     "what": "a framed grille, a small yellow label in its middle"
+    },
+    {
+     "kind": "rail",
+     "x": 12.2,
+     "w": 0.5,
+     "foot": 0.62,
+     "top": 0.78,
+     "in": 0.3,
+     "color": "#8A7B45",
+     "what": "a yellow tap"
+    },
+    {
+     "kind": "drum",
+     "x": 13.3,
+     "w": 0.55,
+     "foot": 0.4,
+     "top": 0.86,
+     "in": 0.3,
+     "color": "#57544F",
+     "what": "a hoop of hose or cable, open in the middle"
+    }
+   ],
+   "roof": [
+    {
+     "kind": "plate",
+     "x": 3.12,
+     "w": 0.6,
+     "z": [
+      0.32,
+      0.92
+     ],
+     "h": 0.004,
+     "color": "#C4BFB5"
+    },
+    {
+     "kind": "plate",
+     "x": 3.2,
+     "w": 0.42,
+     "z": [
+      0.4,
+      0.82
+     ],
+     "h": 0.05
+    },
+    {
+     "kind": "plate",
+     "x": 3.64,
+     "w": 0.07,
+     "z": [
+      0.45,
+      0.8
+     ],
+     "h": 0.008,
+     "color": "#6A645B"
+    },
+    {
+     "kind": "plate",
+     "x": 2.02,
+     "w": 0.03,
+     "y": [
+      3.36,
+      3.76
+     ],
+     "h": 0.006,
+     "color": "#6E6B65"
+    },
+    {
+     "kind": "block",
+     "x": 10.2,
+     "w": 0.4,
+     "z": [
+      -0.2,
+      0.2
+     ],
+     "h": 0.05,
+     "near": true,
+     "lean": 0.05,
+     "color": "#B9B9B4"
+    }
+   ]
   },
   "next": {
    "length": 20.06,
@@ -1253,8 +1387,10 @@
   "cab.doors[0].panes.order": "layout.ts draws a single leaf's pane from x-b to x-a: [-0.24, 0.36] puts it at 1.39-1.99 as measured (the elevation check read 1.52-2.09 with [-0.36, 0.24]).",
   "face.number.side": "Mirrored: the face's m is positive on the viewer's left as the builder places it (the renders put the number on the opposite side to every photo: 465014 right as seen, 466040/466009 left as seen); m sign flipped.",
   "face.lights.bottom": "Housing bottom 1.375 (photo 1.36): it sat on the bumper's top step (1.356) and the cut through the step left a toothed edge; 1.5 cm up.",
-  "face.pockets": "The coupler opening between the bumper blocks (p014: m \u00b10.66, from under the beam 1.164 down past the blocks' foot) is a void, not a painted black panel: cut 0.28 m back into the face (the blocks stand 0.29 m proud, dia profile), dark inside, the coupler and drawgear in it. The render showed a flat black block on the yellow (review, 2026-10-06, on the 465035 sheet).",
-  "liveries.SE (2026-11-29)": "465033 (Elmstead Woods, May 2025), 465175, 465035; 466025, 466040, 466015: door blue a pale lilac; the navy foot begins in a fine halftone (465) or a dozen thin lines (466) that slope down to a point at the cab door; the white cab side ends on the floor line over a dark step panel; door windows round-ended, about 0.4 by 1.05 m."
+  "face.pockets": "The coupler opening between the bumper blocks (p014: m ±0.66, from under the beam 1.164 down past the blocks' foot) is a void, not a painted black panel: cut 0.28 m back into the face (the blocks stand 0.29 m proud, dia profile), dark inside, the coupler and drawgear in it. The render showed a flat black block on the yellow (review, 2026-10-06, on the 465035 sheet).",
+  "liveries.SE (2026-11-29)": "465033 (Elmstead Woods, May 2025), 465175, 465035; 466025, 466040, 466015: door blue a pale lilac; the navy foot begins in a fine halftone (465) or a dozen thin lines (466) that slope down to a point at the cab door; the white cab side ends on the floor line over a dark step panel; door windows round-ended, about 0.4 by 1.05 m.",
+  "cab.hung": "British-Rail-Class-465-465173-Meopham-Station.jpg. Sure to 0.15 m along, 0.03 m up",
+  "cab.roof": "465035 at London Bridge (the cab’s end, nearly side on); 465173 at Meopham; 465175 from in front; 465164 at Victoria (Southeastern-Class-465-No-164). Sure to 0.2 m along, 0.02 m up"
  },
  "views": {
   "match-p173": {

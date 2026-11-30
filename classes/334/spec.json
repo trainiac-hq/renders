@@ -125,10 +125,95 @@
    ],
    "roof": [
     {
-     "kind": "pod",
-     "x": 9.432,
-     "w": 3.532,
-     "h": 0.03
+     "kind": "plate",
+     "x": 2.45,
+     "w": 18.364,
+     "y": [
+      3.715,
+      3.735
+     ],
+     "h": 0.008,
+     "color": "#3F4042"
+    },
+    {
+     "kind": "plate",
+     "x": 2.45,
+     "w": 18.364,
+     "y": [
+      3.655,
+      3.68
+     ],
+     "h": 0.008,
+     "color": "#3F4042"
+    },
+    {
+     "kind": "plate",
+     "x": 2.45,
+     "w": 18.364,
+     "y": [
+      3.595,
+      3.62
+     ],
+     "h": 0.008,
+     "color": "#3F4042"
+    },
+    {
+     "kind": "plate",
+     "x": 0.93,
+     "w": 0.69,
+     "y": [
+      3.575,
+      3.655
+     ],
+     "h": 0.006,
+     "color": "#1C1E20"
+    },
+    {
+     "kind": "plate",
+     "x": 1.85,
+     "w": 0.23,
+     "y": [
+      3.58,
+      3.635
+     ],
+     "h": 0.006,
+     "color": "#1C1E20"
+    },
+    {
+     "kind": "plate",
+     "x": 1.0,
+     "w": 1.2,
+     "z": [
+      -0.6,
+      0.6
+     ],
+     "h": 0.03,
+     "near": true
+    },
+    {
+     "kind": "block",
+     "x": 2.8,
+     "w": 0.1,
+     "z": [
+      -0.04,
+      0.04
+     ],
+     "h": 0.04,
+     "near": true,
+     "color": "#4A4C4E"
+    },
+    {
+     "kind": "block",
+     "x": 4.28,
+     "w": 0.12,
+     "z": [
+      -0.02,
+      0.02
+     ],
+     "h": 0.05,
+     "near": true,
+     "lean": 0.04,
+     "color": "#4A4C4E"
     }
    ],
    "opening": {
@@ -167,7 +252,93 @@
       20.185
      ]
     ]
-   }
+   },
+   "hung": [
+    {
+     "kind": "case",
+     "x": 1.42,
+     "w": 0.18,
+     "foot": 0.5,
+     "top": 0.85,
+     "in": 0.3,
+     "color": "#6B645A",
+     "doors": 0,
+     "what": "small box ahead of the first wheel"
+    },
+    {
+     "kind": "case",
+     "x": 1.75,
+     "w": 0.17,
+     "foot": 0.55,
+     "top": 0.76,
+     "in": 0.3,
+     "color": "#6B645A",
+     "doors": 0
+    },
+    {
+     "kind": "case",
+     "x": 5.76,
+     "w": 0.46,
+     "foot": 0.5,
+     "top": 0.86,
+     "in": 0.25,
+     "color": "#6B645A",
+     "doors": 0
+    },
+    {
+     "kind": "case",
+     "x": 6.32,
+     "w": 0.62,
+     "foot": 0.5,
+     "top": 0.86,
+     "in": 0.25,
+     "color": "#6B645A",
+     "doors": 1
+    },
+    {
+     "kind": "case",
+     "x": 7.65,
+     "w": 0.27,
+     "foot": 0.48,
+     "top": 0.75,
+     "in": 0.3,
+     "color": "#858077",
+     "doors": 0,
+     "what": "pale"
+    },
+    {
+     "kind": "case",
+     "x": 9.4,
+     "w": 2.68,
+     "foot": 0.42,
+     "top": 0.97,
+     "in": 0.18,
+     "color": "#726A5F",
+     "doors": 4,
+     "what": "long case in four parts (seams at 10.1, 10.7, 11.4); two small yellow labels at 9.7 and 10.35, 0.62"
+    },
+    {
+     "kind": "case",
+     "x": 12.1,
+     "w": 0.45,
+     "foot": 0.45,
+     "top": 0.95,
+     "in": 0.4,
+     "color": "#3F3C39",
+     "doors": 0
+    },
+    {
+     "kind": "case",
+     "x": 13.4,
+     "w": 2.1,
+     "foot": 0.42,
+     "top": 0.99,
+     "in": 0.18,
+     "color": "#726A5F",
+     "doors": 3,
+     "what": "plain, seams at 14.1 and 14.8"
+    }
+   ]
   },
   "next": {
    "length": 19.936,
@@ -259,10 +430,37 @@
    ],
    "roof": [
     {
-     "kind": "pod",
-     "x": 7.973,
-     "w": 3.532,
-     "h": 0.03
+     "kind": "plate",
+     "x": 0.15,
+     "w": 19.586,
+     "y": [
+      3.715,
+      3.735
+     ],
+     "h": 0.008,
+     "color": "#3F4042"
+    },
+    {
+     "kind": "plate",
+     "x": 0.15,
+     "w": 19.586,
+     "y": [
+      3.655,
+      3.68
+     ],
+     "h": 0.008,
+     "color": "#3F4042"
+    },
+    {
+     "kind": "plate",
+     "x": 0.15,
+     "w": 19.586,
+     "y": [
+      3.595,
+      3.62
+     ],
+     "h": 0.008,
+     "color": "#3F4042"
     },
     {
      "kind": "pantograph",
@@ -12514,7 +12712,9 @@
   "model.heights": "Body's foot 1.08, door 1.15-3.18, windows 1.98-2.745, orange line 3.21-3.24, navy up to 3.40, roof 3.755.",
   "model.nose.profile": "R's silhouette (x at 0.3 m off the centre): 0 at 1.27 up, 0.065 at 2.02, 0.176 at 2.34, 0.372 at 2.82, 0.55 at 3.22, 0.69 at 3.46, 0.80 at 3.585, 0.96 at 3.71. Corner from points seen in both: lamp panel's rear corner 0.217 back at 1.268 out, side window's front foot 0.455 at 1.28, its rear foot 0.974 at 1.305, cab door 1.25 at 1.31.",
   "model.face": "P's symmetric pairs (lamps 1.053/1.865, 1.02/1.684, 0.894/1.479; yellow's corners 0.916/2.183 and 0.703/1.267) and 334012 at Dumbarton (162 px/m) for outlines and the corner dots.",
-  "liveries.SR": "P and R, on the side's surface. Colours: navy #242B5E as the 318, 320 and 385 (R balanced on its own white dots #313359); doors R #C5C8C0, P #92A1AD in sun, drawn the 380's #AEB3B9; light blue P #40A6F6 raw in sun, drawn the 385's; dome P #52576A, Q #676E7B; green R #91EE89 balanced, drawn #86D06E. The header and outline mark the cycle car's end (the other driving car has a blue one over the toilet)."
+  "liveries.SR": "P and R, on the side's surface. Colours: navy #242B5E as the 318, 320 and 385 (R balanced on its own white dots #313359); doors R #C5C8C0, P #92A1AD in sun, drawn the 380's #AEB3B9; light blue P #40A6F6 raw in sun, drawn the 385's; dome P #52576A, Q #676E7B; green R #91EE89 balanced, drawn #86D06E. The header and outline mark the cycle car's end (the other driving car has a blue one over the toilet).",
+  "cab.hung": "334-006-Pride-scheme-on-Bathgate-depot.jpg. Sure to 0.1 m along, 0.03 m up (side on, through a wire fence)",
+  "cab.roof": "334006 at Bathgate (side on). Sure to 0.05 m along, 0.02 m up"
  },
  "views": {},
  "pairs": []

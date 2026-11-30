@@ -87,31 +87,31 @@
   "check": "branding",
   "name": "logo-0-NT-n-orange.svg",
   "ok": true,
-  "detail": "490 faces on the near and far side, 0.430 x 0.430 m"
+  "detail": "2526 faces on the near and far side, 0.430 x 0.430 m"
  },
  {
   "check": "branding",
   "name": "logo-1-NT-n-teal.svg",
   "ok": true,
-  "detail": "490 faces on the near and far side, 0.550 x 0.550 m"
+  "detail": "2526 faces on the near and far side, 0.550 x 0.550 m"
  },
  {
   "check": "branding",
   "name": "logo-2-NT-n-purple.svg",
   "ok": true,
-  "detail": "490 faces on the near and far side, 0.270 x 0.270 m"
+  "detail": "2526 faces on the near and far side, 0.270 x 0.270 m"
  },
  {
   "check": "branding",
   "name": "logo-3-NT.svg",
   "ok": true,
-  "detail": "1805 faces on the near and far side, 2.526 x 0.620 m"
+  "detail": "6584 faces on the near and far side, 2.526 x 0.620 m"
  },
  {
   "check": "branding",
   "name": "logo-4-NT.svg",
   "ok": true,
-  "detail": "1805 faces on the near and far side, 2.526 x 0.620 m"
+  "detail": "6584 faces on the near and far side, 2.526 x 0.620 m"
  },
  {
   "check": "branding",
@@ -177,7 +177,7 @@
   "check": "look",
   "name": "whites keep their shading",
   "ok": true,
-  "detail": "1.7% of the train is plain white (limit 8%)"
+  "detail": "1.6% of the train is plain white (limit 8%)"
  },
  {
   "check": "look",

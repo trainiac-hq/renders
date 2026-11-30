@@ -135,7 +135,7 @@
   "check": "shadow edges",
   "name": "hero: the shadow fades out before the frame's edges",
   "ok": true,
-  "detail": "most shadow alpha at each edge (limit 2): top 0, bottom 0, left 0, right 0"
+  "detail": "most shadow alpha at each edge (limit 2): top 0, bottom 0, left 0, right 1"
  },
  {
   "check": "shadow edges",
@@ -159,6 +159,6 @@
   "check": "look",
   "name": "the train is clear of the frame",
   "ok": true,
-  "detail": "29 px over it, 35 px under it (at least 10)"
+  "detail": "27 px over it, 35 px under it (at least 10)"
  }
 ]

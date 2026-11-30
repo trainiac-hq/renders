@@ -3,7 +3,7 @@
   "check": "corners",
   "name": "every outline",
   "ok": true,
-  "detail": "158 outlines, 16993 points, none turning more than 20° at a point"
+  "detail": "158 outlines, 17001 points, none turning more than 20° at a point"
  },
  {
   "check": "smooth edges",
@@ -15,7 +15,7 @@
   "check": "bodyside",
   "name": "doors and windows on the flat side",
   "ok": true,
-  "detail": "20 features, all clear of the nose's corner and the car ends"
+  "detail": "22 features, all clear of the nose's corner and the car ends"
  },
  {
   "check": "containment",
@@ -51,37 +51,37 @@
   "check": "on the body",
   "name": "panel",
   "ok": true,
-  "detail": "spans 1.401 to 2.200 m up; the nose runs 0.339 to 3.750"
+  "detail": "spans 1.401 to 2.200 m up; the nose runs 0.339 to 3.790"
  },
  {
   "check": "on the body",
-  "name": "paint:#1B1C1F",
+  "name": "paint:#33363B",
   "ok": true,
-  "detail": "spans 3.340 to 3.690 m up; the nose runs 0.339 to 3.750"
+  "detail": "spans 3.340 to 3.690 m up; the nose runs 0.339 to 3.790"
  },
  {
   "check": "on the body",
   "name": "paint:#131416",
   "ok": true,
-  "detail": "spans 0.450 to 1.546 m up; the nose runs 0.339 to 3.750"
+  "detail": "spans 0.450 to 1.546 m up; the nose runs 0.339 to 3.790"
  },
  {
   "check": "on the body",
   "name": "paint:#4A4D50",
   "ok": true,
-  "detail": "spans 0.820 to 1.120 m up; the nose runs 0.339 to 3.750"
+  "detail": "spans 0.820 to 1.120 m up; the nose runs 0.339 to 3.790"
  },
  {
   "check": "on the body",
   "name": "paint:#C9A227",
   "ok": true,
-  "detail": "spans 1.150 to 1.270 m up; the nose runs 0.339 to 3.750"
+  "detail": "spans 1.150 to 1.270 m up; the nose runs 0.339 to 3.790"
  },
  {
   "check": "on the body",
   "name": "dark",
   "ok": true,
-  "detail": "spans 2.200 to 3.630 m up; the nose runs 0.339 to 3.750"
+  "detail": "spans 2.200 to 3.630 m up; the nose runs 0.339 to 3.790"
  },
  {
   "check": "front lines",
@@ -99,19 +99,19 @@
   "check": "on the body",
   "name": "glass",
   "ok": true,
-  "detail": "spans 2.350 to 3.320 m up; the nose runs 0.339 to 3.750"
+  "detail": "spans 2.350 to 3.320 m up; the nose runs 0.339 to 3.790"
  },
  {
   "check": "on the body",
   "name": "glass",
   "ok": true,
-  "detail": "spans 2.490 to 3.067 m up; the nose runs 0.339 to 3.750"
+  "detail": "spans 2.490 to 3.067 m up; the nose runs 0.339 to 3.790"
  },
  {
   "check": "on the body",
   "name": "glass",
   "ok": true,
-  "detail": "spans 2.490 to 3.067 m up; the nose runs 0.339 to 3.750"
+  "detail": "spans 2.490 to 3.067 m up; the nose runs 0.339 to 3.790"
  },
  {
   "check": "slivers",
@@ -121,9 +121,9 @@
  },
  {
   "check": "slivers",
-  "name": "paint:#1B1C1F left showing",
+  "name": "paint:#33363B left showing",
   "ok": true,
-  "detail": "4 thin tips where edges cross, the longest 13 mm (limit 50)"
+  "detail": "4 thin tips where edges cross, the longest 10 mm (limit 50)"
  },
  {
   "check": "slivers",
@@ -165,13 +165,13 @@
   "check": "surface",
   "name": "decal vertices laid on the shell",
   "ok": true,
-  "detail": "0 of 436953 found no shell under them"
+  "detail": "0 of 437087 found no shell under them"
  },
  {
   "check": "surface",
   "name": "decal clearance",
   "ok": true,
-  "detail": "0.56 to 2.40 mm off the body (allowed 0.3 to 3.1); furthest at (1.342, -0.343, 3.288), closest at (0.235, 0.237, 2.143)"
+  "detail": "0.52 to 2.40 mm off the body (allowed 0.3 to 3.1); furthest at (1.085, 0.148, 3.035), closest at (0.049, 0.561, 1.335)"
  },
  {
   "check": "z-fighting",
@@ -189,19 +189,19 @@
   "check": "branding",
   "name": "logo-0-XC.svg",
   "ok": true,
-  "detail": "4740 faces on the near and far side, 2.724 x 0.470 m"
+  "detail": "15223 faces on the near and far side, 2.724 x 0.470 m"
  },
  {
   "check": "branding",
   "name": "logo-1-XC.svg",
   "ok": true,
-  "detail": "4740 faces on the near and far side, 2.724 x 0.470 m"
+  "detail": "15223 faces on the near and far side, 2.724 x 0.470 m"
  },
  {
   "check": "branding",
   "name": "logo-2-XC-web.svg",
   "ok": true,
-  "detail": "6975 faces on the near and far side, 3.050 x 0.250 m"
+  "detail": "32003 faces on the near and far side, 3.050 x 0.250 m"
  },
  {
   "check": "branding",
@@ -237,12 +237,12 @@
   "check": "look",
   "name": "the outline shows on black",
   "ok": true,
-  "detail": "the roofline's median brightness is 107 of 255 (at least 40)"
+  "detail": "the roofline's median brightness is 98 of 255 (at least 40)"
  },
  {
   "check": "look",
   "name": "the train is clear of the frame",
   "ok": true,
-  "detail": "31 px over it, 37 px under it (at least 10)"
+  "detail": "30 px over it, 35 px under it (at least 10)"
  }
 ]

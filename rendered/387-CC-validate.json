@@ -117,13 +117,13 @@
   "check": "branding",
   "name": "logo-0-CC.svg",
   "ok": true,
-  "detail": "4677 faces on the near side, 0.690 x 0.248 m"
+  "detail": "21535 faces on the near side, 0.690 x 0.248 m"
  },
  {
   "check": "branding",
   "name": "logo-1-CC.svg",
   "ok": true,
-  "detail": "4677 faces on the far side, 0.800 x 0.248 m"
+  "detail": "21535 faces on the far side, 0.800 x 0.248 m"
  },
  {
   "check": "branding",
@@ -153,12 +153,12 @@
   "check": "look",
   "name": "the outline shows on black",
   "ok": true,
-  "detail": "the roofline's median brightness is 133 of 255 (at least 40)"
+  "detail": "the roofline's median brightness is 134 of 255 (at least 40)"
  },
  {
   "check": "look",
   "name": "the train is clear of the frame",
   "ok": true,
-  "detail": "25 px over it, 29 px under it (at least 10)"
+  "detail": "25 px over it, 28 px under it (at least 10)"
  }
 ]

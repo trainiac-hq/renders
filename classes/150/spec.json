@@ -4,9 +4,9 @@
  "method": "stage A 150+155",
  "model": {
   "heights": {
-   "bottom": 1.11,
-   "cantrail": 3.14,
-   "roof": 3.774,
+   "bottom": 0.98,
+   "cantrail": 3.12,
+   "roof": 3.75,
    "window": [
     2.03,
     2.84
@@ -92,7 +92,7 @@
     ]
    ],
    "bogies": [
-    2.785,
+    2.87,
     16.958
    ],
    "under": [
@@ -193,6 +193,319 @@
      "w": 0.045,
      "out": 0.09,
      "color": "#D5D7D8"
+    }
+   ],
+   "hung": [
+    {
+     "kind": "case",
+     "x": 0.14,
+     "w": 0.4,
+     "foot": 0.6,
+     "top": 1.0,
+     "in": 0.3,
+     "color": "#262423",
+     "doors": 0,
+     "what": "black buffer beam and brackets the plough hangs from (150233, 150139): without it the plough hangs in the air with light between it and the body"
+    },
+    {
+     "kind": "panel",
+     "x": 0.5,
+     "w": 0.2,
+     "foot": 0.78,
+     "top": 1.0,
+     "in": 0.1,
+     "color": "#D8A22B",
+     "what": "yellow eye plate at the front corner"
+    },
+    {
+     "kind": "rail",
+     "x": 1.75,
+     "w": 0.55,
+     "foot": 0.81,
+     "top": 0.86,
+     "in": 0.1,
+     "what": "guard frame beside the first bogie"
+    },
+    {
+     "kind": "rail",
+     "x": 1.75,
+     "w": 0.55,
+     "foot": 0.37,
+     "top": 0.42,
+     "in": 0.1
+    },
+    {
+     "kind": "rail",
+     "x": 1.75,
+     "w": 0.55,
+     "foot": 0.62,
+     "top": 0.66,
+     "in": 0.1
+    },
+    {
+     "kind": "case",
+     "x": 1.75,
+     "w": 0.06,
+     "foot": 0.37,
+     "top": 0.86,
+     "in": 0.1,
+     "doors": 0
+    },
+    {
+     "kind": "case",
+     "x": 2.24,
+     "w": 0.06,
+     "foot": 0.37,
+     "top": 0.86,
+     "in": 0.1,
+     "doors": 0
+    },
+    {
+     "kind": "panel",
+     "x": 2.36,
+     "w": 0.28,
+     "foot": 0.97,
+     "top": 1.06,
+     "in": 0.0,
+     "color": "#D8A22B",
+     "what": "yellow block under the sole"
+    },
+    {
+     "kind": "drum",
+     "x": 4.9,
+     "w": 0.38,
+     "foot": 0.55,
+     "top": 0.92,
+     "in": 0.3,
+     "what": "domed end at the bogie's rear"
+    },
+    {
+     "kind": "case",
+     "x": 5.38,
+     "w": 1.6,
+     "foot": 0.42,
+     "top": 0.95,
+     "in": 0.35,
+     "color": "#57534D",
+     "doors": 0,
+     "chamfer": 0.1,
+     "what": "fuel tank, plain, a round cover on it"
+    },
+    {
+     "kind": "case",
+     "x": 7.03,
+     "w": 1.37,
+     "foot": 0.3,
+     "in": 0.32,
+     "color": "#55534F",
+     "doors": 1,
+     "what": "electrical case, one wide lid"
+    },
+    {
+     "kind": "case",
+     "x": 8.42,
+     "w": 0.75,
+     "foot": 0.3,
+     "in": 0.32,
+     "color": "#55534F",
+     "doors": 2,
+     "what": "the same, narrow lids with orange labels"
+    },
+    {
+     "kind": "tank",
+     "x": 9.57,
+     "w": 0.75,
+     "foot": 0.55,
+     "top": 0.91,
+     "in": 0.25,
+     "color": "#6F6457",
+     "what": "air filter can, its open end to the front (blue on Great Western's)"
+    },
+    {
+     "kind": "engine",
+     "x": 10.35,
+     "w": 1.2,
+     "foot": 0.4,
+     "top": 0.85,
+     "in": 0.4,
+     "color": "#3F5F5C",
+     "what": "engine, its blue-green shows on Great Western's and Northern's"
+    },
+    {
+     "kind": "rail",
+     "x": 11.5,
+     "w": 1.5,
+     "foot": 0.42,
+     "top": 0.52,
+     "in": 0.25,
+     "color": "#6E4638",
+     "what": "rusty exhaust pipe, coming down from the floor at 10.9"
+    },
+    {
+     "kind": "case",
+     "x": 12.6,
+     "w": 0.4,
+     "foot": 0.7,
+     "top": 0.95,
+     "in": 0.35,
+     "doors": 0
+    },
+    {
+     "kind": "silencer",
+     "x": 13.0,
+     "w": 1.25,
+     "foot": 0.44,
+     "top": 0.71,
+     "in": 0.2,
+     "color": "#7B4C3D"
+    },
+    {
+     "kind": "tank",
+     "x": 14.35,
+     "w": 0.92,
+     "foot": 0.62,
+     "top": 0.87,
+     "in": 0.2,
+     "color": "#7A6A58",
+     "what": "reservoir"
+    },
+    {
+     "kind": "panel",
+     "x": 17.5,
+     "w": 0.28,
+     "foot": 0.97,
+     "top": 1.06,
+     "in": 0.0,
+     "color": "#D8A22B"
+    },
+    {
+     "kind": "rail",
+     "x": 18.85,
+     "w": 0.8,
+     "foot": 0.7,
+     "top": 0.84,
+     "in": 0.35,
+     "color": "#6E4638",
+     "what": "exhaust going to the end"
+    },
+    {
+     "kind": "panel",
+     "x": 19.32,
+     "w": 0.16,
+     "foot": 0.8,
+     "top": 0.95,
+     "in": 0.1,
+     "color": "#C9802B",
+     "what": "orange eye plate"
+    }
+   ],
+   "roof": [
+    {
+     "kind": "plate",
+     "x": 2.4,
+     "w": 17.141,
+     "z": [
+      0.275,
+      0.325
+     ],
+     "h": 0.025
+    },
+    {
+     "kind": "plate",
+     "x": 2.4,
+     "w": 17.141,
+     "z": [
+      0.525,
+      0.575
+     ],
+     "h": 0.025
+    },
+    {
+     "kind": "plate",
+     "x": 2.4,
+     "w": 17.141,
+     "z": [
+      0.775,
+      0.825
+     ],
+     "h": 0.025
+    },
+    {
+     "kind": "plate",
+     "x": 2.4,
+     "w": 17.141,
+     "z": [
+      0.975,
+      1.025
+     ],
+     "h": 0.025
+    },
+    {
+     "kind": "drum",
+     "x": 1.9,
+     "w": 0.12,
+     "z": 0,
+     "h": 0.09
+    },
+    {
+     "kind": "block",
+     "x": 2.5,
+     "w": 0.18,
+     "z": [
+      0.14,
+      0.46
+     ],
+     "h": 0.04,
+     "color": "#8E9194",
+     "near": true
+    },
+    {
+     "kind": "block",
+     "x": 4.25,
+     "w": 0.55,
+     "z": [
+      -0.25,
+      0.25
+     ],
+     "h": 0.06,
+     "color": "#3A3C3E",
+     "near": true
+    },
+    {
+     "kind": "block",
+     "x": 6.2,
+     "w": 0.33,
+     "z": [
+      -0.25,
+      0.25
+     ],
+     "h": 0.03,
+     "color": "#3A3C3E",
+     "near": true
+    },
+    {
+     "kind": "block",
+     "x": 10.0,
+     "w": 0.55,
+     "z": [
+      -0.25,
+      0.25
+     ],
+     "h": 0.06,
+     "color": "#3A3C3E",
+     "near": true
+    },
+    {
+     "kind": "block",
+     "x": 15.85,
+     "w": 0.6,
+     "z": [
+      -0.25,
+      0.25
+     ],
+     "h": 0.06,
+     "color": "#3A3C3E",
+     "near": true
     }
    ]
   },
@@ -311,6 +624,108 @@
      "h": 0.035,
      "color": "#A9802F"
     }
+   ],
+   "roof": [
+    {
+     "kind": "plate",
+     "x": 0.15,
+     "w": 19.391,
+     "z": [
+      0.275,
+      0.325
+     ],
+     "h": 0.025
+    },
+    {
+     "kind": "plate",
+     "x": 0.15,
+     "w": 19.391,
+     "z": [
+      0.525,
+      0.575
+     ],
+     "h": 0.025
+    },
+    {
+     "kind": "plate",
+     "x": 0.15,
+     "w": 19.391,
+     "z": [
+      0.775,
+      0.825
+     ],
+     "h": 0.025
+    },
+    {
+     "kind": "plate",
+     "x": 0.15,
+     "w": 19.391,
+     "z": [
+      0.975,
+      1.025
+     ],
+     "h": 0.025
+    },
+    {
+     "kind": "block",
+     "x": 1.3,
+     "w": 0.5,
+     "z": [
+      -0.25,
+      0.25
+     ],
+     "h": 0.05,
+     "color": "#3A3C3E",
+     "near": true
+    },
+    {
+     "kind": "block",
+     "x": 2.35,
+     "w": 0.5,
+     "z": [
+      -0.25,
+      0.25
+     ],
+     "h": 0.05,
+     "color": "#3A3C3E",
+     "near": true
+    },
+    {
+     "kind": "block",
+     "x": 4.65,
+     "w": 0.4,
+     "z": [
+      -0.25,
+      0.25
+     ],
+     "h": 0.04,
+     "color": "#3A3C3E",
+     "near": true
+    },
+    {
+     "kind": "block",
+     "x": 5.3,
+     "w": 0.4,
+     "z": [
+      -0.25,
+      0.25
+     ],
+     "h": 0.04,
+     "color": "#3A3C3E",
+     "near": true
+    },
+    {
+     "kind": "block",
+     "x": 8.4,
+     "w": 0.6,
+     "z": [
+      -0.25,
+      0.25
+     ],
+     "h": 0.05,
+     "color": "#3A3C3E",
+     "near": true
+    }
    ]
   },
   "nose": {
@@ -327,31 +742,31 @@
     ],
     [
      0.0,
-     3.5
+     3.486
     ],
     [
      0.056,
-     3.552
+     3.536
     ],
     [
      0.141,
-     3.601
+     3.584
     ],
     [
      0.254,
-     3.65
+     3.631
     ],
     [
      0.38,
-     3.7
+     3.679
     ],
     [
      0.578,
-     3.749
+     3.726
     ],
     [
      0.69,
-     3.774,
+     3.75,
      1
     ]
    ],
@@ -386,7 +801,7 @@
    "setback": [
     [
      0.5,
-     0.22
+     0.05
     ]
    ],
    "squareness": 5,
@@ -2565,16 +2980,6 @@
    "rake": 0.05,
    "color": "#3A332E"
   },
-  "ribs": {
-   "at": [
-    3.39,
-    3.47,
-    3.545,
-    3.61,
-    3.665
-   ],
-   "from": 1.5
-  },
   "closure": {
    "kind": "bellows",
    "color": "#2B221E",
@@ -2711,12 +3116,12 @@
       ],
       [
        4.89,
-       1.054,
+       0.95,
        1
       ],
       [
        3.42,
-       1.054,
+       0.95,
        1
       ]
      ],
@@ -2739,12 +3144,12 @@
       ],
       [
        14.77,
-       1.054,
+       0.95,
        1
       ],
       [
        16.24,
-       1.054,
+       0.95,
        1
       ]
      ],
@@ -2767,12 +3172,12 @@
       ],
       [
        2.77,
-       1.054,
+       0.95,
        1
       ],
       [
        4.24,
-       1.054,
+       0.95,
        1
       ]
      ],
@@ -3301,7 +3706,7 @@
       ],
       [
        3.92,
-       1.085
+       0.95
       ],
       [
        4.18,
@@ -3531,6 +3936,13 @@
       3.39
      ],
      "color": "#D6444A"
+    },
+    {
+     "y": [
+      0.9,
+      1.12
+     ],
+     "color": "#2B2D30"
     }
    ],
    "branding": [
@@ -3569,7 +3981,7 @@
      "pts": [
       [
        2.48,
-       1.91,
+       1.865,
        1
       ],
       [
@@ -3584,7 +3996,7 @@
       ],
       [
        5.65,
-       1.91,
+       1.865,
        1
       ]
      ],
@@ -3597,7 +4009,7 @@
      "pts": [
       [
        7.42,
-       1.91,
+       1.865,
        1
       ],
       [
@@ -3612,7 +4024,7 @@
       ],
       [
        12.75,
-       1.91,
+       1.865,
        1
       ]
      ],
@@ -3625,7 +4037,7 @@
      "pts": [
       [
        14.48,
-       1.91,
+       1.865,
        1
       ],
       [
@@ -3640,7 +4052,7 @@
       ],
       [
        17.51,
-       1.91,
+       1.865,
        1
       ]
      ],
@@ -3653,7 +4065,7 @@
      "pts": [
       [
        0.45,
-       1.91,
+       1.865,
        1
       ],
       [
@@ -3668,7 +4080,7 @@
       ],
       [
        5.32,
-       1.91,
+       1.865,
        1
       ]
      ],
@@ -3681,7 +4093,7 @@
      "pts": [
       [
        7.0,
-       1.91,
+       1.865,
        1
       ],
       [
@@ -3696,7 +4108,7 @@
       ],
       [
        12.3,
-       1.91,
+       1.865,
        1
       ]
      ],
@@ -3709,7 +4121,7 @@
      "pts": [
       [
        14.05,
-       1.91,
+       1.865,
        1
       ],
       [
@@ -3724,7 +4136,7 @@
       ],
       [
        18.6,
-       1.91,
+       1.865,
        1
       ]
      ],
@@ -4137,12 +4549,12 @@
       ],
       [
        9.78,
-       1.11,
+       0.95,
        1
       ],
       [
        9.32,
-       1.11,
+       0.95,
        1
       ],
       [
@@ -4240,12 +4652,12 @@
       ],
       [
        10.75,
-       1.11,
+       0.95,
        1
       ],
       [
        10.3,
-       1.11,
+       0.95,
        1
       ]
      ],
@@ -4267,12 +4679,12 @@
       ],
       [
        18.62,
-       1.11,
+       0.95,
        1
       ],
       [
        18.2,
-       1.11,
+       0.95,
        1
       ]
      ],
@@ -4300,12 +4712,12 @@
       ],
       [
        18.25,
-       1.11,
+       0.95,
        1
       ],
       [
        17.1,
-       1.11,
+       0.95,
        1
       ],
       [
@@ -4364,12 +4776,12 @@
       ],
       [
        1.4,
-       1.11,
+       0.95,
        1
       ],
       [
        0.95,
-       1.11,
+       0.95,
        1
       ]
      ]
@@ -4392,12 +4804,12 @@
       ],
       [
        2.38,
-       1.11,
+       0.95,
        1
       ],
       [
        1.25,
-       1.11,
+       0.95,
        1
       ]
      ]
@@ -4536,7 +4948,10 @@
   "liveries.branding.next": "the second car is a mirrored driving car: branding repeated at the mirrored position (length minus x), not measured on that car",
   "model.plough": "150265 at St Budeaux (pSB, plough grid; 220 px/m from the head lamps 415 px apart, lamp row 1100 = 1.408 m). Second pass: the blade's ends (nearest the face, so least shifted by the high camera) run rows 1290-1360: top 0.55, foot 0.23 m; its middle reads lower (to row 1450) because the V's point is nearer the camera, which looks down on it. Drawn: blade 0.50-0.18 m (0.32 m tall), half-width 1.19 m (top edge 1495-2020 px), the point 0.45 m ahead of the face with the ends at the face, foot raked 0.05 m. Colour: the photo's plough (144,99,70) in shade is more orange than the face yellow: #E0A040 (not balanced). First pass (0.55-0.12 m, point 0.35 m, ends 0.05 m, face yellow) rendered as a tall flat slab ; point moved back to 0.30 m: on the photo it sits under the coupler head, not ahead of it",
   "liveries.AW (2026-11-29)": "150256 (Snowdonia line): white, a black panel round each bay of windows on both cars, red doors including the single one by the cab, a red band on the roof's shoulder, the names under the first windows, a pale roundel on the black end panel.",
-  "second pass (29 Nov 2026)": "Heights from 150251 side-on across the Taff at Radyr (rails and roof in view, 147 px to the metre in the enlargement) and a Northern 150 side-on at Attercliffe; the face from 150265 head-on at St Ives; the guard's door, plates, signs, steps and line from 150207 at Exeter. The Unisouth drawing is 20% too tall between the skirt and the cantrail. Bogies as published, 14.17 m apart."
+  "second pass (29 Nov 2026)": "Heights from 150251 side-on across the Taff at Radyr (rails and roof in view, 147 px to the metre in the enlargement) and a Northern 150 side-on at Attercliffe; the face from 150265 head-on at St Ives; the guard's door, plates, signs, steps and line from 150207 at Exeter. The Unisouth drawing is 20% too tall between the skirt and the cantrail. Bogies as published, 14.17 m apart.",
+  "cab.hung": "150256 (Class-150-Sprinter-DMU-Transport-for-Wales-150256.jpg); 150216 at Exeter (150-216-Exeter-170826.jpg); 150111 at Attercliffe, side on (Northern-rail-Class-150-Attercliffe-viaduct-280825.jpg). Sure to 0.1 m along, 0.04 m up",
+  "cab.roof": "150216 at Exeter, solved (150-216-Exeter-170826.jpg), its outline laid flat from 0 to 13 m; 150207 out of the shed at Exeter for the ribs; 150256 (TfW), left, solved, its skyline against the hills: the vents are dark and stand at 4.2, 6.5, 9.9 and 16.1 there. Sure to 0.3 m along, 0.02 m up",
+  "form.setback": "side elevations and solved cameras (the 156 and 153 on a viaduct, 153362 square on at Cardiff, 150256 and 150216, 158s at two stations): the front is flat nearly out to its corner. Sure to 0.04 m"
  },
  "views": {}
 }

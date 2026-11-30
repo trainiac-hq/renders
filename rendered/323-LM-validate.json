@@ -3,13 +3,13 @@
   "check": "corners",
   "name": "every outline",
   "ok": true,
-  "detail": "314 outlines, 46428 points, none turning more than 20° at a point"
+  "detail": "316 outlines, 56492 points, none turning more than 20° at a point"
  },
  {
   "check": "smooth edges",
   "name": "every paint edge",
   "ok": true,
-  "detail": "28 paint edges faired; the worst wobble 0.74 mm (limit 0.8), face dark at (1.04, 3.07)"
+  "detail": "30 paint edges faired; the worst wobble 0.74 mm (limit 0.8), face dark at (1.04, 3.07)"
  },
  {
   "check": "bodyside",
@@ -159,13 +159,13 @@
   "check": "branding",
   "name": "logo-0-LM-oneline.svg",
   "ok": true,
-  "detail": "3697 faces on the near and far side, 2.995 x 0.280 m"
+  "detail": "14156 faces on the near and far side, 2.995 x 0.280 m"
  },
  {
   "check": "branding",
   "name": "logo-1-LM-oneline.svg",
   "ok": true,
-  "detail": "3697 faces on the near and far side, 2.995 x 0.280 m"
+  "detail": "14156 faces on the near and far side, 2.995 x 0.280 m"
  },
  {
   "check": "branding",

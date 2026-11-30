@@ -91,7 +91,7 @@
     ]
    ],
    "bogies": [
-    2.93,
+    3.3,
     18.96
    ],
    "under": [
@@ -174,6 +174,190 @@
      "w": 0.04,
      "out": 0.05,
      "color": "#D5D7D8"
+    }
+   ],
+   "hung": [
+    {
+     "kind": "drum",
+     "x": 5.35,
+     "w": 0.4,
+     "foot": 0.48,
+     "top": 0.88,
+     "in": 0.3
+    },
+    {
+     "kind": "case",
+     "x": 5.78,
+     "w": 0.36,
+     "foot": 0.42,
+     "top": 0.75,
+     "in": 0.25,
+     "color": "#7E6B55",
+     "doors": 0
+    },
+    {
+     "kind": "case",
+     "x": 6.37,
+     "w": 1.8,
+     "foot": 0.37,
+     "top": 0.85,
+     "in": 0.25,
+     "color": "#74644F",
+     "doors": 2,
+     "what": "fuel tank and case"
+    },
+    {
+     "kind": "case",
+     "x": 8.33,
+     "w": 1.02,
+     "foot": 0.38,
+     "top": 0.85,
+     "in": 0.25,
+     "color": "#7E6B55",
+     "doors": 1
+    },
+    {
+     "kind": "case",
+     "x": 9.57,
+     "w": 0.3,
+     "foot": 0.41,
+     "top": 0.65,
+     "in": 0.35,
+     "doors": 0
+    },
+    {
+     "kind": "case",
+     "x": 10.07,
+     "w": 1.2,
+     "foot": 0.42,
+     "in": 0.2,
+     "color": "#7E6B55",
+     "doors": 0,
+     "what": "tallest case, up to the sole"
+    },
+    {
+     "kind": "engine",
+     "x": 11.5,
+     "w": 2.8,
+     "foot": 0.4,
+     "top": 0.75,
+     "in": 0.45
+    },
+    {
+     "kind": "rail",
+     "x": 14.35,
+     "w": 0.45,
+     "foot": 0.46,
+     "top": 0.6,
+     "in": 0.3,
+     "color": "#8A5F4C"
+    },
+    {
+     "kind": "silencer",
+     "x": 14.78,
+     "w": 1.2,
+     "foot": 0.43,
+     "top": 0.79,
+     "in": 0.2,
+     "color": "#986C56"
+    },
+    {
+     "kind": "case",
+     "x": 16.13,
+     "w": 0.42,
+     "foot": 0.48,
+     "in": 0.25,
+     "color": "#7E6B55",
+     "doors": 0
+    },
+    {
+     "kind": "drum",
+     "x": 16.78,
+     "w": 0.42,
+     "foot": 0.44,
+     "top": 0.82,
+     "in": 0.25
+    },
+    {
+     "kind": "rail",
+     "x": 21.7,
+     "w": 0.45,
+     "foot": 0.85,
+     "top": 0.97,
+     "in": 0.3,
+     "color": "#7A5A48"
+    }
+   ],
+   "roof": [
+    {
+     "kind": "plate",
+     "x": 1.0,
+     "w": 21.185,
+     "z": [
+      0.095,
+      0.145
+     ],
+     "h": 0.03
+    },
+    {
+     "kind": "plate",
+     "x": 1.0,
+     "w": 21.185,
+     "z": [
+      0.355,
+      0.405
+     ],
+     "h": 0.03
+    },
+    {
+     "kind": "plate",
+     "x": 1.0,
+     "w": 21.185,
+     "z": [
+      0.675,
+      0.725
+     ],
+     "h": 0.03
+    },
+    {
+     "kind": "plate",
+     "x": 1.0,
+     "w": 21.185,
+     "z": [
+      0.925,
+      0.975
+     ],
+     "h": 0.03
+    },
+    {
+     "kind": "block",
+     "x": 1.81,
+     "w": 0.38,
+     "z": [
+      0.2,
+      0.75
+     ],
+     "h": 0.06,
+     "color": "#2D2D2E"
+    },
+    {
+     "kind": "drum",
+     "x": 4.13,
+     "w": 0.13,
+     "z": 0,
+     "h": 0.1
+    },
+    {
+     "kind": "block",
+     "x": 20.94,
+     "w": 0.29,
+     "z": [
+      -0.3,
+      0.3
+     ],
+     "h": 0.05,
+     "color": "#2D2D2E",
+     "near": true
     }
    ]
   },
@@ -302,6 +486,60 @@
      "h": 0.16,
      "color": "#8E9092"
     }
+   ],
+   "roof": [
+    {
+     "kind": "plate",
+     "x": 0.15,
+     "w": 22.035,
+     "z": [
+      0.095,
+      0.145
+     ],
+     "h": 0.03
+    },
+    {
+     "kind": "plate",
+     "x": 0.15,
+     "w": 22.035,
+     "z": [
+      0.355,
+      0.405
+     ],
+     "h": 0.03
+    },
+    {
+     "kind": "plate",
+     "x": 0.15,
+     "w": 22.035,
+     "z": [
+      0.675,
+      0.725
+     ],
+     "h": 0.03
+    },
+    {
+     "kind": "plate",
+     "x": 0.15,
+     "w": 22.035,
+     "z": [
+      0.925,
+      0.975
+     ],
+     "h": 0.03
+    },
+    {
+     "kind": "block",
+     "x": 1.15,
+     "w": 0.31,
+     "z": [
+      -0.3,
+      0.3
+     ],
+     "h": 0.05,
+     "color": "#2D2D2E",
+     "near": true
+    }
    ]
   },
   "nose": {
@@ -366,7 +604,7 @@
    "setback": [
     [
      0.5,
-     0.22
+     0.05
     ]
    ],
    "squareness": 5,
@@ -827,16 +1065,6 @@
      ]
     }
    }
-  },
-  "ribs": {
-   "at": [
-    3.52,
-    3.621,
-    3.688,
-    3.739,
-    3.777
-   ],
-   "from": 1.1
   }
  },
  "liveries": {
@@ -1910,7 +2138,10 @@
   "liveries.SR.dots": "third pass, outlines traced on pgc (pgcfull grid; along: door 1's front edge u 1330 = 1.65 m and the cab corner u 1530 = 0, 121 px/m; up: cantrail v 930 = 3.3 m, solebar v ~1340 = 1.0 m, 178 px/m). White saltire arm: row by row from v 940 to 1290 its rear and front ends (u 1425-1470 at the top ... 1407-1520 at mid height, reaching the corner ... 1345-1420 at the foot): a diagonal band, narrow at the top beside the cab window, reaching the corner at about 1.9 m and leaning back towards the door at the bottom. Light blue: from the window bottom (1.90) down to near the solebar (1.05), 7 rows (row pitch 0.13), from the door back about 3 m, its rear boundary a slanted diagonal (5.4 m at the top, 6.0 m at the foot). Other classes: the 156's outlines scaled to their own cab end (white: to their first door; blue: from behind the door) and heights ; the white arm widened by one column (0.21 m, scaled) at mid height (rows 4-8) after a comparison with pgc",
   "model.nose.profile.lower": "below the body: the diagrams (150 dia2, 153, 155, 156) draw the cab face flat and vertical down to its lowest painted item, with the headstock, coupler and snowplough under it; there is no sloping chin (the old flatProfile slanted back from 1.05 to 0.55 m at 0.25 m). Now the face runs straight down to 0.880 m (the lowest face item measured head-on) and steps back 6 cm to 0.840, the coupler and plough below as the pipeline draws them",
   "model.plough": "the side diagram draws a black plough under the face (153, 155, 156 diagrams, nose crops): its blade from just under the face down to 0.36 m (155 diagram rows 349-439 at 117.7 px/m from rail row 481), its front about 0.06-0.12 m ahead of the face; its width and V not seen side-on: the 150's half-width 1.19 used. Black as drawn",
-  "model (2026-11-29)": "156487 (Hexham), 156423: a black gangway frame about 0.3 m deep joined to the yellow face, toplights with pale bars across the upper third, door windows about 0.45 by 0.85 m, the cab's side window upright."
+  "model (2026-11-29)": "156487 (Hexham), 156423: a black gangway frame about 0.3 m deep joined to the yellow face, toplights with pale bars across the upper third, door windows about 0.45 by 0.85 m, the cab's side window upright.",
+  "cab.hung": "ScotRail 156 at Bridge of Orchy, side on (ScotRail-153-and-156-Bridge-of-Orchy-Rannoch.jpg). Sure to 0.1 m along, 0.07 m up (a railing crosses at 0.8)",
+  "cab.roof": "156s on the viaduct at Bridge of Orchy, a side elevation against the sky, fitted on ten windows at 0.03 m (ScotRail-153-and-156-Bridge-of-Orchy-Rannoch.jpg); 156487 at Hexham from above for the ribs and Northern's vents. Sure to 0.1 m along and 0.02 m up for ScotRail's, 0.7 m along for Northern's four vents",
+  "form.setback": "side elevations and solved cameras (the 156 and 153 on a viaduct, 153362 square on at Cardiff, 150256 and 150216, 158s at two stations): the front is flat nearly out to its corner. Sure to 0.04 m"
  },
  "views": {
   "match-palt": {

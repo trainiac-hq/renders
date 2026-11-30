@@ -3,7 +3,7 @@
   "check": "corners",
   "name": "every outline",
   "ok": true,
-  "detail": "239 outlines, 29885 points, none turning more than 20° at a point"
+  "detail": "229 outlines, 29585 points, none turning more than 20° at a point"
  },
  {
   "check": "smooth edges",
@@ -21,13 +21,13 @@
   "check": "containment",
   "name": "windscreen in its frame",
   "ok": true,
-  "detail": "closest 51.8 mm to its parent's edge (margin 8 mm)"
+  "detail": "closest 51.0 mm to its parent's edge (margin 8 mm)"
  },
  {
   "check": "containment",
   "name": "windscreen in its frame",
   "ok": true,
-  "detail": "closest 51.8 mm to its parent's edge (margin 8 mm)"
+  "detail": "closest 51.0 mm to its parent's edge (margin 8 mm)"
  },
  {
   "check": "containment",
@@ -135,25 +135,25 @@
   "check": "branding",
   "name": "logo-0-GW.svg",
   "ok": true,
-  "detail": "882 faces on the near and far side, 0.832 x 0.460 m"
+  "detail": "3949 faces on the near and far side, 0.832 x 0.460 m"
  },
  {
   "check": "branding",
   "name": "logo-1-GW.svg",
   "ok": true,
-  "detail": "882 faces on the near and far side, 0.832 x 0.460 m"
+  "detail": "3949 faces on the near and far side, 0.832 x 0.460 m"
  },
  {
   "check": "branding",
   "name": "logo-2-GW.svg",
   "ok": true,
-  "detail": "882 faces on the near and far side, 0.832 x 0.460 m"
+  "detail": "3949 faces on the near and far side, 0.832 x 0.460 m"
  },
  {
   "check": "branding",
   "name": "logo-3-GW-text.svg",
   "ok": true,
-  "detail": "5350 faces on the near and far side, 0.786 x 0.072 m"
+  "detail": "18233 faces on the near and far side, 0.786 x 0.072 m"
  },
  {
   "check": "branding",
@@ -183,12 +183,12 @@
   "check": "look",
   "name": "the outline shows on black",
   "ok": true,
-  "detail": "the roofline's median brightness is 111 of 255 (at least 40)"
+  "detail": "the roofline's median brightness is 81 of 255 (at least 40)"
  },
  {
   "check": "look",
   "name": "the train is clear of the frame",
   "ok": true,
-  "detail": "22 px over it, 25 px under it (at least 10)"
+  "detail": "21 px over it, 25 px under it (at least 10)"
  }
 ]

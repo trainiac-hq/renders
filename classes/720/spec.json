@@ -116,21 +116,280 @@
     ]
    ],
    "bogies": [
-    4.47,
+    4.2,
     20.536
    ],
    "roof": [
     {
-     "kind": "pod",
-     "x": 3.215,
-     "w": 2.046,
-     "h": 0.04
+     "kind": "plate",
+     "x": 1.96,
+     "w": 1.07,
+     "z": [
+      -0.75,
+      0.75
+     ],
+     "h": 0.045,
+     "near": true
     },
     {
-     "kind": "pod",
-     "x": 12.47,
-     "w": 4.871,
-     "h": 0.04
+     "kind": "plate",
+     "x": 3.33,
+     "w": 2.3,
+     "z": [
+      -0.96,
+      0.96
+     ],
+     "h": 0.012,
+     "near": true,
+     "color": "#B4B7B8"
+    },
+    {
+     "kind": "plate",
+     "x": 3.46,
+     "w": 2.04,
+     "z": [
+      -0.92,
+      0.92
+     ],
+     "h": 0.062,
+     "near": true
+    },
+    {
+     "kind": "plate",
+     "x": 3.38,
+     "w": 2.2,
+     "z": [
+      -0.93,
+      0.93
+     ],
+     "h": 0.031,
+     "near": true
+    },
+    {
+     "kind": "plate",
+     "x": 3.72,
+     "w": 0.26,
+     "z": [
+      0.915,
+      0.936
+     ],
+     "h": 0.034,
+     "color": "#2A2C2D"
+    },
+    {
+     "kind": "plate",
+     "x": 4.15,
+     "w": 0.15,
+     "z": [
+      0.915,
+      0.936
+     ],
+     "h": 0.034,
+     "color": "#2A2C2D"
+    },
+    {
+     "kind": "plate",
+     "x": 4.42,
+     "w": 0.08,
+     "z": [
+      0.915,
+      0.936
+     ],
+     "h": 0.034,
+     "color": "#2A2C2D"
+    },
+    {
+     "kind": "plate",
+     "x": 4.85,
+     "w": 0.1,
+     "z": [
+      0.915,
+      0.936
+     ],
+     "h": 0.034,
+     "color": "#2A2C2D"
+    },
+    {
+     "kind": "plate",
+     "x": 5.15,
+     "w": 0.27,
+     "z": [
+      0.915,
+      0.936
+     ],
+     "h": 0.034,
+     "color": "#2A2C2D"
+    },
+    {
+     "kind": "plate",
+     "x": 9.9,
+     "w": 5.0,
+     "z": [
+      -0.96,
+      0.96
+     ],
+     "h": 0.012,
+     "near": true,
+     "color": "#B4B7B8"
+    },
+    {
+     "kind": "plate",
+     "x": 10.03,
+     "w": 4.74,
+     "z": [
+      -0.92,
+      0.92
+     ],
+     "h": 0.062,
+     "near": true
+    },
+    {
+     "kind": "plate",
+     "x": 9.95,
+     "w": 4.9,
+     "z": [
+      -0.93,
+      0.93
+     ],
+     "h": 0.031,
+     "near": true
+    },
+    {
+     "kind": "plate",
+     "x": 10.3,
+     "w": 0.2,
+     "z": [
+      0.915,
+      0.936
+     ],
+     "h": 0.034,
+     "color": "#2A2C2D"
+    },
+    {
+     "kind": "plate",
+     "x": 10.9,
+     "w": 0.2,
+     "z": [
+      0.915,
+      0.936
+     ],
+     "h": 0.034,
+     "color": "#2A2C2D"
+    },
+    {
+     "kind": "plate",
+     "x": 11.55,
+     "w": 0.2,
+     "z": [
+      0.915,
+      0.936
+     ],
+     "h": 0.034,
+     "color": "#2A2C2D"
+    },
+    {
+     "kind": "plate",
+     "x": 12.25,
+     "w": 0.2,
+     "z": [
+      0.915,
+      0.936
+     ],
+     "h": 0.034,
+     "color": "#2A2C2D"
+    },
+    {
+     "kind": "plate",
+     "x": 12.95,
+     "w": 0.2,
+     "z": [
+      0.915,
+      0.936
+     ],
+     "h": 0.034,
+     "color": "#2A2C2D"
+    },
+    {
+     "kind": "plate",
+     "x": 13.7,
+     "w": 0.2,
+     "z": [
+      0.915,
+      0.936
+     ],
+     "h": 0.034,
+     "color": "#2A2C2D"
+    },
+    {
+     "kind": "plate",
+     "x": 14.35,
+     "w": 0.2,
+     "z": [
+      0.915,
+      0.936
+     ],
+     "h": 0.034,
+     "color": "#2A2C2D"
+    },
+    {
+     "kind": "plate",
+     "x": 12.0,
+     "w": 1.4,
+     "z": [
+      0.25,
+      0.62
+     ],
+     "h": 0.066,
+     "near": true,
+     "color": "#8D9193"
+    },
+    {
+     "kind": "plate",
+     "x": 3.46,
+     "w": 0.08,
+     "y": [
+      3.445,
+      3.5
+     ],
+     "h": 0.004,
+     "near": true,
+     "color": "#1C1D1E"
+    },
+    {
+     "kind": "plate",
+     "x": 5.46,
+     "w": 0.08,
+     "y": [
+      3.445,
+      3.5
+     ],
+     "h": 0.004,
+     "near": true,
+     "color": "#1C1D1E"
+    },
+    {
+     "kind": "plate",
+     "x": 10.26,
+     "w": 0.08,
+     "y": [
+      3.445,
+      3.5
+     ],
+     "h": 0.004,
+     "near": true,
+     "color": "#1C1D1E"
+    },
+    {
+     "kind": "plate",
+     "x": 14.46,
+     "w": 0.08,
+     "y": [
+      3.445,
+      3.5
+     ],
+     "h": 0.004,
+     "near": true,
+     "color": "#1C1D1E"
     }
    ],
    "under": [
@@ -302,7 +561,100 @@
     "h": 0.1,
     "color": "#C9CBCD",
     "on": "leaf"
-   }
+   },
+   "hung": [
+    {
+     "kind": "rail",
+     "x": 1.95,
+     "w": 0.47,
+     "foot": 0.3,
+     "top": 0.86,
+     "in": 0.15,
+     "color": "#5A5148",
+     "what": "the steps on the bogie under the cab door: treads at 0.34 and 0.73, dark uprights"
+    },
+    {
+     "kind": "case",
+     "x": 5.78,
+     "w": 1.42,
+     "foot": 0.4,
+     "top": 0.9,
+     "in": 0.55,
+     "color": "#3B3835",
+     "doors": 0,
+     "what": "deep in shadow; a column of small white labels at 5.95, 0.55 to 0.8, and a dark round thing 0.5 across at 6.7"
+    },
+    {
+     "kind": "case",
+     "x": 7.2,
+     "w": 1.2,
+     "foot": 0.4,
+     "top": 0.8,
+     "in": 0.6,
+     "color": "#3B3835",
+     "doors": 0
+    },
+    {
+     "kind": "louvres",
+     "x": 8.4,
+     "w": 0.48,
+     "foot": 0.385,
+     "top": 0.8,
+     "in": 0.18,
+     "color": "#8B7F70",
+     "what": "brown-grey, six level slats in its upper half"
+    },
+    {
+     "kind": "case",
+     "x": 8.9,
+     "w": 0.46,
+     "foot": 0.385,
+     "top": 0.8,
+     "in": 0.18,
+     "color": "#8B7F70",
+     "doors": 1,
+     "what": "the same, plain; a small dark opening at 9.1, 0.55 with a handle that stands out to 9.45"
+    },
+    {
+     "kind": "rail",
+     "x": 10.85,
+     "w": 0.2,
+     "foot": 0.47,
+     "top": 1.0,
+     "in": 0.25,
+     "what": "a slanting strut"
+    },
+    {
+     "kind": "case",
+     "x": 11.9,
+     "w": 0.82,
+     "foot": 0.37,
+     "top": 0.76,
+     "in": 0.18,
+     "color": "#95887A",
+     "doors": 0,
+     "what": "plain brown-grey"
+    },
+    {
+     "kind": "drum",
+     "x": 13.0,
+     "w": 0.6,
+     "foot": 0.42,
+     "top": 0.8,
+     "in": 0.4,
+     "color": "#3B3835",
+     "what": "dark, round"
+    },
+    {
+     "kind": "rail",
+     "x": 14.0,
+     "w": 0.85,
+     "foot": 0.44,
+     "top": 0.54,
+     "in": 0.3,
+     "what": "a pale pipe"
+    }
+   ]
   },
   "next": {
    "length": 23.7,
@@ -388,10 +740,127 @@
    ],
    "roof": [
     {
-     "kind": "pod",
-     "x": 11.5,
+     "kind": "plate",
+     "x": 9.35,
      "w": 5.0,
-     "h": 0.04
+     "z": [
+      -0.96,
+      0.96
+     ],
+     "h": 0.012,
+     "near": true,
+     "color": "#B4B7B8"
+    },
+    {
+     "kind": "plate",
+     "x": 9.48,
+     "w": 4.74,
+     "z": [
+      -0.92,
+      0.92
+     ],
+     "h": 0.062,
+     "near": true
+    },
+    {
+     "kind": "plate",
+     "x": 9.4,
+     "w": 4.9,
+     "z": [
+      -0.93,
+      0.93
+     ],
+     "h": 0.031,
+     "near": true
+    },
+    {
+     "kind": "plate",
+     "x": 9.75,
+     "w": 0.2,
+     "z": [
+      0.915,
+      0.936
+     ],
+     "h": 0.034,
+     "color": "#2A2C2D"
+    },
+    {
+     "kind": "plate",
+     "x": 10.35,
+     "w": 0.2,
+     "z": [
+      0.915,
+      0.936
+     ],
+     "h": 0.034,
+     "color": "#2A2C2D"
+    },
+    {
+     "kind": "plate",
+     "x": 11.0,
+     "w": 0.2,
+     "z": [
+      0.915,
+      0.936
+     ],
+     "h": 0.034,
+     "color": "#2A2C2D"
+    },
+    {
+     "kind": "plate",
+     "x": 11.7,
+     "w": 0.2,
+     "z": [
+      0.915,
+      0.936
+     ],
+     "h": 0.034,
+     "color": "#2A2C2D"
+    },
+    {
+     "kind": "plate",
+     "x": 12.4,
+     "w": 0.2,
+     "z": [
+      0.915,
+      0.936
+     ],
+     "h": 0.034,
+     "color": "#2A2C2D"
+    },
+    {
+     "kind": "plate",
+     "x": 13.15,
+     "w": 0.2,
+     "z": [
+      0.915,
+      0.936
+     ],
+     "h": 0.034,
+     "color": "#2A2C2D"
+    },
+    {
+     "kind": "plate",
+     "x": 13.8,
+     "w": 0.2,
+     "z": [
+      0.915,
+      0.936
+     ],
+     "h": 0.034,
+     "color": "#2A2C2D"
+    },
+    {
+     "kind": "plate",
+     "x": 11.5,
+     "w": 1.4,
+     "z": [
+      0.25,
+      0.62
+     ],
+     "h": 0.066,
+     "near": true,
+     "color": "#8D9193"
     }
    ],
    "under": [
@@ -753,22 +1222,38 @@
        1
       ],
       [
-       1.13,
-       3.45,
+       1.14,
+       3.53,
        1
       ],
       [
-       1.19,
-       3.3,
+       1.25,
+       3.45
+      ],
+      [
+       1.295,
+       3.34
+      ],
+      [
+       1.305,
+       3.27,
        1
       ],
       [
-       1.15,
-       2.98
+       1.265,
+       3.12
       ],
       [
-       1.075,
-       2.5
+       1.2,
+       2.93
+      ],
+      [
+       1.11,
+       2.62
+      ],
+      [
+       1.045,
+       2.32
       ],
       [
        0.988,
@@ -786,21 +1271,37 @@
        1
       ],
       [
-       -1.075,
-       2.5
+       -1.045,
+       2.32
       ],
       [
-       -1.15,
-       2.98
+       -1.11,
+       2.62
       ],
       [
-       -1.19,
-       3.3,
+       -1.2,
+       2.93
+      ],
+      [
+       -1.265,
+       3.12
+      ],
+      [
+       -1.305,
+       3.27,
        1
       ],
       [
-       -1.13,
-       3.45,
+       -1.295,
+       3.34
+      ],
+      [
+       -1.25,
+       3.45
+      ],
+      [
+       -1.14,
+       3.53,
        1
       ],
       [
@@ -1223,7 +1724,9 @@
   "livery.branding": "Greater Anglia (LE key only; c2c's 720s carry no large mark on the cab car's side): LE ('greateranglia', its own red and grey) under the first window behind the cab door, on 720573 (Marks Tey) read along by a projective fit through the cab door's edges and the first window's (1.96/2.76/4.09/5.61 m; residuals to 15 cm: the template's window is not quite where the photo has it), up from the window's foot (1.97 m, 420 px/m): 3.62-4.83 m, 1.66-1.88 m with the descenders; 0.18 m tall at the artwork's 7.9 aspect",
   "livery.brandingCC": "c2c (the c2c logo, in the magenta) on the white under the windows behind door 1: 720606 (Shoeburyness-bound, three-quarter) puts it about a third of the way from door 1's rear edge (7.92 m) to door 2's front (17.55 m) on the photo, foreshortened; taken 10.6 m without a camera fit (approximate, +-0.5 m); 0.2 m tall against the 0.51 m white band, centred 1.63 m",
   "livery (2026-11-29)": "GA-Class-720.png and C2c-Class-720-6-New-Livery.png (31.6 px/m along, 33 up, rail row 185): black glazing frames 1.88-3.03 at 3.99-5.85, 8.16-17.28, 19.59-23.51; grey from a slant (3.2, 1.1)-(6.1, 1.94) and below 2.3 m behind the first doors, dark foot below 1.33; red wedge 3.04-4.83, 1.1-1.58; c2c's magenta swoosh (5.05, 1.1) to (8.7-10.38, 3.24). Red (magenta) cheeks round the screen to the roof: 720524, 720535, 720606, 720610. The pantograph is mid-train (fourth car): none on the second.",
-  "solved (2026-11-29)": "720606, 720535, 720573, 720608 and 720117 as cameras together (1 to 3 cm): lamps z 0.488-0.869, 1.273-1.683; grille holes z 0.25, 1.307-1.536; bumper seam 1.171; yellow meets the accent at z 0.995, 2.096; valance foot 0.34-0.36, rear edge (1.93, 1.0) (1.70, 0.6) (1.53, 0.36)."
+  "solved (2026-11-29)": "720606, 720535, 720573, 720608 and 720117 as cameras together (1 to 3 cm): lamps z 0.488-0.869, 1.273-1.683; grille holes z 0.25, 1.307-1.536; bumper seam 1.171; yellow meets the accent at z 0.995, 2.096; valance foot 0.34-0.36, rear edge (1.93, 1.0) (1.70, 0.6) (1.53, 0.36).",
+  "cab.hung": "Class-720-Aventra-EMU-Greater-Anglia-720117.jpg. Sure to 0.12 m along, 0.03 m up",
+  "cab.roof": "720511 at Ipswich (the cab end side on); 720117; 720547 at Lower Sheering. Sure to 0.05 m at the cab; the saloon’s 0.3 m (it lies in the middle between the doors, as on the 345)"
  },
  "views": {}
 }

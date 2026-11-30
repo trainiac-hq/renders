@@ -147,18 +147,18 @@
   "check": "look",
   "name": "whites keep their shading",
   "ok": true,
-  "detail": "4.4% of the train is plain white (limit 8%)"
+  "detail": "4.3% of the train is plain white (limit 8%)"
  },
  {
   "check": "look",
   "name": "the outline shows on black",
   "ok": true,
-  "detail": "the roofline's median brightness is 134 of 255 (at least 40)"
+  "detail": "the roofline's median brightness is 136 of 255 (at least 40)"
  },
  {
   "check": "look",
   "name": "the train is clear of the frame",
   "ok": true,
-  "detail": "25 px over it, 29 px under it (at least 10)"
+  "detail": "25 px over it, 28 px under it (at least 10)"
  }
 ]

@@ -6,11 +6,12 @@
   "heights": {
    "bottom": 1.26,
    "cantrail": 3.235,
-   "roof": 3.96,
+   "roof": 3.84,
    "window": [
     2.07,
     2.84
-   ]
+   ],
+   "well": 3.7
   },
   "wheel": 1.14,
   "wheelbase": 4.29,
@@ -117,25 +118,306 @@
    ],
    "roof": [
     {
+     "kind": "block",
+     "x": 5.0,
+     "w": 2.6,
+     "z": [
+      -0.7,
+      0.7
+     ],
+     "h": 0.07,
+     "near": true,
+     "lean": 0.05,
+     "ends": [
+      0.05,
+      0.6
+     ]
+    },
+    {
+     "kind": "block",
+     "x": 13.75,
+     "w": 2.55,
+     "z": [
+      -0.7,
+      0.7
+     ],
+     "h": 0.07,
+     "near": true,
+     "lean": 0.05,
+     "ends": [
+      0.6,
+      0.05
+     ]
+    },
+    {
+     "kind": "plate",
+     "x": 10.6,
+     "w": 1.3,
+     "y": [
+      3.62,
+      3.8
+     ],
+     "h": 0.008,
+     "color": "#6B5550"
+    },
+    {
+     "kind": "block",
+     "x": 7.6,
+     "w": 0.35,
+     "z": [
+      -0.35,
+      0.3
+     ],
+     "h": 0.088,
+     "color": "#B8BBBD",
+     "near": true
+    },
+    {
+     "kind": "block",
+     "x": 8.7,
+     "w": 0.35,
+     "z": [
+      -0.35,
+      0.3
+     ],
+     "h": 0.088,
+     "color": "#B8BBBD",
+     "near": true
+    },
+    {
      "kind": "pantograph",
      "x": 3.9
     },
     {
      "kind": "pantograph",
      "x": 17.44
-    },
-    {
-     "kind": "pod",
-     "x": 5.2,
-     "w": 2.4,
-     "h": 0.07
-    },
-    {
-     "kind": "pod",
-     "x": 13.9,
-     "w": 2.4,
-     "h": 0.07
     }
+   ],
+   "hung": [
+    {
+     "kind": "rail",
+     "x": 2.39,
+     "w": 0.55,
+     "foot": 0.44,
+     "top": 0.48,
+     "in": 0.04,
+     "color": "#C9C6BE",
+     "what": "lower tread of the ladder under the cab door"
+    },
+    {
+     "kind": "rail",
+     "x": 2.39,
+     "w": 0.55,
+     "foot": 0.74,
+     "top": 0.78,
+     "in": 0.04,
+     "color": "#C9C6BE"
+    },
+    {
+     "kind": "rail",
+     "x": 2.39,
+     "w": 0.55,
+     "foot": 1.03,
+     "top": 1.07,
+     "in": 0.04,
+     "color": "#C9C6BE"
+    },
+    {
+     "kind": "case",
+     "x": 2.39,
+     "w": 0.06,
+     "foot": 0.44,
+     "top": 1.12,
+     "in": 0.04,
+     "color": "#726A5F",
+     "doors": 0
+    },
+    {
+     "kind": "case",
+     "x": 2.88,
+     "w": 0.06,
+     "foot": 0.44,
+     "top": 1.12,
+     "in": 0.04,
+     "color": "#726A5F",
+     "doors": 0
+    },
+    {
+     "kind": "case",
+     "x": 7.65,
+     "w": 0.35,
+     "foot": 0.47,
+     "top": 0.9,
+     "in": 0.12,
+     "color": "#726A5F",
+     "doors": 0
+    },
+    {
+     "kind": "case",
+     "x": 8.05,
+     "w": 0.35,
+     "foot": 0.5,
+     "top": 0.85,
+     "in": 0.2,
+     "color": "#726A5F",
+     "doors": 0
+    },
+    {
+     "kind": "case",
+     "x": 8.12,
+     "w": 0.24,
+     "foot": 0.93,
+     "top": 1.12,
+     "in": 0.06,
+     "color": "#A8473F",
+     "doors": 0,
+     "what": "red box"
+    },
+    {
+     "kind": "case",
+     "x": 8.55,
+     "w": 0.25,
+     "foot": 0.52,
+     "top": 0.78,
+     "in": 0.2,
+     "color": "#726A5F",
+     "doors": 0
+    },
+    {
+     "kind": "case",
+     "x": 8.9,
+     "w": 1.4,
+     "foot": 0.32,
+     "top": 1.1,
+     "in": 0.1,
+     "color": "#776F64",
+     "doors": 0,
+     "chamfer": 0,
+     "what": "battery case, ledges across it at 0.55 and 0.78, its top corners cut"
+    },
+    {
+     "kind": "rail",
+     "x": 8.9,
+     "w": 1.4,
+     "foot": 0.54,
+     "top": 0.57,
+     "in": 0.06,
+     "color": "#6A635A"
+    },
+    {
+     "kind": "rail",
+     "x": 8.9,
+     "w": 1.4,
+     "foot": 0.77,
+     "top": 0.8,
+     "in": 0.06,
+     "color": "#6A635A"
+    },
+    {
+     "kind": "case",
+     "x": 10.72,
+     "w": 1.4,
+     "foot": 0.32,
+     "top": 1.1,
+     "in": 0.1,
+     "color": "#776F64",
+     "doors": 0,
+     "what": "another"
+    },
+    {
+     "kind": "rail",
+     "x": 10.72,
+     "w": 1.4,
+     "foot": 0.54,
+     "top": 0.57,
+     "in": 0.06,
+     "color": "#6A635A"
+    },
+    {
+     "kind": "rail",
+     "x": 10.72,
+     "w": 1.4,
+     "foot": 0.77,
+     "top": 0.8,
+     "in": 0.06,
+     "color": "#6A635A"
+    },
+    {
+     "kind": "case",
+     "x": 12.65,
+     "w": 0.3,
+     "foot": 0.74,
+     "top": 1.1,
+     "in": 0.15,
+     "color": "#726A5F",
+     "doors": 0
+    },
+    {
+     "kind": "mesh",
+     "x": 13.05,
+     "w": 0.5,
+     "foot": 0.42,
+     "top": 0.82,
+     "in": 0.12,
+     "color": "#726A5F"
+    },
+    {
+     "kind": "rail",
+     "x": 18.4,
+     "w": 0.55,
+     "foot": 0.44,
+     "top": 0.48,
+     "in": 0.04,
+     "color": "#C9C6BE"
+    },
+    {
+     "kind": "rail",
+     "x": 18.4,
+     "w": 0.55,
+     "foot": 0.74,
+     "top": 0.78,
+     "in": 0.04,
+     "color": "#C9C6BE"
+    },
+    {
+     "kind": "rail",
+     "x": 18.4,
+     "w": 0.55,
+     "foot": 1.03,
+     "top": 1.07,
+     "in": 0.04,
+     "color": "#C9C6BE"
+    },
+    {
+     "kind": "case",
+     "x": 18.4,
+     "w": 0.06,
+     "foot": 0.44,
+     "top": 1.12,
+     "in": 0.04,
+     "color": "#726A5F",
+     "doors": 0
+    },
+    {
+     "kind": "case",
+     "x": 18.89,
+     "w": 0.06,
+     "foot": 0.44,
+     "top": 1.12,
+     "in": 0.04,
+     "color": "#726A5F",
+     "doors": 0
+    }
+   ],
+   "wells": [
+    [
+     3.3,
+     5.0
+    ],
+    [
+     16.3,
+     18.0
+    ]
    ]
   },
   "next": {
@@ -219,8 +501,8 @@
     2.84
    ],
    "bogies": [
-    2.76,
-    19.09
+    2.47,
+    19.38
    ],
    "under": [
     [
@@ -229,9 +511,136 @@
     ]
    ],
    "running": {
-    "wheel": 0.92,
-    "wheelbase": 2.6
-   }
+    "wheel": 0.83,
+    "wheelbase": 2.3
+   },
+   "hung": [
+    {
+     "kind": "case",
+     "x": 0.48,
+     "w": 0.05,
+     "foot": 0.15,
+     "top": 0.85,
+     "in": 0.1,
+     "color": "#7A746A",
+     "doors": 0,
+     "what": "step frame's uprights (sleepers)"
+    },
+    {
+     "kind": "case",
+     "x": 0.88,
+     "w": 0.05,
+     "foot": 0.15,
+     "top": 0.85,
+     "in": 0.1,
+     "color": "#7A746A",
+     "doors": 0
+    },
+    {
+     "kind": "rail",
+     "x": 0.48,
+     "w": 0.45,
+     "foot": 0.15,
+     "top": 0.2,
+     "in": 0.08,
+     "color": "#7A746A"
+    },
+    {
+     "kind": "rail",
+     "x": 0.48,
+     "w": 0.45,
+     "foot": 0.52,
+     "top": 0.56,
+     "in": 0.08,
+     "color": "#7A746A"
+    },
+    {
+     "kind": "case",
+     "x": 4.4,
+     "w": 0.22,
+     "foot": 0.62,
+     "in": 0.15,
+     "color": "#4A4A4C",
+     "doors": 0
+    },
+    {
+     "kind": "case",
+     "x": 4.95,
+     "w": 0.1,
+     "foot": 0.55,
+     "in": 0.08,
+     "color": "#75757A",
+     "doors": 0
+    },
+    {
+     "kind": "case",
+     "x": 5.75,
+     "w": 0.1,
+     "foot": 0.55,
+     "in": 0.08,
+     "color": "#75757A",
+     "doors": 0
+    },
+    {
+     "kind": "case",
+     "x": 5.82,
+     "w": 0.15,
+     "foot": 0.75,
+     "in": 0.08,
+     "color": "#8A8A8C",
+     "doors": 0
+    },
+    {
+     "kind": "case",
+     "x": 6.05,
+     "w": 1.8,
+     "foot": 0.38,
+     "top": 0.82,
+     "in": 0.13,
+     "color": "#5A5B5D",
+     "doors": 2,
+     "what": "grey case; a yellow and a white label at 6.85 to 7.15"
+    },
+    {
+     "kind": "case",
+     "x": 8.3,
+     "w": 0.65,
+     "foot": 0.55,
+     "in": 0.1,
+     "color": "#5A5B5D",
+     "doors": 0
+    },
+    {
+     "kind": "case",
+     "x": 9.15,
+     "w": 2.0,
+     "foot": 0.32,
+     "top": 0.87,
+     "in": 0.1,
+     "color": "#73726E",
+     "doors": 2
+    },
+    {
+     "kind": "case",
+     "x": 12.15,
+     "w": 0.95,
+     "foot": 0.32,
+     "top": 0.83,
+     "in": 0.1,
+     "color": "#A5A4A0",
+     "doors": 1,
+     "what": "pale case"
+    },
+    {
+     "kind": "case",
+     "x": 13.5,
+     "w": 2.0,
+     "foot": 0.33,
+     "in": 0.2,
+     "color": "#4A4A4A",
+     "doors": 1
+    }
+   ]
   },
   "nose": {
    "long": true,
@@ -285,31 +694,31 @@
     ],
     [
      0.7,
-     3.26
+     3.256
     ],
     [
      0.74,
-     3.36
+     3.339
     ],
     [
      0.82,
-     3.53
+     3.481
     ],
     [
      0.95,
-     3.68
+     3.606
     ],
     [
      1.15,
-     3.81
+     3.715
     ],
     [
      1.5,
-     3.91
+     3.798
     ],
     [
      2.2,
-     3.96,
+     3.84,
      1
     ]
    ],
@@ -1522,7 +1931,7 @@
  "liveries": {
   "CS": {
    "body": "#144554",
-   "roof": "#434C50",
+   "roof": "#1D4A58",
    "doors": "#144554",
    "panel": "#F0CF2A",
    "face": "#144554",
@@ -3443,7 +3852,9 @@
   "face": "six pairs read in 92014 at Glasgow, 1 to 2 cm; agrees with the solved corners",
   "side": "the hero's left side (number by the front cab) is the side 92014 shows at Euston from the other end: x = 21.34 minus what is read there; grilles and stag 5 cm",
   "coach": "seated coach 15004 behind 92028 at Euston, by the perspective of its side (door leaf 1.05 m): horns, display, window 0.1 m; the windows further back are placed by eye",
-  "colours": "92014 at Euston"
+  "colours": "92014 at Euston",
+  "cab.hung": "92014 at Euston, left, laid flat. Sure to 0.1 m along from 12 m back, 0.3 m ahead of it, 0.03 m up",
+  "cab.roof": "92014 at Euston, left, solved (from 1.4 m ahead of its end, so only the near half is sharp). Sure to 0.2 m along, 0.04 m up"
  },
  "views": {},
  "pairs": []

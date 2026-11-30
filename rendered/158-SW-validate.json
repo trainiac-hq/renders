@@ -123,13 +123,13 @@
   "check": "branding",
   "name": "logo-0-SW-wordmark.svg",
   "ok": true,
-  "detail": "5987 faces on the near and far side, 4.341 x 0.410 m"
+  "detail": "24805 faces on the near and far side, 4.341 x 0.410 m"
  },
  {
   "check": "branding",
   "name": "logo-1-SW-arrow.svg",
   "ok": true,
-  "detail": "344 faces on the near and far side, 0.260 x 0.260 m"
+  "detail": "2484 faces on the near and far side, 0.260 x 0.260 m"
  },
  {
   "check": "branding",
@@ -153,7 +153,7 @@
   "check": "shadow edges",
   "name": "hero: the shadow fades out before the frame's edges",
   "ok": true,
-  "detail": "most shadow alpha at each edge (limit 2): top 0, bottom 0, left 0, right 1"
+  "detail": "most shadow alpha at each edge (limit 2): top 0, bottom 0, left 0, right 0"
  },
  {
   "check": "shadow edges",
@@ -171,12 +171,12 @@
   "check": "look",
   "name": "the outline shows on black",
   "ok": true,
-  "detail": "the roofline's median brightness is 144 of 255 (at least 40)"
+  "detail": "the roofline's median brightness is 147 of 255 (at least 40)"
  },
  {
   "check": "look",
   "name": "the train is clear of the frame",
   "ok": true,
-  "detail": "32 px over it, 36 px under it (at least 10)"
+  "detail": "30 px over it, 34 px under it (at least 10)"
  }
 ]

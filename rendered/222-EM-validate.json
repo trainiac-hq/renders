@@ -15,7 +15,7 @@
   "check": "bodyside",
   "name": "doors and windows on the flat side",
   "ok": true,
-  "detail": "22 features, all clear of the nose's corner and the car ends"
+  "detail": "24 features, all clear of the nose's corner and the car ends"
  },
  {
   "check": "containment",
@@ -51,37 +51,37 @@
   "check": "on the body",
   "name": "panel",
   "ok": true,
-  "detail": "spans 1.189 to 2.270 m up; the nose runs 0.263 to 3.750"
+  "detail": "spans 1.189 to 2.270 m up; the nose runs 0.365 to 3.790"
  },
  {
   "check": "on the body",
   "name": "paint:#4A4B4F",
   "ok": true,
-  "detail": "spans 3.508 to 3.688 m up; the nose runs 0.263 to 3.750"
+  "detail": "spans 3.508 to 3.688 m up; the nose runs 0.365 to 3.790"
  },
  {
   "check": "on the body",
   "name": "paint:#131416",
   "ok": true,
-  "detail": "spans 0.460 to 1.350 m up; the nose runs 0.263 to 3.750"
+  "detail": "spans 0.460 to 1.350 m up; the nose runs 0.365 to 3.790"
  },
  {
   "check": "on the body",
   "name": "paint:#4A4D50",
   "ok": true,
-  "detail": "spans 0.820 to 1.120 m up; the nose runs 0.263 to 3.750"
+  "detail": "spans 0.820 to 1.120 m up; the nose runs 0.365 to 3.790"
  },
  {
   "check": "on the body",
   "name": "paint:#2E3134",
   "ok": true,
-  "detail": "spans 1.150 to 1.270 m up; the nose runs 0.263 to 3.750"
+  "detail": "spans 1.150 to 1.270 m up; the nose runs 0.365 to 3.790"
  },
  {
   "check": "on the body",
   "name": "dark",
   "ok": true,
-  "detail": "spans 2.250 to 3.700 m up; the nose runs 0.263 to 3.750"
+  "detail": "spans 2.250 to 3.700 m up; the nose runs 0.365 to 3.790"
  },
  {
   "check": "front lines",
@@ -99,19 +99,19 @@
   "check": "on the body",
   "name": "glass",
   "ok": true,
-  "detail": "spans 2.311 to 3.435 m up; the nose runs 0.263 to 3.750"
+  "detail": "spans 2.311 to 3.435 m up; the nose runs 0.365 to 3.790"
  },
  {
   "check": "on the body",
   "name": "glass",
   "ok": true,
-  "detail": "spans 2.362 to 3.063 m up; the nose runs 0.263 to 3.750"
+  "detail": "spans 2.362 to 3.063 m up; the nose runs 0.365 to 3.790"
  },
  {
   "check": "on the body",
   "name": "glass",
   "ok": true,
-  "detail": "spans 2.362 to 3.063 m up; the nose runs 0.263 to 3.750"
+  "detail": "spans 2.362 to 3.063 m up; the nose runs 0.365 to 3.790"
  },
  {
   "check": "slivers",
@@ -165,13 +165,13 @@
   "check": "surface",
   "name": "decal vertices laid on the shell",
   "ok": true,
-  "detail": "0 of 378899 found no shell under them"
+  "detail": "0 of 379662 found no shell under them"
  },
  {
   "check": "surface",
   "name": "decal clearance",
   "ok": true,
-  "detail": "0.59 to 2.40 mm off the body (allowed 0.3 to 3.1); furthest at (1.533, 0.018, 3.309), closest at (0.335, 0.307, 2.065)"
+  "detail": "0.58 to 2.40 mm off the body (allowed 0.3 to 3.1); furthest at (1.135, -0.328, 2.889), closest at (0.359, 0.295, 2.09)"
  },
  {
   "check": "z-fighting",
@@ -189,19 +189,19 @@
   "check": "branding",
   "name": "logo-0-EM-letters.svg",
   "ok": true,
-  "detail": "442 faces on the near and far side, 1.530 x 0.350 m"
+  "detail": "3186 faces on the near and far side, 1.530 x 0.350 m"
  },
  {
   "check": "branding",
   "name": "logo-1-EM-intercity.svg",
   "ok": true,
-  "detail": "1779 faces on the near and far side, 3.659 x 0.210 m"
+  "detail": "10204 faces on the near and far side, 3.659 x 0.210 m"
  },
  {
   "check": "branding",
   "name": "logo-2-EM-intercity.svg",
   "ok": true,
-  "detail": "1779 faces on the near and far side, 3.659 x 0.210 m"
+  "detail": "10204 faces on the near and far side, 3.659 x 0.210 m"
  },
  {
   "check": "branding",
@@ -237,12 +237,12 @@
   "check": "look",
   "name": "the outline shows on black",
   "ok": true,
-  "detail": "the roofline's median brightness is 139 of 255 (at least 40)"
+  "detail": "the roofline's median brightness is 125 of 255 (at least 40)"
  },
  {
   "check": "look",
   "name": "the train is clear of the frame",
   "ok": true,
-  "detail": "32 px over it, 37 px under it (at least 10)"
+  "detail": "31 px over it, 36 px under it (at least 10)"
  }
 ]

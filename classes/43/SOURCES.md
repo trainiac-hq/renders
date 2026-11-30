@@ -15,3 +15,4 @@ redistribution; the rest are listed for reference only.
 | [43133 ScotRail Inter 7 Cities HST Set at Perth.jpg](https://commons.wikimedia.org/wiki/File:43133_ScotRail_Inter_7_Cities_HST_Set_at_Perth.jpg) | kitmasterbloke | CC BY 4.0 | no |
 | [43164 ScotRail Inter 7 Cities HST Set heads South.jpg](https://commons.wikimedia.org/wiki/File:43164_ScotRail_Inter_7_Cities_HST_Set_heads_South.jpg) | kitmasterbloke | CC BY 4.0 | no |
 | [43147 ScotRail Inter 7 Cities HST Set at Perth.jpg](https://commons.wikimedia.org/wiki/File:43147_ScotRail_Inter_7_Cities_HST_Set_at_Perth.jpg) | kitmasterbloke | CC BY 4.0 | no |
+| [Locomotive Services 43055 (door and bogie detail).JPG](https://commons.wikimedia.org/wiki/File:Locomotive_Services_43055_(door_and_bogie_detail).JPG) | Geof Sheppard | CC BY-SA 4.0 | no |

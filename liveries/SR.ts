@@ -14,6 +14,7 @@ import spec320 from '../classes/320/spec.json';
 import spec334 from '../classes/334/spec.json';
 import specGeneric from '../classes/generic/spec.json';
 import spec385 from '../classes/385/spec.json';
+import { drawn } from './shared';
 
 /** The badge behind a 380's cab door ("Your ticket to zero carbon travel" on the real one): a white disc in a green ring with a leaf standing on it, 0.41 m across (380107, 380011, 380013, 380002). */
 function leafBadge(f: (y: number) => number, x: number, y: number): Swoosh[] {
@@ -30,7 +31,7 @@ function leafBadge(f: (y: number) => number, x: number, y: number): Swoosh[] {
 function scotrail380(): Livery {
   const l = spec380.model.livery;
   const h = spec380.model.heights;
-  const f = fracOf(h.bottom, h.cantrail);
+  const f = drawn(fracOf(h.bottom, h.cantrail));
   const { cab, next } = spec380.model;
   return {
     body: SALTIRE.blue,
@@ -43,14 +44,14 @@ function scotrail380(): Livery {
     glass: l.glass,
     bands: [{ lo: f(l.orangeLine[0]), hi: f(l.orangeLine[1]), color: l.orange }],
     swooshes: [
-      dotRows(f, DOTS_380, { pitch: 0.142 }),
+      dotRows(f, DOTS_380, { pitch: 0.126 }),
       // Ahead of door 1 the halftone is short, for the cab (380020, 380013).
       ...doorFades(f, cab.doors.slice(0, 2), 'cab', cab.length, { outer: { ...TONE_380, flat: 0, reach: 1.65 }, inner: TONE_380 }),
       ...doorFades(f, cab.doors.slice(2), 'cab', cab.length, both(TONE_380)),
       jointDots(f, REAR_380, 'cab', (x) => cab.length - x),
       jointDots(f, FRONT_380, 'next', (x) => x),
       ...doorFades(f, next.doors, 'next', next.length, both(TONE_380)),
-      ...leafBadge(f, 3.01, 2.45),
+      ...leafBadge(f, 2.72, 2.45),
     ],
     // The ScotRail logo in white, measured: the spec's model.livery.branding.
     branding: l.branding as unknown as Livery['branding'],
@@ -59,8 +60,8 @@ function scotrail380(): Livery {
 
 // The white dots beside a 380's cab, row by row (380020): the five rows at the point run into the face's corner.
 const DOTS_380: readonly DotRow[] = [
-  [3.36, 1.39, 2.25, 0.05, 0.036], [3.21, 1.24, 2.09, 0.054, 0.038], [3.07, 1.1, 1.81, 0.058, 0.04], [2.92, 0.95, 1.8, 0.063, 0.044], [2.77, 0.8, 1.65, 0.067, 0.047], [2.62, 0.77, 1.48, 0.07, 0.05], [2.48, 0.75, 1.46, 0.071, 0.05], [2.33, 0.74, 1.59, 0.071, 0.049], [2.18, 0.88, 1.73, 0.067, 0.046],
-  [2.04, 1.03, 1.88, 0.062, 0.043], [1.89, 1.15, 2.0, 0.057, 0.04], [1.74, 1.28, 2.13, 0.052, 0.037], [1.6, 1.4, 2.18, 0.047, 0.034], [1.45, 1.4, 2.22, 0.043, 0.03], [1.3, 1.44, 2.29, 0.038, 0.027], [1.15, 1.5, 2.25, 0.033, 0.024], [1.0, 1.55, 2.15, 0.027, 0.02],
+  [3.36, 1.23, 1.991, 0.044, 0.032], [3.21, 1.097, 1.85, 0.048, 0.034], [3.07, 0.974, 1.602, 0.051, 0.035], [2.92, 0.841, 1.593, 0.056, 0.039], [2.77, 0.708, 1.46, 0.059, 0.042], [2.62, 0.681, 1.31, 0.062, 0.044], [2.48, 0.664, 1.292, 0.063, 0.044], [2.33, 0.655, 1.407, 0.063, 0.043], [2.18, 0.779, 1.531, 0.059, 0.041],
+  [2.04, 0.912, 1.664, 0.055, 0.038], [1.89, 1.018, 1.77, 0.05, 0.035], [1.74, 1.133, 1.885, 0.046, 0.033], [1.6, 1.239, 1.929, 0.042, 0.03], [1.45, 1.239, 1.965, 0.038, 0.027], [1.3, 1.274, 2.027, 0.034, 0.024], [1.15, 1.328, 1.991, 0.029, 0.021], [1, 1.372, 1.903, 0.024, 0.018],
 ];
 
 // The dots at a 380's car ends, row by row (380013): height, then where each row starts and ends from the car's end. On the rear end the upper arm leans away from the joint, on the front end the lower one.

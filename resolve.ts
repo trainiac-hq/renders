@@ -1,7 +1,9 @@
 import { fleet, generic } from './classes/fleet';
 import { liveries, neutral } from './liveries';
+import { COACH_SHAPES } from './model/bogies';
 import { DOORS } from './model/doors';
 import { GEAR } from './model/gear';
+import { ALONG } from './model/saloon';
 import type { ClassArt, Livery } from './model/types';
 
 /**
@@ -14,7 +16,15 @@ export function artFor(classCode: string | null, operator: string | null): { art
   const forOperator = operator && base.byOperator?.[operator] ? { ...base, ...base.byOperator[operator] } : base;
   const gear = classCode ? GEAR[classCode] : undefined;
   const doorRecess = classCode ? DOORS[classCode] : undefined;
-  const art = { ...forOperator, ...(gear ? { gear: { ...gear, ...forOperator.gear } } : {}), ...(doorRecess && forOperator.doorRecess === undefined ? { doorRecess } : {}) };
+  const coach = classCode ? COACH_SHAPES[classCode] : undefined;
+  const { running } = forOperator.next;
+  const art = {
+    ...forOperator,
+    ...(coach && running ? { next: { ...forOperator.next, running: { ...running, shape: coach } } } : {}),
+    ...(gear ? { gear: { ...gear, ...forOperator.gear } } : {}),
+    ...(doorRecess && forOperator.doorRecess === undefined ? { doorRecess } : {}),
+    ...(classCode && ALONG.has(classCode) ? { along: true } : {}),
+  };
   const own = operator ? liveries[operator] : undefined;
   const livery = own ? (classCode && own[classCode]) || own[art.family] || own.default : neutral;
   return { art, livery };

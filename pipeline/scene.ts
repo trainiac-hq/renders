@@ -2,11 +2,12 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { sample } from '../model/curve';
-import type { Car, ClassArt, Face, Form, LampSpot, Livery, Part, Pt, Plough, RoofItem } from '../model/types';
+import type { Car, ClassArt, Face, Form, Hung, LampSpot, Livery, Part, Pt, Plough, RoofItem } from '../model/types';
 import { bodyside, curvePolyline, type DoorPlace } from './layout';
 import { check, checked, contain, densify, fillet, findings, fitLamps, frontShape, inside, type LampUnit, MAX_TURN, paintEdges, type Poly, RADIUS, roundRect, shape, WOBBLE } from './outline';
 import { atlas, decals, LIFT } from './decals';
 import { type BrandingPlace, placeBranding } from './branding';
+import type { BogieShape } from '../model/bogies';
 import { BOGIES, type BogieType, type CouplerType, type UnderType } from '../model/gear';
 import { checkBodyside } from './bodyside';
 import { checkFrontFeatures, checkFrontLines } from './frontface';
@@ -26,9 +27,13 @@ export type SceneFile = {
   wheel: number;
   wheelbase: number;
   /** The bogies, those of one kind together: a locomotive's coach has its own. */
-  bogieSets: { centres: number[]; wheel: number; wheelbase: number; bogie: BogieType }[];
-  cars: { x0: number; length: number; nose: boolean; mesh: string; vertices: number; quads: number; tris: number }[];
+  bogieSets: { centres: number[]; wheel: number; wheelbase: number; bogie: BogieType; shape: BogieShape | null }[];
+  cars: { x0: number; length: number; nose: boolean; /** Nothing is seen below its sides. */ bare: boolean; /** One sees through beside what hangs there. */ open: boolean; mesh: string; vertices: number; quads: number; tris: number }[];
   bogies: number[];
+  /** Whether its seats stand along its sides. */
+  along: boolean;
+  /** A car's second bogie is its first turned round: those that are. */
+  turned: number[];
   /** Which of them carry collector shoes. */
   shoegear: boolean[];
   under: [number, number][];
@@ -36,6 +41,8 @@ export type SceneFile = {
   skirts: { x0: number; x1: number; joints: number[]; vents: [number, number, number, number][]; foot: number | null; notches: { at: number[]; w: number; h: number; color: string } | null }[];
   /** Cases under the floor (Car.cases), along the train. */
   cases: { x: number; w: number; h: number; color: string }[];
+  /** What hangs under the floor where it's measured (Car.hung), along the train; a colour of its own, or null for the underframe's. */
+  hung: (Omit<Hung, 'color' | 'what' | 'top'> & { top: number; color: string | null })[];
   /** Roof equipment, each with `top`, the roof's height beneath it. */
   roof: (RoofItem & { top: number })[];
   /** What closes the gaps between cars, where it isn't black bellows (ClassArt.closure). */
@@ -384,7 +391,7 @@ export function prepare(art: ClassArt, livery: Livery, dir: string): SceneFile {
   const all = carsOf(art);
   const behind = all.slice(1);
   const more = all.slice(2);
-  const cars = all.map(([c, x0], i) => ({ x0, length: c.length, nose: i === 0, tail: art.single, wells: c.wells })).map((car, i) => {
+  const cars = all.map(([c, x0], i) => ({ x0, length: c.length, nose: i === 0, tail: art.single, wells: c.wells, crown: c.crown, bare: !!c.bare, open: !!c.open })).map((car, i) => {
     const mesh = shell(art, form, car, firstWheel);
     const name = `car${i}`;
     writeMesh(join(dir, name), mesh);
@@ -423,29 +430,32 @@ export function prepare(art: ClassArt, livery: Livery, dir: string): SceneFile {
     ...(art.articulated ? [art.cab.length + (nextStart - art.cab.length) / 2] : []),
     ...more.flatMap(([c, x0]) => c.bogies.map((b) => x0 + b)),
   ];
+  const turned = carsOf(art).flatMap(([car, x0]) => (car.bogies.length > 1 ? [x0 + car.bogies[1]] : []));
   const shoegear = [
     ...art.cab.bogies.map(() => !!art.cab.shoegear),
     ...nextBogies.map(() => !!art.next.shoegear),
     ...(art.articulated ? [false] : []),
     ...more.flatMap(([c]) => c.bogies.map(() => !!c.shoegear)),
   ];
-  const own = { wheel: art.wheel, wheelbase: art.wheelbase, bogie: art.gear?.bogie ?? 'generic' };
+  const own = { wheel: art.wheel, wheelbase: art.wheelbase, bogie: art.gear?.bogie ?? 'generic', shape: art.gear?.shape ?? null };
   const { running } = art.next;
   const bogieSets = running
     ? [
         { ...own, centres: bogies.filter((b) => !nextBogies.includes(b)) },
-        { ...own, bogie: 'generic' as const, ...running, centres: nextBogies } as SceneFile['bogieSets'][number],
+        { ...own, bogie: 'generic' as const, shape: null, ...running, centres: nextBogies } as SceneFile['bogieSets'][number],
       ]
     : [{ ...own, centres: bogies }];
   const under = [
-    ...(art.cab.under ?? []).map(([a, b]) => [a, b] as [number, number]),
-    ...behind.flatMap(([c, x0]) => (c.under ?? []).map(([a, b]) => [x0 + a, x0 + b] as [number, number])),
+    ...(art.cab.hung ? [] : (art.cab.under ?? [])).map(([a, b]) => [a, b] as [number, number]),
+    ...behind.flatMap(([c, x0]) => (c.hung ? [] : (c.under ?? [])).map(([a, b]) => [x0 + a, x0 + b] as [number, number])),
   ];
   // Each item stands on the roof beneath it, down in a well where there is one.
-  const on = (car: Car, r: RoofItem) => roofAt(art.heights, car.wells ?? [], r.x + ('w' in r ? r.w / 2 : 0));
+  const on = (car: Car, r: RoofItem) => roofAt(art.heights, car.wells ?? [], r.x + ('w' in r ? r.w / 2 : 0), car.crown);
   const spansAt = (x0: number, spans: (readonly [number, number])[] = []) => spans.map(([a, b]) => [x0 + a, x0 + b] as const);
-  const placed = (r: RoofItem, x0: number): RoofItem =>
-    r.kind === 'cover' ? { ...r, x: x0 + r.x, slots: spansAt(x0, r.slots), grilles: spansAt(x0, r.grilles) } : { ...r, x: x0 + r.x };
+  const placed = (r: RoofItem, x0: number): RoofItem => {
+    if (r.kind === 'cover') return { ...r, x: x0 + r.x, slots: spansAt(x0, r.slots), grilles: spansAt(x0, r.grilles) };
+    return 'color' in r && r.color ? { ...r, x: x0 + r.x, color: colourOf(livery, r.color) } : { ...r, x: x0 + r.x };
+  };
   const roof = carsOf(art).flatMap(([car, x0]) => (car.roof ?? []).map((r) => ({ ...placed(r, x0), top: on(car, r) })));
   const tip = art.nose.profile[0];
   const coach: Livery = { ...livery, ...livery.coach };
@@ -463,6 +473,8 @@ export function prepare(art: ClassArt, livery: Livery, dir: string): SceneFile {
     bogieSets,
     cars,
     bogies,
+    along: art.along ?? false,
+    turned,
     shoegear,
     under,
     skirts: carsOf(art).flatMap(([car, x0]) =>
@@ -470,7 +482,19 @@ export function prepare(art: ClassArt, livery: Livery, dir: string): SceneFile {
         ? [{ x0, x1: x0 + car.length, joints: car.skirt.joints.map((x) => x0 + x), vents: car.skirt.vents.map(([a, b, lo, hi]) => [x0 + a, x0 + b, lo, hi] as [number, number, number, number]), foot: car.skirt.foot ?? null, notches: car.skirt.notches ? { ...car.skirt.notches, at: car.skirt.notches.at.map((x) => x0 + x) } : null }]
         : [],
     ),
-    cases: carsOf(art).flatMap(([car, x0]) => (car.cases ?? []).map((c) => ({ ...c, x: x0 + c.x, color: colourOf(livery, c.color ?? livery.under ?? '#2B2E33') }))),
+    cases: carsOf(art).flatMap(([car, x0]) => (car.hung ? [] : (car.cases ?? [])).map((c) => ({ ...c, x: x0 + c.x, color: colourOf(livery, c.color ?? livery.under ?? '#2B2E33') }))),
+    hung: carsOf(art).flatMap(([car, x0]) =>
+      (car.hung ?? []).map(({ what: _what, color, top, ...h }) => ({
+        ...h,
+        x: x0 + h.x,
+        top: top ?? art.heights.bottom + 0.03,
+        color: color ? colourOf(livery, color) : null,
+        ...(h.joints ? { joints: h.joints.map((x) => x0 + x) } : {}),
+        ...(h.vents ? { vents: h.vents.map(([a, b, lo, hi]) => [x0 + a, x0 + b, lo, hi] as const) } : {}),
+        ...(h.notches ? { notches: { ...h.notches, at: h.notches.at.map((x) => x0 + x) } } : {}),
+        ...(h.mesh ? { mesh: h.mesh.map(([a, b, lo, hi]) => [x0 + a, x0 + b, lo, hi] as const) } : {}),
+      })),
+    ),
     roof,
     gangways: behind.map(([, x0], i) => [all[i][1] + all[i][0].length, x0] as [number, number]),
     between: art.between ?? null,
@@ -485,7 +509,7 @@ export function prepare(art: ClassArt, livery: Livery, dir: string): SceneFile {
           span: art.closure.span ?? null,
           clear: art.closure.clear ?? 0,
           // The roof there, which may have dropped into a well.
-          top: Math.min(roofAt(art.heights, art.cab.wells ?? [], art.cab.length), roofAt(art.heights, art.next.wells ?? [], 0)),
+          top: Math.min(roofAt(art.heights, art.cab.wells ?? [], art.cab.length, art.cab.crown), roofAt(art.heights, art.next.wells ?? [], 0, art.next.crown)),
         }
       : null,
     ends: art.ends && !art.single ? { ...art.ends, half: form.width / 2, at: [[art.cab.length, -1], [nextStart, 1], [nextStart + art.next.length, -1]] } : null,
@@ -523,7 +547,7 @@ export function prepare(art: ClassArt, livery: Livery, dir: string): SceneFile {
     gear: {
       bogie: art.gear?.bogie ?? 'generic',
       coupler: art.gear?.coupler ?? 'generic',
-      axlebox: BOGIES[art.gear?.bogie ?? 'generic'].axlebox,
+      axlebox: art.gear?.shape?.axlebox?.coverZ ?? BOGIES[art.gear?.bogie ?? 'generic'].axlebox,
       under: art.gear?.under ?? 'electric',
       shoes: art.gear?.shoes ?? false,
       skirts: art.gear?.skirts ?? false,

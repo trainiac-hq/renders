@@ -158,6 +158,121 @@
      "w": 0.13,
      "h": 0.09
     }
+   ],
+   "hung": [
+    {
+     "kind": "panel",
+     "x": 5.25,
+     "w": 2.3,
+     "foot": 0.88,
+     "top": 1.04,
+     "in": 0.08,
+     "color": "#4A433C"
+    },
+    {
+     "kind": "case",
+     "x": 5.75,
+     "w": 0.54,
+     "foot": 0.43,
+     "top": 0.82,
+     "in": 0.27,
+     "color": "#6A5E54",
+     "doors": 0
+    },
+    {
+     "kind": "case",
+     "x": 6.45,
+     "w": 1.81,
+     "foot": 0.42,
+     "top": 0.82,
+     "in": 0.6,
+     "doors": 0
+    },
+    {
+     "kind": "case",
+     "x": 8.42,
+     "w": 1.16,
+     "foot": 0.375,
+     "in": 0.32,
+     "color": "#6A5E54",
+     "doors": 1
+    },
+    {
+     "kind": "rail",
+     "x": 9.63,
+     "w": 0.62,
+     "foot": 0.46,
+     "top": 0.85,
+     "in": 0.35
+    },
+    {
+     "kind": "case",
+     "x": 10.7,
+     "w": 0.53,
+     "foot": 0.49,
+     "top": 0.86,
+     "in": 0.3,
+     "color": "#6A5E54",
+     "doors": 0
+    },
+    {
+     "kind": "case",
+     "x": 11.87,
+     "w": 0.87,
+     "foot": 0.375,
+     "top": 0.87,
+     "in": 0.29,
+     "color": "#6A5E54",
+     "doors": 0
+    },
+    {
+     "kind": "case",
+     "x": 12.97,
+     "w": 0.54,
+     "foot": 0.45,
+     "top": 0.79,
+     "in": 0.34,
+     "color": "#574C44",
+     "doors": 0
+    },
+    {
+     "kind": "case",
+     "x": 13.51,
+     "w": 1.54,
+     "foot": 0.43,
+     "top": 0.83,
+     "in": 0.3,
+     "color": "#6A5E54",
+     "doors": 0
+    },
+    {
+     "kind": "mesh",
+     "x": 13.98,
+     "w": 0.7,
+     "foot": 0.46,
+     "top": 0.81,
+     "in": 0.295,
+     "color": "#4D443D"
+    },
+    {
+     "kind": "case",
+     "x": 15.3,
+     "w": 0.46,
+     "foot": 0.44,
+     "top": 0.82,
+     "in": 0.24,
+     "color": "#6A5E54",
+     "doors": 0
+    },
+    {
+     "kind": "panel",
+     "x": 15.35,
+     "w": 2.3,
+     "foot": 0.88,
+     "top": 1.04,
+     "in": 0.08,
+     "color": "#4A433C"
+    }
    ]
   },
   "next": {
@@ -5578,6 +5693,7 @@
   }
  },
  "trace": {
-  "liveries": "Each operator's palette and marks are those of its measured classes (classes/<code>/spec.json)."
+  "liveries": "Each operator's palette and marks are those of its measured classes (classes/<code>/spec.json).",
+  "cab.hung": "the 377's, the commonest of the modern units, set out between this one's bogies"
  }
 }

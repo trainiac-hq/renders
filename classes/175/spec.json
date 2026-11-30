@@ -4,9 +4,9 @@
  "method": "175112 at Truro (right) and 175011 at Newton Abbot (left) solved together (b175.py): the rails under both, and the 180's windows (one body: 1.565 long at 1.932, frames to 2.87); rms 1 to 2 px",
  "model": {
   "heights": {
-   "bottom": 1.14,
-   "cantrail": 3.42,
-   "roof": 3.75,
+   "bottom": 1.03,
+   "cantrail": 3.37,
+   "roof": 3.78,
    "window": [
     2.107,
     2.865
@@ -119,16 +119,41 @@
    ],
    "roof": [
     {
-     "kind": "pod",
-     "x": 4.6,
-     "w": 5.0,
-     "h": 0.05
+     "kind": "block",
+     "x": 4.2,
+     "w": 0.95,
+     "z": [
+      -0.25,
+      0.25
+     ],
+     "h": 0.05,
+     "color": "#1C1C1E",
+     "near": true
     },
     {
-     "kind": "pod",
-     "x": 12.5,
-     "w": 5.0,
-     "h": 0.05
+     "kind": "block",
+     "x": 5.6,
+     "w": 2.9,
+     "z": [
+      -0.6,
+      0.6
+     ],
+     "h": 0.07,
+     "color": "#4A4B4E",
+     "near": true,
+     "lean": 0.3
+    },
+    {
+     "kind": "block",
+     "x": 22.4,
+     "w": 1.2,
+     "z": [
+      -0.25,
+      0.25
+     ],
+     "h": 0.05,
+     "color": "#1C1C1E",
+     "near": true
     }
    ],
    "sills": [
@@ -149,6 +174,115 @@
      "to": 1.2,
      "foot": 1.0,
      "color": "body"
+    }
+   ],
+   "hung": [
+    {
+     "kind": "skirt",
+     "x": 5.75,
+     "w": 11.65,
+     "foot": 0.37,
+     "color": "#7A654E",
+     "lean": 0.16,
+     "curved": true,
+     "joints": [
+      7.45,
+      10.2,
+      13.1,
+      14.75
+     ],
+     "mesh": [
+      [
+       7.5,
+       8.45,
+       0.48,
+       0.93
+      ],
+      [
+       11.5,
+       12.55,
+       0.42,
+       0.93
+      ],
+      [
+       13.3,
+       13.95,
+       0.82,
+       0.93
+      ],
+      [
+       14.15,
+       14.75,
+       0.82,
+       0.93
+      ],
+      [
+       15.3,
+       15.85,
+       0.84,
+       0.94
+      ],
+      [
+       16.0,
+       16.5,
+       0.84,
+       0.94
+      ]
+     ]
+    },
+    {
+     "kind": "case",
+     "x": 6.8,
+     "w": 0.13,
+     "foot": 0.75,
+     "top": 0.9,
+     "in": 0.01,
+     "color": "#2A231C",
+     "doors": 0
+    },
+    {
+     "kind": "case",
+     "x": 7.2,
+     "w": 0.16,
+     "foot": 0.78,
+     "top": 0.92,
+     "in": 0.01,
+     "color": "#2A231C",
+     "doors": 0
+    },
+    {
+     "kind": "case",
+     "x": 8.7,
+     "w": 1.1,
+     "foot": 0.42,
+     "top": 0.93,
+     "in": 0.05,
+     "color": "#8B7A5E",
+     "doors": 0,
+     "what": "opening in the skirt with a pale box set in it",
+     "lean": 0.16
+    },
+    {
+     "kind": "case",
+     "x": 9.42,
+     "w": 0.38,
+     "foot": 0.45,
+     "top": 0.93,
+     "in": 0.04,
+     "color": "#2A1F16",
+     "doors": 0,
+     "what": "its black rear end",
+     "lean": 0.16
+    },
+    {
+     "kind": "case",
+     "x": 10.33,
+     "w": 0.11,
+     "foot": 0.79,
+     "top": 0.93,
+     "in": 0.01,
+     "color": "#2A231C",
+     "doors": 0
     }
    ]
   },
@@ -233,6 +367,20 @@
      5.2,
      17.8
     ]
+   ],
+   "roof": [
+    {
+     "kind": "block",
+     "x": 0.5,
+     "w": 1.2,
+     "z": [
+      -0.25,
+      0.25
+     ],
+     "h": 0.05,
+     "color": "#1C1C1E",
+     "near": true
+    }
    ]
   },
   "nose": {
@@ -289,19 +437,19 @@
     ],
     [
      0.68,
-     3.45
+     3.453
     ],
     [
      0.92,
-     3.6
+     3.616
     ],
     [
      1.35,
-     3.7
+     3.725
     ],
     [
      2.2,
-     3.75,
+     3.78,
      1
     ]
    ]
@@ -2961,7 +3109,10 @@
  "trace": {
   "side": "door, cab door, panel, windows 3 cm up, 8 cm along at the front; further back by the window pitch",
   "face": "m from pairs (1 cm), x 3 cm",
-  "unsure": "the nose's tip 0.2 m, the second door and the rear bogie (0.3), the roof, the next car (the 180's)"
+  "unsure": "the nose's tip 0.2 m, the second door and the rear bogie (0.3), the roof, the next car (the 180's)",
+  "cab.hung": "175003 at Wrexham, left, solved on eight windows (175-003-ATW-Coradia-unit*, 3218 px, 1.7 px). Sure to 0.2 m along, 0.04 m up",
+  "cab.roof": "175003 at Wrexham, left, solved (175-003-ATW-Coradia-unit*). Sure to 0.4 m along, 0.02 m up",
+  "heights.bottom": "175003 at Wrexham, solved and laid flat: the paint goes down to 1.03 the whole car. Sure to 0.03 m"
  },
  "views": {},
  "pairs": []

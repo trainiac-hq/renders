@@ -1,7 +1,7 @@
 import type { Livery } from '../model/types';
 import { fracOf } from '../model/spec';
 import spec700 from '../classes/700/spec.json';
-import { cityDome, citySlashes } from './shared';
+import { cityDome, citySlashes, drawn } from './shared';
 
 /**
  * Thameslink on the 700 as measured (classes/700/spec.json, livery): a
@@ -12,7 +12,7 @@ import { cityDome, citySlashes } from './shared';
 function thameslink700(): Livery {
   const l = spec700.model.livery;
   const h = spec700.model.heights;
-  const f = fracOf(h.bottom, h.cantrail);
+  const f = drawn(fracOf(h.bottom, h.cantrail));
   return {
     // Logos and wordmarks, measured: the spec's model.livery.branding.
     branding: l.branding as unknown as Livery['branding'],

@@ -12,12 +12,13 @@
  "model": {
   "heights": {
    "bottom": 0.97,
-   "cantrail": 3.41,
-   "roof": 3.76,
+   "cantrail": 3.38,
+   "roof": 3.8,
    "window": [
     1.9,
     2.785
-   ]
+   ],
+   "well": 3.58
   },
   "wheel": 0.84,
   "wheelbase": 2.25,
@@ -129,16 +130,80 @@
    ],
    "roof": [
     {
-     "kind": "pod",
-     "x": 2.6,
-     "w": 4.0,
-     "h": 0.09
+     "kind": "block",
+     "x": 1.55,
+     "w": 1.45,
+     "z": [
+      -0.7,
+      0.7
+     ],
+     "h": 0.26,
+     "color": "#4A4D50",
+     "near": true
     },
     {
-     "kind": "pod",
-     "x": 12.3,
-     "w": 3.2,
-     "h": 0.09
+     "kind": "block",
+     "x": 2.27,
+     "w": 0.68,
+     "z": [
+      0.69,
+      0.715
+     ],
+     "h": 0.22,
+     "color": "#1C1E20"
+    },
+    {
+     "kind": "plate",
+     "x": 9.3,
+     "w": 4.0,
+     "z": [
+      -1.0,
+      1.0
+     ],
+     "h": 0.07,
+     "near": true
+    },
+    {
+     "kind": "plate",
+     "x": 8.95,
+     "w": 0.35,
+     "z": [
+      -1.0,
+      1.0
+     ],
+     "h": 0.032,
+     "color": "#1E1F21",
+     "near": true
+    },
+    {
+     "kind": "plate",
+     "x": 9.6,
+     "w": 3.4,
+     "z": [
+      1.01,
+      1.06
+     ],
+     "h": 0.02,
+     "color": "#1E1F21"
+    },
+    {
+     "kind": "plate",
+     "x": 10.9,
+     "w": 0.8,
+     "z": [
+      -0.25,
+      0.25
+     ],
+     "h": 0.076,
+     "color": "#26282B",
+     "near": true
+    },
+    {
+     "kind": "drum",
+     "x": 6.6,
+     "w": 0.4,
+     "z": 0,
+     "h": 0.04
     }
    ],
    "under": [
@@ -382,7 +447,184 @@
     "h": 0.09,
     "color": "#26221F",
     "on": "leaf"
-   }
+   },
+   "hung": [
+    {
+     "kind": "case",
+     "x": 1.45,
+     "w": 0.12,
+     "foot": 0.29,
+     "top": 0.82,
+     "in": 0.06,
+     "color": "#3D3F42",
+     "doors": 0,
+     "what": "step frame's front post"
+    },
+    {
+     "kind": "rail",
+     "x": 1.55,
+     "w": 0.95,
+     "foot": 0.58,
+     "top": 0.62,
+     "in": 0.06,
+     "color": "#8B7A4A",
+     "what": "upper tread"
+    },
+    {
+     "kind": "rail",
+     "x": 1.55,
+     "w": 0.75,
+     "foot": 0.29,
+     "top": 0.34,
+     "in": 0.06,
+     "color": "#8B7A4A",
+     "what": "lower tread"
+    },
+    {
+     "kind": "rail",
+     "x": 1.7,
+     "w": 0.4,
+     "foot": 0.88,
+     "top": 0.91,
+     "in": 0.0,
+     "color": "#8B7A4A",
+     "what": "third tread, in the sole's recess"
+    },
+    {
+     "kind": "case",
+     "x": 2.38,
+     "w": 0.07,
+     "foot": 0.35,
+     "top": 0.82,
+     "in": 0.06,
+     "color": "#3D3F42",
+     "doors": 0,
+     "what": "rear post (it slants back upwards)"
+    },
+    {
+     "kind": "case",
+     "x": 5.25,
+     "w": 0.25,
+     "foot": 0.46,
+     "top": 0.55,
+     "in": 0.3,
+     "doors": 0
+    },
+    {
+     "kind": "case",
+     "x": 5.72,
+     "w": 0.6,
+     "foot": 0.58,
+     "top": 0.93,
+     "in": 0.15,
+     "color": "#857560",
+     "doors": 1,
+     "what": "pale box"
+    },
+    {
+     "kind": "case",
+     "x": 6.45,
+     "w": 1.1,
+     "foot": 0.37,
+     "in": 0.12,
+     "color": "#857560",
+     "doors": 1,
+     "what": "tall case"
+    },
+    {
+     "kind": "case",
+     "x": 7.37,
+     "w": 0.34,
+     "foot": 0.6,
+     "top": 0.78,
+     "in": 0.02,
+     "color": "#857560",
+     "doors": 0,
+     "what": "small box standing out of its rear end"
+    },
+    {
+     "kind": "case",
+     "x": 7.98,
+     "w": 1.67,
+     "foot": 0.4,
+     "in": 0.1,
+     "color": "#6F6A66",
+     "doors": 0,
+     "what": "tank, quite plain, blue-grey, a pale filler at 8.6"
+    },
+    {
+     "kind": "case",
+     "x": 9.78,
+     "w": 0.18,
+     "foot": 0.47,
+     "top": 0.78,
+     "in": 0.12,
+     "color": "#A8A496",
+     "doors": 0,
+     "what": "small pale box with a label"
+    },
+    {
+     "kind": "engine",
+     "x": 10.0,
+     "w": 3.4,
+     "foot": 0.45,
+     "top": 0.95,
+     "in": 0.5,
+     "what": "engine, deep in the dark"
+    },
+    {
+     "kind": "case",
+     "x": 13.5,
+     "w": 1.45,
+     "foot": 0.34,
+     "in": 0.06,
+     "color": "#8C7A62",
+     "doors": 1,
+     "what": "cooler group: plain front part, a dark handle slot at 14.25"
+    },
+    {
+     "kind": "mesh",
+     "x": 14.97,
+     "w": 0.75,
+     "foot": 0.34,
+     "in": 0.06,
+     "color": "#8C7A62",
+     "what": "dark grille in its frame"
+    },
+    {
+     "kind": "mesh",
+     "x": 15.92,
+     "w": 0.8,
+     "foot": 0.34,
+     "in": 0.06,
+     "color": "#8C7A62"
+    },
+    {
+     "kind": "case",
+     "x": 16.75,
+     "w": 1.0,
+     "foot": 0.34,
+     "in": 0.06,
+     "color": "#8C7A62",
+     "doors": 1
+    },
+    {
+     "kind": "case",
+     "x": 17.85,
+     "w": 0.4,
+     "foot": 0.62,
+     "in": 0.1,
+     "color": "#8C7A62",
+     "doors": 0,
+     "what": "small box ahead of the second bogie"
+    }
+   ],
+   "wells": [
+    [
+     2.0,
+     2.95
+    ]
+   ]
   },
   "next": {
    "length": 23.35,
@@ -476,16 +718,50 @@
    ],
    "roof": [
     {
-     "kind": "pod",
-     "x": 3.3,
-     "w": 2.4,
-     "h": 0.09
+     "kind": "plate",
+     "x": 7.7,
+     "w": 3.7,
+     "z": [
+      -1.0,
+      1.0
+     ],
+     "h": 0.07,
+     "near": true
     },
     {
-     "kind": "pod",
-     "x": 11.5,
-     "w": 3.2,
-     "h": 0.09
+     "kind": "plate",
+     "x": 7.35,
+     "w": 0.35,
+     "z": [
+      -1.0,
+      1.0
+     ],
+     "h": 0.032,
+     "color": "#1E1F21",
+     "near": true
+    },
+    {
+     "kind": "plate",
+     "x": 8.0,
+     "w": 3.1,
+     "z": [
+      1.01,
+      1.06
+     ],
+     "h": 0.02,
+     "color": "#1E1F21"
+    },
+    {
+     "kind": "plate",
+     "x": 9.15,
+     "w": 0.8,
+     "z": [
+      -0.25,
+      0.25
+     ],
+     "h": 0.076,
+     "color": "#26282B",
+     "near": true
     }
    ],
    "under": [
@@ -586,13 +862,13 @@
   "nose": {
    "profile": [
     [
-     1.0,
-     0.3,
+     1.45,
+     0.51,
      1
     ],
     [
      0.0,
-     0.62,
+     0.51,
      1
     ],
     [
@@ -601,15 +877,15 @@
     ],
     [
      0.08,
-     3.45
+     3.455
     ],
     [
      0.35,
-     3.693
+     3.725
     ],
     [
      1.55,
-     3.76,
+     3.8,
      1
     ]
    ]
@@ -626,8 +902,8 @@
    "squareness": 4,
    "glazing": "bonded",
    "chin": {
-    "to": 1.65,
-    "ramp": 0.6
+    "to": 1.9,
+    "ramp": 1.9
    }
   },
   "face": {
@@ -1174,6 +1450,15 @@
    "kind": "moulding",
    "color": "#17181A",
    "gap": 0.05
+  },
+  "plough": {
+   "top": 0.7,
+   "bottom": 0.34,
+   "halfWidth": 1.1,
+   "ahead": 1.25,
+   "sides": 0.6,
+   "rake": 0.05,
+   "color": "#333536"
   }
  },
  "trace": {
@@ -1184,7 +1469,10 @@
   "next": "dia from 916: doors 1129-1182, 1515-1568; windows 954-985 ... 1649-1694; wheels 989-1010/1061-1082, 1615-1636/1687-1708",
   "livery": "196002 (Wolverhampton, 2024) and the WMR 196/0 diagram agree: the body dark plum (diagram #57007F; photo darker, by eye #46203F), the cab end orange back past the cab door to an edge leaning back (dia row 50: 117 px = 2.87 m, row 75: 132 px = 3.28 m), orange doors, orange car ends (dia 846 px on car 1: 22.62 m; car 2 to 1.22 m from its front and from 22.87 m), the windows plain black; 196114 (2025) reads the same in other light (my first reading, orange all over, was wrong)",
   "livery (2026-11-29)": "196105 (the hero's own angle) and WMR's drawings: a black band the height of the windows from the crew door to the car's end broken only by the doors, orange ends breaking into plum in diamonds, the wordmark with its diamonds between the doors, a dark cab side window, silver hand rails, a black gangway, grey skirt and roof.",
-  "places (2026-11-29)": "196105 (New Street, April 2026) lies at the hero's own angle; fitted through the car's ends and doors (px = (65.7x+192.4)/(0.0436x+1), 5 px): crew door 2.05-2.85 m, cab side window 1.45-1.88, the emblem at 1.7 m, black bays 3.45-6.1, 8.2-16.4 and 18.4-23.5, diamonds 3.85-4.6 and 20.9-21.6, the wordmark 10.9-13.5."
+  "places (2026-11-29)": "196105 (New Street, April 2026) lies at the hero's own angle; fitted through the car's ends and doors (px = (65.7x+192.4)/(0.0436x+1), 5 px): crew door 2.05-2.85 m, cab side window 1.45-1.88, the emblem at 1.7 m, black bays 3.45-6.1, 8.2-16.4 and 18.4-23.5, diamonds 3.85-4.6 and 20.9-21.6, the wordmark 10.9-13.5.",
+  "cab.hung": "196002 at Wolverhampton (); 195107 for the places. Sure to 0.06 m along, 0.03 m up",
+  "cab.roof": "195107 at Leeds, left, solved (3 px of 400 a metre near the front); 195126 from above, 195015 at Lincoln, 196114 at Codsall from above; 197006 (), left, from a little above, solved at 0.83 px of 130 a metre: slab 9.1 to 13.3. Sure to 0.2 m along, 0.03 m up",
+  "nose.profile (valance)": "197003 at Chester, right, laid flat: its foot is lowest at the tip (0.51) and rises to 0.765 at 1.45. Sure to 0.04 m"
  },
  "views": {}
 }

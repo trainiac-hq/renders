@@ -217,6 +217,108 @@
      "h": 0.15,
      "color": "#E3C63A"
     }
+   ],
+   "hung": [
+    {
+     "kind": "panel",
+     "x": 0.3,
+     "w": 1.4,
+     "foot": 0.75,
+     "top": 1.06,
+     "in": 0.1,
+     "color": "#6E6454",
+     "what": "the plate behind the ribbed skirts, brown-grey, three round holes 0.13 across at 0.7, 1.1 and 1.5, 0.96 up"
+    },
+    {
+     "kind": "rail",
+     "x": 2.2,
+     "w": 0.16,
+     "foot": 0.52,
+     "top": 0.9,
+     "in": 0.15,
+     "color": "#7A7060",
+     "what": "a plate on edge (a step bracket)"
+    },
+    {
+     "kind": "case",
+     "x": 6.15,
+     "w": 0.45,
+     "foot": 0.55,
+     "top": 0.76,
+     "in": 0.3,
+     "color": "#7A7060",
+     "doors": 0
+    },
+    {
+     "kind": "drum",
+     "x": 7.55,
+     "w": 0.65,
+     "foot": 0.42,
+     "top": 0.88,
+     "in": 0.3,
+     "color": "#6A6152",
+     "what": "the compressor, round, a yellow mark in its middle (7.95, 0.67)"
+    },
+    {
+     "kind": "case",
+     "x": 8.9,
+     "w": 0.42,
+     "foot": 0.5,
+     "top": 0.95,
+     "in": 0.2,
+     "color": "#7A7060",
+     "doors": 0
+    },
+    {
+     "kind": "case",
+     "x": 9.4,
+     "w": 0.5,
+     "foot": 0.5,
+     "top": 0.95,
+     "in": 0.2,
+     "color": "#7A7060",
+     "doors": 0,
+     "what": "two small yellow labels at 9.65"
+    },
+    {
+     "kind": "case",
+     "x": 10.05,
+     "w": 0.45,
+     "foot": 0.5,
+     "top": 0.95,
+     "in": 0.2,
+     "color": "#7A7060",
+     "doors": 0,
+     "what": "a small yellow label"
+    },
+    {
+     "kind": "rail",
+     "x": 10.5,
+     "w": 1.65,
+     "foot": 0.5,
+     "top": 0.9,
+     "in": 0.28,
+     "what": "hoses and cocks, yellow and white taps at 11.6 and 11.9"
+    },
+    {
+     "kind": "case",
+     "x": 12.65,
+     "w": 1.23,
+     "foot": 0.5,
+     "top": 0.96,
+     "in": 0.2,
+     "color": "#7F7565",
+     "doors": 0,
+     "what": "the longest plain case"
+    },
+    {
+     "kind": "rail",
+     "x": 13.92,
+     "w": 0.18,
+     "foot": 0.5,
+     "top": 0.9,
+     "in": 0.22
+    }
    ]
   },
   "next": {
@@ -1796,7 +1898,8 @@
   "model.heights": "Doors 1.155-3.215, side's top about 3.25, navy up to 3.52 on the shoulder, roof 3.77.",
   "model.nose.profile": "The face's plane from five pairs seen in all three photographs: 0.369 back at 1.585 up, 0.413 at 1.889, 0.433 at 2.127, 0.461 at 2.25, 0.581 at 3.19 (0.132 back per metre up); dome's crown 3.757 at 0.6-0.9.",
   "model.face": "Vauxhall and Staines on that plane, agreeing within 1.5 cm: screens 0.53-1.155 out, 2.25-3.19 up, yellow 0.515-1.17, 1.473-2.122, strip out to 1.277, lamps (1.030, 1.893) and (0.974, 1.588), gangway box 0.48 either side, 1.10-3.488, its door 0.325 (0.283 at the top), yellow 1.486-3.187.",
-  "liveries.SW": "Nine Elms on the side's surface: slash (15.05, 3.53) to (13.11, 1.42), strip's top 1.425 (second car 1.465), yellow lines 1.115-1.175 and 3.195-3.25 from 2.75, door 1's yellow frame and flag, door 2's blue header, wordmark 8.09-12.05 by 1.466-1.867. The palette is South Western's as the 450's."
+  "liveries.SW": "Nine Elms on the side's surface: slash (15.05, 3.53) to (13.11, 1.42), strip's top 1.425 (second car 1.465), yellow lines 1.115-1.175 and 3.195-3.25 from 2.75, door 1's yellow frame and flag, door 2's blue header, wordmark 8.09-12.05 by 1.466-1.867. The palette is South Western's as the 450's.",
+  "cab.hung": "20240625-SWR-458415-WAT.jpg. Sure to 0.1 m along, 0.03 m up"
  },
  "views": {},
  "pairs": []

@@ -6,7 +6,7 @@ import spec375 from '../classes/375/spec.json';
 import spec376 from '../classes/376/spec.json';
 import spec377 from '../classes/377/spec.json';
 import spec707 from '../classes/707/spec.json';
-import { cityDome, YELLOW } from './shared';
+import { cityDome, drawn, YELLOW } from './shared';
 import { cabSeams, electrostarBranding, type SpecLogo } from './electrostar';
 import { liveryOf } from '../classes/bremu';
 import spec465 from '../classes/465/spec.json';
@@ -90,7 +90,7 @@ function southeastern376(): Livery {
 function southeastern707(): Livery {
   const l = spec707.model.livery;
   const h = spec707.model.heights;
-  const f = fracOf(h.bottom, h.cantrail);
+  const f = drawn(fracOf(h.bottom, h.cantrail));
   return {
     // Logos and wordmarks, measured: the spec's model.livery.branding.
     branding: l.branding as unknown as Livery['branding'],

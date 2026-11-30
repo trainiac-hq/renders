@@ -123,16 +123,70 @@
    ],
    "roof": [
     {
-     "kind": "pod",
-     "x": 4.6,
-     "w": 2.0,
-     "h": 0.02
+     "kind": "plate",
+     "x": 3.6,
+     "w": 0.95,
+     "y": [
+      3.645,
+      3.675
+     ],
+     "h": 0.008,
+     "color": "#1B1C1E"
     },
     {
-     "kind": "pod",
-     "x": 9.5,
-     "w": 1.6,
-     "h": 0.02
+     "kind": "plate",
+     "x": 4.7,
+     "w": 0.9,
+     "y": [
+      3.69,
+      3.8
+     ],
+     "h": 0.008,
+     "color": "#5A5C5F"
+    },
+    {
+     "kind": "plate",
+     "x": 4.6,
+     "w": 0.9,
+     "y": [
+      3.735,
+      3.75
+     ],
+     "h": 0.008,
+     "color": "#1B1C1E"
+    },
+    {
+     "kind": "plate",
+     "x": 6.1,
+     "w": 0.5,
+     "y": [
+      3.81,
+      3.83
+     ],
+     "h": 0.008,
+     "color": "#1B1C1E"
+    },
+    {
+     "kind": "plate",
+     "x": 12.7,
+     "w": 0.8,
+     "y": [
+      3.645,
+      3.675
+     ],
+     "h": 0.008,
+     "color": "#1B1C1E"
+    },
+    {
+     "kind": "plate",
+     "x": 16.1,
+     "w": 0.7,
+     "y": [
+      3.645,
+      3.675
+     ],
+     "h": 0.008,
+     "color": "#1B1C1E"
     }
    ],
    "blisters": [
@@ -3236,7 +3290,8 @@
   "form": "Surface fitted to 44 points, 3 cm or better over the nose but for the cone's crease (12 cm, a real edge the smooth surface rounds off). Three pictures agree on the cab window to 3 cm on it.",
   "heights": "Window 2.06 to 2.715 m, 9 cm lower than the AT300's against the doors; orange line 3.243 at the cab door, 3.275 taken along the side (3.23 to 3.28 read).",
   "bogies, next, roof": "By the AT300's pattern: not measured.",
-  "unsure": "x along the side +-3 per cent beyond the second window, second car, roof, colours of the plum (from near black under cloud to #6E4161 in sun; the operator's own #4D2340 is used, a little redder)."
+  "unsure": "x along the side +-3 per cent beyond the second window, second car, roof, colours of the plum (from near black under cloud to #6E4161 in sun; the operator's own #4D2340 is used, a little redder).",
+  "cab.roof": "810020 at Derby (Derby-EMR-810020-test-train.JPG), solved on seven windows at 1.0 px, laid flat at 355 px a metre. Sure to 0.2 m along, 0.03 m up"
  },
  "views": {},
  "pairs": []

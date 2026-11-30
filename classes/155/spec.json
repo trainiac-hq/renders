@@ -290,6 +290,239 @@
      "h": 0.09,
      "color": "#2A2B2E"
     }
+   ],
+   "hung": [
+    {
+     "kind": "rail",
+     "x": 2.3,
+     "w": 0.55,
+     "foot": 0.8,
+     "top": 0.85,
+     "in": 0.1,
+     "what": "guard frame beside the first bogie"
+    },
+    {
+     "kind": "rail",
+     "x": 2.3,
+     "w": 0.55,
+     "foot": 0.37,
+     "top": 0.42,
+     "in": 0.1
+    },
+    {
+     "kind": "rail",
+     "x": 2.3,
+     "w": 0.55,
+     "foot": 0.6,
+     "top": 0.64,
+     "in": 0.1
+    },
+    {
+     "kind": "case",
+     "x": 2.3,
+     "w": 0.06,
+     "foot": 0.37,
+     "top": 0.85,
+     "in": 0.1,
+     "doors": 0
+    },
+    {
+     "kind": "case",
+     "x": 2.79,
+     "w": 0.06,
+     "foot": 0.37,
+     "top": 0.85,
+     "in": 0.1,
+     "doors": 0
+    },
+    {
+     "kind": "drum",
+     "x": 5.22,
+     "w": 0.42,
+     "foot": 0.5,
+     "top": 0.92,
+     "in": 0.3
+    },
+    {
+     "kind": "case",
+     "x": 6.32,
+     "w": 0.6,
+     "foot": 0.4,
+     "top": 0.87,
+     "in": 0.35,
+     "color": "#453F39",
+     "doors": 1,
+     "what": "dark case"
+    },
+    {
+     "kind": "case",
+     "x": 7.05,
+     "w": 1.53,
+     "foot": 0.33,
+     "top": 0.95,
+     "in": 0.3,
+     "color": "#6D6355",
+     "doors": 2,
+     "what": "fuel tank and case, the biggest plain thing"
+    },
+    {
+     "kind": "drum",
+     "x": 8.78,
+     "w": 0.4,
+     "foot": 0.45,
+     "top": 0.85,
+     "in": 0.3
+    },
+    {
+     "kind": "case",
+     "x": 9.32,
+     "w": 0.55,
+     "foot": 0.28,
+     "top": 0.83,
+     "in": 0.28,
+     "color": "#5E564C",
+     "doors": 1
+    },
+    {
+     "kind": "engine",
+     "x": 10.9,
+     "w": 3.0,
+     "foot": 0.32,
+     "top": 0.75,
+     "in": 0.45
+    },
+    {
+     "kind": "silencer",
+     "x": 14.0,
+     "w": 0.45,
+     "foot": 0.5,
+     "top": 0.74,
+     "in": 0.25,
+     "color": "#8A5A4C",
+     "what": "elbow before the silencer"
+    },
+    {
+     "kind": "silencer",
+     "x": 14.45,
+     "w": 1.1,
+     "foot": 0.38,
+     "top": 0.82,
+     "in": 0.2,
+     "color": "#966052",
+     "what": "fat rusty silencer"
+    },
+    {
+     "kind": "rail",
+     "x": 15.55,
+     "w": 1.45,
+     "foot": 0.5,
+     "top": 0.62,
+     "in": 0.3,
+     "color": "#7C5346",
+     "what": "its tail pipe, rising to the floor at 17"
+    },
+    {
+     "kind": "drum",
+     "x": 17.08,
+     "w": 0.42,
+     "foot": 0.43,
+     "top": 0.84,
+     "in": 0.25
+    }
+   ],
+   "roof": [
+    {
+     "kind": "block",
+     "x": 1.9,
+     "w": 0.49,
+     "z": [
+      -0.3,
+      0.3
+     ],
+     "h": 0.07,
+     "color": "#2D2D2E",
+     "near": true
+    },
+    {
+     "kind": "drum",
+     "x": 2.5,
+     "w": 0.1,
+     "z": 0,
+     "h": 0.15,
+     "color": "#B5B5B5"
+    },
+    {
+     "kind": "block",
+     "x": 3.05,
+     "w": 0.48,
+     "z": [
+      -0.3,
+      0.3
+     ],
+     "h": 0.06,
+     "color": "#2D2D2E",
+     "near": true
+    },
+    {
+     "kind": "block",
+     "x": 4.45,
+     "w": 0.35,
+     "z": [
+      -0.3,
+      0.3
+     ],
+     "h": 0.06,
+     "color": "#2D2D2E",
+     "near": true
+    },
+    {
+     "kind": "drum",
+     "x": 7.5,
+     "w": 0.3,
+     "z": -0.35,
+     "h": 0.06,
+     "color": "#2B2B2C"
+    },
+    {
+     "kind": "drum",
+     "x": 9.0,
+     "w": 0.3,
+     "z": 0.35,
+     "h": 0.06,
+     "color": "#2B2B2C"
+    },
+    {
+     "kind": "drum",
+     "x": 12.0,
+     "w": 0.3,
+     "z": -0.35,
+     "h": 0.07,
+     "color": "#2B2B2C"
+    },
+    {
+     "kind": "drum",
+     "x": 13.0,
+     "w": 0.3,
+     "z": 0.35,
+     "h": 0.07,
+     "color": "#2B2B2C"
+    },
+    {
+     "kind": "drum",
+     "x": 15.8,
+     "w": 0.3,
+     "z": 0.35,
+     "h": 0.07,
+     "color": "#2B2B2C"
+    },
+    {
+     "kind": "drum",
+     "x": 15.9,
+     "w": 0.3,
+     "z": -0.35,
+     "h": 0.07,
+     "color": "#2B2B2C"
+    }
    ]
   },
   "next": {
@@ -417,7 +650,25 @@
       19.678
      ]
     ]
-   }
+   },
+   "roof": [
+    {
+     "kind": "drum",
+     "x": 6.5,
+     "w": 0.3,
+     "z": 0.35,
+     "h": 0.07,
+     "color": "#2B2B2C"
+    },
+    {
+     "kind": "drum",
+     "x": 9.5,
+     "w": 0.3,
+     "z": -0.35,
+     "h": 0.07,
+     "color": "#2B2B2C"
+    }
+   ]
   },
   "nose": {
    "profile": [
@@ -481,7 +732,7 @@
    "setback": [
     [
      0.5,
-     0.22
+     0.05
     ]
    ],
    "squareness": 5,
@@ -1115,7 +1366,10 @@
   "model.nose.profile.lower": "below the body: the diagrams (150 dia2, 153, 155, 156) draw the cab face flat and vertical down to its lowest painted item, with the headstock, coupler and snowplough under it; there is no sloping chin (the old flatProfile slanted back from 1.05 to 0.55 m at 0.25 m). Now the face runs straight down to 0.860 m (the lowest face item measured head-on) and steps back 6 cm to 0.820, the coupler and plough below as the pipeline draws them",
   "liveries.branding.next": "the second car is a mirrored driving car: branding repeated at the mirrored position (length minus x), not measured on that car",
   "model.plough": "the side diagram draws a black plough under the face (153, 155, 156 diagrams, nose crops): its blade from just under the face down to 0.36 m (155 diagram rows 349-439 at 117.7 px/m from rail row 481), its front about 0.06-0.12 m ahead of the face; its width and V not seen side-on: the 150's half-width 1.19 used. Black as drawn",
-  "model (2026-11-29)": "155341, 155346: the sole hangs to the axleboxes' tops (1.02 m, as the 156), no crew door, an upright cab side window, toplights with pale bars."
+  "model (2026-11-29)": "155341, 155346: the sole hangs to the axleboxes' tops (1.02 m, as the 156), no crew door, an upright cab side window, toplights with pale bars.",
+  "cab.hung": "as the 153 (the same car); 155346 at Hull (). Sure to 0.1 m along, 0.05 m up",
+  "cab.roof": "155347 at Garforth from above (30 px a metre); the 153's side elevation for the first five and the last. Sure to 0.2 m along to 10 m, 0.8 behind",
+  "form.setback": "side elevations and solved cameras (the 156 and 153 on a viaduct, 153362 square on at Cardiff, 150256 and 150216, 158s at two stations): the front is flat nearly out to its corner. Sure to 0.04 m"
  },
  "views": {}
 }

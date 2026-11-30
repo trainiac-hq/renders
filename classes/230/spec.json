@@ -138,7 +138,70 @@
       17.6
      ]
     ]
-   }
+   },
+   "hung": [
+    {
+     "kind": "case",
+     "x": 5.0,
+     "w": 2.2,
+     "foot": 0.2,
+     "in": 0.28,
+     "color": "#5F5A52",
+     "doors": 3,
+     "what": "raft right behind the first bogie: one row of cases, upright ribs, a bracket at each end"
+    },
+    {
+     "kind": "case",
+     "x": 7.3,
+     "w": 0.45,
+     "foot": 0.22,
+     "top": 0.6,
+     "in": 0.19,
+     "color": "#8B8477",
+     "doors": 0,
+     "what": "plain pale box standing out at the raft's end, its top below the sole"
+    },
+    {
+     "kind": "case",
+     "x": 9.15,
+     "w": 0.9,
+     "foot": 0.46,
+     "in": 0.26,
+     "color": "#9AA0A2",
+     "doors": 0,
+     "what": "pale grey box, high up"
+    },
+    {
+     "kind": "case",
+     "x": 10.1,
+     "w": 1.05,
+     "foot": 0.3,
+     "in": 0.26,
+     "color": "#38373A",
+     "doors": 1,
+     "what": "black case, a white label 0.2 wide at 9.6 (0.48 to 0.58)"
+    },
+    {
+     "kind": "case",
+     "x": 11.15,
+     "w": 0.8,
+     "foot": 0.2,
+     "in": 0.26,
+     "color": "#6A645A",
+     "doors": 0,
+     "what": "plain grey plate"
+    },
+    {
+     "kind": "case",
+     "x": 12.25,
+     "w": 0.8,
+     "foot": 0.3,
+     "in": 0.28,
+     "color": "#38373A",
+     "doors": 1,
+     "what": "black case with another white label"
+    }
+   ]
   },
   "next": {
    "length": 18.372,
@@ -3912,7 +3975,8 @@
   "face": "1 to 2 cm in all three photographs",
   "next": "the middle car as the 484's second car (four doors a side seen at Bidston and Greenford), not measured",
   "colours": "Bidston (TfW), Greenford (GWR)",
-  "unsure": "the lettering on 230001 (two pale lines at 4.6 to 6.0, 1.6 to 1.85) could not be read and is left out"
+  "unsure": "the lettering on 230001 (two pale lines at 4.6 to 6.0, 1.6 to 1.85) could not be read and is left out",
+  "cab.hung": "230007 on test, left, solved at 2.7 px (file-TfW-230-on-test-July-2020.jpg); 230009 at Bidston, right; 230007 at Hope; 230001 at West Ealing. Sure to 0.3 m along, 0.05 m up"
  },
  "views": {},
  "pairs": []

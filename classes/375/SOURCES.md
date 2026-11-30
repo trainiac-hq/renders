@@ -32,3 +32,5 @@ redistribution; the rest are listed for reference only.
 | [British Rail Class 375 375613 Gillingham Station, Kent.jpg](https://commons.wikimedia.org/wiki/File:British_Rail_Class_375_375613_Gillingham_Station,_Kent.jpg) | BWard 1997 | CC BY 4.0 | yes |
 | [375628 & 375621, Hastings, August 22nd 2025.jpg](https://commons.wikimedia.org/wiki/File:375628_%26_375621,_Hastings,_August_22nd_2025.jpg) | Matt Taylor | CC BY 4.0 | yes |
 | [British Rail Class 375 375809 Meopham Station.jpg](https://commons.wikimedia.org/wiki/File:British_Rail_Class_375_375809_Meopham_Station.jpg) | BWard 1997 | CC BY 4.0 | yes |
+| [Bogie and traction equipment beneath Door A1 of Class 375 Electrostar unit 375831 at Gillingham railway station (Kent).jpg](https://commons.wikimedia.org/wiki/File:Bogie_and_traction_equipment_beneath_Door_A1_of_Class_375_Electrostar_unit_375831_at_Gillingham_railway_station_(Kent).jpg) | OathOn | CC0 | no |
+| [377127 and 375624 departing London Victoria 01 03 25 (54367194764).jpg](https://commons.wikimedia.org/wiki/File:377127_and_375624_departing_London_Victoria_01_03_25_(54367194764).jpg) | Foulger Rail Photos from Basingstoke, UK | CC BY-SA 2.0 | no |

@@ -3,13 +3,13 @@
   "check": "corners",
   "name": "every outline",
   "ok": true,
-  "detail": "307 outlines, 24003 points, none turning more than 20° at a point"
+  "detail": "308 outlines, 24472 points, none turning more than 20° at a point"
  },
  {
   "check": "smooth edges",
   "name": "every paint edge",
   "ok": true,
-  "detail": "12 paint edges faired; the worst wobble 0.38 mm (limit 0.8), front panel at (-1.06, 3.40)"
+  "detail": "13 paint edges faired; the worst wobble 0.38 mm (limit 0.8), front panel at (-1.06, 3.40)"
  },
  {
   "check": "bodyside",
@@ -117,19 +117,19 @@
   "check": "branding",
   "name": "logo-0-GW.svg",
   "ok": true,
-  "detail": "882 faces on the near and far side, 0.723 x 0.400 m"
+  "detail": "3949 faces on the near and far side, 0.723 x 0.400 m"
  },
  {
   "check": "branding",
   "name": "logo-1-GW.svg",
   "ok": true,
-  "detail": "882 faces on the near and far side, 0.723 x 0.400 m"
+  "detail": "3949 faces on the near and far side, 0.723 x 0.400 m"
  },
  {
   "check": "branding",
   "name": "logo-2-GW.svg",
   "ok": true,
-  "detail": "882 faces on the near and far side, 0.723 x 0.400 m"
+  "detail": "3949 faces on the near and far side, 0.723 x 0.400 m"
  },
  {
   "check": "branding",
@@ -165,6 +165,6 @@
   "check": "look",
   "name": "the train is clear of the frame",
   "ok": true,
-  "detail": "32 px over it, 35 px under it (at least 10)"
+  "detail": "29 px over it, 36 px under it (at least 10)"
  }
 ]

@@ -15,8 +15,7 @@ import spec397 from './397/spec.json';
 export const class331: ClassArt = aventra(spec331.model as unknown as AventraSpec, 'civity');
 
 /** Northern's 195: the 331's body and face (one diagram template), diesel: no pantograph. */
-const m195 = spec195.model as unknown as AventraSpec;
-export const class195: ClassArt = aventra({ ...m195, next: { ...m195.next, roof: [{ kind: 'pod', x: 3.3, w: 2.4 }, { kind: 'pod', x: 11.5, w: 3.2 }] } }, 'civity');
+export const class195: ClassArt = aventra(spec195.model as unknown as AventraSpec, 'civity');
 
 /** West Midlands Railway's 196: the gangwayed Civity (classes/196/spec.json). */
 export const class196: ClassArt = aventra(spec196.model as unknown as AventraSpec, 'civity');

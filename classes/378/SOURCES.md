@@ -27,3 +27,4 @@ redistribution; the rest are listed for reference only.
 | [378216, Sheperds Bush, November 12th 2025.jpg](https://commons.wikimedia.org/wiki/File:378216,_Sheperds_Bush,_November_12th_2025.jpg) | Southsea_Matt | CC BY-SA 4.0 | no |
 | [378226, Clapham Junction, July 12th 2025.jpg](https://commons.wikimedia.org/wiki/File:378226,_Clapham_Junction,_July_12th_2025.jpg) | Southsea_Matt | CC BY-SA 4.0 | no |
 | [378218, Clapham Junction, March 7th 2026.jpg](https://commons.wikimedia.org/wiki/File:378218,_Clapham_Junction,_March_7th_2026.jpg) | Southsea_Matt | CC BY-SA 4.0 | no |
+| [British Rail Class 378 bogie and shoegear.jpg](https://commons.wikimedia.org/wiki/File:British_Rail_Class_378_bogie_and_shoegear.jpg) | Chris McKenna | CC BY-SA 3.0 | no |

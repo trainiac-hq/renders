@@ -3,13 +3,13 @@
   "check": "corners",
   "name": "every outline",
   "ok": true,
-  "detail": "199 outlines, 22821 points, none turning more than 20° at a point"
+  "detail": "189 outlines, 22485 points, none turning more than 20° at a point"
  },
  {
   "check": "smooth edges",
   "name": "every paint edge",
   "ok": true,
-  "detail": "18 paint edges faired; the worst wobble 0.24 mm (limit 0.8), face dark at (-1.18, 3.13)"
+  "detail": "18 paint edges faired; the worst wobble 0.60 mm (limit 0.8), face dark at (1.18, 3.12)"
  },
  {
   "check": "bodyside",
@@ -129,31 +129,31 @@
   "check": "branding",
   "name": "logo-0-NT-n-orange.svg",
   "ok": true,
-  "detail": "906 faces on the near and far side, 0.460 x 0.460 m"
+  "detail": "2526 faces on the near and far side, 0.460 x 0.460 m"
  },
  {
   "check": "branding",
   "name": "logo-1-NT-n-teal.svg",
   "ok": true,
-  "detail": "906 faces on the near and far side, 0.560 x 0.560 m"
+  "detail": "2526 faces on the near and far side, 0.560 x 0.560 m"
  },
  {
   "check": "branding",
   "name": "logo-2-NT-n-purple.svg",
   "ok": true,
-  "detail": "906 faces on the near and far side, 0.290 x 0.290 m"
+  "detail": "2526 faces on the near and far side, 0.290 x 0.290 m"
  },
  {
   "check": "branding",
   "name": "logo-3-NT.svg",
   "ok": true,
-  "detail": "2215 faces on the near and far side, 2.444 x 0.600 m"
+  "detail": "6584 faces on the near and far side, 2.444 x 0.600 m"
  },
  {
   "check": "branding",
   "name": "logo-4-NT.svg",
   "ok": true,
-  "detail": "2215 faces on the near and far side, 2.444 x 0.600 m"
+  "detail": "6584 faces on the near and far side, 2.444 x 0.600 m"
  },
  {
   "check": "branding",
@@ -213,7 +213,7 @@
   "check": "shadow edges",
   "name": "plate: the shadow fades out before the frame's edges",
   "ok": true,
-  "detail": "most shadow alpha at each edge (limit 2): top 0, bottom 0, left 0, right 1"
+  "detail": "most shadow alpha at each edge (limit 2): top 0, bottom 0, left 0, right 0"
  },
  {
   "check": "look",
@@ -225,12 +225,12 @@
   "check": "look",
   "name": "the outline shows on black",
   "ok": true,
-  "detail": "the roofline's median brightness is 125 of 255 (at least 40)"
+  "detail": "the roofline's median brightness is 99 of 255 (at least 40)"
  },
  {
   "check": "look",
   "name": "the train is clear of the frame",
   "ok": true,
-  "detail": "22 px over it, 25 px under it (at least 10)"
+  "detail": "21 px over it, 25 px under it (at least 10)"
  }
 ]

@@ -3,13 +3,13 @@
   "check": "corners",
   "name": "every outline",
   "ok": true,
-  "detail": "176 outlines, 46917 points, none turning more than 20° at a point"
+  "detail": "177 outlines, 47509 points, none turning more than 20° at a point"
  },
  {
   "check": "smooth edges",
   "name": "every paint edge",
   "ok": true,
-  "detail": "27 paint edges faired; the worst wobble 0.69 mm (limit 0.8), nose dark at (1.27, 2.65)"
+  "detail": "28 paint edges faired; the worst wobble 0.69 mm (limit 0.8), nose dark at (1.27, 2.65)"
  },
  {
   "check": "bodyside",
@@ -273,7 +273,7 @@
   "check": "branding",
   "name": "logo-0-GR-letters.svg",
   "ok": true,
-  "detail": "310 faces on the near and far side, 1.663 x 0.650 m"
+  "detail": "2116 faces on the near and far side, 1.437 x 0.650 m"
  },
  {
   "check": "branding",
@@ -309,7 +309,7 @@
   "check": "look",
   "name": "whites keep their shading",
   "ok": true,
-  "detail": "2.7% of the train is plain white (limit 8%)"
+  "detail": "2.5% of the train is plain white (limit 8%)"
  },
  {
   "check": "look",

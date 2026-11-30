@@ -165,12 +165,12 @@
   "check": "look",
   "name": "the outline shows on black",
   "ok": true,
-  "detail": "the roofline's median brightness is 88 of 255 (at least 40)"
+  "detail": "the roofline's median brightness is 98 of 255 (at least 40)"
  },
  {
   "check": "look",
   "name": "the train is clear of the frame",
   "ok": true,
-  "detail": "17 px over it, 17 px under it (at least 10)"
+  "detail": "16 px over it, 18 px under it (at least 10)"
  }
 ]

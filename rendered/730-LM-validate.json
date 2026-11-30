@@ -141,19 +141,19 @@
   "check": "branding",
   "name": "logo-0-LM-mark.svg",
   "ok": true,
-  "detail": "1276 faces on the near and far side, 0.283 x 0.280 m"
+  "detail": "4108 faces on the near and far side, 0.283 x 0.280 m"
  },
  {
   "check": "branding",
   "name": "logo-1-LM-oneline.svg",
   "ok": true,
-  "detail": "3697 faces on the near and far side, 2.674 x 0.250 m"
+  "detail": "14156 faces on the near and far side, 2.674 x 0.250 m"
  },
  {
   "check": "branding",
   "name": "logo-2-LM-oneline.svg",
   "ok": true,
-  "detail": "3697 faces on the near and far side, 2.674 x 0.250 m"
+  "detail": "14156 faces on the near and far side, 2.674 x 0.250 m"
  },
  {
   "check": "branding",
@@ -201,6 +201,6 @@
   "check": "look",
   "name": "the train is clear of the frame",
   "ok": true,
-  "detail": "34 px over it, 38 px under it (at least 10)"
+  "detail": "33 px over it, 38 px under it (at least 10)"
  }
 ]

@@ -117,25 +117,25 @@
   "check": "branding",
   "name": "logo-0-GW.svg",
   "ok": true,
-  "detail": "882 faces on the near and far side, 0.840 x 0.302 m"
+  "detail": "3949 faces on the near and far side, 0.840 x 0.302 m"
  },
  {
   "check": "branding",
   "name": "logo-1-GW-text.svg",
   "ok": true,
-  "detail": "5350 faces on the near side, 0.810 x 0.055 m"
+  "detail": "18233 faces on the near side, 0.810 x 0.055 m"
  },
  {
   "check": "branding",
   "name": "logo-2-GW.svg",
   "ok": true,
-  "detail": "882 faces on the near side, 0.840 x 0.302 m"
+  "detail": "3949 faces on the near side, 0.840 x 0.302 m"
  },
  {
   "check": "branding",
   "name": "logo-3-GW.svg",
   "ok": true,
-  "detail": "882 faces on the near side, 0.820 x 0.302 m"
+  "detail": "3949 faces on the near side, 0.820 x 0.302 m"
  },
  {
   "check": "branding",
@@ -171,12 +171,12 @@
   "check": "look",
   "name": "the outline shows on black",
   "ok": true,
-  "detail": "the roofline's median brightness is 123 of 255 (at least 40)"
+  "detail": "the roofline's median brightness is 124 of 255 (at least 40)"
  },
  {
   "check": "look",
   "name": "the train is clear of the frame",
   "ok": true,
-  "detail": "25 px over it, 29 px under it (at least 10)"
+  "detail": "25 px over it, 28 px under it (at least 10)"
  }
 ]

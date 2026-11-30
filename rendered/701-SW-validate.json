@@ -147,31 +147,31 @@
   "check": "branding",
   "name": "logo-0-SW-roundel.svg",
   "ok": true,
-  "detail": "733 faces on the near and far side, 0.737 x 0.780 m"
+  "detail": "3126 faces on the near and far side, 0.737 x 0.780 m"
  },
  {
   "check": "branding",
   "name": "logo-1-SW-arterio.svg",
   "ok": true,
-  "detail": "1126 faces on the near and far side, 1.040 x 0.310 m"
+  "detail": "4331 faces on the near and far side, 1.040 x 0.310 m"
  },
  {
   "check": "branding",
   "name": "logo-2-SW-wordmark.svg",
   "ok": true,
-  "detail": "5987 faces on the near and far side, 4.489 x 0.424 m"
+  "detail": "24805 faces on the near and far side, 4.489 x 0.424 m"
  },
  {
   "check": "branding",
   "name": "logo-3-SW-wordmark-navy.svg",
   "ok": true,
-  "detail": "5987 faces on the near and far side, 4.394 x 0.415 m"
+  "detail": "24805 faces on the near and far side, 4.394 x 0.415 m"
  },
  {
   "check": "branding",
   "name": "logo-4-SW-701-number.svg",
   "ok": true,
-  "detail": "1059 faces on the near and far side, 0.508 x 0.097 m"
+  "detail": "6626 faces on the near and far side, 0.508 x 0.097 m"
  },
  {
   "check": "branding",
@@ -195,13 +195,13 @@
   "check": "look",
   "name": "whites keep their shading",
   "ok": true,
-  "detail": "4.1% of the train is plain white (limit 8%)"
+  "detail": "3.9% of the train is plain white (limit 8%)"
  },
  {
   "check": "look",
   "name": "the outline shows on black",
   "ok": true,
-  "detail": "the roofline's median brightness is 205 of 255 (at least 40)"
+  "detail": "the roofline's median brightness is 202 of 255 (at least 40)"
  },
  {
   "check": "look",

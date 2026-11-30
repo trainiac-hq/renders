@@ -1397,14 +1397,14 @@ def typed_coupler(p, kind, x, y):
         return
     cylinder("coupler shank", (x + SCENE["coupler"]["back"], 0, y), (x - 0.14, 0, y), 0.075, p.under)
     if kind in ("dellner", "scharfenberg"):
-        # Square head; on its face a cone beside a funnel, the air ports between.
-        box("coupler head", x - 0.36, x - 0.12, -h, h, y - h, y + h, p.under, bevel=0.03)
-        box("coupler face", x - 0.38, x - 0.355, -h + 0.02, h - 0.02, y - h + 0.02, y + h - 0.02, p.metal, bevel=0.008)
-        cylinder("coupler cone", (x - 0.38, h * 0.5, y + h * 0.15), (x - 0.43, h * 0.5, y + h * 0.15), 0.055, p.metal, vertices=24)
-        cylinder("coupler cone tip", (x - 0.43, h * 0.5, y + h * 0.15), (x - 0.47, h * 0.5, y + h * 0.15), 0.03, p.metal, vertices=24)
-        cylinder("coupler funnel", (x - 0.383, -h * 0.5, y + h * 0.15), (x - 0.375, -h * 0.5, y + h * 0.15), 0.06, p.rubber, vertices=24)
+        # Square head, its face bare metal: a cone beside a funnel on it, the air ports between.
+        box("coupler head", x - 0.35, x - 0.12, -h + 0.02, h - 0.02, y - h + 0.03, y + h - 0.03, p.under, bevel=0.03)
+        box("coupler face", x - 0.385, x - 0.345, -h, h, y - h, y + h, p.coupler, bevel=0.012)
+        cylinder("coupler cone", (x - 0.385, h * 0.48, y + h * 0.1), (x - 0.43, h * 0.48, y + h * 0.1), 0.075, p.coupler, vertices=32)
+        cylinder("coupler cone tip", (x - 0.43, h * 0.48, y + h * 0.1), (x - 0.485, h * 0.48, y + h * 0.1), 0.05, p.coupler, vertices=32)
+        cylinder("coupler funnel", (x - 0.39, -h * 0.48, y + h * 0.1), (x - 0.38, -h * 0.48, y + h * 0.1), 0.078, p.rubber, vertices=32)
         for z in (-0.05, 0.05):
-            cylinder("coupler port", (x - 0.386, z, y - h * 0.45), (x - 0.376, z, y - h * 0.45), 0.018, p.rubber, vertices=16)
+            cylinder("coupler port", (x - 0.391, z, y - h * 0.62), (x - 0.381, z, y - h * 0.62), 0.018, p.rubber, vertices=16)
     elif kind == "bsi":
         # Round head, flat face with the hook and buffer ring proud of it.
         cylinder("coupler head", (x - 0.12, 0, y), (x - 0.36, 0, y), h, p.under, vertices=40)
@@ -1416,10 +1416,13 @@ def typed_coupler(p, kind, x, y):
         box("coupler head", x - 0.34, x - 0.12, -h, h, y - h * 0.85, y + h * 0.85, p.under, bevel=0.03)
         cylinder("coupler knuckle", (x - 0.39, h * 0.55, y - h), (x - 0.39, h * 0.55, y + h), 0.055, p.under, vertices=24)
         box("coupler guard arm", x - 0.42, x - 0.32, -h, -h * 0.4, y - h * 0.6, y + h * 0.6, p.under, bevel=0.02)
+    if kind == "tightlock":
+        # The electrical head, a grey box with a rounded front, hung below.
+        box("electrical head", x - 0.3, x - 0.06, -0.17, 0.17, y - h - 0.17, y - h + 0.01, p.coupler, bevel=0.05, segments=4)
     if electrical:
         # The electrical head on its slide below.
-        box("electrical head", x - 0.34, x - 0.1, -h * 0.9, h * 0.9, y - h - 0.17, y - h - 0.04, p.under, bevel=0.02)
-        box("electrical face", x - 0.355, x - 0.335, -h * 0.8, h * 0.8, y - h - 0.15, y - h - 0.06, p.rubber, bevel=0.006)
+        box("electrical head", x - 0.36, x - 0.1, -h * 0.9, h * 0.9, y - h - 0.17, y - h - 0.03, p.black, bevel=0.02)
+        box("electrical face", x - 0.372, x - 0.355, -h * 0.84, h * 0.84, y - h - 0.16, y - h - 0.04, p.metal, bevel=0.01)
     for z in (-h + 0.02, h - 0.02):
         cylinder("air pipe", (x + 0.1, z, y - 0.05), (x - 0.25, z, y - 0.22), 0.022, p.rubber, vertices=12)
 

@@ -291,7 +291,7 @@
   "check": "look",
   "name": "the outline shows on black",
   "ok": true,
-  "detail": "the roofline's median brightness is 139 of 255 (at least 40)"
+  "detail": "the roofline's median brightness is 117 of 255 (at least 40)"
  },
  {
   "check": "look",

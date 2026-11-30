@@ -12,7 +12,7 @@
  },
  "model": {
   "heights": {
-   "bottom": 1.12,
+   "bottom": 0.98,
    "cantrail": 3.14,
    "roof": 3.774,
    "window": [
@@ -104,8 +104,8 @@
     ]
    ],
    "bogies": [
-    2.909,
-    17.079
+    3.62,
+    17.79
    ],
    "under": [
     [
@@ -179,6 +179,195 @@
      "w": 1.55,
      "h": 0.05,
      "color": "#D9C36A"
+    }
+   ],
+   "hung": [
+    {
+     "kind": "rail",
+     "x": 1.75,
+     "w": 0.45,
+     "foot": 0.3,
+     "top": 0.8,
+     "in": 0.1,
+     "color": "#5A5650",
+     "what": "the cab’s steps on the bogie: two treads (0.34, 0.72) in a tapering dark frame"
+    },
+    {
+     "kind": "panel",
+     "x": 3.75,
+     "w": 0.75,
+     "foot": 0.9,
+     "top": 1.0,
+     "in": 0.05,
+     "color": "#D0343C",
+     "what": "a red lifting bracket under the side, a yellow block 0.28 wide ahead of it at 3.1"
+    },
+    {
+     "kind": "rail",
+     "x": 5.5,
+     "w": 0.45,
+     "foot": 0.8,
+     "top": 0.95,
+     "in": 0.25,
+     "color": "#8A877F",
+     "what": "a small open frame"
+    },
+    {
+     "kind": "case",
+     "x": 5.98,
+     "w": 0.82,
+     "foot": 0.28,
+     "top": 0.9,
+     "in": 0.25,
+     "color": "#57534E",
+     "doors": 1,
+     "what": "dark grey, latches at 0.76"
+    },
+    {
+     "kind": "case",
+     "x": 6.82,
+     "w": 0.83,
+     "foot": 0.28,
+     "top": 0.9,
+     "in": 0.25,
+     "color": "#57534E",
+     "doors": 1
+    },
+    {
+     "kind": "case",
+     "x": 8.2,
+     "w": 0.77,
+     "foot": 0.3,
+     "top": 0.95,
+     "in": 0.22,
+     "color": "#8A867E",
+     "doors": 1,
+     "what": "pale grey"
+    },
+    {
+     "kind": "case",
+     "x": 9.0,
+     "w": 0.76,
+     "foot": 0.3,
+     "top": 0.95,
+     "in": 0.22,
+     "color": "#8A867E",
+     "doors": 1
+    },
+    {
+     "kind": "case",
+     "x": 9.87,
+     "w": 0.78,
+     "foot": 0.3,
+     "top": 0.95,
+     "in": 0.22,
+     "color": "#8A867E",
+     "doors": 1
+    },
+    {
+     "kind": "case",
+     "x": 10.9,
+     "w": 0.65,
+     "foot": 0.34,
+     "top": 0.9,
+     "in": 0.3,
+     "color": "#57534E",
+     "doors": 0
+    },
+    {
+     "kind": "case",
+     "x": 12.1,
+     "w": 0.8,
+     "foot": 0.3,
+     "top": 0.95,
+     "in": 0.22,
+     "color": "#8A867E",
+     "doors": 1
+    },
+    {
+     "kind": "fins",
+     "x": 12.9,
+     "w": 0.38,
+     "foot": 0.35,
+     "top": 0.9,
+     "in": 0.22,
+     "color": "#6A6660",
+     "what": "resistor fins in two columns"
+    },
+    {
+     "kind": "case",
+     "x": 13.3,
+     "w": 0.32,
+     "foot": 0.3,
+     "top": 0.95,
+     "in": 0.22,
+     "color": "#8A867E",
+     "doors": 0
+    },
+    {
+     "kind": "case",
+     "x": 13.65,
+     "w": 0.8,
+     "foot": 0.3,
+     "top": 0.95,
+     "in": 0.22,
+     "color": "#8A867E",
+     "doors": 1
+    }
+   ],
+   "roof": [
+    {
+     "kind": "plate",
+     "x": 2.3,
+     "w": 17.91,
+     "z": [
+      0.275,
+      0.325
+     ],
+     "h": 0.025
+    },
+    {
+     "kind": "plate",
+     "x": 2.3,
+     "w": 17.91,
+     "z": [
+      0.525,
+      0.575
+     ],
+     "h": 0.025
+    },
+    {
+     "kind": "plate",
+     "x": 2.3,
+     "w": 17.91,
+     "z": [
+      0.775,
+      0.825
+     ],
+     "h": 0.025
+    },
+    {
+     "kind": "plate",
+     "x": 2.3,
+     "w": 17.91,
+     "z": [
+      0.975,
+      1.025
+     ],
+     "h": 0.025
+    },
+    {
+     "kind": "block",
+     "x": 3.25,
+     "w": 0.6,
+     "z": [
+      -0.2,
+      0.2
+     ],
+     "h": 0.07,
+     "near": true,
+     "lean": 0.03,
+     "color": "#232426"
     }
    ]
   },
@@ -264,8 +453,8 @@
     ]
    ],
    "bogies": [
-    3.331,
-    17.501
+    2.62,
+    16.79
    ],
    "under": [
     [
@@ -298,7 +487,49 @@
      ]
     ],
     "split": true
-   }
+   },
+   "roof": [
+    {
+     "kind": "plate",
+     "x": 0.15,
+     "w": 20.06,
+     "z": [
+      0.275,
+      0.325
+     ],
+     "h": 0.025
+    },
+    {
+     "kind": "plate",
+     "x": 0.15,
+     "w": 20.06,
+     "z": [
+      0.525,
+      0.575
+     ],
+     "h": 0.025
+    },
+    {
+     "kind": "plate",
+     "x": 0.15,
+     "w": 20.06,
+     "z": [
+      0.775,
+      0.825
+     ],
+     "h": 0.025
+    },
+    {
+     "kind": "plate",
+     "x": 0.15,
+     "w": 20.06,
+     "z": [
+      0.975,
+      1.025
+     ],
+     "h": 0.025
+    }
+   ]
   },
   "nose": {
    "profile": [
@@ -1100,7 +1331,9 @@
   "liveries.SW.colours": "Balanced against white-004 (wordmark stroke, overcast): red-004 #E55349, blue-004 #3356B8 (below the cab door's window, out of the reflections; the 455's sample was #325BC9), orange-004 #F19930, yellow-004 #E7C337, doorblue-004 #45558D. Front: redf-004 #D82018 against the white number (the front's lower red is deeper than the bodyside's in this photo); the front yellow saturates (raw #FFCC27), so the door-surround yellow is used for the panel. Surround: surround-004 raw #3C3E41 (glossy black). Roof: no clean sample in these photos; the 455's #6A6468 (same livery).",
   "liveries.SW.shapes": "Cab-end sweep from dia (per-row extents of #000080/#FF8000 behind the nose, sweep.py), spline-smoothed (max residual 6.7 cm; the orange's rear edge is hidden by the windows between 2.1 and 3.1 m and interpolated) and sampled every 0.2 m. p004 row 1440 (y about 2.6): blue to 2.31, orange 2.39..2.76: the drawing has blue to 2.24 there. The blue's lower edge at the front, about 1.1 m on the drawing, is 1.31 m on the face (p004): left as drawn on the side.",
   "liveries.SW.rects": "Orange cantrail line: dia rows 61..63 -> 3.455..3.48. Waist line behind door 2 on the cab car and on the DTSO's inner half: p004 (s-waistline crop) at about 1.46..1.50 m (the drawing has it at rows 234..237, 1.33..1.36, the 455's drawing at 1.52..1.55). Door surrounds as the 455's, with the yellow carried over the top of each door (p004, s-door1: a yellow arch 0.07 m deep above the leaves; the drawing omits it).",
-  "liveries.SW.branding": "SWR wordmark between doors 1 and 2: p004 fit 9.43..12.41 m (3.0 m, as on the 455), centre 10.9; y 1.48 from the window frame bottom (2.027) at u 1900 and 194 px/m; height 0.357 from the 3.0 m length and the artwork's aspect (8.4). The DTSO carries it between its doors too (p004 s-dtso), centred 9.58 from its inner end. Artwork: classes/455/logo/SW-wordmark.svg (to move to logos/SW-wordmark.svg)."
+  "liveries.SW.branding": "SWR wordmark between doors 1 and 2: p004 fit 9.43..12.41 m (3.0 m, as on the 455), centre 10.9; y 1.48 from the window frame bottom (2.027) at u 1900 and 194 px/m; height 0.357 from the 3.0 m length and the artwork's aspect (8.4). The DTSO carries it between its doors too (p004 s-dtso), centred 9.58 from its inner end. Artwork: classes/455/logo/SW-wordmark.svg (to move to logos/SW-wordmark.svg).",
+  "cab.hung": "456020-Hampton-Court.jpg. Sure to 0.15 m along, 0.04 m up",
+  "cab.roof": "456020 at Hampton Court. Sure to 0.2 m along"
  },
  "elevation": {
   "colours": {

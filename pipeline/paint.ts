@@ -207,7 +207,8 @@ export function paint(art: ClassArt, form: Form, livery: Livery): Textures {
     swooshes(undefined);
     if (lv.ribbon) {
       const [lo, hi] = car.window ?? h.window;
-      for (const [a, b] of bays(car)) albedo.push({ d: rect(x0 + a, lo - 0.09, x0 + b, hi + 0.09, 'ribbon', RADIUS.door), color: lv.ribbon });
+      const { margin, radius } = lv.ribbonEdge ?? { margin: 0.09, radius: RADIUS.door };
+      for (const [a, b] of bays(car)) albedo.push({ d: rect(x0 + a, lo - margin, x0 + b, hi + margin, 'ribbon', radius), color: lv.ribbon });
     }
     if (car.seal) albedo.push({ d: rect(x0 + car.seal[0], h.bottom, x0 + car.seal[1], h.cantrail, 'seal', 0.005), color: SEAL });
     // The roof colour starts where the nose meets the roof.

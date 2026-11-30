@@ -103,7 +103,7 @@
     ]
    ],
    "bogies": [
-    3.269,
+    3.4,
     19.269
    ],
    "under": [
@@ -273,6 +273,231 @@
      "w": 0.14,
      "h": 0.18,
      "color": "#7A6E66"
+    }
+   ],
+   "hung": [
+    {
+     "kind": "rail",
+     "x": 2.3,
+     "w": 0.55,
+     "foot": 0.8,
+     "top": 0.85,
+     "in": 0.1,
+     "what": "guard frame beside the first bogie"
+    },
+    {
+     "kind": "rail",
+     "x": 2.3,
+     "w": 0.55,
+     "foot": 0.37,
+     "top": 0.42,
+     "in": 0.1
+    },
+    {
+     "kind": "rail",
+     "x": 2.3,
+     "w": 0.55,
+     "foot": 0.6,
+     "top": 0.64,
+     "in": 0.1
+    },
+    {
+     "kind": "case",
+     "x": 2.3,
+     "w": 0.06,
+     "foot": 0.37,
+     "top": 0.85,
+     "in": 0.1,
+     "doors": 0
+    },
+    {
+     "kind": "case",
+     "x": 2.79,
+     "w": 0.06,
+     "foot": 0.37,
+     "top": 0.85,
+     "in": 0.1,
+     "doors": 0
+    },
+    {
+     "kind": "drum",
+     "x": 5.22,
+     "w": 0.42,
+     "foot": 0.5,
+     "top": 0.92,
+     "in": 0.3
+    },
+    {
+     "kind": "case",
+     "x": 6.32,
+     "w": 0.6,
+     "foot": 0.4,
+     "top": 0.87,
+     "in": 0.35,
+     "color": "#453F39",
+     "doors": 1,
+     "what": "dark case"
+    },
+    {
+     "kind": "case",
+     "x": 7.05,
+     "w": 1.53,
+     "foot": 0.33,
+     "top": 0.95,
+     "in": 0.3,
+     "color": "#6D6355",
+     "doors": 2,
+     "what": "fuel tank and case, the biggest plain thing"
+    },
+    {
+     "kind": "drum",
+     "x": 8.78,
+     "w": 0.4,
+     "foot": 0.45,
+     "top": 0.85,
+     "in": 0.3
+    },
+    {
+     "kind": "case",
+     "x": 9.32,
+     "w": 0.55,
+     "foot": 0.28,
+     "top": 0.83,
+     "in": 0.28,
+     "color": "#5E564C",
+     "doors": 1
+    },
+    {
+     "kind": "engine",
+     "x": 10.9,
+     "w": 3.0,
+     "foot": 0.32,
+     "top": 0.75,
+     "in": 0.45
+    },
+    {
+     "kind": "silencer",
+     "x": 14.0,
+     "w": 0.45,
+     "foot": 0.5,
+     "top": 0.74,
+     "in": 0.25,
+     "color": "#8A5A4C",
+     "what": "elbow before the silencer"
+    },
+    {
+     "kind": "silencer",
+     "x": 14.45,
+     "w": 1.1,
+     "foot": 0.38,
+     "top": 0.82,
+     "in": 0.2,
+     "color": "#966052",
+     "what": "fat rusty silencer"
+    },
+    {
+     "kind": "rail",
+     "x": 15.55,
+     "w": 1.45,
+     "foot": 0.5,
+     "top": 0.62,
+     "in": 0.3,
+     "color": "#7C5346",
+     "what": "its tail pipe, rising to the floor at 17"
+    },
+    {
+     "kind": "drum",
+     "x": 17.08,
+     "w": 0.42,
+     "foot": 0.43,
+     "top": 0.84,
+     "in": 0.25
+    }
+   ],
+   "roof": [
+    {
+     "kind": "block",
+     "x": 1.9,
+     "w": 0.49,
+     "z": [
+      -0.3,
+      0.3
+     ],
+     "h": 0.07,
+     "color": "#2D2D2E",
+     "near": true
+    },
+    {
+     "kind": "block",
+     "x": 3.05,
+     "w": 0.48,
+     "z": [
+      -0.3,
+      0.3
+     ],
+     "h": 0.06,
+     "color": "#2D2D2E",
+     "near": true
+    },
+    {
+     "kind": "block",
+     "x": 4.45,
+     "w": 0.35,
+     "z": [
+      -0.3,
+      0.3
+     ],
+     "h": 0.06,
+     "color": "#2D2D2E",
+     "near": true
+    },
+    {
+     "kind": "block",
+     "x": 7.42,
+     "w": 0.48,
+     "z": [
+      -0.3,
+      0.3
+     ],
+     "h": 0.03,
+     "color": "#2D2D2E",
+     "near": true
+    },
+    {
+     "kind": "block",
+     "x": 8.84,
+     "w": 0.5,
+     "z": [
+      -0.3,
+      0.3
+     ],
+     "h": 0.04,
+     "color": "#2D2D2E",
+     "near": true
+    },
+    {
+     "kind": "block",
+     "x": 17.37,
+     "w": 0.43,
+     "z": [
+      -0.3,
+      0.3
+     ],
+     "h": 0.06,
+     "color": "#2D2D2E",
+     "near": true
+    },
+    {
+     "kind": "block",
+     "x": 20.74,
+     "w": 0.47,
+     "z": [
+      -0.3,
+      0.3
+     ],
+     "h": 0.06,
+     "color": "#2D2D2E",
+     "near": true
     }
    ]
   },
@@ -456,6 +681,24 @@
      "h": 0.14,
      "color": "#E0C23A"
     }
+   ],
+   "roof": [
+    {
+     "kind": "drum",
+     "x": 6.5,
+     "w": 0.3,
+     "z": 0.35,
+     "h": 0.07,
+     "color": "#2B2B2C"
+    },
+    {
+     "kind": "drum",
+     "x": 9.5,
+     "w": 0.3,
+     "z": -0.35,
+     "h": 0.07,
+     "color": "#2B2B2C"
+    }
    ]
   },
   "nose": {
@@ -520,7 +763,7 @@
    "setback": [
     [
      0.5,
-     0.22
+     0.05
     ]
    ],
    "squareness": 5,
@@ -734,13 +977,13 @@
    }
   },
   "plough": {
-   "top": 0.67,
-   "bottom": 0.36,
-   "halfWidth": 1.19,
-   "ahead": 0.12,
+   "top": 0.72,
+   "bottom": 0.16,
+   "halfWidth": 1.23,
+   "ahead": 0.3,
    "sides": 0.02,
-   "rake": 0.08,
-   "color": "#2A2A2A"
+   "rake": 0.1,
+   "color": "#5E473B"
   },
   "joints": [
    2.0,
@@ -2702,7 +2945,11 @@
   "model.nose.profile.lower": "below the body: the diagrams (150 dia2, 153, 155, 156) draw the cab face flat and vertical down to its lowest painted item, with the headstock, coupler and snowplough under it; there is no sloping chin (the old flatProfile slanted back from 1.05 to 0.55 m at 0.25 m). Now the face runs straight down to 0.730 m (the lowest face item measured head-on) and steps back 6 cm to 0.690, the coupler and plough below as the pipeline draws them",
   "model.plough": "the side diagram draws a black plough under the face (153, 155, 156 diagrams, nose crops): its blade from just under the face down to 0.36 m (155 diagram rows 349-439 at 117.7 px/m from rail row 481), its front about 0.06-0.12 m ahead of the face; its width and V not seen side-on: the 150's half-width 1.19 used. Black as drawn",
   "model (2026-11-29)": "153305, 153377 (Commons): a black gangway frame 0.3 m deep, an upright cab side window and no crew door; opening toplights with pale bars.",
-  "liveries.AW (2026-11-29)": "153323, 153362 (side view, June 2024), 153329: white, a black panel round the windows that stops short of the rear door, red door and shoulder band, the names under the first windows and a dark roundel near the rear."
+  "liveries.AW (2026-11-29)": "153323, 153362 (side view, June 2024), 153329: white, a black panel round the windows that stops short of the rear door, red door and shoulder band, the names under the first windows and a dark roundel near the rear.",
+  "cab.hung": "153377 at Bridge of Orchy (ScotRail-153-and-156-Bridge-of-Orchy-Rannoch.jpg); 153362 at Cardiff, side on (). Sure to 0.1 m along, 0.05 m up",
+  "cab.roof": "a 153 at Bridge of Orchy in side elevation against the sky, fitted on nine windows at 0.02 m (ScotRail-153-and-156-Bridge-of-Orchy-Rannoch.jpg); 155347 at Garforth from above. Sure to 0.2 m along (how far in they stand is a guess), 0.02 m up",
+  "form.setback": "side elevations and solved cameras (the 156 and 153 on a viaduct, 153362 square on at Cardiff, 150256 and 150216, 158s at two stations): the front is flat nearly out to its corner. Sure to 0.04 m",
+  "plough": "153329 head-on, 153305, 153353, 153362, 153922: a big rusty plough from the body’s foot nearly to the rail. Sure to 0.05 m"
  },
  "views": {}
 }

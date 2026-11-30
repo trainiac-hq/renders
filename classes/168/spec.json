@@ -117,20 +117,93 @@
    ],
    "bogies": [
     3.75,
-    19.2
+    19.64
    ],
    "roof": [
     {
-     "kind": "pod",
-     "x": 5.5,
-     "w": 2.4,
-     "h": 0.05
+     "kind": "block",
+     "x": 2.1,
+     "w": 0.4,
+     "z": [
+      0.1,
+      0.5
+     ],
+     "h": 0.13,
+     "color": "#1C1D1F"
     },
     {
-     "kind": "pod",
-     "x": 16.4,
-     "w": 2.4,
-     "h": 0.05
+     "kind": "block",
+     "x": 2.2,
+     "w": 0.15,
+     "z": [
+      -0.4,
+      -0.2
+     ],
+     "h": 0.1,
+     "color": "#1C1D1F",
+     "near": true
+    },
+    {
+     "kind": "block",
+     "x": 2.0,
+     "w": 0.5,
+     "z": [
+      0.85,
+      1.0
+     ],
+     "h": 0.03,
+     "color": "#6A6D70"
+    },
+    {
+     "kind": "plate",
+     "x": 6.35,
+     "w": 0.3,
+     "y": [
+      3.58,
+      3.75
+     ],
+     "h": 0.008,
+     "color": "#17181A"
+    },
+    {
+     "kind": "plate",
+     "x": 6.77,
+     "w": 0.3,
+     "y": [
+      3.58,
+      3.75
+     ],
+     "h": 0.008,
+     "color": "#17181A"
+    },
+    {
+     "kind": "drum",
+     "x": 9.87,
+     "w": 0.12,
+     "z": 0,
+     "h": 0.07
+    },
+    {
+     "kind": "plate",
+     "x": 17.3,
+     "w": 0.3,
+     "y": [
+      3.58,
+      3.75
+     ],
+     "h": 0.008,
+     "color": "#17181A"
+    },
+    {
+     "kind": "plate",
+     "x": 17.72,
+     "w": 0.3,
+     "y": [
+      3.58,
+      3.75
+     ],
+     "h": 0.008,
+     "color": "#17181A"
     }
    ],
    "under": [
@@ -342,6 +415,229 @@
    "seal": [
     1.29,
     1.37
+   ],
+   "hung": [
+    {
+     "kind": "drum",
+     "x": 5.5,
+     "w": 0.55,
+     "foot": 0.49,
+     "top": 0.9,
+     "in": 0.45,
+     "color": "#4E4942",
+     "what": "round tank end behind the first bogie, dark"
+    },
+    {
+     "kind": "panel",
+     "x": 5.5,
+     "w": 2.05,
+     "foot": 0.88,
+     "top": 1.07,
+     "in": 0.02,
+     "color": "#6B645B",
+     "what": "deeper sole under the first door, its ends slanting up"
+    },
+    {
+     "kind": "case",
+     "x": 6.1,
+     "w": 1.55,
+     "foot": 0.31,
+     "top": 0.72,
+     "in": 0.12,
+     "color": "#756A5E",
+     "doors": 0,
+     "chamfer": 0.05,
+     "what": "fuel tank, plain"
+    },
+    {
+     "kind": "case",
+     "x": 6.15,
+     "w": 1.45,
+     "foot": 0.72,
+     "top": 0.9,
+     "in": 0.35,
+     "color": "#4F4A43",
+     "doors": 0,
+     "what": "its top, set in"
+    },
+    {
+     "kind": "drum",
+     "x": 7.57,
+     "w": 0.11,
+     "foot": 0.79,
+     "top": 0.9,
+     "in": 0.08,
+     "color": "#C9C9C4",
+     "what": "pale filler cap"
+    },
+    {
+     "kind": "case",
+     "x": 7.96,
+     "w": 0.44,
+     "foot": 0.5,
+     "top": 0.88,
+     "in": 0.25,
+     "color": "#635C53",
+     "doors": 0
+    },
+    {
+     "kind": "case",
+     "x": 8.49,
+     "w": 0.42,
+     "foot": 0.5,
+     "top": 0.88,
+     "in": 0.25,
+     "color": "#635C53",
+     "doors": 0
+    },
+    {
+     "kind": "case",
+     "x": 9.0,
+     "w": 0.66,
+     "foot": 0.36,
+     "top": 0.8,
+     "in": 0.15,
+     "color": "#6E675E",
+     "doors": 1,
+     "what": "box with cream labels and pale taps"
+    },
+    {
+     "kind": "case",
+     "x": 10.18,
+     "w": 0.82,
+     "foot": 0.34,
+     "top": 0.7,
+     "in": 0.15,
+     "color": "#7B746A",
+     "doors": 0,
+     "what": "open air module in a pale frame, dark inside"
+    },
+    {
+     "kind": "case",
+     "x": 10.73,
+     "w": 0.27,
+     "foot": 0.73,
+     "top": 0.86,
+     "in": 0.15,
+     "color": "#B9B34A",
+     "doors": 0,
+     "what": "yellow-green label plate"
+    },
+    {
+     "kind": "case",
+     "x": 11.15,
+     "w": 0.22,
+     "foot": 0.33,
+     "top": 0.9,
+     "in": 0.25,
+     "color": "#6E6B67",
+     "doors": 0,
+     "what": "upright cylinder"
+    },
+    {
+     "kind": "case",
+     "x": 11.5,
+     "w": 0.14,
+     "foot": 0.35,
+     "top": 0.75,
+     "in": 0.25,
+     "color": "#857868",
+     "doors": 0,
+     "what": "upright pipe"
+    },
+    {
+     "kind": "case",
+     "x": 12.05,
+     "w": 1.0,
+     "foot": 0.37,
+     "top": 0.88,
+     "in": 0.12,
+     "color": "#6F6B66",
+     "doors": 2,
+     "what": "two round-cornered lids"
+    },
+    {
+     "kind": "engine",
+     "x": 13.15,
+     "w": 0.95,
+     "foot": 0.33,
+     "top": 0.9,
+     "in": 0.45
+    },
+    {
+     "kind": "case",
+     "x": 14.05,
+     "w": 0.5,
+     "foot": 0.79,
+     "top": 1.02,
+     "in": 0.08,
+     "color": "#8B8882",
+     "doors": 0,
+     "chamfer": 0.15,
+     "what": "pale bracket plate with a hole, narrowing downwards"
+    },
+    {
+     "kind": "louvres",
+     "x": 14.3,
+     "w": 0.63,
+     "foot": 0.32,
+     "top": 0.93,
+     "in": 0.12,
+     "color": "#6C6863",
+     "what": "cooler's slats"
+    },
+    {
+     "kind": "case",
+     "x": 14.93,
+     "w": 0.44,
+     "foot": 0.31,
+     "top": 0.97,
+     "in": 0.08,
+     "color": "#7A7771",
+     "doors": 0
+    },
+    {
+     "kind": "case",
+     "x": 15.37,
+     "w": 0.58,
+     "foot": 0.32,
+     "top": 0.96,
+     "in": 0.2,
+     "color": "#615D58",
+     "doors": 0
+    },
+    {
+     "kind": "panel",
+     "x": 15.95,
+     "w": 2.1,
+     "foot": 0.88,
+     "top": 1.07,
+     "in": 0.02,
+     "color": "#6B645B",
+     "what": "deeper sole under the second door"
+    },
+    {
+     "kind": "case",
+     "x": 15.98,
+     "w": 0.37,
+     "foot": 0.68,
+     "top": 0.9,
+     "in": 0.1,
+     "color": "#7A756D",
+     "doors": 0,
+     "chamfer": 0.1,
+     "what": "bracket plate"
+    },
+    {
+     "kind": "tank",
+     "x": 16.55,
+     "w": 0.87,
+     "foot": 0.6,
+     "top": 0.88,
+     "in": 0.2,
+     "color": "#69645D",
+     "what": "reservoir ahead of the second bogie"
+    }
    ]
   },
   "next": {
@@ -496,6 +792,52 @@
      "w": 0.36,
      "h": 0.016,
      "color": "#6E7678"
+    }
+   ],
+   "roof": [
+    {
+     "kind": "plate",
+     "x": 5.0,
+     "w": 0.3,
+     "y": [
+      3.58,
+      3.75
+     ],
+     "h": 0.008,
+     "color": "#17181A"
+    },
+    {
+     "kind": "plate",
+     "x": 5.42,
+     "w": 0.3,
+     "y": [
+      3.58,
+      3.75
+     ],
+     "h": 0.008,
+     "color": "#17181A"
+    },
+    {
+     "kind": "plate",
+     "x": 15.6,
+     "w": 0.3,
+     "y": [
+      3.58,
+      3.75
+     ],
+     "h": 0.008,
+     "color": "#17181A"
+    },
+    {
+     "kind": "plate",
+     "x": 16.02,
+     "w": 0.3,
+     "y": [
+      3.58,
+      3.75
+     ],
+     "h": 0.008,
+     "color": "#17181A"
     }
    ]
   },
@@ -1846,7 +2188,9 @@
   "notes": "The 168/0 Clubman front (5 units) not drawn as a variant.",
   "liveries.CH.branding": "'Chiltern railways' below the navy waist line just behind the cab door (mar, 168215; chlogo grid, source rows): vertical scale from the cab door's droplight glass (1.82-3.06 m, as the Turbostar's, rows 410-985: 464 px/m); the logo rows 1105-1170: 0.14 m high, centred 1.49 m; along it starts 0.13 m behind the cab door's rear edge (2.17 m), 0.95 m long at the artwork's aspect: centre 2.78 m. (First placement used the wrong scale: 0.12 m at 1.285 m.) +-0.1 m",
   "liveries.CH.lines": "the refreshed livery's lines on mar at the same scale: navy waist line rows 1090-1115 (31,46,78) -> 1.55-1.605 m, #1F2E4D (the navy-mar sample); pale teal band rows 346-366 under the orange cantrail line (169,189,196) -> 3.15-3.19 m, #A9BDC4; both from behind the cab door to the car end, and along the second car",
-  "liveries.CH (2026-11-29)": "168215 (Marylebone), 168216 (Oxford), 168002 (Bicester North, May 2026): a metallic silver cab end back to the first doors fading to white in dots low down, yellow only in a bowl under the screen and a brow over it, light silver-grey roof and dome, black glazing, the navy line and the light blue one at the cantrail, Chilternrailways about 2 m long behind the crew door."
+  "liveries.CH (2026-11-29)": "168215 (Marylebone), 168216 (Oxford), 168002 (Bicester North, May 2026): a metallic silver cab end back to the first doors fading to white in dots low down, yellow only in a bowl under the screen and a brow over it, light silver-grey roof and dome, black glazing, the navy line and the light blue one at the cantrail, Chilternrailways about 2 m long behind the crew door.",
+  "cab.hung": "170101 at Bromford Bridge, side on (Red-Green-machines-170101*). Sure to 0.04 m along, 0.03 m up",
+  "cab.roof": "168216 at Hatton from above, right side (Class-168-168-216*); the 170's places, one body. Sure to 0.3 m along"
  },
  "views": {},
  "turbostar": "done"

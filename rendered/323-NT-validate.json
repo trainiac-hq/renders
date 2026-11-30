@@ -3,13 +3,13 @@
   "check": "corners",
   "name": "every outline",
   "ok": true,
-  "detail": "386 outlines, 28586 points, none turning more than 20° at a point"
+  "detail": "388 outlines, 38879 points, none turning more than 20° at a point"
  },
  {
   "check": "smooth edges",
   "name": "every paint edge",
   "ok": true,
-  "detail": "10 paint edges faired; the worst wobble 0.74 mm (limit 0.8), face dark at (1.04, 3.07)"
+  "detail": "12 paint edges faired; the worst wobble 0.74 mm (limit 0.8), face dark at (1.04, 3.07)"
  },
  {
   "check": "bodyside",
@@ -159,31 +159,31 @@
   "check": "branding",
   "name": "logo-0-NT-n-orange.svg",
   "ok": true,
-  "detail": "490 faces on the near and far side, 0.400 x 0.400 m"
+  "detail": "2526 faces on the near and far side, 0.400 x 0.400 m"
  },
  {
   "check": "branding",
   "name": "logo-1-NT-n-teal.svg",
   "ok": true,
-  "detail": "490 faces on the near and far side, 0.510 x 0.510 m"
+  "detail": "2526 faces on the near and far side, 0.510 x 0.510 m"
  },
  {
   "check": "branding",
   "name": "logo-2-NT-n-purple.svg",
   "ok": true,
-  "detail": "490 faces on the near and far side, 0.270 x 0.270 m"
+  "detail": "2526 faces on the near and far side, 0.270 x 0.270 m"
  },
  {
   "check": "branding",
   "name": "logo-3-NT.svg",
   "ok": true,
-  "detail": "1805 faces on the near and far side, 2.322 x 0.570 m"
+  "detail": "6584 faces on the near and far side, 2.322 x 0.570 m"
  },
  {
   "check": "branding",
   "name": "logo-4-NT.svg",
   "ok": true,
-  "detail": "1805 faces on the near and far side, 2.322 x 0.570 m"
+  "detail": "6584 faces on the near and far side, 2.322 x 0.570 m"
  },
  {
   "check": "branding",
@@ -213,7 +213,7 @@
   "check": "look",
   "name": "the outline shows on black",
   "ok": true,
-  "detail": "the roofline's median brightness is 181 of 255 (at least 40)"
+  "detail": "the roofline's median brightness is 180 of 255 (at least 40)"
  },
  {
   "check": "look",

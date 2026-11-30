@@ -6,7 +6,7 @@ import math
 
 import bmesh
 import bpy
-from mathutils import Vector
+from mathutils import Matrix, Vector
 
 from body import box, cylinder, link, sphere
 from common import H, HALF, SCENE, half_width
@@ -114,9 +114,9 @@ def place(name, data, x, y, z, scale=(1, 1, 1)):
     return link(obj)
 
 
-def wheelsets(p, wheel, axle_to):
+def wheelsets(p, wheel, axle_to, axles=None):
     r, wb = SCENE["wheel"] / 2, SCENE["wheelbase"] / 2
-    for x in (-wb, wb):
+    for x in axles or (-wb, wb):
         cylinder("axle", (x, -axle_to, r), (x, axle_to, r), 0.075, p.frame, vertices=24)
         for side in (-1, 1):
             place("wheel", wheel, x, side * (GAUGE - 0.005), r, (1, side, 1))
@@ -176,6 +176,10 @@ def inside_frame(p, wheel):
     out = SCENE["gear"]["axlebox"]
     k = min(1.0, (H["bottom"] - 0.07 - r) / 0.42)
     up = lambda z: r + z * k
+    if wb < 0.05:
+        # A four-wheeler's axle: nothing of a bogie shows under its skirts but the wheels' feet.
+        wheelsets(p, wheel, 0.95, [0])
+        return
     wheelsets(p, wheel, out - 0.02)
     for x in (-wb, wb):
         for side in (-1, 1):
@@ -207,7 +211,10 @@ def inside_frame(p, wheel):
 
 def chevron(x, z0, z1, y, length, thick, lean, material):
     """A layer of a rubber spring: a slab standing on edge, leaning `lean` radians along the train."""
-    obj = box("chevron", x - thick / 2, x + thick / 2, min(z0, z1), max(z0, z1), y - length / 2, y + length / 2, material, bevel=0.008)
+    across = abs(z1 - z0) / 2
+    # Made about its own middle, which is what it leans about.
+    obj = box("chevron", -thick / 2, thick / 2, -across, across, -length / 2, length / 2, material, bevel=0.008)
+    obj.location = (x, (z0 + z1) / 2, y)
     obj.rotation_euler = (0, lean, 0)
 
 
@@ -286,14 +293,114 @@ def three_axle(p, wheel):
     box("transom", -wb, wb, -0.9, 0.9, r + 0.02, up(0.24), p.frame, bevel=0.04)
 
 
+def toned(colour, by):
+    """A hex colour made lighter or darker."""
+    return "#" + "".join(f"{max(0, min(255, round(int(colour[i : i + 2], 16) * by))):02X}" for i in (1, 3, 5))
+
+
+def measured(p, wheel, shape):
+    """A bogie with outside frames as it was measured (model/bogies.ts),
+    drawn out to this class's wheelbase and wheels and kept under its floor."""
+    r, wb = SCENE["wheel"] / 2, SCENE["wheelbase"] / 2
+    r0, kx = shape["wheel"] / 2, wb / (shape["wheelbase"] / 2)
+    k = min(1.0, (H["bottom"] - 0.03 - r) / (max(y for _, y in shape["frame"]) - r0))
+    up = lambda y: r + (y - r0) * (k if y > r0 else 1.0)
+    # A measured colour has its dust in it already.
+    dirt = shape.get("dirt", 0.3 if shape.get("color") else 0.75)
+    paint = p.geared(shape.get("color") or "#33322F", dirt)
+    own = lambda colour, usual: p.geared(colour, dirt) if colour else usual
+    # What isn't said is in the frame's dust: a damper a little lighter, its rod and the air springs darker.
+    dusty = lambda by, usual: p.geared(toned(shape["color"], by), dirt) if shape.get("color") else usual
+    axles = [x * kx for x in shape["axles"]] if shape.get("axles") else [-wb, wb]
+    wheelsets(p, wheel, 0.95, axles)
+    half = [(x * kx, up(y)) for x, y in shape["frame"]]
+    # Its other half mirrored, without the points on the middle twice.
+    frame = half if shape.get("whole") else half + [(-x, z) for x, z in half[::-1] if x > 0.005]
+    z0, z1 = shape.get("frameZ") or (0.93, 1.06)
+    for side in (-1, 1):
+        plate("frame", frame, side * z0, side * z1, paint, radius=0.05)
+        box_ = shape.get("axlebox")
+        for x in axles:
+            sx = -1 if x < 0 else 1
+            d = shape.get("disc")
+            if d:
+                cylinder("wheel disc", (x, side * (GAUGE + 0.06), r), (x, side * (GAUGE + 0.1), r), d["outer"], p.geared(d["color"], 0.35))
+                cylinder("wheel hub", (x, side * (GAUGE + 0.06), r), (x, side * (GAUGE + 0.108), r), d["inner"], own(d.get("hub"), p.wheel))
+                for b in range(8):
+                    a = b / 8 * math.tau
+                    q = (d["inner"] + d["outer"]) / 2
+                    cylinder("disc bolt", (x + math.cos(a) * q, side * (GAUGE + 0.1), r + math.sin(a) * q), (x + math.cos(a) * q, side * (GAUGE + 0.108), r + math.sin(a) * q), 0.016, p.frame, vertices=8)
+            if box_:
+                a0, a1 = box_.get("z") or (0.93, 1.07)
+                metal = own(box_.get("color"), paint if shape.get("color") else p.axlebox)
+                if box_.get("outline"):
+                    plate("axlebox", [(x + sx * dx, up(y)) for dx, y in box_["outline"]], side * a0, side * a1, metal, radius=0.04)
+                if box_.get("cover"):
+                    # On the axlebox, or on the axle's end where the frames are inside the wheels.
+                    foot, out = a1 if box_.get("outline") else GAUGE + 0.09, box_.get("coverZ") or a1 + 0.05
+                    cylinder("axlebox cover", (x, side * foot, r), (x, side * out, r), box_["cover"], metal)
+                    cylinder("axlebox cap", (x, side * out, r), (x, side * (out + 0.01), r), box_["cover"] * 0.55, p.metal, vertices=20)
+        for s in shape.get("springs") or []:
+            lo, z = up(s["lo"]), s.get("z") or 1.0
+            hi = min(H["bottom"] - 0.02, up(s["hi"]) + 0.12) if s["kind"] == "air" else up(s["hi"])
+            if hi - lo < 0.03:
+                continue
+            for x in {s["x"] * kx, -s["x"] * kx}:
+                if s["kind"] == "coil":
+                    wire = min(0.024, s["r"] * 0.24)
+                    place("spring", spring_mesh(s["r"] - wire, hi - lo, max(2.5, (hi - lo) / (wire * 2.6)), wire, own(s.get("color"), p.spring)), x, side * z, lo)
+                elif s["kind"] == "chevron":
+                    # Leaning in to its axle at the foot.
+                    axle = min(axles, key=lambda a: abs(a - x))
+                    for m in range(3):
+                        chevron(x + (m - 1) * 0.034, side * (z - 0.06), side * (z + 0.06), (lo + hi) / 2, hi - lo, 0.024, math.copysign(0.3, x - axle), p.rubber if m % 2 else p.metal)
+                elif s["kind"] == "rubber":
+                    cylinder("rubber spring", (x, side * z, lo), (x, side * z, hi), s["r"], p.rubber, vertices=40)
+                else:
+                    # A cushion that bulges in the middle.
+                    bag = own(s.get("color"), dusty(0.8, p.rubber))
+                    cylinder("airspring", (x, side * z, lo), (x, side * z, hi), s["r"] * 0.84, bag)
+                    sphere("airspring bag", (x, side * z, (lo + hi) / 2), 1, bag, scale=(s["r"], s["r"], (hi - lo) * 0.52))
+                    cylinder("airspring seat", (x, side * z, lo - 0.02), (x, side * z, lo + 0.02), s["r"] + 0.03, paint)
+        for d in shape.get("dampers") or []:
+            for m in ((1, -1) if d.get("both") else (1,)):
+                (x0, y0), (x1, y1) = d["from"], d["to"]
+                a, b = Vector((m * x0 * kx, side * d["z"], up(y0))), Vector((m * x1 * kx, side * d["z"], up(y1)))
+                cylinder("damper", a, a + (b - a) * 0.62, d["r"], own(d.get("color"), dusty(1.18, p.damper)), vertices=20)
+                cylinder("damper rod", a + (b - a) * 0.6, b, d["r"] * 0.55, dusty(0.75, p.metal), vertices=16)
+        for d in shape.get("spots") or []:
+            for m in (1, -1):
+                cylinder("spot", (m * d["x"] * kx, side * (d["z"] - 0.02), up(d["y"])), (m * d["x"] * kx, side * d["z"], up(d["y"])), d["r"], p.geared(d["color"], 0.1), vertices=20)
+        for b in shape.get("boxes") or []:
+            for m in ((1, -1) if b.get("both") else (1,)):
+                box("bogie box", *sorted((m * b["x0"] * kx, m * b["x1"] * kx)), *sorted((side * b["z0"], side * b["z1"])), up(b["y0"]), up(b["y1"]), own(b.get("color"), paint), bevel=0.02)
+    box("transom", -0.3, 0.3, -0.92, 0.92, r - 0.05, r + 0.14, paint, bevel=0.04)
+    # Motors, brakes and the body's bolster fill what the frames leave open.
+    box("core", -wb + 0.42, wb - 0.42, -0.62, 0.62, r - 0.12, H["bottom"] - 0.02, p.frame, bevel=0.03)
+    for y in (-0.45, 0.45):
+        for x in (-wb, wb):
+            cylinder("disc", (x, y - 0.03, r), (x, y + 0.03, r), r * 0.72, p.frame)
+
+
 # Bogie builders by type (model/gear.ts BOGIES).
 BOGIES = {"generic": outside_frame, "inside-frame": inside_frame, "underground": underground, "three-axle": three_axle}
 
 
-def shoe_beam(p, at):
+def shoe_beam(p, beam=None):
     """A third-rail collector: an insulating beam slung between the axleboxes
-    outside the wheels, its shoe in the middle out over the conductor rail."""
+    outside the wheels, its shoe in the middle out over the conductor rail;
+    or, where it's measured (model/bogies.ts), between brackets on the frame."""
     r, wb = SCENE["wheel"] / 2, SCENE["wheelbase"] / 2
+    if beam:
+        bar = p.geared(beam["color"], 0.2) if beam.get("color") else p.beam
+        for side in (-1, 1):
+            y, at = side * beam["z"], beam["shoe"]
+            box("shoe beam", -beam["to"], beam["to"], y - 0.03, y + 0.03, beam["lo"], beam["hi"], bar, bevel=0.012)
+            for x in (-beam["to"], beam["to"]):
+                box("shoe bracket", x - 0.12, x + 0.12, *sorted((side * 1.07, side * (beam["z"] - 0.01))), beam["lo"], beam["hi"] + 0.11, p.frame, bevel=0.012)
+            box("shoe gear", at - 0.14, at + 0.14, *sorted((side * (beam["z"] - 0.02), side * (beam["z"] + 0.1))), beam["lo"] - 0.12, beam["lo"] + 0.02, p.damper, bevel=0.02)
+            box("shoe", at - 0.13, at + 0.13, *sorted((side * (beam["z"] + 0.04), side * (beam["z"] + 0.2))), beam["lo"] - 0.17, beam["lo"] - 0.12, p.metal, bevel=0.012)
+        return
     for side in (-1, 1):
         y = side * 1.22
         box("shoe beam", -wb - 0.06, wb + 0.06, y - 0.03, y + 0.03, r - 0.16, r - 0.07, p.beam, bevel=0.012)
@@ -310,8 +417,8 @@ def lifeguards(p, x):
         plate("lifeguard", [(x - 0.05, 0.1), (x + 0.03, 0.1), (x + 0.2, r + 0.22), (x + 0.08, r + 0.24)], side * 0.7, side * 0.79, p.frame, radius=0.02)
 
 
-def repeat(builder, centres):
-    """Runs `builder` once at the origin, then gives every centre its own copy of what it made."""
+def repeat(builder, centres, turned=()):
+    """Runs `builder` once at the origin, then gives every centre its own copy of what it made, the `turned` ones the other way round along the train."""
     before = set(bpy.data.objects)
     builder()
     made = [o for o in bpy.data.objects if o not in before]
@@ -320,7 +427,10 @@ def repeat(builder, centres):
             if i == 0:
                 continue
             copy = obj.copy()
-            copy.location.x += cx
+            if any(abs(cx - t) < 0.01 for t in turned):
+                copy.matrix_world = Matrix.Translation((cx, 0, 0)) @ Matrix.Scale(-1, 4, (1, 0, 0)) @ obj.matrix_basis
+            else:
+                copy.location.x += cx
             link(copy)
     if centres:
         for obj in made:
@@ -362,10 +472,20 @@ def tank(p, x, w, radius=0.28, y=-0.5):
             cylinder("tank strap", (cx - 0.025, side * abs(y), top - radius), (cx + 0.025, side * abs(y), top - radius), radius + 0.008, p.metal)
 
 
-def engine(p, x, w):
-    """A diesel engine on its raft: the raft's rails, the block, the radiator's grille, the silencer along the side."""
-    top = H["bottom"] - 0.03
-    z0 = max(0.28, top - 0.62)
+def engine(p, x, w, foot=None, head=None, deep=0.3, block=None):
+    """A diesel engine on its raft: the raft's rails, the block, the radiator's grille, the silencer along the side. Where one is measured (`hung`), only the block and its raft, `deep` in from the side."""
+    top = min(head or 9, H["bottom"] - 0.03)
+    z0 = foot or max(0.28, top - 0.62)
+    if foot:
+        y = HALF - deep
+        box("engine", x, x + w, -y + 0.06, y - 0.06, z0 + 0.06, top - 0.04, block or p.frame, bevel=0.06)
+        box("sump", x + 0.15 * w, x + 0.75 * w, -y + 0.2, y - 0.2, z0, z0 + 0.14, p.under, bevel=0.06)
+        for side in (-1, 1):
+            box("raft rail", x - 0.1, x + w + 0.1, *sorted((side * (y + 0.04), side * (y - 0.06))), top - 0.1, top, p.frame, bevel=0.015)
+            for k in range(6):
+                cx = x + w * (0.1 + 0.14 * k)
+                box("engine rib", cx, cx + 0.06, *sorted((side * (y - 0.08), side * y)), z0 + 0.14, top - 0.14, block or p.under, bevel=0.02)
+        return
     for side in (-1, 1):
         box("raft rail", x, x + w, side * (HALF - 0.42), side * (HALF - 0.32), top - 0.1, top, p.frame, bevel=0.015)
         for f in (0.06, 0.5, 0.92):
@@ -391,6 +511,174 @@ UNDER = {
     "electric": [("case", 2.1, 0.56), ("fins", 1.5, 0.5), ("tank", 1.2, 0.22), ("case", 1.3, 0.42), ("case", 2.7, 0.6), ("fins", 1.1, 0.46), ("case", 1.6, 0.36)],
     "diesel": [("case", 1.5, 0.5), ("engine", 4.6, 0), ("tank", 1.5, 0.27), ("case", 1.2, 0.44), ("case", 2.0, 0.54), ("tank", 1.1, 0.2), ("case", 1.4, 0.4)],
 }
+
+
+def tub(name, x0, x1, half, z0, z1, chamfer, lean, material, bevel=0.02):
+    """A box under the floor, its sides leaning in by `lean` to its foot and its lower edges cut back by `chamfer`, where they are."""
+    at = lambda z: half - lean * (z1 - z) / (z1 - z0)
+    foot = [(at(z0 + chamfer), z0 + chamfer), (at(z0) - chamfer, z0)] if chamfer else [(at(z0), z0)]
+    line = [(half, z1), *foot, *[(-y, z) for y, z in foot[::-1]], (-half, z1)]
+    bm = bmesh.new()
+    ends = [[bm.verts.new((x, y, z)) for y, z in line] for x in (x0, x1)]
+    bm.faces.new(ends[0])
+    bm.faces.new(ends[1][::-1])
+    for i in range(len(line)):
+        j = (i + 1) % len(line)
+        bm.faces.new((ends[0][j], ends[0][i], ends[1][i], ends[1][j]))
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    me = bpy.data.meshes.new(name)
+    bm.to_mesh(me)
+    bm.free()
+    me.materials.append(material)
+    obj = link(bpy.data.objects.new(name, me))
+    mod = obj.modifiers.new("bevel", "BEVEL")
+    mod.width, mod.segments, mod.limit_method, mod.harden_normals = bevel, 2, "ANGLE", True
+    return obj
+
+
+def slab(name, x0, x1, z0, z1, at, out0, out1, side, material, bevel=0.0, rows=1):
+    """A thin plate on a case's face, which is `at(z)` from the centre line at each height: from `out0` to `out1` proud of it; in `rows` up it, where the face is curved."""
+    bm = bmesh.new()
+    heights = [z0 + (z1 - z0) * k / rows for k in range(rows + 1)]
+    grid = {out: [[bm.verts.new((x, side * (at(z) + out), z)) for x in (x0, x1)] for z in heights] for out in (out0, out1)}
+    for lo, hi in zip(grid[out1], grid[out1][1:]):
+        bm.faces.new((lo[0], lo[1], hi[1], hi[0]))
+    for k in range(rows):
+        for c in (0, 1):
+            bm.faces.new((grid[out0][k][c], grid[out0][k + 1][c], grid[out1][k + 1][c], grid[out1][k][c]))
+    for k in (0, rows):
+        bm.faces.new((grid[out0][k][0], grid[out0][k][1], grid[out1][k][1], grid[out1][k][0]))
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    me = bpy.data.meshes.new(name)
+    bm.to_mesh(me)
+    bm.free()
+    me.materials.append(material)
+    obj = link(bpy.data.objects.new(name, me))
+    if bevel:
+        mod = obj.modifiers.new("bevel", "BEVEL")
+        mod.width, mod.segments, mod.limit_method, mod.harden_normals = bevel, 2, "ANGLE", True
+    return obj
+
+
+def leaning(p, item):
+    """A skirt as measured: panels along both sides from joint to joint, leaning or curving in to their foot."""
+    x0, x1, z0, z1 = item["x"], item["x"] + item["w"], item["foot"], item["top"]
+    half, lean, curved = HALF - item.get("in", 0.04), item.get("lean", 0.0), item.get("curved", False)
+    paint = p.cased(item["color"]) if item["color"] else p.lid
+
+    def at(z):
+        t = min(1.0, max(0.0, (z1 - z) / (z1 - z0)))
+        return half - lean * (t ** 2.2 if curved else t)
+
+    edges = [x0, *[x for x in item.get("joints") or [] if x0 + 0.1 < x < x1 - 0.1], x1]
+    rows = [z0 + (z1 - z0) * k / 8 for k in range(9)]
+    for side in (-1, 1):
+        for a, b in zip(edges, edges[1:]):
+            bm = bmesh.new()
+            grid = [[bm.verts.new((x, side * at(z), z)) for x in (a + 0.007, b - 0.007)] for z in rows]
+            for lo, hi in zip(grid, grid[1:]):
+                bm.faces.new((lo[0], lo[1], hi[1], hi[0]))
+            # Its foot turns in.
+            back = [bm.verts.new((x, side * (at(z0) - 0.05), z0 + 0.01)) for x in (a + 0.007, b - 0.007)]
+            bm.faces.new((back[0], back[1], grid[0][1], grid[0][0]))
+            bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+            me = bpy.data.meshes.new("skirt")
+            bm.to_mesh(me)
+            bm.free()
+            me.materials.append(paint)
+            me.shade_smooth()
+            link(bpy.data.objects.new("skirt", me))
+        for a, b, lo, hi in item.get("vents") or []:
+            slats = max(1, round((hi - lo) / 0.045))
+            for k in range(slats):
+                z = lo + k * (hi - lo) / slats
+                slab("skirt vent", a, b, z, z + 0.022, at, -0.004, 0.003, side, p.seam)
+        for a, b, lo, hi in item.get("mesh") or []:
+            # In the skirt's own dust, darker.
+            slab("skirt mesh", a, b, lo, hi, at, -0.006, 0.004, side, p.geared(toned(item["color"], 0.65), 0.1) if item.get("color") else p.roof_grille, rows=8)
+        n = item.get("notches")
+        for x in n["at"] if n else []:
+            if x0 + n["w"] < x < x1 - n["w"]:
+                slab("skirt notch", x - n["w"] / 2, x + n["w"] / 2, z0 + 0.004, z0 + n["h"], at, -0.004, 0.004, side, p.frame)
+                slab("skirt catch", x - n["w"] * 0.3, x + n["w"] * 0.3, z0 + 0.012, z0 + 0.012 + n["h"] * 0.5, at, 0.0, 0.012, side, p.named(f"paint:{n['color']}"))
+    box("skirt floor", x0, x1, -at(z0) + 0.06, at(z0) - 0.06, z0 + 0.02, z0 + 0.07, p.frame, bevel=0.01)
+
+
+def hung(p, item):
+    """One thing hung under the floor, as measured (model/types.ts Hung)."""
+    kind, x0, x1 = item["kind"], item["x"], item["x"] + item["w"]
+    z0, z1, half = item["foot"], item["top"], HALF - item.get("in", 0.15)
+    own = item["color"] and p.cased(item["color"])
+    main, lid = own or p.under, own or p.lid
+    if kind == "skirt":
+        return leaning(p, item)
+    if kind == "engine":
+        return engine(p, x0, item["w"], z0, z1, item.get("in", 0.4), own)
+    if kind == "rail" and z1 - z0 > 0.3 and x1 - x0 < 0.7:
+        # Steps: two uprights and the treads between them.
+        for side in (-1, 1):
+            for x in (x0, x1 - 0.035):
+                box("step side", x, x + 0.035, *sorted((side * half, side * (half - 0.16))), z0, z1, p.frame, bevel=0.006)
+            for z in (z0, z0 + 0.62 * (z1 - z0)):
+                box("step", x0, x1, *sorted((side * (half + 0.01), side * (half - 0.17))), z, z + 0.035, main, bevel=0.008)
+        return None
+    if kind in ("rail", "panel"):
+        thick = 0.07 if kind == "rail" else 0.04
+        for side in (-1, 1):
+            box(f"hung {kind}", x0, x1, *sorted((side * half, side * (half - thick))), z0, z1, main if kind == "rail" else lid, bevel=0.01)
+        return None
+    if kind in ("tank", "silencer"):
+        r, shell = (z1 - z0) / 2, own or (p.dust if kind == "silencer" else p.under)
+        end = min(0.35 * r, 0.1)
+        for side in (-1, 1):
+            y, z = side * (half - r), z0 + r
+            cylinder("tank", (x0 + end, y, z), (x1 - end, y, z), r, shell)
+            for x in (x0 + end, x1 - end):
+                sphere("tank end", (x, y, z), 1, shell, scale=(end, r, r))
+            for f in (0.2, 0.78) if kind == "tank" else ():
+                cx = x0 + (x1 - x0) * f
+                cylinder("tank strap", (cx - 0.02, y, z), (cx + 0.02, y, z), r + 0.008, p.metal)
+        return None
+    if kind == "drum":
+        r, x, z = (x1 - x0) / 2, (x0 + x1) / 2, (z0 + z1) / 2
+        for side in (-1, 1):
+            cylinder("drum", (x, side * (half - 0.7), z), (x, side * half, z), r, main)
+            sphere("drum end", (x, side * half, z), 1, main, scale=(r * 0.96, 0.04, r * 0.96))
+        return None
+    lean, chamfer = item.get("lean", 0.0), item.get("chamfer", 0.0)
+    tub("case", x0, x1, half, z0, z1, chamfer, lean, main)
+    at = lambda z: half - lean * (z1 - z) / (z1 - z0)
+    lo, hi = z0 + max(0.035, chamfer), min(z1, H["bottom"]) - 0.045
+    w = x1 - x0
+    if hi - lo < 0.08 or w < 0.2:
+        return None
+    for side in (-1, 1):
+        if kind == "fins":
+            n = max(1, int((w - 0.16) / 0.07))
+            for c in range(n):
+                cx = x0 + 0.1 + c * (w - 0.2) / n
+                slab("fin", cx, cx + 0.022, lo, hi, at, -0.002, 0.03, side, p.frame)
+        elif kind == "louvres":
+            n = max(2, round((hi - lo) / 0.055))
+            for c in range(n):
+                z = lo + c * (hi - lo) / n
+                slab("louvre gap", x0 + 0.06, x1 - 0.06, z, z + 0.026, at, -0.002, 0.004, side, p.seam)
+                slab("louvre", x0 + 0.06, x1 - 0.06, z + 0.026, z + (hi - lo) / n, at, -0.002, 0.02, side, lid)
+        elif kind == "mesh":
+            slab("mesh", x0 + 0.06, x1 - 0.06, lo, hi, at, -0.004, 0.006, side, p.roof_grille)
+            n = max(2, round(w / 0.5))
+            for k in range(1, n):
+                x = x0 + k * w / n
+                slab("mesh bar", x - 0.02, x + 0.02, lo, hi, at, -0.002, 0.016, side, lid)
+        else:
+            n = item["doors"] if item.get("doors") is not None else max(1, round(w / 0.85))
+            lw = (w - 0.1) / max(n, 1)
+            for c in range(n):
+                cx = x0 + 0.05 + c * lw
+                slab("lid", cx + 0.012, cx + lw - 0.012, lo, hi, at, -0.01, 0.014, side, lid, bevel=0.006)
+                for lx in (cx + lw * 0.22, cx + lw * 0.78):
+                    slab("latch", lx - 0.03, lx + 0.03, lo + 0.035, lo + 0.065, at, 0.01, 0.026, side, p.metal)
+    return None
 
 
 def skirts(p, a, b):
@@ -423,13 +711,19 @@ def skirts(p, a, b):
     box("skirt floor", a, b, -HALF + 0.1, HALF - 0.1, foot + 0.03, foot + 0.08, p.frame, bevel=0.01)
 
 
+def gear_kind():
+    return SCENE["gear"].get("under", "electric")
+
+
 def underframe(p):
     """Under the floor: the underframe itself, dark and set in from the
     sides so the body overhangs it, a bolster over each bogie, and between
     the bogies the equipment for the kind of train it is."""
-    kinds = UNDER[SCENE["gear"].get("under", "electric")]
+    kinds = UNDER[gear_kind()]
     top = H["bottom"]
     for car in SCENE["cars"]:
+        if car.get("bare"):
+            continue
         # A long nose's floor starts just ahead of its first wheels.
         wheels = SCENE["bogies"][0] - SCENE["wheelbase"] / 2 - SCENE["wheel"] / 2 - 0.15
         front = car["x0"] + (max(0.4, min(SCENE["noseLength"] - 0.6, wheels)) if car["nose"] else 0.35)
@@ -444,6 +738,20 @@ def underframe(p):
         box("sill floor", sill["x0"] + 0.02, sill["x1"] - 0.02, -HALF + 0.05, HALF - 0.05, sill["foot"] + 0.01, sill["foot"] + 0.05, p.under, bevel=0.01)
     for c in SCENE.get("cases", []):
         case(p, c["x"], c["w"], c["h"], 0.16, material=p.cased(c["color"]))
+    things = SCENE.get("hung", [])
+    for item in things:
+        hung(p, item)
+    if things:
+        # What lies behind it along the middle of the leading car, pipes, beams and the other side's cases, all in its shadow.
+        (a, b), reach = SCENE["bogies"][:2], SCENE["wheelbase"] / 2 + SCENE["wheel"] / 2 + 0.2
+        deep = (0.3, 0.2, 0.38, 0.24, 0.34) if gear_kind() == "electric" else (0.46, 0.34, 0.52, 0.4, 0.3)
+        n = 0 if SCENE["features"]["sills"] or SCENE["cars"][0].get("bare") or SCENE["cars"][0].get("open") else max(1, round((b - a - 2 * reach) / 1.3))
+        for k in range(n):
+            x0, x1 = (a + reach + (b - a - 2 * reach) * (k + t) / n for t in (0, 1))
+            box("core", x0, x1, -0.62, 0.62, top - deep[k % len(deep)], top, p.frame, bevel=0.02)
+        for z, rr in ((0.2, 0.026), (0.11, 0.02)) if n else ():
+            for side in (-1, 1):
+                cylinder("pipe", (a + reach, side * (HALF - 0.4), top - z), (b - reach, side * (HALF - 0.4), top - z), rr, p.metal, vertices=12)
     for j, (a, b) in enumerate(SCENE["under"]):
         if SCENE["gear"].get("skirts"):
             skirts(p, a, b)
@@ -468,11 +776,13 @@ def underframe(p):
 # --- On the roof -------------------------------------------------------------------------------
 
 
-def frustum(name, x0, x1, y0, y1, z0, z1, inset, material, bevel=0.03):
-    """A box whose top is `inset` smaller all round than its foot, its edges eased: a roof unit's casing."""
+def frustum(name, x0, x1, y0, y1, z0, z1, inset, material, bevel=0.03, sides=None, ends=None):
+    """A box whose top is `inset` smaller all round than its foot (`sides` at its sides, `ends` at its two ends, where those differ), its edges eased: a roof unit's casing."""
     bm = bmesh.new()
+    across = inset if sides is None else sides
+    front, rear = ends or (inset, inset)
     foot = [bm.verts.new(v) for v in ((x0, y0, z0), (x1, y0, z0), (x1, y1, z0), (x0, y1, z0))]
-    head = [bm.verts.new(v) for v in ((x0 + inset, y0 + inset, z1), (x1 - inset, y0 + inset, z1), (x1 - inset, y1 - inset, z1), (x0 + inset, y1 - inset, z1))]
+    head = [bm.verts.new(v) for v in ((x0 + front, y0 + across, z1), (x1 - rear, y0 + across, z1), (x1 - rear, y1 - across, z1), (x0 + front, y1 - across, z1))]
     bm.faces.new(foot[::-1])
     bm.faces.new(head)
     for i in range(4):
@@ -494,12 +804,13 @@ def frustum(name, x0, x1, y0, y1, z0, z1, inset, material, bevel=0.03):
 
 
 def roof_height(z, top):
-    """How high the roof is at z from the centre line, its crown at `top`."""
+    """How high the roof is at z from the centre line, its crown at `top` (pressed down or drawn out to it as shell.ts `remapTop` does)."""
     lo, hi = H["cantrail"], H["roof"]
     for _ in range(24):
         mid = (lo + hi) / 2
         lo, hi = (mid, hi) if half_width(mid) > abs(z) else (lo, mid)
-    return lo + top - H["roof"]
+    brow = H["cantrail"] - 0.15
+    return brow + (lo - brow) * (top - brow) / (H["roof"] - brow)
 
 
 def on_roof(name, x0, x1, z0, z1, top, over, material, steps=14):
@@ -565,11 +876,48 @@ def roof_cover(p, x0, x1, top, height, slots, grilles, sag=0.1):
                 box("cover slot", a + i * w + 0.04, a + (i + 1) * w - 0.04, y - 0.02, y + 0.02, top - sag + 0.01, top - sag + 0.075, p.roof_grille, bevel=0.004)
 
 
+def roof_lump(p, item, top):
+    """A plate, box or drum on the roof, as measured (model/types.ts RoofItem)."""
+    x0, x1 = item["x"], item["x"] + item["w"]
+    paint = p.lump(item["color"]) if item.get("color") else p.body
+    if item["kind"] == "drum":
+        x, y, foot = (x0 + x1) / 2, -item["z"], roof_height(item["z"], top)
+        if item.get("ribbed"):
+            n = max(3, round(item["h"] / 0.03))
+            for d in range(n):
+                a, b = foot + d * item["h"] / n, foot + (d + 1) * item["h"] / n
+                cylinder("insulator", (x, y, a - 0.005), (x, y, b), item["w"] / 2 * (0.6 if d % 2 else 1.0), paint, vertices=24)
+            return
+        cylinder("roof drum", (x, y, foot - 0.04), (x, y, foot + item["h"]), item["w"] / 2, paint, vertices=32)
+        return
+    if item.get("y"):
+        # Where the roof falls to each height.
+        at = lambda y: next((z / 200 for z in range(200, 290) if roof_height(min(z / 200, HALF - 0.002), top) <= y), HALF - 0.01) if roof_height(1.0, top) > y else next((z / 200 for z in range(0, 201) if roof_height(z / 200, top) <= y), 1.0)
+        a, b = at(item["y"][1]), at(item["y"][0])
+    else:
+        a, b = item["z"]
+    for side in (-1,) if item.get("near") else (-1, 1):
+        if item["kind"] == "plate":
+            on_roof("roof plate", x0, x1, *sorted((side * a, side * b)), top, item["h"], paint)
+            if not a:
+                break
+        else:
+            lo, hi = sorted((side * a, side * b))
+            foot = min(roof_height(a, top), roof_height(b, top)) - 0.04
+            frustum("roof block", x0, x1, lo, hi, foot, top + item["h"], item.get("lean", 0.03), paint, bevel=0.015, sides=min(0.06, item.get("lean", 0.03)), ends=item.get("ends"))
+            if not a:
+                break
+
+
 def roof(p):
     for k, item in enumerate(SCENE["roof"]):
         top = item.get("top", H["roof"])
         if item["kind"] == "cover":
             roof_cover(p, item["x"], item["x"] + item["w"], top, item["h"], item.get("slots", []), item.get("grilles", []))
+        elif item["kind"] in ("plate", "block", "drum"):
+            roof_lump(p, item, top)
+        elif item["kind"] == "wire":
+            cylinder("roof wire", (item["x"], -item["z"], top + item["h"]), (item["x"] + item["w"], -item["z"], top + item["h"]), 0.02, p.black, vertices=12)
         elif item["kind"] == "pantograph":
             pantograph(k, item["x"], top, p)
         elif item["kind"] == "dome":
@@ -612,11 +960,14 @@ def build(p):
         wheel = wheel_mesh(p)
 
         def bogie():
-            BOGIES[kind["bogie"]](p, wheel)
-            if shoes:
-                shoe_beam(p, 0)
+            if kind.get("shape"):
+                measured(p, wheel, kind["shape"])
+            else:
+                BOGIES[kind["bogie"]](p, wheel)
+            if shoes and not (kind.get("shape") or {}).get("ownShoes"):
+                shoe_beam(p, (kind.get("shape") or {}).get("beam"))
 
-        repeat(bogie, kind["centres"])
+        repeat(bogie, kind["centres"], SCENE.get("turned") or ())
     SCENE["wheel"], SCENE["wheelbase"] = own
     collecting = [x for x, on in zip(SCENE["bogies"], SCENE.get("shoegear") or []) if on]
     if collecting:

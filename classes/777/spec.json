@@ -112,7 +112,32 @@
      "w": 3.8,
      "h": 0.12
     }
-   ]
+   ],
+   "hung": [
+    {
+     "kind": "case",
+     "x": 5.22,
+     "w": 0.88,
+     "foot": 0.28,
+     "top": 0.7,
+     "in": 0.35,
+     "color": "#37373A",
+     "doors": 0,
+     "what": "a dark box behind the first bogie"
+    },
+    {
+     "kind": "case",
+     "x": 12.2,
+     "w": 1.9,
+     "foot": 0.4,
+     "top": 0.72,
+     "in": 0.35,
+     "color": "#37373A",
+     "doors": 3,
+     "what": "three small dark boxes in a row ahead of the rear bogie"
+    }
+   ],
+   "open": true
   },
   "next": {
    "length": 14.01,
@@ -1813,7 +1838,8 @@
   "model.heights": "Drawing: body foot 0.736, cantrail 3.445, window glass 1.755-2.691. The leading car's roof is a closed grey fairing to 3.83 (Birkenhead North); the middle cars' roof is low with boxes standing on it, drawn as a well.",
   "model.nose.profile": "The drawing's centre line, bumper at 1.215 up foremost; plan from its plan view (flat to 1.1 out, 0.18 back at 1.243, 0.33 at 1.30, 0.69 at 1.374, 1.07 at the side), which Q 1.05 with squareness 8 follows within 0.05.",
   "model.face": "Hoylake and James Street: black 1.10 either side, orange line 3.305-3.34, door on the train's right (m < 0) with its joint at 0.18, the driver's screen on the left with a V foot, lamp bars and the broken light strip.",
-  "liveries.ME": "Birkenhead North and Hoylake on the side's surface, which agree within 5 cm: band 1.66-2.82 (2.74 over the first window), yellow's lower rear edge (3.12, 1.66) (2.63, 1.27) (2.08, 0.955) (1.83, 0.736), black cab panel (2.84, 3.17) (0.66, 3.165) (0.25, 1.45) (1.36, 1.37), silver bars 1.14-1.23, foot strip 0.736-0.955. Colours: no white in those photographs; yellow from 777012's overcast side (#E7BE3E to #F0C84E) and the audit's #F2C517; the grey under the band fades darker downwards (#8B8583 to #5C5857), drawn as two steps."
+  "liveries.ME": "Birkenhead North and Hoylake on the side's surface, which agree within 5 cm: band 1.66-2.82 (2.74 over the first window), yellow's lower rear edge (3.12, 1.66) (2.63, 1.27) (2.08, 0.955) (1.83, 0.736), black cab panel (2.84, 3.17) (0.66, 3.165) (0.25, 1.45) (1.36, 1.37), silver bars 1.14-1.23, foot strip 0.736-0.955. Colours: no white in those photographs; yellow from 777012's overcast side (#E7BE3E to #F0C84E) and the audit's #F2C517; the grey under the band fades darker downwards (#8B8583 to #5C5857), drawn as two steps.",
+  "cab.hung": "Birkenhead-North-Depot-Merseyrail-777012.JPG; Hoylake-Merseyrail-777023-West-Kirby-service.JPG. Sure to 0.3 m along"
  },
  "views": {},
  "pairs": []

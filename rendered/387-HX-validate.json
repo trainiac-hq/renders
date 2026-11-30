@@ -117,31 +117,31 @@
   "check": "branding",
   "name": "logo-0-HX-door.svg",
   "ok": true,
-  "detail": "1947 faces on the near and far side, 0.220 x 0.358 m"
+  "detail": "2200 faces on the near and far side, 0.220 x 0.358 m"
  },
  {
   "check": "branding",
   "name": "logo-1-HX-door.svg",
   "ok": true,
-  "detail": "1947 faces on the near and far side, 0.240 x 0.358 m"
+  "detail": "2200 faces on the near and far side, 0.240 x 0.358 m"
  },
  {
   "check": "branding",
   "name": "logo-2-HX-door.svg",
   "ok": true,
-  "detail": "1947 faces on the near and far side, 0.250 x 0.358 m"
+  "detail": "2200 faces on the near and far side, 0.250 x 0.358 m"
  },
  {
   "check": "branding",
   "name": "logo-3-HX-door.svg",
   "ok": true,
-  "detail": "1947 faces on the near and far side, 0.260 x 0.358 m"
+  "detail": "2200 faces on the near and far side, 0.260 x 0.358 m"
  },
  {
   "check": "branding",
   "name": "logo-4-HX-logo.svg",
   "ok": true,
-  "detail": "2045 faces on the far side, 1.640 x 0.376 m"
+  "detail": "5237 faces on the far side, 1.640 x 0.376 m"
  },
  {
   "check": "branding",
@@ -177,12 +177,12 @@
   "check": "look",
   "name": "the outline shows on black",
   "ok": true,
-  "detail": "the roofline's median brightness is 125 of 255 (at least 40)"
+  "detail": "the roofline's median brightness is 127 of 255 (at least 40)"
  },
  {
   "check": "look",
   "name": "the train is clear of the frame",
   "ok": true,
-  "detail": "25 px over it, 29 px under it (at least 10)"
+  "detail": "25 px over it, 28 px under it (at least 10)"
  }
 ]

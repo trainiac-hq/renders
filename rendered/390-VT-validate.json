@@ -21,25 +21,25 @@
   "check": "containment",
   "name": "door window in its door",
   "ok": true,
-  "detail": "closest 213.0 mm to its parent's edge (margin 40 mm)"
+  "detail": "closest 188.0 mm to its parent's edge (margin 40 mm)"
  },
  {
   "check": "containment",
   "name": "door window in its door",
   "ok": true,
-  "detail": "closest 213.0 mm to its parent's edge (margin 40 mm)"
+  "detail": "closest 188.0 mm to its parent's edge (margin 40 mm)"
  },
  {
   "check": "containment",
   "name": "door window in its door",
   "ok": true,
-  "detail": "closest 213.0 mm to its parent's edge (margin 40 mm)"
+  "detail": "closest 188.0 mm to its parent's edge (margin 40 mm)"
  },
  {
   "check": "containment",
   "name": "door window in its door",
   "ok": true,
-  "detail": "closest 213.0 mm to its parent's edge (margin 40 mm)"
+  "detail": "closest 188.0 mm to its parent's edge (margin 40 mm)"
  },
  {
   "check": "front features",
@@ -243,13 +243,13 @@
   "check": "branding",
   "name": "logo-0-VT-side.svg",
   "ok": true,
-  "detail": "770 faces on the near and far side, 1.965 x 1.280 m"
+  "detail": "1022 faces on the near and far side, 1.965 x 1.280 m"
  },
  {
   "check": "branding",
   "name": "logo-1-VT-text.svg",
   "ok": true,
-  "detail": "1532 faces on the near and far side, 1.893 x 0.115 m"
+  "detail": "8123 faces on the near and far side, 1.893 x 0.115 m"
  },
  {
   "check": "branding",
@@ -261,25 +261,25 @@
   "check": "branding",
   "name": "logo-3-VT-1.svg",
   "ok": true,
-  "detail": "341 faces on the near and far side, 0.500 x 0.500 m"
+  "detail": "1386 faces on the near and far side, 0.500 x 0.500 m"
  },
  {
   "check": "branding",
   "name": "logo-4-VT-1.svg",
   "ok": true,
-  "detail": "341 faces on the near and far side, 0.500 x 0.500 m"
+  "detail": "1386 faces on the near and far side, 0.500 x 0.500 m"
  },
  {
   "check": "branding",
   "name": "logo-5-VT-1.svg",
   "ok": true,
-  "detail": "341 faces on the near and far side, 0.500 x 0.500 m"
+  "detail": "1386 faces on the near and far side, 0.500 x 0.500 m"
  },
  {
   "check": "branding",
   "name": "logo-6-VT-1.svg",
   "ok": true,
-  "detail": "341 faces on the near and far side, 0.500 x 0.500 m"
+  "detail": "1386 faces on the near and far side, 0.500 x 0.500 m"
  },
  {
   "check": "branding",
@@ -321,7 +321,7 @@
   "check": "look",
   "name": "the outline shows on black",
   "ok": true,
-  "detail": "the roofline's median brightness is 154 of 255 (at least 40)"
+  "detail": "the roofline's median brightness is 116 of 255 (at least 40)"
  },
  {
   "check": "look",

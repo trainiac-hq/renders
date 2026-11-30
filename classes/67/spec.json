@@ -5,7 +5,7 @@
  "model": {
   "heights": {
    "bottom": 1.1,
-   "cantrail": 3.32,
+   "cantrail": 3.35,
    "roof": 3.95,
    "window": [
     2.24,
@@ -104,22 +104,500 @@
    ],
    "roof": [
     {
-     "kind": "pod",
-     "x": 2.75,
-     "w": 5.9,
-     "h": 0.03
+     "kind": "plate",
+     "x": 5.0,
+     "w": 1.1,
+     "y": [
+      3.66,
+      3.92
+     ],
+     "h": 0.008,
+     "color": "#8C8A86"
     },
     {
-     "kind": "pod",
-     "x": 9.0,
-     "w": 3.9,
-     "h": 0.03
+     "kind": "plate",
+     "x": 9.1,
+     "w": 1.8,
+     "y": [
+      3.88,
+      3.93
+     ],
+     "h": 0.008,
+     "color": "#17181A"
     },
     {
-     "kind": "pod",
-     "x": 13.3,
-     "w": 3.2,
-     "h": 0.03
+     "kind": "plate",
+     "x": 13.8,
+     "w": 2.55,
+     "y": [
+      3.4,
+      3.92
+     ],
+     "h": 0.006,
+     "color": "#40454C"
+    },
+    {
+     "kind": "plate",
+     "x": 13.93,
+     "w": 0.024,
+     "y": [
+      3.4,
+      3.92
+     ],
+     "h": 0.012,
+     "color": "#5A6068"
+    },
+    {
+     "kind": "plate",
+     "x": 14.213,
+     "w": 0.024,
+     "y": [
+      3.4,
+      3.92
+     ],
+     "h": 0.012,
+     "color": "#5A6068"
+    },
+    {
+     "kind": "plate",
+     "x": 14.496,
+     "w": 0.024,
+     "y": [
+      3.4,
+      3.92
+     ],
+     "h": 0.012,
+     "color": "#5A6068"
+    },
+    {
+     "kind": "plate",
+     "x": 14.78,
+     "w": 0.024,
+     "y": [
+      3.4,
+      3.92
+     ],
+     "h": 0.012,
+     "color": "#5A6068"
+    },
+    {
+     "kind": "plate",
+     "x": 15.063,
+     "w": 0.024,
+     "y": [
+      3.4,
+      3.92
+     ],
+     "h": 0.012,
+     "color": "#5A6068"
+    },
+    {
+     "kind": "plate",
+     "x": 15.346,
+     "w": 0.024,
+     "y": [
+      3.4,
+      3.92
+     ],
+     "h": 0.012,
+     "color": "#5A6068"
+    },
+    {
+     "kind": "plate",
+     "x": 15.63,
+     "w": 0.024,
+     "y": [
+      3.4,
+      3.92
+     ],
+     "h": 0.012,
+     "color": "#5A6068"
+    },
+    {
+     "kind": "plate",
+     "x": 15.913,
+     "w": 0.024,
+     "y": [
+      3.4,
+      3.92
+     ],
+     "h": 0.012,
+     "color": "#5A6068"
+    },
+    {
+     "kind": "plate",
+     "x": 16.196,
+     "w": 0.024,
+     "y": [
+      3.4,
+      3.92
+     ],
+     "h": 0.012,
+     "color": "#5A6068"
+    }
+   ],
+   "hung": [
+    {
+     "kind": "rail",
+     "x": 2.25,
+     "w": 0.28,
+     "foot": 0.35,
+     "top": 0.38,
+     "in": 0.05,
+     "color": "#A58A3F",
+     "what": "lower step"
+    },
+    {
+     "kind": "rail",
+     "x": 2.25,
+     "w": 0.28,
+     "foot": 0.74,
+     "top": 0.77,
+     "in": 0.05,
+     "color": "#C9A23A",
+     "what": "upper step, yellow"
+    },
+    {
+     "kind": "case",
+     "x": 2.22,
+     "w": 0.03,
+     "foot": 0.34,
+     "top": 1.05,
+     "in": 0.05,
+     "doors": 0
+    },
+    {
+     "kind": "case",
+     "x": 2.52,
+     "w": 0.03,
+     "foot": 0.34,
+     "top": 1.05,
+     "in": 0.05,
+     "doors": 0
+    },
+    {
+     "kind": "drum",
+     "x": 6.8,
+     "w": 0.6,
+     "foot": 0.36,
+     "top": 0.95,
+     "in": 0.25,
+     "color": "#3B3C42",
+     "what": "dark drum with hoses round it"
+    },
+    {
+     "kind": "case",
+     "x": 7.8,
+     "w": 0.22,
+     "foot": 0.83,
+     "top": 1.03,
+     "in": 0.1,
+     "color": "#A8524C",
+     "doors": 0,
+     "what": "small red box"
+    },
+    {
+     "kind": "case",
+     "x": 7.95,
+     "w": 0.22,
+     "foot": 0.6,
+     "top": 1.0,
+     "in": 0.15,
+     "doors": 0
+    },
+    {
+     "kind": "case",
+     "x": 8.2,
+     "w": 1.15,
+     "foot": 0.36,
+     "in": 0.1,
+     "color": "#50525A",
+     "doors": 0,
+     "what": "plain case, two small yellow triangles at 8.8"
+    },
+    {
+     "kind": "tank",
+     "x": 9.45,
+     "w": 3.65,
+     "foot": 0.2,
+     "top": 0.95,
+     "in": 0.02,
+     "color": "#4A4B53",
+     "what": "fuel tank, a barrel, a silver filler at 11.1 (0.7 up)"
+    },
+    {
+     "kind": "case",
+     "x": 13.1,
+     "w": 0.27,
+     "foot": 0.5,
+     "in": 0.12,
+     "doors": 0
+    },
+    {
+     "kind": "rail",
+     "x": 17.5,
+     "w": 0.28,
+     "foot": 0.33,
+     "top": 0.36,
+     "in": 0.05,
+     "color": "#A58A3F"
+    },
+    {
+     "kind": "rail",
+     "x": 17.5,
+     "w": 0.28,
+     "foot": 0.71,
+     "top": 0.74,
+     "in": 0.05,
+     "color": "#C9A23A"
+    },
+    {
+     "kind": "case",
+     "x": 17.47,
+     "w": 0.03,
+     "foot": 0.34,
+     "top": 1.05,
+     "in": 0.05,
+     "doors": 0
+    },
+    {
+     "kind": "case",
+     "x": 17.77,
+     "w": 0.03,
+     "foot": 0.34,
+     "top": 1.05,
+     "in": 0.05,
+     "doors": 0
+    }
+   ],
+   "parts": [
+    {
+     "sheet": [
+      [
+       3.88,
+       1.52
+      ],
+      [
+       6.04,
+       1.52
+      ],
+      [
+       6.1,
+       1.58
+      ],
+      [
+       6.1,
+       2.98
+      ],
+      [
+       6.04,
+       3.04
+      ],
+      [
+       3.88,
+       3.04
+      ],
+      [
+       3.82,
+       2.98
+      ],
+      [
+       3.82,
+       1.58
+      ]
+     ],
+     "out": 0.004,
+     "color": "#2B2F37"
+    },
+    {
+     "sheet": [
+      [
+       4.02,
+       1.58
+      ],
+      [
+       4.77,
+       1.58
+      ],
+      [
+       4.92,
+       1.73
+      ],
+      [
+       4.92,
+       2.83
+      ],
+      [
+       4.77,
+       2.98
+      ],
+      [
+       4.02,
+       2.98
+      ],
+      [
+       3.87,
+       2.83
+      ],
+      [
+       3.87,
+       1.73
+      ]
+     ],
+     "out": 0.009,
+     "color": "#14151A"
+    },
+    {
+     "sheet": [
+      [
+       5.15,
+       1.58
+      ],
+      [
+       5.9,
+       1.58
+      ],
+      [
+       6.05,
+       1.73
+      ],
+      [
+       6.05,
+       2.83
+      ],
+      [
+       5.9,
+       2.98
+      ],
+      [
+       5.15,
+       2.98
+      ],
+      [
+       5.0,
+       2.83
+      ],
+      [
+       5.0,
+       1.73
+      ]
+     ],
+     "out": 0.009,
+     "color": "#14151A"
+    },
+    {
+     "sheet": [
+      [
+       14.23,
+       1.66
+      ],
+      [
+       16.21,
+       1.66
+      ],
+      [
+       16.27,
+       1.72
+      ],
+      [
+       16.27,
+       2.92
+      ],
+      [
+       16.21,
+       2.98
+      ],
+      [
+       14.23,
+       2.98
+      ],
+      [
+       14.17,
+       2.92
+      ],
+      [
+       14.17,
+       1.72
+      ]
+     ],
+     "out": 0.004,
+     "color": "#2B2F37"
+    },
+    {
+     "sheet": [
+      [
+       14.37,
+       1.72
+      ],
+      [
+       15.03,
+       1.72
+      ],
+      [
+       15.18,
+       1.87
+      ],
+      [
+       15.18,
+       2.77
+      ],
+      [
+       15.03,
+       2.92
+      ],
+      [
+       14.37,
+       2.92
+      ],
+      [
+       14.22,
+       2.77
+      ],
+      [
+       14.22,
+       1.87
+      ]
+     ],
+     "out": 0.009,
+     "color": "#1A1A1C"
+    },
+    {
+     "sheet": [
+      [
+       15.41,
+       1.72
+      ],
+      [
+       16.07,
+       1.72
+      ],
+      [
+       16.22,
+       1.87
+      ],
+      [
+       16.22,
+       2.77
+      ],
+      [
+       16.07,
+       2.92
+      ],
+      [
+       15.41,
+       2.92
+      ],
+      [
+       15.26,
+       2.77
+      ],
+      [
+       15.26,
+       1.87
+      ]
+     ],
+     "out": 0.009,
+     "color": "#1A1A1C"
     }
    ]
   },
@@ -219,7 +697,7 @@
    ],
    "running": {
     "wheel": 0.915,
-    "wheelbase": 2.9
+    "wheelbase": 2.45
    },
    "fittings": [
     {
@@ -302,6 +780,76 @@
      "h": 0.29,
      "color": "#3A3033",
      "what": "grille"
+    }
+   ],
+   "hung": [
+    {
+     "kind": "panel",
+     "x": 0.2,
+     "w": 1.15,
+     "foot": 0.42,
+     "top": 1.02,
+     "in": 0.06,
+     "color": "#6A6055",
+     "what": "skirt ahead of the bogie; its rear edge slopes from 1.55 at the top to 1.17 at the foot, its front bottom corner is rounded"
+    },
+    {
+     "kind": "panel",
+     "x": 0.33,
+     "w": 0.32,
+     "foot": 0.8,
+     "top": 0.87,
+     "in": 0.05,
+     "color": "#211E1B",
+     "what": "step slot"
+    },
+    {
+     "kind": "panel",
+     "x": 0.33,
+     "w": 0.32,
+     "foot": 0.5,
+     "top": 0.57,
+     "in": 0.05,
+     "color": "#211E1B",
+     "what": "step slot"
+    },
+    {
+     "kind": "panel",
+     "x": 5.25,
+     "w": 11.7,
+     "foot": 0.37,
+     "top": 1.02,
+     "in": 0.06,
+     "color": "#6A6055",
+     "what": "the long skirt; front edge slopes from 5.03 at the top to 5.43 at the foot, rear from 17.1 to 16.8"
+    },
+    {
+     "kind": "panel",
+     "x": 5.42,
+     "w": 0.36,
+     "foot": 0.72,
+     "top": 0.98,
+     "in": 0.05,
+     "color": "#2A2723",
+     "what": "dark recess"
+    },
+    {
+     "kind": "panel",
+     "x": 8.05,
+     "w": 0.38,
+     "foot": 0.5,
+     "top": 0.86,
+     "in": 0.05,
+     "color": "#2A2723"
+    },
+    {
+     "kind": "louvres",
+     "x": 9.55,
+     "w": 1.05,
+     "foot": 0.48,
+     "top": 0.85,
+     "in": 0.05,
+     "color": "#5A5249"
     }
    ]
   },
@@ -5585,7 +6133,9 @@
   "nose": "flat to m 0.9 (x 0.43), corner at m 1.25 x 0.565; screen leans back 28 degrees from the upright; roof line 3.91 at 1.25, 3.95 from 2.",
   "side": "cab window, rails, door: two photographs, 1 cm; grilles of the left side 3 cm; the right side has only the rear grille and ribs the whole way.",
   "coach": "Mark 4 TSO 12315 side on (4 cm).",
-  "colours": "67025 in dull daylight."
+  "colours": "67025 in dull daylight.",
+  "cab.hung": "67029 at Cardiff, left, laid flat. Sure to 0.1 m along, 0.03 m up",
+  "cab.roof": "67029 at Cardiff, left, solved and laid flat (Caerdydd-Canolog-DB-Cargo-67029*). Sure to 0.1 m along, 0.03 m up"
  },
  "views": {},
  "pairs": []

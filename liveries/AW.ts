@@ -52,7 +52,11 @@ function tfw197(): Livery {
       ...soleSeam(l.sole, f),
     ],
     // The body's white comes down the cab's skirt and tapers to a point at its foot.
-    swooshes: [{ points: [[-0.5, f(1.0), 1], [1.6, f(1.0), 1], [1.05, f(0.83)], [0.75, f(0.6)], [0.62, f(0.3), 1], [-0.5, f(0.3), 1]], color: l.body }],
+    swooshes: [
+      // The cab's skirt is dark, the white a narrow triangle at its front corner (197003).
+      { points: [[-0.5, f(0.3), 1], [-0.5, f(1.13), 1], [1.6, f(1.13), 1], [1.6, f(0.3), 1]], color: l.chin },
+      { points: [[-0.5, f(1.13), 1], [1.45, f(1.13), 1], [1.1, f(1.12)], [0.75, f(1.07)], [0.45, f(0.95)], [0.35, f(0.8)], [0.28, f(0.3), 1], [-0.5, f(0.3), 1]], color: l.body },
+    ],
   };
 }
 

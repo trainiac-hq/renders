@@ -3,7 +3,7 @@
   "check": "corners",
   "name": "every outline",
   "ok": true,
-  "detail": "223 outlines, 23890 points, none turning more than 20° at a point"
+  "detail": "224 outlines, 23702 points, none turning more than 20° at a point"
  },
  {
   "check": "smooth edges",
@@ -117,31 +117,31 @@
   "check": "branding",
   "name": "logo-0-NT.svg",
   "ok": true,
-  "detail": "6584 faces on the near and far side, 2.526 x 0.620 m"
+  "detail": "6584 faces on the near and far side, 2.147 x 0.527 m"
  },
  {
   "check": "branding",
   "name": "logo-1-NT-n-orange.svg",
   "ok": true,
-  "detail": "2526 faces on the near and far side, 0.460 x 0.460 m"
+  "detail": "2526 faces on the near and far side, 0.391 x 0.391 m"
  },
  {
   "check": "branding",
   "name": "logo-2-NT-n-teal.svg",
   "ok": true,
-  "detail": "2526 faces on the near and far side, 0.680 x 0.680 m"
+  "detail": "2526 faces on the near and far side, 0.578 x 0.578 m"
  },
  {
   "check": "branding",
   "name": "logo-3-NT-n-purple.svg",
   "ok": true,
-  "detail": "2526 faces on the near and far side, 0.320 x 0.320 m"
+  "detail": "2526 faces on the near and far side, 0.272 x 0.272 m"
  },
  {
   "check": "branding",
   "name": "logo-4-NT.svg",
   "ok": true,
-  "detail": "6584 faces on the near and far side, 2.526 x 0.620 m"
+  "detail": "6584 faces on the near and far side, 2.147 x 0.527 m"
  },
  {
   "check": "branding",
@@ -165,18 +165,18 @@
   "check": "look",
   "name": "whites keep their shading",
   "ok": true,
-  "detail": "4.0% of the train is plain white (limit 8%)"
+  "detail": "4.2% of the train is plain white (limit 8%)"
  },
  {
   "check": "look",
   "name": "the outline shows on black",
   "ok": true,
-  "detail": "the roofline's median brightness is 86 of 255 (at least 40)"
+  "detail": "the roofline's median brightness is 182 of 255 (at least 40)"
  },
  {
   "check": "look",
   "name": "the train is clear of the frame",
   "ok": true,
-  "detail": "32 px over it, 37 px under it (at least 10)"
+  "detail": "33 px over it, 38 px under it (at least 10)"
  }
 ]

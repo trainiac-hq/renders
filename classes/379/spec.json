@@ -121,8 +121,8 @@
     ]
    ],
    "bogies": [
-    3.276,
-    17.449
+    3.08,
+    17.25
    ],
    "blisters": [
     {
@@ -174,6 +174,486 @@
      "w": 1.65,
      "h": 0.05,
      "color": "#C9A33A"
+    }
+   ],
+   "hung": [
+    {
+     "kind": "panel",
+     "x": 1.15,
+     "w": 1.15,
+     "foot": 0.9,
+     "top": 1.03,
+     "in": 0.1,
+     "what": "the sole bar behind the cab door, cut off slanting over the bogie"
+    },
+    {
+     "kind": "panel",
+     "x": 4.65,
+     "w": 2.5,
+     "foot": 0.87,
+     "top": 1.03,
+     "in": 0.08,
+     "color": "#5B564E",
+     "what": "the deeper sole bar under door 1, both ends slanting"
+    },
+    {
+     "kind": "case",
+     "x": 5.2,
+     "w": 2.45,
+     "foot": 0.375,
+     "top": 0.82,
+     "in": 0.3,
+     "color": "#6F6A60",
+     "doors": 2,
+     "what": "long case under door 1, split at 6.4, a yellow triangle on each door"
+    },
+    {
+     "kind": "case",
+     "x": 7.73,
+     "w": 1.04,
+     "foot": 0.37,
+     "top": 0.87,
+     "in": 0.3,
+     "color": "#6F6A60",
+     "doors": 0,
+     "what": "a dark inset plate 0.24 m square at its foot in the middle, three black spots, a white label 0.15 by 0.06 at 8.25, 0.68"
+    },
+    {
+     "kind": "case",
+     "x": 8.79,
+     "w": 0.15,
+     "foot": 0.43,
+     "top": 0.85,
+     "in": 0.34,
+     "color": "#6F6A60",
+     "doors": 0
+    },
+    {
+     "kind": "rail",
+     "x": 8.95,
+     "w": 0.7,
+     "foot": 0.41,
+     "top": 0.9,
+     "in": 0.34,
+     "what": "a rack of valves and pipes, see-through: a row of five pale upright cylinders at the top"
+    },
+    {
+     "kind": "case",
+     "x": 9.71,
+     "w": 0.45,
+     "foot": 0.48,
+     "top": 0.87,
+     "in": 0.3,
+     "color": "#6F6A60",
+     "doors": 0
+    },
+    {
+     "kind": "case",
+     "x": 11.6,
+     "w": 0.83,
+     "foot": 0.41,
+     "top": 0.83,
+     "in": 0.3,
+     "color": "#6F6A60",
+     "doors": 0,
+     "what": "plain, a yellow and white label 0.15 by 0.2 at 12.2, 0.55; a narrow dark box end stands ahead of it"
+    },
+    {
+     "kind": "case",
+     "x": 12.48,
+     "w": 0.95,
+     "foot": 0.41,
+     "top": 0.83,
+     "in": 0.3,
+     "color": "#6F6A60",
+     "doors": 0,
+     "what": "after a dark slit with a rod: the mesh, then 0.3 m plain"
+    },
+    {
+     "kind": "mesh",
+     "x": 12.5,
+     "w": 0.63,
+     "foot": 0.44,
+     "top": 0.81,
+     "in": 0.295,
+     "color": "#4D4A44"
+    },
+    {
+     "kind": "case",
+     "x": 13.45,
+     "w": 0.36,
+     "foot": 0.43,
+     "top": 0.68,
+     "in": 0.32,
+     "color": "#6F6A60",
+     "doors": 0,
+     "what": "low box"
+    },
+    {
+     "kind": "panel",
+     "x": 13.6,
+     "w": 2.5,
+     "foot": 0.87,
+     "top": 1.03,
+     "in": 0.08,
+     "color": "#5B564E",
+     "what": "the deeper sole bar under door 2"
+    }
+   ],
+   "roof": [
+    {
+     "kind": "plate",
+     "x": 1.29,
+     "w": 0.817,
+     "z": [
+      -0.93,
+      0.93
+     ],
+     "h": 0.006,
+     "near": true,
+     "color": "#74716A"
+    },
+    {
+     "kind": "plate",
+     "x": 1.32,
+     "w": 0.757,
+     "z": [
+      -0.9,
+      0.9
+     ],
+     "h": 0.014,
+     "near": true
+    },
+    {
+     "kind": "plate",
+     "x": 1.4,
+     "w": 0.577,
+     "z": [
+      0.3,
+      0.37
+     ],
+     "h": 0.018,
+     "near": true,
+     "color": "#2B2C2C"
+    },
+    {
+     "kind": "plate",
+     "x": 1.4,
+     "w": 0.577,
+     "z": [
+      0.44,
+      0.51
+     ],
+     "h": 0.018,
+     "near": true,
+     "color": "#2B2C2C"
+    },
+    {
+     "kind": "plate",
+     "x": 1.4,
+     "w": 0.577,
+     "z": [
+      0.58,
+      0.65
+     ],
+     "h": 0.018,
+     "near": true,
+     "color": "#2B2C2C"
+    },
+    {
+     "kind": "plate",
+     "x": 1.4,
+     "w": 0.577,
+     "z": [
+      0.72,
+      0.79
+     ],
+     "h": 0.018,
+     "near": true,
+     "color": "#2B2C2C"
+    },
+    {
+     "kind": "drum",
+     "x": 2.217,
+     "w": 0.1,
+     "z": 0,
+     "h": 0.07,
+     "color": "#2B2C2E"
+    },
+    {
+     "kind": "block",
+     "x": 3.91,
+     "w": 0.16,
+     "z": [
+      -0.02,
+      0.02
+     ],
+     "h": 0.075,
+     "near": true,
+     "lean": 0.05,
+     "color": "#8B8F92"
+    },
+    {
+     "kind": "plate",
+     "x": 4.47,
+     "w": 2.31,
+     "z": [
+      -0.93,
+      0.93
+     ],
+     "h": 0.006,
+     "near": true,
+     "color": "#74716A"
+    },
+    {
+     "kind": "plate",
+     "x": 4.5,
+     "w": 2.25,
+     "z": [
+      -0.9,
+      0.9
+     ],
+     "h": 0.016,
+     "near": true
+    },
+    {
+     "kind": "plate",
+     "x": 5.155,
+     "w": 0.02,
+     "z": [
+      -0.9,
+      0.9
+     ],
+     "h": 0.018,
+     "near": true,
+     "color": "#74716A"
+    },
+    {
+     "kind": "plate",
+     "x": 6.11,
+     "w": 0.02,
+     "z": [
+      -0.9,
+      0.9
+     ],
+     "h": 0.018,
+     "near": true,
+     "color": "#74716A"
+    },
+    {
+     "kind": "plate",
+     "x": 5.38,
+     "w": 0.5,
+     "z": [
+      0.25,
+      0.72
+     ],
+     "h": 0.02,
+     "near": true,
+     "color": "#5E6062"
+    },
+    {
+     "kind": "plate",
+     "x": 4.7,
+     "w": 0.06,
+     "y": [
+      3.62,
+      3.69
+     ],
+     "h": 0.024,
+     "near": true,
+     "color": "#C79A3C"
+    },
+    {
+     "kind": "plate",
+     "x": 5.57,
+     "w": 0.06,
+     "y": [
+      3.62,
+      3.69
+     ],
+     "h": 0.024,
+     "near": true,
+     "color": "#C79A3C"
+    },
+    {
+     "kind": "plate",
+     "x": 6.48,
+     "w": 0.06,
+     "y": [
+      3.62,
+      3.69
+     ],
+     "h": 0.024,
+     "near": true,
+     "color": "#C79A3C"
+    },
+    {
+     "kind": "plate",
+     "x": 4.765,
+     "w": 0.07,
+     "y": [
+      3.435,
+      3.485
+     ],
+     "h": 0.004,
+     "near": true,
+     "color": "#23231F"
+    },
+    {
+     "kind": "plate",
+     "x": 6.515,
+     "w": 0.07,
+     "y": [
+      3.435,
+      3.485
+     ],
+     "h": 0.004,
+     "near": true,
+     "color": "#23231F"
+    },
+    {
+     "kind": "plate",
+     "x": 13.78,
+     "w": 2.31,
+     "z": [
+      -0.93,
+      0.93
+     ],
+     "h": 0.006,
+     "near": true,
+     "color": "#74716A"
+    },
+    {
+     "kind": "plate",
+     "x": 13.81,
+     "w": 2.25,
+     "z": [
+      -0.9,
+      0.9
+     ],
+     "h": 0.016,
+     "near": true
+    },
+    {
+     "kind": "plate",
+     "x": 14.465,
+     "w": 0.02,
+     "z": [
+      -0.9,
+      0.9
+     ],
+     "h": 0.018,
+     "near": true,
+     "color": "#74716A"
+    },
+    {
+     "kind": "plate",
+     "x": 15.42,
+     "w": 0.02,
+     "z": [
+      -0.9,
+      0.9
+     ],
+     "h": 0.018,
+     "near": true,
+     "color": "#74716A"
+    },
+    {
+     "kind": "plate",
+     "x": 14.52,
+     "w": 0.84,
+     "z": [
+      0.42,
+      0.46
+     ],
+     "h": 0.02,
+     "near": true,
+     "color": "#4E4F4F"
+    },
+    {
+     "kind": "plate",
+     "x": 14.52,
+     "w": 0.84,
+     "z": [
+      0.53,
+      0.57
+     ],
+     "h": 0.02,
+     "near": true,
+     "color": "#4E4F4F"
+    },
+    {
+     "kind": "plate",
+     "x": 14.52,
+     "w": 0.84,
+     "z": [
+      0.64,
+      0.68
+     ],
+     "h": 0.02,
+     "near": true,
+     "color": "#4E4F4F"
+    },
+    {
+     "kind": "plate",
+     "x": 14.01,
+     "w": 0.06,
+     "y": [
+      3.62,
+      3.69
+     ],
+     "h": 0.024,
+     "near": true,
+     "color": "#C79A3C"
+    },
+    {
+     "kind": "plate",
+     "x": 14.88,
+     "w": 0.06,
+     "y": [
+      3.62,
+      3.69
+     ],
+     "h": 0.024,
+     "near": true,
+     "color": "#C79A3C"
+    },
+    {
+     "kind": "plate",
+     "x": 15.79,
+     "w": 0.06,
+     "y": [
+      3.62,
+      3.69
+     ],
+     "h": 0.024,
+     "near": true,
+     "color": "#C79A3C"
+    },
+    {
+     "kind": "plate",
+     "x": 14.075,
+     "w": 0.07,
+     "y": [
+      3.435,
+      3.485
+     ],
+     "h": 0.004,
+     "near": true,
+     "color": "#23231F"
+    },
+    {
+     "kind": "plate",
+     "x": 15.825,
+     "w": 0.07,
+     "y": [
+      3.435,
+      3.485
+     ],
+     "h": 0.004,
+     "near": true,
+     "color": "#23231F"
     }
    ]
   },
@@ -263,6 +743,270 @@
      "h": 0.25,
      "out": 0.1,
      "color": "body"
+    }
+   ],
+   "roof": [
+    {
+     "kind": "plate",
+     "x": 4.147,
+     "w": 2.31,
+     "z": [
+      -0.93,
+      0.93
+     ],
+     "h": 0.006,
+     "near": true,
+     "color": "#74716A"
+    },
+    {
+     "kind": "plate",
+     "x": 4.177,
+     "w": 2.25,
+     "z": [
+      -0.9,
+      0.9
+     ],
+     "h": 0.016,
+     "near": true
+    },
+    {
+     "kind": "plate",
+     "x": 4.832,
+     "w": 0.02,
+     "z": [
+      -0.9,
+      0.9
+     ],
+     "h": 0.018,
+     "near": true,
+     "color": "#74716A"
+    },
+    {
+     "kind": "plate",
+     "x": 5.787,
+     "w": 0.02,
+     "z": [
+      -0.9,
+      0.9
+     ],
+     "h": 0.018,
+     "near": true,
+     "color": "#74716A"
+    },
+    {
+     "kind": "plate",
+     "x": 5.057,
+     "w": 0.5,
+     "z": [
+      0.25,
+      0.72
+     ],
+     "h": 0.02,
+     "near": true,
+     "color": "#5E6062"
+    },
+    {
+     "kind": "plate",
+     "x": 4.377,
+     "w": 0.06,
+     "y": [
+      3.62,
+      3.69
+     ],
+     "h": 0.024,
+     "near": true,
+     "color": "#C79A3C"
+    },
+    {
+     "kind": "plate",
+     "x": 5.247,
+     "w": 0.06,
+     "y": [
+      3.62,
+      3.69
+     ],
+     "h": 0.024,
+     "near": true,
+     "color": "#C79A3C"
+    },
+    {
+     "kind": "plate",
+     "x": 6.157,
+     "w": 0.06,
+     "y": [
+      3.62,
+      3.69
+     ],
+     "h": 0.024,
+     "near": true,
+     "color": "#C79A3C"
+    },
+    {
+     "kind": "plate",
+     "x": 4.442,
+     "w": 0.07,
+     "y": [
+      3.435,
+      3.485
+     ],
+     "h": 0.004,
+     "near": true,
+     "color": "#23231F"
+    },
+    {
+     "kind": "plate",
+     "x": 6.192,
+     "w": 0.07,
+     "y": [
+      3.435,
+      3.485
+     ],
+     "h": 0.004,
+     "near": true,
+     "color": "#23231F"
+    },
+    {
+     "kind": "plate",
+     "x": 13.401,
+     "w": 2.31,
+     "z": [
+      -0.93,
+      0.93
+     ],
+     "h": 0.006,
+     "near": true,
+     "color": "#74716A"
+    },
+    {
+     "kind": "plate",
+     "x": 13.431,
+     "w": 2.25,
+     "z": [
+      -0.9,
+      0.9
+     ],
+     "h": 0.016,
+     "near": true
+    },
+    {
+     "kind": "plate",
+     "x": 14.086,
+     "w": 0.02,
+     "z": [
+      -0.9,
+      0.9
+     ],
+     "h": 0.018,
+     "near": true,
+     "color": "#74716A"
+    },
+    {
+     "kind": "plate",
+     "x": 15.041,
+     "w": 0.02,
+     "z": [
+      -0.9,
+      0.9
+     ],
+     "h": 0.018,
+     "near": true,
+     "color": "#74716A"
+    },
+    {
+     "kind": "plate",
+     "x": 14.141,
+     "w": 0.84,
+     "z": [
+      0.42,
+      0.46
+     ],
+     "h": 0.02,
+     "near": true,
+     "color": "#4E4F4F"
+    },
+    {
+     "kind": "plate",
+     "x": 14.141,
+     "w": 0.84,
+     "z": [
+      0.53,
+      0.57
+     ],
+     "h": 0.02,
+     "near": true,
+     "color": "#4E4F4F"
+    },
+    {
+     "kind": "plate",
+     "x": 14.141,
+     "w": 0.84,
+     "z": [
+      0.64,
+      0.68
+     ],
+     "h": 0.02,
+     "near": true,
+     "color": "#4E4F4F"
+    },
+    {
+     "kind": "plate",
+     "x": 13.631,
+     "w": 0.06,
+     "y": [
+      3.62,
+      3.69
+     ],
+     "h": 0.024,
+     "near": true,
+     "color": "#C79A3C"
+    },
+    {
+     "kind": "plate",
+     "x": 14.501,
+     "w": 0.06,
+     "y": [
+      3.62,
+      3.69
+     ],
+     "h": 0.024,
+     "near": true,
+     "color": "#C79A3C"
+    },
+    {
+     "kind": "plate",
+     "x": 15.411,
+     "w": 0.06,
+     "y": [
+      3.62,
+      3.69
+     ],
+     "h": 0.024,
+     "near": true,
+     "color": "#C79A3C"
+    },
+    {
+     "kind": "plate",
+     "x": 13.696,
+     "w": 0.07,
+     "y": [
+      3.435,
+      3.485
+     ],
+     "h": 0.004,
+     "near": true,
+     "color": "#23231F"
+    },
+    {
+     "kind": "plate",
+     "x": 15.446,
+     "w": 0.07,
+     "y": [
+      3.435,
+      3.485
+     ],
+     "h": 0.004,
+     "near": true,
+     "color": "#23231F"
     }
    ]
   },
@@ -896,7 +1640,9 @@
   "cab.faceAhead": "2026-10-05: every cab-car side position moved back 0.20 m from the face and the car lengthened to 20.40 m. Camera matches (375 p814, 379 g018, 387 pkgx/pvic) all fit better with the face further ahead of the doors (fit rms falls for 0.2-0.6 m; 379 g018 passes at 0.2-0.4); the 357 diagram, the only Electrostar nose redrawn rather than copied, puts its face 0.196 m ahead of the 377 drawing's, and the published DM length is 20.39-20.40 m for 357, 377, 379 and 387 alike, so the 377 drawing's 20.20 m face-to-end (from which these positions were carried) is short by the same amount",
   "face.gangwayFrame.bellows": "Bellows (the gangway's sides between face and frame): grey rubber, darker and warmer than the pipeline's default #9A9EA2. Sampled on 379 g018 (crop f-gangway-018, the lit side of the folds, x 20-110 y 200-800: median #5E5A51) and balanced against the white bodyside in the same light (white-018 #A7A69F -> #F0F0F0): #87827A. The same Bombardier gangway on every gangwayed Electrostar; measured here.",
   "face.shapes.triangle.radius": "A warning triangle's corners are sharp (f-panel crops, g024, l017): rounded 12 mm, not the livery's 60 mm, which turned the 0.19 m triangle into a teardrop (pairs, 2026-10-05).",
-  "liveries (2026-11-29)": "379028, 379018, 379003: dark navy doors with tall narrow windows, a mid grey roof, a camera pod by the cab door, a black ribbon of glazing."
+  "liveries (2026-11-29)": "379028, 379018, 379003: dark navy doors with tall narrow windows, a mid grey roof, a camera pod by the cab door, a black ribbon of glazing.",
+  "cab.hung": "King-s-Lynn-station-Norfolk-class-379-and-387.jpg. Sure to 0.15 m along (placed by the 387's, whose cases they are up to 10.2), 0.04 m up",
+  "cab.roof": "377-side-on.jpg (, the other side, 0.02 m); 377317 at Portsmouth & Southsea from above, this side; 377208-roof-5Y63-Blackfriars-to-Grove-Park-CSD (six, from straight above and side on). Sure to 0.05 m along on the 377; the others by their doors"
  },
  "views": {
   "ref-018": {

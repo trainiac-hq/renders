@@ -97,8 +97,216 @@
    ],
    "roof": [
     {
+     "kind": "drum",
+     "x": 12.2,
+     "w": 0.15,
+     "z": 0,
+     "h": 0.25,
+     "color": "#3A3B3D",
+     "ribbed": true
+    },
+    {
+     "kind": "block",
+     "x": 13.0,
+     "w": 0.6,
+     "z": [
+      -0.4,
+      0.4
+     ],
+     "h": 0.3,
+     "color": "#2A2B2D",
+     "near": true
+    },
+    {
+     "kind": "drum",
+     "x": 4.0,
+     "w": 0.25,
+     "z": 0,
+     "h": 0.06
+    },
+    {
+     "kind": "block",
+     "x": 7.55,
+     "w": 0.22,
+     "z": [
+      -0.1,
+      0.1
+     ],
+     "h": 0.03,
+     "color": "#2A2B2D",
+     "near": true
+    },
+    {
      "kind": "pantograph",
      "x": 14.3
+    }
+   ],
+   "hung": [
+    {
+     "kind": "case",
+     "x": 2.54,
+     "w": 0.05,
+     "foot": 0.32,
+     "top": 0.85,
+     "in": 0.05,
+     "doors": 0,
+     "what": "step frame on the first axle's box"
+    },
+    {
+     "kind": "case",
+     "x": 2.99,
+     "w": 0.05,
+     "foot": 0.32,
+     "top": 0.85,
+     "in": 0.05,
+     "doors": 0
+    },
+    {
+     "kind": "rail",
+     "x": 2.54,
+     "w": 0.5,
+     "foot": 0.32,
+     "top": 0.36,
+     "in": 0.05,
+     "color": "#7B7D80"
+    },
+    {
+     "kind": "rail",
+     "x": 2.54,
+     "w": 0.5,
+     "foot": 0.8,
+     "top": 0.84,
+     "in": 0.05,
+     "color": "#7B7D80"
+    },
+    {
+     "kind": "rail",
+     "x": 2.58,
+     "w": 0.52,
+     "foot": 1.09,
+     "top": 1.13,
+     "in": 0.04,
+     "color": "#D2A73A",
+     "what": "yellow tread over the yaw damper, under the cab door"
+    },
+    {
+     "kind": "case",
+     "x": 7.2,
+     "w": 4.5,
+     "foot": 0.36,
+     "top": 1.12,
+     "in": 0.06,
+     "color": "#55565A",
+     "doors": 0,
+     "what": "the cage: one slate-grey plate with dark slots in three bays"
+    },
+    {
+     "kind": "panel",
+     "x": 7.64,
+     "w": 1.04,
+     "foot": 0.44,
+     "top": 0.55,
+     "in": 0.05,
+     "color": "#17181A"
+    },
+    {
+     "kind": "panel",
+     "x": 7.64,
+     "w": 1.04,
+     "foot": 0.6,
+     "top": 0.71,
+     "in": 0.05,
+     "color": "#17181A"
+    },
+    {
+     "kind": "panel",
+     "x": 7.64,
+     "w": 1.04,
+     "foot": 0.76,
+     "top": 0.87,
+     "in": 0.05,
+     "color": "#17181A"
+    },
+    {
+     "kind": "panel",
+     "x": 7.64,
+     "w": 1.04,
+     "foot": 0.92,
+     "top": 1.03,
+     "in": 0.05,
+     "color": "#17181A"
+    },
+    {
+     "kind": "panel",
+     "x": 8.86,
+     "w": 1.38,
+     "foot": 0.44,
+     "top": 0.55,
+     "in": 0.05,
+     "color": "#17181A"
+    },
+    {
+     "kind": "panel",
+     "x": 8.86,
+     "w": 1.38,
+     "foot": 0.6,
+     "top": 0.71,
+     "in": 0.05,
+     "color": "#17181A"
+    },
+    {
+     "kind": "panel",
+     "x": 8.86,
+     "w": 0.25,
+     "foot": 0.76,
+     "top": 0.87,
+     "in": 0.05,
+     "color": "#17181A"
+    },
+    {
+     "kind": "panel",
+     "x": 8.86,
+     "w": 0.25,
+     "foot": 0.92,
+     "top": 1.03,
+     "in": 0.05,
+     "color": "#17181A"
+    },
+    {
+     "kind": "panel",
+     "x": 10.43,
+     "w": 1.04,
+     "foot": 0.44,
+     "top": 0.55,
+     "in": 0.05,
+     "color": "#17181A"
+    },
+    {
+     "kind": "panel",
+     "x": 10.43,
+     "w": 1.04,
+     "foot": 0.6,
+     "top": 0.71,
+     "in": 0.05,
+     "color": "#17181A"
+    },
+    {
+     "kind": "panel",
+     "x": 10.43,
+     "w": 1.04,
+     "foot": 0.76,
+     "top": 0.87,
+     "in": 0.05,
+     "color": "#17181A"
+    },
+    {
+     "kind": "panel",
+     "x": 10.43,
+     "w": 1.04,
+     "foot": 0.92,
+     "top": 1.03,
+     "in": 0.05,
+     "color": "#17181A"
     }
    ]
   },
@@ -198,8 +406,78 @@
    ],
    "running": {
     "wheel": 0.915,
-    "wheelbase": 2.9
-   }
+    "wheelbase": 2.45
+   },
+   "hung": [
+    {
+     "kind": "panel",
+     "x": 0.2,
+     "w": 1.15,
+     "foot": 0.42,
+     "top": 1.02,
+     "in": 0.06,
+     "color": "#6A6055",
+     "what": "skirt ahead of the bogie; its rear edge slopes from 1.55 at the top to 1.17 at the foot, its front bottom corner is rounded"
+    },
+    {
+     "kind": "panel",
+     "x": 0.33,
+     "w": 0.32,
+     "foot": 0.8,
+     "top": 0.87,
+     "in": 0.05,
+     "color": "#211E1B",
+     "what": "step slot"
+    },
+    {
+     "kind": "panel",
+     "x": 0.33,
+     "w": 0.32,
+     "foot": 0.5,
+     "top": 0.57,
+     "in": 0.05,
+     "color": "#211E1B",
+     "what": "step slot"
+    },
+    {
+     "kind": "panel",
+     "x": 5.25,
+     "w": 11.7,
+     "foot": 0.37,
+     "top": 1.02,
+     "in": 0.06,
+     "color": "#6A6055",
+     "what": "the long skirt; front edge slopes from 5.03 at the top to 5.43 at the foot, rear from 17.1 to 16.8"
+    },
+    {
+     "kind": "panel",
+     "x": 5.42,
+     "w": 0.36,
+     "foot": 0.72,
+     "top": 0.98,
+     "in": 0.05,
+     "color": "#2A2723",
+     "what": "dark recess"
+    },
+    {
+     "kind": "panel",
+     "x": 8.05,
+     "w": 0.38,
+     "foot": 0.5,
+     "top": 0.86,
+     "in": 0.05,
+     "color": "#2A2723"
+    },
+    {
+     "kind": "louvres",
+     "x": 9.55,
+     "w": 1.05,
+     "foot": 0.48,
+     "top": 0.85,
+     "in": 0.05,
+     "color": "#5A5249"
+    }
+   ]
   },
   "nose": {
    "long": true,
@@ -1428,6 +1706,35 @@
      "pts": [
       [
        3.0,
+       3.325,
+       1
+      ],
+      [
+       5.0,
+       3.325,
+       1
+      ],
+      [
+       5.0,
+       3.95,
+       1
+      ],
+      [
+       3.0,
+       3.95,
+       1
+      ]
+     ],
+     "color": "#DCDCD9",
+     "radius": 0.01,
+     "layer": "doors",
+     "what": "the white of the cab's roof, back to an upright edge (91127)"
+    },
+    {
+     "car": "cab",
+     "pts": [
+      [
+       3.0,
        3.185,
        1
       ],
@@ -1899,7 +2206,9 @@
   "side": "E2 squared on: +-2 cm to x 5, then the scale shrinks (about 2 per cent at x 14, 5 at 18): rear door and rear windows +-0.3 m.",
   "next": "Mark 4 TSO 12315 side on, projective fit on five equal windows (rms 4 cm): doors, windows, bogies. Heights from E2 (red line as the locomotive's).",
   "colours": "E2 balanced on the white cab.",
-  "unsure": "the left side is taken as the right side mirrored; roof equipment; pantograph +-0.5 m."
+  "unsure": "the left side is taken as the right side mirrored; roof equipment; pantograph +-0.5 m.",
+  "cab.hung": "as the bogie. Sure to 0.1 m along, 0.04 m up for the cage (91127 at Stevenage, solved on five windows and the red line at 1.0 px of 62 a metre)",
+  "cab.roof": "91127 at Stevenage, right, solved. Sure to 0.2 m along"
  },
  "views": {},
  "pairs": []

@@ -3,19 +3,19 @@
   "check": "corners",
   "name": "every outline",
   "ok": true,
-  "detail": "160 outlines, 19096 points, none turning more than 20° at a point"
+  "detail": "160 outlines, 19385 points, none turning more than 20° at a point"
  },
  {
   "check": "smooth edges",
   "name": "every paint edge",
   "ok": true,
-  "detail": "7 paint edges faired; the worst wobble 0.50 mm (limit 0.8), panel at (-1.24, 2.16)"
+  "detail": "7 paint edges faired; the worst wobble 0.39 mm (limit 0.8), nose dark at (0.94, 3.32)"
  },
  {
   "check": "bodyside",
   "name": "doors and windows on the flat side",
   "ok": true,
-  "detail": "21 features, all clear of the nose's corner and the car ends"
+  "detail": "23 features, all clear of the nose's corner and the car ends"
  },
  {
   "check": "containment",
@@ -51,31 +51,31 @@
   "check": "on the body",
   "name": "panel",
   "ok": true,
-  "detail": "spans 1.401 to 2.200 m up; the nose runs 0.339 to 3.750"
+  "detail": "spans 1.401 to 3.421 m up; the nose runs 0.339 to 3.790"
  },
  {
   "check": "on the body",
   "name": "paint:#131416",
   "ok": true,
-  "detail": "spans 0.450 to 1.546 m up; the nose runs 0.339 to 3.750"
+  "detail": "spans 0.450 to 1.546 m up; the nose runs 0.339 to 3.790"
  },
  {
   "check": "on the body",
   "name": "paint:#4A4D50",
   "ok": true,
-  "detail": "spans 0.820 to 1.120 m up; the nose runs 0.339 to 3.750"
+  "detail": "spans 0.820 to 1.120 m up; the nose runs 0.339 to 3.790"
  },
  {
   "check": "on the body",
   "name": "paint:#C9A227",
   "ok": true,
-  "detail": "spans 1.150 to 1.270 m up; the nose runs 0.339 to 3.750"
+  "detail": "spans 1.150 to 1.270 m up; the nose runs 0.339 to 3.790"
  },
  {
   "check": "on the body",
   "name": "dark",
   "ok": true,
-  "detail": "spans 2.200 to 3.630 m up; the nose runs 0.339 to 3.750"
+  "detail": "spans 2.190 to 3.630 m up; the nose runs 0.339 to 3.790"
  },
  {
   "check": "front lines",
@@ -87,31 +87,31 @@
   "check": "containment",
   "name": "screen in its panel",
   "ok": true,
-  "detail": "closest 150.0 mm to its parent's edge (margin 20 mm)"
+  "detail": "closest 41.3 mm to its parent's edge (margin 20 mm)"
  },
  {
   "check": "on the body",
   "name": "glass",
   "ok": true,
-  "detail": "spans 2.350 to 3.320 m up; the nose runs 0.339 to 3.750"
+  "detail": "spans 2.350 to 3.320 m up; the nose runs 0.339 to 3.790"
  },
  {
   "check": "on the body",
   "name": "glass",
   "ok": true,
-  "detail": "spans 2.490 to 3.067 m up; the nose runs 0.339 to 3.750"
+  "detail": "spans 2.490 to 3.067 m up; the nose runs 0.339 to 3.790"
  },
  {
   "check": "on the body",
   "name": "glass",
   "ok": true,
-  "detail": "spans 2.490 to 3.067 m up; the nose runs 0.339 to 3.750"
+  "detail": "spans 2.490 to 3.067 m up; the nose runs 0.339 to 3.790"
  },
  {
   "check": "slivers",
   "name": "panel left showing",
   "ok": true,
-  "detail": "6 thin tips where edges cross, the longest 31 mm (limit 50)"
+  "detail": "8 thin tips where edges cross, the longest 28 mm (limit 50)"
  },
  {
   "check": "slivers",
@@ -153,13 +153,13 @@
   "check": "surface",
   "name": "decal vertices laid on the shell",
   "ok": true,
-  "detail": "0 of 412289 found no shell under them"
+  "detail": "0 of 484835 found no shell under them"
  },
  {
   "check": "surface",
   "name": "decal clearance",
   "ok": true,
-  "detail": "0.56 to 2.40 mm off the body (allowed 0.3 to 3.1); furthest at (1.342, -0.343, 3.288), closest at (0.235, 0.237, 2.143)"
+  "detail": "0.52 to 2.40 mm off the body (allowed 0.3 to 3.1); furthest at (1.085, 0.148, 3.035), closest at (0.049, 0.561, 1.335)"
  },
  {
   "check": "z-fighting",
@@ -177,7 +177,7 @@
   "check": "branding",
   "name": "logo-0-GC-bodyside.svg",
   "ok": true,
-  "detail": "2477 faces on the near and far side, 1.200 x 0.532 m"
+  "detail": "5863 faces on the near and far side, 1.200 x 0.532 m"
  },
  {
   "check": "branding",
@@ -207,12 +207,12 @@
   "check": "look",
   "name": "the outline shows on black",
   "ok": true,
-  "detail": "the roofline's median brightness is 96 of 255 (at least 40)"
+  "detail": "the roofline's median brightness is 97 of 255 (at least 40)"
  },
  {
   "check": "look",
   "name": "the train is clear of the frame",
   "ok": true,
-  "detail": "30 px over it, 37 px under it (at least 10)"
+  "detail": "30 px over it, 35 px under it (at least 10)"
  }
 ]

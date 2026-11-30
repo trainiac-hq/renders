@@ -78,6 +78,12 @@ function northern323(): Livery {
     bands: [{ lo: f(line[0]), hi: f(line[1]), color: l.orange }],
     branding: l.branding as unknown as Livery['branding'],
     swooshes: [
+      // The sole bar, slate in every livery (323214).
+      ...(['cab', 'next'] as const).map((car) => {
+        const [lo, hi] = spec323.model.livery.solebar.map(f);
+        const from = car === 'cab' ? 1.0 : -2;
+        return { points: [[from, lo, 1], [from, hi, 1], [25, hi, 1], [25, lo, 1]] as Pt[], color: '#5B5E63', car };
+      }),
       { points: [[-2, f(0.9), 1], [-2, f(3.38), 1], [edge[0][0], f(3.38), 1], ...edge.slice(1, -1), [edge[edge.length - 1][0], f(0.95), 1]], color: l.navy, layer: 'under' },
       { points: l.corner.map(([x, y], k) => (k < 3 || k === 6 ? [x, f(y), 1] : [x, f(y)]) as Pt), color: l.yellow, layer: 'under' },
       { points: [[-2, f(-0.2), 1], [-2, f(top), 1], [0.42, f(top), 1], [0.62, f(h.bottom), 1], [2.0, f(h.bottom), 1], [2.0, f(-0.2), 1]], color: l.valance, layer: 'under', radius: 0.05 },

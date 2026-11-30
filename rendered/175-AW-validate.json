@@ -3,7 +3,7 @@
   "check": "corners",
   "name": "every outline",
   "ok": true,
-  "detail": "237 outlines, 61670 points, none turning more than 20° at a point"
+  "detail": "237 outlines, 61690 points, none turning more than 20° at a point"
  },
  {
   "check": "smooth edges",
@@ -63,85 +63,85 @@
   "check": "on the body",
   "name": "panel",
   "ok": true,
-  "detail": "spans 1.534 to 2.215 m up; the nose runs 0.420 to 3.750"
+  "detail": "spans 1.534 to 2.215 m up; the nose runs 0.420 to 3.780"
  },
  {
   "check": "on the body",
   "name": "paint:#767B7E",
   "ok": true,
-  "detail": "spans 3.258 to 3.720 m up; the nose runs 0.420 to 3.750"
+  "detail": "spans 3.258 to 3.720 m up; the nose runs 0.420 to 3.780"
  },
  {
   "check": "on the body",
   "name": "paint:#D2232E",
   "ok": true,
-  "detail": "spans 1.631 to 3.503 m up; the nose runs 0.420 to 3.750"
+  "detail": "spans 1.631 to 3.503 m up; the nose runs 0.420 to 3.780"
  },
  {
   "check": "on the body",
   "name": "paint:#D2232E",
   "ok": true,
-  "detail": "spans 1.631 to 3.503 m up; the nose runs 0.420 to 3.750"
+  "detail": "spans 1.631 to 3.503 m up; the nose runs 0.420 to 3.780"
  },
  {
   "check": "on the body",
   "name": "paint:#E07A3A",
   "ok": true,
-  "detail": "spans 3.284 to 3.314 m up; the nose runs 0.420 to 3.750"
+  "detail": "spans 3.284 to 3.314 m up; the nose runs 0.420 to 3.780"
  },
  {
   "check": "on the body",
   "name": "paint:#E07A3A",
   "ok": true,
-  "detail": "spans 3.284 to 3.314 m up; the nose runs 0.420 to 3.750"
+  "detail": "spans 3.284 to 3.314 m up; the nose runs 0.420 to 3.780"
  },
  {
   "check": "on the body",
   "name": "paint:#E07A3A",
   "ok": true,
-  "detail": "spans 3.214 to 3.260 m up; the nose runs 0.420 to 3.750"
+  "detail": "spans 3.214 to 3.260 m up; the nose runs 0.420 to 3.780"
  },
  {
   "check": "on the body",
   "name": "paint:#8E9295",
   "ok": true,
-  "detail": "spans 3.380 to 3.620 m up; the nose runs 0.420 to 3.750"
+  "detail": "spans 3.380 to 3.620 m up; the nose runs 0.420 to 3.780"
  },
  {
   "check": "on the body",
   "name": "paint:#3E4245",
   "ok": true,
-  "detail": "spans 3.470 to 3.560 m up; the nose runs 0.420 to 3.750"
+  "detail": "spans 3.470 to 3.560 m up; the nose runs 0.420 to 3.780"
  },
  {
   "check": "on the body",
   "name": "paint:#3E4245",
   "ok": true,
-  "detail": "spans 3.470 to 3.560 m up; the nose runs 0.420 to 3.750"
+  "detail": "spans 3.470 to 3.560 m up; the nose runs 0.420 to 3.780"
  },
  {
   "check": "on the body",
   "name": "paint:#ECECE6",
   "ok": true,
-  "detail": "spans 2.970 to 3.150 m up; the nose runs 0.420 to 3.750"
+  "detail": "spans 2.970 to 3.150 m up; the nose runs 0.420 to 3.780"
  },
  {
   "check": "on the body",
   "name": "paint:#ECECE6",
   "ok": true,
-  "detail": "spans 2.970 to 3.150 m up; the nose runs 0.420 to 3.750"
+  "detail": "spans 2.970 to 3.150 m up; the nose runs 0.420 to 3.780"
  },
  {
   "check": "on the body",
   "name": "paint:#17181A",
   "ok": true,
-  "detail": "spans 0.470 to 1.190 m up; the nose runs 0.420 to 3.750"
+  "detail": "spans 0.470 to 1.190 m up; the nose runs 0.420 to 3.780"
  },
  {
   "check": "on the body",
   "name": "dark",
   "ok": true,
-  "detail": "spans 2.225 to 3.205 m up; the nose runs 0.420 to 3.750"
+  "detail": "spans 2.225 to 3.205 m up; the nose runs 0.420 to 3.780"
  },
  {
   "check": "front lines",
@@ -159,7 +159,7 @@
   "check": "on the body",
   "name": "glass",
   "ok": true,
-  "detail": "spans 2.265 to 3.174 m up; the nose runs 0.420 to 3.750"
+  "detail": "spans 2.265 to 3.174 m up; the nose runs 0.420 to 3.780"
  },
  {
   "check": "containment",
@@ -171,7 +171,7 @@
   "check": "on the body",
   "name": "glass",
   "ok": true,
-  "detail": "spans 2.265 to 3.174 m up; the nose runs 0.420 to 3.750"
+  "detail": "spans 2.265 to 3.174 m up; the nose runs 0.420 to 3.780"
  },
  {
   "check": "slivers",
@@ -183,13 +183,13 @@
   "check": "slivers",
   "name": "paint:#767B7E left showing",
   "ok": true,
-  "detail": "2 thin tips where edges cross, the longest 38 mm (limit 50)"
+  "detail": "2 thin tips where edges cross, the longest 29 mm (limit 50)"
  },
  {
   "check": "slivers",
   "name": "paint:#D2232E left showing",
   "ok": true,
-  "detail": "5 thin tips where edges cross, the longest 27 mm (limit 50)"
+  "detail": "6 thin tips where edges cross, the longest 27 mm (limit 50)"
  },
  {
   "check": "slivers",
@@ -207,13 +207,13 @@
   "check": "slivers",
   "name": "paint:#E07A3A left showing",
   "ok": true,
-  "detail": "2 thin tips where edges cross, the longest 9 mm (limit 50)"
+  "detail": "2 thin tips where edges cross, the longest 11 mm (limit 50)"
  },
  {
   "check": "slivers",
   "name": "paint:#E07A3A left showing",
   "ok": true,
-  "detail": "2 thin tips where edges cross, the longest 10 mm (limit 50)"
+  "detail": "2 thin tips where edges cross, the longest 12 mm (limit 50)"
  },
  {
   "check": "slivers",
@@ -273,13 +273,13 @@
   "check": "surface",
   "name": "decal vertices laid on the shell",
   "ok": true,
-  "detail": "0 of 424530 found no shell under them"
+  "detail": "0 of 425749 found no shell under them"
  },
  {
   "check": "surface",
   "name": "decal clearance",
   "ok": true,
-  "detail": "0.60 to 2.40 mm off the body (allowed 0.3 to 3.1); furthest at (0.492, 0.152, 3.174), closest at (0.138, -0.777, 1.664)"
+  "detail": "0.60 to 2.40 mm off the body (allowed 0.3 to 3.1); furthest at (0.334, 0.727, 2.626), closest at (0.094, 0.52, 1.544)"
  },
  {
   "check": "z-fighting",
@@ -303,7 +303,7 @@
   "check": "branding",
   "name": "logo-0-AW.svg",
   "ok": true,
-  "detail": "2455 faces on the near and far side, 2.153 x 0.420 m"
+  "detail": "4217 faces on the near and far side, 2.153 x 0.420 m"
  },
  {
   "check": "branding",
@@ -333,12 +333,12 @@
   "check": "look",
   "name": "the outline shows on black",
   "ok": true,
-  "detail": "the roofline's median brightness is 127 of 255 (at least 40)"
+  "detail": "the roofline's median brightness is 126 of 255 (at least 40)"
  },
  {
   "check": "look",
   "name": "the train is clear of the frame",
   "ok": true,
-  "detail": "32 px over it, 37 px under it (at least 10)"
+  "detail": "32 px over it, 35 px under it (at least 10)"
  }
 ]

@@ -3,13 +3,13 @@
   "check": "corners",
   "name": "every outline",
   "ok": true,
-  "detail": "192 outlines, 19385 points, none turning more than 20° at a point"
+  "detail": "192 outlines, 19034 points, none turning more than 20° at a point"
  },
  {
   "check": "smooth edges",
   "name": "every paint edge",
   "ok": true,
-  "detail": "11 paint edges faired; the worst wobble 0.33 mm (limit 0.8), livery shape at (0.10, 0.35)"
+  "detail": "11 paint edges faired; the worst wobble 0.31 mm (limit 0.8), livery shape at (1.20, 3.42)"
  },
  {
   "check": "bodyside",
@@ -21,13 +21,13 @@
   "check": "containment",
   "name": "windscreen in its frame",
   "ok": true,
-  "detail": "closest 102.8 mm to its parent's edge (margin 8 mm)"
+  "detail": "closest 104.9 mm to its parent's edge (margin 8 mm)"
  },
  {
   "check": "containment",
   "name": "windscreen in its frame",
   "ok": true,
-  "detail": "closest 102.8 mm to its parent's edge (margin 8 mm)"
+  "detail": "closest 104.9 mm to its parent's edge (margin 8 mm)"
  },
  {
   "check": "containment",
@@ -39,49 +39,49 @@
   "check": "containment",
   "name": "door window in its door",
   "ok": true,
-  "detail": "closest 262.5 mm to its parent's edge (margin 40 mm)"
+  "detail": "closest 250.0 mm to its parent's edge (margin 40 mm)"
  },
  {
   "check": "containment",
   "name": "door window in its door",
   "ok": true,
-  "detail": "closest 262.5 mm to its parent's edge (margin 40 mm)"
+  "detail": "closest 250.0 mm to its parent's edge (margin 40 mm)"
  },
  {
   "check": "containment",
   "name": "door window in its door",
   "ok": true,
-  "detail": "closest 262.5 mm to its parent's edge (margin 40 mm)"
+  "detail": "closest 250.0 mm to its parent's edge (margin 40 mm)"
  },
  {
   "check": "containment",
   "name": "door window in its door",
   "ok": true,
-  "detail": "closest 262.5 mm to its parent's edge (margin 40 mm)"
+  "detail": "closest 250.0 mm to its parent's edge (margin 40 mm)"
  },
  {
   "check": "containment",
   "name": "door window in its door",
   "ok": true,
-  "detail": "closest 269.0 mm to its parent's edge (margin 40 mm)"
+  "detail": "closest 250.0 mm to its parent's edge (margin 40 mm)"
  },
  {
   "check": "containment",
   "name": "door window in its door",
   "ok": true,
-  "detail": "closest 269.0 mm to its parent's edge (margin 40 mm)"
+  "detail": "closest 250.0 mm to its parent's edge (margin 40 mm)"
  },
  {
   "check": "containment",
   "name": "door window in its door",
   "ok": true,
-  "detail": "closest 269.0 mm to its parent's edge (margin 40 mm)"
+  "detail": "closest 250.0 mm to its parent's edge (margin 40 mm)"
  },
  {
   "check": "containment",
   "name": "door window in its door",
   "ok": true,
-  "detail": "closest 269.0 mm to its parent's edge (margin 40 mm)"
+  "detail": "closest 250.0 mm to its parent's edge (margin 40 mm)"
  },
  {
   "check": "front features",
@@ -117,7 +117,7 @@
   "check": "plough",
   "name": "snowplough",
   "ok": true,
-  "detail": "2.40 m wide, 0.17-0.43 m up, point -0.55 m ahead of the face"
+  "detail": "2.40 m wide, 0.30-0.64 m up, point -0.55 m ahead of the face"
  },
  {
   "check": "gaps",
@@ -129,7 +129,7 @@
   "check": "branding",
   "name": "logo-0-GN-label.svg",
   "ok": true,
-  "detail": "2652 faces on the near and far side, 1.550 x 0.670 m"
+  "detail": "4620 faces on the near and far side, 1.550 x 0.670 m"
  },
  {
   "check": "branding",
@@ -153,18 +153,18 @@
   "check": "look",
   "name": "whites keep their shading",
   "ok": true,
-  "detail": "2.8% of the train is plain white (limit 8%)"
+  "detail": "2.7% of the train is plain white (limit 8%)"
  },
  {
   "check": "look",
   "name": "the outline shows on black",
   "ok": true,
-  "detail": "the roofline's median brightness is 169 of 255 (at least 40)"
+  "detail": "the roofline's median brightness is 172 of 255 (at least 40)"
  },
  {
   "check": "look",
   "name": "the train is clear of the frame",
   "ok": true,
-  "detail": "23 px over it, 28 px under it (at least 10)"
+  "detail": "24 px over it, 27 px under it (at least 10)"
  }
 ]

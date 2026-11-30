@@ -3,7 +3,7 @@
   "check": "corners",
   "name": "every outline",
   "ok": true,
-  "detail": "173 outlines, 41079 points, none turning more than 20° at a point"
+  "detail": "173 outlines, 41071 points, none turning more than 20° at a point"
  },
  {
   "check": "smooth edges",
@@ -249,13 +249,13 @@
   "check": "slivers",
   "name": "paint:#E0622B left showing",
   "ok": true,
-  "detail": "1 thin tips where edges cross, the longest 12 mm (limit 50)"
+  "detail": "2 thin tips where edges cross, the longest 10 mm (limit 50)"
  },
  {
   "check": "slivers",
   "name": "paint:#3F4447 left showing",
   "ok": true,
-  "detail": "0 thin tips where edges cross, the longest 0 mm (limit 50)"
+  "detail": "1 thin tips where edges cross, the longest 8 mm (limit 50)"
  },
  {
   "check": "slivers",
@@ -273,7 +273,7 @@
   "check": "slivers",
   "name": "paint:#17181A left showing",
   "ok": true,
-  "detail": "0 thin tips where edges cross, the longest 0 mm (limit 50)"
+  "detail": "2 thin tips where edges cross, the longest 10 mm (limit 50)"
  },
  {
   "check": "slivers",
@@ -297,13 +297,13 @@
   "check": "surface",
   "name": "decal vertices laid on the shell",
   "ok": true,
-  "detail": "0 of 382512 found no shell under them"
+  "detail": "0 of 382823 found no shell under them"
  },
  {
   "check": "surface",
   "name": "decal clearance",
   "ok": true,
-  "detail": "0.45 to 2.40 mm off the body (allowed 0.3 to 3.1); furthest at (0.541, -0.534, 2.609), closest at (0.433, 0.196, 2.46)"
+  "detail": "0.46 to 2.40 mm off the body (allowed 0.3 to 3.1); furthest at (0.723, -0.951, 3.123), closest at (0.433, 0.193, 2.461)"
  },
  {
   "check": "z-fighting",
@@ -315,7 +315,7 @@
   "check": "plough",
   "name": "snowplough",
   "ok": true,
-  "detail": "2.46 m wide, 0.24-0.75 m up, point -0.40 m ahead of the face"
+  "detail": "2.46 m wide, 0.24-0.75 m up, point -0.15 m ahead of the face"
  },
  {
   "check": "gaps",
@@ -327,13 +327,13 @@
   "check": "branding",
   "name": "logo-0-GW.svg",
   "ok": true,
-  "detail": "882 faces on the near and far side, 1.664 x 0.920 m"
+  "detail": "3949 faces on the near and far side, 1.664 x 0.920 m"
  },
  {
   "check": "branding",
   "name": "logo-1-GW-57605-plate.svg",
   "ok": true,
-  "detail": "62198 faces on the near and far side, 1.470 x 0.245 m"
+  "detail": "540952 faces on the near and far side, 1.470 x 0.245 m"
  },
  {
   "check": "branding",
@@ -363,12 +363,12 @@
   "check": "look",
   "name": "the outline shows on black",
   "ok": true,
-  "detail": "the roofline's median brightness is 60 of 255 (at least 40)"
+  "detail": "the roofline's median brightness is 102 of 255 (at least 40)"
  },
  {
   "check": "look",
   "name": "the train is clear of the frame",
   "ok": true,
-  "detail": "17 px over it, 21 px under it (at least 10)"
+  "detail": "18 px over it, 21 px under it (at least 10)"
  }
 ]

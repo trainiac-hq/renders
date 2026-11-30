@@ -113,28 +113,360 @@
      "x": 17.738
     },
     {
-     "kind": "pod",
-     "x": 5.6,
-     "w": 2.3,
-     "h": 0.06
+     "kind": "plate",
+     "x": 5.25,
+     "w": 10.15,
+     "z": [
+      -0.82,
+      0.82
+     ],
+     "h": 0.06,
+     "near": true,
+     "color": "#5C5D5E"
     },
     {
-     "kind": "pod",
-     "x": 8.03,
-     "w": 2.3,
-     "h": 0.06
+     "kind": "plate",
+     "x": 5.3,
+     "w": 10.05,
+     "y": [
+      3.56,
+      3.7
+     ],
+     "h": 0.014,
+     "color": "#2D2E2F"
     },
     {
-     "kind": "pod",
-     "x": 10.46,
-     "w": 2.3,
-     "h": 0.06
+     "kind": "plate",
+     "x": 6.188,
+     "w": 0.024,
+     "z": [
+      -0.82,
+      0.82
+     ],
+     "h": 0.064,
+     "near": true,
+     "color": "#2F3031"
     },
     {
-     "kind": "pod",
-     "x": 12.89,
-     "w": 2.3,
-     "h": 0.06
+     "kind": "plate",
+     "x": 8.888,
+     "w": 0.024,
+     "z": [
+      -0.82,
+      0.82
+     ],
+     "h": 0.064,
+     "near": true,
+     "color": "#2F3031"
+    },
+    {
+     "kind": "plate",
+     "x": 9.988,
+     "w": 0.024,
+     "z": [
+      -0.82,
+      0.82
+     ],
+     "h": 0.064,
+     "near": true,
+     "color": "#2F3031"
+    },
+    {
+     "kind": "plate",
+     "x": 11.088,
+     "w": 0.024,
+     "z": [
+      -0.82,
+      0.82
+     ],
+     "h": 0.064,
+     "near": true,
+     "color": "#2F3031"
+    },
+    {
+     "kind": "plate",
+     "x": 12.688,
+     "w": 0.024,
+     "z": [
+      -0.82,
+      0.82
+     ],
+     "h": 0.064,
+     "near": true,
+     "color": "#2F3031"
+    },
+    {
+     "kind": "plate",
+     "x": 6.45,
+     "w": 2.05,
+     "z": [
+      0.3,
+      0.66
+     ],
+     "h": 0.066,
+     "color": "#2A2B2C"
+    },
+    {
+     "kind": "plate",
+     "x": 10.25,
+     "w": 0.5,
+     "z": [
+      0.3,
+      0.66
+     ],
+     "h": 0.066,
+     "color": "#2A2B2C"
+    },
+    {
+     "kind": "plate",
+     "x": 13.15,
+     "w": 1.25,
+     "z": [
+      0.3,
+      0.66
+     ],
+     "h": 0.066,
+     "color": "#2A2B2C"
+    },
+    {
+     "kind": "plate",
+     "x": 6.65,
+     "w": 0.1,
+     "y": [
+      3.545,
+      3.572
+     ],
+     "h": 0.03,
+     "near": true,
+     "color": "#D8DADB"
+    },
+    {
+     "kind": "plate",
+     "x": 7.118,
+     "w": 0.1,
+     "y": [
+      3.545,
+      3.572
+     ],
+     "h": 0.03,
+     "near": true,
+     "color": "#D8DADB"
+    },
+    {
+     "kind": "plate",
+     "x": 7.586,
+     "w": 0.1,
+     "y": [
+      3.545,
+      3.572
+     ],
+     "h": 0.03,
+     "near": true,
+     "color": "#D8DADB"
+    },
+    {
+     "kind": "plate",
+     "x": 8.054,
+     "w": 0.1,
+     "y": [
+      3.545,
+      3.572
+     ],
+     "h": 0.03,
+     "near": true,
+     "color": "#D8DADB"
+    },
+    {
+     "kind": "plate",
+     "x": 8.522,
+     "w": 0.1,
+     "y": [
+      3.545,
+      3.572
+     ],
+     "h": 0.03,
+     "near": true,
+     "color": "#D8DADB"
+    },
+    {
+     "kind": "plate",
+     "x": 8.99,
+     "w": 0.1,
+     "y": [
+      3.545,
+      3.572
+     ],
+     "h": 0.03,
+     "near": true,
+     "color": "#D8DADB"
+    },
+    {
+     "kind": "plate",
+     "x": 9.458,
+     "w": 0.1,
+     "y": [
+      3.545,
+      3.572
+     ],
+     "h": 0.03,
+     "near": true,
+     "color": "#D8DADB"
+    },
+    {
+     "kind": "plate",
+     "x": 9.926,
+     "w": 0.1,
+     "y": [
+      3.545,
+      3.572
+     ],
+     "h": 0.03,
+     "near": true,
+     "color": "#D8DADB"
+    },
+    {
+     "kind": "plate",
+     "x": 10.394,
+     "w": 0.1,
+     "y": [
+      3.545,
+      3.572
+     ],
+     "h": 0.03,
+     "near": true,
+     "color": "#D8DADB"
+    },
+    {
+     "kind": "plate",
+     "x": 10.862,
+     "w": 0.1,
+     "y": [
+      3.545,
+      3.572
+     ],
+     "h": 0.03,
+     "near": true,
+     "color": "#D8DADB"
+    },
+    {
+     "kind": "plate",
+     "x": 11.33,
+     "w": 0.1,
+     "y": [
+      3.545,
+      3.572
+     ],
+     "h": 0.03,
+     "near": true,
+     "color": "#D8DADB"
+    },
+    {
+     "kind": "plate",
+     "x": 11.798,
+     "w": 0.1,
+     "y": [
+      3.545,
+      3.572
+     ],
+     "h": 0.03,
+     "near": true,
+     "color": "#D8DADB"
+    },
+    {
+     "kind": "plate",
+     "x": 12.266,
+     "w": 0.1,
+     "y": [
+      3.545,
+      3.572
+     ],
+     "h": 0.03,
+     "near": true,
+     "color": "#D8DADB"
+    },
+    {
+     "kind": "plate",
+     "x": 12.734,
+     "w": 0.1,
+     "y": [
+      3.545,
+      3.572
+     ],
+     "h": 0.03,
+     "near": true,
+     "color": "#D8DADB"
+    },
+    {
+     "kind": "plate",
+     "x": 13.202,
+     "w": 0.1,
+     "y": [
+      3.545,
+      3.572
+     ],
+     "h": 0.03,
+     "near": true,
+     "color": "#D8DADB"
+    },
+    {
+     "kind": "plate",
+     "x": 13.67,
+     "w": 0.1,
+     "y": [
+      3.545,
+      3.572
+     ],
+     "h": 0.03,
+     "near": true,
+     "color": "#D8DADB"
+    },
+    {
+     "kind": "plate",
+     "x": 14.138,
+     "w": 0.1,
+     "y": [
+      3.545,
+      3.572
+     ],
+     "h": 0.03,
+     "near": true,
+     "color": "#D8DADB"
+    },
+    {
+     "kind": "plate",
+     "x": 14.606,
+     "w": 0.1,
+     "y": [
+      3.545,
+      3.572
+     ],
+     "h": 0.03,
+     "near": true,
+     "color": "#D8DADB"
+    },
+    {
+     "kind": "plate",
+     "x": 15.074,
+     "w": 0.1,
+     "y": [
+      3.545,
+      3.572
+     ],
+     "h": 0.03,
+     "near": true,
+     "color": "#D8DADB"
+    },
+    {
+     "kind": "plate",
+     "x": 15.542,
+     "w": 0.1,
+     "y": [
+      3.545,
+      3.572
+     ],
+     "h": 0.03,
+     "near": true,
+     "color": "#D8DADB"
     }
    ],
    "wells": [
@@ -2195,7 +2527,8 @@
   "model.nose.profile": "The snout's seam in three photographs, the screen's foot (0.91 at 2.21), its top (2.17 at 2.97), the orange line (2.6 at 3.22), the marker lamp (2.75 at 3.33), the fairing's joint (3.78 at 3.66).",
   "model.form.setback": "Fitted to twenty points seen in two or three photographs: yellow's corner (1.71, 2.34, 0.974 out), lamp cover's corner (1.36, 2.13, 0.91) and foot (0.68, 1.63, 0.763), black's corner (2.95, 3.08, 1.035), hatch (0.85-1.48), swoosh's tip (1.67, 1.55, 1.17), cab window's front foot (2.56, 2.48, 1.27).",
   "model.face": "395017 at 400 px/m, left and right agreeing within 1 cm.",
-  "liveries.SE": "Hospital Lane on the side's surface, the cab's on the nose's with 395017. Colours: navy is Southeastern's #24305F as the 375's (395017's lit nose #213662 to #2B3961 raw); band, mask and dome black; doors #9DA7A1 to #A8ABA5 balanced on the white lettering in a green cutting, drawn #A9B1B3; line #9C9B95 there in shade; orange #F07A22 from Hospital Lane's surround; shoulder navy: it looks pale only under a bright sky (395017's second car shows it dark)."
+  "liveries.SE": "Hospital Lane on the side's surface, the cab's on the nose's with 395017. Colours: navy is Southeastern's #24305F as the 375's (395017's lit nose #213662 to #2B3961 raw); band, mask and dome black; doors #9DA7A1 to #A8ABA5 balanced on the white lettering in a green cutting, drawn #A9B1B3; line #9C9B95 there in shade; orange #F07A22 from Hospital Lane's surround; shoulder navy: it looks pale only under a bright sky (395017's second car shows it dark).",
+  "cab.roof": "395-011-Hospital-Lane (from above, solved to 0.1 m); 395014 at Headcorn; Class-395-Javelin-EMU (this side). Sure to 0.2 m along, 0.03 m up"
  },
  "views": {},
  "pairs": []

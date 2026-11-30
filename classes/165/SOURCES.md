@@ -14,3 +14,8 @@ redistribution; the rest are listed for reference only.
 | [165020 Neasden.jpg](https://commons.wikimedia.org/wiki/File:165020_Neasden.jpg) | kitmasterbloke | CC BY 4.0 | no |
 | [High Wycombe - Chiltern 165036 and 165039+168323.JPG](https://commons.wikimedia.org/wiki/File:High_Wycombe_-_Chiltern_165036_and_165039%2B168323.JPG) | Geof Sheppard | CC BY-SA 4.0 | no |
 | [165022 arrives Leamington Spa.jpg](https://commons.wikimedia.org/wiki/File:165022_arrives_Leamington_Spa.jpg) | kitmasterbloke | CC BY 2.0 | no |
+| [DMU 165 124.jpg](https://commons.wikimedia.org/wiki/File:DMU_165_124.jpg) | hugh llewelyn | CC BY-SA 2.0 | no |
+| [DMU 165 136.jpg](https://commons.wikimedia.org/wiki/File:DMU_165_136.jpg) | hugh llewelyn | CC BY-SA 2.0 | no |
+| [Colonnade Viaduct - GWR 165102 down train.JPG](https://commons.wikimedia.org/wiki/File:Colonnade_Viaduct_-_GWR_165102_down_train.JPG) | Geof Sheppard | CC BY-SA 4.0 | no |
+| [Stockley - GWR 165104 Exeter to Okehampton service.JPG](https://commons.wikimedia.org/wiki/File:Stockley_-_GWR_165104_Exeter_to_Okehampton_service.JPG) | Geof Sheppard | CC BY-SA 4.0 | no |
+| [165010 & 165015, Saunderton, May 11th 2026.jpg](https://commons.wikimedia.org/wiki/File:165010_%26_165015,_Saunderton,_May_11th_2026.jpg) | Southsea_Matt | CC BY-SA 4.0 | no |

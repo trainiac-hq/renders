@@ -84,7 +84,7 @@ export function swrDesiro(spec: DesiroSpec): Livery {
   const dome: Pt[] = [[-2, f(h.cantrail - 0.05), 1], [-2, f(h.roof + 0.1), 1], [domeTo, f(h.roof + 0.1), 1], [domeTo, f(h.cantrail - 0.05), 1]];
   // The face's moulding is charcoal back to a seam just behind the crescent, which leans forward over the dome.
   const seam = Math.max(...c.map(([x]) => x)) + 0.06;
-  const moulding: Pt[] = [[-2, f(h.cantrail - 0.05), 1], [-2, f(h.roof + 0.1), 1], [seam - 0.41, f(h.roof + 0.1), 1], [seam - 0.41, f(3.8)], [seam - 0.1, f(3.66)], [seam, f(3.53)], [seam, f(3.47), 1], [c[2][0], f(c[2][1]), 1], [c[1][0], f(h.cantrail - 0.05), 1]];
+  const moulding: Pt[] = [[-2, f(h.cantrail - 0.05), 1], [-2, f(h.roof + 0.1), 1], [seam - 0.41, f(h.roof + 0.1), 1], [seam - 0.41, f(3.8)], [seam - 0.1, f(3.62)], [seam, f(3.455)], [seam, f(3.395), 1], [c[2][0], f(c[2][1]), 1], [c[1][0], f(h.cantrail - 0.05), 1]];
   // The navy runs a little way on to the roof, and slants forward over the cab's dome behind that seam.
   const overCantrail = (y: number, edge: number[][]): Swoosh => ({
     points: [
@@ -95,8 +95,8 @@ export function swrDesiro(spec: DesiroSpec): Livery {
       [along(top) - r, f(y), 1],
       ...edge.map(([x, at]): Pt => [x, f(at), 1]),
       [seam - 0.41, f(edge[edge.length - 1][1]), 1],
-      [seam - 0.1, f(3.66)],
-      [seam, f(3.53)],
+      [seam - 0.1, f(3.62)],
+      [seam, f(3.455)],
     ],
     color: l.navy,
     layer: 'doors',

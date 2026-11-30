@@ -3,7 +3,7 @@
   "check": "corners",
   "name": "every outline",
   "ok": true,
-  "detail": "259 outlines, 28455 points, none turning more than 20° at a point"
+  "detail": "259 outlines, 28525 points, none turning more than 20° at a point"
  },
  {
   "check": "smooth edges",
@@ -141,7 +141,7 @@
   "check": "branding",
   "name": "logo-0-CC.svg",
   "ok": true,
-  "detail": "4677 faces on the near and far side, 0.910 x 0.420 m"
+  "detail": "21535 faces on the near and far side, 0.910 x 0.420 m"
  },
  {
   "check": "branding",
@@ -171,7 +171,7 @@
   "check": "look",
   "name": "whites keep their shading",
   "ok": true,
-  "detail": "5.9% of the train is plain white (limit 8%)"
+  "detail": "5.8% of the train is plain white (limit 8%)"
  },
  {
   "check": "look",

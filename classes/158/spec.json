@@ -14,7 +14,7 @@
   "heights": {
    "bottom": 0.944,
    "cantrail": 3.31,
-   "roof": 3.73,
+   "roof": 3.81,
    "window": [
     1.975,
     2.765
@@ -107,21 +107,103 @@
     ]
    ],
    "bogies": [
-    3.136,
+    3.31,
     19.443
    ],
    "roof": [
     {
-     "kind": "pod",
-     "x": 2.206,
-     "w": 1.078,
-     "h": 0.05
+     "kind": "plate",
+     "x": 1.7,
+     "w": 1.13,
+     "z": [
+      0.45,
+      1.05
+     ],
+     "h": 0.03
     },
     {
-     "kind": "pod",
-     "x": 20.467,
-     "w": 1.078,
-     "h": 0.05
+     "kind": "plate",
+     "x": 1.7,
+     "w": 1.13,
+     "y": [
+      3.535,
+      3.565
+     ],
+     "h": 0.034,
+     "color": "#2A2B2D"
+    },
+    {
+     "kind": "block",
+     "x": 1.95,
+     "w": 0.55,
+     "z": [
+      0.45,
+      0.64
+     ],
+     "h": 0.06,
+     "lean": 0.05
+    },
+    {
+     "kind": "plate",
+     "x": 1.95,
+     "w": 0.55,
+     "z": [
+      0.63,
+      0.95
+     ],
+     "h": 0.045,
+     "color": "#27282A"
+    },
+    {
+     "kind": "drum",
+     "x": 1.85,
+     "w": 0.1,
+     "z": 0.4,
+     "h": 0.07,
+     "color": "#2A2A2A"
+    },
+    {
+     "kind": "plate",
+     "x": 19.73,
+     "w": 1.02,
+     "z": [
+      0.45,
+      1.05
+     ],
+     "h": 0.03
+    },
+    {
+     "kind": "plate",
+     "x": 19.73,
+     "w": 1.02,
+     "y": [
+      3.535,
+      3.565
+     ],
+     "h": 0.034,
+     "color": "#2A2B2D"
+    },
+    {
+     "kind": "block",
+     "x": 19.95,
+     "w": 0.55,
+     "z": [
+      0.45,
+      0.64
+     ],
+     "h": 0.06,
+     "lean": 0.05
+    },
+    {
+     "kind": "plate",
+     "x": 19.95,
+     "w": 0.55,
+     "z": [
+      0.63,
+      0.95
+     ],
+     "h": 0.045,
+     "color": "#27282A"
     }
    ],
    "under": [
@@ -322,6 +404,232 @@
      "color": "#2A2C2F",
      "what": "grille"
     }
+   ],
+   "hung": [
+    {
+     "kind": "rail",
+     "x": 1.62,
+     "w": 0.84,
+     "foot": 0.77,
+     "top": 0.82,
+     "in": 0.1,
+     "what": "top of the guard frame over the first axlebox"
+    },
+    {
+     "kind": "rail",
+     "x": 1.62,
+     "w": 0.84,
+     "foot": 0.32,
+     "top": 0.36,
+     "in": 0.1,
+     "what": "its foot"
+    },
+    {
+     "kind": "case",
+     "x": 1.62,
+     "w": 0.06,
+     "foot": 0.32,
+     "top": 0.82,
+     "in": 0.1,
+     "doors": 0,
+     "what": "its uprights"
+    },
+    {
+     "kind": "case",
+     "x": 1.9,
+     "w": 0.07,
+     "foot": 0.32,
+     "top": 0.82,
+     "in": 0.1,
+     "doors": 0
+    },
+    {
+     "kind": "case",
+     "x": 2.14,
+     "w": 0.07,
+     "foot": 0.32,
+     "top": 0.82,
+     "in": 0.1,
+     "doors": 0
+    },
+    {
+     "kind": "case",
+     "x": 2.4,
+     "w": 0.06,
+     "foot": 0.32,
+     "top": 0.82,
+     "in": 0.1,
+     "doors": 0
+    },
+    {
+     "kind": "drum",
+     "x": 5.0,
+     "w": 0.33,
+     "foot": 0.46,
+     "top": 0.79,
+     "in": 0.3,
+     "what": "disc at the rear end of the first bogie's frame (the second bogie has it at its front end)"
+    },
+    {
+     "kind": "case",
+     "x": 5.45,
+     "w": 1.3,
+     "foot": 0.31,
+     "in": 0.05,
+     "color": "#6E5E49",
+     "doors": 0,
+     "lean": 0.28,
+     "what": "fuel tank, one plain sloping face"
+    },
+    {
+     "kind": "case",
+     "x": 7.2,
+     "w": 1.28,
+     "foot": 0.27,
+     "in": 0.05,
+     "color": "#655A4E",
+     "doors": 3,
+     "lean": 0.28,
+     "what": "electrical case, three lids with small yellow labels, sloping face"
+    },
+    {
+     "kind": "case",
+     "x": 8.4,
+     "w": 0.42,
+     "foot": 0.36,
+     "top": 0.62,
+     "in": 0.15,
+     "color": "#7B6A52",
+     "doors": 0,
+     "what": "small box with a lip, low"
+    },
+    {
+     "kind": "drum",
+     "x": 9.03,
+     "w": 0.42,
+     "foot": 0.46,
+     "top": 0.8,
+     "in": 0.25,
+     "color": "#75664F",
+     "what": "domed end of a reservoir across the car"
+    },
+    {
+     "kind": "case",
+     "x": 9.42,
+     "w": 0.34,
+     "foot": 0.72,
+     "top": 0.97,
+     "in": 0.1,
+     "doors": 0,
+     "what": "grey box with a yellow and green label"
+    },
+    {
+     "kind": "case",
+     "x": 9.55,
+     "w": 0.32,
+     "foot": 0.4,
+     "top": 0.66,
+     "in": 0.2,
+     "doors": 0,
+     "what": "plate under it"
+    },
+    {
+     "kind": "tank",
+     "x": 10.3,
+     "w": 1.05,
+     "foot": 0.42,
+     "top": 0.79,
+     "in": 0.15,
+     "color": "#7A6A54",
+     "what": "air filter, a fat round can along the car with two straps, its open end (blue on some) to the front"
+    },
+    {
+     "kind": "case",
+     "x": 10.65,
+     "w": 0.35,
+     "foot": 0.86,
+     "top": 0.96,
+     "in": 0.15,
+     "doors": 0
+    },
+    {
+     "kind": "engine",
+     "x": 11.4,
+     "w": 2.0,
+     "foot": 0.36,
+     "top": 0.7,
+     "in": 0.45,
+     "what": "engine, deep in shadow under the next case"
+    },
+    {
+     "kind": "case",
+     "x": 11.75,
+     "w": 1.65,
+     "foot": 0.71,
+     "top": 0.95,
+     "in": 0.12,
+     "color": "#8A7150",
+     "doors": 0,
+     "what": "cooler's shallow plain case, the lightest thing under the car, a bracket at each end"
+    },
+    {
+     "kind": "silencer",
+     "x": 13.35,
+     "w": 2.6,
+     "foot": 0.42,
+     "top": 0.69,
+     "in": 0.15,
+     "color": "#A3714B",
+     "what": "long rusty exhaust silencer, a dark red cone ahead of it (12.95), its rear end bent up to the floor"
+    },
+    {
+     "kind": "case",
+     "x": 15.3,
+     "w": 0.3,
+     "foot": 0.78,
+     "in": 0.2,
+     "doors": 0,
+     "what": "hanger"
+    },
+    {
+     "kind": "case",
+     "x": 16.1,
+     "w": 0.3,
+     "foot": 0.8,
+     "in": 0.2,
+     "doors": 0,
+     "what": "hanger"
+    },
+    {
+     "kind": "tank",
+     "x": 16.5,
+     "w": 1.15,
+     "foot": 0.57,
+     "top": 0.87,
+     "in": 0.12,
+     "color": "#8A7658",
+     "what": "air reservoir, close up to the second bogie's frame"
+    },
+    {
+     "kind": "rail",
+     "x": 21.85,
+     "w": 1.0,
+     "foot": 0.6,
+     "top": 0.72,
+     "in": 0.35,
+     "color": "#8A5A3E",
+     "what": "rusty exhaust pipe behind the second bogie, rising at the car's end"
+    },
+    {
+     "kind": "case",
+     "x": 22.62,
+     "w": 0.14,
+     "foot": 0.6,
+     "in": 0.1,
+     "color": "#8A5A3E",
+     "doors": 0,
+     "what": "the pipe turning up at the car's end"
+    }
    ]
   },
   "next": {
@@ -414,16 +722,47 @@
    ],
    "roof": [
     {
-     "kind": "pod",
-     "x": 2.573,
-     "w": 1.078,
-     "h": 0.05
+     "kind": "plate",
+     "x": 1.98,
+     "w": 1.02,
+     "z": [
+      0.45,
+      1.05
+     ],
+     "h": 0.03
     },
     {
-     "kind": "pod",
-     "x": 20.834,
-     "w": 1.078,
-     "h": 0.05
+     "kind": "plate",
+     "x": 1.98,
+     "w": 1.02,
+     "y": [
+      3.535,
+      3.565
+     ],
+     "h": 0.034,
+     "color": "#2A2B2D"
+    },
+    {
+     "kind": "block",
+     "x": 2.25,
+     "w": 0.55,
+     "z": [
+      0.45,
+      0.64
+     ],
+     "h": 0.06,
+     "lean": 0.05
+    },
+    {
+     "kind": "plate",
+     "x": 2.25,
+     "w": 0.55,
+     "z": [
+      0.63,
+      0.95
+     ],
+     "h": 0.045,
+     "color": "#27282A"
     }
    ],
    "under": [
@@ -591,6 +930,17 @@
      "color": "#2A2C2F",
      "what": "grille"
     }
+   ],
+   "hung": [
+    {
+     "kind": "rail",
+     "x": 0.0,
+     "w": 0.1,
+     "foot": 0.6,
+     "in": 0.1,
+     "color": "#8A5A3E",
+     "what": "exhaust going up the end"
+    }
    ]
   },
   "nose": {
@@ -616,43 +966,43 @@
     ],
     [
      0.0,
-     3.475
+     3.506
     ],
     [
      0.013,
-     3.499
+     3.535
     ],
     [
      0.04,
-     3.547
+     3.592
     ],
     [
      0.108,
-     3.596
+     3.65
     ],
     [
      0.162,
-     3.62
+     3.679
     ],
     [
      0.256,
-     3.644
+     3.708
     ],
     [
      0.35,
-     3.668
+     3.736
     ],
     [
      0.485,
-     3.692
+     3.765
     ],
     [
      0.701,
-     3.717
+     3.795
     ],
     [
      1.0,
-     3.73,
+     3.81,
      1
     ]
    ],
@@ -719,11 +1069,11 @@
    "setback": [
     [
      1.0,
-     0.15
+     0.08
     ],
     [
      3.3,
-     0.2
+     0.1
     ]
    ],
    "squareness": 6,
@@ -8019,7 +8369,7 @@
   "cab.windows": "dia row 135 glass runs px 266-381, 401-516, 536-651, 671-786, 806-921, 941-1056, 1076-1191, 1211-1326, 1346-1461, 1605-1633 (9 equal saloon windows 114 px = 1.54 m at 135 px pitch, then one small window 0.36 m wide at the inner end). Cross-check, 1D projective fit through the door edges: pemr puts the windows at 3.11-4.59 ... 17.51-18.89 (window 1 0.23 m later), pgw at 3.00-4.47 ... 17.15-18.83 (window 1 0.12 m later): the photos disagree with each other by more than either with the diagram, so the diagram positions stand (+-0.25 m). Windows 1 and 6 have a top hopper (dia lines, s-windows-emr).",
   "cab.hoppers": "extra key: dia hopper line in windows 1 and 6 (px 266-380, 941-1055); s-windows-emr, s-door1-gw show the split pane",
   "cab.bogies": "dia wheel centres 160/350 and 1370/1560 px -> bogie centres 255 and 1465 px = 2.74 and 19.04 m (16.31 m apart); no published bogie-centre figure found",
-  "cab.roof": "dia roof boxes over each door, px 145-225 and 1500-1580 (rows 31-58); pgw3 (f-top-gw) shows a cluster of black hooded boxes on the roof centre behind the cab and louvred grilles; pemr s-roof-emr shows a louvred grille over each door. kind \"pod\" is the nearest the format has.",
+  "cab.roof": "158866 (EMR) and 158798 (GWR), both cameras solved at 1.5 px; 158861 on the viaduct, side on against the sky (158-861-crosses-Wansbeck-viaduct.jpg); 158730, 158725, 158711, 158758, 158771 for what they are. Sure to 0.1 m along, 0.02 m up for the bumps, 0.04 m for the crown",
   "cab.under": "dia row 300: underframe equipment px 389-1328 = 4.54-17.19 m",
   "next": "the next car of a 2-car 158 is the other driving car (DMSL), seen from its inner end: dia from px 1760: small window 1833-1860, door 1885-1964, windows 2005-3199, door 3240-3319, cab window, face at 3412 (22.26 m). Doors at both ends (the existing model gives it one door at 3.2 m). Bogies: wheels 1905/2095, 3115/3305 px. Underframe 2138-3077 px. cabAtRear (extra key) says its far end is a cab.",
   "nose.profile": "dia leftmost body pixel per row (gangway frame excluded): vertical face at px 52 from row 52 (3.475 m) down to row 322 (0.21 m, bottom of the skirt); roof curve rows 50-32 at px 53, 55, 60, 64, 71, 78, 88, 104; the skirt's rear edge slopes back to about 0.9 m at 0.66 m (rows 268-322). The face is drawn upright; pemr/pgw show the cab-side yellow edge straight and upright too.",
@@ -8027,7 +8377,7 @@
   "nose.surround": "dia black outline round the cab window px 74-117, rows 105-189",
   "form.width": "published 2.70 m (Wikipedia); p159012 face silhouette 1072-1755 px",
   "form.tumblehome": "p159012 head-on: the face outline is 2.70 m wide at lamp height but the cantrail line ends 1110/1720 px (2.41 m) -> 0.14 m in each side by the cantrail (includes corner rounding)",
-  "form.setback": "estimate: the yellow wraps 6 px (0.08 m) round the corner in the side diagrams and the corners in f-top-gw/f-face-hd look about 0.15-0.2 m in radius; not measured",
+  "form.setback": "side elevations and solved cameras (the 156 and 153 on a viaduct, 153362 square on at Cardiff, 150256 and 150216, 158s at two stations): the front is flat nearly out to its corner. Sure to 0.04 m",
   "form.squareness": "estimate from f-top-gw (flat front, tight corners); not measured",
   "form.glazing": "rubber gaskets round every window (s-windows-emr, s-door1-gw)",
   "face": "p159012 head-on (the 159 is a 158 body; GW/NT/EM/SR/AW/SW face crops show the same layout): face silhouette 1072-1755 px = 2.70 m -> 253 px/m about centre 1413 px; lamp boxes symmetric about 1413 to 1 px, so no projective term was needed. Vertical: cantrail line at the corners (y 540 px = 3.305 m) and the body ledge (y 1137 px = 0.94 m) give 252.4 px/m, 0.2% from the horizontal scale. y = 0.94 + (1137 - py)/252.4.",
@@ -8069,7 +8419,8 @@
   "nose.glazing (2026-11-29)": "158711 (Aberdeen): the cab's side window is one upright rectangle with a bar, 0.46-1.12 m back and 2.12-2.84 m up, over a small dark recess cut off at its rear lower corner; the drawing's two panes in one mask came out as two lobes. The roof's vents by the doors are low and black, not raised casings.",
   "model.doors (2026-11-29)": "158711 (Aberdeen), 158758, 159012: two tall round-ended windows about 0.26 by 1.0 m in each pair of leaves.",
   "liveries.AW (2026-11-29)": "158829 (Penmaenmawr, daylight) and 158824: white a little warm, bright red doors with black and yellow at the joint, a black band only between the two doors and a panel round the last window, a red band 0.12 m deep under the roof's edge. The taupe and maroon before were read from 158835 in deep shade.",
-  "fittings": "158787 at Redcar (the side's plane fitted on 18 window and door corners, 9 cm) and 158861 side-on on the Wansbeck viaduct."
+  "fittings": "158787 at Redcar (the side's plane fitted on 18 window and door corners, 9 cm) and 158861 side-on on the Wansbeck viaduct.",
+  "cab.hung": "158866 at Boston (Boston-EMR-158866-Skegness-service.jpg); 158798 (GWR-Class-158-54407697725-.jpg). Sure to 0.1 m along, 0.04 m up, 0.1 m in"
  },
  "views": {
   "ref-gw": {

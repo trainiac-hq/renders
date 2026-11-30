@@ -117,20 +117,76 @@
    ],
    "bogies": [
     3.75,
-    19.2
+    19.64
    ],
    "roof": [
     {
-     "kind": "pod",
-     "x": 5.5,
-     "w": 2.4,
-     "h": 0.05
+     "kind": "plate",
+     "x": 4.2,
+     "w": 1.05,
+     "z": [
+      0.1,
+      0.3
+     ],
+     "h": 0.006,
+     "color": "#3A3B3D"
     },
     {
-     "kind": "pod",
-     "x": 16.4,
-     "w": 2.4,
-     "h": 0.05
+     "kind": "block",
+     "x": 6.1,
+     "w": 0.87,
+     "z": [
+      -0.35,
+      0.35
+     ],
+     "h": 0.1,
+     "color": "#A9ACAF",
+     "near": true,
+     "lean": 0.12
+    },
+    {
+     "kind": "plate",
+     "x": 6.5,
+     "w": 0.5,
+     "z": [
+      0.05,
+      0.85
+     ],
+     "h": 0.006,
+     "color": "#6E7278",
+     "near": true
+    },
+    {
+     "kind": "drum",
+     "x": 9.87,
+     "w": 0.12,
+     "z": 0,
+     "h": 0.07
+    },
+    {
+     "kind": "block",
+     "x": 16.83,
+     "w": 0.8,
+     "z": [
+      -0.35,
+      0.35
+     ],
+     "h": 0.1,
+     "color": "#A9ACAF",
+     "near": true,
+     "lean": 0.12
+    },
+    {
+     "kind": "plate",
+     "x": 17.25,
+     "w": 0.62,
+     "z": [
+      0.05,
+      0.85
+     ],
+     "h": 0.006,
+     "color": "#6E7278",
+     "near": true
     }
    ],
    "under": [
@@ -319,6 +375,229 @@
    "seal": [
     1.29,
     1.37
+   ],
+   "hung": [
+    {
+     "kind": "drum",
+     "x": 5.5,
+     "w": 0.55,
+     "foot": 0.49,
+     "top": 0.9,
+     "in": 0.45,
+     "color": "#4E4942",
+     "what": "round tank end behind the first bogie, dark"
+    },
+    {
+     "kind": "panel",
+     "x": 5.5,
+     "w": 2.05,
+     "foot": 0.88,
+     "top": 1.07,
+     "in": 0.02,
+     "color": "#6B645B",
+     "what": "deeper sole under the first door, its ends slanting up"
+    },
+    {
+     "kind": "case",
+     "x": 6.1,
+     "w": 1.55,
+     "foot": 0.31,
+     "top": 0.72,
+     "in": 0.12,
+     "color": "#756A5E",
+     "doors": 0,
+     "chamfer": 0.05,
+     "what": "fuel tank, plain"
+    },
+    {
+     "kind": "case",
+     "x": 6.15,
+     "w": 1.45,
+     "foot": 0.72,
+     "top": 0.9,
+     "in": 0.35,
+     "color": "#4F4A43",
+     "doors": 0,
+     "what": "its top, set in"
+    },
+    {
+     "kind": "drum",
+     "x": 7.57,
+     "w": 0.11,
+     "foot": 0.79,
+     "top": 0.9,
+     "in": 0.08,
+     "color": "#C9C9C4",
+     "what": "pale filler cap"
+    },
+    {
+     "kind": "case",
+     "x": 7.96,
+     "w": 0.44,
+     "foot": 0.5,
+     "top": 0.88,
+     "in": 0.25,
+     "color": "#635C53",
+     "doors": 0
+    },
+    {
+     "kind": "case",
+     "x": 8.49,
+     "w": 0.42,
+     "foot": 0.5,
+     "top": 0.88,
+     "in": 0.25,
+     "color": "#635C53",
+     "doors": 0
+    },
+    {
+     "kind": "case",
+     "x": 9.0,
+     "w": 0.66,
+     "foot": 0.36,
+     "top": 0.8,
+     "in": 0.15,
+     "color": "#6E675E",
+     "doors": 1,
+     "what": "box with cream labels and pale taps"
+    },
+    {
+     "kind": "case",
+     "x": 10.18,
+     "w": 0.82,
+     "foot": 0.34,
+     "top": 0.7,
+     "in": 0.15,
+     "color": "#7B746A",
+     "doors": 0,
+     "what": "open air module in a pale frame, dark inside"
+    },
+    {
+     "kind": "case",
+     "x": 10.73,
+     "w": 0.27,
+     "foot": 0.73,
+     "top": 0.86,
+     "in": 0.15,
+     "color": "#B9B34A",
+     "doors": 0,
+     "what": "yellow-green label plate"
+    },
+    {
+     "kind": "case",
+     "x": 11.15,
+     "w": 0.22,
+     "foot": 0.33,
+     "top": 0.9,
+     "in": 0.25,
+     "color": "#6E6B67",
+     "doors": 0,
+     "what": "upright cylinder"
+    },
+    {
+     "kind": "case",
+     "x": 11.5,
+     "w": 0.14,
+     "foot": 0.35,
+     "top": 0.75,
+     "in": 0.25,
+     "color": "#857868",
+     "doors": 0,
+     "what": "upright pipe"
+    },
+    {
+     "kind": "case",
+     "x": 12.05,
+     "w": 1.0,
+     "foot": 0.37,
+     "top": 0.88,
+     "in": 0.12,
+     "color": "#6F6B66",
+     "doors": 2,
+     "what": "two round-cornered lids"
+    },
+    {
+     "kind": "engine",
+     "x": 13.15,
+     "w": 0.95,
+     "foot": 0.33,
+     "top": 0.9,
+     "in": 0.45
+    },
+    {
+     "kind": "case",
+     "x": 14.05,
+     "w": 0.5,
+     "foot": 0.79,
+     "top": 1.02,
+     "in": 0.08,
+     "color": "#8B8882",
+     "doors": 0,
+     "chamfer": 0.15,
+     "what": "pale bracket plate with a hole, narrowing downwards"
+    },
+    {
+     "kind": "louvres",
+     "x": 14.3,
+     "w": 0.63,
+     "foot": 0.32,
+     "top": 0.93,
+     "in": 0.12,
+     "color": "#6C6863",
+     "what": "cooler's slats"
+    },
+    {
+     "kind": "case",
+     "x": 14.93,
+     "w": 0.44,
+     "foot": 0.31,
+     "top": 0.97,
+     "in": 0.08,
+     "color": "#7A7771",
+     "doors": 0
+    },
+    {
+     "kind": "case",
+     "x": 15.37,
+     "w": 0.58,
+     "foot": 0.32,
+     "top": 0.96,
+     "in": 0.2,
+     "color": "#615D58",
+     "doors": 0
+    },
+    {
+     "kind": "panel",
+     "x": 15.95,
+     "w": 2.1,
+     "foot": 0.88,
+     "top": 1.07,
+     "in": 0.02,
+     "color": "#6B645B",
+     "what": "deeper sole under the second door"
+    },
+    {
+     "kind": "case",
+     "x": 15.98,
+     "w": 0.37,
+     "foot": 0.68,
+     "top": 0.9,
+     "in": 0.1,
+     "color": "#7A756D",
+     "doors": 0,
+     "chamfer": 0.1,
+     "what": "bracket plate"
+    },
+    {
+     "kind": "tank",
+     "x": 16.55,
+     "w": 0.87,
+     "foot": 0.6,
+     "top": 0.88,
+     "in": 0.2,
+     "color": "#69645D",
+     "what": "reservoir ahead of the second bogie"
+    }
    ]
   },
   "next": {
@@ -473,6 +752,65 @@
      "w": 0.36,
      "h": 0.016,
      "color": "#C9C4B4"
+    }
+   ],
+   "roof": [
+    {
+     "kind": "block",
+     "x": 5.34,
+     "w": 0.8,
+     "z": [
+      -0.35,
+      0.35
+     ],
+     "h": 0.1,
+     "color": "#A9ACAF",
+     "near": true,
+     "lean": 0.12
+    },
+    {
+     "kind": "plate",
+     "x": 5.1,
+     "w": 0.6,
+     "z": [
+      0.05,
+      0.85
+     ],
+     "h": 0.006,
+     "color": "#6E7278",
+     "near": true
+    },
+    {
+     "kind": "drum",
+     "x": 13.1,
+     "w": 0.12,
+     "z": 0,
+     "h": 0.07
+    },
+    {
+     "kind": "block",
+     "x": 16.0,
+     "w": 0.87,
+     "z": [
+      -0.35,
+      0.35
+     ],
+     "h": 0.1,
+     "color": "#A9ACAF",
+     "near": true,
+     "lean": 0.12
+    },
+    {
+     "kind": "plate",
+     "x": 15.95,
+     "w": 0.5,
+     "z": [
+      0.05,
+      0.85
+     ],
+     "h": 0.006,
+     "color": "#6E7278",
+     "near": true
     }
    ]
   },
@@ -1302,7 +1640,9 @@
   "notes": "Not drawn: the green arc at the inner car ends, the small round fitting above the right cluster, the 171/2 diagonal clusters.",
   "liveries.SN.body": "white: white-u2 #DED1C1 is the white bodyside itself, i.e. the neutral, so its warm cast is the light's: drawn as the grey of its luminance #D9D9D7 (the first build rendered cream)",
   "liveries.SN.branding": "Southern roundel from the 171 diagram (72.95 px/m from the nose at px 46, 81.7 px/m up from rail row 340): green pixels x 918-983, rows 189-220: 11.95-12.84 m, 1.47-1.85 m, height 0.379 (its width 0.89 agrees with the artwork's aspect to 2%); 'First class' on the green cab section (logos/SN-first.svg) on the same diagram: px 290-406, rows 197-216: 3.35-4.94 m, 1.52-1.75 m; height by the diagram 0.23, by width 0.27: 0.25. Not checked on a photo",
-  "liveries.SN (2026-11-29)": "171807 (Rye, June 2026) and 171805 (Uckfield line): the 377's green palette over side and nose, dark green doors with yellow rails, a black ribbon, a dark green patch ahead of the crew door, the first-class band at the cantrail, green inner ends with a rounded edge, dark underframe."
+  "liveries.SN (2026-11-29)": "171807 (Rye, June 2026) and 171805 (Uckfield line): the 377's green palette over side and nose, dark green doors with yellow rails, a black ribbon, a dark green patch ahead of the crew door, the first-class band at the cantrail, green inner ends with a rounded edge, dark underframe.",
+  "cab.hung": "170101 at Bromford Bridge, side on (Red-Green-machines-170101*). Sure to 0.04 m along, 0.03 m up",
+  "cab.roof": "170101 square on (Red-Green-machines*), its outline laid flat from 0 to 18.5 m at 200 px a metre; 168216 at Hatton and 170115 at Lea Marston from above for what they are. Sure to 0.2 m along, 0.02 m up"
  },
  "views": {},
  "turbostar": "done"

@@ -12,7 +12,7 @@
  },
  "model": {
   "heights": {
-   "bottom": 1.12,
+   "bottom": 0.98,
    "cantrail": 3.14,
    "roof": 3.774,
    "window": [
@@ -110,7 +110,7 @@
    ],
    "under": [
     [
-     3.8,
+     4.65,
      14.37
     ]
    ],
@@ -249,6 +249,90 @@
      "h": 0.1,
      "color": "#1B1B2B"
     }
+   ],
+   "roof": [
+    {
+     "kind": "plate",
+     "x": 2.0,
+     "w": 17.63,
+     "z": [
+      0.275,
+      0.325
+     ],
+     "h": 0.025
+    },
+    {
+     "kind": "plate",
+     "x": 2.0,
+     "w": 17.63,
+     "z": [
+      0.525,
+      0.575
+     ],
+     "h": 0.025
+    },
+    {
+     "kind": "plate",
+     "x": 2.0,
+     "w": 17.63,
+     "z": [
+      0.775,
+      0.825
+     ],
+     "h": 0.025
+    },
+    {
+     "kind": "plate",
+     "x": 2.0,
+     "w": 17.63,
+     "z": [
+      0.975,
+      1.025
+     ],
+     "h": 0.025
+    },
+    {
+     "kind": "drum",
+     "x": 1.75,
+     "w": 0.16,
+     "z": 0,
+     "h": 0.1,
+     "color": "#8C9094"
+    },
+    {
+     "kind": "block",
+     "x": 3.75,
+     "w": 0.1,
+     "z": [
+      -0.02,
+      0.02
+     ],
+     "h": 0.07,
+     "near": true,
+     "lean": 0.04,
+     "color": "#9EA3A7"
+    },
+    {
+     "kind": "block",
+     "x": 4.05,
+     "w": 0.28,
+     "z": [
+      -0.1,
+      0.1
+     ],
+     "h": 0.05,
+     "near": true,
+     "lean": 0.02,
+     "color": "#202123"
+    },
+    {
+     "kind": "drum",
+     "x": 9.05,
+     "w": 0.14,
+     "z": 0,
+     "h": 0.05,
+     "color": "#6F7478"
+    }
    ]
   },
   "next": {
@@ -355,7 +439,49 @@
      ]
     ],
     "split": true
-   }
+   },
+   "roof": [
+    {
+     "kind": "plate",
+     "x": 0.15,
+     "w": 19.57,
+     "z": [
+      0.275,
+      0.325
+     ],
+     "h": 0.025
+    },
+    {
+     "kind": "plate",
+     "x": 0.15,
+     "w": 19.57,
+     "z": [
+      0.525,
+      0.575
+     ],
+     "h": 0.025
+    },
+    {
+     "kind": "plate",
+     "x": 0.15,
+     "w": 19.57,
+     "z": [
+      0.775,
+      0.825
+     ],
+     "h": 0.025
+    },
+    {
+     "kind": "plate",
+     "x": 0.15,
+     "w": 19.57,
+     "z": [
+      0.975,
+      1.025
+     ],
+     "h": 0.025
+    }
+   ]
   },
   "nose": {
    "profile": [
@@ -1374,7 +1500,7 @@
      "points": [
       [
        -1.0,
-       1.1,
+       0.95,
        1
       ],
       [
@@ -1428,8 +1554,8 @@
        1.148
       ],
       [
-       3.45,
-       1.1,
+       2.98,
+       0.95,
        1
       ]
      ],
@@ -2207,12 +2333,12 @@
       ],
       [
        5.12,
-       1.06,
+       0.95,
        1
       ],
       [
        3.53,
-       1.06,
+       0.95,
        1
       ]
      ],
@@ -2234,12 +2360,12 @@
       ],
       [
        16.7,
-       1.06,
+       0.95,
        1
       ],
       [
        15.12,
-       1.06,
+       0.95,
        1
       ]
      ],
@@ -2335,7 +2461,7 @@
   "face.orange": "Orange line over the yellow, joining the cantrail line at the corners (p386w, p367): colour from dia16 (#FF8000); the line is 2-3 px on every photo, too thin to sample.",
   "body": "See ../319/spec.json trace for every shared number; the 769 numbers below are its own.",
   "cab.under": "Engine raft: diaN (TheTransportHub, 1920 px for 4 cars) calibrated on its doors (centres 188.5 and 349 px = 6.73 and 13.68 m, 23.09 px/m): raft 128-374 px = 4.11-14.68 m (boxes 4.11-5.06, equipment 5.06-7.92, grille 7.92-8.57, engine/exhaust 8.57-12.30, radiator 12.30-13.51, cooler fan 13.51-14.68); its bogie centres 85 and 413 px = 2.25 and 16.45 m agree with the 319's 2.30/16.48. p946 puts the fan box at 13.3-14.3 m. The old model's two boxes [4.0-9.5], [10.0-16.0] reached over the rear bogie.",
-  "cab.roof": "No exhaust stack: none on the cab roof on p006, p434w, p946 or pLM26 (the old model had one at 13 m); the engines exhaust below the floor.",
+  "cab.roof": "319368 at Stockport. Sure to 0.2 m along",
   "face.gangway": "769s carry a black frame round the gangway door, 0.335-0.375 m out from the centre line and over its top at 3.40-3.44 m (p458 face solve: door_tl m -0.39 y 3.40, door_br m 0.353 y 1.40; pLM26), in place of the 319's thin seam. On p006 (TfW) the second reader saw thin seams: the frame is drawn for NT and GW.",
   "face.number": "769458 (p458, Northern, 2024).",
   "face.lamps.GW": "GWR's 769/9s (pLM26, p930) have two round lamps per housing (a clear headlamp and a white LED cluster; no marker, no separate red tail). The face is shared across liveries, so the GW render shows the Northern/TfW lamps; needs a per-livery face option.",

@@ -9,7 +9,7 @@
   "check": "smooth edges",
   "name": "every paint edge",
   "ok": true,
-  "detail": "11 paint edges faired; the worst wobble 0.19 mm (limit 0.8), nose dark at (-0.59, 3.60)"
+  "detail": "11 paint edges faired; the worst wobble 0.20 mm (limit 0.8), nose dark at (0.60, 3.60)"
  },
  {
   "check": "bodyside",
@@ -57,25 +57,25 @@
   "check": "on the body",
   "name": "panel",
   "ok": true,
-  "detail": "spans 1.177 to 2.211 m up; the nose runs 0.330 to 3.770"
+  "detail": "spans 1.177 to 2.211 m up; the nose runs 0.570 to 3.770"
  },
  {
   "check": "on the body",
   "name": "dark",
   "ok": true,
-  "detail": "spans 2.030 to 3.200 m up; the nose runs 0.330 to 3.770"
+  "detail": "spans 2.030 to 3.200 m up; the nose runs 0.570 to 3.770"
  },
  {
   "check": "on the body",
   "name": "dark",
   "ok": true,
-  "detail": "spans 3.200 to 3.600 m up; the nose runs 0.330 to 3.770"
+  "detail": "spans 3.200 to 3.600 m up; the nose runs 0.570 to 3.770"
  },
  {
   "check": "on the body",
   "name": "dark",
   "ok": true,
-  "detail": "spans 3.200 to 3.600 m up; the nose runs 0.330 to 3.770"
+  "detail": "spans 3.200 to 3.600 m up; the nose runs 0.570 to 3.770"
  },
  {
   "check": "front lines",
@@ -93,7 +93,7 @@
   "check": "on the body",
   "name": "glass",
   "ok": true,
-  "detail": "spans 2.200 to 3.128 m up; the nose runs 0.330 to 3.770"
+  "detail": "spans 2.200 to 3.128 m up; the nose runs 0.570 to 3.770"
  },
  {
   "check": "containment",
@@ -105,7 +105,7 @@
   "check": "on the body",
   "name": "glass",
   "ok": true,
-  "detail": "spans 2.200 to 3.128 m up; the nose runs 0.330 to 3.770"
+  "detail": "spans 2.200 to 3.128 m up; the nose runs 0.570 to 3.770"
  },
  {
   "check": "slivers",
@@ -123,13 +123,13 @@
   "check": "slivers",
   "name": "dark left showing",
   "ok": true,
-  "detail": "1 thin tips where edges cross, the longest 6 mm (limit 50)"
+  "detail": "0 thin tips where edges cross, the longest 0 mm (limit 50)"
  },
  {
   "check": "slivers",
   "name": "dark left showing",
   "ok": true,
-  "detail": "1 thin tips where edges cross, the longest 6 mm (limit 50)"
+  "detail": "0 thin tips where edges cross, the longest 0 mm (limit 50)"
  },
  {
   "check": "branding",
@@ -147,19 +147,25 @@
   "check": "surface",
   "name": "decal vertices laid on the shell",
   "ok": true,
-  "detail": "0 of 250907 found no shell under them"
+  "detail": "0 of 251013 found no shell under them"
  },
  {
   "check": "surface",
   "name": "decal clearance",
   "ok": true,
-  "detail": "0.59 to 2.40 mm off the body (allowed 0.3 to 3.1); furthest at (1.515, 0.685, 3.117), closest at (0.362, 0.677, 1.823)"
+  "detail": "0.59 to 2.40 mm off the body (allowed 0.3 to 3.1); furthest at (1.364, -0.166, 3.054), closest at (0.351, 0.651, 1.813)"
  },
  {
   "check": "z-fighting",
   "name": "decal layers",
   "ok": true,
   "detail": "layers at 0.60, 1.20, 2.40 mm"
+ },
+ {
+  "check": "plough",
+  "name": "snowplough",
+  "ok": true,
+  "detail": "2.10 m wide, 0.27-0.70 m up, point 1.27 m ahead of the face"
  },
  {
   "check": "gaps",
@@ -171,19 +177,19 @@
   "check": "branding",
   "name": "logo-0-GC-bodyside.svg",
   "ok": true,
-  "detail": "2477 faces on the near and far side, 1.260 x 0.560 m"
+  "detail": "5863 faces on the near and far side, 1.260 x 0.560 m"
  },
  {
   "check": "branding",
   "name": "logo-1-GC-bodyside.svg",
   "ok": true,
-  "detail": "2477 faces on the near and far side, 1.260 x 0.560 m"
+  "detail": "5863 faces on the near and far side, 1.260 x 0.560 m"
  },
  {
   "check": "branding",
   "name": "logo-2-GC-bodyside.svg",
   "ok": true,
-  "detail": "2477 faces on the near and far side, 1.260 x 0.560 m"
+  "detail": "5863 faces on the near and far side, 1.260 x 0.560 m"
  },
  {
   "check": "branding",
@@ -219,12 +225,12 @@
   "check": "look",
   "name": "the outline shows on black",
   "ok": true,
-  "detail": "the roofline's median brightness is 89 of 255 (at least 40)"
+  "detail": "the roofline's median brightness is 88 of 255 (at least 40)"
  },
  {
   "check": "look",
   "name": "the train is clear of the frame",
   "ok": true,
-  "detail": "32 px over it, 36 px under it (at least 10)"
+  "detail": "29 px over it, 35 px under it (at least 10)"
  }
 ]

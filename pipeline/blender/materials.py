@@ -2,9 +2,11 @@
 running gear's grime. Weathering is procedural (height, ambient occlusion,
 noise in world space), so it lands the same way on every class."""
 
+import math
 import os
 
 import bpy
+import numpy as np
 
 from common import FEATURES, H, SCENE, SRC, Graph, image, new_material, output, principled, projection, srgb
 
@@ -185,32 +187,93 @@ def glass():
     return m
 
 
+FAR_STEP = 0.02
+
+
+def inside():
+    """The train's side as a picture along it and up: where its windows and
+    its doors' glass are (red), through which light comes in on the far
+    side, and where seats stand, which is clear of its doors and its cab
+    (green)."""
+    x0, x1 = SCENE["extent"]
+    y0, y1 = H["bottom"], H["roof"]
+    w, h = math.ceil((x1 - x0) / FAR_STEP), math.ceil((y1 - y0) / FAR_STEP)
+    light = np.zeros((h, w), np.float32)
+    for pane in FEATURES["panes"]:
+        px, py = [q[0] for q in pane], [q[1] for q in pane]
+        i0, i1 = max(0, int((min(px) - x0) / FAR_STEP) - 1), min(w, int((max(px) - x0) / FAR_STEP) + 2)
+        j0, j1 = max(0, int((min(py) - y0) / FAR_STEP) - 1), min(h, int((max(py) - y0) / FAR_STEP) + 2)
+        if i1 <= i0 or j1 <= j0:
+            continue
+        xs, ys = np.meshgrid(x0 + (np.arange(i0, i1) + 0.5) * FAR_STEP, y0 + (np.arange(j0, j1) + 0.5) * FAR_STEP)
+        within = np.zeros(xs.shape, bool)
+        for k in range(len(pane)):
+            (ax, ay), (bx, by) = (px[k], py[k]), (px[k - 1], py[k - 1])
+            if ay != by:
+                within ^= ((ay > ys) != (by > ys)) & (xs < (bx - ax) * (ys - ay) / (by - ay) + ax)
+        light[j0:j1, i0:i1] = np.maximum(light[j0:j1, i0:i1], within)
+    # Two panes of glass soften it.
+    for axis in (0, 1):
+        light = sum(np.roll(light, k, axis) for k in (-2, -1, 0, 1, 2)) / 5
+    along = x0 + (np.arange(w) + 0.5) * FAR_STEP
+    seated = np.ones(w, np.float32)
+    for door in FEATURES["doors"]:
+        seated[np.abs(along - door["x"]) < door["w"] / 2 + 0.25] = 0
+        if door.get("cab"):
+            seated[along < door["x"]] = 0
+    seated[along < x0 + 2.2] = 0
+    img = bpy.data.images.new("inside", w, h, is_data=True)
+    rgba = np.ones((h, w, 4), np.float32)
+    rgba[..., 0], rgba[..., 1] = light, seated[None, :]
+    img.pixels.foreach_set(rgba.ravel())
+    img.pack()
+    return img, (x0, y0, w * FAR_STEP, h * FAR_STEP)
+
+
 def saloon(g):
-    """What shows through a bodyside window by day, very dimly: the seats'
-    backs along the sill, the windows on the far side, the ceiling's lights."""
-    pos = g.position()
+    """What shows through a bodyside window by day, very dimly, each thing
+    as far in as it stands: the seats' backs by the window and across the
+    aisle, and the far side's own windows with the light behind them."""
+    geo = g.node("ShaderNodeNewGeometry")
+    pos, to = g.node("ShaderNodeSeparateXYZ"), g.node("ShaderNodeSeparateXYZ")
+    g.link(geo.outputs["Position"], pos.inputs[0])
+    g.link(geo.outputs["Incoming"], to.inputs[0])
+    across = g.math("MAXIMUM", g.math("ABSOLUTE", to.outputs["Y"]), 0.05)
+    img, (x0, y0, w, h) = inside()
+
+    def sight(depth):
+        """Along and up, where the line of sight through this point of the glass is `depth` in from it."""
+        far = g.math("DIVIDE", depth, across)
+        return [g.math("SUBTRACT", pos.outputs[axis], g.math("MULTIPLY", to.outputs[axis], far)) for axis in ("X", "Z")]
+
+    def look(x, z):
+        """The picture of the train's side there."""
+        at, out = g.node("ShaderNodeCombineXYZ"), g.node("ShaderNodeSeparateColor")
+        g.link(g.math("DIVIDE", g.math("SUBTRACT", x, x0), w), at.inputs["X"])
+        g.link(g.math("DIVIDE", g.math("SUBTRACT", z, y0), h), at.inputs["Y"])
+        tex = g.node("ShaderNodeTexImage", image=img, interpolation="Linear", extension="CLIP")
+        g.link(at.outputs[0], tex.inputs["Vector"])
+        g.link(tex.outputs["Color"], out.inputs[0])
+        return out.outputs
+
     lo, hi = H["window"]
-    t = g.math("DIVIDE", g.math("SUBTRACT", pos["Z"], lo), hi - lo)
 
-    def wave(pitch, offset, a, b):
-        """1 within the middle of each `pitch` metres along the train, easing to 0 from `b` to `a` either side."""
-        f = g.math("FRACT", g.math("ADD", g.math("DIVIDE", pos["X"], pitch), offset))
-        off = g.math("ABSOLUTE", g.math("SUBTRACT", f, 0.5))
-        return g.math("SUBTRACT", 1.0, g.smoothstep(off, a, b))
-
-    def between(x0, x1, x2, x3):
-        return g.math("MULTIPLY", g.smoothstep(t, x0, x1), g.math("SUBTRACT", 1.0, g.smoothstep(t, x2, x3)))
+    def seats(depth, offset, top):
+        """1 over a row of headrests: round-shouldered, so the taller the point the narrower the seat there."""
+        x, z = sight(depth)
+        t = g.math("DIVIDE", g.math("SUBTRACT", z, lo), hi - lo)
+        f = g.math("FRACT", g.math("ADD", g.math("DIVIDE", x, 0.9), offset))
+        row = g.math("SUBTRACT", 1.0, g.smoothstep(g.math("ABSOLUTE", g.math("SUBTRACT", f, 0.5)), 0.14, 0.34))
+        seat = g.smoothstep(g.math("MULTIPLY", row, g.math("SUBTRACT", 1.0, g.smoothstep(t, top - 0.18, top))), 0.25, 0.6)
+        return g.math("MULTIPLY", seat, look(x, (y0 + h / 2))["Green"])
 
     colour = srgb(SCENE["colours"]["glass"])
-    far = g.math("MULTIPLY", wave(1.93, 0.17, 0.34, 0.46), between(0.2, 0.32, 0.7, 0.8))
-    colour = g.mix(colour, (0.042, 0.05, 0.057, 1), g.math("MULTIPLY", far, INTERIOR))
-    ceiling = g.math("MULTIPLY", wave(1.6, 0.4, 0.36, 0.48), between(0.85, 0.89, 0.9, 0.95))
-    colour = g.mix(colour, (0.085, 0.085, 0.08, 1), g.math("MULTIPLY", ceiling, INTERIOR))
-    # Headrests: round-shouldered, so the taller the point the narrower the seat there.
-    top = g.math("SUBTRACT", 1.0, g.smoothstep(t, 0.2, 0.38))
-    seat = g.math("MULTIPLY", wave(0.9, 0.0, 0.14, 0.34), top)
-    seat = g.smoothstep(seat, 0.25, 0.6)
-    return g.mix(colour, (0.016, 0.02, 0.03, 1), g.math("MULTIPLY", seat, INTERIOR))
+    far = look(*sight(g.math("MULTIPLY", g.math("ABSOLUTE", pos.outputs["Y"]), 2.0)))["Red"]
+    colour = g.mix(colour, (0.046, 0.054, 0.061, 1), g.math("MULTIPLY", far, INTERIOR))
+    if not SCENE["along"]:
+        colour = g.mix(colour, (0.013, 0.016, 0.021, 1), g.math("MULTIPLY", seats(2.15, 0.3, 0.42), 0.85 * INTERIOR))
+        colour = g.mix(colour, (0.016, 0.02, 0.03, 1), g.math("MULTIPLY", seats(0.35, 0.0, 0.38), INTERIOR))
+    return colour
 
 
 def pane():
@@ -388,6 +451,7 @@ class Palette:
         self.studded = studded("gangway surround", srgb("#161718"))
         self.black = plain("black plastic", srgb("#16181A"), roughness=0.5)
         self.metal = plain("metal", srgb("#2C2E31"), roughness=0.4, metallic=0.7)
+        self.coupler = plain("coupler face", srgb("#A9ABAC"), roughness=0.5, metallic=0.35, grime=0.3)
         self.chrome = plain("reflector", (0.8, 0.8, 0.82, 1), roughness=0.12, metallic=1.0)
         self.under = plain("under", srgb(c["under"]), roughness=0.8, specular=0.3, grime=0.75)
         self.lid = plain("under lid", srgb(c["under"]), roughness=0.75, specular=0.3, grime=0.55)
@@ -433,10 +497,24 @@ class Palette:
         self._paints = {}
 
     def cased(self, colour):
-        """A case under the floor in a colour of its own, cleaner than what's bolted round it."""
+        """A case under the floor in a colour of its own, which is as it looks in the open: it hangs in the train's shade."""
         name = f"case {colour}"
         if name not in self._paints:
-            self._paints[name] = plain(name, srgb(colour), roughness=0.7, specular=0.3, grime=0.35)
+            self._paints[name] = plain(name, tuple(v * 0.55 for v in srgb(colour)[:3]) + (1,), roughness=0.7, specular=0.3, grime=0.25)
+        return self._paints[name]
+
+    def lump(self, colour):
+        """Something standing on the roof in a colour of its own, which is as it looks in the open light up there."""
+        name = f"roof {colour}"
+        if name not in self._paints:
+            self._paints[name] = plain(name, tuple(v * 0.68 for v in srgb(colour)[:3]) + (1,), roughness=0.75, specular=0.25)
+        return self._paints[name]
+
+    def geared(self, colour, dirt):
+        """A bogie's paint under its brake dust."""
+        name = f"bogie {colour} {dirt}"
+        if name not in self._paints:
+            self._paints[name] = plain(name, tuple(v * 0.8 for v in srgb(colour)[:3]) + (1,), roughness=0.8, specular=0.3, grime=dirt)
         return self._paints[name]
 
     def lamp_of(self, colour):

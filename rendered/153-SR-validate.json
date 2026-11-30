@@ -81,7 +81,7 @@
   "check": "plough",
   "name": "snowplough",
   "ok": true,
-  "detail": "2.38 m wide, 0.36-0.67 m up, point 0.12 m ahead of the face"
+  "detail": "2.46 m wide, 0.16-0.72 m up, point 0.30 m ahead of the face"
  },
  {
   "check": "gaps",
@@ -93,7 +93,7 @@
   "check": "branding",
   "name": "logo-0-SR.svg",
   "ok": true,
-  "detail": "15616 faces on the near and far side, 1.331 x 0.460 m"
+  "detail": "17487 faces on the near and far side, 1.331 x 0.460 m"
  },
  {
   "check": "branding",
@@ -129,6 +129,6 @@
   "check": "look",
   "name": "the train is clear of the frame",
   "ok": true,
-  "detail": "30 px over it, 34 px under it (at least 10)"
+  "detail": "30 px over it, 35 px under it (at least 10)"
  }
 ]

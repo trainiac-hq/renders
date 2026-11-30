@@ -117,20 +117,76 @@
    ],
    "bogies": [
     3.75,
-    19.2
+    19.64
    ],
    "roof": [
     {
-     "kind": "pod",
-     "x": 5.5,
-     "w": 2.4,
-     "h": 0.05
+     "kind": "plate",
+     "x": 4.2,
+     "w": 1.05,
+     "z": [
+      0.1,
+      0.3
+     ],
+     "h": 0.006,
+     "color": "#3A3B3D"
     },
     {
-     "kind": "pod",
-     "x": 16.4,
-     "w": 2.4,
-     "h": 0.05
+     "kind": "block",
+     "x": 6.1,
+     "w": 0.87,
+     "z": [
+      -0.35,
+      0.35
+     ],
+     "h": 0.1,
+     "color": "#A9ACAF",
+     "near": true,
+     "lean": 0.12
+    },
+    {
+     "kind": "plate",
+     "x": 6.5,
+     "w": 0.5,
+     "z": [
+      0.05,
+      0.85
+     ],
+     "h": 0.006,
+     "color": "#6E7278",
+     "near": true
+    },
+    {
+     "kind": "drum",
+     "x": 9.87,
+     "w": 0.12,
+     "z": 0,
+     "h": 0.07
+    },
+    {
+     "kind": "block",
+     "x": 16.83,
+     "w": 0.8,
+     "z": [
+      -0.35,
+      0.35
+     ],
+     "h": 0.1,
+     "color": "#A9ACAF",
+     "near": true,
+     "lean": 0.12
+    },
+    {
+     "kind": "plate",
+     "x": 17.25,
+     "w": 0.62,
+     "z": [
+      0.05,
+      0.85
+     ],
+     "h": 0.006,
+     "color": "#6E7278",
+     "near": true
     }
    ],
    "under": [
@@ -285,6 +341,229 @@
    "seal": [
     1.29,
     1.37
+   ],
+   "hung": [
+    {
+     "kind": "drum",
+     "x": 5.5,
+     "w": 0.55,
+     "foot": 0.49,
+     "top": 0.9,
+     "in": 0.45,
+     "color": "#4E4942",
+     "what": "round tank end behind the first bogie, dark"
+    },
+    {
+     "kind": "panel",
+     "x": 5.5,
+     "w": 2.05,
+     "foot": 0.88,
+     "top": 1.07,
+     "in": 0.02,
+     "color": "#6B645B",
+     "what": "deeper sole under the first door, its ends slanting up"
+    },
+    {
+     "kind": "case",
+     "x": 6.1,
+     "w": 1.55,
+     "foot": 0.31,
+     "top": 0.72,
+     "in": 0.12,
+     "color": "#756A5E",
+     "doors": 0,
+     "chamfer": 0.05,
+     "what": "fuel tank, plain"
+    },
+    {
+     "kind": "case",
+     "x": 6.15,
+     "w": 1.45,
+     "foot": 0.72,
+     "top": 0.9,
+     "in": 0.35,
+     "color": "#4F4A43",
+     "doors": 0,
+     "what": "its top, set in"
+    },
+    {
+     "kind": "drum",
+     "x": 7.57,
+     "w": 0.11,
+     "foot": 0.79,
+     "top": 0.9,
+     "in": 0.08,
+     "color": "#C9C9C4",
+     "what": "pale filler cap"
+    },
+    {
+     "kind": "case",
+     "x": 7.96,
+     "w": 0.44,
+     "foot": 0.5,
+     "top": 0.88,
+     "in": 0.25,
+     "color": "#635C53",
+     "doors": 0
+    },
+    {
+     "kind": "case",
+     "x": 8.49,
+     "w": 0.42,
+     "foot": 0.5,
+     "top": 0.88,
+     "in": 0.25,
+     "color": "#635C53",
+     "doors": 0
+    },
+    {
+     "kind": "case",
+     "x": 9.0,
+     "w": 0.66,
+     "foot": 0.36,
+     "top": 0.8,
+     "in": 0.15,
+     "color": "#6E675E",
+     "doors": 1,
+     "what": "box with cream labels and pale taps"
+    },
+    {
+     "kind": "case",
+     "x": 10.18,
+     "w": 0.82,
+     "foot": 0.34,
+     "top": 0.7,
+     "in": 0.15,
+     "color": "#7B746A",
+     "doors": 0,
+     "what": "open air module in a pale frame, dark inside"
+    },
+    {
+     "kind": "case",
+     "x": 10.73,
+     "w": 0.27,
+     "foot": 0.73,
+     "top": 0.86,
+     "in": 0.15,
+     "color": "#B9B34A",
+     "doors": 0,
+     "what": "yellow-green label plate"
+    },
+    {
+     "kind": "case",
+     "x": 11.15,
+     "w": 0.22,
+     "foot": 0.33,
+     "top": 0.9,
+     "in": 0.25,
+     "color": "#6E6B67",
+     "doors": 0,
+     "what": "upright cylinder"
+    },
+    {
+     "kind": "case",
+     "x": 11.5,
+     "w": 0.14,
+     "foot": 0.35,
+     "top": 0.75,
+     "in": 0.25,
+     "color": "#857868",
+     "doors": 0,
+     "what": "upright pipe"
+    },
+    {
+     "kind": "case",
+     "x": 12.05,
+     "w": 1.0,
+     "foot": 0.37,
+     "top": 0.88,
+     "in": 0.12,
+     "color": "#6F6B66",
+     "doors": 2,
+     "what": "two round-cornered lids"
+    },
+    {
+     "kind": "engine",
+     "x": 13.15,
+     "w": 0.95,
+     "foot": 0.33,
+     "top": 0.9,
+     "in": 0.45
+    },
+    {
+     "kind": "case",
+     "x": 14.05,
+     "w": 0.5,
+     "foot": 0.79,
+     "top": 1.02,
+     "in": 0.08,
+     "color": "#8B8882",
+     "doors": 0,
+     "chamfer": 0.15,
+     "what": "pale bracket plate with a hole, narrowing downwards"
+    },
+    {
+     "kind": "louvres",
+     "x": 14.3,
+     "w": 0.63,
+     "foot": 0.32,
+     "top": 0.93,
+     "in": 0.12,
+     "color": "#6C6863",
+     "what": "cooler's slats"
+    },
+    {
+     "kind": "case",
+     "x": 14.93,
+     "w": 0.44,
+     "foot": 0.31,
+     "top": 0.97,
+     "in": 0.08,
+     "color": "#7A7771",
+     "doors": 0
+    },
+    {
+     "kind": "case",
+     "x": 15.37,
+     "w": 0.58,
+     "foot": 0.32,
+     "top": 0.96,
+     "in": 0.2,
+     "color": "#615D58",
+     "doors": 0
+    },
+    {
+     "kind": "panel",
+     "x": 15.95,
+     "w": 2.1,
+     "foot": 0.88,
+     "top": 1.07,
+     "in": 0.02,
+     "color": "#6B645B",
+     "what": "deeper sole under the second door"
+    },
+    {
+     "kind": "case",
+     "x": 15.98,
+     "w": 0.37,
+     "foot": 0.68,
+     "top": 0.9,
+     "in": 0.1,
+     "color": "#7A756D",
+     "doors": 0,
+     "chamfer": 0.1,
+     "what": "bracket plate"
+    },
+    {
+     "kind": "tank",
+     "x": 16.55,
+     "w": 0.87,
+     "foot": 0.6,
+     "top": 0.88,
+     "in": 0.2,
+     "color": "#69645D",
+     "what": "reservoir ahead of the second bogie"
+    }
    ]
   },
   "next": {
@@ -375,16 +654,61 @@
    ],
    "roof": [
     {
-     "kind": "pod",
-     "x": 4.749,
-     "w": 2.4,
-     "h": 0.05
+     "kind": "block",
+     "x": 5.34,
+     "w": 0.8,
+     "z": [
+      -0.35,
+      0.35
+     ],
+     "h": 0.1,
+     "color": "#A9ACAF",
+     "near": true,
+     "lean": 0.12
     },
     {
-     "kind": "pod",
-     "x": 15.88,
-     "w": 2.4,
-     "h": 0.05
+     "kind": "plate",
+     "x": 5.1,
+     "w": 0.6,
+     "z": [
+      0.05,
+      0.85
+     ],
+     "h": 0.006,
+     "color": "#6E7278",
+     "near": true
+    },
+    {
+     "kind": "drum",
+     "x": 13.1,
+     "w": 0.12,
+     "z": 0,
+     "h": 0.07
+    },
+    {
+     "kind": "block",
+     "x": 16.0,
+     "w": 0.87,
+     "z": [
+      -0.35,
+      0.35
+     ],
+     "h": 0.1,
+     "color": "#A9ACAF",
+     "near": true,
+     "lean": 0.12
+    },
+    {
+     "kind": "plate",
+     "x": 15.95,
+     "w": 0.5,
+     "z": [
+      0.05,
+      0.85
+     ],
+     "h": 0.006,
+     "color": "#6E7278",
+     "near": true
     }
    ],
    "under": [
@@ -1065,7 +1389,270 @@
       "h": 0.09,
       "color": "#E3B23A",
       "on": "leaf"
-     }
+     },
+     "hung": [
+      {
+       "kind": "drum",
+       "x": 5.5,
+       "w": 0.55,
+       "foot": 0.49,
+       "top": 0.9,
+       "in": 0.45,
+       "color": "#4E4942",
+       "what": "round tank end behind the first bogie, dark"
+      },
+      {
+       "kind": "panel",
+       "x": 5.5,
+       "w": 2.05,
+       "foot": 0.88,
+       "top": 1.07,
+       "in": 0.02,
+       "color": "#6B645B",
+       "what": "deeper sole under the first door, its ends slanting up"
+      },
+      {
+       "kind": "case",
+       "x": 6.1,
+       "w": 1.55,
+       "foot": 0.31,
+       "top": 0.72,
+       "in": 0.12,
+       "color": "#756A5E",
+       "doors": 0,
+       "chamfer": 0.05,
+       "what": "fuel tank, plain"
+      },
+      {
+       "kind": "case",
+       "x": 6.15,
+       "w": 1.45,
+       "foot": 0.72,
+       "top": 0.9,
+       "in": 0.35,
+       "color": "#4F4A43",
+       "doors": 0,
+       "what": "its top, set in"
+      },
+      {
+       "kind": "drum",
+       "x": 7.57,
+       "w": 0.11,
+       "foot": 0.79,
+       "top": 0.9,
+       "in": 0.08,
+       "color": "#C9C9C4",
+       "what": "pale filler cap"
+      },
+      {
+       "kind": "case",
+       "x": 7.96,
+       "w": 0.44,
+       "foot": 0.5,
+       "top": 0.88,
+       "in": 0.25,
+       "color": "#635C53",
+       "doors": 0
+      },
+      {
+       "kind": "case",
+       "x": 8.49,
+       "w": 0.42,
+       "foot": 0.5,
+       "top": 0.88,
+       "in": 0.25,
+       "color": "#635C53",
+       "doors": 0
+      },
+      {
+       "kind": "case",
+       "x": 9.0,
+       "w": 0.66,
+       "foot": 0.36,
+       "top": 0.8,
+       "in": 0.15,
+       "color": "#6E675E",
+       "doors": 1,
+       "what": "box with cream labels and pale taps"
+      },
+      {
+       "kind": "case",
+       "x": 10.18,
+       "w": 0.82,
+       "foot": 0.34,
+       "top": 0.7,
+       "in": 0.15,
+       "color": "#7B746A",
+       "doors": 0,
+       "what": "open air module in a pale frame, dark inside"
+      },
+      {
+       "kind": "case",
+       "x": 10.73,
+       "w": 0.27,
+       "foot": 0.73,
+       "top": 0.86,
+       "in": 0.15,
+       "color": "#B9B34A",
+       "doors": 0,
+       "what": "yellow-green label plate"
+      },
+      {
+       "kind": "case",
+       "x": 11.15,
+       "w": 0.22,
+       "foot": 0.33,
+       "top": 0.9,
+       "in": 0.25,
+       "color": "#6E6B67",
+       "doors": 0,
+       "what": "upright cylinder"
+      },
+      {
+       "kind": "case",
+       "x": 11.5,
+       "w": 0.14,
+       "foot": 0.35,
+       "top": 0.75,
+       "in": 0.25,
+       "color": "#857868",
+       "doors": 0,
+       "what": "upright pipe"
+      },
+      {
+       "kind": "case",
+       "x": 12.05,
+       "w": 1.0,
+       "foot": 0.37,
+       "top": 0.88,
+       "in": 0.12,
+       "color": "#6F6B66",
+       "doors": 2,
+       "what": "two round-cornered lids"
+      },
+      {
+       "kind": "engine",
+       "x": 13.15,
+       "w": 0.95,
+       "foot": 0.33,
+       "top": 0.9,
+       "in": 0.45
+      },
+      {
+       "kind": "case",
+       "x": 14.05,
+       "w": 0.5,
+       "foot": 0.79,
+       "top": 1.02,
+       "in": 0.08,
+       "color": "#8B8882",
+       "doors": 0,
+       "chamfer": 0.15,
+       "what": "pale bracket plate with a hole, narrowing downwards"
+      },
+      {
+       "kind": "louvres",
+       "x": 14.3,
+       "w": 0.63,
+       "foot": 0.32,
+       "top": 0.93,
+       "in": 0.12,
+       "color": "#6C6863",
+       "what": "cooler's slats"
+      },
+      {
+       "kind": "case",
+       "x": 14.93,
+       "w": 0.44,
+       "foot": 0.31,
+       "top": 0.97,
+       "in": 0.08,
+       "color": "#7A7771",
+       "doors": 0
+      },
+      {
+       "kind": "case",
+       "x": 15.37,
+       "w": 0.58,
+       "foot": 0.32,
+       "top": 0.96,
+       "in": 0.2,
+       "color": "#615D58",
+       "doors": 0
+      },
+      {
+       "kind": "panel",
+       "x": 15.95,
+       "w": 2.1,
+       "foot": 0.88,
+       "top": 1.07,
+       "in": 0.02,
+       "color": "#6B645B",
+       "what": "deeper sole under the second door"
+      },
+      {
+       "kind": "case",
+       "x": 15.98,
+       "w": 0.37,
+       "foot": 0.68,
+       "top": 0.9,
+       "in": 0.1,
+       "color": "#7A756D",
+       "doors": 0,
+       "chamfer": 0.1,
+       "what": "bracket plate"
+      },
+      {
+       "kind": "tank",
+       "x": 16.55,
+       "w": 0.87,
+       "foot": 0.6,
+       "top": 0.88,
+       "in": 0.2,
+       "color": "#69645D",
+       "what": "reservoir ahead of the second bogie"
+      },
+      {
+       "kind": "panel",
+       "x": 1.37,
+       "w": 0.25,
+       "foot": 0.84,
+       "top": 0.92,
+       "in": -0.01,
+       "color": "#16181A",
+       "what": "upper step's hole, flush with the skirt"
+      },
+      {
+       "kind": "rail",
+       "x": 1.18,
+       "w": 0.52,
+       "foot": 0.78,
+       "top": 0.83,
+       "in": -0.05,
+       "color": "#B3555A",
+       "what": "its ledge, red with a grey edge"
+      },
+      {
+       "kind": "panel",
+       "x": 1.33,
+       "w": 0.25,
+       "foot": 0.5,
+       "top": 0.58,
+       "in": -0.01,
+       "color": "#16181A",
+       "what": "lower step's hole"
+      },
+      {
+       "kind": "rail",
+       "x": 1.04,
+       "w": 0.6,
+       "foot": 0.43,
+       "top": 0.49,
+       "in": -0.05,
+       "color": "#B3555A",
+       "what": "its ledge"
+      }
+     ]
     },
     "next": {
      "fittings": [
@@ -1129,6 +1716,54 @@
       "h": 0.09,
       "color": "#E3B23A",
       "on": "leaf"
+     }
+    },
+    "nose": {
+     "profile": [
+      [
+       0.35,
+       0.37,
+       1
+      ],
+      [
+       0.12,
+       0.335
+      ],
+      [
+       0.0,
+       0.72
+      ],
+      [
+       0.0,
+       1.22
+      ],
+      [
+       0.16,
+       2.13
+      ],
+      [
+       0.4,
+       2.87
+      ],
+      [
+       0.6,
+       3.42
+      ],
+      [
+       0.88,
+       3.75
+      ],
+      [
+       1.0,
+       3.77,
+       1
+      ]
+     ]
+    },
+    "form": {
+     "chin": {
+      "to": 2.0,
+      "ramp": 0.28
      }
     }
    },
@@ -4325,6 +4960,59 @@
      ],
      "color": "#E2E5E2",
      "what": "top light"
+    },
+    {
+     "pts": [
+      [
+       -1.5,
+       0.2,
+       1
+      ],
+      [
+       1.5,
+       0.2,
+       1
+      ],
+      [
+       1.5,
+       0.52,
+       1
+      ],
+      [
+       -1.5,
+       0.52,
+       1
+      ]
+     ],
+     "color": "#BE1C32",
+     "what": "the skirt under the coupler"
+    },
+    {
+     "pts": [
+      [
+       0.5,
+       0.5,
+       1
+      ],
+      [
+       1.5,
+       0.5,
+       1
+      ],
+      [
+       1.5,
+       0.66,
+       1
+      ],
+      [
+       0.5,
+       0.66,
+       1
+      ]
+     ],
+     "mirror": true,
+     "color": "#BE1C32",
+     "what": "the skirt under the coupler, beside it"
     }
    ],
    "doorStripes": [
@@ -6771,7 +7459,10 @@
   "liveries.SR.dots": "third pass, outlines traced on pgc (pgcfull grid; along: door 1's front edge u 1330 = 1.65 m and the cab corner u 1530 = 0, 121 px/m; up: cantrail v 930 = 3.3 m, solebar v ~1340 = 1.0 m, 178 px/m). White saltire arm: row by row from v 940 to 1290 its rear and front ends (u 1425-1470 at the top ... 1407-1520 at mid height, reaching the corner ... 1345-1420 at the foot): a diagonal band, narrow at the top beside the cab window, reaching the corner at about 1.9 m and leaning back towards the door at the bottom. Light blue: from the window bottom (1.90) down to near the solebar (1.05), 7 rows (row pitch 0.13), from the door back about 3 m, its rear boundary a slanted diagonal (5.4 m at the top, 6.0 m at the foot). Other classes: the 156's outlines scaled to their own cab end (white: to their first door; blue: from behind the door) and heights ; the white arm widened by one column (0.21 m, scaled) at mid height (rows 4-8) after a comparison with pgc",
   "model.cab.windows.front": "the two panes ahead of door 1 re-read through the x113 camera (now solved from the saloon run, held-out 3.5 cm; x113front grid): front edge 2.27-2.32 (kept 2.29), the pillar between them at 3.96 m (was 3.83/3.91), the rear edge 5.44-5.68 m (was 5.81: the camera rejected it as an outlier): drawn [2.29,3.92], [4.0,5.56]",
   "liveries.XC (2026-11-29)": "Caerdydd-Canolog-CrossCountry-170114 (the hero's own side), 170112, 170115: red #BE1C32, the X of cream bars placed against the crew door (1.18-2.16 m) and first doors (5.92-7.56 m), cream first doors under a teal strip, crimson rear doors, a magenta sliver where the red meets silver-grey, silver-grey roof and dome, a black ribbon. Red since seven units were in traffic in February 2026 and about one a month since: near enough even with the maroon, so the newer.",
-  "liveries.EM (2026-11-29)": "170505 (Lincoln), 170418, 170533: one aubergine #4D2340, a grey roof, grey doors, a black ribbon, the orange line, two thin lines along the side either side of EMR REGIONAL."
+  "liveries.EM (2026-11-29)": "170505 (Lincoln), 170418, 170533: one aubergine #4D2340, a grey roof, grey doors, a black ribbon, the orange line, two thin lines along the side either side of EMR REGIONAL.",
+  "cab.hung": "170101 at Bromford Bridge, side on (Red-Green-machines-170101*). Sure to 0.04 m along, 0.03 m up",
+  "cab.roof": "170101 square on (Red-Green-machines*), its outline laid flat from 0 to 18.5 m at 200 px a metre; 168216 at Hatton and 170115 at Lea Marston from above for what they are. Sure to 0.2 m along, 0.02 m up",
+  "variants.XC.nose": "170101 at Bromford Bridge, left, solved and laid flat: CrossCountry's alone have the deep skirt, the cab's steps let into it. Sure to 0.03 m"
  },
  "views": {
   "match-x113": {

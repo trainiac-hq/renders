@@ -117,13 +117,13 @@
   "check": "branding",
   "name": "logo-0-SR.svg",
   "ok": true,
-  "detail": "15616 faces on the near and far side, 1.910 x 0.660 m"
+  "detail": "17487 faces on the near and far side, 1.910 x 0.660 m"
  },
  {
   "check": "branding",
   "name": "logo-1-SR.svg",
   "ok": true,
-  "detail": "15616 faces on the near and far side, 1.621 x 0.560 m"
+  "detail": "17487 faces on the near and far side, 1.621 x 0.560 m"
  },
  {
   "check": "branding",
@@ -135,7 +135,7 @@
   "check": "shadow edges",
   "name": "hero: the shadow fades out before the frame's edges",
   "ok": true,
-  "detail": "most shadow alpha at each edge (limit 2): top 0, bottom 0, left 0, right 1"
+  "detail": "most shadow alpha at each edge (limit 2): top 0, bottom 0, left 0, right 0"
  },
  {
   "check": "shadow edges",
@@ -153,12 +153,12 @@
   "check": "look",
   "name": "the outline shows on black",
   "ok": true,
-  "detail": "the roofline's median brightness is 133 of 255 (at least 40)"
+  "detail": "the roofline's median brightness is 132 of 255 (at least 40)"
  },
  {
   "check": "look",
   "name": "the train is clear of the frame",
   "ok": true,
-  "detail": "29 px over it, 35 px under it (at least 10)"
+  "detail": "27 px over it, 35 px under it (at least 10)"
  }
 ]

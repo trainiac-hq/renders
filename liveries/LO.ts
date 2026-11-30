@@ -87,6 +87,11 @@ function overground710(): Livery {
     swooshes: [
       // The skirt round the cab, blue like the band above it.
       { points: l.skirt.map(([x, y]) => [x, f(y), 1] as Pt), color: l.blue, layer: 'under' },
+      // The blue ends over a black sole bar (710268).
+      ...(['cab', 'next'] as const).map((car): Swoosh => {
+        const from = car === 'cab' ? l.sole.from : -0.4;
+        return { points: [[from, f(0.8), 1], [from, f(l.sole.top), 1], [length + 0.4, f(l.sole.top), 1], [length + 0.4, f(0.8), 1]], color: l.sole.color, car };
+      }),
       end(length - 0.5, length + 0.4, 'cab'),
       end(-0.4, 0.51, 'next'),
       // The orange of the face carried round the nose's edge onto the side.

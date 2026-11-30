@@ -361,6 +361,121 @@
      "color": "#2A2D31",
      "what": "first class, inside"
     }
+   ],
+   "hung": [
+    {
+     "kind": "case",
+     "x": 7.4,
+     "w": 0.57,
+     "foot": 0.47,
+     "top": 0.62,
+     "in": 0.18,
+     "color": "#807768",
+     "doors": 0,
+     "what": "the sand box behind the first bogie: its broad middle"
+    },
+    {
+     "kind": "case",
+     "x": 7.63,
+     "w": 0.34,
+     "foot": 0.62,
+     "top": 0.92,
+     "in": 0.18,
+     "color": "#807768",
+     "doors": 0,
+     "what": "its neck, up to the side"
+    },
+    {
+     "kind": "case",
+     "x": 7.5,
+     "w": 0.43,
+     "foot": 0.33,
+     "top": 0.47,
+     "in": 0.2,
+     "color": "#6A6256",
+     "doors": 0
+    },
+    {
+     "kind": "case",
+     "x": 9.35,
+     "w": 0.45,
+     "foot": 0.54,
+     "top": 0.82,
+     "in": 0.28,
+     "color": "#8F8676",
+     "doors": 0,
+     "what": "small pale box"
+    },
+    {
+     "kind": "rail",
+     "x": 9.4,
+     "w": 2.1,
+     "foot": 0.51,
+     "top": 0.55,
+     "in": 0.3,
+     "what": "a pipe"
+    },
+    {
+     "kind": "case",
+     "x": 10.65,
+     "w": 0.35,
+     "foot": 0.52,
+     "top": 0.63,
+     "in": 0.28,
+     "color": "#8F8676",
+     "doors": 0
+    },
+    {
+     "kind": "case",
+     "x": 11.7,
+     "w": 2.42,
+     "foot": 0.35,
+     "top": 0.88,
+     "in": 0.18,
+     "color": "#8C8271",
+     "doors": 3,
+     "what": "three lids (seams at 12.45 and 13.1), a frame 0.04 high along its foot, pale brown-grey"
+    },
+    {
+     "kind": "rail",
+     "x": 15.4,
+     "w": 1.1,
+     "foot": 0.3,
+     "top": 0.68,
+     "in": 0.35,
+     "what": "brake gear"
+    },
+    {
+     "kind": "case",
+     "x": 17.95,
+     "w": 0.47,
+     "foot": 0.55,
+     "top": 0.9,
+     "in": 0.15,
+     "color": "#8F8778",
+     "doors": 0,
+     "what": "a pale box over the second bogie’s front wheel"
+    },
+    {
+     "kind": "panel",
+     "x": 21.6,
+     "w": 1.8,
+     "foot": 0.78,
+     "top": 0.92,
+     "in": 0.08,
+     "color": "#8A8C8D",
+     "what": "the sole bar, deeper at the rear end, plain grey"
+    },
+    {
+     "kind": "case",
+     "x": 22.25,
+     "w": 0.45,
+     "foot": 0.55,
+     "top": 0.78,
+     "in": 0.25,
+     "color": "#807768",
+     "doors": 0
+    }
    ]
   },
   "next": {
@@ -1903,7 +2018,8 @@
   "form": "plan not measured (no head-on photo of the 397 in refs yet): the setback grows along the long nose as the old data had it",
   "livery": "colours: the diagram's (TPE cyan, pale and mid blue, navy, purple, the nose's graded blue) toned to 397107/Nova 2 photos by eye; shapes re-traced from the diagram (retrace397.py: nearest-colour labelling, smoothed)",
   "model.form.front": "397107 and the Nova 2 photograph: dark grey round a trapezoid screen down to a smiling edge at 1.5 m, star on it, lamp covers slanting from (0.69, 1.63) up to (0.94, 2.1) across the corner, coupler hatch outlined with a dark plate, dome and destination display dark grey above an orange line that dips to the screen.",
-  "model.livery": "The diagram read on a metre grid (32.3 px/m) and checked on the Nova 2 photograph: blue nose, navy ray from the hatch past the cab window to the roof at 4.0 m, pale blue, second ray to the roof at 8 m, mid blue, third ray to the first window, silver, fourth along the foot with purple under it, a fifth from 12.2 m over the windows to the roof at 20 m. Windows in one slate panel; dark doors with an upright oval; black handrails by the cab door."
+  "model.livery": "The diagram read on a metre grid (32.3 px/m) and checked on the Nova 2 photograph: blue nose, navy ray from the hatch past the cab window to the roof at 4.0 m, pale blue, second ray to the roof at 8 m, mid blue, third ray to the first window, silver, fourth along the foot with purple under it, a fifth from 12.2 m over the windows to the roof at 20 m. Windows in one slate panel; dark doors with an upright oval; black handrails by the cab door.",
+  "cab.hung": "397008-Lancaster-010925.jpg. Sure to 0.08 m along, 0.03 m up"
  },
  "views": {}
 }

@@ -3,13 +3,13 @@
   "check": "corners",
   "name": "every outline",
   "ok": true,
-  "detail": "256 outlines, 23677 points, none turning more than 20° at a point"
+  "detail": "256 outlines, 23678 points, none turning more than 20° at a point"
  },
  {
   "check": "smooth edges",
   "name": "every paint edge",
   "ok": true,
-  "detail": "19 paint edges faired; the worst wobble 0.76 mm (limit 0.8), front panel at (1.18, 3.20)"
+  "detail": "19 paint edges faired; the worst wobble 0.76 mm (limit 0.8), front panel at (-1.18, 3.20)"
  },
  {
   "check": "bodyside",
@@ -21,7 +21,7 @@
   "check": "containment",
   "name": "windscreen in its frame",
   "ok": true,
-  "detail": "closest 71.1 mm to its parent's edge (margin 8 mm)"
+  "detail": "closest 70.9 mm to its parent's edge (margin 8 mm)"
  },
  {
   "check": "containment",
@@ -33,49 +33,49 @@
   "check": "containment",
   "name": "door window in its door",
   "ok": true,
-  "detail": "closest 232.5 mm to its parent's edge (margin 40 mm)"
+  "detail": "closest 192.5 mm to its parent's edge (margin 40 mm)"
  },
  {
   "check": "containment",
   "name": "door window in its door",
   "ok": true,
-  "detail": "closest 232.5 mm to its parent's edge (margin 40 mm)"
+  "detail": "closest 192.5 mm to its parent's edge (margin 40 mm)"
  },
  {
   "check": "containment",
   "name": "door window in its door",
   "ok": true,
-  "detail": "closest 232.5 mm to its parent's edge (margin 40 mm)"
+  "detail": "closest 192.5 mm to its parent's edge (margin 40 mm)"
  },
  {
   "check": "containment",
   "name": "door window in its door",
   "ok": true,
-  "detail": "closest 232.5 mm to its parent's edge (margin 40 mm)"
+  "detail": "closest 192.5 mm to its parent's edge (margin 40 mm)"
  },
  {
   "check": "containment",
   "name": "door window in its door",
   "ok": true,
-  "detail": "closest 232.0 mm to its parent's edge (margin 40 mm)"
+  "detail": "closest 192.0 mm to its parent's edge (margin 40 mm)"
  },
  {
   "check": "containment",
   "name": "door window in its door",
   "ok": true,
-  "detail": "closest 232.0 mm to its parent's edge (margin 40 mm)"
+  "detail": "closest 192.0 mm to its parent's edge (margin 40 mm)"
  },
  {
   "check": "containment",
   "name": "door window in its door",
   "ok": true,
-  "detail": "closest 232.0 mm to its parent's edge (margin 40 mm)"
+  "detail": "closest 192.0 mm to its parent's edge (margin 40 mm)"
  },
  {
   "check": "containment",
   "name": "door window in its door",
   "ok": true,
-  "detail": "closest 232.0 mm to its parent's edge (margin 40 mm)"
+  "detail": "closest 192.0 mm to its parent's edge (margin 40 mm)"
  },
  {
   "check": "containment",
@@ -126,6 +126,12 @@
   "detail": "layers between 0.6 and 2.7 mm"
  },
  {
+  "check": "plough",
+  "name": "snowplough",
+  "ok": true,
+  "detail": "1.90 m wide, 0.31-0.82 m up, point 1.02 m ahead of the face"
+ },
+ {
   "check": "gaps",
   "name": "body colour showing between regions",
   "ok": true,
@@ -135,67 +141,67 @@
   "check": "branding",
   "name": "logo-0-NT.svg",
   "ok": true,
-  "detail": "1805 faces on the near and far side, 2.200 x 0.540 m"
+  "detail": "6584 faces on the near and far side, 2.200 x 0.540 m"
  },
  {
   "check": "branding",
   "name": "logo-1-NT-n-orange.svg",
   "ok": true,
-  "detail": "490 faces on the near and far side, 0.450 x 0.450 m"
+  "detail": "2526 faces on the near and far side, 0.450 x 0.450 m"
  },
  {
   "check": "branding",
   "name": "logo-2-NT-n-teal.svg",
   "ok": true,
-  "detail": "490 faces on the near and far side, 0.500 x 0.500 m"
+  "detail": "2526 faces on the near and far side, 0.500 x 0.500 m"
  },
  {
   "check": "branding",
   "name": "logo-3-NT-n-purple.svg",
   "ok": true,
-  "detail": "490 faces on the near and far side, 0.220 x 0.220 m"
+  "detail": "2526 faces on the near and far side, 0.220 x 0.220 m"
  },
  {
   "check": "branding",
   "name": "logo-4-NT.svg",
   "ok": true,
-  "detail": "1805 faces on the near and far side, 2.200 x 0.540 m"
+  "detail": "6584 faces on the near and far side, 2.200 x 0.540 m"
  },
  {
   "check": "branding",
   "name": "logo-5-NT-n-orange.svg",
   "ok": true,
-  "detail": "490 faces on the near and far side, 0.400 x 0.400 m"
+  "detail": "2526 faces on the near and far side, 0.400 x 0.400 m"
  },
  {
   "check": "branding",
   "name": "logo-6-NT-n-teal.svg",
   "ok": true,
-  "detail": "490 faces on the near and far side, 0.500 x 0.500 m"
+  "detail": "2526 faces on the near and far side, 0.500 x 0.500 m"
  },
  {
   "check": "branding",
   "name": "logo-7-NT-n-purple.svg",
   "ok": true,
-  "detail": "490 faces on the near and far side, 0.230 x 0.230 m"
+  "detail": "2526 faces on the near and far side, 0.230 x 0.230 m"
  },
  {
   "check": "branding",
   "name": "logo-8-NT-n-orange.svg",
   "ok": true,
-  "detail": "490 faces on the near and far side, 0.400 x 0.400 m"
+  "detail": "2526 faces on the near and far side, 0.400 x 0.400 m"
  },
  {
   "check": "branding",
   "name": "logo-9-NT-n-teal.svg",
   "ok": true,
-  "detail": "490 faces on the near and far side, 0.500 x 0.500 m"
+  "detail": "2526 faces on the near and far side, 0.500 x 0.500 m"
  },
  {
   "check": "branding",
   "name": "logo-10-NT-n-purple.svg",
   "ok": true,
-  "detail": "490 faces on the near and far side, 0.220 x 0.220 m"
+  "detail": "2526 faces on the near and far side, 0.220 x 0.220 m"
  },
  {
   "check": "branding",
@@ -243,18 +249,18 @@
   "check": "look",
   "name": "whites keep their shading",
   "ok": true,
-  "detail": "2.0% of the train is plain white (limit 8%)"
+  "detail": "2.2% of the train is plain white (limit 8%)"
  },
  {
   "check": "look",
   "name": "the outline shows on black",
   "ok": true,
-  "detail": "the roofline's median brightness is 105 of 255 (at least 40)"
+  "detail": "the roofline's median brightness is 108 of 255 (at least 40)"
  },
  {
   "check": "look",
   "name": "the train is clear of the frame",
   "ok": true,
-  "detail": "30 px over it, 34 px under it (at least 10)"
+  "detail": "33 px over it, 37 px under it (at least 10)"
  }
 ]

@@ -45,6 +45,7 @@ function avanti390(): Livery {
     surround: l.surround,
     under: l.under,
     ribbon: l.ribbon,
+    ribbonEdge: { margin: 0.035, radius: 0.18 },
     bands: [{ lo: f(l.lineY[0]), hi: f(l.lineY[1]), color: l.line }],
     swooshes: [
       ...shapes('cab'),

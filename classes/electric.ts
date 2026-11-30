@@ -1,4 +1,4 @@
-import type { Car, ClassArt, Face, Form, Pt } from '../model/types';
+import type { Car, ClassArt, Face, Form, Hung, Pt } from '../model/types';
 import { box, panes, peanut, rrect } from '../model/shapes';
 import { besides, carOf, faceU, mirror, type CarSpec } from '../model/spec';
 import spec323 from './323/spec.json';
@@ -89,13 +89,18 @@ const kissButtons = (x: number) => [2.55, 2.36].map((y) => kissMark(x + 0.09, y,
 const kissSticker = (x: number, orange = false) => (orange ? [kissMark(x, 1.2, 0.38, 0.12, '#C8501E')] : [kissMark(x, 1.21, 0.33, 0.07, '#C8302A'), kissMark(x, 1.13, 0.33, 0.07, '#E4E6E6')]);
 const kissExit = (x: number, y: number) => kissMark(x, y, 0.33, 0.08, '#C8302A');
 const kissGrille = (x: number) => kissMark(x, 1.83, 0.4, 0.4, '#CFD5D8');
-/** The drop centre's dark side, and the low doors' feet coming down through it. */
+/** The drop centre's side below the paint, in its dust, and the low doors' feet coming down through it. */
 const kissSills = (from: number, to: number, doors: readonly [number, number]) => {
   const [a, b] = doors;
-  const dark = (x0: number, x1: number) => ({ from: x0, to: x1, foot: 0.45, color: '#1E2124' });
-  const door = (x: number) => ({ from: x - 0.81, to: x + 0.81, foot: 0.5, color: white });
+  const dark = (x0: number, x1: number) => ({ from: x0, to: x1, foot: 0.55, color: '#62605B' });
+  const door = (x: number) => ({ from: x - 0.81, to: x + 0.81, foot: 0.55, color: white });
   return [dark(from, a - 0.81), door(a), dark(a + 0.81, b - 0.81), door(b), dark(b + 0.81, to)];
 };
+/** Below that it turns in under the car, a black step under each low door. */
+const kissHung = (from: number, to: number, doors: readonly number[]): Hung[] => [
+  { kind: 'skirt', x: from, w: to - from, foot: 0.26, in: 0.05, lean: 0.2, color: '#62605B', joints: [to - 0.4] },
+  ...doors.map((x): Hung => ({ kind: 'panel', x: x - 0.825, w: 1.65, foot: 0.5, top: 0.55, in: -0.01, color: '#1E2124' })),
+];
 /** The lamp housings: black wedges whose tops follow the white's V (324 at Palo Alto, its camera solved). */
 const kissLamps: Pt[][] = [
   [[0.1762, 1.515, 1], [0.1493, 1.56, 1], [0.1478, 1.878, 1], [0.351, 1.715, 1], [0.3783, 1.45, 1]],
@@ -133,8 +138,8 @@ export const kiss: ClassArt = {
     roof: [{ kind: 'pod', x: 5.4, w: 1.4 }, { kind: 'pod', x: 23.7, w: 0.8 }, { kind: 'pod', x: 25.0, w: 1.5 }],
     // The scan's ramp starts at 3.4 m; here at 3.6, once the nose has reached the crown across its width.
     wells: [[4.1, 6.3], [23.9, 27.7]],
-    under: [[7.3, 22.4]],
-    sills: kissSills(7.4, 22.5, [9.68, 20.555]),
+    sills: kissSills(7.4, 22.3, [9.68, 20.555]),
+    hung: kissHung(7.25, 22.35, [9.68, 20.555]),
     fittings: [
       ...kissButtons(9.68), ...kissButtons(20.555),
       kissExit(6.3, 2.165), kissExit(23.92, 2.165), kissExit(13.38, 3.47), kissExit(18.59, 3.47),
@@ -150,8 +155,8 @@ export const kiss: ClassArt = {
     bogies: [2.92, 22.12],
     roof: [{ kind: 'pod', x: 1.1, w: 1.3, h: 0.05 }, { kind: 'pod', x: 2.95, w: 1.1 }, { kind: 'pod', x: 21.4, w: 3.0 }],
     wells: [[0, 4.0], [21.5, 25.13]],
-    under: [[5.5, 19.6]],
     sills: kissSills(5.3, 19.8, [7.145, 17.985]),
+    hung: kissHung(5.15, 19.95, [7.145, 17.985]),
     fittings: [
       ...kissButtons(7.145), ...kissButtons(17.985), kissExit(3.77, 2.165), kissExit(10.84, 3.47),
       ...kissSticker(8.33), ...kissSticker(8.83, true), ...kissSticker(9.44), ...kissSticker(12.36),

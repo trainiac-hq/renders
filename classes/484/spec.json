@@ -180,7 +180,83 @@
       17.62
      ]
     ]
-   }
+   },
+   "hung": [
+    {
+     "kind": "rail",
+     "x": 0.55,
+     "w": 0.4,
+     "foot": 0.25,
+     "top": 0.9,
+     "in": 0.1,
+     "color": "#2B2C2F",
+     "what": "the step frame at the front corner, black"
+    },
+    {
+     "kind": "case",
+     "x": 4.95,
+     "w": 0.8,
+     "foot": 0.22,
+     "top": 0.95,
+     "in": 0.14,
+     "color": "#5E6468",
+     "doors": 2,
+     "what": "slate grey, two upright lids with small yellow labels"
+    },
+    {
+     "kind": "case",
+     "x": 5.8,
+     "w": 1.0,
+     "foot": 0.22,
+     "top": 0.95,
+     "in": 0.14,
+     "color": "#5E6468",
+     "doors": 2
+    },
+    {
+     "kind": "case",
+     "x": 6.85,
+     "w": 0.75,
+     "foot": 0.25,
+     "top": 0.85,
+     "in": 0.14,
+     "color": "#5E6468",
+     "doors": 0
+    },
+    {
+     "kind": "case",
+     "x": 7.6,
+     "w": 0.45,
+     "foot": 0.25,
+     "top": 0.6,
+     "in": 0.06,
+     "color": "#8B8F90",
+     "doors": 0,
+     "what": "a rounded pale grey box that stands out"
+    },
+    {
+     "kind": "case",
+     "x": 8.3,
+     "w": 4.1,
+     "foot": 0.3,
+     "top": 0.85,
+     "in": 0.2,
+     "color": "#2B2C2F",
+     "doors": 2,
+     "what": "black, two fat black hoses loop out of its top at 8.8 and 10.2, three small yellow labels along its side"
+    },
+    {
+     "kind": "case",
+     "x": 13.1,
+     "w": 0.45,
+     "foot": 0.35,
+     "top": 0.78,
+     "in": 0.1,
+     "color": "#DB6A22",
+     "doors": 0,
+     "what": "an orange switch box on a dark plate"
+    }
+   ]
   },
   "next": {
    "length": 18.372,
@@ -1861,7 +1937,8 @@
   "model.heights": "Diagram, 103.8 px to the metre at twice size: roof 3.63, doors 1.06-3.035, windows 2.02-2.89 (photograph 2.03-2.88), yellow 1.01-1.065, navy's foot 1.0, solebar down to 0.77.",
   "model.face": "484003 at Ryde Esplanade (112 mm, nearly head-on): 525 px to the metre from the body's foot (1.0) to the crown (3.63), which makes the foot 2.81 wide; z from half the distance between left and right.",
   "model.nose.profile": "The diagram's nose (a corner 0.1 deep) and the front's own curve; the crown's set-back 0.3-0.5 by eye. In plan the front bows 0.1 m (b484.py, with 484005: 0.1 ahead at 0.37 out, 0.07 at 0.67, 0.035 at 0.98, 0 at 1.13-1.33) and stands within 3 cm of upright from the yellow to the screens' tops.",
-  "liveries.IL": "Slash on the left side (10.07, 3.20) to (8.245, 1.33), on the right (8.44, 3.20) to (10.23, 1.33): the same way round the train, so the second car's slopes back. Strip's top 1.33. South Western's palette (#1B2840, #D5D8DD, #EED348, #2BA3DC as the 450); 484005 in sun shows the navy brighter (#0A2850)."
+  "liveries.IL": "Slash on the left side (10.07, 3.20) to (8.245, 1.33), on the right (8.44, 3.20) to (10.23, 1.33): the same way round the train, so the second car's slopes back. Strip's top 1.33. South Western's palette (#1B2840, #D5D8DD, #EED348, #2BA3DC as the 450); 484005 in sun shows the navy brighter (#0A2850).",
+  "cab.hung": "SWR-484-003-Ryde-Esplanade.jpg. Sure to 0.3 m along, 0.05 m up"
  },
  "views": {},
  "pairs": []

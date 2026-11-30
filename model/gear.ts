@@ -1,3 +1,5 @@
+import { SHAPES, type BogieShape } from './bogies';
+
 /**
  * Running gear and couplers by type, and which classes carry which: one
  * table every family adds its classes to as it measures them. A class not
@@ -78,6 +80,8 @@ export type UnderType = 'electric' | 'diesel';
 
 export type Gear = {
   bogie?: BogieType;
+  /** Its bogies as measured (model/bogies.ts), for the classes whose have been. */
+  shape?: BogieShape;
   coupler?: CouplerType;
   under?: UnderType;
   /** Third-rail collector shoes, on a beam outside the bogies' wheels. */
@@ -95,7 +99,7 @@ const each = (codes: string, gear: Gear): Record<string, Gear> => Object.fromEnt
  * cab end; a long nose shows none. Diesels have their engines under the
  * floor, as the bi-mode Hitachis do (a FLIRT's are in a car of their own); third-rail units their shoes.
  */
-export const GEAR: Record<string, Gear> = {
+const TYPES: Record<string, Gear> = {
   ...each('150 153 155 156 158 159 165 166 168 170', { coupler: 'bsi', under: 'diesel' }),
   ...each('171', { coupler: 'dellner', under: 'diesel' }),
   ...each('172', { bogie: 'inside-frame', coupler: 'bsi', under: 'diesel' }),
@@ -113,8 +117,8 @@ export const GEAR: Record<string, Gear> = {
   ...each('323', { coupler: 'tightlock' }),
   ...each('333', { coupler: 'scharfenberg', skirts: true }),
   ...each('334', { coupler: 'scharfenberg' }),
-  ...each('350 357 360 378 379 380 385', { coupler: 'dellner' }),
-  ...each('375 376 377 387', { coupler: 'dellner', shoes: true }),
+  ...each('350 357 360 379 380 385', { coupler: 'dellner' }),
+  ...each('375 376 377 378 387', { coupler: 'dellner', shoes: true }),
   ...each('444 450 458', { coupler: 'dellner', shoes: true }),
   ...each('331 397', { coupler: 'scharfenberg' }),
   ...each('345 710 720 730', { bogie: 'inside-frame', coupler: 'dellner' }),
@@ -128,3 +132,7 @@ export const GEAR: Record<string, Gear> = {
   ...each('231 745 755 756', { coupler: 'scharfenberg' }),
   ...each('777', { coupler: 'scharfenberg', shoes: true }),
 };
+
+export const GEAR: Record<string, Gear> = Object.fromEntries(
+  [...new Set([...Object.keys(TYPES), ...Object.keys(SHAPES)])].map((code) => [code, { ...TYPES[code], ...(SHAPES[code] ? { shape: SHAPES[code] } : {}) }]),
+);

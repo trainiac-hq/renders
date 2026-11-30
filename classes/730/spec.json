@@ -116,21 +116,236 @@
     ]
    ],
    "bogies": [
-    4.0,
+    3.78,
     20.106
    ],
    "roof": [
     {
-     "kind": "pod",
-     "x": 3.8,
-     "w": 1.9,
-     "h": 0.03
+     "kind": "plate",
+     "x": 2.85,
+     "w": 2.15,
+     "z": [
+      -0.96,
+      0.96
+     ],
+     "h": 0.012,
+     "near": true,
+     "color": "#B4B7B8"
     },
     {
-     "kind": "pod",
-     "x": 10.5,
-     "w": 4.5,
-     "h": 0.03
+     "kind": "plate",
+     "x": 2.98,
+     "w": 1.89,
+     "z": [
+      -0.92,
+      0.92
+     ],
+     "h": 0.062,
+     "near": true
+    },
+    {
+     "kind": "plate",
+     "x": 2.9,
+     "w": 2.05,
+     "z": [
+      -0.93,
+      0.93
+     ],
+     "h": 0.031,
+     "near": true
+    },
+    {
+     "kind": "plate",
+     "x": 3.3,
+     "w": 0.32,
+     "z": [
+      0.915,
+      0.936
+     ],
+     "h": 0.034,
+     "color": "#2A2C2D"
+    },
+    {
+     "kind": "plate",
+     "x": 3.95,
+     "w": 0.15,
+     "z": [
+      0.915,
+      0.936
+     ],
+     "h": 0.034,
+     "color": "#2A2C2D"
+    },
+    {
+     "kind": "plate",
+     "x": 4.5,
+     "w": 0.2,
+     "z": [
+      0.915,
+      0.936
+     ],
+     "h": 0.034,
+     "color": "#2A2C2D"
+    },
+    {
+     "kind": "plate",
+     "x": 9.35,
+     "w": 4.9,
+     "z": [
+      -0.96,
+      0.96
+     ],
+     "h": 0.012,
+     "near": true,
+     "color": "#B4B7B8"
+    },
+    {
+     "kind": "plate",
+     "x": 9.48,
+     "w": 4.64,
+     "z": [
+      -0.92,
+      0.92
+     ],
+     "h": 0.062,
+     "near": true
+    },
+    {
+     "kind": "plate",
+     "x": 9.4,
+     "w": 4.8,
+     "z": [
+      -0.93,
+      0.93
+     ],
+     "h": 0.031,
+     "near": true
+    },
+    {
+     "kind": "plate",
+     "x": 9.75,
+     "w": 0.2,
+     "z": [
+      0.915,
+      0.936
+     ],
+     "h": 0.034,
+     "color": "#2A2C2D"
+    },
+    {
+     "kind": "plate",
+     "x": 10.35,
+     "w": 0.2,
+     "z": [
+      0.915,
+      0.936
+     ],
+     "h": 0.034,
+     "color": "#2A2C2D"
+    },
+    {
+     "kind": "plate",
+     "x": 11.0,
+     "w": 0.2,
+     "z": [
+      0.915,
+      0.936
+     ],
+     "h": 0.034,
+     "color": "#2A2C2D"
+    },
+    {
+     "kind": "plate",
+     "x": 11.7,
+     "w": 0.2,
+     "z": [
+      0.915,
+      0.936
+     ],
+     "h": 0.034,
+     "color": "#2A2C2D"
+    },
+    {
+     "kind": "plate",
+     "x": 12.4,
+     "w": 0.2,
+     "z": [
+      0.915,
+      0.936
+     ],
+     "h": 0.034,
+     "color": "#2A2C2D"
+    },
+    {
+     "kind": "plate",
+     "x": 13.15,
+     "w": 0.2,
+     "z": [
+      0.915,
+      0.936
+     ],
+     "h": 0.034,
+     "color": "#2A2C2D"
+    },
+    {
+     "kind": "plate",
+     "x": 11.5,
+     "w": 1.4,
+     "z": [
+      0.25,
+      0.62
+     ],
+     "h": 0.066,
+     "near": true,
+     "color": "#8D9193"
+    },
+    {
+     "kind": "plate",
+     "x": 3.06,
+     "w": 0.08,
+     "y": [
+      3.445,
+      3.5
+     ],
+     "h": 0.004,
+     "near": true,
+     "color": "#1C1D1E"
+    },
+    {
+     "kind": "plate",
+     "x": 4.76,
+     "w": 0.08,
+     "y": [
+      3.445,
+      3.5
+     ],
+     "h": 0.004,
+     "near": true,
+     "color": "#1C1D1E"
+    },
+    {
+     "kind": "plate",
+     "x": 9.76,
+     "w": 0.08,
+     "y": [
+      3.445,
+      3.5
+     ],
+     "h": 0.004,
+     "near": true,
+     "color": "#1C1D1E"
+    },
+    {
+     "kind": "plate",
+     "x": 13.76,
+     "w": 0.08,
+     "y": [
+      3.445,
+      3.5
+     ],
+     "h": 0.004,
+     "near": true,
+     "color": "#1C1D1E"
     }
    ],
    "under": [
@@ -286,7 +501,103 @@
     "h": 0.1,
     "color": "#2B2B2C",
     "on": "leaf"
-   }
+   },
+   "hung": [
+    {
+     "kind": "rail",
+     "x": 1.5,
+     "w": 0.5,
+     "foot": 0.26,
+     "top": 0.82,
+     "in": 0.15,
+     "color": "#39353A",
+     "what": "the steps on the bogie under the cab door, treads at 0.3 and 0.7"
+    },
+    {
+     "kind": "case",
+     "x": 5.36,
+     "w": 2.39,
+     "foot": 0.33,
+     "top": 0.88,
+     "in": 0.4,
+     "color": "#39353A",
+     "doors": 0,
+     "what": "a long dark case; a white label 0.15 by 0.3 at 5.3, 0.63, a pale mark at 6.0"
+    },
+    {
+     "kind": "louvres",
+     "x": 7.8,
+     "w": 0.52,
+     "foot": 0.35,
+     "top": 0.77,
+     "in": 0.2,
+     "color": "#A9A8A6",
+     "what": "light grey, level slats, a small dark handle"
+    },
+    {
+     "kind": "case",
+     "x": 8.35,
+     "w": 1.05,
+     "foot": 0.33,
+     "top": 0.75,
+     "in": 0.35,
+     "color": "#39353A",
+     "doors": 0
+    },
+    {
+     "kind": "louvres",
+     "x": 9.5,
+     "w": 3.6,
+     "foot": 0.82,
+     "top": 0.98,
+     "in": 0.2,
+     "color": "#9C9786",
+     "what": "the cases’ sloping top, straw-grey, leaning in from its foot"
+    },
+    {
+     "kind": "mesh",
+     "x": 9.45,
+     "w": 1.45,
+     "foot": 0.35,
+     "top": 0.8,
+     "in": 0.2,
+     "color": "#B4B1AB",
+     "doors": 1,
+     "what": "a dark grey mesh in a pale frame 0.08 wide"
+    },
+    {
+     "kind": "case",
+     "x": 11.05,
+     "w": 1.9,
+     "foot": 0.35,
+     "top": 0.8,
+     "in": 0.2,
+     "color": "#B4B1AB",
+     "doors": 1,
+     "what": "white-grey, dark hinges along the top"
+    },
+    {
+     "kind": "case",
+     "x": 13.75,
+     "w": 0.87,
+     "foot": 0.35,
+     "top": 0.86,
+     "in": 0.2,
+     "color": "#B4B1AB",
+     "doors": 1,
+     "what": "white-grey"
+    },
+    {
+     "kind": "case",
+     "x": 14.68,
+     "w": 0.24,
+     "foot": 0.4,
+     "top": 0.86,
+     "in": 0.2,
+     "color": "#B4B1AB",
+     "doors": 0
+    }
+   ]
   },
   "next": {
    "length": 23.7,
@@ -372,10 +683,104 @@
    ],
    "roof": [
     {
-     "kind": "pod",
-     "x": 11.3,
-     "w": 4.5,
-     "h": 0.03
+     "kind": "plate",
+     "x": 9.35,
+     "w": 4.9,
+     "z": [
+      -0.96,
+      0.96
+     ],
+     "h": 0.012,
+     "near": true,
+     "color": "#B4B7B8"
+    },
+    {
+     "kind": "plate",
+     "x": 9.48,
+     "w": 4.64,
+     "z": [
+      -0.92,
+      0.92
+     ],
+     "h": 0.062,
+     "near": true
+    },
+    {
+     "kind": "plate",
+     "x": 9.4,
+     "w": 4.8,
+     "z": [
+      -0.93,
+      0.93
+     ],
+     "h": 0.031,
+     "near": true
+    },
+    {
+     "kind": "plate",
+     "x": 9.75,
+     "w": 0.2,
+     "z": [
+      0.915,
+      0.936
+     ],
+     "h": 0.034,
+     "color": "#2A2C2D"
+    },
+    {
+     "kind": "plate",
+     "x": 10.35,
+     "w": 0.2,
+     "z": [
+      0.915,
+      0.936
+     ],
+     "h": 0.034,
+     "color": "#2A2C2D"
+    },
+    {
+     "kind": "plate",
+     "x": 11.0,
+     "w": 0.2,
+     "z": [
+      0.915,
+      0.936
+     ],
+     "h": 0.034,
+     "color": "#2A2C2D"
+    },
+    {
+     "kind": "plate",
+     "x": 11.7,
+     "w": 0.2,
+     "z": [
+      0.915,
+      0.936
+     ],
+     "h": 0.034,
+     "color": "#2A2C2D"
+    },
+    {
+     "kind": "plate",
+     "x": 12.4,
+     "w": 0.2,
+     "z": [
+      0.915,
+      0.936
+     ],
+     "h": 0.034,
+     "color": "#2A2C2D"
+    },
+    {
+     "kind": "plate",
+     "x": 13.15,
+     "w": 0.2,
+     "z": [
+      0.915,
+      0.936
+     ],
+     "h": 0.034,
+     "color": "#2A2C2D"
     }
    ],
    "under": [
@@ -1397,7 +1802,9 @@
   "livery.branding": "LM-W (the LNR 'W') white on the green cab end ahead of the cab door, under the side window: 730223 (Crewe), against the cab door's height (272 px/m): 0.33 m tall centred 2.37 m; about 0.35 m ahead of the cab door's front edge (2.02 m): 1.67 m",
   "choice (2026-11-29)": "By the rule (most units today): on Thursday 26 November 2026 the allocation feed (Gemini) had 43 730/0s in traffic on 1,018 workings and 26 730/2s on 777; the fleet is 48 orange and plum 730/0s (West Midlands Railway) and 36 green 730/2s (London Northwestern, kept as liveryLNR). Until now the 730/2 was drawn.",
   "730/0": "West-Midland-Trains-Class-730-0.png: the same template as the 730/2's; the driving car's 707 px are 23.25 m and the next car's 668 px are 23.31 m (the feed's lengths), so every place along the car is scaled from the 24.0 m it was drawn at. Livery: orange to a zigzag edge with its peaks at 5.0 m every 0.65 m up, small orange diamonds at 5.54 m, black glazing from door to door, the car ends the other way round; 730031 (New Street, April 2026) and 730035: colours (white lettering as the reference), the grey roof, no pantograph on the first two cars' front, the diamonds by the cab and the wordmark between the doors.",
-  "solved (2026-11-29)": "730008, 730020, 730031 as cameras together (0.9 to 1.7 cm): lamp lens z 0.995, 1.517; chevron tip z 0.842, 1.673; panel 0.687 at 1.064 and 1.294; ribs z 0.766-1.102, 0.71-1.046; the face stands 0.40 ahead of where the first window at 3.95 put it; gangway frame z 0.45, 1.04 to 3.25."
+  "solved (2026-11-29)": "730008, 730020, 730031 as cameras together (0.9 to 1.7 cm): lamp lens z 0.995, 1.517; chevron tip z 0.842, 1.673; panel 0.687 at 1.064 and 1.294; ribs z 0.766-1.102, 0.71-1.046; the face stands 0.40 ahead of where the first window at 3.95 put it; gangway frame z 0.45, 1.04 to 3.25.",
+  "cab.hung": "West-Midlands-Railway-Class-730-Aventra-EMU-730035-.jpg. Sure to 0.2 m along for the whole row (strongly oblique), 0.04 between the things, 0.03 m up",
+  "cab.roof": "730035; 730031 at Birmingham New Street. Sure to 0.3 m along, 0.02 m up"
  },
  "views": {},
  "liveryLNR": {

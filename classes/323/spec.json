@@ -12,7 +12,7 @@
  },
  "model": {
   "heights": {
-   "bottom": 0.86,
+   "bottom": 1.0,
    "cantrail": 3.2,
    "roof": 3.769,
    "window": [
@@ -184,16 +184,12 @@
    },
    "roof": [
     {
-     "kind": "pod",
-     "x": 11.4,
-     "w": 0.9,
-     "h": 0.07
-    },
-    {
-     "kind": "pod",
-     "x": 16.3,
-     "w": 0.9,
-     "h": 0.07
+     "kind": "drum",
+     "x": 1.92,
+     "w": 0.1,
+     "z": 0,
+     "h": 0.06,
+     "color": "#C9C9C5"
     }
    ],
    "fittings": [
@@ -286,12 +282,88 @@
      "color": "#4A4A48"
     }
    ],
-   "cases": [
+   "hung": [
     {
-     "x": 7.9,
-     "w": 4.4,
-     "h": 0.53,
-     "color": "#5E5650"
+     "kind": "rail",
+     "x": 0.95,
+     "w": 0.55,
+     "foot": 0.4,
+     "top": 0.85,
+     "in": 0.1,
+     "color": "#6D6A63",
+     "what": "the cab’s steps: two yellow-edged treads (0.46 and 0.80) in the grey skirt’s rear end"
+    },
+    {
+     "kind": "panel",
+     "x": 5.1,
+     "w": 3.3,
+     "foot": 0.86,
+     "top": 1.0,
+     "in": 0.04,
+     "color": "#74777C",
+     "what": "the step fairing under door 1: slate grey, flush, its ends slanting 0.2"
+    },
+    {
+     "kind": "rail",
+     "x": 5.9,
+     "w": 1.3,
+     "foot": 0.5,
+     "top": 0.8,
+     "in": 0.4,
+     "what": "thin gear"
+    },
+    {
+     "kind": "case",
+     "x": 8.15,
+     "w": 0.6,
+     "foot": 0.39,
+     "top": 0.81,
+     "in": 0.2,
+     "color": "#4F4E4C",
+     "doors": 0,
+     "what": "a dark face in a thin pale frame"
+    },
+    {
+     "kind": "case",
+     "x": 9.3,
+     "w": 1.3,
+     "foot": 0.41,
+     "top": 0.92,
+     "in": 0.5,
+     "color": "#8F8577",
+     "doors": 0,
+     "what": "the raft’s front end, beige, slanting in (its upper edge 0.5 further back than its foot)"
+    },
+    {
+     "kind": "case",
+     "x": 10.6,
+     "w": 2.5,
+     "foot": 0.48,
+     "top": 0.92,
+     "in": 0.2,
+     "color": "#A29B91",
+     "doors": 2,
+     "what": "the side of the raft: smooth, pale grey-beige, a seam at 11.6, its ends leaning back a little"
+    },
+    {
+     "kind": "panel",
+     "x": 13.9,
+     "w": 3.65,
+     "foot": 0.86,
+     "top": 1.0,
+     "in": 0.04,
+     "color": "#74777C",
+     "what": "the step fairing under door 2"
+    },
+    {
+     "kind": "rail",
+     "x": 14.4,
+     "w": 1.6,
+     "foot": 0.42,
+     "top": 0.75,
+     "in": 0.3,
+     "color": "#77716A",
+     "what": "a pale beam at 0.45 and slanting struts"
     }
    ]
   },
@@ -836,6 +908,10 @@
       1.359
      ]
     ]
+   ],
+   "solebar": [
+    0.9,
+    1.075
    ]
   },
   "form": {
@@ -899,7 +975,9 @@
   "cab.doors[0].panes": "dia cols 87-128: the cab door's window is a tall narrow slot (0.56 m wide), not the whole leaf (reader 2, cab-side)",
   "form": "The cab corner: pcov head-on, the face's curve starts about 0.15 m in from the silhouette (the screen surround stops at 1.155 m, the edge at 1.40 m); the side diagram shows the corner 0.15-0.27 m deep with the yellow on it. The pipeline's default corner (0.22 m deep, squareness 6, so curving over ~0.28 m) put the cab door's front edge and grab rail at the bend (review of the close render; bodyside check: 23 mm onto the corner at the door top). The door stays where both the diagram (0.52-1.65 m) and a projective fit along 323214's window line (0.44-1.60 m, from six window edges, residuals under 0.05 m) put it",
   "face.vertical": "Camera match on p214 (side-only camera, rms 5.2 px; then a search of the lamps' height in the full solve, rms 20.6 -> 12.6 px at +0.25 m) put the lamps 0.25 m higher than the first face reading. That reading had anchored pcov's vertical scale on the yellow's foot taken as 0.99 m (the bodyside's bottom), but the front valance is taller (the diagram's nose column has the valance from 1.54 m). Every face height re-scaled from the roof: y' = 3.769 - 0.896 (3.769 - y), which puts the lamp centres at 1.44 m and the valance top at 1.28 m",
-  "liveryNT (2026-11-29)": "323236 (Manchester Piccadilly, 18 August 2026) and 323220: the face's yellow round the corner to 0.56 m, a grey dome over an orange line, a light grey roof, a near-black valance, navy doors with yellow marks by the joint, the navy cab end's rear edge curving down and forward ahead of the first doors, the n roundels behind the cab door and NORTHERN between the doors; windows with a hopper bar in thin light frames."
+  "liveryNT (2026-11-29)": "323236 (Manchester Piccadilly, 18 August 2026) and 323220: the face's yellow round the corner to 0.56 m, a grey dome over an orange line, a light grey roof, a near-black valance, navy doors with yellow marks by the joint, the navy cab end's rear edge curving down and forward ahead of the first doors, the n roundels behind the cab door and NORTHERN between the doors; windows with a hopper bar in thin light frames.",
+  "cab.hung": "323214-Aston-crop-.jpg; Northern-Trains-class-323.jpg (the raft’s depth). Sure to 0.12 m along, 0.03 m up",
+  "cab.roof": "323214 at Aston. Sure to 0.2 m along"
  },
  "views": {
   "ref-214": {

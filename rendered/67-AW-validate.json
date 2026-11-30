@@ -3,13 +3,13 @@
   "check": "corners",
   "name": "every outline",
   "ok": true,
-  "detail": "229 outlines, 107386 points, none turning more than 20° at a point"
+  "detail": "229 outlines, 107382 points, none turning more than 20° at a point"
  },
  {
   "check": "smooth edges",
   "name": "every paint edge",
   "ok": true,
-  "detail": "148 paint edges faired; the worst wobble 0.78 mm (limit 0.8), nose dark at (0.90, 3.22)"
+  "detail": "148 paint edges faired; the worst wobble 0.69 mm (limit 0.8), nose dark at (0.84, 3.34)"
  },
  {
   "check": "bodyside",
@@ -267,7 +267,7 @@
   "check": "slivers",
   "name": "paint:#E2702F left showing",
   "ok": true,
-  "detail": "2 thin tips where edges cross, the longest 10 mm (limit 50)"
+  "detail": "1 thin tips where edges cross, the longest 12 mm (limit 50)"
  },
  {
   "check": "slivers",
@@ -279,7 +279,7 @@
   "check": "slivers",
   "name": "paint:#1B1D1F left showing",
   "ok": true,
-  "detail": "1 thin tips where edges cross, the longest 6 mm (limit 50)"
+  "detail": "2 thin tips where edges cross, the longest 6 mm (limit 50)"
  },
  {
   "check": "slivers",
@@ -423,13 +423,13 @@
   "check": "surface",
   "name": "decal vertices laid on the shell",
   "ok": true,
-  "detail": "0 of 537241 found no shell under them"
+  "detail": "0 of 537324 found no shell under them"
  },
  {
   "check": "surface",
   "name": "decal clearance",
   "ok": true,
-  "detail": "0.51 to 2.40 mm off the body (allowed 0.3 to 3.1); furthest at (0.937, -0.158, 3.377), closest at (0.42, 0.198, 2.346)"
+  "detail": "0.50 to 2.40 mm off the body (allowed 0.3 to 3.1); furthest at (0.778, -0.014, 3.077), closest at (0.42, 0.198, 2.346)"
  },
  {
   "check": "z-fighting",
@@ -489,7 +489,7 @@
   "check": "look",
   "name": "the outline shows on black",
   "ok": true,
-  "detail": "the roofline's median brightness is 109 of 255 (at least 40)"
+  "detail": "the roofline's median brightness is 104 of 255 (at least 40)"
  },
  {
   "check": "look",

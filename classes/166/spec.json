@@ -121,8 +121,8 @@
     ]
    ],
    "bogies": [
-    3.47,
-    20.53
+    4.05,
+    20.75
    ],
    "under": [
     [
@@ -130,7 +130,128 @@
      17.9
     ]
    ],
-   "roof": [],
+   "roof": [
+    {
+     "kind": "drum",
+     "x": 1.05,
+     "w": 0.25,
+     "z": 0.5,
+     "h": 0.06,
+     "color": "#3A3B3D"
+    },
+    {
+     "kind": "block",
+     "x": 1.3,
+     "w": 0.35,
+     "z": [
+      0.59,
+      0.91
+     ],
+     "h": 0.1,
+     "color": "#2E2F31",
+     "near": true
+    },
+    {
+     "kind": "plate",
+     "x": 4.4,
+     "w": 1.0,
+     "z": [
+      0.15,
+      1.0
+     ],
+     "h": 0.07
+    },
+    {
+     "kind": "plate",
+     "x": 4.4,
+     "w": 1.0,
+     "z": [
+      1.0,
+      1.035
+     ],
+     "h": 0.042,
+     "color": "#2B2D30"
+    },
+    {
+     "kind": "plate",
+     "x": 7.15,
+     "w": 0.8,
+     "z": [
+      0.15,
+      1.0
+     ],
+     "h": 0.07
+    },
+    {
+     "kind": "plate",
+     "x": 7.15,
+     "w": 0.8,
+     "z": [
+      1.0,
+      1.035
+     ],
+     "h": 0.042,
+     "color": "#2B2D30"
+    },
+    {
+     "kind": "drum",
+     "x": 5.8,
+     "w": 0.45,
+     "z": -0.2,
+     "h": 0.1,
+     "color": "#4A4C50"
+    },
+    {
+     "kind": "plate",
+     "x": 14.0,
+     "w": 1.0,
+     "z": [
+      0.15,
+      1.0
+     ],
+     "h": 0.07
+    },
+    {
+     "kind": "plate",
+     "x": 14.0,
+     "w": 1.0,
+     "z": [
+      1.0,
+      1.035
+     ],
+     "h": 0.042,
+     "color": "#2B2D30"
+    },
+    {
+     "kind": "drum",
+     "x": 13.7,
+     "w": 0.2,
+     "z": 0,
+     "h": 0.08,
+     "color": "#B8BABD"
+    },
+    {
+     "kind": "plate",
+     "x": 17.1,
+     "w": 0.8,
+     "z": [
+      0.15,
+      1.0
+     ],
+     "h": 0.07
+    },
+    {
+     "kind": "plate",
+     "x": 17.1,
+     "w": 0.8,
+     "z": [
+      1.0,
+      1.035
+     ],
+     "h": 0.042,
+     "color": "#2B2D30"
+    }
+   ],
    "opening": {
     "at": 2.53,
     "windows": [
@@ -333,6 +454,151 @@
      "color": "#E6C93A",
      "what": "door mark"
     }
+   ],
+   "hung": [
+    {
+     "kind": "case",
+     "x": 5.85,
+     "w": 1.45,
+     "foot": 0.41,
+     "top": 0.92,
+     "in": 0.1,
+     "color": "#4E423A",
+     "doors": 0,
+     "chamfer": 0.08,
+     "what": "fuel tank, a plain dark plate with a chain and filler on it"
+    },
+    {
+     "kind": "panel",
+     "x": 6.3,
+     "w": 2.45,
+     "foot": 0.91,
+     "top": 1.08,
+     "in": 0.04,
+     "color": "#5A4D40",
+     "what": "deeper sole under the first door"
+    },
+    {
+     "kind": "case",
+     "x": 7.45,
+     "w": 1.15,
+     "foot": 0.41,
+     "top": 0.92,
+     "in": 0.2,
+     "color": "#7E6F56",
+     "doors": 1,
+     "what": "electrical case, four latches"
+    },
+    {
+     "kind": "case",
+     "x": 8.63,
+     "w": 0.44,
+     "foot": 0.42,
+     "top": 0.79,
+     "in": 0.16,
+     "color": "#7E6F56",
+     "doors": 1,
+     "what": "its narrow door, standing out"
+    },
+    {
+     "kind": "case",
+     "x": 9.6,
+     "w": 0.97,
+     "foot": 0.6,
+     "top": 0.95,
+     "in": 0.25,
+     "color": "#75664C",
+     "doors": 0,
+     "what": "open air module in a U-shaped frame"
+    },
+    {
+     "kind": "tank",
+     "x": 10.6,
+     "w": 1.1,
+     "foot": 0.48,
+     "top": 0.86,
+     "in": 0.28,
+     "color": "#7C6D52",
+     "what": "air filter can, its dark open end to the front"
+    },
+    {
+     "kind": "engine",
+     "x": 11.7,
+     "w": 1.8,
+     "foot": 0.42,
+     "top": 0.8,
+     "in": 0.5
+    },
+    {
+     "kind": "case",
+     "x": 12.5,
+     "w": 1.8,
+     "foot": 0.78,
+     "top": 0.98,
+     "in": 0.15,
+     "color": "#887653",
+     "doors": 0,
+     "what": "cooler's shallow plain case, as the 158's"
+    },
+    {
+     "kind": "silencer",
+     "x": 13.5,
+     "w": 0.8,
+     "foot": 0.56,
+     "top": 0.7,
+     "in": 0.3,
+     "color": "#7E4A3C",
+     "what": "red-brown cone into the silencer"
+    },
+    {
+     "kind": "silencer",
+     "x": 14.3,
+     "w": 2.75,
+     "foot": 0.51,
+     "top": 0.76,
+     "in": 0.2,
+     "color": "#9C7857"
+    },
+    {
+     "kind": "panel",
+     "x": 16.0,
+     "w": 2.0,
+     "foot": 0.93,
+     "top": 1.08,
+     "in": 0.04,
+     "color": "#5A4D40",
+     "what": "deeper sole under the second door"
+    },
+    {
+     "kind": "rail",
+     "x": 22.1,
+     "w": 0.8,
+     "foot": 0.72,
+     "top": 0.86,
+     "in": 0.35,
+     "color": "#8A5A45",
+     "what": "exhaust pipe to the car's end"
+    },
+    {
+     "kind": "rail",
+     "x": 1.2,
+     "w": 0.6,
+     "foot": 0.83,
+     "top": 0.88,
+     "in": -0.04,
+     "color": "#8E8258",
+     "what": "upper cab step, a ledge with a yellow edge"
+    },
+    {
+     "kind": "rail",
+     "x": 1.0,
+     "w": 0.85,
+     "foot": 0.48,
+     "top": 0.54,
+     "in": -0.04,
+     "color": "#8E8258",
+     "what": "lower cab step, yellow edge"
+    }
    ]
   },
   "next": {
@@ -439,7 +705,92 @@
      17.6
     ]
    ],
-   "roof": [],
+   "roof": [
+    {
+     "kind": "plate",
+     "x": 5.4,
+     "w": 0.8,
+     "z": [
+      0.15,
+      1.0
+     ],
+     "h": 0.07
+    },
+    {
+     "kind": "plate",
+     "x": 5.4,
+     "w": 0.8,
+     "z": [
+      1.0,
+      1.035
+     ],
+     "h": 0.042,
+     "color": "#2B2D30"
+    },
+    {
+     "kind": "plate",
+     "x": 8.5,
+     "w": 1.0,
+     "z": [
+      0.15,
+      1.0
+     ],
+     "h": 0.07
+    },
+    {
+     "kind": "plate",
+     "x": 8.5,
+     "w": 1.0,
+     "z": [
+      1.0,
+      1.035
+     ],
+     "h": 0.042,
+     "color": "#2B2D30"
+    },
+    {
+     "kind": "plate",
+     "x": 15.5,
+     "w": 0.8,
+     "z": [
+      0.15,
+      1.0
+     ],
+     "h": 0.07
+    },
+    {
+     "kind": "plate",
+     "x": 15.5,
+     "w": 0.8,
+     "z": [
+      1.0,
+      1.035
+     ],
+     "h": 0.042,
+     "color": "#2B2D30"
+    },
+    {
+     "kind": "plate",
+     "x": 18.1,
+     "w": 1.0,
+     "z": [
+      0.15,
+      1.0
+     ],
+     "h": 0.07
+    },
+    {
+     "kind": "plate",
+     "x": 18.1,
+     "w": 1.0,
+     "z": [
+      1.0,
+      1.035
+     ],
+     "h": 0.042,
+     "color": "#2B2D30"
+    }
+   ],
    "opening": {
     "at": 2.53,
     "windows": [
@@ -576,7 +927,7 @@
    "profile": [
     [
      0.47,
-     0.22,
+     0.36,
      1
     ],
     [
@@ -867,7 +1218,7 @@
    "surround": "#141517",
    "under": "#2F3230",
    "glass": "#17191C",
-   "valance": "#0D332F",
+   "valance": "#4A5255",
    "bands": [
     {
      "y": [
@@ -968,6 +1319,44 @@
     }
    ],
    "shapes": [
+    {
+     "car": "cab",
+     "pts": [
+      [
+       0.6,
+       1.26,
+       1
+      ],
+      [
+       1.16,
+       1.26,
+       1
+      ],
+      [
+       1.2,
+       1.16,
+       1
+      ],
+      [
+       2.1,
+       1.16,
+       1
+      ],
+      [
+       2.1,
+       1.0,
+       1
+      ],
+      [
+       0.4,
+       1.0,
+       1
+      ]
+     ],
+     "color": "#4A5255",
+     "radius": 0.01,
+     "layer": "under"
+    },
     {
      "car": "cab",
      "pts": [
@@ -1127,7 +1516,8 @@
      "car": "next"
     }
    ],
-   "dome": "#3C4145"
+   "dome": "#3C4145",
+   "chin": "#4A5255"
   }
  },
  "trace": {
@@ -1138,7 +1528,10 @@
   "model.nose.profile": "the 165 drawing's leftmost pixel every few rows.",
   "model.face": "165120 at Slough and 166212 at Westbury, three-quarter, and the drawing's side view for heights: black mask 2.01-3.14 with its lower black panel 1.57-1.93 and a proud bar between, lamps in black boxes 1.20-1.50, the headlamp outboard.",
   "liveries.GW": "the 166 drawing: line 1.48-1.54, logos 4.12 and 19.4 m, the paler slant 2.44-4.01 at the cantrail to 3.69-5.24 at the foot and its mirror, light grey doors with a green line; 165120 and 166212 carry it.",
-  "liveries.CH": "165031 near Neasden (three-quarter, sharp to the door) and 165006 at Marylebone, May 2026: white, blue from under the windows to a cyan line at the cantrail, its front edge leaning back down to the cab door's foot; yellow only between the lamps' tops and the bumper line; number white in the black panel."
+  "liveries.CH": "165031 near Neasden (three-quarter, sharp to the door) and 165006 at Marylebone, May 2026: white, blue from under the windows to a cyan line at the cantrail, its front edge leaning back down to the cab door's foot; yellow only between the lamps' tops and the bumper line; number white in the black panel.",
+  "cab.hung": "165136 (DMU-165-136.jpg); 166204 (DMU-166-204.jpg); 165022 at Leamington (right side). Sure to 0.15 m along, 0.04 m up",
+  "cab.roof": "165136 left, solved (DMU-165-136.jpg); 165022 at Leamington Spa, right; 166201 at Dawlish from above. Sure to 0.4 m along, 0.02 m up",
+  "nose.profile (GW)": "165136, left, solved; 165104 at Okehampton, 166201 at Dawlish: Great Western's skirt is slate and ends at 0.36. Sure to 0.05 m"
  },
  "views": {},
  "pairs": []

@@ -5,7 +5,7 @@
  "model": {
   "heights": {
    "bottom": 1.36,
-   "cantrail": 3.23,
+   "cantrail": 3.08,
    "roof": 3.9,
    "window": [
     2.607,
@@ -130,32 +130,659 @@
    ],
    "roof": [
     {
-     "kind": "cover",
-     "x": 2.7,
-     "w": 14.1,
-     "h": 0.03,
-     "grilles": [
-      [
-       2.75,
-       4.85
-      ],
-      [
-       5.9,
-       7.95
-      ],
-      [
-       8.1,
-       10.2
-      ],
-      [
-       10.35,
-       12.5
-      ],
-      [
-       12.95,
-       16.65
-      ]
-     ]
+     "kind": "plate",
+     "x": 2.98,
+     "w": 2.07,
+     "y": [
+      3.3,
+      3.68
+     ],
+     "h": 0.006,
+     "color": "#2B2C2E"
+    },
+    {
+     "kind": "plate",
+     "x": 2.98,
+     "w": 2.07,
+     "y": [
+      3.319,
+      3.345
+     ],
+     "h": 0.014,
+     "color": "#6E7072"
+    },
+    {
+     "kind": "plate",
+     "x": 2.98,
+     "w": 2.07,
+     "y": [
+      3.382,
+      3.408
+     ],
+     "h": 0.014,
+     "color": "#6E7072"
+    },
+    {
+     "kind": "plate",
+     "x": 2.98,
+     "w": 2.07,
+     "y": [
+      3.445,
+      3.471
+     ],
+     "h": 0.014,
+     "color": "#6E7072"
+    },
+    {
+     "kind": "plate",
+     "x": 2.98,
+     "w": 2.07,
+     "y": [
+      3.509,
+      3.535
+     ],
+     "h": 0.014,
+     "color": "#6E7072"
+    },
+    {
+     "kind": "plate",
+     "x": 2.98,
+     "w": 2.07,
+     "y": [
+      3.572,
+      3.598
+     ],
+     "h": 0.014,
+     "color": "#6E7072"
+    },
+    {
+     "kind": "plate",
+     "x": 2.98,
+     "w": 2.07,
+     "y": [
+      3.635,
+      3.661
+     ],
+     "h": 0.014,
+     "color": "#6E7072"
+    },
+    {
+     "kind": "plate",
+     "x": 3.3,
+     "w": 0.05,
+     "y": [
+      3.3,
+      3.68
+     ],
+     "h": 0.018,
+     "color": "#8E9092"
+    },
+    {
+     "kind": "plate",
+     "x": 3.99,
+     "w": 0.05,
+     "y": [
+      3.3,
+      3.68
+     ],
+     "h": 0.018,
+     "color": "#8E9092"
+    },
+    {
+     "kind": "plate",
+     "x": 4.68,
+     "w": 0.05,
+     "y": [
+      3.3,
+      3.68
+     ],
+     "h": 0.018,
+     "color": "#8E9092"
+    },
+    {
+     "kind": "plate",
+     "x": 6.18,
+     "w": 2.11,
+     "y": [
+      3.3,
+      3.68
+     ],
+     "h": 0.006,
+     "color": "#2B2C2E"
+    },
+    {
+     "kind": "plate",
+     "x": 6.18,
+     "w": 2.11,
+     "y": [
+      3.319,
+      3.345
+     ],
+     "h": 0.014,
+     "color": "#6E7072"
+    },
+    {
+     "kind": "plate",
+     "x": 6.18,
+     "w": 2.11,
+     "y": [
+      3.382,
+      3.408
+     ],
+     "h": 0.014,
+     "color": "#6E7072"
+    },
+    {
+     "kind": "plate",
+     "x": 6.18,
+     "w": 2.11,
+     "y": [
+      3.445,
+      3.471
+     ],
+     "h": 0.014,
+     "color": "#6E7072"
+    },
+    {
+     "kind": "plate",
+     "x": 6.18,
+     "w": 2.11,
+     "y": [
+      3.509,
+      3.535
+     ],
+     "h": 0.014,
+     "color": "#6E7072"
+    },
+    {
+     "kind": "plate",
+     "x": 6.18,
+     "w": 2.11,
+     "y": [
+      3.572,
+      3.598
+     ],
+     "h": 0.014,
+     "color": "#6E7072"
+    },
+    {
+     "kind": "plate",
+     "x": 6.18,
+     "w": 2.11,
+     "y": [
+      3.635,
+      3.661
+     ],
+     "h": 0.014,
+     "color": "#6E7072"
+    },
+    {
+     "kind": "plate",
+     "x": 6.507,
+     "w": 0.05,
+     "y": [
+      3.3,
+      3.68
+     ],
+     "h": 0.018,
+     "color": "#8E9092"
+    },
+    {
+     "kind": "plate",
+     "x": 7.21,
+     "w": 0.05,
+     "y": [
+      3.3,
+      3.68
+     ],
+     "h": 0.018,
+     "color": "#8E9092"
+    },
+    {
+     "kind": "plate",
+     "x": 7.913,
+     "w": 0.05,
+     "y": [
+      3.3,
+      3.68
+     ],
+     "h": 0.018,
+     "color": "#8E9092"
+    },
+    {
+     "kind": "plate",
+     "x": 8.53,
+     "w": 2.02,
+     "y": [
+      3.3,
+      3.68
+     ],
+     "h": 0.006,
+     "color": "#2B2C2E"
+    },
+    {
+     "kind": "plate",
+     "x": 8.53,
+     "w": 2.02,
+     "y": [
+      3.319,
+      3.345
+     ],
+     "h": 0.014,
+     "color": "#6E7072"
+    },
+    {
+     "kind": "plate",
+     "x": 8.53,
+     "w": 2.02,
+     "y": [
+      3.382,
+      3.408
+     ],
+     "h": 0.014,
+     "color": "#6E7072"
+    },
+    {
+     "kind": "plate",
+     "x": 8.53,
+     "w": 2.02,
+     "y": [
+      3.445,
+      3.471
+     ],
+     "h": 0.014,
+     "color": "#6E7072"
+    },
+    {
+     "kind": "plate",
+     "x": 8.53,
+     "w": 2.02,
+     "y": [
+      3.509,
+      3.535
+     ],
+     "h": 0.014,
+     "color": "#6E7072"
+    },
+    {
+     "kind": "plate",
+     "x": 8.53,
+     "w": 2.02,
+     "y": [
+      3.572,
+      3.598
+     ],
+     "h": 0.014,
+     "color": "#6E7072"
+    },
+    {
+     "kind": "plate",
+     "x": 8.53,
+     "w": 2.02,
+     "y": [
+      3.635,
+      3.661
+     ],
+     "h": 0.014,
+     "color": "#6E7072"
+    },
+    {
+     "kind": "plate",
+     "x": 8.842,
+     "w": 0.05,
+     "y": [
+      3.3,
+      3.68
+     ],
+     "h": 0.018,
+     "color": "#8E9092"
+    },
+    {
+     "kind": "plate",
+     "x": 9.515,
+     "w": 0.05,
+     "y": [
+      3.3,
+      3.68
+     ],
+     "h": 0.018,
+     "color": "#8E9092"
+    },
+    {
+     "kind": "plate",
+     "x": 10.188,
+     "w": 0.05,
+     "y": [
+      3.3,
+      3.68
+     ],
+     "h": 0.018,
+     "color": "#8E9092"
+    },
+    {
+     "kind": "plate",
+     "x": 10.8,
+     "w": 2.07,
+     "y": [
+      3.3,
+      3.68
+     ],
+     "h": 0.006,
+     "color": "#2B2C2E"
+    },
+    {
+     "kind": "plate",
+     "x": 10.8,
+     "w": 2.07,
+     "y": [
+      3.319,
+      3.345
+     ],
+     "h": 0.014,
+     "color": "#6E7072"
+    },
+    {
+     "kind": "plate",
+     "x": 10.8,
+     "w": 2.07,
+     "y": [
+      3.382,
+      3.408
+     ],
+     "h": 0.014,
+     "color": "#6E7072"
+    },
+    {
+     "kind": "plate",
+     "x": 10.8,
+     "w": 2.07,
+     "y": [
+      3.445,
+      3.471
+     ],
+     "h": 0.014,
+     "color": "#6E7072"
+    },
+    {
+     "kind": "plate",
+     "x": 10.8,
+     "w": 2.07,
+     "y": [
+      3.509,
+      3.535
+     ],
+     "h": 0.014,
+     "color": "#6E7072"
+    },
+    {
+     "kind": "plate",
+     "x": 10.8,
+     "w": 2.07,
+     "y": [
+      3.572,
+      3.598
+     ],
+     "h": 0.014,
+     "color": "#6E7072"
+    },
+    {
+     "kind": "plate",
+     "x": 10.8,
+     "w": 2.07,
+     "y": [
+      3.635,
+      3.661
+     ],
+     "h": 0.014,
+     "color": "#6E7072"
+    },
+    {
+     "kind": "plate",
+     "x": 11.12,
+     "w": 0.05,
+     "y": [
+      3.3,
+      3.68
+     ],
+     "h": 0.018,
+     "color": "#8E9092"
+    },
+    {
+     "kind": "plate",
+     "x": 11.81,
+     "w": 0.05,
+     "y": [
+      3.3,
+      3.68
+     ],
+     "h": 0.018,
+     "color": "#8E9092"
+    },
+    {
+     "kind": "plate",
+     "x": 12.5,
+     "w": 0.05,
+     "y": [
+      3.3,
+      3.68
+     ],
+     "h": 0.018,
+     "color": "#8E9092"
+    },
+    {
+     "kind": "plate",
+     "x": 13.25,
+     "w": 3.8,
+     "y": [
+      3.23,
+      3.95
+     ],
+     "h": 0.01,
+     "color": "#CFCDC7"
+    },
+    {
+     "kind": "plate",
+     "x": 13.37,
+     "w": 0.8,
+     "y": [
+      3.28,
+      3.95
+     ],
+     "h": 0.016,
+     "color": "#2A2622"
+    },
+    {
+     "kind": "plate",
+     "x": 14.29,
+     "w": 0.8,
+     "y": [
+      3.28,
+      3.95
+     ],
+     "h": 0.016,
+     "color": "#2A2622"
+    },
+    {
+     "kind": "plate",
+     "x": 15.21,
+     "w": 0.8,
+     "y": [
+      3.28,
+      3.95
+     ],
+     "h": 0.016,
+     "color": "#2A2622"
+    },
+    {
+     "kind": "plate",
+     "x": 16.13,
+     "w": 0.8,
+     "y": [
+      3.28,
+      3.95
+     ],
+     "h": 0.016,
+     "color": "#2A2622"
+    }
+   ],
+   "hung": [
+    {
+     "kind": "case",
+     "x": 2.32,
+     "w": 0.04,
+     "foot": 0.28,
+     "top": 1.0,
+     "in": 0.08,
+     "color": "#5A534B",
+     "doors": 0,
+     "what": "step frame under the cab door"
+    },
+    {
+     "kind": "case",
+     "x": 2.58,
+     "w": 0.04,
+     "foot": 0.28,
+     "top": 1.0,
+     "in": 0.08,
+     "color": "#5A534B",
+     "doors": 0
+    },
+    {
+     "kind": "rail",
+     "x": 2.32,
+     "w": 0.3,
+     "foot": 0.28,
+     "top": 0.32,
+     "in": 0.06,
+     "color": "#6B6258"
+    },
+    {
+     "kind": "rail",
+     "x": 2.32,
+     "w": 0.3,
+     "foot": 0.64,
+     "top": 0.68,
+     "in": 0.06,
+     "color": "#6B6258"
+    },
+    {
+     "kind": "case",
+     "x": 7.55,
+     "w": 0.45,
+     "foot": 0.46,
+     "top": 0.9,
+     "in": 0.15,
+     "color": "#4E4E50",
+     "doors": 0,
+     "what": "small case (on the other side a white dial with a red rim, 0.16 across, 0.58 up)"
+    },
+    {
+     "kind": "case",
+     "x": 8.0,
+     "w": 1.13,
+     "foot": 0.39,
+     "top": 0.95,
+     "in": 0.08,
+     "color": "#4E4E50",
+     "doors": 1,
+     "what": "battery case, a ledge along its top, small yellow and white triangles at 8.6, 0.8 up"
+    },
+    {
+     "kind": "case",
+     "x": 9.14,
+     "w": 0.41,
+     "foot": 0.44,
+     "top": 0.99,
+     "in": 0.12,
+     "color": "#5A5A5C",
+     "doors": 0
+    },
+    {
+     "kind": "case",
+     "x": 10.24,
+     "w": 1.13,
+     "foot": 0.4,
+     "top": 0.99,
+     "in": 0.08,
+     "color": "#4E4E50",
+     "doors": 1,
+     "what": "battery case, a white label at 10.85 (0.5 to 0.64)"
+    },
+    {
+     "kind": "case",
+     "x": 11.68,
+     "w": 0.1,
+     "foot": 0.72,
+     "top": 1.2,
+     "in": 0.15,
+     "color": "#6E6E6E",
+     "doors": 0
+    },
+    {
+     "kind": "rail",
+     "x": 7.5,
+     "w": 4.15,
+     "foot": 1.2,
+     "top": 1.24,
+     "in": -0.05,
+     "color": "#CFC9BC",
+     "what": "three pale pipes standing out of the left side (57605)"
+    },
+    {
+     "kind": "rail",
+     "x": 7.35,
+     "w": 4.15,
+     "foot": 1.11,
+     "top": 1.15,
+     "in": -0.05,
+     "color": "#CFC9BC"
+    },
+    {
+     "kind": "rail",
+     "x": 7.7,
+     "w": 3.95,
+     "foot": 1.02,
+     "top": 1.06,
+     "in": -0.05,
+     "color": "#CFC9BC"
+    },
+    {
+     "kind": "case",
+     "x": 17.1,
+     "w": 0.04,
+     "foot": 0.28,
+     "top": 1.0,
+     "in": 0.08,
+     "color": "#5A534B",
+     "doors": 0
+    },
+    {
+     "kind": "case",
+     "x": 17.36,
+     "w": 0.04,
+     "foot": 0.28,
+     "top": 1.0,
+     "in": 0.08,
+     "color": "#5A534B",
+     "doors": 0
+    },
+    {
+     "kind": "rail",
+     "x": 17.1,
+     "w": 0.3,
+     "foot": 0.28,
+     "top": 0.32,
+     "in": 0.06,
+     "color": "#6B6258"
+    },
+    {
+     "kind": "rail",
+     "x": 17.1,
+     "w": 0.3,
+     "foot": 0.64,
+     "top": 0.68,
+     "in": 0.06,
+     "color": "#6B6258"
     }
    ]
   },
@@ -1607,8 +2234,8 @@
    "top": 0.75,
    "bottom": 0.24,
    "halfWidth": 1.23,
-   "ahead": -0.4,
-   "sides": -0.55,
+   "ahead": -0.15,
+   "sides": -0.3,
    "rake": 0.12,
    "color": "#EBB412"
   },
@@ -3025,7 +3652,9 @@
   "side": "57604 square on, 3 cm; GWR, plate and panel from 57605",
   "face": "fourteen pairs in 57605, 2 cm",
   "coach": "door and label from 57604's train; its windows by eye",
-  "unsure": "the roof grilles (paint stops at the cantrail), the coach"
+  "unsure": "the roof grilles (paint stops at the cantrail), the coach",
+  "cab.hung": "57604 at Taunton, left; 57605 at Norton Fitzwarren; 57602 at Long Rock (right side), solved, for the sizes. Sure to 0.12 m along, 0.05 m up",
+  "cab.roof": "57602 at Long Rock, right, solved (Long-Rock-GWR-57602-in-the-sidings.JPG); 57605 at Norton Fitzwarren and 57604 at Taunton, left, for the same on the side we show. Sure to 0.12 m along, 0.03 m up (its heights above 1.36 scaled by 0.944 so that the crown is 3.9)"
  },
  "views": {},
  "pairs": []

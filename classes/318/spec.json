@@ -12,7 +12,7 @@
  },
  "model": {
   "heights": {
-   "bottom": 1.12,
+   "bottom": 0.98,
    "cantrail": 3.14,
    "roof": 3.774,
    "window": [
@@ -101,8 +101,8 @@
     ]
    ],
    "bogies": [
-    2.165,
-    16.335
+    2.89,
+    17.06
    ],
    "under": [
     [
@@ -215,6 +215,133 @@
      "h": 0.2,
      "color": "#15161A"
     }
+   ],
+   "hung": [
+    {
+     "kind": "drum",
+     "x": 4.85,
+     "w": 0.7,
+     "foot": 0.52,
+     "top": 0.9,
+     "in": 0.35,
+     "color": "#5F574E",
+     "what": "a round tank’s end behind the bogie"
+    },
+    {
+     "kind": "case",
+     "x": 6.55,
+     "w": 0.35,
+     "foot": 0.8,
+     "top": 0.92,
+     "in": 0.35,
+     "color": "#3F3C39",
+     "doors": 0
+    },
+    {
+     "kind": "tank",
+     "x": 7.45,
+     "w": 1.1,
+     "foot": 0.5,
+     "top": 0.92,
+     "in": 0.3,
+     "color": "#3F3C39",
+     "what": "a dark cylinder along"
+    },
+    {
+     "kind": "case",
+     "x": 8.65,
+     "w": 0.55,
+     "foot": 0.55,
+     "top": 0.85,
+     "in": 0.3,
+     "color": "#75685A",
+     "doors": 0,
+     "what": "small, brown"
+    },
+    {
+     "kind": "tank",
+     "x": 9.55,
+     "w": 1.5,
+     "foot": 0.41,
+     "top": 0.92,
+     "in": 0.28,
+     "color": "#3F3C39",
+     "what": "the biggest thing: a fat dark cylinder"
+    },
+    {
+     "kind": "case",
+     "x": 12.4,
+     "w": 0.65,
+     "foot": 0.5,
+     "top": 0.9,
+     "in": 0.3,
+     "color": "#6A5F52",
+     "doors": 0
+    },
+    {
+     "kind": "rail",
+     "x": 13.1,
+     "w": 1.2,
+     "foot": 0.5,
+     "top": 0.9,
+     "in": 0.4,
+     "what": "small gear"
+    }
+   ],
+   "roof": [
+    {
+     "kind": "plate",
+     "x": 2.2,
+     "w": 17.43,
+     "z": [
+      0.275,
+      0.325
+     ],
+     "h": 0.025
+    },
+    {
+     "kind": "plate",
+     "x": 2.2,
+     "w": 17.43,
+     "z": [
+      0.525,
+      0.575
+     ],
+     "h": 0.025
+    },
+    {
+     "kind": "plate",
+     "x": 2.2,
+     "w": 17.43,
+     "z": [
+      0.775,
+      0.825
+     ],
+     "h": 0.025
+    },
+    {
+     "kind": "plate",
+     "x": 2.2,
+     "w": 17.43,
+     "z": [
+      0.975,
+      1.025
+     ],
+     "h": 0.025
+    },
+    {
+     "kind": "block",
+     "x": 2.6,
+     "w": 0.4,
+     "z": [
+      -0.2,
+      0.2
+     ],
+     "h": 0.09,
+     "near": true,
+     "lean": 0.03,
+     "color": "#222325"
+    }
    ]
   },
   "next": {
@@ -321,7 +448,49 @@
      ]
     ],
     "split": true
-   }
+   },
+   "roof": [
+    {
+     "kind": "plate",
+     "x": 0.15,
+     "w": 19.57,
+     "z": [
+      0.275,
+      0.325
+     ],
+     "h": 0.025
+    },
+    {
+     "kind": "plate",
+     "x": 0.15,
+     "w": 19.57,
+     "z": [
+      0.525,
+      0.575
+     ],
+     "h": 0.025
+    },
+    {
+     "kind": "plate",
+     "x": 0.15,
+     "w": 19.57,
+     "z": [
+      0.775,
+      0.825
+     ],
+     "h": 0.025
+    },
+    {
+     "kind": "plate",
+     "x": 0.15,
+     "w": 19.57,
+     "z": [
+      0.975,
+      1.025
+     ],
+     "h": 0.025
+    }
+   ]
   },
   "nose": {
    "profile": [
@@ -932,11 +1101,11 @@
      "points": [
       [
        2.7,
-       1.12
+       0.95
       ],
       [
        4.0,
-       1.12
+       0.95
       ],
       [
        1.7,
@@ -989,7 +1158,9 @@
   "face.screens[1]": "Gangway door glass 0.87 m wide (330 px at p254's 378.6 px/m across) and its top 13 px (3 cm) below the windscreens' tops on p254: 2.284..3.32 m; p265's camera also put the old 3.21 m top 7 cm low.",
   "face.gangway": "No `gangway`: on this pipeline a face gangway door gets a 0.2 m studded rubber surround (pipeline/blender/body.py), which the 318's flush gangway door has none of (p254, p258, p265). The door is the yellow of the panel, its edges the seam in `lines` (bottom 1.13, 2 cm above the yellow's lower edge).",
   "face.number": "On the near side (image right on p254, p258, p265, where the close view puts m < 0): centre 352 px right of the face centre on p254 (0.93 m at 378.6 px/m), 0.44 m under the yellow's top, letters 45 px (0.11 m) high.",
-  "liveries.SR.branding": "The ScotRail logo (logos/SR.svg: saltire of dots, 'ScotRail', 'Scotland's Railway'; the bodyside vinyl is the same layout in one colour, a trace off p258 squared up gives an ink box of aspect 2.96 against the artwork's 2.89), between doors 1 and 2 below the windows, saltire towards the cab on the near side (p258) and turned round on the far side (p304, on the 320). Cab car: its extremes on p258 through the bodyside homography (window-frame corners, rms 3 px) run 8.96..11.25 m, so 2.29 m wide, centre x 10.10; 'ScotRail' 1.33..1.74 m, centre y 1.53. The lettering reads 0.41 m tall, and the saltire 0.86-0.95 m tall (p258 trace squared up; its faint end dots read short): 0.90 m high, with `width` 2.29 because the vinyl is squatter than the artwork (aspect 2.54 against 2.89; the lettering 0.34 m at that height against 0.41 read). A trace from a side-on photo would settle it (none on Commons; p258's is too foreshortened to trace cleanly). Second car: carried mid-car too (p304, on the 320's MSO and TSO), placed in the middle of the gap between its doors at the same height; not measured. Colour: the white of the saltire dots (p258: lettering 198,201,204 beside the cab dots 214,219,223)."
+  "liveries.SR.branding": "The ScotRail logo (logos/SR.svg: saltire of dots, 'ScotRail', 'Scotland's Railway'; the bodyside vinyl is the same layout in one colour, a trace off p258 squared up gives an ink box of aspect 2.96 against the artwork's 2.89), between doors 1 and 2 below the windows, saltire towards the cab on the near side (p258) and turned round on the far side (p304, on the 320). Cab car: its extremes on p258 through the bodyside homography (window-frame corners, rms 3 px) run 8.96..11.25 m, so 2.29 m wide, centre x 10.10; 'ScotRail' 1.33..1.74 m, centre y 1.53. The lettering reads 0.41 m tall, and the saltire 0.86-0.95 m tall (p258 trace squared up; its faint end dots read short): 0.90 m high, with `width` 2.29 because the vinyl is squatter than the artwork (aspect 2.54 against 2.89; the lettering 0.34 m at that height against 0.41 read). A trace from a side-on photo would settle it (none on Commons; p258's is too foreshortened to trace cleanly). Second car: carried mid-car too (p304, on the 320's MSO and TSO), placed in the middle of the gap between its doors at the same height; not measured. Colour: the white of the saltire dots (p258: lettering 198,201,204 beside the cab dots 214,219,223).",
+  "cab.hung": "Shields-Scotrail-320309.JPG (the 320’s; the same driving trailer underneath). Sure to not measured on a 318",
+  "cab.roof": "318258 at Glasgow Central; 318265 at Dalmuir. Sure to 0.3 m along"
  },
  "views": {
   "match-p265": {

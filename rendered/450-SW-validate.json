@@ -3,13 +3,13 @@
   "check": "corners",
   "name": "every outline",
   "ok": true,
-  "detail": "269 outlines, 42020 points, none turning more than 20° at a point"
+  "detail": "269 outlines, 41555 points, none turning more than 20° at a point"
  },
  {
   "check": "smooth edges",
   "name": "every paint edge",
   "ok": true,
-  "detail": "47 paint edges faired; the worst wobble 0.78 mm (limit 0.8), face dark at (1.26, 3.17)"
+  "detail": "47 paint edges faired; the worst wobble 0.72 mm (limit 0.8), face dark at (1.30, 3.03)"
  },
  {
   "check": "bodyside",
@@ -21,13 +21,13 @@
   "check": "containment",
   "name": "windscreen in its frame",
   "ok": true,
-  "detail": "closest 20.8 mm to its parent's edge (margin 8 mm)"
+  "detail": "closest 21.5 mm to its parent's edge (margin 8 mm)"
  },
  {
   "check": "containment",
   "name": "windscreen in its frame",
   "ok": true,
-  "detail": "closest 20.7 mm to its parent's edge (margin 8 mm)"
+  "detail": "closest 21.1 mm to its parent's edge (margin 8 mm)"
  },
  {
   "check": "containment",
@@ -111,7 +111,7 @@
   "check": "plough",
   "name": "snowplough",
   "ok": true,
-  "detail": "2.30 m wide, 0.20-0.50 m up, point 0.10 m ahead of the face"
+  "detail": "2.30 m wide, 0.30-0.56 m up, point 0.10 m ahead of the face"
  },
  {
   "check": "gaps",
@@ -123,7 +123,7 @@
   "check": "branding",
   "name": "logo-0-SW-roundel.svg",
   "ok": true,
-  "detail": "3126 faces on the near and far side, 0.765 x 0.810 m"
+  "detail": "3126 faces on the near and far side, 0.677 x 0.717 m"
  },
  {
   "check": "branding",
@@ -141,7 +141,7 @@
   "check": "branding",
   "name": "logo-3-SW-roundel-navy.svg",
   "ok": true,
-  "detail": "3126 faces on the near and far side, 1.369 x 1.450 m"
+  "detail": "3126 faces on the near and far side, 1.212 x 1.283 m"
  },
  {
   "check": "branding",
@@ -165,18 +165,18 @@
   "check": "look",
   "name": "whites keep their shading",
   "ok": true,
-  "detail": "0.5% of the train is plain white (limit 8%)"
+  "detail": "0.4% of the train is plain white (limit 8%)"
  },
  {
   "check": "look",
   "name": "the outline shows on black",
   "ok": true,
-  "detail": "the roofline's median brightness is 160 of 255 (at least 40)"
+  "detail": "the roofline's median brightness is 162 of 255 (at least 40)"
  },
  {
   "check": "look",
   "name": "the train is clear of the frame",
   "ok": true,
-  "detail": "23 px over it, 26 px under it (at least 10)"
+  "detail": "24 px over it, 27 px under it (at least 10)"
  }
 ]

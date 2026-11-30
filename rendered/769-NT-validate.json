@@ -3,13 +3,13 @@
   "check": "corners",
   "name": "every outline",
   "ok": true,
-  "detail": "208 outlines, 32931 points, none turning more than 20° at a point"
+  "detail": "208 outlines, 32962 points, none turning more than 20° at a point"
  },
  {
   "check": "smooth edges",
   "name": "every paint edge",
   "ok": true,
-  "detail": "14 paint edges faired; the worst wobble 0.25 mm (limit 0.8), livery shape at (3.45, 1.10)"
+  "detail": "14 paint edges faired; the worst wobble 0.26 mm (limit 0.8), livery shape at (2.98, 0.95)"
  },
  {
   "check": "bodyside",
@@ -105,31 +105,31 @@
   "check": "branding",
   "name": "logo-0-NT-n-orange.svg",
   "ok": true,
-  "detail": "490 faces on the near and far side, 0.390 x 0.390 m"
+  "detail": "2526 faces on the near and far side, 0.390 x 0.390 m"
  },
  {
   "check": "branding",
   "name": "logo-1-NT-n-teal.svg",
   "ok": true,
-  "detail": "490 faces on the near and far side, 0.520 x 0.520 m"
+  "detail": "2526 faces on the near and far side, 0.520 x 0.520 m"
  },
  {
   "check": "branding",
   "name": "logo-2-NT-n-purple.svg",
   "ok": true,
-  "detail": "490 faces on the near and far side, 0.256 x 0.256 m"
+  "detail": "2526 faces on the near and far side, 0.256 x 0.256 m"
  },
  {
   "check": "branding",
   "name": "logo-3-NT.svg",
   "ok": true,
-  "detail": "1805 faces on the near and far side, 2.648 x 0.650 m"
+  "detail": "6584 faces on the near and far side, 2.648 x 0.650 m"
  },
  {
   "check": "branding",
   "name": "logo-4-NT.svg",
   "ok": true,
-  "detail": "1805 faces on the near and far side, 2.648 x 0.650 m"
+  "detail": "6584 faces on the near and far side, 2.648 x 0.650 m"
  },
  {
   "check": "branding",
@@ -201,12 +201,12 @@
   "check": "look",
   "name": "the outline shows on black",
   "ok": true,
-  "detail": "the roofline's median brightness is 137 of 255 (at least 40)"
+  "detail": "the roofline's median brightness is 117 of 255 (at least 40)"
  },
  {
   "check": "look",
   "name": "the train is clear of the frame",
   "ok": true,
-  "detail": "22 px over it, 26 px under it (at least 10)"
+  "detail": "21 px over it, 26 px under it (at least 10)"
  }
 ]

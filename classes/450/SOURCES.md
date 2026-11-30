@@ -16,3 +16,8 @@ redistribution; the rest are listed for reference only.
 | [450044, Southampton Central, May 8th 2026.jpg](https://commons.wikimedia.org/wiki/File:450044,_Southampton_Central,_May_8th_2026.jpg) | Southsea_Matt | CC BY-SA 4.0 | yes |
 | [450023, 450063 & 450093, Aldershot, April 7th 2026.jpg](https://commons.wikimedia.org/wiki/File:450023,_450063_%26_450093,_Aldershot,_April_7th_2026.jpg) | Southsea_Matt | CC BY-SA 4.0 | yes |
 | [450111 & 450008, Ewell West, February 2nd 2026.jpg](https://commons.wikimedia.org/wiki/File:450111_%26_450008,_Ewell_West,_February_2nd_2026.jpg) | Southsea_Matt | CC BY-SA 4.0 | yes |
+| [SWR 450044 bogie detail (63644).JPG](https://commons.wikimedia.org/wiki/File:SWR_450044_bogie_detail_(63644).JPG) | Geof Sheppard | CC BY-SA 4.0 | no |
+| [Lymington Town Level Crossing - SWR 450037 down train.JPG](https://commons.wikimedia.org/wiki/File:Lymington_Town_Level_Crossing_-_SWR_450037_down_train.JPG) | Geof Sheppard | CC BY-SA 4.0 | no |
+| [Lymington Town - SWR 450037 leaving for the pier.JPG](https://commons.wikimedia.org/wiki/File:Lymington_Town_-_SWR_450037_leaving_for_the_pier.JPG) | Geof Sheppard | CC BY-SA 4.0 | no |
+| [Botley - SWR 450033 London Waterloo service.JPG](https://commons.wikimedia.org/wiki/File:Botley_-_SWR_450033_London_Waterloo_service.JPG) | Geof Sheppard | CC BY-SA 4.0 | no |
+| [Fratton TCD - SWR 450120, 450555 and 450012.JPG](https://commons.wikimedia.org/wiki/File:Fratton_TCD_-_SWR_450120,_450555_and_450012.JPG) | Geof Sheppard | CC BY-SA 4.0 | no |

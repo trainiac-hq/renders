@@ -3,13 +3,13 @@
   "check": "corners",
   "name": "every outline",
   "ok": true,
-  "detail": "228 outlines, 20147 points, none turning more than 20° at a point"
+  "detail": "228 outlines, 19831 points, none turning more than 20° at a point"
  },
  {
   "check": "smooth edges",
   "name": "every paint edge",
   "ok": true,
-  "detail": "12 paint edges faired; the worst wobble 0.80 mm (limit 0.8), livery shape at (3.00, 2.85)"
+  "detail": "12 paint edges faired; the worst wobble 0.80 mm (limit 0.8), livery shape at (2.71, 2.84)"
  },
  {
   "check": "bodyside",
@@ -33,7 +33,7 @@
   "check": "containment",
   "name": "door window in its door",
   "ok": true,
-  "detail": "closest 200.0 mm to its parent's edge (margin 40 mm)"
+  "detail": "closest 177.0 mm to its parent's edge (margin 40 mm)"
  },
  {
   "check": "containment",
@@ -117,7 +117,7 @@
   "check": "branding",
   "name": "logo-0-SR.svg",
   "ok": true,
-  "detail": "17487 faces on the near and far side, 1.910 x 0.660 m"
+  "detail": "17487 faces on the near and far side, 1.690 x 0.584 m"
  },
  {
   "check": "branding",
@@ -141,18 +141,18 @@
   "check": "look",
   "name": "whites keep their shading",
   "ok": true,
-  "detail": "0.7% of the train is plain white (limit 8%)"
+  "detail": "0.5% of the train is plain white (limit 8%)"
  },
  {
   "check": "look",
   "name": "the outline shows on black",
   "ok": true,
-  "detail": "the roofline's median brightness is 137 of 255 (at least 40)"
+  "detail": "the roofline's median brightness is 140 of 255 (at least 40)"
  },
  {
   "check": "look",
   "name": "the train is clear of the frame",
   "ok": true,
-  "detail": "16 px over it, 18 px under it (at least 10)"
+  "detail": "18 px over it, 21 px under it (at least 10)"
  }
 ]

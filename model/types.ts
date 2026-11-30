@@ -3,6 +3,7 @@
 // top of the rail. A third element of 1 marks a sharp corner: everything
 // else is drawn as a smooth curve through the points.
 
+import type { BogieShape } from './bogies';
 import type { Gear } from './gear';
 
 export type Pt = readonly [number, number] | readonly [number, number, 1];
@@ -264,7 +265,15 @@ export type RoofItem =
   /** `x` is its front edge; `h` how far it stands above the roof's line (0.17 m unless measured). */
   | { kind: 'pod' | 'exhaust' | 'dome'; x: number; w: number; h?: number }
   /** A casing along the middle of the roof, `h` over its crown, with rows of slots low on its sides and grilles flush with its top, each [from, to] along the car. */
-  | { kind: 'cover'; x: number; w: number; h: number; slots?: (readonly [number, number])[]; grilles?: (readonly [number, number])[] };
+  | { kind: 'cover'; x: number; w: number; h: number; slots?: (readonly [number, number])[]; grilles?: (readonly [number, number])[] }
+  /** A plate lying on the roof's curve, from `z[0]` to `z[1]` out from the centre line (or between the heights `y`, on its shoulder), `h` thick; on both sides unless `near`. */
+  | { kind: 'plate'; x: number; w: number; z?: readonly [number, number]; y?: readonly [number, number]; h: number; color?: string; near?: boolean }
+  /** A box there, its top `h` above the crown (below it, where `h` is less than nothing), its ends leaning in by `lean`, or each by its own (`ends`). */
+  | { kind: 'block'; x: number; w: number; z: readonly [number, number]; h: number; color?: string; near?: boolean; lean?: number; ends?: readonly [number, number] }
+  /** A round one (a ventilator, an aerial's foot), `w` across, `z` out from the centre line on the near side, its top `h` above the roof beneath it; `ribbed`, an insulator. */
+  | { kind: 'drum'; x: number; w: number; z: number; h: number; color?: string; ribbed?: boolean }
+  /** A cable along the train, `w` long, `h` above the crown. */
+  | { kind: 'wire'; x: number; w: number; z: number; h: number };
 
 /**
  * A fitting modelled on its own, placed in metres on its car: x back from
@@ -289,6 +298,42 @@ export type Part = { color: string; sides?: 'both' | 'near' | 'far' | 'across' }
   | { disc: readonly [x: number, y: number, z: number]; r: number; depth: number; faces: 'side' | 'front' }
 );
 
+/**
+ * One thing hung under the floor, as measured on photographs: `x` is its
+ * front, back from its car's, `foot` and `top` are up from the rail (`top`
+ * the bodyside's lower edge where it isn't said), `in` how far inside the
+ * bodyside its face stands. What its face is: doors (`case`, as many as
+ * `doors` says, 0 for one plain face), level slats (`louvres`), upright fins,
+ * a grille in a frame (`mesh`); or no case at all: a cylinder along the car
+ * (`tank`, `silencer`) or across it (`drum`), an engine on its raft, a beam
+ * with nothing behind it (`rail`), a panel at the side (`panel`), or the
+ * panels that hide it all (`skirt`), with their joints, their groups of slats
+ * (`vents`) and their wire meshes (`mesh`), each [from, to, foot, top].
+ */
+export type Hung = {
+  kind: 'case' | 'louvres' | 'fins' | 'mesh' | 'tank' | 'drum' | 'engine' | 'silencer' | 'rail' | 'panel' | 'skirt';
+  x: number;
+  w: number;
+  foot: number;
+  top?: number;
+  in?: number;
+  /** A hex, or a livery's part by name; the underframe's own unless it says. */
+  color?: string;
+  doors?: number;
+  /** How much of its lower outer edge is cut back, and how much further in its face stands at its foot than at its top. */
+  chamfer?: number;
+  lean?: number;
+  /** A skirt that leans in as a curve, steeper towards its foot. */
+  curved?: boolean;
+  joints?: number[];
+  vents?: (readonly [number, number, number, number])[];
+  mesh?: (readonly [number, number, number, number])[];
+  /** Notches along a skirt's foot that its catches sit in. */
+  notches?: { at: number[]; w: number; h: number; color: string };
+  /** What it is, for whoever reads the spec. */
+  what?: string;
+};
+
 export type Car = {
   length: number;
   doors: Door[];
@@ -300,7 +345,7 @@ export type Car = {
   /** Its bogies carry current collector shoes over an outside rail (the `underground` bogie). */
   shoegear?: boolean;
   /** Its wheels and bogies where they aren't the leading car's: the coach behind a locomotive. */
-  running?: { wheel?: number; wheelbase?: number; bogie?: string };
+  running?: { wheel?: number; wheelbase?: number; bogie?: string; shape?: BogieShape };
   roof?: RoofItem[];
   /**
    * Windows that open at the top: the bar between the fixed pane and the
@@ -320,6 +365,8 @@ export type Car = {
   skirt?: { joints: number[]; vents: (readonly [number, number, number, number])[]; foot?: number; notches?: { at: number[]; w: number; h: number; color: string } };
   /** Equipment wells, [from, to]: the roof drops to `heights.well` there, easing down over half a metre either side. */
   wells?: (readonly [number, number])[];
+  /** The roof's height along the car where it rises and falls along its length (a nose's hump, a casing that is one skin with the roof): a smooth line through [x, y], from its front to its end. It takes the place of `wells`. */
+  crown?: readonly (readonly [number, number])[];
   /**
    * Rounded housings standing out of both sides (a door camera's, say): the
    * middle of each, how long, high and far out, and its colour, a hex or a
@@ -332,6 +379,12 @@ export type Car = {
   under?: (readonly [number, number])[];
   /** Cases under the floor that stand out, as measured, beside whatever `under` draws: where each starts, how long and deep it is, and its colour if it isn't the underframe's. */
   cases?: { x: number; w: number; h: number; color?: string }[];
+  /** All that hangs under its floor, thing by thing as measured: `under` and `cases` aren't drawn then. */
+  hung?: Hung[];
+  /** Nothing is seen below its sides. */
+  bare?: boolean;
+  /** Nothing lies behind what hangs under it: one sees through. */
+  open?: boolean;
   /** A loco or power car with no passenger windows: louvres instead. */
   louvres?: (readonly [number, number])[];
   /** Fittings of its own: steps, rails, sole bars, equipment cases where measured. */
@@ -434,6 +487,8 @@ export type ClassArt = {
   doorRecess?: number;
   /** What the rendered art needs that a side view can't say. */
   form?: Form;
+  /** Its seats stand along its sides (model/saloon.ts fills this by class), so that none show through its windows. */
+  along?: boolean;
   /** Bogie and coupler types (model/gear.ts); the shared table `GEAR` fills this by class. */
   gear?: Gear;
   /** A snowplough under the front, measured per class (off unless given). */
@@ -637,6 +692,8 @@ export type Livery = {
    * this colour, over the livery's shapes, stopping short of the doors.
    */
   ribbon?: string;
+  /** How far the ribbon stands above and below the glass, and its corners' radius, where they're not the usual. */
+  ribbonEdge?: { margin: number; radius: number };
   /** Where the window band starts on the leading car, when not just ahead of the first window. */
   windowBandFrom?: number;
   /** Door leaves, when they differ from the bodyside. */

@@ -3,13 +3,13 @@
   "check": "corners",
   "name": "every outline",
   "ok": true,
-  "detail": "314 outlines, 36339 points, none turning more than 20° at a point"
+  "detail": "317 outlines, 37719 points, none turning more than 20° at a point"
  },
  {
   "check": "smooth edges",
   "name": "every paint edge",
   "ok": true,
-  "detail": "56 paint edges faired; the worst wobble 0.78 mm (limit 0.8), front panel at (-0.80, 1.52)"
+  "detail": "59 paint edges faired; the worst wobble 0.78 mm (limit 0.8), front panel at (-0.80, 1.52)"
  },
  {
   "check": "bodyside",
@@ -117,19 +117,19 @@
   "check": "branding",
   "name": "logo-0-XC.svg",
   "ok": true,
-  "detail": "4740 faces on the near and far side, 2.376 x 0.410 m"
+  "detail": "15223 faces on the near and far side, 2.376 x 0.410 m"
  },
  {
   "check": "branding",
   "name": "logo-1-XC-web.svg",
   "ok": true,
-  "detail": "6975 faces on the near and far side, 2.647 x 0.217 m"
+  "detail": "32003 faces on the near and far side, 2.647 x 0.217 m"
  },
  {
   "check": "branding",
   "name": "logo-2-XC-web.svg",
   "ok": true,
-  "detail": "6975 faces on the near and far side, 2.647 x 0.217 m"
+  "detail": "32003 faces on the near and far side, 2.647 x 0.217 m"
  },
  {
   "check": "branding",
@@ -159,12 +159,12 @@
   "check": "look",
   "name": "the outline shows on black",
   "ok": true,
-  "detail": "the roofline's median brightness is 168 of 255 (at least 40)"
+  "detail": "the roofline's median brightness is 166 of 255 (at least 40)"
  },
  {
   "check": "look",
   "name": "the train is clear of the frame",
   "ok": true,
-  "detail": "29 px over it, 35 px under it (at least 10)"
+  "detail": "27 px over it, 36 px under it (at least 10)"
  }
 ]

@@ -155,6 +155,15 @@ shared) or add one, with the Blender builder beside the others
 `pipeline/blender/body.py`). `landmarks.py` reads the axle-end covers'
 offset from the type, so camera matches stay right.
 
+A bogie whose side has been measured is a file of its own,
+`model/bogies/<name>.json`: the outline of its frame, its axleboxes,
+springs, dampers and whatever else shows, in metres from its middle
+(`BogieShape` in `model/bogies.ts`, which also says which classes run on
+which). A square-on photograph of a standing train is enough for one. The
+builder (`measured` in `pipeline/blender/gear.py`) draws it out to each
+class's wheelbase and wheels, and turns it round for a car's second bogie.
+The generic ones are for the classes that have none.
+
 ## The small things on the sides
 
 Only what a photograph shows, where it shows it: somebody who rides the
@@ -174,8 +183,19 @@ train would see a guess.
 - `joints` and `ribs`: creases along the bodyside and ribs along the roof,
   by their heights; `doorSeal`: black rubber round the doors, where it's
   wide enough to see;
+- `cab.hung` and `next.hung`: what hangs under the floor, as measured: each
+  thing's place and size, how far in its face stands, and what it shows
+  (lids, louvres, fins, a mesh, a tank, an engine, a skirt and its joints).
+  Without it there's a generic row of cases;
 - `cab.cases` and `next.cases`: cases under the floor that stand out by
-  their colour or size;
+  their colour or size, on a class whose kit isn't measured;
+- roof items of kind `plate` (a lid, a slot or a grille that follows the
+  roof's curve, between two heights `y` or two places across it `z`),
+  `block` (a box standing on it) and `drum` (a round one);
+- `cab.crown`: the roof's own line along the car, where a nose's hump or a
+  casing is one skin with it;
+- `model/saloon.ts`: the classes whose seats stand along the sides, so that
+  none show over the windows' sills;
 - a roof item of kind `cover`: a casing along the roof with slots low on
   its sides; a unit less than 8 cm high (`pod` with a small `h`) lies on the
   roof's curve in `roofKit`'s colour, with slots on its shoulders;

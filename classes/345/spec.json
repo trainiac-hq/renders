@@ -131,21 +131,303 @@
     ]
    ],
    "bogies": [
-    4.4,
+    4.15,
     20.4
    ],
    "roof": [
     {
-     "kind": "pod",
-     "x": 3.59,
-     "w": 2.1,
-     "h": 0.02
+     "kind": "plate",
+     "x": 2.0,
+     "w": 0.93,
+     "z": [
+      -0.75,
+      0.75
+     ],
+     "h": 0.06,
+     "near": true
     },
     {
-     "kind": "pod",
-     "x": 9.89,
-     "w": 4.95,
-     "h": 0.02
+     "kind": "drum",
+     "x": 3.05,
+     "w": 0.2,
+     "z": 0,
+     "h": 0.045
+    },
+    {
+     "kind": "plate",
+     "x": 3.4,
+     "w": 2.37,
+     "z": [
+      -0.96,
+      0.96
+     ],
+     "h": 0.012,
+     "near": true,
+     "color": "#B4B7B8"
+    },
+    {
+     "kind": "plate",
+     "x": 3.53,
+     "w": 2.11,
+     "z": [
+      -0.92,
+      0.92
+     ],
+     "h": 0.062,
+     "near": true
+    },
+    {
+     "kind": "plate",
+     "x": 3.45,
+     "w": 2.27,
+     "z": [
+      -0.93,
+      0.93
+     ],
+     "h": 0.031,
+     "near": true
+    },
+    {
+     "kind": "plate",
+     "x": 3.85,
+     "w": 0.32,
+     "z": [
+      0.915,
+      0.936
+     ],
+     "h": 0.034,
+     "color": "#2A2C2D"
+    },
+    {
+     "kind": "plate",
+     "x": 4.5,
+     "w": 0.16,
+     "z": [
+      0.915,
+      0.936
+     ],
+     "h": 0.034,
+     "color": "#2A2C2D"
+    },
+    {
+     "kind": "plate",
+     "x": 5.4,
+     "w": 0.2,
+     "z": [
+      0.915,
+      0.936
+     ],
+     "h": 0.034,
+     "color": "#2A2C2D"
+    },
+    {
+     "kind": "plate",
+     "x": 4.76,
+     "w": 0.46,
+     "z": [
+      0.25,
+      0.62
+     ],
+     "h": 0.066,
+     "near": true,
+     "color": "#8D9193"
+    },
+    {
+     "kind": "drum",
+     "x": 6.5,
+     "w": 0.26,
+     "z": 0,
+     "h": 0.045
+    },
+    {
+     "kind": "drum",
+     "x": 8.78,
+     "w": 0.26,
+     "z": 0,
+     "h": 0.045
+    },
+    {
+     "kind": "plate",
+     "x": 9.75,
+     "w": 5.3,
+     "z": [
+      -0.96,
+      0.96
+     ],
+     "h": 0.012,
+     "near": true,
+     "color": "#B4B7B8"
+    },
+    {
+     "kind": "plate",
+     "x": 9.88,
+     "w": 5.04,
+     "z": [
+      -0.92,
+      0.92
+     ],
+     "h": 0.062,
+     "near": true
+    },
+    {
+     "kind": "plate",
+     "x": 9.8,
+     "w": 5.2,
+     "z": [
+      -0.93,
+      0.93
+     ],
+     "h": 0.031,
+     "near": true
+    },
+    {
+     "kind": "plate",
+     "x": 10.15,
+     "w": 0.2,
+     "z": [
+      0.915,
+      0.936
+     ],
+     "h": 0.034,
+     "color": "#2A2C2D"
+    },
+    {
+     "kind": "plate",
+     "x": 10.75,
+     "w": 0.2,
+     "z": [
+      0.915,
+      0.936
+     ],
+     "h": 0.034,
+     "color": "#2A2C2D"
+    },
+    {
+     "kind": "plate",
+     "x": 11.4,
+     "w": 0.2,
+     "z": [
+      0.915,
+      0.936
+     ],
+     "h": 0.034,
+     "color": "#2A2C2D"
+    },
+    {
+     "kind": "plate",
+     "x": 12.1,
+     "w": 0.2,
+     "z": [
+      0.915,
+      0.936
+     ],
+     "h": 0.034,
+     "color": "#2A2C2D"
+    },
+    {
+     "kind": "plate",
+     "x": 12.8,
+     "w": 0.2,
+     "z": [
+      0.915,
+      0.936
+     ],
+     "h": 0.034,
+     "color": "#2A2C2D"
+    },
+    {
+     "kind": "plate",
+     "x": 13.55,
+     "w": 0.2,
+     "z": [
+      0.915,
+      0.936
+     ],
+     "h": 0.034,
+     "color": "#2A2C2D"
+    },
+    {
+     "kind": "plate",
+     "x": 14.2,
+     "w": 0.2,
+     "z": [
+      0.915,
+      0.936
+     ],
+     "h": 0.034,
+     "color": "#2A2C2D"
+    },
+    {
+     "kind": "plate",
+     "x": 12.5,
+     "w": 0.9,
+     "z": [
+      0.25,
+      0.62
+     ],
+     "h": 0.066,
+     "near": true,
+     "color": "#8D9193"
+    },
+    {
+     "kind": "plate",
+     "x": 13.75,
+     "w": 0.85,
+     "z": [
+      0.25,
+      0.62
+     ],
+     "h": 0.066,
+     "near": true,
+     "color": "#8D9193"
+    },
+    {
+     "kind": "plate",
+     "x": 3.56,
+     "w": 0.08,
+     "y": [
+      3.445,
+      3.5
+     ],
+     "h": 0.004,
+     "near": true,
+     "color": "#1C1D1E"
+    },
+    {
+     "kind": "plate",
+     "x": 5.51,
+     "w": 0.08,
+     "y": [
+      3.445,
+      3.5
+     ],
+     "h": 0.004,
+     "near": true,
+     "color": "#1C1D1E"
+    },
+    {
+     "kind": "plate",
+     "x": 10.26,
+     "w": 0.08,
+     "y": [
+      3.445,
+      3.5
+     ],
+     "h": 0.004,
+     "near": true,
+     "color": "#1C1D1E"
+    },
+    {
+     "kind": "plate",
+     "x": 14.36,
+     "w": 0.08,
+     "y": [
+      3.445,
+      3.5
+     ],
+     "h": 0.004,
+     "near": true,
+     "color": "#1C1D1E"
     }
    ],
    "under": [
@@ -404,6 +686,132 @@
      "out": 0.04,
      "color": "#B4B6B8"
     }
+   ],
+   "hung": [
+    {
+     "kind": "rail",
+     "x": 1.9,
+     "w": 0.55,
+     "foot": 0.22,
+     "top": 0.82,
+     "in": 0.15,
+     "color": "#3F3F41",
+     "what": "the cab’s steps: a dark frame with three treads (0.28, 0.5, 0.72) under the cab door"
+    },
+    {
+     "kind": "case",
+     "x": 5.7,
+     "w": 0.45,
+     "foot": 0.34,
+     "top": 0.8,
+     "in": 0.35,
+     "color": "#3A3A3C",
+     "doors": 0
+    },
+    {
+     "kind": "drum",
+     "x": 6.15,
+     "w": 0.25,
+     "foot": 0.38,
+     "top": 0.7,
+     "in": 0.2,
+     "color": "#8E9094",
+     "what": "an upright light-grey cylinder 0.25 wide (a reservoir on end)"
+    },
+    {
+     "kind": "case",
+     "x": 6.4,
+     "w": 0.5,
+     "foot": 0.25,
+     "top": 0.82,
+     "in": 0.15,
+     "color": "#2E2E30",
+     "doors": 0,
+     "what": "black case, three small white labels one over the other at 6.58"
+    },
+    {
+     "kind": "rail",
+     "x": 6.85,
+     "w": 0.5,
+     "foot": 0.6,
+     "top": 0.95,
+     "in": 0.2,
+     "color": "#2E2E30",
+     "what": "thin slanting struts; behind them, to 8.4, the ballast shows through under the sole bar"
+    },
+    {
+     "kind": "case",
+     "x": 8.5,
+     "w": 0.9,
+     "foot": 0.36,
+     "top": 0.8,
+     "in": 0.25,
+     "color": "#333335",
+     "doors": 0
+    },
+    {
+     "kind": "case",
+     "x": 9.43,
+     "w": 1.37,
+     "foot": 0.3,
+     "top": 0.76,
+     "in": 0.17,
+     "color": "#38383A",
+     "doors": 1,
+     "what": "black, a thin raised edge round its face"
+    },
+    {
+     "kind": "case",
+     "x": 10.8,
+     "w": 0.38,
+     "foot": 0.31,
+     "top": 0.77,
+     "in": 0.15,
+     "color": "#A3A7AB",
+     "doors": 1,
+     "what": "pale grey, hinges along its top"
+    },
+    {
+     "kind": "case",
+     "x": 11.22,
+     "w": 1.78,
+     "foot": 0.31,
+     "top": 0.77,
+     "in": 0.15,
+     "color": "#A9ADB1",
+     "doors": 1,
+     "what": "the same pale grey, one long lid, four dark hinges along its top, a small yellow and blue label at 12.12, 0.52"
+    },
+    {
+     "kind": "case",
+     "x": 13.1,
+     "w": 0.25,
+     "foot": 0.4,
+     "top": 0.58,
+     "in": 0.25,
+     "color": "#8A7F74",
+     "doors": 0,
+     "what": "small, pale brown"
+    },
+    {
+     "kind": "case",
+     "x": 14.3,
+     "w": 1.6,
+     "foot": 0.4,
+     "top": 0.8,
+     "in": 0.28,
+     "doors": 2,
+     "what": "generic: not seen"
+    },
+    {
+     "kind": "fins",
+     "x": 16.1,
+     "w": 1.1,
+     "foot": 0.44,
+     "top": 0.8,
+     "in": 0.3,
+     "what": "generic: not seen"
+    }
    ]
   },
   "next": {
@@ -504,14 +912,131 @@
    ],
    "roof": [
     {
-     "kind": "pantograph",
-     "x": 3.85
+     "kind": "plate",
+     "x": 8.65,
+     "w": 5.3,
+     "z": [
+      -0.96,
+      0.96
+     ],
+     "h": 0.012,
+     "near": true,
+     "color": "#B4B7B8"
     },
     {
-     "kind": "pod",
-     "x": 8.8,
-     "w": 4.8,
-     "h": 0.02
+     "kind": "plate",
+     "x": 8.78,
+     "w": 5.04,
+     "z": [
+      -0.92,
+      0.92
+     ],
+     "h": 0.062,
+     "near": true
+    },
+    {
+     "kind": "plate",
+     "x": 8.7,
+     "w": 5.2,
+     "z": [
+      -0.93,
+      0.93
+     ],
+     "h": 0.031,
+     "near": true
+    },
+    {
+     "kind": "plate",
+     "x": 9.05,
+     "w": 0.2,
+     "z": [
+      0.915,
+      0.936
+     ],
+     "h": 0.034,
+     "color": "#2A2C2D"
+    },
+    {
+     "kind": "plate",
+     "x": 9.65,
+     "w": 0.2,
+     "z": [
+      0.915,
+      0.936
+     ],
+     "h": 0.034,
+     "color": "#2A2C2D"
+    },
+    {
+     "kind": "plate",
+     "x": 10.3,
+     "w": 0.2,
+     "z": [
+      0.915,
+      0.936
+     ],
+     "h": 0.034,
+     "color": "#2A2C2D"
+    },
+    {
+     "kind": "plate",
+     "x": 11.0,
+     "w": 0.2,
+     "z": [
+      0.915,
+      0.936
+     ],
+     "h": 0.034,
+     "color": "#2A2C2D"
+    },
+    {
+     "kind": "plate",
+     "x": 11.7,
+     "w": 0.2,
+     "z": [
+      0.915,
+      0.936
+     ],
+     "h": 0.034,
+     "color": "#2A2C2D"
+    },
+    {
+     "kind": "plate",
+     "x": 12.45,
+     "w": 0.2,
+     "z": [
+      0.915,
+      0.936
+     ],
+     "h": 0.034,
+     "color": "#2A2C2D"
+    },
+    {
+     "kind": "plate",
+     "x": 13.1,
+     "w": 0.2,
+     "z": [
+      0.915,
+      0.936
+     ],
+     "h": 0.034,
+     "color": "#2A2C2D"
+    },
+    {
+     "kind": "plate",
+     "x": 11.4,
+     "w": 0.9,
+     "z": [
+      0.25,
+      0.62
+     ],
+     "h": 0.066,
+     "near": true,
+     "color": "#8D9193"
+    },
+    {
+     "kind": "pantograph",
+     "x": 3.85
     }
    ],
    "under": [
@@ -1150,7 +1675,7 @@
   "cab.doors[1..3]": "dia row 140 door outlines 125/154/183, 372/401/430, 619/648/677 px -> centres 4.761, 12.396, 20.031 m, outline 1.793 m; leaf glass cols 135-149 -> 0.155-0.587 m from centre, rows 89-123 -> 1.94-2.97 m (col 142); door top row 80 -> 3.24 m, bottom row 149 -> 1.16 m (p042 measure: 1.17); stadium windows (reader 2: full semicircular ends) -> paneRadius 0.21",
   "cab.windows": "dia row 100 glass runs 200-244, 254-302, 310-358, 445-493, 501-549, 557-605, 692-730 px",
   "cab.bogies": "dia wheel centres 101.5/173.5 and 628.5/700.5 px -> bogie centres 4.25, 20.54 m (16.29 m apart, published 16.00): published spacing about the drawn midpoint 12.40 m",
-  "cab.roof": "dia roof boxes 116-184 px and 320-480 px",
+  "cab.roof": "345065 (side on, 0.03 m) with 345038. Sure to 0.05 m along, 0.02 m up",
   "cab.under": "dia underframe boxes 236-440 and 464-568 px",
   "cab.glazing": "dia d-cab: cab side window 32.5-55 px, rows 81-103 -> 1.0-1.7 m, 2.57-3.22 m; shape from reader 2 (f-corner-door-042): rear edge vertical, front edge leaning back at the top, flat top and bottom",
   "next.doors": "dia row 140 car 2 door outlines 862-920, 1109-1167, 1356-1414 px",
@@ -1176,7 +1701,8 @@
   "livery.band": "dia row 120/90: window band's front end 2.78 m at 2.07, 3.42 at 2.96 (leaning back at the top, reader 2 s-band-042); rear end 22.69 at 2.07, 23.25 at 2.96; car 2 front 0.53 at 2.07, 1.06 at 2.96",
   "livery.rearPurple": "dia rows 130/145: purple 22.26-23.25 m at 1.28 m, 22.50-23.49 at 1.72 m",
   "livery.branding": "XR (the Elizabeth line roundel) white on the grille, centred (345041: 25 px tall at 230 px/m, centre at the grille's middle, 1.56 m); XR-345-number: '345 042' in white on the black side skirt behind the bumper's wrap (345042, Elizabeth-Line-Class-345-EMU): figures about 0.08 m tall at 1.035 m, starting about 2.75 m back",
-  "livery (2026-11-29)": "345049 (low three-quarter) and 345041 (Seven Kings, October 2025): the unit number white on the black skirt ahead of the cab door; the orange line goes on over the dark dome; hazard zigzags black on yellow at the doors' joint; cab side window a quarter circle whose foot slopes down to the rear; roof hatches all but flush."
+  "livery (2026-11-29)": "345049 (low three-quarter) and 345041 (Seven Kings, October 2025): the unit number white on the black skirt ahead of the cab door; the orange line goes on over the dark dome; hazard zigzags black on yellow at the doors' joint; cab side window a quarter circle whose foot slopes down to the rear; roof hatches all but flush.",
+  "cab.hung": "Westbourne-Park-MTR-345065-and-345038-in-the-turnback-sidings.JPG. Sure to 0.08 m along, 0.03 m up (one photograph, 30 degrees off square; what hangs in deeper may be 0.1 further back)"
  },
  "views": {
   "match-p042": {

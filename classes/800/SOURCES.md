@@ -42,3 +42,4 @@ redistribution; the rest are listed for reference only.
 | [Class 805 Evero BMU.jpg](https://commons.wikimedia.org/wiki/File:Class_805_Evero_BMU.jpg) | Samson Ng . D201@EAL | CC BY-SA 4.0 | no |
 | [805 005 Chester-Euston drone Cathiron 270426.jpg](https://commons.wikimedia.org/wiki/File:805_005_Chester-Euston_drone_Cathiron_270426.jpg) | kitmasterbloke | CC BY 4.0 | no |
 | [Duddeston Flyover with Avanti Class 805.jpg](https://commons.wikimedia.org/wiki/File:Duddeston_Flyover_with_Avanti_Class_805.jpg) | kitmasterbloke | CC BY 4.0 | no |
+| [GWR 802018 (831018 bogie and door detail).JPG](https://commons.wikimedia.org/wiki/File:GWR_802018_(831018_bogie_and_door_detail).JPG) | Geof Sheppard | CC BY-SA 4.0 | no |

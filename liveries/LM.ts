@@ -70,6 +70,8 @@ function wmr323(): Livery {
       // Round the corner at the face's own height (Face shape `wraps`), dropping to the skirt about a metre back (323210: the slate band runs on round the corner before falling to the solebar).
       { points: [[-2, f(-0.2), 1], [-2, f(spec323.model.face.valanceTop), 1], [1.0, f(spec323.model.face.valanceTop), 1], [1.4, f(h.bottom), 1], [2.0, f(h.bottom), 1], [2.0, f(-0.2), 1]], color: l.valance, car: 'cab', layer: 'under', radius: 0.1 },
       ...(['cab', 'next'] as const).map((car) => rect(-2, l.orangeLine[0], length + 2, l.orangeLine[1], l.orange, car)),
+      // The sole bar, slate in every livery (323214).
+      ...(['cab', 'next'] as const).map((car) => rect(car === 'cab' ? 1.4 : -2, l.solebar[0], length + 2, l.solebar[1], '#5B5E63', car)),
     ],
   };
 }
@@ -148,10 +150,10 @@ const ends = (f: Frac, o: { cab: Ends; rear: Ends; next: Ends }, length: number)
  * cab: the far end's are those turned round, the next car's moved along.
  */
 type Lattice = { edge: number[][]; diamonds: number[][][]; rear: number; next: number };
-const lattice = (f: Frac, l: Lattice, length: number, cantrail: number, color: string = WMR.orange): Swoosh[] => {
+const lattice = (f: Frac, l: Lattice, length: number, cantrail: number, color: string = WMR.orange, foot = 0.9): Swoosh[] => {
   // Over the cab's dome too, but not over the roof at the other ends.
   const orange = (along: (x: number) => number, far: number, car: 'cab' | 'next', top = cantrail): Swoosh[] => [
-    { points: [[far, f(top), 1], ...l.edge.map(([x, y]): Pt => [along(x), f(Math.min(y, top)), 1]), [far, f(0.9), 1]], color, car, radius: 0.01, layer: 'under' },
+    { points: [[far, f(top), 1], ...l.edge.map(([x, y]): Pt => [along(x), f(Math.max(foot, Math.min(y, top))), 1]), [far, f(foot), 1]], color, car, radius: 0.01, layer: 'under' },
     ...l.diamonds.map((d): Swoosh => ({ points: d.map(([x, y]): Pt => [along(x), f(y), 1]), color, car, radius: 0.01, layer: 'under' })),
   ];
   return [...orange((x) => x, -2, 'cab', 3.45), ...orange((x) => l.rear - x, length + 1, 'cab'), ...orange((x) => x + l.next, -1, 'next')];
@@ -228,17 +230,14 @@ function wmr172(): Livery {
     face: WMR.gold,
     panel: WMR.gold,
     chin: '#3A3B3E',
-    bands: [
-      { lo: f(l.line.y[0]), hi: f(l.line.y[1]), color: l.line.color },
-      { lo: f(l.line.y[1]), hi: 1, color: l.line.gutter, from: 1.3 },
-    ],
+    bands: [{ lo: f(l.line.y[0]), hi: f(l.line.y[1]), color: l.line.color }],
     branding: [
       { logo: 'LM-oneline', at: [11.65, 1.65], height: 0.27 },
       { logo: 'LM-oneline', at: [11.0, 1.65], height: 0.27, car: 'next' },
       { logo: 'LM-mark', at: [0.86, 2.33], height: 0.3, color: '#F2F2F2' },
     ],
     swooshes: [
-      ...lattice(f, l.lattice, spec.model.cab.length, h.cantrail, WMR.gold),
+      ...lattice(f, l.lattice, spec.model.cab.length, h.cantrail, WMR.gold, h.bottom),
       ...l.band.cab.map((x) => box(x, l.band.y, l.band.color, 'cab')),
       ...l.band.next.map((x) => box(x, l.band.y, l.band.color, 'next')),
       box(l.accessible.x, l.accessible.y, l.accessible.color, 'next', { layer: 'doors', radius: 0.01 }),
@@ -271,8 +270,9 @@ function wmr196(): Livery {
     branding: l.branding as unknown as Livery['branding'],
     swooshes: [
       ...lattice(f, l.lattice, spec196.model.cab.length, h.cantrail),
-      // The orange comes down the cab's skirt and tapers to a point at its foot.
-      { points: [[-0.5, f(1.0), 1], [1.6, f(1.0), 1], [1.05, f(0.83)], [0.75, f(0.6)], [0.62, f(0.3), 1], [-0.5, f(0.3), 1]], color: WMR.orange },
+      // The cab's skirt is dark, the orange a narrow triangle at its front corner (196002, 196111).
+      { points: [[-0.5, f(0.3), 1], [-0.5, f(1.13), 1], [1.6, f(1.13), 1], [1.6, f(0.3), 1]], color: l.chin },
+      { points: [[-0.5, f(1.13), 1], [1.45, f(1.13), 1], [1.1, f(1.12)], [0.75, f(1.07)], [0.45, f(0.95)], [0.35, f(0.8)], [0.28, f(0.3), 1], [-0.5, f(0.3), 1]], color: WMR.orange },
     ],
   };
 }

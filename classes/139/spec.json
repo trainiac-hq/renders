@@ -90,7 +90,40 @@
     6.86
    ],
    "under": [],
-   "roof": []
+   "roof": [],
+   "hung": [
+    {
+     "kind": "panel",
+     "x": 0.95,
+     "w": 7.7,
+     "foot": 0.18,
+     "top": 0.64,
+     "in": 0.08,
+     "color": "#2B2C2F",
+     "what": "between the two ends' black wraps the side below 0.64 stands in by some 0.08"
+    },
+    {
+     "kind": "rail",
+     "x": 0.6,
+     "w": 8.4,
+     "foot": 0.34,
+     "top": 0.37,
+     "in": 0.05,
+     "color": "#85858A",
+     "what": "pale rib along it"
+    },
+    {
+     "kind": "rail",
+     "x": 1.15,
+     "w": 1.5,
+     "foot": 0.62,
+     "top": 0.87,
+     "in": -0.12,
+     "color": "#1B1C1E",
+     "what": "step box hanging out under the door"
+    }
+   ],
+   "bare": true
   },
   "next": {
    "length": 9.6,
@@ -166,7 +199,8 @@
     6.86
    ],
    "under": [],
-   "roof": []
+   "roof": [],
+   "bare": true
   },
   "nose": {
    "profile": [
@@ -1587,7 +1621,8 @@
   "face": "Windscreen flat between z +-0.63 at the top and 0.56 at the foot, leaning back 29 degrees; the corner panes run from there to z 1.04 (x 1.24 at the top) and 0.98 (x 0.72 at the foot), about 45 degrees in plan: here a squarish plan curve stands in for the three flat panes.",
   "side": "T1 read at z 1.08: door 1.49 to 2.68, windows every 1.03 m, body's foot 0.885, black to 0.17; 2 to 4 cm.",
   "colours": "T1 (overcast) and T3 balanced on the white lettering; the orange is slightly metallic.",
-  "unsure": "the bumper's shape in profile, the roof between its raised middle (z +-0.6, 3.2 m) and the shoulders (2.95 m): drawn as one curve."
+  "unsure": "the bumper's shape in profile, the roof between its raised middle (z +-0.6, 3.2 m) and the shoulders (2.95 m): drawn as one curve.",
+  "cab.hung": "139002 at Stourbridge Junction (Class-139-Parry-People-Mover.jpg). Sure to 0.05 m"
  },
  "views": {},
  "pairs": []
