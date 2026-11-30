@@ -1,4 +1,4 @@
-import type { Car, ClassArt, Livery, Nose, Pt, Swoosh } from '../model/types';
+import type { Car, ClassArt, Livery, Nose, Pt, RoofItem, Swoosh } from '../model/types';
 import { noseOf } from '../pipeline/shell';
 
 // What the app's flat drawing (a train side on, while its render loads or
@@ -15,10 +15,29 @@ const STRAIGHT = 0.012;
 /** The bodyside's height, about: a livery's heights are fractions of it. */
 const SIDE = 2.2;
 
+/** What stands up off the roof far enough to be seen side on; what lies on it, and what's small, isn't. */
+const onRoof = (item: RoofItem): RoofItem[] => {
+  switch (item.kind) {
+    case 'pantograph':
+      return [item];
+    case 'block':
+      return item.h >= 0.08 && item.w >= 2 * SEEN ? [{ kind: 'pod', x: item.x, w: item.w }] : [];
+    case 'cover':
+    case 'plate':
+    case 'drum':
+    case 'wire':
+      return [];
+    case 'pod':
+    case 'dome':
+    case 'exhaust':
+      return [pick(item, ['kind', 'x', 'w'])];
+  }
+};
+
 const car = (c: Car) => ({
   ...pick(c, ['length', 'windows', 'window', 'louvres', 'under', 'bogies']),
   doors: c.doors.map((d) => pick(d, ['x', 'w', 'leaves', 'cab', 'window'])),
-  ...(c.roof ? { roof: c.roof.flatMap((item) => (item.kind === 'cover' ? [] : [item.kind === 'pantograph' ? item : pick(item, ['kind', 'x', 'w'])])) } : {}),
+  ...(c.roof ? { roof: c.roof.flatMap(onRoof) } : {}),
 });
 
 /** Several outlines as one, joined by lines there and back. */

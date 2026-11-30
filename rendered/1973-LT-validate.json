@@ -249,7 +249,7 @@
   "check": "look",
   "name": "whites keep their shading",
   "ok": true,
-  "detail": "6.7% of the train is plain white (limit 8%)"
+  "detail": "6.8% of the train is plain white (limit 8%)"
  },
  {
   "check": "look",
