@@ -280,6 +280,27 @@ export function noseHalfWidth(art: ClassArt, form: Form): (y: number) => number 
     sec.halfWidth(y >= h.bottom + band || lowest >= h.bottom ? y : h.bottom + ((y - lowest) * band) / (h.bottom + band - lowest));
 }
 
+type Vec = [number, number, number];
+
+/** A mesh's thinnest face: how wide it is (its area over its longest edge) and where, in the 32 bits Blender gets it in. */
+export function thinnestFace({ vertices, quads, tris }: Mesh): { width: number; at: Vec } {
+  const points = new Float32Array(vertices);
+  const point = (i: number): Vec => [points[3 * i], points[3 * i + 1], points[3 * i + 2]];
+  const minus = (p: Vec, q: Vec): Vec => [p[0] - q[0], p[1] - q[1], p[2] - q[2]];
+  let thinnest = { width: Infinity, at: point(0) };
+  const measure = (a: Vec, b: Vec, c: Vec, d: Vec) => {
+    const [p, q] = [minus(c, a), minus(d, b)];
+    const area = Math.hypot(p[1] * q[2] - p[2] * q[1], p[2] * q[0] - p[0] * q[2], p[0] * q[1] - p[1] * q[0]) / 2;
+    const longest = Math.max(...[minus(b, a), minus(c, b), minus(d, c), minus(a, d)].map((e) => Math.hypot(...e)));
+    const width = longest > 0 ? area / longest : 0;
+    if (width < thinnest.width) thinnest = { width, at: a };
+  };
+  for (let i = 0; i < quads.length; i += 4) measure(point(quads[i]), point(quads[i + 1]), point(quads[i + 2]), point(quads[i + 3]));
+  // A triangle is a quad whose last two corners are one.
+  for (let i = 0; i < tris.length; i += 3) measure(point(tris[i]), point(tris[i + 1]), point(tris[i + 2]), point(tris[i + 2]));
+  return thinnest;
+}
+
 /**
  * One car's shell. Its front is the class's nose when `nose` is set, else
  * a flat end like its rear, the corners rounded by the class's end radius.
@@ -312,7 +333,7 @@ export function shell(art: ClassArt, form: Form, car: ShellCar, firstWheel: numb
   const endF = (u: number) => 1 - Math.sqrt(Math.max(0, 1 - Math.min(1, u) ** 8));
   const end = (y: number, z: number, at: Section) => endP(y) + 0.06 * endF(Math.abs(z) / Math.max(1e-4, at.halfWidth(y)));
 
-  // Where the car ends lean in, no point stands further out than the facet there.
+  // Where the car ends lean in, no point stands further out than the facet there: its whole row is drawn in with the outermost.
   const leant = (z: number, x: number, y: number) => {
     if (!art.ends) return z;
     const { from, in: depth, corner, top } = art.ends;
@@ -320,7 +341,7 @@ export function shell(art: ClassArt, form: Form, car: ShellCar, firstWheel: numb
     const reach = top === undefined ? 1 : Math.min(1, (top - y) / (top - h.bottom));
     const d = depth * Math.max(0, reach - Math.max(0, away) / from);
     const half = form.width / 2;
-    return corner || top !== undefined ? z * (1 - d / half) : Math.sign(z) * Math.min(Math.abs(z), half - d);
+    return z * (corner || top !== undefined ? 1 - d / half : Math.min(1, (half - d) / Math.max(1e-4, sec.halfWidth(y))));
   };
 
   // Under the nose the shell can come lower than the skirt (a fairing or
@@ -366,24 +387,31 @@ export function shell(art: ClassArt, form: Form, car: ShellCar, firstWheel: numb
   // to leaving it where the nose ends.
   const swept = !!car.nose && !flat && !!form.chin;
   const lifted = (y: number) => (swept ? Math.max(0, Math.min(1, (h.bottom + 0.75 - y) / 0.35)) : 0);
-  /** How far across the nose is at x, on the row that starts at this height. */
-  const across = (x: number, y: number) => {
+  /** How much of its width the nose has come to at x, on the row that starts at this height. */
+  const come = (x: number, y: number) => {
     const yy = remapBottom(y, bottomAt(x));
-    return Math.max(1e-4, sec.halfWidth(y)) * n.across((x - n.P(yy)) / Math.max(1e-4, n.Q(yy)));
+    return n.across((x - n.P(yy)) / Math.max(1e-4, n.Q(yy)));
   };
   const leaves = (y: number, z: number) => {
     const x = capAt(y, z)[0];
     return x > chinStart || lifted(y) > 0 ? x + (chinStart - x) * lifted(y) : x;
   };
-  const narrowed = (y: number, z: number, x: number) => (lifted(y) > 0 ? Math.sign(z) * Math.min(Math.abs(z), across(x, y)) : z);
+  // The floor's points are drawn in with its edges, not stopped at them: those would land on one another, and the faces between them have no area.
+  const narrowed = (y: number, z: number, x: number) => (lifted(y) > 0 ? z * come(x, y) : z);
   // Across a deep-cornered face the foot already rises: at each place, to
   // the height the valance's end has that far back.
   const footAcross = (y: number, z: number) => {
     if (!deep) return n.lowest;
     const u = n.plan(Math.abs(z) / Math.max(1e-4, cap.halfWidth(y)));
-    let foot = n.lowest;
-    for (let k = 0; k < 40; k++) foot += (bottomAt(n.P(foot) + n.Q(foot) * u + n.hollow(foot, z)) - foot) * 0.5;
-    return foot;
+    const under = (foot: number) => bottomAt(n.P(foot) + n.Q(foot) * u + n.hollow(foot, z)) > foot;
+    let [lo, hi] = [n.lowest, n.lowest];
+    while (hi < h.bottom && under(hi)) [lo, hi] = [hi, Math.min(h.bottom, hi + 0.005)];
+    for (let k = 0; k < 24; k++) {
+      const mid = (lo + hi) / 2;
+      if (under(mid)) lo = mid;
+      else hi = mid;
+    }
+    return hi;
   };
   const capAt = (y: number, z: number): [number, number] => {
     if (!deep) return [front(y, z), car.nose ? remapBottom(y, n.lowest) : y];
@@ -458,8 +486,9 @@ export function shell(art: ClassArt, form: Form, car: ShellCar, firstWheel: numb
   const fineTo = car.nose ? Math.max(...startX) + 2 : short;
   const rearFine = car.tail ? fineTo : short;
   const stations: number[] = [];
-  for (let x = 0; x < fineTo; x += (!flat || deep) && form.chin ? 0.03 : 0.08) stations.push(x);
-  for (let x = fineTo; x < car.length - rearFine; x += car.crown ? 0.1 : 0.4) stations.push(x);
+  // Each run stops a little short of where the next starts, or rounding can put a row on top of another.
+  for (let x = 0; x < fineTo - 1e-3; x += (!flat || deep) && form.chin ? 0.03 : 0.08) stations.push(x);
+  for (let x = fineTo; x < car.length - rearFine - 1e-3; x += car.crown ? 0.1 : 0.4) stations.push(x);
   for (let x = car.length - rearFine; x <= car.length; x += 0.08) stations.push(x);
   const span = car.length;
   let prev = frontRings[rings - 1];

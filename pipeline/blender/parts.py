@@ -9,7 +9,7 @@ import bpy
 from mathutils import Vector
 from mathutils.bvhtree import BVHTree
 
-from body import box, car_of, cylinder, link, mesh_from, rows_of
+from body import WHOLE, box, car_of, cylinder, link, mesh_from, rows_of
 from gear import rounded as corners
 from common import FEATURES, H, SCENE, nose_x_clamped, report
 from materials import emissive
@@ -73,7 +73,7 @@ def solid(name, pts, axis, a, b, mat, radius=0.0, bevel=0.0):
 @functools.cache
 def skin(car):
     """A car's shell, for laying things on."""
-    me = bpy.data.objects[SCENE["cars"][car]["mesh"]].data
+    me = WHOLE[SCENE["cars"][car]["mesh"]]
     return BVHTree.FromPolygons([v.co[:] for v in me.vertices], [f.vertices[:] for f in me.polygons])
 
 

@@ -15,7 +15,7 @@ import { carsOf, nextStartOf } from './layout';
 import { colourOf } from './colour';
 import { type Fitting, fittings } from './fittings';
 import { type Domain, paint } from './paint';
-import { defaultForm, hollowRows, noseField, noseHalfWidth, roofAt, section, shell, type Mesh } from './shell';
+import { defaultForm, hollowRows, noseField, noseHalfWidth, roofAt, section, shell, thinnestFace, type Mesh } from './shell';
 
 // Everything Blender needs to render one train, written to a directory:
 // the shells as raw meshes, the textures, and scene.json describing the
@@ -381,6 +381,18 @@ function writeMesh(path: string, mesh: Mesh) {
   writeFileSync(`${path}.t.bin`, new Uint32Array(mesh.tris));
 }
 
+/** No face of a body is thinner than this (metres). */
+const THINNEST_FACE = 2e-5;
+
+/** A face with no area faces no way at all: Blender says up, and shades the paint beside it so, in a chain of blotches. */
+function checkFaces(mesh: Mesh, name: string) {
+  const { width, at } = thinnestFace(mesh);
+  const ok = width >= THINNEST_FACE;
+  const detail = `the thinnest is ${(width * 1e6).toFixed(0)} µm wide (at least ${THINNEST_FACE * 1e6}), at (${at.map((c) => c.toFixed(2)).join(', ')})`;
+  findings.push({ check: 'shell', name: `every face of ${name} has an area`, ok, detail });
+  if (!ok && process.env.TRAIN_STRICT !== '0') throw new Error(`shell: ${name} has faces with no area: ${detail}`);
+}
+
 export function prepare(art: ClassArt, livery: Livery, dir: string): SceneFile {
   mkdirSync(dir, { recursive: true });
   findings.length = 0;
@@ -396,6 +408,7 @@ export function prepare(art: ClassArt, livery: Livery, dir: string): SceneFile {
   const cars = all.map(([c, x0], i) => ({ x0, length: c.length, nose: i === 0, tail: art.single, wells: c.wells, crown: c.crown, bare: !!c.bare, open: !!c.open })).map((car, i) => {
     const mesh = shell(art, form, car, firstWheel);
     const name = `car${i}`;
+    checkFaces(mesh, name);
     writeMesh(join(dir, name), mesh);
     return { ...car, mesh: name, vertices: mesh.vertices.length / 3, quads: mesh.quads.length / 4, tris: mesh.tris.length / 3 };
   });

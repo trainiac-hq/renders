@@ -6,8 +6,8 @@ the coupler and the bellows between cars.
 Openings are cut with exact booleans by cutters that follow the body's own
 surface, so their floors sit at a constant depth below it whatever its
 curve. The cutters carry the materials the cut faces take: glass for a
-window's floor, rubber for its sides. The cut shell then takes its shading
-normals from an uncut copy, so the booleans leave no marks on the paint.
+window's floor, rubber for its sides. The cut shell then shades as it did
+whole, so the booleans leave no marks on the paint.
 """
 
 import math
@@ -18,6 +18,7 @@ import bpy
 import numpy as np
 from mathutils import Vector
 from mathutils.bvhtree import BVHTree
+from mathutils.interpolate import poly_3d_calc
 
 from common import FEATURES, H, SCENE, SRC, half_width, leaf_width, leant, nose_x, nose_x_clamped, report, side_z
 
@@ -448,12 +449,19 @@ def decals(spec, p):
     obj = mesh_from("nose decals", verts, faces, [p.named(name) for name in spec["materials"]], m.tolist(), normals=normals)
     if raised.max() > 0:
         # A raised panel shades by its own shape, its step included; the
-        # rest keeps the body's smooth normals.
+        # rest keeps the body's smooth normals. It's laid in small pieces
+        # that share no corners: corners in one place shade as one, or each
+        # piece would glint on its own.
         me = obj.data
-        me.normals_split_custom_set_from_vertices([(0, 0, 0)] * len(me.vertices))
-        geometric = [v.normal.copy() for v in me.vertices]
+        own = np.zeros((len(verts), 3))
+        for poly in me.polygons:
+            own[list(poly.vertices)] += np.array(poly.normal) * poly.area
+        _, place = np.unique(np.round(verts / 1e-5), axis=0, return_inverse=True)
+        shared = np.zeros((place.max() + 1, 3))
+        np.add.at(shared, place.ravel(), own)
+        own = shared[place.ravel()]
         me.normals_split_custom_set_from_vertices(
-            [tuple(geometric[i]) if raised[i] > 1e-5 else tuple(normals[i]) for i in range(len(me.vertices))])
+            [tuple(own[i] / (np.linalg.norm(own[i]) or 1)) if raised[i] > 1e-5 else tuple(normals[i]) for i in range(len(verts))])
     return link(obj)
 
 
@@ -623,27 +631,104 @@ def build(p):
         front_details(face, p, cuts[0])
 
     for shell, collection in zip(shells, cuts):
-        if not collection.objects:
-            continue
-        # An uncut copy to take shading from.
-        source = shell.copy()
-        source.data = shell.data.copy()
-        source.hide_render = True
-        source.name = shell.name + " smooth"
-        link(source)
-        cut = shell.modifiers.new("cut", "BOOLEAN")
-        cut.operation = "DIFFERENCE"
-        cut.operand_type = "COLLECTION"
-        cut.collection = collection
-        # Manifold is ~150x faster (0.4 s vs 65 s a train) but needs closed meshes; exact otherwise.
-        cut.solver = "MANIFOLD" if all(closed(o) for o in (shell, *collection.objects)) else "EXACT"
-        cut.material_mode = "TRANSFER"
-        shading = shell.modifiers.new("shading", "DATA_TRANSFER")
-        shading.object = source
-        shading.use_loop_data = True
-        shading.data_types_loops = {"CUSTOM_NORMAL"}
-        shading.loop_mapping = "POLYINTERP_NEAREST"
+        WHOLE[shell.name] = shell.data
+        if collection.objects:
+            cut_out(shell, collection, p.body)
     return shells
+
+
+# Each car's shell as it was before anything was cut out of it, for laying things on.
+WHOLE = {}
+
+
+def cut_out(shell, cutters, paint):
+    """Cuts the openings out of a shell, what's left of it shaded as it was whole."""
+    whole = Faces(shell.data)
+    cut = shell.modifiers.new("cut", "BOOLEAN")
+    cut.operation = "DIFFERENCE"
+    cut.operand_type = "COLLECTION"
+    cut.collection = cutters
+    # Manifold is ~150x faster (0.4 s vs 65 s a train) but needs closed meshes; exact otherwise.
+    cut.solver = "MANIFOLD" if all(closed(o) for o in (shell, *cutters.objects)) else "EXACT"
+    cut.material_mode = "TRANSFER"
+    depsgraph = bpy.context.evaluated_depsgraph_get()
+    me = bpy.data.meshes.new_from_object(shell.evaluated_get(depsgraph), depsgraph=depsgraph)
+    shell.modifiers.clear()
+    shell.data = me
+    skin = BVHTree.FromPolygons(whole.points.tolist(), [whole.corner[a : a + n].tolist() for a, n in zip(whole.start, whole.count)])
+    me.normals_split_custom_set([tuple(n) for n in shading_from(whole, Faces(me), skin)])
+    check_shading(shell.name, me, skin, paint)
+
+
+def column(items, name, kind=np.int32, width=1):
+    """One property of each of a mesh's items, as an array."""
+    out = np.empty(len(items) * width, kind)
+    items.foreach_get(name, out)
+    return out.reshape(-1, width) if width > 1 else out
+
+
+class Faces:
+    """A mesh's faces as arrays: where each one's corners start and how many
+    it has; each corner's point and normal; and its first four corners, a
+    triangle's last one twice."""
+
+    def __init__(self, me):
+        self.points = column(me.vertices, "co", np.float32, 3)
+        self.start, self.count = column(me.polygons, "loop_start"), column(me.polygons, "loop_total")
+        self.corner = column(me.loops, "vertex_index")
+        self.normals = column(me.corner_normals, "vector", np.float32, 3)
+        self.four = self.start[:, None] + np.minimum(np.arange(4), self.count[:, None] - 1)
+
+
+def shading_from(whole, cut, skin):
+    """A normal for each corner of a cut shell's faces, from the whole one.
+    A face that was left alone has its own. One that was cut, or that a cut
+    made, has the normal of the skin there, on its own side of a sharp edge."""
+    # Points in one place have one number, and so do faces with the same corners.
+    _, number = np.unique(np.concatenate([whole.points, cut.points]) + 0.0, axis=0, return_inverse=True)
+    number = number.ravel()
+    before, after = number[whole.corner[whole.four]], number[len(whole.points) :][cut.corner[cut.four]]
+    _, face = np.unique(np.sort(np.concatenate([before, after]), axis=1), axis=0, return_inverse=True)
+    face = face.ravel()
+    was = np.full(face.max() + 1, -1)
+    was[face[: len(before)]] = np.arange(len(before))
+    was = np.where(cut.count <= 4, was[face[len(before) :]], -1)
+    out = np.zeros((len(cut.corner), 3))
+    kept = np.nonzero(was >= 0)[0]
+    same = (after[kept][:, :, None] == before[was[kept]][:, None, :]).argmax(axis=2)
+    out[cut.four[kept]] = whole.normals[np.take_along_axis(whole.four[was[kept]], same, axis=1)]
+    for f in np.nonzero(was < 0)[0]:
+        corners = range(cut.start[f], cut.start[f] + cut.count[f])
+        points = [Vector(cut.points[cut.corner[c]]) for c in corners]
+        middle = sum(points, Vector()) / len(points)
+        for c, point in zip(corners, points):
+            at, normal, under, _ = skin.find_nearest(point.lerp(middle, 0.05))
+            ring = range(whole.start[under], whole.start[under] + whole.count[under])
+            weights = poly_3d_calc([Vector(whole.points[whole.corner[k]]) for k in ring], point - normal * (point - at).dot(normal))
+            out[c] = np.dot(weights, whole.normals[ring.start : ring.stop])
+    return out / np.maximum(np.linalg.norm(out, axis=1, keepdims=True), 1e-9)
+
+
+# The furthest a smooth surface's shading turns from its own faces, in degrees: the shells' edges are left sharp from here up (load_shell).
+SHADING_TURN = 50
+# How many of a shell's faces may be shaded worse than that: where a ledge dies out in the side (the 185's), the skin folds a little.
+FOLDED = 10
+
+
+def check_shading(name, me, skin, paint):
+    """The paint is shaded the way it faces: where it isn't, the lacquer shows
+    a blotch. Looked at from ahead and the near side, as the pictures are, and
+    only where it's the car's own skin: what a cut made is shaded as the skin
+    it was made in."""
+    face = np.repeat(np.arange(len(me.polygons)), column(me.polygons, "loop_total"))
+    normals = column(me.polygons, "normal", np.float32, 3)
+    facing = (column(me.corner_normals, "vector", np.float32, 3) * normals[face]).sum(axis=1)
+    painted = column(me.polygons, "material_index") == me.materials.find(paint.name)
+    seen = painted & (normals @ (-0.6, -0.8, 0.0) > 0) & (column(me.polygons, "area", np.float32) > 1e-4)
+    turned = np.unique(face[seen[face] & (facing < math.cos(math.radians(SHADING_TURN)))])
+    bad = [c for c in (me.polygons[f].center for f in turned) if skin.find_nearest(c)[3] < 0.0003]
+    where = " between " + ", ".join(f"{a}={min(c[k] for c in bad):.2f}..{max(c[k] for c in bad):.2f}" for k, a in enumerate("xyz")) if bad else ""
+    report("shading", f"{name} is shaded the way it faces", len(bad) <= FOLDED, f"{len(bad)} faces of its paint are shaded more than {SHADING_TURN} degrees off (at most {FOLDED}){where}")
 
 
 # --- Doors hung outside the body ------------------------------------------------------------

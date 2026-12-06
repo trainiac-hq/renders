@@ -1,5 +1,5 @@
-"""Materials: lacquered paint carrying the livery, glass with a lit saloon
-behind it, rubber, metal and the running gear's grime. Weathering is procedural (height, ambient occlusion,
+"""Materials: lacquered paint carrying the livery, dark glass with the saloon
+dimly behind it, rubber, metal and the running gear's grime. Weathering is procedural (height, ambient occlusion,
 noise in world space), so it lands the same way on every class."""
 
 import math
@@ -13,11 +13,13 @@ from common import FEATURES, H, SCENE, SRC, Graph, image, new_material, output, 
 # How much lacquer is over the paint, and how deep its ripples are (metres).
 COAT = float(os.environ.get("TRAIN_COAT", "1.0"))
 RIPPLE = float(os.environ.get("TRAIN_RIPPLE", "0.003"))
-# How brightly the saloon is lit, and how much its windows mirror.
-LIT = float(os.environ.get("TRAIN_LIT", "1.0"))
-GLINT = float(os.environ.get("TRAIN_GLINT", "1.0"))
-# How far a line of sight through a window rises for each metre in.
-RISE = 0.17
+# A saloon window as it looks by day. Through its dark glass, dimly: the far side's windows, the seats (or the poles,
+# where those stand along the sides) and the ceiling's light. On it: the sky along its top, and a slant of light.
+DARK_GLASS, FAR_WINDOW = (0.028, 0.032, 0.038, 1), (0.045, 0.050, 0.056, 1)
+FAR_SEAT, NEAR_SEAT, POLE = (0.024, 0.027, 0.033, 1), (0.019, 0.022, 0.028, 1), (0.070, 0.054, 0.024, 1)
+WARM, SKY, GLINT = (0.030, 0.021, 0.011, 1), (0.064, 0.079, 0.097, 1), (0.012, 0.015, 0.019, 1)
+# How much of what's inside shows.
+INSIDE = float(os.environ.get("TRAIN_INSIDE", "1.0"))
 # How brightly the head lamps shine.
 LAMPS = float(os.environ.get("TRAIN_LAMPS", "2.5"))
 GRIME = srgb("#3A3228")
@@ -207,13 +209,13 @@ def inside():
     its doors' glass are (red), through which light comes in on the far
     side, and where seats stand, which is clear of its doors and its cab
     (green). And as another, how high the pane there begins (red) and ends
-    (green), and whether there's a light on behind it (blue)."""
+    (green), and whether it's a saloon's rather than the cab's (blue)."""
     x0, x1 = SCENE["extent"]
     y0, y1 = H["bottom"], H["roof"]
     w, h = math.ceil((x1 - x0) / FAR_STEP), math.ceil((y1 - y0) / FAR_STEP)
     light = np.zeros((h, w), np.float32)
-    foot, top, lit = np.full((h, w), H["window"][0], np.float32), np.full((h, w), H["window"][1], np.float32), np.ones((h, w), np.float32)
-    # The lights are on from the cab's back wall on.
+    foot, top, saloon = np.full((h, w), H["window"][0], np.float32), np.full((h, w), H["window"][1], np.float32), np.ones((h, w), np.float32)
+    # Where the cab's back wall is.
     cab = max([x0 + 1.9] + [d["x"] + d["w"] / 2 + 0.1 for d in FEATURES["doors"] if d.get("cab")])
     for pane in FEATURES["panes"]:
         px, py = [q[0] for q in pane], [q[1] for q in pane]
@@ -228,7 +230,7 @@ def inside():
             if ay != by:
                 within ^= ((ay > ys) != (by > ys)) & (xs < (bx - ax) * (ys - ay) / (by - ay) + ax)
         light[j0:j1, i0:i1] = np.maximum(light[j0:j1, i0:i1], within)
-        foot[j0:j1, i0:i1], top[j0:j1, i0:i1], lit[j0:j1, i0:i1] = min(py), max(py), (min(px) + max(px)) / 2 > cab
+        foot[j0:j1, i0:i1], top[j0:j1, i0:i1], saloon[j0:j1, i0:i1] = min(py), max(py), (min(px) + max(px)) / 2 > cab
     # Two panes of glass soften it.
     for axis in (0, 1):
         light = sum(np.roll(light, k, axis) for k in (-2, -1, 0, 1, 2)) / 5
@@ -249,14 +251,15 @@ def inside():
         img.pack()
         return img
 
-    return picture("inside", light, seated[None, :]), picture("panes", foot, top, lit), (x0, y0, w * FAR_STEP, h * FAR_STEP)
+    return picture("inside", light, seated[None, :]), picture("panes", foot, top, saloon), (x0, y0, w * FAR_STEP, h * FAR_STEP)
 
 
 def saloon(g):
-    """What shows through a bodyside window, each thing as far in as it
-    stands: the seats' backs by the window and across the aisle, the far
-    side's dark windows, and over them the light from the ceiling. And
-    whether it's on."""
+    """What shows through a bodyside window by day, dimly, each thing as far
+    in as it stands: the far side's own windows with the daylight behind
+    them, the seats' backs against those, and a little of the light from the
+    ceiling. And over it what the glass mirrors: the sky, along its top, and
+    a slant of light every few metres."""
     geo = g.node("ShaderNodeNewGeometry")
     pos, to = g.node("ShaderNodeSeparateXYZ"), g.node("ShaderNodeSeparateXYZ")
     g.link(geo.outputs["Position"], pos.inputs[0])
@@ -265,10 +268,9 @@ def saloon(g):
     side, panes, (x0, y0, w, h) = inside()
 
     def sight(depth):
-        """Along and up, where the line of sight through this point of the glass is `depth` in from it. It rises as it goes, as it does from a platform: that's where the lights are."""
+        """Along and up, where the line of sight through this point of the glass is `depth` in from it."""
         far = g.math("DIVIDE", depth, across)
-        x, z = (g.math("SUBTRACT", pos.outputs[axis], g.math("MULTIPLY", to.outputs[axis], far)) for axis in ("X", "Z"))
-        return x, g.math("ADD", z, g.math("MULTIPLY", depth, RISE))
+        return [g.math("SUBTRACT", pos.outputs[axis], g.math("MULTIPLY", to.outputs[axis], far)) for axis in ("X", "Z")]
 
     def look(x, z, img=side):
         """The picture of the train's side there."""
@@ -280,69 +282,48 @@ def saloon(g):
         g.link(tex.outputs["Color"], out.inputs[0])
         return out.outputs
 
-    lo, hi = H["window"]
+    here = look(pos.outputs["X"], pos.outputs["Z"], panes)
+    lo, tall = here["Red"], g.math("SUBTRACT", here["Green"], here["Red"])
+    lit = g.math("MULTIPLY", here["Blue"], INSIDE)
+    up = g.math("DIVIDE", g.math("SUBTRACT", pos.outputs["Z"], lo), tall)
 
     def seats(depth, offset, top):
-        """1 over a row of headrests: round-shouldered, so the taller the point the narrower the seat there. And how far up it that is."""
+        """1 over a row of headrests: round-shouldered, so the taller the point the narrower the seat there."""
         x, z = sight(depth)
-        t = g.math("DIVIDE", g.math("SUBTRACT", z, lo), hi - lo)
+        t = g.math("DIVIDE", g.math("SUBTRACT", z, lo), tall)
         f = g.math("FRACT", g.math("ADD", g.math("DIVIDE", x, 0.9), offset))
         row = g.math("SUBTRACT", 1.0, g.smoothstep(g.math("ABSOLUTE", g.math("SUBTRACT", f, 0.5)), 0.14, 0.34))
-        seat = g.smoothstep(g.math("MULTIPLY", row, g.math("SUBTRACT", 1.0, g.smoothstep(t, top - 0.18, top))), 0.36, 0.46)
-        return g.math("MULTIPLY", seat, look(x, (y0 + h / 2))["Green"]), g.smoothstep(t, top - 0.5, top)
+        seat = g.smoothstep(g.math("MULTIPLY", row, g.math("SUBTRACT", 1.0, g.smoothstep(t, top - 0.18, top))), 0.25, 0.6)
+        return g.math("MULTIPLY", seat, look(x, y0 + h / 2)["Green"])
 
-    # The far side: dim panels with dark windows in them.
-    x, z = sight(g.math("MULTIPLY", g.math("ABSOLUTE", pos.outputs["Y"]), 2.0))
-    far = look(x, z)
-    along = SCENE["along"]
-    colour = g.mix((0.115, 0.102, 0.086, 1) if along else (0.05, 0.039, 0.029, 1), (0.003, 0.005, 0.009, 1), far["Red"])
-    # The ceiling's light, brightest at a pane's top and gone before its middle, and brighter by each lamp.
-    here = look(pos.outputs["X"], pos.outputs["Z"], panes)
-    up = g.math("DIVIDE", g.math("SUBTRACT", pos.outputs["Z"], here["Red"]), g.math("SUBTRACT", here["Green"], here["Red"]))
-    lamps = g.math("ADD", 0.85, g.math("MULTIPLY", g.math("COSINE", g.math("MULTIPLY", x, math.tau / 2.1)), 0.15))
-    light = g.node("ShaderNodeValToRGB")
-    g.link(up, light.inputs[0])
-    els = light.color_ramp.elements
-    # With seats along its sides it's a metro, which is lit white, and mostly windows on the far side.
-    warm = [(0.2, (0.0, 0.0, 0.0)), (0.45, (0.085, 0.062, 0.040)), (0.66, (0.30, 0.235, 0.165)), (0.86, (0.82, 0.70, 0.54)), (1.0, (1.0, 0.93, 0.80))]
-    white = [(0.4, (0.0, 0.0, 0.0)), (0.6, (0.06, 0.054, 0.045)), (0.76, (0.26, 0.24, 0.205)), (0.9, (0.78, 0.74, 0.66)), (1.0, (1.0, 0.97, 0.90))]
-    for k, (at, c) in enumerate(white if along else warm):
-        e = els[k] if k < 2 else els.new(at)
-        e.position, e.color = at, (*c, 1)
-    colour = g.mix(colour, g.mix((0, 0, 0, 1), light.outputs["Color"], lamps), 1.0, blend="ADD")
-    if along:
+    half = g.math("ABSOLUTE", pos.outputs["Y"])
+    shown = [(FAR_WINDOW, look(*sight(g.math("MULTIPLY", half, 2.0)))["Red"])]
+    if SCENE["along"]:
         # The poles people hold, down the middle.
-        x, _ = sight(g.math("ABSOLUTE", pos.outputs["Y"]))
+        x, _ = sight(half)
         f = g.math("ABSOLUTE", g.math("SUBTRACT", g.math("FRACT", g.math("DIVIDE", x, 1.45)), 0.5))
-        colour = g.mix(colour, (0.40, 0.27, 0.05, 1), g.math("SUBTRACT", 1.0, g.smoothstep(f, 0.010, 0.020)))
+        shown.append((POLE, g.math("SUBTRACT", 1.0, g.smoothstep(f, 0.010, 0.020))))
     else:
-        for depth, offset, top, dim in ((2.15, 0.3, 1.12, 1.0), (0.35, 0.0, 0.76, 0.55)):
-            seat, up = seats(depth, offset, top)
-            shade = g.mix((0.004 * dim, 0.005 * dim, 0.010 * dim, 1), (0.10 * dim, 0.095 * dim, 0.11 * dim, 1), g.math("POWER", up, 3.0))
-            colour = g.mix(colour, shade, seat)
-    return colour, g.math("MULTIPLY", here["Blue"], LIT)
-
-
-def mirrored(g, colour):
-    """What a pane of glass reflects that the paint round it doesn't: a pale sky in its upper part, and a slant of light every few metres."""
-    pos = g.position()
-    t = g.smoothstep(pos["Z"], H["window"][0] - 0.1, H["window"][1] + 0.1)
+        shown += [(FAR_SEAT, seats(2.15, 0.3, 0.46)), (NEAR_SEAT, seats(0.35, 0.0, 0.42))]
+    colour = DARK_GLASS
+    for what, where in shown:
+        colour = g.mix(colour, what, g.math("MULTIPLY", where, lit))
+    above_seats = g.math("MULTIPLY", g.smoothstep(up, 0.25, 0.65), g.math("SUBTRACT", 1.0, g.smoothstep(up, 0.65, 1.0)))
+    colour = g.mix(colour, WARM, g.math("MULTIPLY", above_seats, lit), blend="ADD")
+    colour = g.mix(colour, SKY, g.math("POWER", g.smoothstep(up, 0.6, 1.06), 1.8), blend="ADD")
     wander = g.math("MULTIPLY", g.noise(0.35, detail=0), 1.6)
-    slant = g.math("FRACT", g.math("ADD", g.math("DIVIDE", g.math("ADD", pos["X"], g.math("MULTIPLY", pos["Z"], 0.55)), 4.3), wander))
+    slant = g.math("FRACT", g.math("ADD", g.math("DIVIDE", g.math("ADD", pos.outputs["X"], g.math("MULTIPLY", pos.outputs["Z"], 0.55)), 4.3), wander))
     streak = g.math("MULTIPLY", g.smoothstep(slant, 0.30, 0.36), g.math("SUBTRACT", 1.0, g.smoothstep(slant, 0.50, 0.66)))
-    light = g.math("ADD", g.math("MULTIPLY", t, 0.012), g.math("MULTIPLY", streak, 0.05))
-    return g.mix(colour, (0.62, 0.74, 0.9, 1), g.math("MULTIPLY", light, GLINT))
+    return g.mix(colour, GLINT, streak, blend="ADD")
 
 
 def pane():
-    """A saloon window: the glass over what's inside, which has its lights on."""
+    """A saloon window: dark glass, what's dimly behind it and what it mirrors."""
     m, g = new_material("pane")
-    colour, lit = saloon(g)
     albedo_of(g, srgb(SCENE["colours"]["glass"]))
-    inside = g.mix(srgb(SCENE["colours"]["glass"]), colour, lit)
     glazed = glass_shader(g, colour=(0.002, 0.002, 0.003, 1))
     glazed.inputs["IOR"].default_value = 1.5
-    g.link(mirrored(g, inside), glazed.inputs["Emission Color"])
+    g.link(saloon(g), glazed.inputs["Emission Color"])
     glazed.inputs["Emission Strength"].default_value = 1.0
     output(g, glazed.outputs[0])
     return m

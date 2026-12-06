@@ -86,8 +86,8 @@ found to `out/publish/edges.json`.
 - **Light.** Soft lamps give a train its shape, and a dark one gets more of
   them than a white one, so each shows on a black screen and on a white one.
   Its lacquer mirrors a studio of its own (`world` in
-  `pipeline/blender/studio.py`), its saloon's lights and its head lamps are
-  on, and a colour comes out as its livery has it.
+  `pipeline/blender/studio.py`), its head lamps are on, and a colour comes
+  out as its livery has it.
 
 ## The checks
 
@@ -98,9 +98,10 @@ deeper than 0.8 mm (`WOBBLE` in `pipeline/outline.ts`), a joint on a long
 nose stops a few centimetres short of the paint's edge, a
 part (a lamp, a grille, a window) comes within its margin of the edge of what
 holds it, a colour is left showing as a sliver past what's laid over it, a
-livery line doesn't meet itself across the nose, or anything laid on would
-hang off the body. Inside Blender, every laid-on vertex is ray-cast onto the
-shell and must sit 0.4–3.1 mm off it; every door and window must sit on the
+livery line doesn't meet itself across the nose, anything laid on would
+hang off the body, or a face of the body's mesh has no area. Inside Blender, every laid-on vertex is ray-cast onto the
+shell and must sit 0.4–3.1 mm off it; the paint must be shaded the way it
+faces, or the lacquer shows blotches; every door and window must sit on the
 flat bodyside, clear of the nose's corner and the car ends, layers must be at least 0.25 mm apart,
 and an ID render of the cab end must show no body colour between regions.
 After a render, `validate/look.ts` looks at the picture itself: how much of
