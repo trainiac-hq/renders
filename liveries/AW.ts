@@ -60,6 +60,8 @@ function tfw197(): Livery {
   };
 }
 
+const metro = liveryFromSpec(spec398 as unknown as DmuSpec, 'AW');
+
 export const AW: Record<string, Livery> = {
   // The 67 and 230 as measured (classes/<code>/spec.json, liveries.AW).
   '67': liveryFromSpec(spec67 as unknown as DmuSpec, 'AW'),
@@ -68,8 +70,8 @@ export const AW: Record<string, Livery> = {
   '170': liveryFromSpec(spec170 as unknown as DmuSpec, 'AW'),
   // The 175 as it was until Great Western took it on in the same white and red: with the operator's name.
   '175': { ...liveryFromSpec(spec175 as unknown as DmuSpec, 'GW'), branding: [{ logo: 'AW', at: [11.9, 1.5], height: 0.42 }] },
-  // The 398 as measured (classes/398/spec.json, liveries.AW): Metro's scheme.
-  '398': liveryFromSpec(spec398 as unknown as DmuSpec, 'AW'),
+  // The 398 as measured (classes/398/spec.json, liveries.AW): Metro's scheme, its third car painted as its second.
+  '398': { ...metro, swooshes: metro.swooshes?.flatMap((s) => (s.car === 'next' ? [s, { ...s, car: 2 }] : [s])) },
   // The 150 as measured (classes/150/spec.json, liveries.AW).
   '150': liveryFromSpec(spec150 as unknown as DmuSpec, 'AW'),
   // The 153 as measured (classes/153/spec.json, liveries.AW).
