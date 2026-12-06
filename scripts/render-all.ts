@@ -37,11 +37,6 @@ const jobs = Number(arg('jobs') ?? Math.max(1, Math.floor(availableParallelism()
 // CPU threads per Blender (its -t): --threads, else BLENDER_THREADS, else all cores.
 const threads = arg('threads') ?? process.env.BLENDER_THREADS;
 
-const todo = combinations()
-  .map(({ classCode, operator, key }) => ({ classCode, operator, name: key }))
-  .filter((c) => !only || only.includes(c.name))
-  .filter((c) => force || !views.every((v) => existsSync(join(out, `${c.name}-${v}.png`))) || stale(c));
-
 /** Everything a render is made with, whatever the train: the pipeline's own code and the samples. */
 const machinery = (() => {
   const root = join(import.meta.dir, '..');
@@ -51,6 +46,11 @@ const machinery = (() => {
   }
   return hash.digest('hex');
 })();
+
+const todo = combinations()
+  .map(({ classCode, operator, key }) => ({ classCode, operator, name: key }))
+  .filter((c) => !only || only.includes(c.name))
+  .filter((c) => force || !views.every((v) => existsSync(join(out, `${c.name}-${v}.png`))) || stale(c));
 
 /**
  * Whether anything a train is made from has changed since it was rendered:

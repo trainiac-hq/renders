@@ -1171,13 +1171,13 @@ def gangway_box(door, frame, p):
     # one before a raked face carries on back to where the face meets its top.
     back = face_x if rake else max(nose_x_clamped(y, z) for z, y in outline if y < H["roof"] - 0.3)
     inner = offset(outline, -0.035)
-    bellows = p.named(f"paint:{frame['bellows']}") if frame.get("bellows") else p.bellows
+    bellows = p.rubbery(frame["bellows"]) if frame.get("bellows") else p.bellows
     prism("gangway bellows", inner, front + 0.1, back + 0.08, bellows)
     folds = max(3, int((back - front - 0.1) / 0.06))
     for i in range(folds):
         x = front + 0.1 + (back - front - 0.1) * (i + 0.5) / folds
         prism("gangway fold", offset(outline, -0.015), x - 0.012, x + 0.012, bellows, bevel=0.006)
-    frame_material = p.named(f"paint:{frame['color']}") if frame.get("color") else p.studded
+    frame_material = p.rubbery(frame["color"]) if frame.get("color") else p.studded
     prism("gangway frame", outline, front, front + 0.12, frame_material, bevel=0.02)
     # The door, a few millimetres proud of the frame, its edge a dark gap.
     prism("gangway door gap", offset(door, 0.012), front - 0.002, front + 0.05, p.rubber)
@@ -1379,7 +1379,7 @@ def bellows(p):
         if closure and closure["kind"] != "bellows":
             closing(p, closure, a, b)
             continue
-        folds = p.named(f"paint:{closure['color']}") if closure else p.corridor
+        folds = p.rubbery(closure["color"]) if closure else p.corridor
         half = SCENE["width"] / 2 * (closure["half"] if closure else 0.72)
         lo, hi = closure["span"] if closure and closure["span"] else (H["bottom"] + 0.3, H["cantrail"] - 0.02)
         # Behind a locomotive they are the coach's own, and stop short of it.
@@ -1406,7 +1406,7 @@ def bellows(p):
 
 def section_bellows(a, b, own, p):
     """Bellows as wide as the cars, their folds the body's own section set in."""
-    mat = p.named(f"paint:{own['color']}") if own.get("color") else p.rubber
+    mat = p.rubbery(own["color"]) if own.get("color") else p.rubber
     lo, hi, shoulder = own["lo"], own["hi"], own["shoulder"]
 
     def outline(inset):

@@ -565,6 +565,13 @@ class Palette:
             self._paints[name] = plain(name, tuple(v * 0.8 for v in srgb(colour)[:3]) + (1,), roughness=0.8, specular=0.3, grime=dirt)
         return self._paints[name]
 
+    def rubbery(self, colour):
+        """Rubber of a colour of its own, as bellows are made of: dull, where paint would mirror the lamps beside it."""
+        name = f"rubber {colour}"
+        if name not in self._paints:
+            self._paints[name] = plain(name, srgb(colour), roughness=0.75, specular=0.35)
+        return self._paints[name]
+
     def lamp_of(self, colour):
         """The lens of a lamp on the side, by its colour."""
         name = f"side lens {colour}"
