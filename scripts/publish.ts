@@ -29,8 +29,8 @@ const renders = resolve(arg('renders') ?? join(root, 'out', 'renders'));
 const out = resolve(arg('out') ?? join(root, 'out', 'publish'));
 const files = join(out, 'trains');
 
-/** The views, by the size in points they're drawn at in the app. Renders are 3x. */
-export const VIEWS = { hero: { width: 370, height: 80 }, plate: { width: 160, height: 90 } } as const;
+/** The views, by their size in points: a third of a render's in pixels, and a little more than the app draws them at, so they're sharp there. */
+export const VIEWS = { hero: { width: 518, height: 112 }, plate: { width: 224, height: 126 } } as const;
 type View = keyof typeof VIEWS;
 
 export type Manifest = {

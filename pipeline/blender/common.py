@@ -19,7 +19,7 @@ SCENE = json.load(open(os.path.join(SRC, "scene.json")))
 H = SCENE["heights"]
 HALF = SCENE["width"] / 2
 FEATURES = SCENE["features"]
-SAMPLES = int(os.environ.get("TRAIN_SAMPLES", "128"))
+SAMPLES = int(os.environ.get("TRAIN_SAMPLES", "64"))
 # Whether the train stands on a short length of track, or on nothing but its shadow.
 TRACK = os.environ.get("TRAIN_TRACK", "none") == "track"
 DEBUG = os.environ.get("TRAIN_DEBUG")

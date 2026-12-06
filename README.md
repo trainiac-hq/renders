@@ -50,11 +50,12 @@ bun scripts/contact-sheet.ts                   # out/contact-sheet-hero.png
 
 A train's name is `<class>-<operator>` (`390-VT`), `generic-<operator>` for
 an unknown class, or `generic-none`. Views: `hero` (the cab car and the start
-of the next, catalogue angle), `plate` (the cab end), and for checking
+of the next, as seen from a platform), `plate` (the cab end), and for checking
 `close`, `corner`, `side`, `face`, `top`. `--threads N` (or
-`BLENDER_THREADS`) caps Blender's CPU threads; `TRAIN_SAMPLES` (default 128),
+`BLENDER_THREADS`) caps Blender's CPU threads; `TRAIN_SAMPLES` (default 64),
 `TRAIN_SUPERSAMPLE` (default 2) and `--track` (stand it on track) change how
-it's rendered. Each render writes `<name>-validate.json`; a failed check
+it's rendered, and `TRAIN_QUICK=1` leaves out the checks that take a render of
+their own. Each render writes `<name>-validate.json`; a failed check
 stops the render (set `TRAIN_STRICT=0` to render anyway).
 
 The ground shadow fades out before every edge of a hero or plate, so the
@@ -81,6 +82,12 @@ found to `out/publish/edges.json`.
 - **Modelled details.** Windows and doors are cut in; lamp clusters are
   recessed with reflectors and covers; wipers, bogies, underframe, roof
   equipment, couplers and gangways are modelled.
+
+- **Light.** Soft lamps give a train its shape, and a dark one gets more of
+  them than a white one, so each shows on a black screen and on a white one.
+  Its lacquer mirrors a studio of its own (`world` in
+  `pipeline/blender/studio.py`), its saloon's lights and its head lamps are
+  on, and a colour comes out as its livery has it.
 
 ## The checks
 

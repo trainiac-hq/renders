@@ -35,6 +35,7 @@ export type Textures = {
   front: Domain;
   /** File name to PNG bytes. */
   files: Record<string, Uint8Array>;
+  lightness: number;
 };
 
 
@@ -527,7 +528,21 @@ export function paint(art: ClassArt, form: Form, livery: Livery): Textures {
     'front-mat.png': pack(front, [f(frontLayers.gangway), f(frontLayers.lines), f([])]),
     'front-albedo.png': encodePng(front.width, front.height, 4, rasterise(front, frontPaint, 'none')),
   };
-  return { side, sideNose: noseDomain, front, files };
+  return { side, sideNose: noseDomain, front, files, lightness: lightness(sideAlbedo, side, h, art.cab.length) };
+}
+
+/** How light the leading car's side is, 0 for black and 1 for white: the studio lights a dark train more (blender/studio.py `exposure`). */
+function lightness(rgba: Uint8Array, side: Domain, h: ClassArt['heights'], length: number): number {
+  const linear = Float64Array.from({ length: 256 }, (_, v) => (v <= 10 ? v / 255 / 12.92 : ((v / 255 + 0.055) / 1.055) ** 2.4));
+  let [sum, count] = [0, 0];
+  for (let y = h.bottom; y < h.cantrail; y += 0.02) {
+    for (let x = 1; x < length; x += 0.02) {
+      const at = (Math.round((side.y1 - y) * SIDE_PPM) * side.width + Math.round((x - side.x0) * SIDE_PPM)) * 4;
+      sum += 0.2126 * linear[rgba[at]] + 0.7152 * linear[rgba[at + 1]] + 0.0722 * linear[rgba[at + 2]];
+      count++;
+    }
+  }
+  return sum / Math.max(1, count);
 }
 
 /**

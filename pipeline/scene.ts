@@ -64,6 +64,8 @@ export type SceneFile = {
   /** Where the nose ends: behind this the front view never applies. */
   noseLength: number;
   textures: { side: Domain; sideNose: Domain; front: Domain };
+  /** How light its side is, from 0 to 1. */
+  lightness: number;
   colours: { face: string; panel: string; dark: string; gangway: string; under: string; roof: string; kit: string; glass: string };
   features: Features;
   /** An aerial on the nose's top, this far back from the tip. */
@@ -518,6 +520,7 @@ export function prepare(art: ClassArt, livery: Livery, dir: string): SceneFile {
     extent: [Math.min(0, tip[0]), all[all.length - 1][1] + all[all.length - 1][0].length],
     noseLength: art.nose.profile[art.nose.profile.length - 1][0] + Math.max(...form.setback.map(([, q]) => q)) + 0.3,
     textures: { side: textures.side, sideNose: textures.sideNose, front: textures.front },
+    lightness: textures.lightness,
     colours: {
       face: livery.face ?? (fullPanel && panel !== 'none' ? panel : livery.body),
       panel: panel === 'none' ? livery.body : panel,

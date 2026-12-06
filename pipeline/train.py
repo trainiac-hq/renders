@@ -7,8 +7,9 @@ transparent background and a soft contact shadow, and beside it
 <out-prefix>-<view>.camera.json, the camera it was taken with. The
 `elevation` view is the flat, unlit side the accuracy checks measure.
 TRAIN_TRACK=track stands the train on a short length of track;
-TRAIN_SAMPLES sets the sample count; TRAIN_VIEWS adds views (a class's
-spec.json `views`). The parts are in blender/; logos and wordmarks
+TRAIN_SAMPLES sets the sample count; TRAIN_QUICK leaves out the checks that
+take a render of their own; TRAIN_VIEWS adds views (a class's spec.json
+`views`). The parts are in blender/; logos and wordmarks
 (blender/branding.py) are added after the ID check, since the body
 showing between their letters is meant.
 """
@@ -55,9 +56,10 @@ SUPERSAMPLE = int(os.environ.get("TRAIN_SUPERSAMPLE", "2"))
 scene.render.image_settings.file_format = "PNG"
 scene.render.image_settings.color_mode = "RGBA"
 scene.render.image_settings.color_depth = "8"
-scene.view_settings.view_transform = os.environ.get("TRAIN_VIEW", "Standard")
+# Keeps a colour as it's painted, deep, and lets a highlight roll off to white rather than clip.
+scene.view_settings.view_transform = os.environ.get("TRAIN_VIEW", "Khronos PBR Neutral")
 scene.view_settings.look = "None"
-scene.view_settings.exposure = float(os.environ.get("TRAIN_EXPOSURE", "-0.05"))
+scene.view_settings.exposure = float(os.environ.get("TRAIN_EXPOSURE", "0.15"))
 
 # Each stage announced, for render-all's progress line and <train>.log.
 T0 = time.time()
@@ -81,7 +83,8 @@ studio.ground()
 studio.lights([o for o in low if not o.name.startswith("skirt") or o.name.startswith("skirt floor")])
 # Geometry checks first; the gap check renders an ID pass of the cab end.
 stage("checking for gaps")
-studio.id_check(OUT)
+if not os.environ.get("TRAIN_QUICK"):
+    studio.id_check(OUT)
 # Logos after the ID pass: the body shows through their lettering by design.
 stage("laying on logos")
 before = set(bpy.data.objects)
@@ -109,7 +112,7 @@ for view in VIEWS:
         bpy.ops.render.render(write_still=True)
         scene.render.resolution_percentage = 100
     studio.finish(path, SUPERSAMPLE, studio.OVERSCAN_PX, lamps)
-    if view in ("hero", "plate"):
+    if view in ("hero", "plate") and not os.environ.get("TRAIN_QUICK"):
         # What the app shows: its shadow must not be cut off by the frame.
         studio.shadow_edge_check(view, path, studio.train_mask(f"{OUT}-{view}-train.png"))
 json.dump(REPORT, open(f"{OUT}-validate.json", "w"), indent=1)

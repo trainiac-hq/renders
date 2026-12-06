@@ -11,8 +11,8 @@ forever; a new render is a new name, and a new manifest points at it.
   "base": "https://traini.ac/trains/",
   // Each view's size in points; files are 2x and 3x that.
   "views": {
-    "hero": { "width": 370, "height": 80 },
-    "plate": { "width": 160, "height": 90 }
+    "hero": { "width": 518, "height": 112 },
+    "plate": { "width": 224, "height": 126 }
   },
   // Every rendered train by name: <class>-<operator>, generic-<operator>,
   // generic-none.
