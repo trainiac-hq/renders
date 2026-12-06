@@ -9,9 +9,9 @@
 //
 // Needs cwebp (brew install webp).
 
-import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { availableParallelism } from 'node:os';
 import { join, resolve } from 'node:path';
 
 import { fleet } from '../classes/fleet';
@@ -51,14 +51,12 @@ const cache: Record<string, string> = existsSync(cachePath) ? JSON.parse(readFil
 mkdirSync(files, { recursive: true });
 const SETTINGS = 'q88-a100-m6-sharp-edges';
 
-function webp(png: string, scale: number, view: View): Buffer {
+async function webp(png: string, scale: number, view: View): Promise<Uint8Array> {
   const { width, height } = VIEWS[view];
-  const tmp = join(out, 'tmp.webp');
   const size = scale === 3 ? [] : ['-resize', String(width * scale), String(height * scale)];
-  const run = spawnSync('cwebp', ['-quiet', '-q', '88', '-alpha_q', '100', '-m', '6', '-sharp_yuv', ...size, png, '-o', tmp]);
-  if (run.status !== 0) throw new Error(`cwebp failed on ${png}: ${run.stderr}`);
-  const bytes = readFileSync(tmp);
-  rmSync(tmp);
+  const run = Bun.spawn(['cwebp', '-quiet', '-q', '88', '-alpha_q', '100', '-m', '6', '-sharp_yuv', ...size, png, '-o', '-'], { stdout: 'pipe', stderr: 'pipe' });
+  const [bytes, said, status] = await Promise.all([new Response(run.stdout).bytes(), new Response(run.stderr).text(), run.exited]);
+  if (status !== 0) throw new Error(`cwebp failed on ${png}: ${said}`);
   return bytes;
 }
 
@@ -66,7 +64,9 @@ const manifest: Manifest = { version: 1, base: 'https://traini.ac/trains/', view
 const missing: string[] = [];
 const edges: Record<string, { before: Edges; after: Edges; faded: boolean }> = {};
 const used = new Set<string>();
-for (const { key } of combinations()) {
+
+/** A train's files, or null if it isn't rendered. */
+async function publish(key: string): Promise<Manifest['renders'][string] | null> {
   const entry = {} as Manifest['renders'][string];
   let complete = true;
   for (const view of Object.keys(VIEWS) as View[]) {
@@ -96,7 +96,7 @@ for (const { key } of combinations()) {
       const id = `${source}:${scale}:${SETTINGS}`;
       let name = cache[id];
       if (!name || !existsSync(join(files, name))) {
-        const bytes = webp(input, scale, view);
+        const bytes = await webp(input, scale, view);
         const hash = createHash('sha256').update(bytes).digest('hex').slice(0, 10);
         name = `${key}.${view}@${scale}x.${hash}.webp`;
         writeFileSync(join(files, name), bytes);
@@ -108,7 +108,21 @@ for (const { key } of combinations()) {
     if (input !== png) rmSync(input);
     entry[view] = scales;
   }
-  if (complete) manifest.renders[key] = entry;
+  return complete ? entry : null;
+}
+
+// Half the cores, so that the machine is still of use.
+const keys = combinations().map((c) => c.key);
+const published = new Map<string, Manifest['renders'][string] | null>();
+const queue = keys.values();
+await Promise.all(
+  Array.from({ length: Math.max(1, Math.floor(availableParallelism() / 2)) }, async () => {
+    for (const key of queue) published.set(key, await publish(key));
+  }),
+);
+for (const key of keys) {
+  const entry = published.get(key);
+  if (entry) manifest.renders[key] = entry;
   else missing.push(key);
 }
 for (const [code, art] of Object.entries(fleet)) {
