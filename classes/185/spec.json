@@ -1282,11 +1282,19 @@
     ],
     [
      -0.62,
-     1.15
+     1.25
     ],
     [
-     -0.67,
-     1.118
+     -0.645,
+     1.216
+    ],
+    [
+     -0.765,
+     1.216
+    ],
+    [
+     -0.8,
+     1.228
     ],
     [
      -1.115,
@@ -2268,7 +2276,7 @@
   "body": "not re-measured: the old data's layout (cab door 1.8, doors 6.6 and 17.0, bogies 3.5/20.3); p135 shows the near side blank behind the cab door to door 1 (the toilet), so the old data's two windows there are removed; p121's window measured 0.39-0.84 of the door's height (1.99-2.96 m on a 1.15-3.30 m door)",
   "nose.profile": "dia: leftmost body pixel per row from the tip at px 53: upright 1.33-1.70 m, raking back to 0.41 m at 3.43 m, skirts 0.22 m ahead below 1.1 m",
   "face": "p121 near head-on (185121, Manchester Victoria, 3840 px): symmetric projective fit across (a 598.8, b 2870.9, c 0.0432; rms 9.6 px over body edges, glass, lamps, housing); heights 577 px/m between the orange line (row 648 = 3.38 m) and the purple foot (row 1992 = 1.05 m)",
-  "face.lamps": "p121: one chrome-rimmed teardrop housing a side, leaning inward at the bottom: the red tail upper outboard (+-1.11 m, 1.57 m), the headlamp lower inboard (+-0.90 m, 1.44 m)",
+  "face.lamps": "p121: one chrome-rimmed teardrop housing a side, leaning inward at the bottom: the red tail upper outboard (+-1.11 m, 1.57 m), the headlamp lower inboard (+-0.90 m, 1.44 m). Its lower tip is cut off level at 1.216 m, just over the bumper's ledge, which hides it",
   "face.glass": "p121: two panes split at the centre, +-0.03..1.25 m, 2.13-3.09 m; the black band round them dips to 1.82 m at the centre",
   "livery": "diagram shapes (trace.py, colours #00A6E6 cyan, #80CFF4 pale blue, #50BDE5 blue, #1E234F navy, #6B3070/#753172 purple); hues toned to p121/p119 by eye (no clean neutral patch on the glossy side); yellow #E9C255 (p121 #E4C659 raw, the clean patch under the far lamp; no neutral on the face)",
   "livery.branding": "TP (the TransPennine Express logo, its own colours: star over 'TRANSPENNINE EXPRESS'), between the cab door and door 1: dia px 304-390, rows 190-247 through the door map, 3.8-5.2 m, 1.15-1.75 m; p119 shows it there. 0.6 m tall at the artwork's 2.0 aspect is 1.21 m long, centred 4.5 m, 1.45 m",

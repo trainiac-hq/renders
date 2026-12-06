@@ -329,8 +329,8 @@ def pane():
     return m
 
 
-def plain(name, colour, roughness=0.6, metallic=0.0, specular=0.5, grime=0.0):
-    """A plain material, dirtied towards the rails by `grime`."""
+def plain(name, colour, roughness=0.6, metallic=0.0, specular=0.5, grime=0.0, saturation=0.5):
+    """A plain material, dirtied towards the rails by `grime`, which leaves it `saturation` of its colour."""
     m, g = new_material(name)
     base = colour
     if grime:
@@ -348,7 +348,7 @@ def plain(name, colour, roughness=0.6, metallic=0.0, specular=0.5, grime=0.0):
         ao.inputs["Distance"].default_value = 0.22
         base = g.mix(base, srgb("#0E0D0C"), g.math("MULTIPLY", g.math("SUBTRACT", 1.0, ao.outputs["AO"]), 0.8, clamp=True))
         grey = g.node("ShaderNodeHueSaturation")
-        grey.inputs["Saturation"].default_value = 0.5
+        grey.inputs["Saturation"].default_value = saturation
         g.link(base, grey.inputs["Color"])
         base = grey.outputs[0]
     variation = g.math("ADD", roughness, g.math("MULTIPLY", g.math("SUBTRACT", g.noise(4.0), 0.5), 0.1))
@@ -483,6 +483,13 @@ def clear_glass(name, tint=None, reflect=0.45):
     return m
 
 
+def kept(colour):
+    """How much of a measured colour under the floor is kept: half of a dusty brown, so that not all of it is one brown, and all of what's painted or rusty."""
+    parts = [int(colour.lstrip("#")[i : i + 2], 16) for i in (0, 2, 4)]
+    strong = (max(parts) - min(parts)) / max(1, max(parts))
+    return 0.5 + 0.5 * min(1.0, max(0.0, (strong - 0.35) / 0.15))
+
+
 class Palette:
     """Every material the model uses, made once."""
 
@@ -548,7 +555,7 @@ class Palette:
         """A case under the floor in a colour of its own, which is as it looks in the open: it hangs in the train's shade."""
         name = f"case {colour}"
         if name not in self._paints:
-            self._paints[name] = plain(name, tuple(v * 0.55 for v in srgb(colour)[:3]) + (1,), roughness=0.7, specular=0.3, grime=0.25)
+            self._paints[name] = plain(name, tuple(v * 0.55 for v in srgb(colour)[:3]) + (1,), roughness=0.7, specular=0.3, grime=0.25, saturation=kept(colour))
         return self._paints[name]
 
     def lump(self, colour):
@@ -562,7 +569,7 @@ class Palette:
         """A bogie's paint under its brake dust."""
         name = f"bogie {colour} {dirt}"
         if name not in self._paints:
-            self._paints[name] = plain(name, tuple(v * 0.8 for v in srgb(colour)[:3]) + (1,), roughness=0.8, specular=0.3, grime=dirt)
+            self._paints[name] = plain(name, tuple(v * 0.8 for v in srgb(colour)[:3]) + (1,), roughness=0.8, specular=0.3, grime=dirt, saturation=kept(colour))
         return self._paints[name]
 
     def rubbery(self, colour):

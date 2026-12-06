@@ -39,8 +39,9 @@ export const class484: ClassArt = artFromSpec(spec484 as unknown as DmuSpec, 'ot
 /** 777: Merseyrail's Stadler METROs, from Stadler's own drawing; the cars share the bogie at the joint. */
 export const class777: ClassArt = { ...artFromSpec(spec777 as unknown as DmuSpec, 'flirt', 'ME'), articulated: true };
 
-/** 398: Transport for Wales's Stadler tram-trains, from Stadler's own drawing. */
-export const class398: ClassArt = artFromSpec(spec398 as unknown as DmuSpec, 'flirt', 'AW');
+const tramTrain = artFromSpec(spec398 as unknown as DmuSpec, 'flirt', 'AW');
+/** 398: Transport for Wales's Stadler tram-trains, from Stadler's own drawing. Its cars are short: two of them don't fill a picture. */
+export const class398: ClassArt = { ...tramTrain, more: [tramTrain.next] };
 
 /** 230: the District line's D78 bodies rebuilt, Transport for Wales's with two doors a side and Great Western's with four. */
 export const class230: ClassArt = artFromSpec(spec230 as unknown as DmuSpec, 'other', 'AW');

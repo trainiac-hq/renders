@@ -701,7 +701,8 @@ def headroom(cam, data, pts, direction, centre, w, h):
 
 
 def run_off(cam, data, pts, w, h):
-    """Every train of more than one car leaves the picture on the right: goes in closer on one that would end in it, its nose and its middle where they were."""
+    """Every train of more than one car leaves the picture on the right: goes in closer on one that would end in it, its nose
+    and its middle where they were, as far as there's room over and under it."""
     from bpy_extras.object_utils import world_to_camera_view
     scene = bpy.context.scene
     if len(SCENE["cars"]) < 2:
@@ -722,7 +723,8 @@ def run_off(cam, data, pts, w, h):
     nose, middle = at(pts)
     if end >= w + 2:
         return
-    data.lens *= (w + 2 - nose) / (end - nose)
+    shown = [y for x, y in seen(outline_points()) if 0 <= x <= w]
+    data.lens *= min((w + 2 - nose) / (end - nose), (h - 2 * HERO_HEAD) / (max(shown) - min(shown)))
     x, y = at(pts)
     data.shift_x += (x - nose) / w
     data.shift_y += (y - middle) / w
