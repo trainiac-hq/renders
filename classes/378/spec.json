@@ -1894,14 +1894,6 @@
      "what": "round lamp (lamp plus sensor) above the left cluster's inboard lamp, left side only"
     }
    ],
-   "number": {
-    "text": "378 224",
-    "m": 0.92,
-    "y": 1.817,
-    "height": 0.118,
-    "colour": "#2E2A8C",
-    "both": false
-   },
    "wipers": [
     {
      "pivot": [
