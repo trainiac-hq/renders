@@ -883,7 +883,7 @@ def without_specks(points, three, of, kind):
     # Which are on no edge.
     plain = np.ones(len(points), bool)
     plain[three[sure][(way[three[sure]] * facing[sure][:, None]).sum(2) < math.cos(math.radians(10))]] = False
-    least, most = np.full(len(points), kind.max()), np.zeros(len(points), kind.dtype)
+    least, most = np.full(len(points), kind.max(initial=0)), np.zeros(len(points), kind.dtype)
     np.minimum.at(least, three, kind[:, None])
     np.maximum.at(most, three, kind[:, None])
     plain &= least == most
