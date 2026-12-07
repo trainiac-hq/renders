@@ -785,7 +785,7 @@ export function shell(art: ClassArt, form: Form, car: ShellCar, firstWheel: numb
   const footAcross = (y: number, z: number) => {
     if (!deep) return n.lowest;
     const u = Math.abs(z) / Math.max(1e-4, cap.halfWidth(y));
-    const under = (foot: number) => bottomAt(n.P(foot) + n.Q(foot) * n.plan(u, foot) + n.hollow(foot, z)) > foot;
+    const under = (foot: number) => bottomAt(n.P(foot) + n.Q(foot) * n.plan(u, foot) + n.hollow(foot, z) + 0.03) > foot;
     let [lo, hi] = [n.lowest, n.lowest];
     while (hi < h.bottom && under(hi)) [lo, hi] = [hi, Math.min(h.bottom, hi + 0.005)];
     for (let k = 0; k < 24; k++) {
@@ -883,16 +883,17 @@ export function shell(art: ClassArt, form: Form, car: ShellCar, firstWheel: numb
     });
   }
   // Behind a deep face's corner each row eases from the foot it left the face with.
-  const foot = cap.outline.map(([y, z]) => footAcross(y, z));
+  const foot = cap.outline.map(([y, z], i) => footAcross(y, z) - bottomAt(left[i]));
   const footOf = (i: number, x: number) => {
     const t = Math.max(0, Math.min(1, Math.min(x - left[i], car.tail ? endX[i] - x : Infinity) / 0.2));
-    return deep ? foot[i] + (footAt(x) - foot[i]) * t * t * (3 - 2 * t) : footAt(x);
+    return deep ? footAt(x) + foot[i] * (1 - t * t * (3 - 2 * t)) : footAt(x);
   };
   // How far behind a nose the rows are level in the roof's band, and over its floor, and how many more there are on the way.
   const behind = Math.max(...startX.map((x, i) => x - left[i]));
-  const under = !car.nose || swept || n.lowest >= h.bottom ? 0 : lowerFront - Math.min(...left.filter((_, i) => outline[i][0] < h.bottom + FOOT_BAND));
+  const low = left.filter((_, i) => outline[i][0] < h.bottom + FOOT_BAND);
+  const under = !car.nose || swept || n.lowest >= h.bottom ? 0 : Math.max(...low) - Math.min(...low);
   const extra = car.nose && !own && Math.max(behind, under) > 0.06 ? Math.ceil(Math.max(behind, under) / 0.05) : 0;
-  const floorFrom = lowerFront + CREEP * extra;
+  const floorFrom = Math.max(...low) + CREEP * extra;
   /** Where a row gets to by the last of those. */
   const roofward = (y: number) => (behind ? eased((y - (h.cantrail - WELL_BAND)) / 0.6 + 1) : 0);
   const onFrom = (i: number) => left[i] + extra * (0.025 + (CREEP - 0.025) * Math.max(lifted(outline[i][0]), roofward(outline[i][0])));
