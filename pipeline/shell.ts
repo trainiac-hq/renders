@@ -719,6 +719,8 @@ export function shell(art: ClassArt, form: Form, car: ShellCar, firstWheel: numb
     if (y >= h.bottom + FOOT_BAND || bottom >= h.bottom) return y;
     return bottom + ((y - h.bottom) / FOOT_BAND) * (h.bottom + FOOT_BAND - bottom);
   };
+  /** The height that's drawn down to this one on a nose. */
+  const unmapBottom = (y: number) => (y >= h.bottom + FOOT_BAND || n.lowest >= h.bottom ? y : h.bottom + ((y - n.lowest) * FOOT_BAND) / (h.bottom + FOOT_BAND - n.lowest));
   // Over a well the roof comes down, and over a hump up: heights from just under the cantrail up are pressed or drawn out to meet it.
   const inBand = (y: number) => y > h.cantrail - WELL_BAND;
   let noseEnd: number | null = null;
@@ -828,8 +830,10 @@ export function shell(art: ClassArt, form: Form, car: ShellCar, firstWheel: numb
     const size = (j: number) => 1 - (1 - j / of) ** 2;
     const r = size(k);
     const out: number[] = [];
+    // A nose's shrink as they are on it, where its foot is drawn down: as they are before that, they'd be all aslant there.
+    const [from, to] = place === onFront && car.nose && !deep ? [(y: number) => remapBottom(y, n.lowest), unmapBottom] : [(y: number) => y, (y: number) => y];
     round.forEach(([y, z], i) => {
-      const [yy, zz] = [centre + (y - centre) * r, z * r];
+      const [yy, zz] = [to(centre + (from(y) - centre) * r), z * r];
       const at = place(yy, zz);
       const same = k < of && [out[i - 1], i === round.length - 1 ? out[0] : undefined].find((v) => v !== undefined && Math.hypot(vertices[3 * v] - car.x0 - at[0], vertices[3 * v + 1] - at[1], vertices[3 * v + 2] - at[2]) < ONE_PLACE);
       if (same) {
