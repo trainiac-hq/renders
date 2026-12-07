@@ -15,7 +15,7 @@ from solid import Shape, fit, weld
 # The floor's underside, as near as a part comes to it.
 DECK = H["bottom"] - 0.002
 # How far what fills in behind the rest keeps from it.
-CLEAR = 0.0025
+CLEAR = 0.0008
 
 # What hangs under each kind of train (model/gear.ts `under`), repeated along each run of equipment.
 UNDER = {
@@ -24,11 +24,11 @@ UNDER = {
 }
 
 
-def tub(name, x0, x1, half, z0, z1, material, chamfer=0.0, lean=0.0):
-    """A box across under the floor, its sides leaning in by `lean` to its foot and its lower edges cut back by `chamfer`, where they are."""
+def tub(name, x0, x1, half, z0, z1, material, chamfer=0.0, lean=0.0, eased=True):
+    """A box across under the floor, its sides leaning in by `lean` to its foot and its lower edges cut back by `chamfer`, where they are; its edges `eased`, or square."""
     at = lambda z: half - lean * (z1 - z) / (z1 - z0)
     foot = [(at(z0 + chamfer), z0 + chamfer), (at(z0) - chamfer, z0)] if chamfer else [(at(z0), z0)]
-    return plate(name, [(half, z1), *foot, *[(-y, z) for y, z in foot[::-1]], (-half, z1)], x0, x1, material, radius=0.014, bevel=0.012, axis="x")
+    return plate(name, [(half, z1), *foot, *[(-y, z) for y, z in foot[::-1]], (-half, z1)], x0, x1, material, radius=0.014, bevel=0.012 if eased else 0.0, axis="x")
 
 
 def slab(name, x0, x1, z0, z1, at, out, side, material, rows=1, foot=0.0):
@@ -61,7 +61,7 @@ class Under:
             self.wells += [(c - reach, c + reach, out) for c in kind["centres"]]
             # And its air springs.
             bag = max((q["r"] for q in shape.get("springs") or [] if q["kind"] == "air"), default=0.0) if shape else 0.27
-            self.bags += [(c - bag - 0.04, c + bag + 0.04) for c in kind["centres"] if bag]
+            self.bags += [(c - bag - 0.025, c + bag + 0.025) for c in kind["centres"] if bag]
 
     def among(self, x0, x1):
         """How far out the bogie goes that's anywhere between two places along the train, or nothing if none is."""
@@ -144,11 +144,25 @@ class Under:
                     self.b.put(slab("lid", x + 0.012, x + lw - 0.012, lo, hi, at, 0.014, side, lid))
                     self.b.put(joined("latches", [slab("latch", q - 0.03, q + 0.03, lo + 0.035, lo + 0.065, at, 0.026, side, p.metal, foot=0.014) for q in (x + lw * 0.22, x + lw * 0.78)]))
 
+    def tub(self, x0, x1, *shape):
+        """Puts up a case, shorter if its end would be among a bogie's wheels. One that's cut to what's there already has square edges."""
+        w = x1 - x0
+        for a, b, _ in self.wells:
+            if x0 < a < x1 and x1 - a < 0.35 * w:
+                x1 = a - 0.005
+            if x0 < b < x1 and b - x0 < 0.35 * w:
+                x0 = b + 0.005
+        obj = tub("case", x0, x1, *shape)
+        if self.among(x0, x1) or self.b.meets(Shape(obj)):
+            bpy.data.objects.remove(obj, do_unlink=True)
+            obj = tub("case", x0, x1, *shape, eased=False)
+        return self.put(obj)
+
     def case(self, x, w, depth, inset, kind="case", material=None):
         """An equipment case: lids on its face, or a cooling grille."""
         p, top, half = self.p, H["bottom"] - 0.03, HALF - inset
         foot = max(0.3, top - depth)
-        if self.put(tub("case", x, x + w, half, foot, DECK, material or p.under)) and kind != "plain":
+        if self.tub(x, x + w, half, foot, DECK, material or p.under) and kind != "plain":
             self.face(kind, x, x + w, foot + 0.05, top - 0.06, lambda z: half, material or p.lid)
 
     def tank(self, x, w, radius=0.28, y=0.5):
@@ -220,12 +234,12 @@ class Under:
                 self.put(box("post", x0, x1, side * half, side * (half - 0.07), z0, z1, main, bevel=0))
         elif x1 - x0 < 0.9 and self.among(x0, x1):
             # Beside a bogie, on each side of it.
-            inner = min(self.among(x0, x1), half - 0.06)
+            inner = min(self.among(x0, x1) + 0.006, half - 0.06)
             for side in (-1, 1):
                 self.b.put(box("case", x0, x1, side * half, side * inner, z0, z1, main, bevel=0))
         else:
             lean, chamfer = item.get("lean", 0.0), item.get("chamfer", 0.0)
-            if self.put(tub("case", x0, x1, half, z0, z1, main, chamfer, lean)):
+            if self.tub(x0, x1, half, z0, z1, main, chamfer, lean):
                 self.face(kind, x0, x1, z0 + max(0.035, chamfer), min(z1, H["bottom"]) - 0.045, lambda z: half - lean * (z1 - z) / (z1 - z0), lid, item.get("doors"))
 
     def ladders(self, items):

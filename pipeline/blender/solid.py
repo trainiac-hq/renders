@@ -122,21 +122,25 @@ def volume(v, f):
 def faults(me):
     """What's wrong with a mesh as a solid, once corners in the same place are one: how many of its edges aren't between two
     faces that agree which side is out, and how many of its faces go through each other."""
-    v, f = triangles(me)
-    if not len(f):
+    v, whole = triangles(me)
+    if not len(whole):
         return 1, 0
-    _, first, corner = np.unique(np.round(v, 5), axis=0, return_index=True, return_inverse=True)
-    f = corner.ravel()[f]
-    f = f[(f[:, 0] != f[:, 1]) & (f[:, 1] != f[:, 2]) & (f[:, 2] != f[:, 0])]
-    edges = np.concatenate([f[:, [0, 1]], f[:, [1, 2]], f[:, [2, 0]]])
-    _, ways = np.unique(edges, axis=0, return_counts=True)
-    _, faces = np.unique(np.sort(edges, axis=1), axis=0, return_counts=True)
-    torn = int((ways != 1).sum() + (faces != 2).sum())
-    if torn:
-        return torn, 0
-    tree = BVHTree.FromPolygons(v[first].tolist(), f.tolist())
-    own = f.tolist()
-    return 0, sum(1 for i, j in tree.overlap(tree) if i < j and not set(own[i]) & set(own[j]))
+    torn = through = 0
+    # Here, and where the train's last bogie is: the further along, the less finely a place is told from the next.
+    for along in (0.0, 47.130003):
+        w = (v + (along, 0.0, 0.0)).astype(np.float32).astype(float)
+        _, first, corner = np.unique(np.round(w, 5), axis=0, return_index=True, return_inverse=True)
+        f = corner.ravel()[whole]
+        f = f[(f[:, 0] != f[:, 1]) & (f[:, 1] != f[:, 2]) & (f[:, 2] != f[:, 0])]
+        edges = np.concatenate([f[:, [0, 1]], f[:, [1, 2]], f[:, [2, 0]]])
+        _, ways = np.unique(edges, axis=0, return_counts=True)
+        _, faces = np.unique(np.sort(edges, axis=1), axis=0, return_counts=True)
+        torn = max(torn, int((ways != 1).sum() + (faces != 2).sum()))
+        if not torn:
+            own = f.tolist()
+            tree = BVHTree.FromPolygons(w[first].tolist(), own)
+            through = max(through, sum(1 for i, j in tree.overlap(tree) if i < j and not set(own[i]) & set(own[j])))
+    return torn, through
 
 
 # How much fatter what's cut out is made, and more when a cut came out torn and is tried again: two faces of the parts were in the

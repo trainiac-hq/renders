@@ -232,7 +232,7 @@ class Making:
         self.boxes = []
         for x in self.axles:
             sx = -1 if x < 0 else 1
-            obj = plate("axlebox", [(x + sx * dx, z) for dx, z in outline], z0, z1, metal, radius=0.04)
+            obj = plate("axlebox", [(x + sx * dx, z) for dx, z in outline], z0, z1, metal, radius=0.04, bevel=0 if self.inside else 0.012)
             if a.get("cover") and not self.inside:
                 out, c = a.get("coverZ") or z1 + 0.05, a["cover"]
                 deep = out - z1 + 0.012
@@ -251,7 +251,8 @@ class Making:
         room = min(abs(x - m) for x in self.axles for m in middles) - r
         wide = max(0.12, min(0.3, room - 0.04))
         lots, tops, self.high = [side, mirrored(side)], [], 0.0
-        bag = max((s["r"] for s in self.bags), default=0.0)
+        # As far along as the bolster goes over the middle.
+        bag = max((s["r"] + 0.07 for s in self.bags), default=0.35)
         for m in middles:
             foot, top = span(self.outline, m)
             lo, hi = max(foot + 0.015, r - 0.05), min(top - 0.015, r + 0.14)
@@ -270,8 +271,8 @@ class Making:
                     lots.append(box("frame", m + sx * (wide - 0.02), m + sx * reach, -across, across, max(0.165, r - 0.115), head, p.frame, bevel=0))
                     self.high = max(self.high, head)
                     # Up to just under the floor, clear of the air springs.
-                    if len(middles) == 1 and reach > max(wide, bag + 0.05) + 0.08 and self.floor - 0.05 > head + 0.02:
-                        lots.append(box("frame", m + sx * max(wide, bag + 0.05), m + sx * (reach - 0.002), 0.003 - across, across - 0.003, head - 0.03, self.floor - 0.05, p.frame, bevel=0))
+                    if len(middles) == 1 and reach > max(wide, bag) + 0.08 and self.floor - 0.05 > head + 0.02:
+                        lots.append(box("frame", m + sx * max(wide, bag), m + sx * (reach - 0.002), 0.003 - across, across - 0.003, head - 0.03, self.floor - 0.05, p.frame, bevel=0))
         if len(middles) > 1:
             lots.append(box("frame", middles[0], middles[-1], -0.4, 0.4, r + 0.12, max(max(tops), r + 0.2) + 0.02, p.frame, bevel=0))
             tops.append(max(max(tops), r + 0.2) + 0.02)
@@ -300,7 +301,7 @@ class Making:
         """A spring that's wanted from lo to hi, on a seat on what's under it and to one under what's over it."""
         p, axle, want = self.p, min(self.axles, key=lambda a: abs(a - x)), x
         # Clear of what's beside it: a little further from the axle, or a little thinner. If it can't be, there's a pocket for it.
-        for away, thin, pocket in ((0, 1, 0), (0.01, 1, 0), (0.02, 1, 0), (0.03, 1, 0), (0.02, 0.94, 0), (0.03, 0.94, 0), (0.04, 0.94, 0), (0.03, 0.88, 0), (0.05, 0.88, 0), (0.0, 0.82, 0), (0.02, 0.9, 1)):
+        for away, thin, pocket in ((0, 1, 0), (0.01, 1, 0), (0.02, 1, 0), (0.03, 1, 0), (0.02, 0.94, 0), (0.03, 0.94, 0), (0.04, 0.94, 0), (0.03, 0.88, 0), (0.05, 0.88, 0), (0.0, 0.82, 0), (0.05, 0.82, 0), (0.0, 0.76, 0), (0.04, 0.76, 0), (0.0, 0.7, 0), (0.05, 0.7, 0), (0.0, 0.63, 0), (0.02, 0.9, 1)):
             x, R = want + (math.copysign(away, want - axle) if abs(want - axle) > 0.02 else 0.0), s["r"] * thin
             ring = [(R * 0.6 * math.cos(t), R * 0.6 * math.sin(t)) for t in (k / 8 * math.tau for k in range(8))]
             under, over = self.b.gap(x, y, lo, hi, (0.05, self.deck), self.firm, ring)
@@ -320,11 +321,7 @@ class Making:
         if b - a < 0.05:
             return
         seat = min(0.012, (b - a) / 8)
-        # A seat goes as far as the lowest of what it's on, and is cut to the rest.
-        heights = [c for dx, dy in ((0, 0), *ring) for c in self.b.column(x + dx, y + dy, self.firm)]
-        low = min([z for _, z in heights if a - 0.05 < z < a + 0.001], default=a)
-        high = max([z for z, _ in heights if b - 0.001 < z < b + 0.05], default=b)
-        for z0, z1 in ((a - 0.03 if under is None else min(low, under) - 0.001, a + seat), (b - seat, b + 0.03 if over is None else max(high, over) + 0.001)):
+        for z0, z1 in ((a - 0.03 if under is None else min(a, under) - 0.001, a + seat), (b - seat, b + 0.03 if over is None else max(b, over) + 0.001)):
             z1 = min(z1, self.deck)
             self.b.put(turned("spring seat", (x, y, z0), (x, y, z1), softened([(0, R + 0.006), (z1 - z0, R + 0.006)], 0.003), self.paint))
         a, b = a + seat, b - seat
@@ -380,14 +377,14 @@ class Making:
         parts = []
         if self.seat - self.base > 0.02:
             parts.append(box("bolster", -0.17, 0.17, -0.2, 0.2, self.base, self.seat + 0.001, p.under, bevel=0))
-        # What's between the air springs.
+        # What's between the air springs, as wide as the beam over them.
         inner = min([min(s.get("z") or 1.0, HALF - 0.06 - s["r"]) - s["r"] for s in self.bags], default=0.6)
-        y, x = min(inner - 0.04, self.z0 - 0.05 if self.inside else 0.6), min(0.5, max([s["r"] for s in self.bags], default=0.3) + 0.03)
+        y, x = min(inner - 0.04, self.z0 - 0.05 if self.inside else 0.6), max([s["r"] + 0.06 for s in self.bags], default=0.34)
         foot = max(self.base, self.high) + 0.02
-        if parts and y > 0.22 and self.seat - foot > 0.05:
+        if parts and y > 0.3 and self.seat - foot > 0.05:
             parts.append(box("bolster", -x, x, -y, y, foot, self.seat + 0.002, p.under, bevel=0))
         if self.deck - self.seat > 0.006:
-            parts.append(box("bolster", -0.34, 0.34, -wide, wide, self.seat, self.deck - 0.0015, p.under, bevel=0))
+            parts.append(box("bolster", -x, x, -wide, wide, self.seat, self.deck - 0.0015, p.under, bevel=0))
         if parts:
             self.b.put(weld("bolster", parts))
 
@@ -429,6 +426,12 @@ class Making:
                 elif self.deck - at.z < 0.3:
                     self.b.put(bar("damper bracket", eye, (eye.x, eye.y, self.deck), 0.09, 0.02, self.p.under, bevel=0, up=(1, 0, 0)))
 
+    def face(self, x0, x1, z0, z1, y0, y1):
+        """How far out the face of the frame or an axlebox is that's behind a place, or nothing if none is."""
+        spots = [Vector((x0 + (x1 - x0) * (i + 0.5) / 6, y1, z0 + (z1 - z0) * (j + 0.5) / 6)) for i in range(6) for j in range(6)]
+        faces = [h[0].y for q in spots for h in (s.tree.ray_cast(q, Vector((0, -1, 0)), y1 - y0) for s in self.b.shapes if s.obj in self.firm) if h[0] is not None and h[1].y > 0]
+        return max(faces, default=None)
+
     def fixed(self):
         """The boxes, brackets and painted spots on it."""
         for k, b in enumerate(self.shape.get("boxes") or []):
@@ -441,10 +444,9 @@ class Making:
                 if hi - lo < 0.012:
                     continue
                 # In front of something, it's on its face.
-                spots = [Vector((x0 + (x1 - x0) * (i + 0.5) / 6, y1, lo + (hi - lo) * (j + 0.5) / 6)) for i in range(6) for j in range(6)]
-                faces = [h[0].y for q in spots for h in (s.tree.ray_cast(q, Vector((0, -1, 0)), y1 - y0) for s in self.b.shapes if s.obj in self.firm) if h[0] is not None and h[1].y > 0]
-                if faces and max(faces) < y1 - 0.02:
-                    y0 = max(faces)
+                face = self.face(x0, x1, lo, hi, y0, y1)
+                if face and face < y1 - 0.02:
+                    y0 = face
                 self.b.put(box("bogie box", x0 + hair, x1 - hair * 0.8, y0, y1, lo, hi, self.own(b.get("color"), self.paint), bevel=0.012))
         for d in self.shape.get("spots") or []:
             for m in (1, -1):
@@ -460,12 +462,16 @@ class Making:
             bar_ = p.geared(beam["color"], 0.2) if beam.get("color") else p.beam
             y, at, lo, hi, to = beam["z"], beam["shoe"], beam["lo"], beam["hi"], beam["to"]
             parts = [box("shoe gear", -to - 0.1, to + 0.1, y - 0.03, y + 0.03, lo, hi, bar_, bevel=0.01)]
-            parts += [box("shoe gear", x - 0.08, x + 0.08, min(self.z1 - 0.01, y - 0.06), y - 0.025, lo + 0.004, hi + 0.11, p.frame, bevel=0) for x in (-to, to)]
+            for x in (-to, to):
+                face = self.face(x - 0.08, x + 0.08, lo, hi + 0.11, 0.9, y - 0.03) or min(self.z1 - 0.01, y - 0.06)
+                parts.append(box("shoe gear", x - 0.08, x + 0.08, face + 0.0005, y - 0.025, lo + 0.004, hi + 0.11, p.frame, bevel=0))
             foot = lo - 0.12
         else:
             y, at, lo, hi = 1.22, 0.0, r - 0.16, r - 0.07
             parts = [box("shoe gear", -wb - 0.09, wb + 0.09, y - 0.03, y + 0.03, lo, hi, p.beam, bevel=0.01)]
-            parts += [box("shoe gear", x - 0.06, x + 0.06, 1.02, y - 0.025, r - 0.12, r - 0.02, p.frame, bevel=0) for x in (-wb, wb)]
+            for x in (-wb, wb):
+                face = self.face(x - 0.06, x + 0.06, r - 0.12, r - 0.02, 0.9, y - 0.03) or 1.02
+                parts.append(box("shoe gear", x - 0.06, x + 0.06, face + 0.0005, y - 0.025, r - 0.12, r - 0.02, p.frame, bevel=0))
             foot = r - 0.22
         parts.append(box("shoe gear", at - 0.14, at + 0.14, y + 0.025, y + 0.1, foot, hi - 0.01, p.damper if beam else p.frame, bevel=0.012))
         parts.append(box("shoe gear", at - 0.13, at + 0.13, y + 0.04, y + 0.2, foot - 0.045, foot + 0.005, p.metal, bevel=0.008))
@@ -476,7 +482,9 @@ class Making:
         between its axleboxes, and the shoe on its arm over the outside rail."""
         p, r, wb = self.p, self.r, self.wb
         parts = [box("shoe gear", -wb - 0.32, wb + 0.32, 1.12, 1.2, r - 0.18, r - 0.09, p.beam, bevel=0.01)]
-        parts += [box("shoe gear", x - 0.07, x + 0.07, 1.04, 1.125, r - 0.176, r + 0.02, p.frame, bevel=0) for x in (-wb, wb)]
+        for x in (-wb, wb):
+            face = self.face(x - 0.07, x + 0.07, r - 0.176, r + 0.02, 0.9, 1.12) or 1.04
+            parts.append(box("shoe gear", x - 0.07, x + 0.07, face + 0.0005, 1.125, r - 0.176, r + 0.02, p.frame, bevel=0))
         parts.append(box("shoe gear", -0.06, 0.06, 1.1, 1.24, r - 0.245, r - 0.17, p.frame, bevel=0))
         parts.append(box("shoe gear", -0.24, 0.24, 1.15, 1.27, r - 0.28, r - 0.24, p.metal, bevel=0.01))
         self.b.put(weld("shoe gear", parts))

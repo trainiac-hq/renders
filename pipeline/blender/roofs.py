@@ -7,7 +7,7 @@ import bmesh
 import bpy
 import numpy as np
 
-from body import box, link, sphere
+from body import box, link, lofted, sphere
 from common import H, HALF, SCENE, half_width
 from forms import joined, pin, plate, softened, turned
 from solid import Shape, baked, evened, fit, weld
@@ -16,8 +16,9 @@ from solid import Shape, baked, evened, fit, weld
 def frustum(name, x0, x1, y0, y1, z0, z1, inset, material, bevel=0.03, sides=None, ends=None):
     """A box whose top is `inset` smaller all round than its foot (`sides` at its sides, `ends` at its two ends, where those differ), its edges eased: a roof unit's casing."""
     bm = bmesh.new()
-    across = inset if sides is None else sides
-    front, rear = ends or (inset, inset)
+    # As far as it can be without meeting in the middle.
+    across = min(inset if sides is None else sides, (y1 - y0) / 2.6)
+    front, rear = (min(q, (x1 - x0) / 2.6) for q in ends or (inset, inset))
     foot = [bm.verts.new(v) for v in ((x0, y0, z0), (x1, y0, z0), (x1, y1, z0), (x0, y1, z0))]
     head = [bm.verts.new(v) for v in ((x0 + front, y0 + across, z1), (x1 - rear, y0 + across, z1), (x1 - rear, y1 - across, z1), (x0 + front, y1 - across, z1))]
     bm.faces.new(foot[::-1])
@@ -130,11 +131,28 @@ class Roof:
         s = Shape(obj)
         # What's cut to it is cut to all of it, down into the roof.
         whole = bpy.data.objects.new("whole", baked(obj))
-        if self.even(s):
-            roof = crown(s.lo[0] - 0.1, s.hi[0] + 0.1, self.top, self.p.kit)
-            obj = fit(obj, roof) if s.tree.overlap(Shape(roof).tree) else obj
-            bpy.data.objects.remove(roof, do_unlink=True)
+        roof = crown(s.lo[0] - 0.1, s.hi[0] + 0.1, self.top, self.p.kit) if self.even(s) else self.ground(s)
+        obj = fit(obj, roof) if s.tree.overlap(Shape(roof).tree) else obj
+        bpy.data.objects.remove(roof, do_unlink=True)
         return obj and self.b.put(obj, whole=whole)
+
+    def ground(self, s):
+        """The roof under something as it is there, and smooth."""
+        x0, x1, y0, y1 = s.lo[0] - 0.05, s.hi[0] + 0.05, s.lo[1] - 0.05, s.hi[1] + 0.05
+        nx, ny = max(4, math.ceil((x1 - x0) / 0.06)), max(4, math.ceil((y1 - y0) / 0.04))
+        xs, ys = np.linspace(x0, x1, nx + 1), np.linspace(y0, y1, ny + 1)
+        up = np.array([[self.b.roof(x, y) for y in ys] for x in xs])
+        # Off the body's end or over its side there's none.
+        low = s.lo[2] - 0.05
+        up[up < low] = low
+        for _ in range(3):
+            # Never below what it was.
+            pad = np.pad(up, 1, mode="edge")
+            up = np.maximum(up, (pad[:-2, 1:-1] + pad[2:, 1:-1] + pad[1:-1, :-2] + pad[1:-1, 2:] + 2 * up) / 6)
+        up += 0.004
+        foot = low - 0.3
+        loops = [[(x, y, z) for y, z in zip(ys, row)] + [(x, y1, foot), (x, y0, foot)] for x, row in zip(xs, up)]
+        return lofted("ground", loops, [self.p.kit])
 
     def even(self, s):
         """Whether the roof under something is as it's drawn: it isn't where it's still coming up from the nose."""

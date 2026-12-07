@@ -65,9 +65,10 @@ class Built:
             whole = whole or bpy.data.objects.new("whole", baked(obj))
             name, spare = obj.name.split(".")[0], link(obj.copy())
             obj = swept(fit(obj, *(fat.obj for fat in body)))
-            if obj and faults(obj.data) != (0, 0):
+            if obj and (faults(obj.data) != (0, 0) or any(Shape(obj).tree.overlap(own.tree) for own, fat in self.bodies if fat in body)):
                 other = swept(fit(spare, *(fat.whole for fat in body)))
-                if other and faults(other.data) < faults(obj.data):
+                wrong = lambda o: (faults(o.data), sum(len(Shape(o).tree.overlap(own.tree)) for own, fat in self.bodies if fat in body))
+                if other and wrong(other) < wrong(obj):
                     obj, other = other, obj
                 spare = other
             if spare:

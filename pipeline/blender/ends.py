@@ -48,21 +48,21 @@ def section(x, top):
     fine[-1].x = 0.0
     # Evenly along it, and smoothed, as its heights are from a table.
     far = np.concatenate([[0], np.cumsum([(b - a).length for a, b in zip(fine, fine[1:])])])
-    along = np.linspace(0, far[-1], 800)
+    along = np.linspace(0, far[-1], 2400)
     xs, zs = (np.interp(along, far, [q[k] for q in fine]) for k in (0, 1))
-    for _ in range(60):
+    for _ in range(300):
         xs[1:-1] = (xs[:-2] + 2 * xs[1:-1] + xs[2:]) / 4
         zs[1:-1] = (zs[:-2] + 2 * zs[1:-1] + zs[2:]) / 4
     dx, dz = np.gradient(xs), np.gradient(zs)
     dx[-1], dz[-1] = -1.0, 0.0
     # As many as it takes for none to turn enough from the next to look like a flat.
     keep, way = [0], math.atan2(dz[0], dx[0])
-    for k in range(1, 799):
+    for k in range(1, 2399):
         now = math.atan2(dz[k], dx[k])
         if abs(now - way) > math.radians(1.7) or along[k] - along[keep[-1]] > 0.12:
             keep.append(k)
             way = now
-    keep.append(799)
+    keep.append(2399)
     xs, zs = xs[keep], zs[keep]
     # Inside it is towards its middle.
     dx, dz = -xs, H["bottom"] + 0.6 * (H["roof"] - H["bottom"]) - zs
