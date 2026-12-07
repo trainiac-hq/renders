@@ -22,7 +22,7 @@ from body import out_at
 from common import SCENE, SRC, half_width, leant, report
 from materials import paint
 from common import srgb
-from shapes import apart, caster, first_x, made, within
+from shapes import CORNER, apart, caster, first_x, made, within
 
 # How far the artwork stands off what it is laid on: well clear of the paint's own texture.
 LIFT = 0.0035
@@ -98,11 +98,11 @@ def drawn_in(line, finest):
 
 
 def meshed(shapes, finest, longest):
-    """Shapes as one flat mesh, centred and 1 unit high: its points, its triangles and each one's colour, how wide it is, each point's layer: its shape's place over the earlier ones it may overlap; and how many pieces there are in the shapes, and how many of them in it."""
+    """Shapes as one flat mesh, centred and 1 unit high: its points, its triangles and each one's colour, how wide it is, each point's layer: its shape's place over the earlier ones it may overlap; how many pieces there are in the shapes, and how many of them in it; and which of its points are corners of the drawing."""
     every = [q for lines, _ in shapes for line in lines for q in line]
     x0, x1, y0, y1 = (f(q[i] for q in every) for i in (0, 1) for f in (min, max))
     middle, k = Vector((x0 + x1, y0 + y1)) / 2, 1 / (y1 - y0)
-    flat, faces, colours, layers, pieces, laid = [], [], [], [], [0, 0], Laid()
+    flat, faces, colours, layers, pieces, laid, corners = [], [], [], [], [0, 0], Laid(), []
     for lines, fill in shapes:
         whole = [[(q - middle) * k for q in line] for line in lines]
         lines = [line for line in (drawn_in(line, finest) for line in whole) if len(line) > 2]
@@ -124,6 +124,8 @@ def meshed(shapes, finest, longest):
         layer = laid.over(three, finest)
         laid.add(three, np.full(len(three), layer))
         base = len(flat)
+        at = np.array([q[:] for q in got])
+        corners += [base + int(np.linalg.norm(at - q[:], axis=1).argmin()) for line in whole for q in corners_of(line)]
         flat += [tuple(q) for q in got]
         layers += [layer] * len(got)
         mine, was = apart(flat, [tuple(base + v for v in f) for f in tris], finest)
@@ -131,7 +133,14 @@ def meshed(shapes, finest, longest):
         faces += mine
         colours += [tuple(fill)] * len(mine)
     faces, colours = split(flat, faces, colours, layers, longest)
-    return flat, faces, colours, (x1 - x0) * k, layers, pieces
+    return flat, faces, colours, (x1 - x0) * k, layers, pieces, corners
+
+
+def corners_of(line):
+    """Where a closed line turns sharply."""
+    line = [q for i, q in enumerate(line) if (q - line[i - 1]).length > 1e-7]
+    ends = zip(line[-1:] + line[:-1], line, line[1:] + line[:1])
+    return [q for p, q, r in ends if (q - p).dot(r - q) < math.cos(CORNER) * (q - p).length * (r - q).length]
 
 
 class Laid:
@@ -257,7 +266,7 @@ def build():
     for k, b in enumerate(places):
         on, h = b["on"], b["height"]
         shapes = lettering(b["text"], b["slant"]) if b.get("text") else artwork(os.path.join(SRC, b["file"]))
-        flat, faces, colours, width, layers, (pieces, built) = meshed(shapes, FINEST / h, min(MAX_EDGE, EDGE[on] / h))
+        flat, faces, colours, width, layers, (pieces, built), corners = meshed(shapes, FINEST / h, min(MAX_EDGE, EDGE[on] / h))
         mats, index = materials_for(colours, b["color"])
         # Stretched across where the measured width differs from the artwork's proportions.
         sx = b["width"] / (width * h) if b.get("width") else 1.0
@@ -287,6 +296,7 @@ def build():
             if on == "side" and not any(k in b and b[k] for k in ("sign", "sink", "inset")):
                 points = rested(points, faces, -1 if side == "near" else 1)
             obj = film(f"branding {k} {on if on == 'front' else side}", points, [over + layer for layer in layers], STACK[on], faces, mats, index)
+            obj["drawn"] = [c for v in corners for c in obj.data.vertices[v].co]
             # What reads from left to right on one side isn't what's on the other.
             if len(b["sides"]) == 1 and (on != "front" or abs(cx) > 0.003) or b["far"] == "reads" and not even(flat):
                 obj["one side"] = True
