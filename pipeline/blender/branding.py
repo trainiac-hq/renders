@@ -102,7 +102,7 @@ def meshed(shapes, finest, longest):
     every = [q for lines, _ in shapes for line in lines for q in line]
     x0, x1, y0, y1 = (f(q[i] for q in every) for i in (0, 1) for f in (min, max))
     middle, k = Vector((x0 + x1, y0 + y1)) / 2, 1 / (y1 - y0)
-    flat, faces, colours, layers, boxes, pieces = [], [], [], [], [], [0, 0]
+    flat, faces, colours, layers, pieces, laid = [], [], [], [], [0, 0], Laid()
     for lines, fill in shapes:
         whole = [[(q - middle) * k for q in line] for line in lines]
         lines = [line for line in (drawn_in(line, finest) for line in whole) if len(line) > 2]
@@ -117,13 +117,12 @@ def meshed(shapes, finest, longest):
             # Filled where an odd number of its lines goes round, whatever the SVG says.
             at = np.array(got)
             tris = np.array(tris)[inside_odd(at[np.array(tris)].mean(1), lines)].tolist()
-        there = counted(whole, np.array([[got[v][:] for v in f] for f in tris]).reshape(-1, 3, 2), finest)
-        pieces = [a + b for a, b in zip(pieces, there)]
+        three = np.array([[got[v][:] for v in f] for f in tris]).reshape(-1, 3, 2)
+        pieces = [a + b for a, b in zip(pieces, counted(whole, three, finest))]
         if not tris:
             continue
-        a0, a1, b0, b1 = (f(q[i] for q in got) for i in (0, 1) for f in (min, max))
-        layer = 1 + max((l for c0, c1, d0, d1, l in boxes if a0 < c1 and a1 > c0 and b0 < d1 and b1 > d0), default=-1)
-        boxes.append((a0, a1, b0, b1, layer))
+        layer = laid.over(three, finest)
+        laid.add(three, np.full(len(three), layer))
         base = len(flat)
         flat += [tuple(q) for q in got]
         layers += [layer] * len(got)
@@ -133,6 +132,41 @@ def meshed(shapes, finest, longest):
         colours += [tuple(fill)] * len(mine)
     faces, colours = split(flat, faces, colours, layers, longest)
     return flat, faces, colours, (x1 - x0) * k, layers, pieces
+
+
+class Laid:
+    """Triangles that have been laid, and which layer each is in."""
+
+    def __init__(self):
+        self.three, self.layers = np.zeros((0, 3, 2)), np.zeros(0, int)
+
+    def add(self, three, layers):
+        self.three, self.layers = np.concatenate([self.three, three]), np.concatenate([self.layers, layers])
+
+    def over(self, three, slack):
+        """The lowest layer that some more triangles can be laid in: over all of those that they overlap, and with none that they touch."""
+        if not len(self.layers):
+            return 0
+        lo, hi, layer = self.three.min(1) - slack, self.three.max(1) + slack, 0
+        some, touched = np.nonzero(((lo < three.max((0, 1))) & (hi > three.min((0, 1)))).all(1))[0], set()
+        for part in np.array_split(some, max(1, math.ceil(len(some) * len(three) / 1e6))):
+            i, j = np.nonzero(((lo[part][:, None] < three.max(1)) & (hi[part][:, None] > three.min(1))).all(2))
+            by = _overlap(self.three[part[i]], three[j])
+            layer = max([layer, *(self.layers[part[i[by > slack]]] + 1).tolist()])
+            touched |= set(self.layers[part[i[by > -slack]]].tolist())
+        return next(k for k in range(layer, layer + len(touched) + 1) if k not in touched)
+
+
+def _overlap(a, b):
+    """How far each of some pairs of triangles overlap, or are apart if it's less than nothing: the least of how far they do seen along a side of either."""
+    out = np.full(len(a), np.inf)
+    for of in (a, b):
+        for k in range(3):
+            side = of[:, (k + 1) % 3] - of[:, k]
+            across = np.stack([-side[:, 1], side[:, 0]], axis=1) / np.maximum(np.linalg.norm(side, axis=1), 1e-12)[:, None]
+            (p, q), (r, t) = (((m * across[:, None]).sum(2).min(1), (m * across[:, None]).sum(2).max(1)) for m in (a, b))
+            out = np.minimum(out, np.minimum(q, t) - np.maximum(p, r))
+    return out
 
 
 def inside_odd(points, lines):
@@ -219,7 +253,7 @@ def materials_for(colours, override):
 
 def build():
     places = SCENE.get("branding") or []
-    laid, under = [], []
+    laid, under = [], {}
     for k, b in enumerate(places):
         on, h = b["on"], b["height"]
         shapes = lettering(b["text"], b["slant"]) if b.get("text") else artwork(os.path.join(SRC, b["file"]))
@@ -246,9 +280,9 @@ def build():
             flip = side == "far" and b["far"] == "reads"
             placed = [turned(x, y, flip) for x, y in flat]
             # It lies over any that's there already.
-            box = [f(q[i] for q in placed) for i in (0, 1) for f in (min, max)]
-            over = max((top for was, a, top in under if was == (on, side) and a[0] < box[1] and box[0] < a[1] and a[2] < box[3] and box[2] < a[3]), default=0)
-            under.append(((on, side), box, over + max(layers) + 1))
+            three, there = np.array(placed)[np.array(faces)], under.setdefault((on, side), Laid())
+            over = there.over(three, 2 * FINEST)
+            there.add(three, over + np.array(layers)[np.array(faces)[:, 0]])
             points = lay(b, side, placed)
             if on == "side" and not any(k in b and b[k] for k in ("sign", "sink", "inset")):
                 points = rested(points, faces, -1 if side == "near" else 1)
