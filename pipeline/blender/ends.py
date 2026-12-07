@@ -156,7 +156,8 @@ def _up_to(end, other, outline):
         start = Vector(((end + other) / 2, y, z))
         hits = [h[0].x for h in (own.tree.ray_cast(start, way, abs(end - other) / 2 + 0.25) for own, _ in train().bodies) if h[0] is not None]
         x = (min(hits) if way.x > 0 else max(hits)) if hits else end
-        out.append(x - way.x * 0.0006 if abs(x - end) < 0.25 else end - way.x * 0.0006)
+        # Between two places the end may bulge a little.
+        out.append(x - way.x * 0.003 if abs(x - end) < 0.25 else end - way.x * 0.003)
     return out
 
 

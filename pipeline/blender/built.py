@@ -262,8 +262,10 @@ class Web:
         for k in np.unique(lab[used]):
             v = s.v[used[lab[used] == k]]
             i, n = len(self.nodes), max(1, len(v) // 200)
-            # Some of its corners, and others, so that what's seen to touch doesn't only by chance.
-            self.nodes.append((s, v[::n], v.min(0), v.max(0), v[::-n], v[n // 2 :: n]))
+            # The ends of it each way, some of its corners, and others, so that what's seen to touch doesn't only by chance.
+            ends = v[np.unique(np.concatenate([v.argmin(0), v.argmax(0)]))]
+            some = [np.concatenate([ends, q]) for q in (v[::n], v[::-n], v[n // 2 :: n])]
+            self.nodes.append((s, some[0], v.min(0), v.max(0), some[1], some[2]))
             self.up.append(i)
             mine.append(i)
             a = self.nodes[i]

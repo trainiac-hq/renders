@@ -136,6 +136,9 @@ def cushion(x, y, foot, lo, hi, R, bag, seat):
 
 def chevron(x, y0, y1, z0, z1, lean, rubber, plates, step=0.006):
     """A spring of rubber with steel plates bonded into it, standing on edge and leaning along the train: the rubber stands `step` in from the plates."""
+    shift = math.tan(lean) * (z1 - z0) / 2
+    if plates is rubber:
+        return plate("chevron", [(x - 0.066 - shift, z0), (x + 0.066 - shift, z0), (x + 0.066 + shift, z1), (x - 0.066 + shift, z1)], y0, y1, rubber, radius=0.0, bevel=0.0)
     layers = []
     n, each = 5, 0.026
     for m in range(n):
@@ -210,9 +213,7 @@ class Making:
             cover = (self.box["cover"], self.box.get("coverZ") or self.gauge + 0.16)
         discs = [(0.45, self.r * 0.72)] if not self.inside else [] if mounted else [(0.2, self.r * 0.66)]
         for x in self.axles:
-            # Its end goes into the axlebox.
-            end = 0 if self.inside else outer + min(0.03, (self.a1 - self.a0) * 0.4, (self.z1 - self.z0) * 0.4)
-            self.b.add(wheelset(p, x, self.gauge, end, discs, mounted, d and self.own(d.get("hub"), p.wheel), cover))
+            self.b.add(wheelset(p, x, self.gauge, 0 if self.inside else outer, discs, mounted, d and self.own(d.get("hub"), p.wheel), cover))
             if d:
                 # The ring of bolts that holds a disc to its wheel.
                 face, out = self.gauge + 0.1, (d["inner"] + min(d["outer"], self.r - 0.085)) / 2
@@ -296,7 +297,9 @@ class Making:
                     # Leaning in to its axle at the foot.
                     axle = min(self.axles, key=lambda a: abs(a - x))
                     lean = math.copysign(0.3, x - axle)
-                    self.b.try_([lambda: chevron(x, y - 0.0585, y + 0.0572, lo, hi, lean, p.rubber, p.metal), lambda: chevron(x, y - 0.0585, y + 0.0572, lo, hi, lean, p.rubber, p.metal, 0.0)]) or self.b.put(chevron(x, y - 0.0585, y + 0.0572, lo, hi, lean, p.rubber, p.metal, 0.0))
+                    # With its plates, or with them flush, or all rubber: whichever comes out clean where it's cut.
+                    ends = y - 0.0585, y + 0.0572
+                    self.b.try_([lambda: chevron(x, *ends, lo, hi, lean, p.rubber, p.metal), lambda: chevron(x, *ends, lo, hi, lean, p.rubber, p.metal, 0.0), lambda: chevron(x, *ends, lo, hi, lean, p.rubber, p.rubber, 0.0)]) or self.b.put(chevron(x, *ends, lo, hi, lean, p.rubber, p.rubber, 0.0))
                 else:
                     self.spring(s, x, y, lo, hi)
 
@@ -680,7 +683,10 @@ def buried(kind, c):
 def only_wheels(p, shape):
     """What shows of a bogie that's all inside the body: the feet of its wheels."""
     m = Making(p, shape)
-    m.wheels()
+    for x in m.axles:
+        # Plain ones: they're cut off at the body's foot, where what shows of them is only their edge.
+        parts = [pin("wheelset", (x, side * (m.gauge - 0.07), m.r), (x, side * (m.gauge + 0.06), m.r), m.r, p.wheel) for side in (-1, 1)]
+        m.b.add(weld("wheelset", [*parts, pin("wheelset", (x, -m.gauge, m.r), (x, m.gauge, m.r), 0.07, p.frame)]))
     if m.over:
         bpy.data.objects.remove(m.over, do_unlink=True)
     return {}
