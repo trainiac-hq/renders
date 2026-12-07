@@ -1129,22 +1129,14 @@ function withoutSlivers({ vertices, quads, tris }: Mesh): Mesh {
     const [d, e] = [minus(q, p), minus(r, p)];
     return Math.hypot(...cross(d, e)) / Math.max(Math.hypot(...d), Math.hypot(...e), Math.hypot(...minus(r, q)), 1e-12);
   };
-  // Two corners that all but touch are one.
-  const all = [...inGroups(quads, 4), ...inGroups(tris, 3)];
-  const one = new Map<number, number>();
-  const root = (v: number): number => (one.has(v) ? root(one.get(v)!) : v);
-  for (const f of all)
-    f.forEach((v, i) => {
-      const [p, q] = [root(v), root(f[(i + 1) % f.length])];
-      if (p !== q && Math.hypot(...minus(point(q), point(p))) < 2 * SLIVER) one.set(Math.max(p, q), Math.min(p, q));
-    });
-  const faces = one.size ? all.map((f) => f.map(root)).map((f) => f.filter((v, i) => v !== f[(i + 1) % f.length])).filter((f) => f.length > 2) : all;
-  const flat = faces.filter((f) => f.length === 3 && height(f) < SLIVER);
-  if (!flat.length && !one.size) return { vertices, quads, tris };
+  const keep = new Set([...inGroups(quads, 4), ...inGroups(tris, 3)]);
+  const joined = joinNear(keep, point);
+  const flat = [...keep].filter((f) => f.length === 3 && height(f) < SLIVER);
+  if (!flat.length && !joined) return { vertices, quads, tris };
   const along = new Map<string, number[]>();
-  const keep = new Set(faces);
   const put = (f: number[]) => f.forEach((v, i) => along.set(`${v} ${f[(i + 1) % f.length]}`, f));
-  faces.forEach(put);
+  keep.forEach(put);
+  const there = (a: number, b: number) => [`${a} ${b}`, `${b} ${a}`].some((e) => keep.has(along.get(e) ?? []));
   for (const f of flat) {
     if (!keep.has(f)) continue;
     const long = [0, 1, 2].map((i) => Math.hypot(...minus(point(f[(i + 1) % 3]), point(f[i]))));
@@ -1155,6 +1147,7 @@ function withoutSlivers({ vertices, quads, tris }: Mesh): Mesh {
     const from = other.indexOf(a);
     const round = other.map((_, i) => other[(from + i) % other.length]);
     const made = round.slice(1).map((v, i) => [c, round[i], v]);
+    if (round.slice(1, -1).some((v) => there(c, v))) continue;
     if (Math.min(...made.map(height)) <= Math.max(height(f), other.length === 3 ? Math.min(SLIVER, height(other)) : 0)) continue;
     keep.delete(f);
     keep.delete(other);
@@ -1165,6 +1158,33 @@ function withoutSlivers({ vertices, quads, tris }: Mesh): Mesh {
   }
   const left = [...keep];
   return { vertices, quads: left.filter((f) => f.length === 4).flat(), tris: left.filter((f) => f.length === 3).flat() };
+}
+
+/** Makes one corner of each two of some faces' that all but touch, unless that'd put three faces along an edge. Says whether there were any. */
+function joinNear(faces: Set<number[]>, point: (v: number) => Vec): boolean {
+  const short = [...faces].flatMap((f) => f.map((v, i) => [v, f[(i + 1) % f.length]])).filter(([v, w]) => v < w && Math.hypot(...minus(point(w), point(v))) < 2 * SLIVER);
+  if (!short.length) return false;
+  const around = new Map<number, number[][]>();
+  for (const f of faces) for (const v of f) around.set(v, [...(around.get(v) ?? []), f]);
+  const one = new Map<number, number>();
+  const root = (v: number): number => (one.has(v) ? root(one.get(v)!) : v);
+  for (const pair of short) {
+    const [p, q] = pair.map(root);
+    const [atP, atQ] = [p, q].map((v) => around.get(v)!.filter((f) => faces.has(f)));
+    const [nextP, nextQ] = ([[atP, p], [atQ, q]] as const).map(([some, v]) => new Set(some.flatMap((f) => [1, f.length - 1].map((k) => f[(f.indexOf(v) + k) % f.length]))));
+    const both = atP.filter((f) => f.includes(q));
+    const across = both.filter((f) => f.length === 3).flat();
+    if (p === q || both.length !== 2 || [...nextP].some((v) => nextQ.has(v) && !across.includes(v))) continue;
+    for (const f of atQ) {
+      faces.delete(f);
+      const g = f.map((v) => (v === q ? p : v)).filter((v, i, all) => v !== all[(i + 1) % all.length]);
+      if (g.length < 3) continue;
+      faces.add(g);
+      for (const v of g) around.get(v)!.push(g);
+    }
+    one.set(q, p);
+  }
+  return true;
 }
 
 /** A mesh whose corners that are in the same place are one, whose faces with a corner twice over have it once, and those with fewer than three corners left are gone. */
