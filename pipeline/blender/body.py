@@ -92,7 +92,7 @@ def check_outline(name, pts, place=None):
     # On the face, outlines are given as seen head-on, which foreshortens
     # them where the nose turns away; scene.ts checked them in true metres
     # over the surface. Here only flat (bodyside) outlines are checked.
-    if place in (on_front_normal, on_face, square_to_face) or getattr(place, "front", False):
+    if place in (on_front_normal, on_face) or getattr(place, "front", False):
         return pts
     n = len(pts)
     for i in range(n):
@@ -399,9 +399,7 @@ def gasket(name, pts, place, material, radius=0.011, out=None):
     check_outline(name, pts)
     line, inner = followed(spaced(pts), place), min(radius, 0.7 * tightest(pts))
     bead = [((radius if k < 6 else inner) * math.cos(a), -CLEAR - (out or radius) * math.sin(a)) for k, a in ((k, math.radians(15 * k)) for k in range(13))]
-    # Seen from ahead, one on a front that turns away is narrower.
-    wider = spread if place is square_to_face else moved
-    return ring(name, [[place(q, t) for q in wider(line, d)] for d, t in (*bead, (-inner, LIP), (-CLEAR, LIP), (-CLEAR, -CLEAR))], material)
+    return ring(name, [[place(q, t) for q in moved(line, d)] for d, t in (*bead, (-inner, LIP), (-CLEAR, LIP), (-CLEAR, -CLEAR))], material)
 
 
 def cylinder(name, start, end, radius, material, vertices=32):
@@ -503,12 +501,12 @@ def antenna(x, p):
     dome("antenna", (x, 0.0), (0.09, 0.09), lambda q, t: top(Vector((*q, H["roof"] + 1)), Vector((0, 0, -1)))[0] - Vector((0, 0, t)), 0.025, 0.01, p.black)
 
 
-def dome(name, c, half, place, out, sunk, material, around=48, rings=8):
+def dome(name, c, half, place, out, sunk, material, around=48, rings=12):
     """The top of an egg that's sunk in a surface so far: `half` as wide each way, and `out` from the surface at its middle."""
     rim = math.acos(sunk / (out + sunk))
     ring_at = lambda a, t: [place((c[0] + half[0] * math.sin(a) * math.cos(b), c[1] + half[1] * math.sin(a) * math.sin(b)), -t) for b in (math.tau * i / around for i in range(around))]
     turns = [rim * k / rings for k in range(1, rings + 1)]
-    loops = [ring_at(a, max(CLEAR, (out + sunk) * math.cos(a) - sunk)) for a in turns] + [ring_at(a, CLEAR) for a in turns[-2::-2]]
+    loops = [ring_at(a, max(CLEAR, (out + sunk) * math.cos(a) - sunk)) for a in turns] + [ring_at(a, CLEAR) for a in turns[-2::-1]]
     verts = [place(c, -out), *(v for loop in loops for v in loop), place(c, -CLEAR)]
     last = len(verts) - 1
     faces = [(0, 1 + i, 1 + (i + 1) % around) for i in range(around)] + [(last, last - around + (i + 1) % around, last - around + i) for i in range(around)]
@@ -614,6 +612,8 @@ def build(p):
         antenna(SCENE["antenna"], p)
 
     face = FEATURES["face"]
+    if face:
+        face = {**face, **{what: alike(face[what]) for what in ("screens", "lamps", "grilles") if face.get(what)}}
     if face and face.get("hollow"):
         hollow_cutter(face["hollow"], p, cuts[0])
     # The same front again, on a tram coupled behind the first: its lamps off, and no number.
@@ -636,6 +636,17 @@ def build(p):
         front_fittings(view, p)
     NOSE_AT[:] = 0.0, 0
     return shells
+
+
+def alike(outlines):
+    """Outlines on the front, each on its far side the very same as its like on the near side."""
+    middle = lambda line: [sum(q[i] for q in line) / len(line) for i in (0, 1)]
+    out = []
+    for line in outlines:
+        z, y = middle(line)
+        like = next((other for other in outlines if z > 0.02 and math.dist(middle(other), (-z, y)) < 0.02), None)
+        out.append([(-a, b) for a, b in reversed(like)] if like else line)
+    return out
 
 
 def glazing(p, cuts):
@@ -854,11 +865,15 @@ def without_slivers(points, three, of):
             side = min(p, q) * len(points) + max(p, q)
             return owner[np.searchsorted(key, side) : np.searchsorted(key, side, "right")].tolist()
 
+        def runs(f, p, q):
+            """Whether a face goes round from one corner to another."""
+            return any((three[f, i], three[f, (i + 1) % 3]) == (p, q) for i in range(3))
+
         for t in thin.tolist():
             k = int(long[t].argmax())
             a, b, c = (int(three[t, (k + i) % 3]) for i in range(3))
             there = [f for f in along(a, b) if f != t]
-            if len(there) != 1 or {t, there[0]} & done or height[there[0]] < SLIVER:
+            if len(there) != 1 or {t, there[0]} & done or height[there[0]] < SLIVER or not runs(there[0], b, a):
                 continue
             d = next(v for v in three[there[0]].tolist() if v not in (a, b))
             # Unless that'd be no better.
@@ -879,6 +894,8 @@ def without_slivers(points, three, of):
             d = next(v for v in three[small].tolist() if v not in three[big])
             k = next(i for i in range(3) if three[big, i] not in three[small])
             c, a, b = (int(three[big, (k + i) % 3]) for i in range(3))
+            if not runs(small, b, a):
+                continue
             new = np.array([(d, b, c), (a, d, c)])
             way = np.cross(points[new[:, 1]] - points[new[:, 0]], points[new[:, 2]] - points[new[:, 0]]) @ facing[big]
             if along(c, d) or frozenset((c, d)) in joined or way.min() <= 0:
@@ -1203,11 +1220,10 @@ def front_details(face, p, collection):
         return (on_pillar(own["front"]), set_in) if own and holds(own["outline"], pts) else (on_face, collection)
 
     # Windscreens and the gangway door's window, set in gaskets, with wipers.
+    round_it = face.get("bowed") or any(bowed(q, on_face) for q in face["screens"])
     for k, screen in enumerate(face["screens"]):
         place, cuts = target(screen)
-        # One that goes round the front's curve is let in square to it.
-        round_it = place is on_face and (face.get("bowed") or bowed(screen, place))
-        place, cut = (square_to_face, cutter_grid) if round_it else (place, cutter)
+        cut = cutter_grid if round_it and place is on_face else cutter
         cut(f"screen{k}", screen, place, PANE_DEPTH, p.glass, p.rubber if GASKET else p.black, cuts)
         if GASKET:
             gasket(f"screen gasket{k}", screen, place, p.rubber, radius=0.013)
