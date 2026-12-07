@@ -259,6 +259,8 @@ export function decals(art: ClassArt, form: Form, paints: Livery): Decals | null
   const recess = (lamp: P2[]) => (flush ? offset(housing(lamp), front.lampStyle === 'glazed' ? LIP : 0.0005) : offset(lamp, 0.016));
   for (const lamp of front.lights ?? []) holes.push(recess(fitting(lamp, a.fromFront, RADIUS.fitting, 'lamp recess')));
   for (const lamp of form.side?.lights ?? []) holes.push(...bothSides(fitting(lamp, a.fromSide, RADIUS.fitting, 'flank lamp recess')).map(recess));
+  // Openings cut back into the nose, such as a coupler's: a little larger too.
+  for (const pocket of front.pockets ?? []) holes.push(offset(fitting(pocket.outline, a.fromFront, RADIUS.door, 'opening'), 0.004));
 
   // The panel, its sides carried along the lamps' inner edges where the class says so.
   const panelOutline = front.panel
