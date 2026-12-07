@@ -22,15 +22,20 @@ BACK, FACE = 0.0005, 0.0013
 PITCH = 0.024
 # How deep a joint goes into the body.
 JOINT_DEPTH = 0.003
-# How much the body turns between two of its faces for there to be a ridge there, and how far it's turned from how it's drawn where there's a crease.
-RIDGE, CREASE = math.radians(3), math.radians(12)
+# How much the body turns between two of its faces for there to be a ridge there, and how far from how it faces it's shaded where there's a crease.
+RIDGE, CREASE = math.radians(3), math.radians(18)
 
 
 class Surface:
-    """The nose's unwrapped surface, as drawn and as built: `tree` is the body's skin."""
+    """The nose's unwrapped surface, as drawn and as built: `tree` is the skin of the body, which is all triangles."""
 
-    def __init__(self, grid, tree):
+    def __init__(self, grid, body, tree):
         self.tree, self.low, self.step = tree, np.array([grid["s0"], grid["y0"]]), np.array([grid["ds"], grid["dy"]])
+        co, normals = np.zeros(len(body.vertices) * 3), np.zeros(len(body.loops) * 3)
+        body.vertices.foreach_get("co", co)
+        body.corner_normals.foreach_get("vector", normals)
+        three = np.array([t.vertices[:] for t in body.polygons])
+        self.faces, self.normals = co.reshape(-1, 3)[three], normals.reshape(-1, 3, 3)
         at = np.fromfile(os.path.join(SRC, "decals.bin"), dtype=np.float32).reshape(grid["ny"], grid["ns"], 2).astype(float)
         up = np.repeat(self.low[1] + self.step[1] * np.arange(grid["ny"])[:, None], grid["ns"], axis=1)
         self.points = np.dstack([at, up])
@@ -72,18 +77,26 @@ class Surface:
         return np.array(out)
 
     def lay(self, q):
-        """Where places [s, y] are on the body as it's built, and which way is out from each."""
+        """Where places [s, y] are on the body as it's built, which way is out from each, and how the body's shaded there."""
         q = np.asarray(q, float)
         drawn, out = self._between(self.points, q), self._between(self.out, q)
         out /= np.linalg.norm(out, axis=1, keepdims=True)
-        built = []
+        built, on = [], []
         for at, way in zip(drawn, out):
             at, way = Vector(at), Vector(way)
-            hit = self.tree.ray_cast(at + way * 0.05, -way, 0.1)[0]
-            self.missed += hit is None
-            built.append(hit or self.tree.find_nearest(at)[0])
-        return np.array(built), out
-
+            hit, _, face, _ = self.tree.ray_cast(at + way * 0.05, -way, 0.1)
+            if hit is None:
+                self.missed += 1
+                hit, _, face, _ = self.tree.find_nearest(at)
+            built.append(hit)
+            on.append(face)
+        built, corners = np.array(built), self.faces[on]
+        # How much of each corner of the face it's on there is in it.
+        cross = [np.cross(corners[:, (k + 1) % 3] - built, corners[:, (k + 2) % 3] - built) for k in range(3)]
+        whole = sum(cross)
+        share = np.stack([(c * whole).sum(1) for c in cross], axis=1) / np.maximum((whole**2).sum(1), 1e-20)[:, None]
+        shade = (self.normals[on] * np.clip(share, 0, 1)[..., None]).sum(1)
+        return built, out, shade / np.maximum(np.linalg.norm(shade, axis=1, keepdims=True), 1e-12)
 
     def flat(self, at):
         """Where places on the train are on the unwrapped surface, or nan where they're above it or below."""
@@ -103,7 +116,7 @@ class Surface:
 
 def build(spec, p, body, tree, cutters):
     """Builds a nose's skin, and what cuts its joints into the body."""
-    surface = Surface(spec["surface"], tree)
+    surface = Surface(spec["surface"], body, tree)
     skin(surface, *flat(spec, surface, body), spec, p)
     for k, joint in enumerate(spec["joints"]):
         cut_joint(f"nose joint{k}", surface, joint, spec["joint"], p.seam, cutters)
@@ -243,11 +256,11 @@ def _ridges(body, far):
 
 
 def skin(surface, points, faces, of, spec, p):
-    """The skin as a solid: its face, its back on the body, and a wall round its edges. It's shaded as smooth as the nose is drawn, but for what stands proud of it and what's at a crease in it."""
+    """The skin as a solid: its face, its back on the body, and a wall round its edges. It's shaded as the body is under it, so that what's reflected in them runs on from one to the other, but for what stands proud of it and what's at a crease in it."""
     used = np.unique(np.array(faces))
     number = {int(v): i for i, v in enumerate(used)}
     q = points[used]
-    at, out = surface.lay(q)
+    at, out, shade = surface.lay(q)
     risen = _risen(spec, q)
     face = at + out * (FACE + risen)[:, None]
     verts = np.concatenate([face, at + out * BACK])
@@ -257,11 +270,8 @@ def skin(surface, points, faces, of, spec, p):
     if (normal * out[f].mean(1)).sum() < 0:
         f, normal = f[:, ::-1], -normal
     facing = normal / np.maximum(np.linalg.norm(normal, axis=1, keepdims=True), 1e-12)
-    proud = (risen[f] > 1e-5).any(1) | ((out[f] * facing[:, None]).sum(2) < math.cos(CREASE)).any(1)
-    own = np.zeros((n, 3))
-    for k in range(3):
-        np.add.at(own, f[proud, k], normal[proud])
-    own /= np.maximum(np.linalg.norm(own, axis=1, keepdims=True), 1e-12)
+    proud = (risen[f] > 1e-5).any(1) | ((shade[f] * facing[:, None]).sum(2) < math.cos(CREASE)).any(1)
+    own = _own_normals(f, normal, facing, np.nonzero(proud)[0])
 
     edges = np.concatenate([f[:, [0, 1]], f[:, [1, 2]], f[:, [2, 0]]])
     _, first, count = np.unique(np.sort(edges, axis=1), axis=0, return_index=True, return_counts=True)
@@ -276,18 +286,36 @@ def skin(surface, points, faces, of, spec, p):
     me.shade_smooth()
     flat_ = np.zeros(len(me.polygons) * 3, np.float32)
     me.polygons.foreach_get("normal", flat_)
-    corners = [np.where(proud[:, None, None], own[f], out[f]).reshape(-1, 3), -out[f[:, ::-1]].reshape(-1, 3), np.repeat(flat_.reshape(-1, 3)[2 * len(f) :], 4, axis=0)]
+    shown = shade[f]
+    shown[proud] = own
+    corners = [shown.reshape(-1, 3), -shade[f[:, ::-1]].reshape(-1, 3), np.repeat(flat_.reshape(-1, 3)[2 * len(f) :], 4, axis=0)]
     me.normals_split_custom_set(np.concatenate(corners).tolist())
     obj = bpy.data.objects.new("nose skin", me)
     bpy.context.scene.collection.objects.link(obj)
     return obj
 
 
+def _own_normals(f, normal, facing, some):
+    """How the corners of some of a mesh's faces are shaded by the mesh alone: each as the faces round it are that don't turn far from its own."""
+    around = {}
+    wanted = set(f[some].ravel().tolist())
+    for t, corners in enumerate(f.tolist()):
+        for v in corners:
+            if v in wanted:
+                around.setdefault(v, []).append(t)
+    out = np.zeros((len(some), 3, 3))
+    for i, t in enumerate(some.tolist()):
+        for k, v in enumerate(f[t].tolist()):
+            near = np.array(around[v])
+            out[i, k] = normal[near[facing[near] @ facing[t] > math.cos(CREASE)]].sum(0)
+    return out / np.maximum(np.linalg.norm(out, axis=2, keepdims=True), 1e-12)
+
+
 def cut_joint(name, surface, joint, width, material, cutters):
     """What cuts a joint into the body."""
     line = spaced(joint["line"], PITCH) if joint["closed"] else joint["line"]
     sides = [moved(line, width / 2), moved(line, -width / 2)] if joint["closed"] else strip(line, width)
-    (a, out_a), (b, out_b) = (surface.lay(side) for side in sides)
+    (a, out_a, _), (b, out_b, _) = (surface.lay(side) for side in sides)
     loops = [a + out_a * 0.02, a - out_a * JOINT_DEPTH, b - out_b * JOINT_DEPTH, b + out_b * 0.02]
     n = len(a)
     faces = [(k * n + i, k * n + (i + 1) % n, (k + 1) % 4 * n + (i + 1) % n, (k + 1) % 4 * n + i) for k in range(4) for i in range(n if joint["closed"] else n - 1)]
