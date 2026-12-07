@@ -14,10 +14,10 @@ from mathutils.geometry import delaunay_2d_cdt
 from mathutils.kdtree import KDTree
 
 from common import SRC, report
-from shapes import apart, made, moved, spaced
+from shapes import apart, loosened, made, moved, spaced
 
 # How far off the body the skin's back is, and its face.
-BACK, FACE = 0.0005, 0.0013
+BACK, FACE = 0.0008, 0.0015
 # How far apart its points are.
 PITCH = 0.024
 # How deep a joint goes into the body.
@@ -123,6 +123,11 @@ def build(spec, p, body, tree, cutters):
     report("surface", "a nose's skin laid on the body", not surface.missed, f"{surface.missed} of its points found no body under them")
 
 
+def closed_joint(joint, width):
+    """The middle of a joint that goes all the way round, with no corner too tight for it."""
+    return spaced(loosened(joint["line"], 0.75 * width), PITCH)
+
+
 def strip(line, width):
     """The two sides of a line so wide, with no points nearer each other than that."""
     kept = [line[0]]
@@ -155,7 +160,7 @@ def flat(spec, surface, body):
     for joint in spec["joints"]:
         if joint["closed"]:
             joints.append((len(lines), len(lines) + 1))
-            lines += [moved(spaced(joint["line"], PITCH), d * spec["joint"] / 2) for d in (1, -1)]
+            lines += [moved(closed_joint(joint, spec["joint"]), d * spec["joint"] / 2) for d in (1, -1)]
         else:
             joints.append((len(lines), None))
             left, right = strip(joint["line"], spec["joint"])
@@ -165,7 +170,7 @@ def flat(spec, surface, body):
     points, creases = [q for line in lines for q in line], []
     if spec["rise"]:
         # And they follow the ramp round a panel that stands proud.
-        ramps = [(spec["rise"]["outline"], -1), *((hole, 1) for hole in spec["holes"])]
+        ramps = [(loosened(spec["rise"]["outline"], 1.2 * spec["rise"]["ramp"]), -1), *((hole, 1) for hole in spec["holes"])]
         for line in (moved(spaced(line, PITCH, 0.0002, 0.004), way * k * spec["rise"]["ramp"]) for line, way in ramps for k in (0.25, 0.5, 0.75, 1.0)):
             creases += [(len(points) + i, len(points) + (i + 1) % len(line)) for i in range(len(line))]
             points += line
@@ -256,7 +261,7 @@ def _ridges(body, far):
 
 
 def skin(surface, points, faces, of, spec, p):
-    """The skin as a solid: its face, its back on the body, and a wall round its edges. It's shaded as the body is under it, so that what's reflected in them runs on from one to the other, but for what stands proud of it and what's at a crease in it."""
+    """The skin as a solid: its face, its back on the body, and a wall round its edges. It's shaded as the body is under it, so that what's reflected in them runs on from one to the other, but for the edge of what stands proud of it and what's at a crease in it."""
     used = np.unique(np.array(faces))
     number = {int(v): i for i, v in enumerate(used)}
     q = points[used]
@@ -270,8 +275,8 @@ def skin(surface, points, faces, of, spec, p):
     if (normal * out[f].mean(1)).sum() < 0:
         f, normal = f[:, ::-1], -normal
     facing = normal / np.maximum(np.linalg.norm(normal, axis=1, keepdims=True), 1e-12)
-    proud = (risen[f] > 1e-5).any(1) | ((shade[f] * facing[:, None]).sum(2) < math.cos(CREASE)).any(1)
-    own = _own_normals(f, normal, facing, np.nonzero(proud)[0])
+    bent = (np.ptp(risen[f], axis=1) > 1e-5) | ((shade[f] * facing[:, None]).sum(2) < math.cos(CREASE)).any(1)
+    own = _own_normals(f, normal, facing, np.nonzero(bent)[0])
 
     edges = np.concatenate([f[:, [0, 1]], f[:, [1, 2]], f[:, [2, 0]]])
     _, first, count = np.unique(np.sort(edges, axis=1), axis=0, return_index=True, return_counts=True)
@@ -287,7 +292,7 @@ def skin(surface, points, faces, of, spec, p):
     flat_ = np.zeros(len(me.polygons) * 3, np.float32)
     me.polygons.foreach_get("normal", flat_)
     shown = shade[f]
-    shown[proud] = own
+    shown[bent] = own
     corners = [shown.reshape(-1, 3), -shade[f[:, ::-1]].reshape(-1, 3), np.repeat(flat_.reshape(-1, 3)[2 * len(f) :], 4, axis=0)]
     me.normals_split_custom_set(np.concatenate(corners).tolist())
     obj = bpy.data.objects.new("nose skin", me)
@@ -313,7 +318,7 @@ def _own_normals(f, normal, facing, some):
 
 def cut_joint(name, surface, joint, width, material, cutters):
     """What cuts a joint into the body."""
-    line = spaced(joint["line"], PITCH) if joint["closed"] else joint["line"]
+    line = closed_joint(joint, width) if joint["closed"] else joint["line"]
     sides = [moved(line, width / 2), moved(line, -width / 2)] if joint["closed"] else strip(line, width)
     (a, out_a, _), (b, out_b, _) = (surface.lay(side) for side in sides)
     loops = [a + out_a * 0.02, a - out_a * JOINT_DEPTH, b - out_b * JOINT_DEPTH, b + out_b * 0.02]

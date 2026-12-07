@@ -25,7 +25,7 @@ from mathutils.kdtree import KDTree
 import cladding
 import fitted
 from common import FEATURES, H, NOSE_AT, SCENE, SRC, half_width, leaf_width, leant, nose_x, nose_x_clamped, report, side_z
-from shapes import CLEAR, bar, bent, block, carried, caster, first_x, lofted, made, moved, oblong, plate, ring, shrunk, spaced, tightest, width_at
+from shapes import CLEAR, bar, bent, block, carried, caster, first_x, lofted, loosened, made, moved, oblong, plate, ring, shrunk, spaced, tightest, width_at
 from solid import fit, weld
 
 GASKET = FEATURES["glazing"] == "gasket"
@@ -327,10 +327,23 @@ def hollow_cutter(spec, p, collection):
 def groove(name, pts, place, width, depth, material, collection):
     """A narrow groove along a closed outline: a door's edge, a gangway door's."""
     check_outline(name, pts, place)
-    line = spaced(pts)
+    line = spaced(loosened(pts, 0.75 * width))
     obj = ring_solid(name, moved(line, width / 2), moved(line, -width / 2), place, -0.3, depth, material, collection)
     obj.hide_render = True
     obj.display_type = "WIRE"
+    return obj
+
+
+def front_groove(name, pts, width, depth, material, collection):
+    """A groove along a closed outline on the front, square to the skin as it's built: evenly, however unevenly that's faceted."""
+    line = spaced(loosened(pts, 0.75 * width), 0.02)
+    tree, ahead = skin(NOSE_AT[1]), Vector((1, 0, 0))
+    ways = np.array([tree.ray_cast(Vector((NOSE_AT[0] - 3, *q)), ahead)[1] or -ahead for q in line])
+    ways = sum(np.roll(ways, k, axis=0) for k in range(-4, 5))
+    sides = [moved(line, side * width / 2) for side in (1, -1)]
+    way = {q: Vector(w).normalized() for side in sides for q, w in zip(side, ways)}
+    obj = ring_solid(name, *sides, lambda q, t: on_face(q, 0.0) - way[q] * t, -0.02, depth, material, collection)
+    obj.hide_render, obj.display_type = True, "WIRE"
     return obj
 
 
@@ -1259,7 +1272,7 @@ def lamp_cut(face, k, p, collection):
         collection.objects.link(seat)
     if face.get("lampStyle") == "glazed":
         # The joint round the lip, where the lamp's moulding meets the body.
-        groove(f"lamp joint{k}", spread(housing, LIP_WIDTH + 0.004), on_front_normal, 0.004, 0.006, p.seam, collection)
+        front_groove(f"lamp joint{k}", spread(housing, LIP_WIDTH + 0.004), 0.004, 0.006, p.seam, collection)
 
 
 def lamp(face, k, p):

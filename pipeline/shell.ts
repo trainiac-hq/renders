@@ -44,6 +44,10 @@ const CUT = { pitch: 0.045, ledge: 4, turn: 0.04, grow: 0.4, least: 0.003, corne
 const FOOT_BAND = 0.4;
 /** How far back the rows behind a nose go each time, at the least. */
 const CREEP = 0.004;
+/** How far the floor behind a chin turns from one row to the next, in radians. */
+const RISE = 0.17;
+/** How far in a side and the facet at its end are within of each other where the edge between them is eased. */
+const FACET = 0.012;
 /** How close together two corners are when they're one. */
 const ONE_PLACE = 0.0002;
 const RINGS = 72;
@@ -83,7 +87,10 @@ function sectionOf(h: Heights, form: Form, curve: Pt[] | undefined, step: [numbe
     get outline() {
       if (outline) return outline;
       const ledge = form.section || curve ? null : step;
-      const read = (c: Pt[] | undefined) => reading(halfOf(h, form, c), ledge);
+      // Over a well it's pressed down, and turns more sharply.
+      const from = h.cantrail - WELL_BAND;
+      const turn = CUT.turn * Math.min(1, ((h.well ?? h.roof) - from) / (h.roof - from));
+      const read = (c: Pt[] | undefined) => reading(halfOf(h, form, c), ledge, turn);
       const others = [form.section, form.mask?.section, form.mask?.rear, form.rim?.section].filter((c, i) => i === 0 || c);
       const own = read(curve);
       const [ys, zs] = [0, 1].map((k) => lookUp(own.along, own.pts.map((p) => p[k])));
@@ -184,8 +191,8 @@ function ledgeOf(profile: ClassArt['nose']['profile']): [number, number] | null 
 /** A line as it's read: its points, how far along it each of them is (0 to 1), how long a piece of it may be there, and where its corners are. */
 type Reading = { pts: Line; along: number[]; long: number[]; corners: number[] };
 
-/** How a line is to be cut so that it looks as smooth as it is: into shorter pieces where it turns, or at a ledge. Its corners stay where they are. */
-function reading(line: Line, ledge: [number, number] | null): Reading {
+/** How a line is to be cut so that it looks as smooth as it is: into shorter pieces where it turns, so that each turns by so much at most, or at a ledge. Its corners stay where they are. */
+function reading(line: Line, ledge: [number, number] | null, most: number): Reading {
   const pts = line.filter((p, i) => i === 0 || distance(line[i - 1], p) > 1e-9);
   const turns = turnsOf(pts);
   const ends = [0, pts.length - 1];
@@ -202,7 +209,7 @@ function reading(line: Line, ledge: [number, number] | null): Reading {
     const long = even.map(([y], i) => {
       const near = [i - 2, i - 1, i, i + 1, i + 2].filter((j) => j > 0 && j < even.length - 1);
       const turn = near.reduce((sum, j) => sum + bends[j], 0) / Math.max(1e-9, near.reduce((sum, j) => sum + step[j], 0));
-      return Math.min(CUT.pitch / (ledge && y > ledge[0] - 0.3 && y < ledge[1] + 0.35 ? CUT.ledge : 1), Math.max(CUT.least, CUT.turn / Math.max(1e-9, turn)));
+      return Math.min(CUT.pitch / (ledge && y > ledge[0] - 0.3 && y < ledge[1] + 0.35 ? CUT.ledge : 1), Math.max(CUT.least, most / Math.max(1e-9, turn)));
     });
     for (let i = 1; i < long.length; i++) long[i] = Math.min(long[i], long[i - 1] + CUT.grow * step[i]);
     for (let i = long.length - 2; i >= 0; i--) long[i] = Math.min(long[i], long[i + 1] + CUT.grow * step[i + 1]);
@@ -664,7 +671,7 @@ export function shell(art: ClassArt, form: Form, car: ShellCar, firstWheel: numb
   const endF = (u: number) => 1 - Math.sqrt(Math.max(0, 1 - Math.min(1, u) ** 8));
   const end = (y: number, z: number, at: Section) => endP(y) + 0.06 * endF(Math.abs(z) / Math.max(1e-4, at.halfWidth(y)));
 
-  // Where the car ends lean in, no point stands further out than the facet there: its whole row is drawn in with the outermost.
+  // Where the car ends lean in, no point stands further out than the facet there: its whole row is drawn in with the outermost. The edge it makes up the side is eased a little.
   const leant = (z: number, x: number, y: number) => {
     if (!art.ends) return z;
     const { from, in: depth, corner, top } = art.ends;
@@ -672,7 +679,10 @@ export function shell(art: ClassArt, form: Form, car: ShellCar, firstWheel: numb
     const reach = top === undefined ? 1 : Math.min(1, (top - y) / (top - h.bottom));
     const d = depth * Math.max(0, reach - Math.max(0, away) / from);
     const half = form.width / 2;
-    return z * (corner || top !== undefined ? 1 - d / half : Math.min(1, (half - d) / Math.max(1e-4, sec.halfWidth(y))));
+    if (corner || top !== undefined || y < h.window[0]) return z * (1 - d / half);
+    const [side, facet] = [Math.max(1e-4, sec.halfWidth(y)), half - d];
+    const near = d > 0 ? Math.max(0, FACET - Math.abs(side - facet)) / FACET : 0;
+    return (z * (Math.min(side, facet) - (near * near * FACET) / 4)) / side;
   };
 
   // Under the nose the shell can come lower than the skirt (a fairing or
@@ -835,20 +845,44 @@ export function shell(art: ClassArt, form: Form, car: ShellCar, firstWheel: numb
     const t = Math.max(0, Math.min(1, Math.min(x - left[i], car.tail ? endX[i] - x : Infinity) / 0.2));
     return deep ? foot[i] + (footAt(x) - foot[i]) * t * t * (3 - 2 * t) : footAt(x);
   };
-  // How far behind a nose the rows are level in the roof's band, and over its floor.
+  // How far behind a nose the rows are level in the roof's band, and over its floor, and how many more there are on the way.
   const behind = Math.max(...startX.map((x, i) => x - left[i]));
   const under = !car.nose || swept || deep || n.lowest >= h.bottom ? 0 : lowerFront - Math.min(...left.filter((_, i) => outline[i][0] < h.bottom + FOOT_BAND));
-  const floorFrom = lowerFront + CREEP * Math.ceil(Math.max(behind, under) / 0.05);
+  const extra = car.nose && !own && Math.max(behind, under) > 0.06 ? Math.ceil(Math.max(behind, under) / 0.05) : 0;
+  const floorFrom = lowerFront + CREEP * extra;
+  /** Where a row gets to by the last of those. */
+  const onFrom = (i: number) => left[i] + extra * (0.025 + (CREEP - 0.025) * lifted(outline[i][0]));
   // A short section (a tram's middle one) is fine all along.
   const short = Math.min(1, car.length / 2);
   const fineTo = car.nose ? Math.max(...startX) + 2 : short;
   const rearFine = car.tail ? fineTo : short;
-  const stations: number[] = [];
   const steep = (!flat || deep) && form.chin;
+  const run = (from: number, to: number, by: (x: number) => number) => {
+    const out: number[] = [];
+    for (let x = from; x < to; x += by(x)) out.push(x);
+    return out;
+  };
   // Each run stops a little short of where the next starts, or rounding can put a row on top of another.
-  for (let x = 0; x < fineTo - 1e-3; x += steep ? 0.03 : car.nose && (x < (flat ? 0 : 2 * SETTLE.reach) || x < chinEnd - lowerFront) ? 0.025 : 0.08) stations.push(x);
-  for (let x = fineTo; x < car.length - rearFine - 1e-3; x += car.crown ? 0.1 : 0.4) stations.push(x);
-  for (let x = car.length - rearFine; x <= car.length; x += 0.08) stations.push(x);
+  const even = [
+    ...run(0, fineTo - 1e-3, (x) => (steep ? 0.03 : car.nose && (x < (flat ? 0 : 2 * SETTLE.reach) || x < chinEnd - lowerFront) ? 0.025 : 0.08)),
+    ...run(fineTo, car.length - rearFine - 1e-3, () => (car.crown ? 0.1 : 0.4)),
+    ...run(car.length - rearFine, car.length + 1e-9, () => 0.08),
+  ];
+  // Where the floor rises behind a chin there's one just as it starts to, and one more each time it's turned a little, so that it's round.
+  const floor = cap.outline.findIndex(([y], i) => y > h.bottom + 1e-6 && i > 0);
+  const floorX = extra && under ? floorFrom : onFrom(floor);
+  const turning: number[] = swept ? [0.003] : [];
+  if (car.nose && !car.tail && maskEnd === null && n.lowest < h.bottom) {
+    let way = 0;
+    for (let x = chinStart; x < chinEnd; x += 0.0005) {
+      const now = Math.atan2(bottomAt(x + 0.0005) - bottomAt(x), 0.0005);
+      const along = ((x - floorX) * car.length) / (endX[floor] - floorX);
+      if (Math.abs(now - way) < RISE || along < (turning.at(-1) ?? 0.003) + 0.003) continue;
+      turning.push(along);
+      way = now;
+    }
+  }
+  const stations = [...even, ...turning.filter((x) => even.every((e) => Math.abs(e - x) > 0.0025))].sort((p, q) => p - q);
   const span = car.length;
   let prev = frontRings[rings - 1];
   if (own) {
@@ -885,18 +919,17 @@ export function shell(art: ClassArt, form: Form, car: ShellCar, firstWheel: numb
     ring(row, prev);
     prev = row;
   };
-  if (car.nose && !own && Math.max(behind, under) > 0.06) {
+  if (extra) {
     // Rows on the way from a nose to where they're level, under the roof that a well presses down and over the floor that rises behind a chin, or they'd fold there. Those between them keep up.
-    const rows = Math.ceil(Math.max(behind, under) / 0.05);
     const roof = Math.max(...startX);
     startX.forEach((_, i) => {
       const y = outline[i][0];
-      const on = left[i] + 0.025 * rows;
+      const on = onFrom(i);
       const up = behind ? Math.max(0, roof - on) * eased((y - (h.cantrail - WELL_BAND)) / 0.6 + 1) : 0;
       const down = under ? (floorFrom - on) * eased((h.bottom + FOOT_BAND - y) / 0.6 + 1) : 0;
-      startX[i] = Math.max(left[i] + CREEP * rows, on + up + down);
+      startX[i] = Math.max(left[i] + CREEP * extra, on + up + down);
     });
-    for (let k = 1; k <= rows; k++) lay((i) => left[i] + ((startX[i] - left[i]) * k) / rows);
+    for (let k = 1; k <= extra; k++) lay((i) => left[i] + ((startX[i] - left[i]) * k) / extra);
   }
   for (let j = 1; j < stations.length; j++) {
     // Points keep their place in the fine front region, then spread to reach the rear cap.

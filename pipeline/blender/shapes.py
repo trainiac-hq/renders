@@ -5,6 +5,7 @@ import math
 
 import bmesh
 import bpy
+import numpy as np
 from mathutils import Vector
 from mathutils.bvhtree import BVHTree
 
@@ -159,6 +160,30 @@ def _from_line(p, a, b):
     d = b - a
     t = max(0.0, min(1.0, (p - a).dot(d) / (d.length_squared or 1)))
     return (p - a - d * t).length
+
+
+def loosened(pts, radius):
+    """A closed line whose corners are no tighter than a radius, for a groove to be cut along it. A sharp one's blunted."""
+    n = max(12, int(sum(math.dist(pts[i - 1], q) for i, q in enumerate(pts)) / (radius / 2)))
+    even = np.array(_even(pts, n))
+    for _ in range(400):
+        before, after = np.roll(even, 1, 0), np.roll(even, -1, 0)
+        a, b = even - before, after - even
+        turn = np.abs(np.arctan2(a[:, 0] * b[:, 1] - a[:, 1] * b[:, 0], (a * b).sum(1)))
+        tight = (np.linalg.norm(a, axis=1) + np.linalg.norm(b, axis=1)) / 2 < radius * turn
+        if not tight.any():
+            break
+        tight |= np.roll(tight, 1) | np.roll(tight, -1)
+        even[tight] = (even[tight] + (before[tight] + after[tight]) / 2) / 2
+    return [tuple(q) for q in even.tolist()]
+
+
+def _even(pts, n):
+    """So many points evenly along a closed line."""
+    ends = np.array([q[:2] for q in pts] + [pts[0][:2]], float)
+    along = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(ends, axis=0), axis=1))])
+    at = along[-1] * np.arange(n) / n
+    return np.stack([np.interp(at, along, ends[:, k]) for k in (0, 1)], axis=1).tolist()
 
 
 def tightest(pts):
