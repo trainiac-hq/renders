@@ -174,7 +174,7 @@ def flat(spec, surface, body):
     if spec["rise"]:
         # And they follow the ramp round a panel that stands proud.
         ramps = [(spec["rise"]["outline"], -1), *((hole, 1) for hole in spec["holes"])]
-        for line in (moved(spaced(line, PITCH, 0.0002, 0.004), way * k * spec["rise"]["ramp"]) for line, way in ramps for k in (0.25, 0.5, 0.75, 1.0)):
+        for line in (moved(spaced(line, PITCH, 0.0002, 0.004), way * k * spec["rise"]["ramp"]) for line, way in ramps for k in np.linspace(1 / 10, 1, 10)):
             creases += [(len(points) + i, len(points) + (i + 1) % len(line)) for i in range(len(line))]
             points += line
     # Its edges follow the body's ridges, or they'd come through it.

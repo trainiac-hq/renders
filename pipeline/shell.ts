@@ -1115,7 +1115,56 @@ export function shell(art: ClassArt, form: Form, car: ShellCar, firstWheel: numb
     }
     return nose && n.edges.length ? levelled(level, corners, (y, z) => n.hollowed(capAt(y, z)[1], z), n.edges) : level;
   };
-  return tidied(cutEnd(cutEnd(tidied({ vertices, quads, tris }), ends[0], car.nose, cap), ends[1], car.tail, tail));
+  return withoutSlivers(tidied(cutEnd(cutEnd(tidied({ vertices, quads, tris }), ends[0], car.nose, cap), ends[1], car.tail, tail)));
+}
+
+/** How high a triangle is that's as good as flat. */
+const SLIVER = 0.00005;
+
+/** A mesh without triangles that are all but flat: each is joined to the face along its longest side, which is cut again from its other corner, if that makes none as flat. */
+function withoutSlivers({ vertices, quads, tris }: Mesh): Mesh {
+  const point = (v: number): Vec => [vertices[3 * v], vertices[3 * v + 1], vertices[3 * v + 2]];
+  const height = (f: number[]) => {
+    const [p, q, r] = f.map(point);
+    const [d, e] = [minus(q, p), minus(r, p)];
+    return Math.hypot(...cross(d, e)) / Math.max(Math.hypot(...d), Math.hypot(...e), Math.hypot(...minus(r, q)), 1e-12);
+  };
+  // Two corners that all but touch are one.
+  const all = [...inGroups(quads, 4), ...inGroups(tris, 3)];
+  const one = new Map<number, number>();
+  const root = (v: number): number => (one.has(v) ? root(one.get(v)!) : v);
+  for (const f of all)
+    f.forEach((v, i) => {
+      const [p, q] = [root(v), root(f[(i + 1) % f.length])];
+      if (p !== q && Math.hypot(...minus(point(q), point(p))) < 2 * SLIVER) one.set(Math.max(p, q), Math.min(p, q));
+    });
+  const faces = one.size ? all.map((f) => f.map(root)).map((f) => f.filter((v, i) => v !== f[(i + 1) % f.length])).filter((f) => f.length > 2) : all;
+  const flat = faces.filter((f) => f.length === 3 && height(f) < SLIVER);
+  if (!flat.length && !one.size) return { vertices, quads, tris };
+  const along = new Map<string, number[]>();
+  const keep = new Set(faces);
+  const put = (f: number[]) => f.forEach((v, i) => along.set(`${v} ${f[(i + 1) % f.length]}`, f));
+  faces.forEach(put);
+  for (const f of flat) {
+    if (!keep.has(f)) continue;
+    const long = [0, 1, 2].map((i) => Math.hypot(...minus(point(f[(i + 1) % 3]), point(f[i]))));
+    const k = long.indexOf(Math.max(...long));
+    const [a, b, c] = [f[k], f[(k + 1) % 3], f[(k + 2) % 3]];
+    const other = along.get(`${b} ${a}`);
+    if (!other || !keep.has(other)) continue;
+    const from = other.indexOf(a);
+    const round = other.map((_, i) => other[(from + i) % other.length]);
+    const made = round.slice(1).map((v, i) => [c, round[i], v]);
+    if (Math.min(...made.map(height)) <= Math.max(height(f), other.length === 3 ? Math.min(SLIVER, height(other)) : 0)) continue;
+    keep.delete(f);
+    keep.delete(other);
+    for (const t of made) {
+      keep.add(t);
+      put(t);
+    }
+  }
+  const left = [...keep];
+  return { vertices, quads: left.filter((f) => f.length === 4).flat(), tris: left.filter((f) => f.length === 3).flat() };
 }
 
 /** A mesh whose corners that are in the same place are one, whose faces with a corner twice over have it once, and those with fewer than three corners left are gone. */
