@@ -16,8 +16,8 @@ from solid import Shape, fit, weld
 GAUGE = 0.7175
 # What the bogies stand under: the sides may come down past it (model/types.ts ClassArt.floor).
 FLOOR = SCENE.get("floor", H["bottom"])
-# How near a part comes to the body.
-JOINT = 0.003
+# How near a part comes to the body: any more and there'd be a line of daylight over it.
+JOINT = 0.0006
 
 
 def floor_over(wheel):
@@ -385,7 +385,7 @@ class Making:
         if parts and y > 0.3 and self.seat - foot > 0.05:
             parts.append(box("bolster", -x, x, -y, y, foot, self.seat + 0.002, p.under, bevel=0))
         if self.deck - self.seat > 0.006:
-            parts.append(box("bolster", -x, x, -wide, wide, self.seat, self.deck - 0.0015, p.under, bevel=0))
+            parts.append(box("bolster", -x, x, -wide, wide, self.seat, self.deck - 0.0004, p.under, bevel=0))
         if parts:
             self.b.put(weld("bolster", parts))
 
@@ -506,11 +506,11 @@ class Making:
             face, inner = (self.z1 + 0.0006, self.z1 + 0.03) if self.inside else (self.z0 - 0.03, self.z0 - 0.0006)
             parts = [box("lifeguard", *across(at, end + 0.22), face, inner, z - 0.05, z + 0.05, p.frame, bevel=0)]
             parts.append(box("lifeguard", *across(at, at + 0.08), min(0.7, face), max(0.76, inner - 0.002), z - 0.048, z + 0.048, p.frame, bevel=0))
-            parts.append(plate("lifeguard", turn([(x - 0.05, 0.1), (x + 0.03, 0.1), (at + 0.079, z - 0.047), (at + 0.079, z + 0.047), (at + 0.001, z + 0.047), (at - 0.02, z - 0.03)]), 0.7, 0.76, p.frame, radius=0.02, bevel=0.005))
+            parts.append(plate("lifeguard", turn([(x - 0.05, 0.1), (x + 0.03, 0.1), (at + 0.079, z - 0.047), (at + 0.079, z + 0.047), (at + 0.001, z + 0.047), (at - 0.02, z - 0.03)]), 0.7, 0.76, p.frame, radius=0.0, bevel=0))
             self.b.put(weld("lifeguard", parts))
         else:
             top = FLOOR - JOINT
-            self.b.put(plate("lifeguard", turn([(x - 0.05, 0.1), (x + 0.03, 0.1), (x + 0.14, r + 0.1), (x + 0.2, top), (x + 0.04, top), (x + 0.02, r + 0.12)]), 0.7, 0.76, p.under, radius=0.02, bevel=0.005))
+            self.b.put(plate("lifeguard", turn([(x - 0.05, 0.1), (x + 0.03, 0.1), (x + 0.14, r + 0.1), (x + 0.2, top), (x + 0.04, top), (x + 0.02, r + 0.12)]), 0.7, 0.76, p.under, radius=0.02, bevel=0))
 
     def hold(self):
         """Gives a bracket to what nothing holds: neither the frame nor the body over it."""

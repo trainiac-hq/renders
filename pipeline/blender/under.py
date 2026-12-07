@@ -7,13 +7,14 @@ import math
 import bpy
 
 from bogies import GAUGE, toned
-from body import box
-from common import H, HALF, SCENE, half_width
+from body import box, lofted
+from built import swept
+from common import H, HALF, SCENE, side_z
 from forms import joined, pin, plate, turned
 from solid import Shape, fit, weld
 
-# The floor's underside, as near as a part comes to it.
-DECK = H["bottom"] - 0.002
+# The floor's underside, as near as a part comes to it: any less and there'd be a line of daylight over it.
+DECK = H["bottom"] - 0.0006
 
 # What hangs under each kind of train (model/gear.ts `under`), repeated along each run of equipment.
 UNDER = {
@@ -26,14 +27,14 @@ def tub(name, x0, x1, half, z0, z1, material, chamfer=0.0, lean=0.0, eased=True)
     """A box across under the floor, its sides leaning in by `lean` to its foot and its lower edges cut back by `chamfer`, where they are; its edges `eased`, or square."""
     at = lambda z: half - lean * (z1 - z) / (z1 - z0)
     foot = [(at(z0 + chamfer), z0 + chamfer), (at(z0) - chamfer, z0)] if chamfer else [(at(z0), z0)]
-    return plate(name, [(half, z1), *foot, *[(-y, z) for y, z in foot[::-1]], (-half, z1)], x0, x1, material, radius=0.014, bevel=0.012 if eased else 0.0, axis="x")
+    return plate(name, [(half, z1), *foot, *[(-y, z) for y, z in foot[::-1]], (-half, z1)], x0, x1, material, radius=0.014 if eased or chamfer else 0.0, bevel=0.012 if eased else 0.0, axis="x")
 
 
 def slab(name, x0, x1, z0, z1, at, out, side, material, rows=1, foot=0.0):
     """A thin plate on a case's face, which is `at(z)` from the centre line at each height: it starts `foot` from it and stands `out` from it; in `rows` up it, where the face is curved."""
     zs = [z0 + (z1 - z0) * k / rows for k in range(rows + 1)]
     line = [(side * (at(z) + foot), z) for z in zs] + [(side * (at(z) + out), z) for z in reversed(zs)]
-    return plate(name, line, x0, x1, material, radius=0.0, bevel=min(0.004, (out - foot) * 0.35), axis="x")
+    return plate(name, line, x0, x1, material, radius=0.0, bevel=0.004 if out - foot > 0.01 else 0.0, axis="x")
 
 
 def barrel(name, a, b, r, dome, material, straps=(), strap=None, both=True):
@@ -96,13 +97,13 @@ class Under:
             obj = box(name, a + 0.0001, b - 0.0001, y0, y1, z0, z1, material, bevel=0)
             own = Shape(obj)
             # Square to what's square: not in behind its rounded edges.
-            boxes = [q for h in self.b.meets(own) if not h.obj.name.startswith(("tank", "drum", "silencer", "airspring", "wheelset", "frame", "bolster", "engine")) for q in h.parts()]
+            boxes = [q for h in self.b.meets(own) if not h.obj.name.startswith(("tank", "drum", "silencer", "airspring", "wheelset", "frame")) for q in h.parts()]
             boxes = [(lo, hi) for lo, hi in boxes if (lo < own.hi).all() and (hi > own.lo).all()]
             # Round all of them that are on the same side at once, or it'd be in steps.
             groups = [[q for q in boxes if q[0][1] > 0.15], [q for q in boxes if q[1][1] < -0.15], [q for q in boxes if q[0][1] <= 0.15 and q[1][1] >= -0.15]]
             groups = [boxes] if groups[2] else groups
             cuts = [box("room", *[q for k in range(3) for q in (min(lo[k] for lo, _ in g) - 0.0003, max(hi[k] for _, hi in g) + 0.0003)], material, bevel=0) for g in groups if g]
-            obj = fit(obj, *cuts) if cuts else obj
+            obj = swept(fit(obj, *cuts)) if cuts else obj
             for c in cuts:
                 bpy.data.objects.remove(c, do_unlink=True)
             if obj:
@@ -221,9 +222,7 @@ class Under:
                 parts += [box("step", x0 - 0.001, x1 + 0.001, side * (half + 0.01), side * (half - 0.17), z - 0.0005, z + 0.035, main, bevel=0) for z in (z0, z0 + 0.62 * (z1 - z0))]
                 self.put(weld("step", parts))
         elif kind in ("rail", "panel"):
-            thick = 0.07 if kind == "rail" else 0.04
-            for side in (-1, 1):
-                self.put(box(f"hung {kind}", x0, x1, side * half, side * (half - thick), z0, z1, main if kind == "rail" else lid, bevel=0))
+            self.strip(f"hung {kind}", x0, x1, half - (0.07 if kind == "rail" else 0.04), half, z0, z1, main if kind == "rail" else lid)
         elif kind in ("tank", "silencer"):
             r, shell = (z1 - z0) / 2, own or (p.dust if kind == "silencer" else p.under)
             w = x1 - x0
@@ -236,8 +235,7 @@ class Under:
                 self.put(barrel("drum", (x, side * (half - 0.7), z), (x, side * (half + 0.04), z), r, 0.045, main, both=False))
         elif x1 - x0 < 0.16 or outside:
             # A post, or a strip along the side.
-            for side in (-1, 1):
-                self.put(box("post" if x1 - x0 < 0.16 else "case", x0, x1, side * half, side * (half - 0.07), z0, z1, main, bevel=0))
+            self.strip("post" if x1 - x0 < 0.16 else "case", x0, x1, half - 0.07, half, z0, z1, main)
         elif x1 - x0 < 0.9 and self.among(x0, x1):
             # Beside a bogie, on each side of it.
             inner = min(self.among(x0, x1) + 0.006, half - 0.06)
@@ -247,6 +245,22 @@ class Under:
             lean, chamfer = item.get("lean", 0.0), item.get("chamfer", 0.0)
             if self.tub(x0, x1, half, z0, z1, main, chamfer, lean):
                 self.face(kind, x0, x1, z0 + max(0.035, chamfer), min(z1, H["bottom"]) - 0.045, lambda z: half - lean * (z1 - z) / (z1 - z0), lid, item.get("doors"))
+
+    def strip(self, name, x0, x1, y0, y1, z0, z1, material):
+        """Puts up a strip on either side, up to what's over it: the body's lower by its nose."""
+        n = max(2, math.ceil((x1 - x0) / 0.05))
+        line = []
+        for x in (x0 + (x1 - x0) * k / n for k in range(n + 1)):
+            over = min(self.b.floor(x, y) or 9 for y in (y0, (y0 + y1) / 2, y1))
+            line.append((x, min(z1, over - (0.0006 if over > H["bottom"] - 1e-4 else 0.003))))
+        tall = [(x, z) for x, z in line if z > z0 + 0.012]
+        if len(tall) < 2:
+            return
+        for side in (-1, 1):
+            if all(z == z1 for _, z in line):
+                self.put(box(name, x0, x1, side * y0, side * y1, z0, z1, material, bevel=0))
+            else:
+                self.put(lofted(name, [[(x, side * y0, z0), (x, side * y1, z0), (x, side * y1, z), (x, side * y0, z)] for x, z in tall], [material]))
 
     def ladders(self, items):
         """The steps that are measured bar by bar: each lot of rails and posts that meet, as one. Gives back the rest."""
@@ -314,7 +328,7 @@ class Under:
                 self.b.put(joined("skirt vent", [slab("skirt vent", a, b, z, z + 0.022, at, 0.004, side, p.seam) for z in (lo + k * (hi - lo) / n for k in range(n))]))
             for a, b, lo, hi in item.get("mesh") or []:
                 # In the skirt's own dust, darker.
-                self.b.put(slab("skirt mesh", a, b, lo, hi, at, 0.005, side, p.geared(toned(item["color"], 0.65), 0.1) if item.get("color") else p.roof_grille, rows=8))
+                self.b.put(slab("skirt mesh", a, b, lo, hi, at, 0.005, side, p.geared(toned(item["color"], 0.65), 0.1) if item.get("color") else p.roof_grille, rows=8 if curved else 1))
             n = item.get("notches")
             for x in n["at"] if n else []:
                 if x0 + n["w"] < x < x1 - n["w"]:
@@ -357,10 +371,22 @@ class Under:
         """The edge of the floor, where that comes down below the body's sides."""
         p, top = self.p, H["bottom"]
         for sill in SCENE["features"]["sills"]:
+            # Along the body's side, as far in as that is where it comes round to the nose, and up to what's over it.
+            n = max(2, math.ceil((sill["x1"] - sill["x0"]) / 0.06))
+            line = []
+            for x in (sill["x0"] + (sill["x1"] - sill["x0"]) * k / n for k in range(n + 1)):
+                y = side_z(x, top + 0.02)
+                over = min(self.b.floor(x, q) or 9 for q in (y - 0.038, y - 0.02, y - 0.004))
+                if over < 9 and over > sill["foot"] + 0.02:
+                    line.append((x, y, min(over, top) - 0.0006))
+            if len(line) < 2:
+                continue
+            paint = p.named(sill["color"])
             for side in (-1, 1):
-                y = half_width(top) - 0.02
-                self.put(box("sill", sill["x0"], sill["x1"], side * (y - 0.02), side * (y + 0.02), sill["foot"], DECK, p.named(sill["color"]), bevel=0.012))
-            self.put(box("sill floor", sill["x0"] + 0.02, sill["x1"] - 0.02, -HALF + 0.08, HALF - 0.08, sill["foot"] + 0.01, sill["foot"] + 0.05, p.under, bevel=0))
+                self.put(lofted("sill", [[(x, side * (y - 0.04), sill["foot"]), (x, side * y, sill["foot"]), (x, side * y, z), (x, side * (y - 0.04), z)] for x, y, z in line], [paint]))
+            y = min(q for _, q, _ in line) - 0.06
+            if line[-1][0] - line[0][0] > 0.15:
+                self.put(box("sill floor", line[0][0] + 0.02, line[-1][0] - 0.02, -y, y, sill["foot"] + 0.01, sill["foot"] + 0.05, p.under, bevel=0))
 
     def runs(self):
         """Between the bogies, the equipment for the kind of train it is."""
@@ -398,7 +424,7 @@ class Under:
             foot = max(top - 0.13, 0.12)
             if DECK - foot < 0.02:
                 continue
-            back, wide, up = max(front + 0.1, car["x0"] + car["length"] - 0.35), HALF - 0.16, DECK - 0.0016
+            back, wide, up = max(front + 0.1, car["x0"] + car["length"] - 0.35), HALF - 0.16, DECK - 0.0004
             # Right across between the bogies, and over each only along the sides, but for where its air springs are.
             wells = sorted((max(a, front), min(b, back), y) for a, b, y in self.wells if a < back and b > front)
             at = front

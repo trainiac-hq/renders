@@ -10,7 +10,7 @@ import numpy as np
 from body import box, link, lofted, sphere
 from common import H, HALF, SCENE, half_width
 from forms import joined, pin, plate, softened, turned
-from solid import Shape, baked, evened, fit, weld
+from solid import Shape, baked, evened, faults, fit, weld
 
 
 def frustum(name, x0, x1, y0, y1, z0, z1, inset, material, bevel=0.03, sides=None, ends=None):
@@ -48,14 +48,13 @@ def roof_height(z, top):
     return brow + (lo - brow) * (top - brow) / (H["roof"] - brow)
 
 
-def across(z0, z1, top):
+def across(z0, z1, top, turn=1.6):
     """The roof's curve from z0 to z1 across it: places on it, smoothly through a few of its own heights, in steps that each turn too little to look like flats."""
     # The same on either side of the middle.
     if z0 < 0 < z1:
-        half = across(0.0, z1, top)
-        return [(-z, y) for z, y in half[:0:-1] if z < -z0 + 1e-6] + half if abs(z0 + z1) < 1e-6 else [(-z, y) for z, y in across(0.0, -z0, top)[:0:-1]] + half
+        return [(-z, y) for z, y in across(0.0, -z0, top, turn)[:0:-1]] + across(0.0, z1, top, turn)
     if z1 <= 0:
-        return [(-z, y) for z, y in reversed(across(-z1, -z0, top))]
+        return [(-z, y) for z, y in reversed(across(-z1, -z0, top, turn))]
     knots = max(4, math.ceil((z1 - z0) / 0.07))
     at = [z0 + (z1 - z0) * i / knots for i in range(knots + 1)]
     smooth = spline(at, [roof_height(z, top) for z in at])
@@ -64,7 +63,7 @@ def across(z0, z1, top):
     out, way = [(fine[0], up[0])], math.atan2(up[1] - up[0], fine[1] - fine[0])
     for i in range(1, 600):
         now = math.atan2(up[i + 1] - up[i], fine[i + 1] - fine[i])
-        if abs(now - way) > math.radians(1.6) or fine[i] - out[-1][0] > 0.12:
+        if abs(now - way) > math.radians(turn) or fine[i] - out[-1][0] > 0.12:
             out.append((fine[i], up[i]))
             way = now
     return [*out, (fine[-1], up[-1])]
@@ -86,10 +85,10 @@ def on_roof(name, x0, x1, z0, z1, top, over, material):
     return plate(name, raised(line, -0.02) + raised(line, over)[::-1], x0, x1, material, radius=0.0, bevel=0.0, axis="x")
 
 
-def crown(x0, x1, top, material):
+def crown(x0, x1, top, material, turn=1.6):
     """The roof itself under something, as what stands on it is cut to it: a joint's thickness above the body's own, and smooth."""
     edge = half_width(H["cantrail"] + 0.03) - 0.01
-    line = raised(across(-edge, edge, top), 0.0035)
+    line = raised(across(-edge, edge, top, turn), 0.0035)
     return plate("crown", [*line, (line[-1][0], H["cantrail"] - 0.6), (line[0][0], H["cantrail"] - 0.6)], x0, x1, material, radius=0.0, bevel=0.0, axis="x")
 
 
@@ -131,14 +130,28 @@ class Roof:
         s = Shape(obj)
         # What's cut to it is cut to all of it, down into the roof.
         whole = bpy.data.objects.new("whole", baked(obj))
-        roof = crown(s.lo[0] - 0.1, s.hi[0] + 0.1, self.top, self.p.kit) if self.even(s) else self.ground(s)
-        obj = fit(obj, roof) if s.tree.overlap(Shape(roof).tree) else obj
-        bpy.data.objects.remove(roof, do_unlink=True)
+        roofs = [lambda turn=turn: crown(s.lo[0] - 0.1, s.hi[0] + 0.1, self.top, self.p.kit, turn) for turn in (1.6, 1.9, 1.25)] if self.even(s) else [lambda: self.ground(s)]
+        for make in roofs:
+            roof = make()
+            made = fit(link(obj.copy()), roof) if s.tree.overlap(Shape(roof).tree) else obj
+            bpy.data.objects.remove(roof, do_unlink=True)
+            # If that doesn't come out clean it's drawn otherwise, or in the end cut to the body itself.
+            if made is None or made is obj or faults(made.data) == (0, 0):
+                break
+            bpy.data.objects.remove(made, do_unlink=True)
+            made = obj
+        if made is not obj:
+            name = obj.name.split(".")[0]
+            bpy.data.objects.remove(obj, do_unlink=True)
+            obj = made
+            if obj:
+                obj.name = name
         return obj and self.b.put(obj, whole=whole)
 
     def free(self, x0, x1, y0, y1, up):
         """From where to where something as high as `up` stands clear of the roof: its ends aren't in the back of the nose."""
-        low = lambda x: all(self.b.roof(x, y0 + (y1 - y0) * k / 4) < up - min(0.09, (up - H["cantrail"]) / 3) for k in range(5))
+        across = [y0 + (y1 - y0) * k / 4 for k in range(5)]
+        low = lambda x: not any(z > up - 0.09 and z > roof_height(y, self.top) + 0.02 for y, z in ((y, self.b.roof(x, y)) for y in across))
         a, b = x0, x1
         while a < x0 + 0.5 * (x1 - x0) and not low(a + 0.005):
             a += 0.02
@@ -149,7 +162,7 @@ class Roof:
     def ground(self, s):
         """The roof under something as it is there, and smooth."""
         x0, x1, y0, y1 = s.lo[0] - 0.05, s.hi[0] + 0.05, s.lo[1] - 0.05, s.hi[1] + 0.05
-        nx, ny = (max(4, math.ceil(far / 0.03)) for far in (x1 - x0, y1 - y0))
+        nx, ny = max(4, math.ceil((x1 - x0) / 0.04)), max(4, math.ceil((y1 - y0) / 0.016))
         # Off the body's end or over its side there's none.
         low = s.lo[2] - 0.05
         fine = np.array([[max(low, self.b.roof(x, y)) for y in np.linspace(y0, y1, 2 * ny + 1)] for x in np.linspace(x0, x1, 2 * nx + 1)])
@@ -169,7 +182,7 @@ class Roof:
         """Whether the roof under something is as it's drawn: it isn't where it's still coming up from the nose."""
         n = max(3, math.ceil((s.hi[0] - s.lo[0]) / 0.6))
         spots = [(s.lo[0] + 0.01 + (s.hi[0] - s.lo[0] - 0.02) * i / n, s.lo[1] + (s.hi[1] - s.lo[1]) * j / 6) for i in range(n + 1) for j in range(7)]
-        return all(-0.0045 < self.b.roof(x, y) - roof_height(y, self.top) < 0.0015 for x, y in spots if abs(y) < half_width(H["cantrail"] + 0.05))
+        return all(-0.0045 < self.b.roof(x, y) - roof_height(y, self.top) < 0.0028 for x, y in spots if abs(y) < half_width(H["cantrail"] + 0.05))
 
     def unit(self, x0, x1, top, height=0.17, wide=0.92):
         """An air-conditioning unit: a low casing following the roof's width, chamfered, louvred along both sides and grilled on top."""

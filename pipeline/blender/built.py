@@ -16,7 +16,7 @@ TOUCH, ROUNDING = 0.005, 0.1
 # What's left of a part that's been cut, and is smaller than this, isn't a part: in all (cubic metres), in length, in thickness.
 CRUMB, SHORT, THIN = 4e-6, 0.02, 0.0012
 # How far what's on the body stands off it: a joint's thickness.
-JOINT = 0.002
+JOINT = 0.0004
 
 
 class Built:
@@ -173,10 +173,10 @@ class Built:
 
 
     def try_(self, kinds, clear=0.0):
-        """Puts the first of several in place that doesn't come out ragged, or the last."""
-        for k, make in enumerate(kinds):
+        """Puts the first of several in place that doesn't come out ragged, or none of them."""
+        for make in kinds:
             obj = self.put(make(), clear=clear)
-            if not obj or not ragged(self.shapes[-1]) or k == len(kinds) - 1:
+            if not obj or not ragged(self.shapes[-1]):
                 return obj
             self.shapes.pop()
             bpy.data.objects.remove(obj, do_unlink=True)

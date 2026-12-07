@@ -113,15 +113,22 @@ class Side:
 
 def shut_out(p, built, half):
     """Puts a beam across behind each gap, hung from the floor: `half` is how far out it goes at most."""
-    side, deck = Side(built), H["bottom"] - 0.0036
-    for wide in (half, half, 0.3):
-        # Those that are nearly one are, from the lowest.
+    side, deck = Side(built), H["bottom"] - 0.0012
+    for k, wide in enumerate((half, half, 0.3)):
+        # Along all of each, and a little more, as far down as the lowest of those that are there.
+        more = 0.02 + 0.0031 * k
+        found = [(x0 - more, x1 + more, z0 - 0.012) for x0, x1, z0, _ in side.gaps()]
+        ends = []
+        for q in sorted(q for x0, x1, _ in found for q in (x0, x1)):
+            if not ends or q - ends[-1] > 0.012:
+                ends.append(q)
         beams = []
-        for x0, x1, z0, _ in sorted(side.gaps()):
-            if beams and x0 < beams[-1][1] + 0.04 and abs(z0 - beams[-1][2]) < 0.03:
-                beams[-1][1], beams[-1][2] = max(x1, beams[-1][1]), min(z0, beams[-1][2])
-            else:
-                beams.append([x0, x1, z0])
+        for x0, x1 in zip(ends, ends[1:]):
+            low = [z for a, b, z in found if a < (x0 + x1) / 2 < b]
+            if low and beams and abs(beams[-1][1] - x0) < 1e-6 and abs(beams[-1][2] - min(low)) < 0.03:
+                beams[-1][1], beams[-1][2] = x1, min(beams[-1][2], *low)
+            elif low:
+                beams.append([x0, x1, min(low)])
         for x0, x1, z0 in beams:
-            beam = lambda y, more: lambda: box("cross member", x0 - more, x1 + more, -y, y, z0 - 0.012, deck, p.under, bevel=0)
-            built.try_([beam(y, more) for y in (wide, wide * 0.6, 0.14, 0.06) for more in (0.02, 0.031)], clear=0.0005)
+            beam = lambda y, less: lambda: box("cross member", x0 + less, x1 - less, -y, y, z0, deck, p.under, bevel=0)
+            built.try_([beam(y, less) for y in (wide, wide * 0.6, 0.14, 0.06) for less in (0.0001, 0.006)], clear=0.0007)
