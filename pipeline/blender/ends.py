@@ -6,7 +6,7 @@ import math
 import numpy as np
 from mathutils import Matrix, Vector
 
-from body import COUPLER_TYPES, box, lofted, rounded_rect, side_plate
+from body import COUPLER_TYPES, box, lofted, rounded_rect, side_plated
 from built import train
 from common import H, SCENE, half_width, leant, report, srgb
 from forms import pin, plate, softened, tube, turned
@@ -103,7 +103,7 @@ def closing(p, spec, a, b):
     if spec["kind"] != "moulding" and spec["notice"]:
         mid = (a + b) / 2
         for side in (-1, 1):
-            train().put(side_plate("closing notice", (mid - 0.19, mid + 0.13), (2.6, 3.1), side, 0.004, p.black, 0.075))
+            train().put(side_plated("closing notice", (mid - 0.19, mid + 0.13), (2.6, 3.1), side, 0.004, p.black, 0.075)[0])
 
 
 def bellows(p):

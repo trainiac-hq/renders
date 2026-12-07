@@ -558,16 +558,20 @@ def on_skin(side, cut=False):
     return lambda p, t: Vector((p[0], side * (out_at(p[0], p[1], side, cut) - t), p[1]))
 
 
-def side_plate(name, xs, ys, side, out, material, inset=0.0, on=0.0, ease=0.0, cut=False):
-    """A plate on the train's side, following it up and, on a nose's flank, along: `out` thick, with its back on the side or `on` so far from it, on another. Says how far from the side it reaches."""
+def side_plated(name, xs, ys, side, out, material, inset=0.0, on=0.0, ease=0.0, cut=False):
+    """A plate on the train's side, following it up and, on a nose's flank, along: `out` thick, with its back on the side or `on` so far from it, on another. Says how far from the side it reaches. Gives it, and that."""
     place = on_side(side, inset) if inset else on_skin(side, cut)
     grid = oblong(*xs, *ys, across=max(2, round((xs[1] - xs[0]) / 0.12)))
     # It's clear of the ridges where the skin turns between its points.
     rows = [[(q, abs(place(q, 0).y)) for q in row] for row in grid(0.0)]
     ends = [pair for row in rows for pair in zip(row, row[1:])] + [pair for a, b in zip(rows, rows[1:]) for pair in (*zip(a, b), *zip(a, b[1:]))]
     on += max(0.0, *(abs(place(((p[0] + q[0]) / 2, (p[1] + q[1]) / 2), 0).y) - (a + b) / 2 for (p, a), (q, b) in ends))
-    plate(name, grid, place, -on - out, -on - CLEAR, material, ease)
-    return on + out
+    return plate(name, grid, place, -on - out, -on - CLEAR, material, ease), on + out
+
+
+def side_plate(*args, **more):
+    """The same, saying only how far from the side it reaches."""
+    return side_plated(*args, **more)[1]
 
 
 def car_of(x):
