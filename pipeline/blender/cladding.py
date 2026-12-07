@@ -117,6 +117,9 @@ class Surface:
 def build(spec, p, body, tree, cutters):
     """Builds a nose's skin, and what cuts its joints into the body."""
     surface = Surface(spec["surface"], body, tree)
+    if spec["rise"]:
+        # No corner of what stands proud is too tight for the ramp round it.
+        spec = {**spec, "rise": {**spec["rise"], "outline": loosened(spec["rise"]["outline"], 1.2 * spec["rise"]["ramp"])}}
     skin(surface, *flat(spec, surface, body), spec, p)
     for k, joint in enumerate(spec["joints"]):
         cut_joint(f"nose joint{k}", surface, joint, spec["joint"], p.seam, cutters)
@@ -170,7 +173,7 @@ def flat(spec, surface, body):
     points, creases = [q for line in lines for q in line], []
     if spec["rise"]:
         # And they follow the ramp round a panel that stands proud.
-        ramps = [(loosened(spec["rise"]["outline"], 1.2 * spec["rise"]["ramp"]), -1), *((hole, 1) for hole in spec["holes"])]
+        ramps = [(spec["rise"]["outline"], -1), *((hole, 1) for hole in spec["holes"])]
         for line in (moved(spaced(line, PITCH, 0.0002, 0.004), way * k * spec["rise"]["ramp"]) for line, way in ramps for k in (0.25, 0.5, 0.75, 1.0)):
             creases += [(len(points) + i, len(points) + (i + 1) % len(line)) for i in range(len(line))]
             points += line

@@ -851,7 +851,7 @@ export function shell(art: ClassArt, form: Form, car: ShellCar, firstWheel: numb
   };
   // How far behind a nose the rows are level in the roof's band, and over its floor, and how many more there are on the way.
   const behind = Math.max(...startX.map((x, i) => x - left[i]));
-  const under = !car.nose || swept || deep || n.lowest >= h.bottom ? 0 : lowerFront - Math.min(...left.filter((_, i) => outline[i][0] < h.bottom + FOOT_BAND));
+  const under = !car.nose || swept || n.lowest >= h.bottom ? 0 : lowerFront - Math.min(...left.filter((_, i) => outline[i][0] < h.bottom + FOOT_BAND));
   const extra = car.nose && !own && Math.max(behind, under) > 0.06 ? Math.ceil(Math.max(behind, under) / 0.05) : 0;
   const floorFrom = lowerFront + CREEP * extra;
   /** Where a row gets to by the last of those. */

@@ -164,9 +164,9 @@ def _from_line(p, a, b):
 
 def loosened(pts, radius):
     """A closed line whose corners are no tighter than a radius, for a groove to be cut along it. A sharp one's blunted."""
-    n = max(12, int(sum(math.dist(pts[i - 1], q) for i, q in enumerate(pts)) / (radius / 2)))
+    n = max(12, int(sum(math.dist(pts[i - 1], q) for i, q in enumerate(pts)) / (radius / 6)))
     even = np.array(_even(pts, n))
-    for _ in range(400):
+    for _ in range(1000):
         before, after = np.roll(even, 1, 0), np.roll(even, -1, 0)
         a, b = even - before, after - even
         turn = np.abs(np.arctan2(a[:, 0] * b[:, 1] - a[:, 1] * b[:, 0], (a * b).sum(1)))
