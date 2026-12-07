@@ -45,7 +45,7 @@ const FOOT_BAND = 0.4;
 /** How far back the rows behind a nose go each time, at the least. */
 const CREEP = 0.004;
 /** How close together two corners are when they're one. */
-const ONE_PLACE = 0.0001;
+const ONE_PLACE = 0.0002;
 const RINGS = 72;
 const END_RINGS = 14;
 /** How close to a step in the body its edges' rows lie. */
@@ -79,13 +79,17 @@ function sectionOf(h: Heights, form: Form, curve: Pt[] | undefined, step: [numbe
   let outline: Line | null = null;
   return {
     halfWidth: widthOf(h, form, curve),
-    // A car's sections are joined point to point, so they all have as many.
+    // A car's sections are joined point to point, so they're all cut at the same places along them.
     get outline() {
+      if (outline) return outline;
       const ledge = form.section || curve ? null : step;
-      const all = [form.section, form.mask?.section, form.mask?.rear, form.rim?.section].map((c) => stretches(halfOf(h, form, c ?? form.section), ledge));
-      const most = Math.max(...all.map((c) => c.reduce((sum, s) => sum + s.share, 0)));
-      const half = cutInto(stretches(halfOf(h, form, curve), ledge), most);
-      return (outline ??= [...half, ...half.slice(1, -1).reverse().map(([y, z]): [number, number] => [y, -z])]);
+      const read = (c: Pt[] | undefined) => reading(halfOf(h, form, c), ledge);
+      const others = [form.section, form.mask?.section, form.mask?.rear, form.rim?.section].filter((c, i) => i === 0 || c);
+      const own = read(curve);
+      const [ys, zs] = [0, 1].map((k) => lookUp(own.along, own.pts.map((p) => p[k])));
+      const half = cutsOf(others.map((c) => (c === curve ? own : read(c)))).map((f): [number, number] => [ys(f), zs(f)]);
+      outline = [...half, ...half.slice(1, -1).reverse().map(([y, z]): [number, number] => [y, -z])];
+      return outline;
     },
     bottom: h.bottom,
     roof: h.roof,
@@ -177,11 +181,11 @@ function ledgeOf(profile: ClassArt['nose']['profile']): [number, number] | null 
   return null;
 }
 
-/** A stretch of a line from one corner to the next, how many pieces there are to each point of it, and how many it's cut into. */
-type Stretch = { pts: Line; count: number[]; share: number };
+/** A line as it's read: its points, how far along it each of them is (0 to 1), how long a piece of it may be there, and where its corners are. */
+type Reading = { pts: Line; along: number[]; long: number[]; corners: number[] };
 
-/** How to cut a line so that it looks as smooth as it is: more finely where it turns, or at a ledge. Its corners stay where they are. */
-function stretches(line: Line, ledge: [number, number] | null): Stretch[] {
+/** How a line is to be cut so that it looks as smooth as it is: into shorter pieces where it turns, or at a ledge. Its corners stay where they are. */
+function reading(line: Line, ledge: [number, number] | null): Reading {
   const pts = line.filter((p, i) => i === 0 || distance(line[i - 1], p) > 1e-9);
   const turns = turnsOf(pts);
   const ends = [0, pts.length - 1];
@@ -189,7 +193,8 @@ function stretches(line: Line, ledge: [number, number] | null): Stretch[] {
   const corners = turns.flatMap((t, i) => (t > CUT.corner ? [i] : [])).sort((i, j) => turns[j] - turns[i]);
   for (const i of corners) if (ends.every((e) => distance(pts[e], pts[i]) > CUT.least)) ends.push(i);
   ends.sort((i, j) => i - j);
-  return ends.slice(1).map((e, k) => {
+  const out: Reading = { pts: [pts[0]], along: [0], long: [], corners: [] };
+  ends.slice(1).forEach((e, k) => {
     const even = smoothed(evenly(pts.slice(ends[k], e + 1)));
     const bends = turnsOf(even);
     const step = even.map((p, i) => (i ? distance(even[i - 1], p) : 0));
@@ -201,10 +206,45 @@ function stretches(line: Line, ledge: [number, number] | null): Stretch[] {
     });
     for (let i = 1; i < long.length; i++) long[i] = Math.min(long[i], long[i - 1] + CUT.grow * step[i]);
     for (let i = long.length - 2; i >= 0; i--) long[i] = Math.min(long[i], long[i + 1] + CUT.grow * step[i + 1]);
-    const count = [0];
-    for (let i = 1; i < even.length; i++) count.push(count[i - 1] + (2 * step[i]) / (long[i - 1] + long[i]));
-    return { pts: even, count, share: Math.ceil(count[count.length - 1] - 1e-6) };
+    if (!k) out.long.push(long[0]);
+    out.pts.push(...even.slice(1));
+    out.long.push(...long.slice(1));
+    for (const d of step.slice(1)) out.along.push(out.along[out.along.length - 1] + d);
+    out.corners.push(out.along[out.along.length - 1]);
   });
+  const total = out.along[out.along.length - 1];
+  const share = (d: number) => d / total;
+  return { pts: out.pts, along: out.along.map(share), long: out.long.map(share), corners: out.corners.slice(0, -1).map(share) };
+}
+
+/** A table's value between its entries, for keys that go up. */
+function lookUp(keys: number[], values: number[]): (key: number) => number {
+  let i = 0;
+  return (key) => {
+    while (i < keys.length - 2 && keys[i + 1] < key) i++;
+    return values[i] + (values[i + 1] - values[i]) * Math.min(1, (key - keys[i]) / (keys[i + 1] - keys[i]));
+  };
+}
+
+/** How far along some lines to cut them all, each as finely as it has to be. */
+function cutsOf(all: Reading[]): number[] {
+  const STEPS = 8000;
+  const corners = [...new Set(all.flatMap((r) => r.corners))].sort((p, q) => p - q);
+  const ends = [0, ...corners.filter((c, i) => i === 0 || c - corners[i - 1] > 2 / STEPS), 1];
+  const longs = all.map((r) => lookUp(r.along, r.long));
+  return [
+    0,
+    ...ends.slice(1).flatMap((to, k) => {
+      const from = ends[k];
+      const n = Math.max(1, Math.ceil((to - from) * STEPS));
+      const at = Array.from({ length: n + 1 }, (_, i) => from + ((to - from) * i) / n);
+      const count = [0];
+      at.slice(1).forEach((f, i) => count.push(count[i] + (f - at[i]) / Math.min(...longs.map((long) => long((f + at[i]) / 2)))));
+      const pieces = Math.ceil(count[n] - 1e-6);
+      const where = lookUp(count, at);
+      return Array.from({ length: pieces }, (_, i) => (i === pieces - 1 ? to : where((count[n] * (i + 1)) / pieces)));
+    }),
+  ];
 }
 
 const distance = (a: [number, number], b: [number, number]) => Math.hypot(b[0] - a[0], b[1] - a[1]);
@@ -240,24 +280,6 @@ function smoothed(pts: Line): Line {
     const some = pts.slice(i - reach, i + reach + 1);
     return [0, 1].map((k) => some.reduce((sum, p) => sum + p[k], 0) / some.length) as [number, number];
   });
-}
-
-/** Stretches of a line cut into so many pieces between them, if not more. */
-function cutInto(all: Stretch[], total: number): Line {
-  const shares = all.map((s) => s.share);
-  for (let more = total - shares.reduce((a, b) => a + b, 0); more > 0; more--) shares[shares.indexOf(Math.max(...shares))]++;
-  return [
-    all[0].pts[0],
-    ...all.flatMap(({ pts, count }, k) => {
-      let j = 0;
-      return Array.from({ length: shares[k] }, (_, i): [number, number] => {
-        const at = (count[count.length - 1] * (i + 1)) / shares[k];
-        while (j < pts.length - 2 && count[j + 1] < at) j++;
-        const t = Math.min(1, (at - count[j]) / (count[j + 1] - count[j]));
-        return [pts[j][0] + (pts[j + 1][0] - pts[j][0]) * t, pts[j][1] + (pts[j + 1][1] - pts[j][1]) * t];
-      });
-    }),
-  ];
 }
 
 /**
