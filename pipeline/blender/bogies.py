@@ -376,7 +376,8 @@ class Making:
         p, wide = self.p, min(HALF - 0.22, well(self.floor) - 0.03 if self.over else 9)
         parts = []
         if self.seat - self.base > 0.02:
-            parts.append(box("bolster", -0.17, 0.17, -0.2, 0.2, self.base, self.seat + 0.001, p.under, bevel=0))
+            post = max(0.12, self.wide - 0.03)
+            parts.append(box("bolster", -post, post, -0.2, 0.2, self.base, self.seat + 0.001, p.under, bevel=0))
         # What's between the air springs, as wide as the beam over them.
         inner = min([min(s.get("z") or 1.0, HALF - 0.06 - s["r"]) - s["r"] for s in self.bags], default=0.6)
         y, x = min(inner - 0.04, self.z0 - 0.05 if self.inside else 0.6), max([s["r"] + 0.06 for s in self.bags], default=0.34)
