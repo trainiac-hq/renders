@@ -14,8 +14,6 @@ from solid import Shape, fit, weld
 
 # The floor's underside, as near as a part comes to it.
 DECK = H["bottom"] - 0.002
-# How far what fills in behind the rest keeps from it.
-CLEAR = 0.0008
 
 # What hangs under each kind of train (model/gear.ts `under`), repeated along each run of equipment.
 UNDER = {
@@ -84,35 +82,31 @@ class Under:
         obj = self.clear(obj)
         return obj and self.b.put(obj)
 
-    def behind(self, obj):
-        """Puts up what's behind the rest: it's notched from below for each thing that's in its way, in straight lines."""
-        own = Shape(obj)
-        # Right across for what is, and only as far in as that goes for what's on one side.
-        ways = {0: [], 1: [], -1: []}
-        for h in self.b.meets(own):
-            for lo, hi in h.parts():
-                if (lo - 0.01 < own.hi).all() and (hi + 0.01 > own.lo).all():
-                    side = 1 if lo[1] > 0.15 else -1 if hi[1] < -0.15 else 0
-                    ways[side].append([lo[0] - CLEAR, hi[0] + CLEAR, hi[2] + CLEAR, (lo[1] if side > 0 else -hi[1]) - CLEAR])
-        cuts = []
-        for side, lots in ways.items():
-            notches = []
-            # Wide enough to be notches, not teeth, and not too near each other.
-            for x0, x1, z, y in sorted(lots):
-                middle, half = (x0 + x1) / 2, max(x1 - x0, 0.1) / 2
-                x0, x1 = middle - half, middle + half
-                if notches and x0 < notches[-1][1] + 0.1:
-                    n = notches[-1]
-                    n[1], n[2], n[3] = max(x1, n[1]), max(z, n[2]), min(y, n[3])
-                else:
-                    notches.append([x0, x1, z, y])
-            for x0, x1, z, y in notches:
-                ends = (side * y, side * (HALF + 0.1)) if side else (-HALF - 0.1, HALF + 0.1)
-                cuts.append(box("notch", x0, x1, *ends, own.lo[2] - 0.1, z if z < own.hi[2] - 0.035 else own.hi[2] + 0.1, self.p.under, bevel=0))
-        obj = fit(obj, *cuts) if cuts else obj
-        for c in cuts:
-            bpy.data.objects.remove(c, do_unlink=True)
-        return obj and self.b.put(obj)
+    def behind(self, name, x0, x1, y0, y1, z0, z1, material):
+        """Puts up what's behind the rest, a box, in lengths: from where one thing that's in its way starts or stops to the next, so that each is cut straight across."""
+        trial = box(name, x0, x1, y0, y1, z0, z1, material, bevel=0)
+        own = Shape(trial)
+        ends = [q for h in self.b.meets(own) for lo, hi in h.parts() if (lo < own.hi).all() and (hi > own.lo).all() for q in (lo[0], hi[0]) if x0 + 0.015 < q < x1 - 0.015]
+        bpy.data.objects.remove(trial, do_unlink=True)
+        at = [x0]
+        for q in sorted(ends):
+            if q - at[-1] > 0.015:
+                at.append(q)
+        for a, b in zip(at, [*at[1:], x1]):
+            obj = box(name, a + 0.0001, b - 0.0001, y0, y1, z0, z1, material, bevel=0)
+            own = Shape(obj)
+            # Square to what's square: not in behind its rounded edges.
+            boxes = [q for h in self.b.meets(own) if not h.obj.name.startswith(("tank", "drum", "silencer", "airspring", "wheelset", "frame", "bolster", "engine")) for q in h.parts()]
+            boxes = [(lo, hi) for lo, hi in boxes if (lo < own.hi).all() and (hi > own.lo).all()]
+            # Round all of them that are on the same side at once, or it'd be in steps.
+            groups = [[q for q in boxes if q[0][1] > 0.15], [q for q in boxes if q[1][1] < -0.15], [q for q in boxes if q[0][1] <= 0.15 and q[1][1] >= -0.15]]
+            groups = [boxes] if groups[2] else groups
+            cuts = [box("room", *[q for k in range(3) for q in (min(lo[k] for lo, _ in g) - 0.0003, max(hi[k] for _, hi in g) + 0.0003)], material, bevel=0) for g in groups if g]
+            obj = fit(obj, *cuts) if cuts else obj
+            for c in cuts:
+                bpy.data.objects.remove(c, do_unlink=True)
+            if obj:
+                self.b.put(obj)
 
     # --- Cases ---
 
@@ -202,6 +196,18 @@ class Under:
         z0, z1, half = item["foot"] + hair, min(item["top"] - hair, DECK), HALF - item.get("in", 0.15) - hair
         own = item["color"] and p.cased(item["color"])
         main, lid = own or p.under, own or p.lid
+        # What's on the body's side, not under it, may go on up it.
+        outside = item.get("in", 0.15) < 0.04 and kind in ("rail", "panel", "case")
+        if outside:
+            z1 = item["top"] - hair
+            skin = self.b.side(x0, x1, z0, z1)
+            if skin and z1 - z0 > 0.01:
+                # It lies on the skin, where that's furthest out.
+                inner = max(half - 0.07, skin + 0.003)
+                for side in (-1, 1):
+                    self.put(box("post" if x1 - x0 < 0.16 else f"hung {kind}", x0, x1, side * inner, side * max(half, inner + 0.008), z0, z1, lid if kind == "panel" else main, bevel=0))
+                return
+            z1 = min(z1, DECK)
         if z1 - z0 < 0.01:
             return
         if kind == "skirt":
@@ -228,10 +234,10 @@ class Under:
             r, x, z = (x1 - x0) / 2, (x0 + x1) / 2, (z0 + z1) / 2
             for side in (-1, 1):
                 self.put(barrel("drum", (x, side * (half - 0.7), z), (x, side * (half + 0.04), z), r, 0.045, main, both=False))
-        elif x1 - x0 < 0.16:
-            # A post.
+        elif x1 - x0 < 0.16 or outside:
+            # A post, or a strip along the side.
             for side in (-1, 1):
-                self.put(box("post", x0, x1, side * half, side * (half - 0.07), z0, z1, main, bevel=0))
+                self.put(box("post" if x1 - x0 < 0.16 else "case", x0, x1, side * half, side * (half - 0.07), z0, z1, main, bevel=0))
         elif x1 - x0 < 0.9 and self.among(x0, x1):
             # Beside a bogie, on each side of it.
             inner = min(self.among(x0, x1) + 0.006, half - 0.06)
@@ -390,15 +396,24 @@ class Under:
                 front += 0.05
             # A low floor's clears the rails all the same.
             foot = max(top - 0.13, 0.12)
-            if DECK - foot > 0.02:
-                frame = box("underframe", front, max(front + 0.1, car["x0"] + car["length"] - 0.35), -HALF + 0.16, HALF - 0.16, foot, DECK - 0.0016, self.p.under, bevel=0)
-                over = [box("over", a, b, -HALF, HALF, 0, top + 0.1, self.p.under, bevel=0) for a, b in self.bags]
-                frame = fit(frame, *over) if over else frame
-                for obj in over:
-                    bpy.data.objects.remove(obj, do_unlink=True)
-                frame = self.clear(frame)
-                if frame:
-                    self.behind(frame)
+            if DECK - foot < 0.02:
+                continue
+            back, wide, up = max(front + 0.1, car["x0"] + car["length"] - 0.35), HALF - 0.16, DECK - 0.0016
+            # Right across between the bogies, and over each only along the sides, but for where its air springs are.
+            wells = sorted((max(a, front), min(b, back), y) for a, b, y in self.wells if a < back and b > front)
+            at = front
+            for a, b, y in [*wells, (back, back, 0)]:
+                if a - at > 0.02:
+                    self.behind("underframe", at, a, -wide, wide, foot, up, self.p.under)
+                y = min(y, wide - 0.04)
+                bags = sorted((max(p, a), min(q, b)) for p, q in self.bags if p < b and q > a)
+                here = a
+                for p, q in [*bags, (b, b)]:
+                    if p - here > 0.02:
+                        for side in (-1, 1):
+                            self.behind("underframe", here, p, *sorted((side * y, side * wide)), foot, up, self.p.under)
+                    here = max(here, q)
+                at = max(at, b)
 
     def middle(self):
         """What lies along the middle of the leading car, behind what's been measured: beams and the other side's cases, all in its shadow."""
@@ -408,7 +423,7 @@ class Under:
         n = 0 if SCENE["features"]["sills"] or SCENE["cars"][0].get("bare") or SCENE["cars"][0].get("open") else max(1, round((b - a - 2 * reach) / 1.3))
         for k in range(n):
             x0, x1 = (a + reach + (b - a - 2 * reach) * (k + t) / n for t in (0, 1))
-            self.behind(box("core", x0, x1 - 0.004, -0.62, 0.62, top - deep[k % len(deep)], top - 0.134, self.p.frame, bevel=0))
+            self.behind("core", x0, x1 - 0.004, -0.62, 0.62, top - deep[k % len(deep)], top - 0.134, self.p.frame)
         return (a + reach, b - reach, HALF - 0.4) if n else None
 
     def pipes(self, a, b, y):
@@ -422,7 +437,7 @@ class Under:
                 at = a
                 for x0, x1 in [*way, (b, b)]:
                     if x0 - at > 0.12:
-                        self.b.put(pin("pipe", (at + 0.001, side * y, z), (x0 - 0.001, side * y, z), r, self.p.metal), clear=CLEAR)
+                        self.b.put(pin("pipe", (at + 0.001, side * y, z), (x0 - 0.001, side * y, z), r, self.p.metal))
                     at = max(at, x1)
 
 

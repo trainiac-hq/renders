@@ -78,43 +78,50 @@ def _patches(on):
     return out
 
 
-def gaps(built):
-    """Every gap that one would see through under the cars: from where to where along the train, and how high."""
-    top, end = H["bottom"], max(c["x0"] + c["length"] for c in SCENE["cars"])
-    grid = np.zeros((math.ceil((top + 0.04) / CELL), math.ceil(end / CELL) + 2), bool)
-    for s in [*built.shapes, *(own for own, _ in built.bodies)]:
-        low = s.f[s.v[s.f][:, :, 2].min(1) < top + 0.03]
-        if len(low):
-            _drawn(grid, s.v[low][:, :, [0, 2]] / CELL)
-    most = round(OPEN / CELL)
-    # Under what's there, and under a car: not in front of it, nor between it and the next.
-    under = np.maximum.accumulate(grid[::-1], 0)[::-1]
-    here = np.zeros(grid.shape[1], bool)
-    for k, car in enumerate(SCENE["cars"]):
-        if not car.get("bare") and not car.get("open"):
-            front = max(car["x0"] + 0.5, SCENE["bogies"][0] - SCENE["wheelbase"] / 2 - SCENE["wheel"] / 2) if not k else car["x0"] + 0.4
-            here[int(front / CELL) : int((car["x0"] + car["length"] - 0.4) / CELL)] = True
-    out = []
-    for off in (_between(grid, most), _between(grid.T, most).T):
-        for r0, r1, c0, c1, n in _patches(off & under & here[None, :]):
-            if n > 3:
-                out.append((c0 * CELL, (c1 + 1) * CELL, r0 * CELL, (r1 + 1) * CELL))
-    return out
+class Side:
+    """The underneath of the train as its side sees it: where there's something, and where there's nothing."""
+
+    def __init__(self, built):
+        self.built, self.seen = built, 0
+        top, end = H["bottom"], max(c["x0"] + c["length"] for c in SCENE["cars"])
+        self.grid = np.zeros((math.ceil((top + 0.04) / CELL), math.ceil(end / CELL) + 2), bool)
+        # Under a car: not in front of it, nor between it and the next.
+        self.here = np.zeros(self.grid.shape[1], bool)
+        for k, car in enumerate(SCENE["cars"]):
+            x0, x1 = car["x0"], car["x0"] + car["length"]
+            self.grid[int(top / CELL) :, int(x0 / CELL) : int(x1 / CELL)] = True
+            if not car.get("bare") and not car.get("open"):
+                front = x0 + 0.4 if k else max(x0 + 0.5, SCENE["bogies"][0] - SCENE["wheelbase"] / 2 - SCENE["wheel"] / 2)
+                self.here[int(front / CELL) : int((x1 - 0.4) / CELL)] = True
+
+    def gaps(self):
+        """Every gap that one would see through: from where to where along the train, and how high."""
+        for s in self.built.shapes[self.seen :]:
+            if len(s.v) == 8:
+                (x0, _, z0), (x1, _, z1) = s.lo / CELL, s.hi / CELL
+                self.grid[max(0, int(z0)) : int(z1) + 1, max(0, int(x0)) : int(x1) + 1] = True
+            elif s.lo[2] < H["bottom"] + 0.03:
+                _drawn(self.grid, s.v[s.f][:, :, [0, 2]] / CELL)
+        self.seen = len(self.built.shapes)
+        most = round(OPEN / CELL)
+        under = np.maximum.accumulate(self.grid[::-1], 0)[::-1] & self.here[None, :]
+        out = []
+        for off in (_between(self.grid, most), _between(self.grid.T, most).T):
+            out += [(c0 * CELL, (c1 + 1) * CELL, r0 * CELL, (r1 + 1) * CELL) for r0, r1, c0, c1, n in _patches(off & under) if n > 3]
+        return out
 
 
 def shut_out(p, built, half):
     """Puts a beam across behind each gap, hung from the floor: `half` is how far out it goes at most."""
-    deck = H["bottom"] - 0.0036
+    side, deck = Side(built), H["bottom"] - 0.0036
     for wide in (half, half, 0.3):
-        found = gaps(built)
-        if not found:
-            break
         # Those that are nearly one are, from the lowest.
         beams = []
-        for x0, x1, z0, _ in sorted(found):
+        for x0, x1, z0, _ in sorted(side.gaps()):
             if beams and x0 < beams[-1][1] + 0.04 and abs(z0 - beams[-1][2]) < 0.03:
                 beams[-1][1], beams[-1][2] = max(x1, beams[-1][1]), min(z0, beams[-1][2])
             else:
                 beams.append([x0, x1, z0])
         for x0, x1, z0 in beams:
-            built.put(box("cross member", x0 - 0.02, x1 + 0.02, -wide, wide, z0 - 0.012, deck, p.under, bevel=0))
+            beam = lambda y, more: lambda: box("cross member", x0 - more, x1 + more, -y, y, z0 - 0.012, deck, p.under, bevel=0)
+            built.try_([beam(y, more) for y in (wide, wide * 0.6, 0.14, 0.06) for more in (0.02, 0.031)], clear=0.0005)
