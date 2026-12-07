@@ -7,6 +7,7 @@ import math
 import os
 
 import bpy
+import numpy as np
 from mathutils import Vector
 from mathutils.kdtree import KDTree
 
@@ -18,7 +19,7 @@ from built import ragged, train
 from common import FEATURES, H, SCENE, nose_x_clamped, report
 from materials import emissive
 from shapes import CLEAR, CORNER, bar, bent, block, carried, lofted, plate, ring, rounded as rounded_line, rounded_bar, stretched
-from solid import Shape, evened, faults, fit, weld
+from solid import Shape, evened, faults, fit, shared, weld
 
 
 def material(p, colour):
@@ -63,53 +64,73 @@ def tidy(ease, *ways):
     return made
 
 
-def wrong(objects):
-    """What's wrong with some parts: how many of their edges are torn, how many of their faces go through each other, and whether any's ragged."""
-    each = [(*faults(o.data), ragged(Shape(o))) for o in objects]
-    return sum(q[0] for q in each), sum(q[1] for q in each), any(q[2] for q in each)
+class Others:
+    """The rest of a train, to find what's in a part's way."""
+
+    def __init__(self, objects):
+        self.shapes = [Shape(o) for o in objects if o.type == "MESH" and not o.hide_render]
+        self.lo, self.hi = (np.array([getattr(s, k) for s in self.shapes]) for k in ("lo", "hi"))
+
+    def near(self, shape, leave):
+        """What a part goes into, or is inside."""
+        among = np.nonzero(((shape.lo <= self.hi) & (self.lo <= shape.hi)).all(1))[0]
+        return [s for s in (self.shapes[k] for k in among.tolist()) if s.obj not in leave and (shape.tree.overlap(s.tree) or s.holds(shape.v[0]) or shape.holds(s.v[0]))]
+
+    def swap(self, old, new):
+        """Puts a part where another was."""
+        self.__init__([new if s.obj is old else s.obj for s in self.shapes])
+
+
+def wrong(objects, others):
+    """What's wrong with some parts: how many of their edges are torn, how many of their faces go through each other, how many other things they go into, and whether any's ragged."""
+    torn = through = into = 0
+    rough = False
+    for obj in objects:
+        edges, faces = faults(obj.data)
+        shape = Shape(obj)
+        torn, through, rough = torn + edges, through + faces, rough or ragged(shape)
+        into += sum(shared(obj, s.obj) > 0.25 for s in others.near(shape, set(objects)))
+    return torn, through, into, rough
+
+
+RIGHT = (0, 0, 0, False)
 
 
 def repaired(made, there, before):
     """Parts, with those that came out wrong fitted again to the rest another way, if that's better: as they were made (`before`), or as they could have been. One on each side is made the same way as the other."""
-    lots, shapes, out = {}, None, []
+    lots, out = {}, []
     for obj in made:
         lots.setdefault(obj.name.split(".")[0], []).append(obj)
+    others = Others([*there, *made])
     for name, lot in lots.items():
-        least = wrong(lot) if name.startswith("part") else (0, 0, False)
-        if least == (0, 0, False):
-            out += lot
-            continue
-        if shapes is None:
-            shapes = {o: Shape(o) for o in (*there, *made) if o.type == "MESH" and not o.hide_render}
+        least = wrong(lot, others) if name.startswith("part") else RIGHT
         best = lot
-        for ways in zip(*([_as_was(o, before[o]), *AGAIN.get(o, ())] for o in lot)):
-            others = []
+        for ways in zip(*([_as_was(o, before[o]), *AGAIN.get(o, ())] for o in lot)) if least != RIGHT else ():
+            some = []
             for obj, way in zip(lot, ways):
                 other = way()
                 other.location += obj.location
-                mine = Shape(other)
-                near = [o for o, s in shapes.items() if o not in lot and mine.near(s) and (mine.tree.overlap(s.tree) or s.holds(mine.v[0]))]
-                others.append(fit(other, *near) if near else other)
-            now = wrong(others) if all(others) else None
+                near = [q.obj for q in others.near(Shape(other), set(lot))]
+                some.append(fit(other, *near) if near else other)
+            now = wrong(some, others) if all(some) else None
             if now and now < least:
                 for o in best if best is not lot else ():
                     bpy.data.objects.remove(o, do_unlink=True)
-                best, least = others, now
+                best, least = some, now
             else:
-                for o in others:
+                for o in some:
                     if o:
                         bpy.data.objects.remove(o, do_unlink=True)
-            if least == (0, 0, False):
+            if least == RIGHT:
                 break
         if best is not lot:
             for old, new in zip(lot, best):
                 for key in old.keys():
                     new[key] = old[key]
                 name = old.name
-                shapes.pop(old)
+                others.swap(old, new)
                 bpy.data.objects.remove(old, do_unlink=True)
                 new.name = name
-                shapes[new] = Shape(new)
         out += best
     return out
 
@@ -128,7 +149,7 @@ def alike(made):
         if a.v[:, 1].mean() * b.v[:, 1].mean() >= 0 or _mirrors(a.v, b.v) and _mirrors(b.v, a.v):
             out += lot
             continue
-        keep, gone = (near, far) if wrong([near]) <= wrong([far]) else (far, near)
+        keep, gone = (near, far) if faults(near.data) <= faults(far.data) else (far, near)
         name = gone.name
         other = mirrored(keep)
         bpy.data.objects.remove(gone, do_unlink=True)
