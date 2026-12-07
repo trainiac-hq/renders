@@ -816,12 +816,16 @@ def mended(me, near=0.0):
     return out
 
 
+def heights(three):
+    """How high each of some triangles is, stood on its longest side."""
+    return np.linalg.norm(np.cross(three[:, 1] - three[:, 0], three[:, 2] - three[:, 0]), axis=1) / np.maximum(np.linalg.norm(np.roll(three, -1, 1) - three, axis=2).max(1), 1e-12)
+
+
 def without_slivers(points, three, of):
     """Divides each face that has no height, and the one along its longest side, the other way: there's no telling which way such a face is turned, and what it's next to is shaded as if it were turned that way too."""
     for _ in range(10):
         corner = points[three]
-        long = np.linalg.norm(np.roll(corner, -1, 1) - corner, axis=2)
-        height = np.linalg.norm(np.cross(corner[:, 1] - corner[:, 0], corner[:, 2] - corner[:, 0]), axis=1) / np.maximum(long.max(1), 1e-12)
+        long, height = np.linalg.norm(np.roll(corner, -1, 1) - corner, axis=2), heights(corner)
         thin = np.nonzero(height < SLIVER)[0]
         ends = np.sort(np.concatenate([three[:, [0, 1]], three[:, [1, 2]], three[:, [2, 0]]]).astype(np.int64), axis=1)
         key = ends[:, 0] * len(points) + ends[:, 1]
@@ -841,7 +845,8 @@ def without_slivers(points, three, of):
             if len(there) != 1 or {t, there[0]} & done or height[there[0]] < SLIVER:
                 continue
             d = next(v for v in three[there[0]].tolist() if v not in (a, b))
-            if along(c, d) or frozenset((c, d)) in joined:
+            # Unless that'd be no better.
+            if along(c, d) or frozenset((c, d)) in joined or min(heights(points[[(b, c, d), (c, a, d)]])) < 1.01 * height[t]:
                 continue
             three[t], three[there[0]], of[t] = (b, c, d), (c, a, d), of[there[0]]
             done |= {t, there[0]}
