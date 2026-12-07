@@ -1,5 +1,5 @@
 {
- "classes": ["LRV4"],
+ "classes": ["LRV4", "TYPE7"],
  "trace": "Muni's LRV4: File:Side view of LRV4 truck at Muni Metro East, July 2019.jpg, against its 1.9 m wheelbase and the skirt's foot",
  "wheelbase": 1.9,
  "wheel": 0.66,

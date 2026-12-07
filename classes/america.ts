@@ -1,5 +1,8 @@
 import type { ClassArt } from '../model/types';
 import { tube, type TubeSpec } from './tube';
+import spec0700 from './0700/spec.json';
+import spec1400 from './1400/spec.json';
+import spec1900 from './1900/spec.json';
 import specLRV4 from './LRV4/spec.json';
 import specR142 from './R142/spec.json';
 import specR142A from './R142A/spec.json';
@@ -10,6 +13,7 @@ import specR211S from './R211S/spec.json';
 import specR62 from './R62/spec.json';
 import specR62A from './R62A/spec.json';
 import specR68 from './R68/spec.json';
+import specType7 from './TYPE7/spec.json';
 
 // The trains of San Francisco, New York and Boston. Each is built from its
 // measured spec (classes/<code>/spec.json) as London's are (tube.ts).
@@ -29,3 +33,9 @@ export const classR160 = from(specR160);
 export const classR188 = from(specR188);
 export const classR211 = from(specR211);
 export const classR211S = from(specR211S);
+
+// Boston's.
+export const class0700 = from(spec0700);
+export const class1400 = from(spec1400);
+export const class1900 = from(spec1900);
+export const classType7 = from(specType7);
