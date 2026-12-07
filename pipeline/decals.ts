@@ -293,8 +293,10 @@ export function decals(art: ClassArt, form: Form, paints: Livery): Decals | null
   for (const line of form.side?.lines ?? []) {
     for (const l of bothSides(check(densify(fillet(curvePolyline(line, 16).map(a.fromSide), RADIUS.door), 0.006), 'flank joint'))) joints.push({ line: l, closed: true });
   }
-  // Panel joints: thin dark lines (a coupler cover's edge and middle).
-  const lines = (front.lines ?? []).map((line) => unwrapLine(line, 'joint'));
+  // Panel joints: thin dark lines (a coupler cover's edge and middle). One that ends where it starts goes all the way round.
+  const goesRound = (line: Pt[]) => Math.hypot(line[0][0] - line[line.length - 1][0], line[0][1] - line[line.length - 1][1]) < 1e-6;
+  for (const line of (front.lines ?? []).filter(goesRound)) joints.push({ line: check(densify(fillet(curvePolyline(line.slice(0, -1), 16).map(a.fromFront), RADIUS.door), 0.006), 'joint'), closed: true });
+  const lines = (front.lines ?? []).filter((line) => !goesRound(line)).map((line) => unwrapLine(line, 'joint'));
   // Joints that run to the panel's edge: each end carried on, or cut
   // back, to where the painted panel ends (its outline, or a lamp's
   // recess cut through it) or to the joint it points at.
