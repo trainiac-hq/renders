@@ -43,7 +43,7 @@ const CUT = { pitch: 0.045, ledge: 4, turn: 0.04, grow: 0.4, least: 0.003, corne
 /** How far up from a car's foot it's stretched to reach a nose's. */
 const FOOT_BAND = 0.4;
 /** How far back the rows behind a nose go each time, at the least. */
-const CREEP = 0.004;
+const CREEP = 0.001;
 /** How far the floor behind a chin turns from one row to the next, in radians. */
 const RISE = 0.17;
 /** How far in a side and the facet at its end are within of each other where the edge between them is eased. */
@@ -322,25 +322,28 @@ export function smoothTable(table: readonly (readonly [number, number])[]): (x: 
   };
 }
 
-/** A nose bends where it turns by as much as this within so many metres; and it's cut level each time it has turned so much more, but no closer together than this. */
-const BEND = { turn: 0.2, within: 0.03, each: 0.1, apart: 0.004 };
+/** A nose bends where it turns by as much as this within so many metres; and it's cut level at each corner in it, where it turns by so much at once, and each time it has turned so much more, but no closer together than this. */
+const BEND = { turn: 0.2, within: 0.03, corner: 0.26, each: 0.1, apart: 0.004 };
 
 /** The heights a nose's line bends at, of those it's known at. */
 function bendsOf(front: (y: number) => number, known: number[]): number[] {
   const ys = [...new Set(known)].sort((a, b) => a - b).filter((y, i, all) => i === 0 || y - all[i - 1] > 1e-6);
   const way = ys.slice(1).map((y, i) => Math.atan2(front(y - 1e-7) - front(ys[i] + 1e-7), y - ys[i]));
-  const turns = ys.map((_, i) => (i > 0 && i < way.length ? Math.abs(way[i] - way[i - 1]) : 0));
+  const turns = ys.map((y, i) => (i > 0 && i < way.length && y > ys[0] + BEND.within / 2 && y < ys[ys.length - 1] - BEND.within / 2 ? Math.abs(way[i] - way[i - 1]) : 0));
   const out: number[] = [];
+  const clear = (y: number) => out.every((level) => Math.abs(level - y) >= BEND.apart);
+  // The sharpest corners first.
+  const corners = ys.map((_, i) => i).filter((i) => turns[i] > BEND.corner);
+  for (const i of corners.sort((p, q) => turns[q] - turns[p])) if (clear(ys[i])) out.push(ys[i]);
   let turned = 0;
   ys.forEach((y, i) => {
-    if (y < ys[0] + BEND.within / 2 || y > ys[ys.length - 1] - BEND.within / 2) return;
     const near = turns.filter((_, j) => Math.abs(ys[j] - y) < BEND.within / 2).reduce((a, b) => a + b, 0);
-    turned = near > BEND.turn ? turned + turns[i] : 0;
-    if (turned < BEND.each || y - (out.at(-1) ?? -1) < BEND.apart) return;
+    turned = near > BEND.turn && !out.includes(y) ? turned + turns[i] : 0;
+    if (turned < BEND.each || !clear(y)) return;
     out.push(y);
     turned = 0;
   });
-  return out;
+  return out.sort((a, b) => a - b);
 }
 
 /** Over how many metres either side a nose is settled into its full width, and no more than how much of its setback; and where it's read for that, and how much each place counts. */
@@ -569,7 +572,8 @@ function levelled({ vertices, quads, tris }: Mesh, corners: Map<number, Corner>,
       const other = nearest.get(c.line);
       if (c.line >= 0 && d < c.give && (other === undefined || d < Math.abs(above.get(other)!))) nearest.set(c.line, v);
     }
-    for (const v of nearest.values()) {
+    for (const [v, c] of corners) if (Math.abs(above.get(v)!) < SNAP.touch && c.give > SNAP.touch) nearest.set(-1 - v, v);
+    for (const v of new Set(nearest.values())) {
       const c = corners.get(v)!;
       const [lo, hi] = [c.y - 5 * c.give, c.y + 5 * c.give].map((y) => ({ ...c, y }));
       if ((c.height(lo.y, c.z) - level) * (c.height(hi.y, c.z) - level) >= 0) continue;
