@@ -184,13 +184,15 @@ def cutter(name, pts, place, depth, floor, walls, collection):
     return link(obj, collection)
 
 
-def rows_of(pts, pitch=0.008):
-    """A closed outline that every level crosses twice, as rows [left, right, y] up it."""
+def rows_of(pts, pitch=0.008, place=None):
+    """A closed outline that every level crosses twice, as rows [left, right, y] up it: closer together where what it's placed on curves."""
     ys = sorted({q[1] for q in pts})
     levels = [ys[0]]
     for a, b in zip(ys, ys[1:]):
         n = max(1, math.ceil((b - a) / pitch))
         levels += [a + (b - a) * i / n for i in range(1, n + 1)]
+    if place:
+        levels = closer(levels, lambda y: place((pts[0][0], y), 0.0))
     out = []
     n = len(pts)
     for y in levels:
@@ -204,11 +206,26 @@ def rows_of(pts, pitch=0.008):
     return out
 
 
+def closer(levels, at, off=0.0004, least=0.006):
+    """Heights, and more between two where a line up something is further than `off` from straight."""
+    out = [levels[0]]
+    for b in levels[1:]:
+        todo = [(out[-1], b)]
+        while todo:
+            lo, hi = todo.pop()
+            mid = (lo + hi) / 2
+            if hi - lo > least and (at(mid) - (at(lo) + at(hi)) / 2).length > off:
+                todo += [(mid, hi), (lo, mid)]
+            else:
+                out.append(hi)
+    return out
+
+
 def cutter_rows(name, pts, place, depth, floor, walls, collection, pitch=0.008):
     """As `cutter`, its floor built in rows up it, so it keeps to a surface
     that curves over (a Tube car's shoulder) rather than cutting across."""
     check_outline(name, pts, place)
-    rows = rows_of(pts, pitch)
+    rows = rows_of(pts, pitch, place)
     n = len(rows)
     verts, faces, mats = [], [], []
     for t in (-0.3, depth):

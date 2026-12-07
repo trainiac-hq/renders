@@ -44,8 +44,23 @@ export function curvePath(pts: Pt[], closed: boolean, place: (p: Pt) => string):
 
 /** The open curve through the points as a polyline, `steps` points per segment. */
 export function sample(pts: Pt[], steps = 12): [number, number][] {
+  return polyline(pts, beziers(pts, false), steps);
+}
+
+/** As `sample`, but between two points it's never higher or lower than both of them: a curve overshoots where a short segment follows a long one, and there the short one's `chordal`. */
+export function climb(pts: Pt[], steps = 12): [number, number][] {
+  const short = beziers(pts, false, 'chordal');
+  const level = beziers(pts, false).map(([p1, c1, c2, p2], i): Bezier => {
+    const [lo, hi] = [Math.min(p1[1], p2[1]), Math.max(p1[1], p2[1])];
+    const within = (c: Pt, d: Pt): Pt => (c[1] >= lo && c[1] <= hi ? c : [d[0], Math.min(hi, Math.max(lo, d[1]))]);
+    return [p1, within(c1, short[i][1]), within(c2, short[i][2]), p2];
+  });
+  return polyline(pts, level, steps);
+}
+
+function polyline(pts: Pt[], curve: Bezier[], steps: number): [number, number][] {
   const out: [number, number][] = [[pts[0][0], pts[0][1]]];
-  for (const [p1, c1, c2, p2] of beziers(pts, false)) {
+  for (const [p1, c1, c2, p2] of curve) {
     for (let i = 1; i <= steps; i++) {
       const t = i / steps;
       const u = 1 - t;
