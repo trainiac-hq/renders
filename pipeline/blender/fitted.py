@@ -78,8 +78,8 @@ class Solid:
         """Whether the two go into each other."""
         return self.near(other) and bool(self.tree.overlap(other.tree) or other.holds(self.v[0]) or self.holds(other.v[0]))
 
-    def swollen(self, name, gap=GAP):
-        """An object to cut others with: this, and a little more all round."""
+    def swollen(self, name, gap=GAP, material=None):
+        """An object to cut others with: this, and a little more all round. What it cuts is of its material, or another."""
         a, b, c = self.v[self.t[:, 0]], self.v[self.t[:, 1]], self.v[self.t[:, 2]]
         face = np.cross(b - a, c - a)
         face /= np.maximum(np.linalg.norm(face, axis=1, keepdims=True), 1e-15)
@@ -95,7 +95,7 @@ class Solid:
             np.minimum.at(least, self.t[:, k], (out[self.t[:, k]] * face).sum(1))
         me = bpy.data.meshes.new(name)
         me.from_pydata((self.v + out * (gap / np.maximum(least, 0.35))[:, None]).tolist(), [], self.t.tolist())
-        for m in self.obj.data.materials:
+        for m in [material] if material else self.obj.data.materials:
             me.materials.append(m)
         obj = bpy.data.objects.new(name, me)
         obj.hide_render, obj.display_type = True, "WIRE"

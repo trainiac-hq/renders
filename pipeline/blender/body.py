@@ -89,7 +89,7 @@ def check_outline(name, pts, place=None):
     # On the face, outlines are given as seen head-on, which foreshortens
     # them where the nose turns away; scene.ts checked them in true metres
     # over the surface. Here only flat (bodyside) outlines are checked.
-    if place in (on_front, on_front_normal, on_face) or getattr(place, "front", False):
+    if place in (on_front_normal, on_face) or getattr(place, "front", False):
         return pts
     n = len(pts)
     for i in range(n):
@@ -163,11 +163,6 @@ def on_leaf(side):
     return lambda p, t: Vector((p[0], side * (leaf_width(p[1]) - t), p[1]))
 
 
-def on_front(p, t):
-    """Places [z, y] on the leading car's face, `t` metres in from the surface."""
-    return Vector((nose_x_clamped(p[1], p[0]) + t, p[0], p[1]))
-
-
 def cutter(name, pts, place, depth, floor, walls, collection):
     """A solid that cuts an opening to `depth` below the surface, its floor
     following the surface. The cut takes `floor` and `walls` materials."""
@@ -231,7 +226,7 @@ def cutter_rows(name, pts, place, depth, floor, walls, collection, pitch=0.008):
     return link(obj, collection)
 
 
-def cutter_grid(name, pts, place, depth, floor, walls, collection, columns=14):
+def cutter_grid(name, pts, place, depth, floor, walls, collection, columns=48):
     """As `cutter_rows`, its floor in columns across it too, so it keeps to a
     front that's bowed and not the same way at every height."""
     check_outline(name, pts, place)
@@ -893,7 +888,7 @@ def slab(name, x0, x1, lo, hi, r, proud, place, material, back=LEAF_BACK):
 
 def let_in(obj, cutters):
     """Has the body cut to fit a part that's let into it."""
-    cutters.objects.link(fitted.Solid(obj, obj.data).swollen(f"let in {obj.name}"))
+    cutters.objects.link(fitted.Solid(obj, obj.data).swollen(f"let in {obj.name}", material=bpy.data.materials["rubber"]))
     return obj
 
 
@@ -1001,10 +996,11 @@ def holds(outline, pts):
 PILLAR_CHAMFER = 0.012
 
 
-def pillar(spec, p):
+def pillar(spec, p, ahead=0.0):
     """A part of the face standing ahead of it (model/types.ts Face.pillar):
     its front at its own depth by height, its sides back into the face.
-    Built in rows up it, so the front follows its own lean."""
+    Built in rows up it, so the front follows its own lean. `ahead` is for
+    what cuts room for it: so much further forward."""
     outline = resample_even(spec["outline"], 0.005)
     place = on_pillar(spec["front"])
     zmin, zmax, ymin, ymax = bounds(outline)
@@ -1029,7 +1025,7 @@ def pillar(spec, p):
 
     plain, inner = rows(0.0), rows(PILLAR_CHAMFER)
     layers = [(plain, lambda q: Vector((max(nose_x_clamped(q[1], q[0]), place(q, 0).x) + 0.03, q[0], q[1]))),
-              (plain, lambda q: place(q, PILLAR_CHAMFER)), (inner, lambda q: place(q, 0.0))]
+              (plain, lambda q: place(q, PILLAR_CHAMFER - ahead)), (inner, lambda q: place(q, -ahead))]
     verts, loops, caps = [], [], []
     count = min(len(plain), len(inner))
     for layer, at in layers:
@@ -1057,7 +1053,7 @@ def front_details(face, p, collection):
 
     def target(pts):
         """Where an outline is cut: the pillar, where it stands over it, else the face."""
-        return (on_pillar(own["front"]), set_in) if own and holds(own["outline"], pts) else (on_front, collection)
+        return (on_pillar(own["front"]), set_in) if own and holds(own["outline"], pts) else (on_face, collection)
 
     # Windscreens and the gangway door's window, set in gaskets, with wipers.
     for k, screen in enumerate(face["screens"]):
@@ -1070,7 +1066,9 @@ def front_details(face, p, collection):
         place, cuts = target(g)
         groove(f"face groove{k}", g, place, 0.012, 0.012, p.rubber, cuts)
     if own:
-        obj = let_in(pillar(own, p), collection)
+        room = let_in(pillar(own, p, 0.3), collection)
+        bpy.data.objects.remove(room, do_unlink=True)
+        obj = pillar(own, p)
         if set_in.objects:
             cut = obj.modifiers.new("cut", "BOOLEAN")
             cut.operation, cut.operand_type, cut.collection = "DIFFERENCE", "COLLECTION", set_in
@@ -1081,7 +1079,7 @@ def front_details(face, p, collection):
         cover(f"face grille{k}", spaced(gr, 0.03), on_face, -0.002, -CLEAR, p.face_grille)
     # Recesses cut back into the face (the coupler's, between the skirts).
     for k, r in enumerate(face.get("recesses") or []):
-        cutter(f"recess{k}", r["outline"], on_front, r["depth"], p.black, p.black, collection)
+        cutter(f"recess{k}", r["outline"], on_face, r["depth"], p.black, p.black, collection)
     # Lamp clusters: a housing cut straight back into the body, for what `lamp` puts in it.
     for k in range(len(face["lamps"])):
         lamp_cut(face, k, p, collection)
@@ -1090,7 +1088,7 @@ def front_details(face, p, collection):
     for k, pocket in enumerate(face.get("pockets") or []):
         colour = pocket.get("color")
         inside = p.steel if colour == "steel" else p.named(f"paint:{colour}") if colour else p.recess
-        cutter(f"pocket{k}", pocket["outline"], on_front, pocket["depth"], inside, inside, collection)
+        cutter(f"pocket{k}", pocket["outline"], on_face, pocket["depth"], inside, inside, collection)
 
     # Blocks standing out ahead of the face, ribbed across: anticlimbers.
     for k, b in enumerate(face.get("blocks") or []):
@@ -1435,7 +1433,7 @@ def painted_below(me, height, over, under):
 
 def gangway_door(door, surround, p, collection):
     """A gangway door in the face: its edge a gap, the rubber that stands out round it, hinges down one side and a handle."""
-    groove("gangway door", door, on_front, 0.012, 0.02, p.rubber, collection)
+    groove("gangway door", door, on_face, 0.012, 0.02, p.rubber, collection)
     if surround:
         turns = [math.radians(15 * k) for k in range(7)]
         profile = [(0.2, -CLEAR), *((0.2 - 0.02 * (1 - math.cos(a)), -0.05 - 0.02 * math.sin(a)) for a in turns), *((0.012 + 0.02 * (1 - math.cos(a)), -0.05 - 0.02 * math.sin(a)) for a in reversed(turns)), (0.012, -CLEAR)]
@@ -1561,9 +1559,9 @@ def wiper(k, pivot, tip, blade, met, p, steps=24):
     line = [lo.lerp(hi, i / steps) for i in range(steps + 1)]
     glass = [over(q, 0.006) for q in line]
     a = b = steps // 2
-    while a > 0 and abs(glass[a - 1] - glass[a]) < 0.004:
+    while a > 0 and abs(glass[a - 1] - glass[a]) < 0.008:
         a -= 1
-    while b < steps and abs(glass[b + 1] - glass[b]) < 0.004:
+    while b < steps and abs(glass[b + 1] - glass[b]) < 0.008:
         b += 1
     line, glass = line[a : b + 1], [g + CLEAR for g in glass[a : b + 1]]
     rubber = swept(f"wiper blade{k}", [on_front_normal(q, -g) for q, g in zip(line, glass)], [on_front_normal(q, -1) - on_front_normal(q, 0) for q in line], BLADE, p.rubber)

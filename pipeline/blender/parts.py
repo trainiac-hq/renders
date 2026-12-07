@@ -191,7 +191,7 @@ def build(p):
     made = fitted.fit(made, there)
     # The body makes room for what's let into it.
     for shell, body in zip(shells, bodies):
-        let_in = [s.swollen(f"let in {s.obj.name}") for s in fitted.solids(made) if s.closed and s.meets(body)]
+        let_in = [s.swollen(f"let in {s.obj.name}", material=p.rubber) for s in fitted.solids(made) if s.closed and s.meets(body)]
         if let_in:
             cuts = bpy.data.collections.new(f"let into {shell.name}")
             bpy.context.scene.collection.children.link(cuts)
