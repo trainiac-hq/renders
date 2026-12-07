@@ -1515,8 +1515,11 @@ def gangway_box(door, frame, p):
     soft = spaced(loosened(frame["outline"], 0.03), 0.02, 0.00005) if ribbed else outline
     folds = 10 if ribbed else 2 * max(3, round((back - start) / 0.07))
 
+    # Each place round it ends square, or where the face leans no more there'd be a saw's edge across it.
+    ends = [min(a.x, b.x) for a, b in zip(*(_on_the_face(shrunk(soft, d + FOLD), back, rake, foot) for d in (0.015, 0.027)))]
+
     def between(line, k):
-        return [a.lerp(b, k / folds) for a, b in zip(flat(line, start), _on_the_face(line, back, rake, foot))]
+        return [a.lerp(Vector((x, *q)), k / folds) for a, x, q in zip(flat(line, start), ends, line)]
 
     loops = [between(shrunk(soft, 0.015 if k % 2 and not ribbed else 0.015 + FOLD), k) for k in range(folds + 1)]
     loops += [between(shrunk(soft, 0.027 + FOLD), k) for k in (range(folds, -1, -1) if ribbed else (folds, 0))]
