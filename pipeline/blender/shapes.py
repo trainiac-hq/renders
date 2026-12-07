@@ -162,11 +162,23 @@ def _from_line(p, a, b):
     return (p - a - d * t).length
 
 
+def within(points, line):
+    """Which of some places are inside a closed line."""
+    out, a = np.zeros(len(points), bool), np.array([q[:2] for q in line], float)
+    b = np.roll(a, -1, 0)
+    rise = np.where(b[:, 1] == a[:, 1], 1.0, b[:, 1] - a[:, 1])
+    near = np.nonzero(((points >= a.min(0)) & (points <= a.max(0))).all(1))[0]
+    for some in np.array_split(near, max(1, math.ceil(len(near) / 500))):
+        x, y = points[some].T[..., None]
+        out[some] = (((a[:, 1] > y) != (b[:, 1] > y)) & (x < a[:, 0] + (b[:, 0] - a[:, 0]) * (y - a[:, 1]) / rise)).sum(1) % 2 == 1
+    return out
+
+
 def loosened(pts, radius):
     """A closed line whose corners are no tighter than a radius, for a groove to be cut along it. A sharp one's blunted."""
-    n = max(12, int(sum(math.dist(pts[i - 1], q) for i, q in enumerate(pts)) / (radius / 2)))
+    n = max(12, int(sum(math.dist(pts[i - 1], q) for i, q in enumerate(pts)) / (radius / 6)))
     even = np.array(_even(pts, n))
-    for _ in range(400):
+    for _ in range(1000):
         before, after = np.roll(even, 1, 0), np.roll(even, -1, 0)
         a, b = even - before, after - even
         turn = np.abs(np.arctan2(a[:, 0] * b[:, 1] - a[:, 1] * b[:, 0], (a * b).sum(1)))

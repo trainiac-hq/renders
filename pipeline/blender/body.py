@@ -25,7 +25,7 @@ from mathutils.kdtree import KDTree
 import cladding
 import fitted
 from common import FEATURES, H, NOSE_AT, SCENE, SRC, half_width, leaf_width, leant, nose_x, nose_x_clamped, report, side_z
-from shapes import CLEAR, bar, bent, block, carried, caster, first_x, lofted as loft, loosened, made, moved, oblong, plate, ring, shrunk, spaced, tightest, width_at
+from shapes import CLEAR, CORNER, bar, bent, block, carried, caster, first_x, lofted as loft, loosened, made, moved, oblong, plate, ring, shrunk, spaced, tightest, width_at
 from solid import evened, fit, weld
 
 GASKET = FEATURES["glazing"] == "gasket"
@@ -707,7 +707,9 @@ def doors(p, cuts):
         if door.get("set"):
             set_door(k, door, p, cuts[car])
             continue
-        outline = rounded_rect(door["x"] - half, door["lo"], door["x"] + half, door["hi"], 0.05)
+        # One that comes down to where the side turns under goes on under it.
+        foot = H["bottom"] - 0.1 if not door["recess"] and door["lo"] < H["bottom"] + 0.06 else door["lo"]
+        outline = rounded_rect(door["x"] - half, foot, door["x"] + half, door["hi"], 0.05)
         for side in (-1, 1):
             place = on_side(side)
             if door["recess"]:
@@ -720,6 +722,8 @@ def doors(p, cuts):
                 cutter_rows(f"split{k}", split, on_side(side, door["recess"]), 0.014, p.rubber, p.rubber, cuts[car], PITCH)
 
 
+# How far from a car's end its side is flat.
+END_CORNER = 0.065
 # How thick a label on the side is, and a button; and a lamp's surround, how far that shows round its lens, and the lens.
 THICK = {"label": 0.0015, "button": 0.009}
 LAMP_SURROUND, LAMP_EDGE, LAMP_LENS = 0.006, 0.012, 0.005
@@ -729,7 +733,10 @@ def side_fittings(p):
     """The small things on the sides: lamps, labels and buttons. One that's over another lies on it, and one that's in a window on its glass."""
     lying = []
     for k, f in enumerate(FEATURES.get("fittings", [])):
-        xs, ys = (f["x"] - f["w"] / 2, f["x"] + f["w"] / 2), (f["y"] - f["h"] / 2, f["y"] + f["h"] / 2)
+        # Clear of the car's corners, which are round.
+        car = SCENE["cars"][car_of(f["x"])]
+        x = max(car["x0"] + END_CORNER + f["w"] / 2, min(car["x0"] + car["length"] - END_CORNER - f["w"] / 2, f["x"]))
+        xs, ys = (x - f["w"] / 2, x + f["w"] / 2), (f["y"] - f["h"] / 2, f["y"] + f["h"] / 2)
         on = max((top for a, b, top in lying if xs[0] < a[1] and xs[1] > a[0] and ys[0] < b[1] and ys[1] > b[0]), default=0.0)
         pane = next((bounds(q) for q in FEATURES["panes"] if holds(q, [(f["x"], f["y"])])), None)
         if pane:
@@ -779,7 +786,7 @@ def cut_out(shell, cutters, paint):
 
 
 def mended(me, near=0.0):
-    """A cut mesh as triangles, without what a cut can leave: corners nearer each other than rounding can tell apart, or than `near`, and pairs of faces back to back."""
+    """A cut mesh as triangles, without what a cut can leave: corners nearer each other than rounding can tell apart, or than `near`, pairs of faces back to back, and faces with no height."""
     me.calc_loop_triangles()
     points, three, of = column(me.vertices, "co", np.float32, 3), column(me.loop_triangles, "vertices", width=3), column(me.loop_triangles, "polygon_index")
     if near:
@@ -801,6 +808,7 @@ def mended(me, near=0.0):
     _, same, many = np.unique(np.sort(three, axis=1), axis=0, return_inverse=True, return_counts=True)
     alone = many[same.ravel()] != 2
     three, of = three[alone], of[alone]
+    without_slivers(points[first].astype(float), three, of)
     used, three = np.unique(three, return_inverse=True)
     out = bpy.data.meshes.new(me.name)
     out.from_pydata(points[first[used]].tolist(), [], three.reshape(-1, 3).tolist())
@@ -810,6 +818,40 @@ def mended(me, near=0.0):
     out.shade_smooth()
     bpy.data.meshes.remove(me)
     return out
+
+
+def without_slivers(points, three, of):
+    """Divides each face that has no height, and the one along its longest side, the other way. There's no telling which way such a face is turned, and what it's next to is shaded as if it were turned that way too."""
+    for _ in range(10):
+        corner = points[three]
+        long = np.linalg.norm(np.roll(corner, -1, 1) - corner, axis=2)
+        height = np.linalg.norm(np.cross(corner[:, 1] - corner[:, 0], corner[:, 2] - corner[:, 0]), axis=1) / np.maximum(long.max(1), 1e-12)
+        thin = np.nonzero(height < SLIVER)[0]
+        ends = np.sort(np.concatenate([three[:, [0, 1]], three[:, [1, 2]], three[:, [2, 0]]]).astype(np.int64), axis=1)
+        key = ends[:, 0] * len(points) + ends[:, 1]
+        order = np.argsort(key)
+        key, owner = key[order], np.tile(np.arange(len(three)), 3)[order]
+        done, joined = set(), set()
+
+        def along(p, q):
+            """Which faces have an edge from one corner to another."""
+            side = min(p, q) * len(points) + max(p, q)
+            return owner[np.searchsorted(key, side) : np.searchsorted(key, side, "right")].tolist()
+
+        for t in thin.tolist():
+            k = int(long[t].argmax())
+            a, b, c = (int(three[t, (k + i) % 3]) for i in range(3))
+            there = [f for f in along(a, b) if f != t]
+            if len(there) != 1 or {t, there[0]} & done or height[there[0]] < SLIVER:
+                continue
+            d = next(v for v in three[there[0]].tolist() if v not in (a, b))
+            if along(c, d) or frozenset((c, d)) in joined:
+                continue
+            three[t], three[there[0]], of[t] = (b, c, d), (c, a, d), of[there[0]]
+            done |= {t, there[0]}
+            joined.add(frozenset((c, d)))
+        if not done:
+            return
 
 
 def column(items, name, kind=np.int32, width=1):
@@ -876,7 +918,9 @@ def shading_from(whole, cut, skin):
 
 # The furthest a smooth surface's shading turns from its own faces, in degrees: the shells' edges are left sharp from here up (load_shell).
 SHADING_TURN = 50
-# How many of a shell's faces may be shaded worse than that: where a ledge dies out in the side (the 185's), the skin folds a little.
+# How high a face is that's no height at all.
+SLIVER = 0.00002
+# How many of a shell's faces may be shaded worse than that.
 FOLDED = 10
 
 
@@ -1009,7 +1053,7 @@ def set_door(k, door, p, cuts):
             cut(f"split{k}", rounded_rect(door["x"] - meet / 2, door["lo"] + 0.003, door["x"] + meet / 2, door["hi"] - 0.003, 0.004), place, deep + 0.008, p.rubber, p.rubber, cuts)
 
 
-def rounded_rect(x0, y0, x1, y1, r, per=8):
+def rounded_rect(x0, y0, x1, y1, r, per=14):
     r = min(r, (x1 - x0) / 2, (y1 - y0) / 2)
     out = []
     for cx, cy, start in ((x1 - r, y0 + r, -90), (x1 - r, y1 - r, 0), (x0 + r, y1 - r, 90), (x0 + r, y0 + r, 180)):
@@ -1209,8 +1253,14 @@ def circle(c, r, n=48):
 
 
 def lamp_housing(outline):
-    """A lamp cluster's housing, as the front view has it."""
-    return spaced(offset(outline, 0.012), 0.03, 0.0001)
+    """A lamp cluster's housing, as the front view has it, and the same the other way round on the other side."""
+    side = math.copysign(1, sum(z for z, _ in outline))
+    line = [(side * z, y) for z, y in outline]
+    if sum(a[0] * b[1] - b[0] * a[1] for a, b in zip(line, line[1:] + line[:1])) < 0:
+        line.reverse()
+    first = max(range(len(line)), key=lambda i: line[i])
+    line = spaced(offset(loosened(line[first:] + line[:first], 0.014), 0.012), 0.03, 0.0001)
+    return [(side * z, y) for z, y in line]
 
 
 def spread(line, d):
@@ -1412,6 +1462,8 @@ def clip_below(outline, top):
 
 # A gangway that stands out: how thick its frame is and how round its edge, the gap round its door, how thick the door is and how far in it is unless the class says, how deep its panels' joints are, and how deep the bellows' folds.
 FRAME_THICK, FRAME_EDGE, DOOR_GAP, DOOR_THICK, DOOR_IN, DOOR_JOINT, FOLD = 0.12, 0.02, 0.008, 0.04, 0.015, 0.008, 0.03
+# How far apart ribs round a gangway are, and how thick.
+RIB_PITCH, RIB_THICK = 0.045, 0.027
 
 
 def gangway_box(door, frame, p):
@@ -1438,6 +1490,7 @@ def gangway_box(door, frame, p):
     doorway = loft("doorway", [flat(moved(door, DOOR_GAP), x) for x in (front - 0.05, floor)], p.rubber)
     block = fit(block, doorway)
     block.name = "gangway frame"
+    fitted.divided(block.data, 0.0).set_sharp_from_angle(angle=CORNER)
 
     # The door, with the joints between its panels cut in it.
     joints = [z0 + (z1 - z0) * f for f in frame["seams"]]
@@ -1452,16 +1505,38 @@ def gangway_box(door, frame, p):
         hinge = loft("hinge", [flat([(z, y - 0.06), (z + 0.055, y - 0.06), (z + 0.055, y + 0.06), (z, y + 0.06)], x) for x in (leaf - 0.03, leaf - CLEAR)], p.metal)
         hinge["one side"] = True
 
-    # Folds of rubber from the frame back to the face, where that is all the way round: an upright one before a raked face goes on back to where the face meets its top.
+    # Rubber from the frame back to the face, where that is all the way round: it's in folds, or where an upright one's before a raked face it's a tube with ribs round it, as far down as the face lets them come.
     back = max(face_x(*q) for q in outline if q[1] < H["roof"] - 0.3)
-    folds = 2 * max(3, round((back - front - thick) / 0.07))
-    loops = []
-    for k in range(folds + 1):
-        line = shrunk(outline, 0.015 if k % 2 else 0.015 + FOLD)
-        loops.append([a.lerp(b, k / folds) for a, b in zip(flat(line, front + thick + CLEAR), _on_the_face(line, back, rake, foot))])
-    line = shrunk(outline, 0.027 + FOLD)
-    loops += [_on_the_face(line, back, rake, foot), flat(line, front + thick + CLEAR)]
-    ring("gangway bellows", loops, p.rubbery(frame["bellows"]) if frame.get("bellows") else p.bellows)
+    start, material = front + thick + CLEAR, p.rubbery(frame["bellows"]) if frame.get("bellows") else p.bellows
+    ribbed = back - rake * (H["roof"] - 0.3 - foot) - front - frame["depth"] > 0.1
+    soft = spaced(loosened(frame["outline"], 0.03), 0.02, 0.00005) if ribbed else outline
+    folds = 10 if ribbed else 2 * max(3, round((back - start) / 0.07))
+
+    def between(line, k):
+        return [a.lerp(b, k / folds) for a, b in zip(flat(line, start), _on_the_face(line, back, rake, foot))]
+
+    loops = [between(shrunk(soft, 0.015 if k % 2 and not ribbed else 0.015 + FOLD), k) for k in range(folds + 1)]
+    loops += [between(shrunk(soft, 0.027 + FOLD), k) for k in (range(folds, -1, -1) if ribbed else (folds, 0))]
+    ring("gangway bellows", loops, material)
+    if ribbed:
+        face = behind_face(*bounds(outline), back + 0.2)
+        inner, edge, outer = (shrunk(soft, d) for d in (0.015 + FOLD - CLEAR, 0.02, 0.015))
+        turns = ((inner, 0), (edge, 0), (outer, 0.005), (outer, RIB_THICK - 0.005), (edge, RIB_THICK), (inner, RIB_THICK))
+        starts = (start + RIB_PITCH * (k + 1) - RIB_THICK for k in range(int((back - start) / RIB_PITCH)))
+        fitted.fit([ring(f"gangway rib{k}", [flat(line, x + d) for line, d in turns], material) for k, x in enumerate(starts)], [face])
+        bpy.data.objects.remove(face, do_unlink=True)
+
+
+def behind_face(z0, z1, y0, y1, back, step=0.015):
+    """All that's behind a part of the face, and just ahead of it, as far back as `back`: for cutting what meets it."""
+    zs, ys = (np.linspace(a - 0.03, b + 0.03, max(2, math.ceil((b - a + 0.06) / step) + 1)) for a, b in ((z0, z1), (y0, y1)))
+    m, n = len(zs), len(ys)
+    near = [Vector((min(face_x(z, y) - CLEAR, back - 0.001), z, y)) for y in ys for z in zs]
+    sheet = [(j * m + i, j * m + i + 1, (j + 1) * m + i + 1, (j + 1) * m + i) for j in range(n - 1) for i in range(m - 1)]
+    rim = [*range(m), *(j * m + m - 1 for j in range(1, n)), *(n * m - 2 - i for i in range(m - 1)), *(j * m for j in range(n - 2, 0, -1))]
+    far = [Vector((back, *near[i].yz)) for i in rim]
+    faces = sheet + [(a, b, m * n + (k + 1) % len(rim), m * n + k) for k, (a, b) in enumerate(zip(rim, rim[1:] + rim[:1]))] + [tuple(m * n + k for k in range(len(rim)))]
+    return made("behind the face", near + far, faces, [bpy.data.materials["rubber"]])
 
 
 def _on_the_face(line, back, rake, foot):
@@ -1636,7 +1711,7 @@ def wiper(k, pivot, tip, blade, met, p, steps=24):
     out = np.interp(range(steps + 1), taut, [highest[i] for i in taut])
     arm = bar("arm", [on_front_normal(q, -float(t)) for q, t in zip(way, out)], ARM, p.metal, sides=20)
     boss = bar("boss", [on_front_normal(pivot, -foot), on_front_normal(pivot, -(float(out[0]) + ARM + 0.003))], BOSS, p.metal, sides=32)
-    return [rubber, weld(f"wiper arm{k}", [arm, boss])]
+    return [rubber, fitted.tidied(weld(f"wiper arm{k}", [arm, boss]))]
 
 
 def swept(name, path, ups, section, material):

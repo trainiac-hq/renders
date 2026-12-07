@@ -16,12 +16,13 @@ export type ShellCar = { x0: number; length: number; nose: boolean; tail?: boole
 const WELL_RAMP = 0.5;
 /** How far under the cantrail a well starts pressing the section down. */
 const WELL_BAND = 0.15;
-/** The roof's height x along a car: `roof`, or lower over a well, eased down over WELL_RAMP either side of it, or the car's own line (Car.crown). */
-export function roofAt(h: Heights, wells: readonly (readonly [number, number])[], x: number, crown?: readonly (readonly [number, number])[]): number {
+/** The roof's height x along a car: `roof`, or lower over a well, eased down over WELL_RAMP either side of it but not before `from`, where the nose ends, or the car's own line (Car.crown). */
+export function roofAt(h: Heights, wells: readonly (readonly [number, number])[], x: number, crown?: readonly (readonly [number, number])[], from = -Infinity): number {
   if (crown) return smoothTable(crown)(x);
   let top = h.roof;
   for (const [a, b] of wells) {
-    const t = Math.min(1, Math.max(0, (Math.min(x - a, b - x) + WELL_RAMP) / WELL_RAMP));
+    const down = Math.max(a - WELL_RAMP, Math.min(from, a - 0.1));
+    const t = Math.min(1, Math.max(0, Math.min((x - down) / (a - down), (b - x + WELL_RAMP) / WELL_RAMP)));
     top = Math.min(top, h.roof - (h.roof - (h.well ?? h.roof)) * t * t * (3 - 2 * t));
   }
   return top;
@@ -36,14 +37,15 @@ export const defaultForm: Form = { width: 2.75, tumblehome: 0.1, setback: [[0, 0
  * How a section's line is cut into pieces, in metres and radians: how long they
  * are, how many times shorter at a nose's ledge, how far the line turns in one,
  * how much longer the next may be for each metre along, the shortest there can
- * be, how far it turns at once where there's a corner, how closely it's read,
- * and how many of those steps either way it's smoothed over.
+ * be, how far it turns at once where there's a corner, how long they are at one,
+ * how closely it's read, and how many of those steps either way it's smoothed
+ * over.
  */
-const CUT = { pitch: 0.045, ledge: 4, turn: 0.04, grow: 0.4, least: 0.003, corner: 0.14, read: 0.001, smooth: 5 };
+const CUT = { pitch: 0.045, ledge: 4, turn: 0.04, grow: 0.4, least: 0.003, corner: 0.14, edge: 0.006, read: 0.001, smooth: 5 };
 /** How far up from a car's foot it's stretched to reach a nose's. */
 const FOOT_BAND = 0.4;
 /** How far back the rows behind a nose go each time, at the least. */
-const CREEP = 0.004;
+const CREEP = 0.001;
 /** How far the floor behind a chin turns from one row to the next, in radians. */
 const RISE = 0.17;
 /** How far in a side and the facet at its end are within of each other where the edge between them is eased. */
@@ -61,6 +63,8 @@ export type Section = {
   halfWidth: (y: number) => number;
   /** The closed outline, [y, z] from the bottom centre round the right side, roof and left side. */
   outline: [number, number][];
+  /** How high the corners of its sides are. */
+  corners: number[];
   bottom: number;
   roof: number;
 };
@@ -80,23 +84,36 @@ export function noseSection(art: ClassArt, form: Form): Section {
 type Line = [number, number][];
 
 function sectionOf(h: Heights, form: Form, curve: Pt[] | undefined, step: [number, number] | null = null): Section {
-  let outline: Line | null = null;
+  let cut: { outline: Line; corners: number[] } | null = null;
+  // A car's sections are joined point to point, so they're all cut at the same places along them.
+  const made = () => {
+    if (cut) return cut;
+    const ledge = form.section || curve ? null : step;
+    // Over a well it's pressed down, and turns more sharply.
+    const from = h.cantrail - WELL_BAND;
+    const turn = CUT.turn * Math.min(1, ((h.well ?? h.roof) - from) / (h.roof - from));
+    const read = (c: Pt[] | undefined) => reading(halfOf(h, form, c), ledge, turn);
+    const others = [form.section, form.mask?.section, form.mask?.rear, form.rim?.section].filter((c, i) => i === 0 || c);
+    const own = read(curve);
+    const [ys, zs] = [0, 1].map((k) => lookUp(own.along, own.pts.map((p) => p[k])));
+    const half = cutsOf(others.map((c) => (c === curve ? own : read(c)))).map((f): [number, number] => [ys(f), zs(f)]);
+    // Corners in what's upright: on a floor or a roof, a level line would run along it.
+    const at = (f: number) => [0, 1].map((k) => lookUp(own.along, own.pts.map((p) => p[k]))(f));
+    const upright = (f: number) => {
+      const [a, b] = [at(f), at(f + 0.001)];
+      return Math.abs(b[1] - a[1]) < 1.2 * Math.abs(b[0] - a[0]);
+    };
+    const corners = own.corners.filter((f) => upright(f) && upright(f - 0.001)).map((f) => at(f)[0]);
+    cut = { outline: [...half, ...half.slice(1, -1).reverse().map(([y, z]): [number, number] => [y, -z])], corners };
+    return cut;
+  };
   return {
     halfWidth: widthOf(h, form, curve),
-    // A car's sections are joined point to point, so they're all cut at the same places along them.
     get outline() {
-      if (outline) return outline;
-      const ledge = form.section || curve ? null : step;
-      // Over a well it's pressed down, and turns more sharply.
-      const from = h.cantrail - WELL_BAND;
-      const turn = CUT.turn * Math.min(1, ((h.well ?? h.roof) - from) / (h.roof - from));
-      const read = (c: Pt[] | undefined) => reading(halfOf(h, form, c), ledge, turn);
-      const others = [form.section, form.mask?.section, form.mask?.rear, form.rim?.section].filter((c, i) => i === 0 || c);
-      const own = read(curve);
-      const [ys, zs] = [0, 1].map((k) => lookUp(own.along, own.pts.map((p) => p[k])));
-      const half = cutsOf(others.map((c) => (c === curve ? own : read(c)))).map((f): [number, number] => [ys(f), zs(f)]);
-      outline = [...half, ...half.slice(1, -1).reverse().map(([y, z]): [number, number] => [y, -z])];
-      return outline;
+      return made().outline;
+    },
+    get corners() {
+      return made().corners;
     },
     bottom: h.bottom,
     roof: h.roof,
@@ -211,6 +228,8 @@ function reading(line: Line, ledge: [number, number] | null, most: number): Read
       const turn = near.reduce((sum, j) => sum + bends[j], 0) / Math.max(1e-9, near.reduce((sum, j) => sum + step[j], 0));
       return Math.min(CUT.pitch / (ledge && y > ledge[0] - 0.3 && y < ledge[1] + 0.35 ? CUT.ledge : 1), Math.max(CUT.least, most / Math.max(1e-9, turn)));
     });
+    if (k > 0) long[0] = Math.min(long[0], CUT.edge);
+    if (k < ends.length - 2) long[long.length - 1] = Math.min(long[long.length - 1], CUT.edge);
     for (let i = 1; i < long.length; i++) long[i] = Math.min(long[i], long[i - 1] + CUT.grow * step[i]);
     for (let i = long.length - 2; i >= 0; i--) long[i] = Math.min(long[i], long[i + 1] + CUT.grow * step[i + 1]);
     if (!k) out.long.push(long[0]);
@@ -322,25 +341,28 @@ export function smoothTable(table: readonly (readonly [number, number])[]): (x: 
   };
 }
 
-/** A nose bends where it turns by as much as this within so many metres; and it's cut level each time it has turned so much more, but no closer together than this. */
-const BEND = { turn: 0.2, within: 0.03, each: 0.1, apart: 0.004 };
+/** A nose bends where it turns by as much as this within so many metres; and it's cut level at each corner in it, where it turns by so much at once, and each time it has turned so much more, but no closer together than this. */
+const BEND = { turn: 0.2, within: 0.03, corner: 0.26, each: 0.1, apart: 0.004 };
 
 /** The heights a nose's line bends at, of those it's known at. */
 function bendsOf(front: (y: number) => number, known: number[]): number[] {
   const ys = [...new Set(known)].sort((a, b) => a - b).filter((y, i, all) => i === 0 || y - all[i - 1] > 1e-6);
   const way = ys.slice(1).map((y, i) => Math.atan2(front(y - 1e-7) - front(ys[i] + 1e-7), y - ys[i]));
-  const turns = ys.map((_, i) => (i > 0 && i < way.length ? Math.abs(way[i] - way[i - 1]) : 0));
+  const turns = ys.map((y, i) => (i > 0 && i < way.length && y > ys[0] + BEND.within / 2 && y < ys[ys.length - 1] - BEND.within / 2 ? Math.abs(way[i] - way[i - 1]) : 0));
   const out: number[] = [];
+  const clear = (y: number) => out.every((level) => Math.abs(level - y) >= BEND.apart);
+  // The sharpest corners first.
+  const corners = ys.map((_, i) => i).filter((i) => turns[i] > BEND.corner);
+  for (const i of corners.sort((p, q) => turns[q] - turns[p])) if (clear(ys[i])) out.push(ys[i]);
   let turned = 0;
   ys.forEach((y, i) => {
-    if (y < ys[0] + BEND.within / 2 || y > ys[ys.length - 1] - BEND.within / 2) return;
     const near = turns.filter((_, j) => Math.abs(ys[j] - y) < BEND.within / 2).reduce((a, b) => a + b, 0);
-    turned = near > BEND.turn ? turned + turns[i] : 0;
-    if (turned < BEND.each || y - (out.at(-1) ?? -1) < BEND.apart) return;
+    turned = near > BEND.turn && !out.includes(y) ? turned + turns[i] : 0;
+    if (turned < BEND.each || !clear(y)) return;
     out.push(y);
     turned = 0;
   });
-  return out;
+  return out.sort((a, b) => a - b);
 }
 
 /** Over how many metres either side a nose is settled into its full width, and no more than how much of its setback; and where it's read for that, and how much each place counts. */
@@ -366,6 +388,8 @@ export function noseOf(art: ClassArt, form: Form) {
   const { hollow } = form;
   const depth = hollow ? smoothTable(hollow.depth) : () => 0;
   const half = hollow ? smoothTable(hollow.half) : () => 0;
+  const deepAt = ys.filter((y) => depth(y) > 1e-3);
+  const [deepFrom, deepTo] = [Math.min(...deepAt), Math.max(...deepAt)];
   const power = (f: number) => Math.max(0, 1 - (1 - Math.min(1, Math.max(0, f))) ** 2) ** (1 / m);
   const across = plan?.across ?? power;
   return {
@@ -387,11 +411,10 @@ export function noseOf(art: ClassArt, form: Form) {
       return SETTLE.weights.reduce((sum, w, i) => sum + w * across(f + spread * SETTLE.steps[i], y), 0) / across(f, y);
     },
     /** How far the front's middle is set back at (y, z) (Form.hollow). */
-    hollow: (y: number, z: number) => {
-      if (!hollow) return 0;
-      const t = Math.min(1, Math.max(0, (half(y) - Math.abs(z)) / hollow.ease));
-      return depth(y) * t * t * (3 - 2 * t);
-    },
+    hollow: (y: number, z: number) => (hollow ? depth(y) * eased((half(y) - Math.abs(z)) / hollow.ease) : 0),
+    /** How far (y, z) is inside what's hollowed out, and how far in it's cut along it: where it slopes down. */
+    hollowed: (y: number, z: number) => half(y) - Math.abs(z) - 3 * Math.max(0, y - deepTo, deepFrom - y),
+    edges: hollow && hollow.ease < 0.1 ? [0, 0.15, 0.3, 0.5, 0.7, 0.85, 1].map((t) => t * hollow.ease) : [],
     lowest: Math.min(lo, art.heights.bottom),
     /** How far back from the centre line the front is, as a fraction of Q, at u across from it, at a height. */
     plan: plan?.at ?? ((u: number, _y: number) => 1 - Math.sqrt(Math.max(0, 1 - Math.min(1, u) ** m))),
@@ -533,26 +556,26 @@ function turned({ vertices, quads, tris }: Mesh, car: ShellCar): Mesh {
   };
 }
 
-/** A corner of a nose's front: which of the lines out from its middle it's on, how far it may be moved, where it is on the front before that's shaped, how high that puts it on the nose, and where it ends up. */
-type Corner = { line: number; give: number; y: number; z: number; height: (y: number, z: number) => number; place: (y: number, z: number) => Vec };
-/** A corner's moved to a height that the front's cut at if that's this close, or this much of the way to the next corner; and one this close is as good as at it. */
+/** A corner of a car's end: which of the lines out from its middle it's on, how far it may be moved, where it is on the end before that's shaped, and where it ends up. */
+type Corner = { line: number; give: number; y: number; z: number; place: (y: number, z: number) => Vec };
+/** A corner's moved to where the end's cut if that's this close, or this much of the way to the next corner; and one this close is as good as there. */
 const SNAP = { most: 0.002, share: 0.3, touch: 0.0002 };
 
-/** A mesh whose front's faces are cut level where the nose bends. An edge there would be a saw's otherwise, along one face and then another. */
-function levelled({ vertices, quads, tris }: Mesh, corners: Map<number, Corner>, levels: number[]): Mesh {
+/** A mesh whose end's faces are cut along some levels of a measure of it: of its height, where the nose bends, say. An edge there would be a saw's otherwise, along one face and then another. */
+function levelled({ vertices, quads, tris }: Mesh, corners: Map<number, Corner>, measure: (y: number, z: number) => number, levels: number[]): Mesh {
   const out = [...vertices];
   const set = (v: number, c: Corner) => {
     corners.set(v, c);
     [out[3 * v], out[3 * v + 1], out[3 * v + 2]] = c.place(c.y, c.z);
   };
-  /** The place between two where the front's at a height. */
+  /** The place between two that's at a level. */
   const between = (a: Corner, b: Corner, level: number): Corner => {
     const at = (t: number): [number, number] => [a.y + (b.y - a.y) * t, a.z + (b.z - a.z) * t];
-    const up = a.height(a.y, a.z) < level;
+    const up = measure(a.y, a.z) < level;
     let [lo, hi] = [0, 1];
     for (let k = 0; k < 40; k++) {
       const mid = (lo + hi) / 2;
-      if (a.height(...at(mid)) < level === up) lo = mid;
+      if (measure(...at(mid)) < level === up) lo = mid;
       else hi = mid;
     }
     const [y, z] = at((lo + hi) / 2);
@@ -561,7 +584,7 @@ function levelled({ vertices, quads, tris }: Mesh, corners: Map<number, Corner>,
   let faces = [...inGroups(quads, 4), ...inGroups(tris, 3)];
   const split = new Set<number[]>();
   for (const level of levels) {
-    const above = new Map([...corners].map(([v, c]) => [v, c.height(c.y, c.z) - level]));
+    const above = new Map([...corners].map(([v, c]) => [v, measure(c.y, c.z) - level]));
     // The nearest to it on each line out from the middle is put on it.
     const nearest = new Map<number, number>();
     for (const [v, c] of corners) {
@@ -569,10 +592,14 @@ function levelled({ vertices, quads, tris }: Mesh, corners: Map<number, Corner>,
       const other = nearest.get(c.line);
       if (c.line >= 0 && d < c.give && (other === undefined || d < Math.abs(above.get(other)!))) nearest.set(c.line, v);
     }
-    for (const v of nearest.values()) {
+    for (const [v, c] of corners) if (Math.abs(above.get(v)!) < SNAP.touch && c.give > SNAP.touch) nearest.set(-1 - v, v);
+    for (const v of new Set(nearest.values())) {
       const c = corners.get(v)!;
-      const [lo, hi] = [c.y - 5 * c.give, c.y + 5 * c.give].map((y) => ({ ...c, y }));
-      if ((c.height(lo.y, c.z) - level) * (c.height(hi.y, c.z) - level) >= 0) continue;
+      // Up or across, whichever way the measure changes more.
+      const [down, up, near, far] = [[-1, 0], [1, 0], [0, -1], [0, 1]].map(([y, z]) => ({ ...c, y: c.y + y * 5 * c.give, z: c.z + z * 5 * c.give }));
+      const at = (q: Corner) => measure(q.y, q.z) - level;
+      const [lo, hi] = Math.abs(at(up) - at(down)) >= Math.abs(at(far) - at(near)) ? [down, up] : [near, far];
+      if (at(lo) * at(hi) >= 0) continue;
       set(v, { ...between(lo, hi, level), line: c.line });
       above.set(v, 0);
     }
@@ -693,16 +720,29 @@ export function shell(art: ClassArt, form: Form, car: ShellCar, firstWheel: numb
     return bottom + ((y - h.bottom) / FOOT_BAND) * (h.bottom + FOOT_BAND - bottom);
   };
   // Over a well the roof comes down, and over a hump up: heights from just under the cantrail up are pressed or drawn out to meet it.
-  const topAt = car.crown ? smoothTable(car.crown) : (x: number) => roofAt(h, car.wells ?? [], x);
+  const inBand = (y: number) => y > h.cantrail - WELL_BAND;
+  let noseEnd: number | null = null;
+  const topAt = car.crown
+    ? smoothTable(car.crown)
+    : (x: number) => {
+        noseEnd ??= car.nose ? Math.max(...cap.outline.filter(([y]) => inBand(y)).map(([y, z]) => front(y, z))) : -Infinity;
+        // A nose that goes on past the start of a well goes down into it.
+        return roofAt(h, car.wells ?? [], x, undefined, car.wells?.some(([a]) => a < noseEnd! + 0.1) ? -Infinity : noseEnd);
+      };
   const remapTop = (y: number, top: number) => {
     const from = h.cantrail - WELL_BAND;
     if (top === h.roof || y <= from) return y;
     return from + ((y - from) * (top - from)) / (h.roof - from);
   };
+  /** How far across its front a place is. The middle of the crown is at its edge, as those beside it are. */
+  const acrossAt = (y: number, z: number) => {
+    const half = cap.halfWidth(y);
+    return half < 1e-6 ? 1 : Math.abs(z) / Math.max(1e-4, half);
+  };
   const front = (y: number, z: number) => {
     if (!car.nose) return end(y, z, cap);
     const yy = remapBottom(y, n.lowest);
-    return n.P(yy) + n.Q(yy) * n.plan(Math.abs(z) / Math.max(1e-4, cap.halfWidth(y)), yy) + n.hollow(yy, z);
+    return n.P(yy) + n.Q(yy) * n.plan(acrossAt(y, z), yy) + n.hollow(yy, z);
   };
   const lowerFront = Math.max(...cap.outline.filter(([y]) => y < h.bottom + FOOT_BAND).map(([y, z]) => front(y, z)));
   const flat = !!art.nose.face;
@@ -756,7 +796,7 @@ export function shell(art: ClassArt, form: Form, car: ShellCar, firstWheel: numb
   const capAt = (y: number, z: number): [number, number] => {
     if (!deep) return [front(y, z), car.nose ? remapBottom(y, n.lowest) : y];
     const at = remapBottom(y, footAcross(y, z));
-    return [n.P(at) + n.Q(at) * n.plan(Math.abs(z) / Math.max(1e-4, cap.halfWidth(y)), at) + n.hollow(at, z), at];
+    return [n.P(at) + n.Q(at) * n.plan(acrossAt(y, z), at) + n.hollow(at, z), at];
   };
   const capOutline = cap.outline.map(([y, z]) => [y, narrowed(y, z, leaves(y, z))] as const);
 
@@ -781,10 +821,10 @@ export function shell(art: ClassArt, form: Form, car: ShellCar, firstWheel: numb
     const [x, at] = capAt(y, z);
     return [x, remapTop(at, topAt(x)), leant(z * settled(x, at), x, at)];
   };
-  /** The noses' corners, at both ends of it. */
-  const corners = new Map<number, Corner>();
+  /** The corners of its two ends. */
+  const ends = [new Map<number, Corner>(), new Map<number, Corner>()] as const;
   /** A cap's k-th ring of so many: the first is small, round its middle, and the last its edge. Where its corners would be all but in one place, they're one. */
-  const capRing = (round: readonly (readonly [number, number])[], k: number, of: number, place: (y: number, z: number) => Vec, nose: boolean | undefined) => {
+  const capRing = (round: readonly (readonly [number, number])[], k: number, of: number, place: (y: number, z: number) => Vec, corners: Map<number, Corner>) => {
     const size = (j: number) => 1 - (1 - j / of) ** 2;
     const r = size(k);
     const out: number[] = [];
@@ -798,19 +838,18 @@ export function shell(art: ClassArt, form: Form, car: ShellCar, firstWheel: numb
       }
       const v = add(...at);
       out.push(v);
-      if (!nose) return;
       const next = round[(i + 1) % round.length];
       const gap = Math.min(r * Math.hypot(next[0] - y, next[1] - z), (r - size(k - 1)) * Math.hypot(y - centre, z));
       const there = (a: number, b: number): Vec => {
         const p = place(a, b);
         return [car.x0 + p[0], p[1], p[2]];
       };
-      corners.set(v, { line: i + (place === onFront ? 0 : P), give: Math.min(SNAP.most, SNAP.share * gap), y: yy, z: zz, height: (a, b) => capAt(a, b)[1], place: there });
+      corners.set(v, { line: i, give: Math.min(SNAP.most, SNAP.share * gap), y: yy, z: zz, place: there });
     });
     return out;
   };
   const pole = add(front(centre, 0), remapBottom(centre, bottomAt(0)), 0);
-  for (let k = 1; k <= rings; k++) frontRings.push(capRing(capOutline, k, rings, onFront, car.nose));
+  for (let k = 1; k <= rings; k++) frontRings.push(capRing(capOutline, k, rings, onFront, ends[0]));
   for (let i = 0; i < P; i++) tris.push(pole, frontRings[0][(i + 1) % P], frontRings[0][i]);
   for (let k = 1; k < rings; k++) ring(frontRings[k], frontRings[k - 1]);
 
@@ -832,7 +871,7 @@ export function shell(art: ClassArt, form: Form, car: ShellCar, firstWheel: numb
     // presses down must be level: the nose (or end) reaches the crown's centre
     // ahead of the points beside it, and a row starting there would twist. The
     // band's rows start behind the last of them and end ahead of the first.
-    const band = outline.map(([y]) => y > h.cantrail - WELL_BAND);
+    const band = outline.map(([y]) => inBand(y));
     const s0 = Math.max(...startX.filter((_, i) => band[i]));
     const s1 = Math.min(...endX.filter((_, i) => band[i]));
     band.forEach((b, i) => {
@@ -847,11 +886,12 @@ export function shell(art: ClassArt, form: Form, car: ShellCar, firstWheel: numb
   };
   // How far behind a nose the rows are level in the roof's band, and over its floor, and how many more there are on the way.
   const behind = Math.max(...startX.map((x, i) => x - left[i]));
-  const under = !car.nose || swept || deep || n.lowest >= h.bottom ? 0 : lowerFront - Math.min(...left.filter((_, i) => outline[i][0] < h.bottom + FOOT_BAND));
+  const under = !car.nose || swept || n.lowest >= h.bottom ? 0 : lowerFront - Math.min(...left.filter((_, i) => outline[i][0] < h.bottom + FOOT_BAND));
   const extra = car.nose && !own && Math.max(behind, under) > 0.06 ? Math.ceil(Math.max(behind, under) / 0.05) : 0;
   const floorFrom = lowerFront + CREEP * extra;
   /** Where a row gets to by the last of those. */
-  const onFrom = (i: number) => left[i] + extra * (0.025 + (CREEP - 0.025) * lifted(outline[i][0]));
+  const roofward = (y: number) => (behind ? eased((y - (h.cantrail - WELL_BAND)) / 0.6 + 1) : 0);
+  const onFrom = (i: number) => left[i] + extra * (0.025 + (CREEP - 0.025) * Math.max(lifted(outline[i][0]), roofward(outline[i][0])));
   // A short section (a tram's middle one) is fine all along.
   const short = Math.min(1, car.length / 2);
   const fineTo = car.nose ? Math.max(...startX) + 2 : short;
@@ -864,9 +904,11 @@ export function shell(art: ClassArt, form: Form, car: ShellCar, firstWheel: numb
   };
   // Each run stops a little short of where the next starts, or rounding can put a row on top of another.
   const even = [
-    ...run(0, fineTo - 1e-3, (x) => (steep ? 0.03 : car.nose && (x < (flat ? 0 : 2 * SETTLE.reach) || x < chinEnd - lowerFront) ? 0.025 : 0.08)),
+    ...run(0, fineTo - 1e-3, (x) => (steep ? 0.03 : car.nose && (x < (flat ? 0 : 2 * SETTLE.reach) || x < chinEnd - lowerFront + 0.15) ? 0.025 : 0.08)),
     ...run(fineTo, car.length - rearFine - 1e-3, () => (car.crown ? 0.1 : 0.4)),
-    ...run(car.length - rearFine, car.length + 1e-9, () => 0.08),
+    ...run(car.length - rearFine, car.length - (rim ? 1e-3 : -1e-9), () => 0.08),
+    // One right up to where a moulding round its end starts.
+    ...(rim ? [car.length] : []),
   ];
   // Where the floor rises behind a chin there's one just as it starts to, and one more each time it's turned a little, so that it's round.
   const floor = cap.outline.findIndex(([y], i) => y > h.bottom + 1e-6 && i > 0);
@@ -882,7 +924,16 @@ export function shell(art: ClassArt, form: Form, car: ShellCar, firstWheel: numb
       way = now;
     }
   }
-  const stations = [...even, ...turning.filter((x) => even.every((e) => Math.abs(e - x) > 0.0025))].sort((p, q) => p - q);
+  // And down into a well, and up out of it.
+  const [bandStart, bandEnd] = [Math.max(...startX) + CREEP * extra, Math.min(...endX)];
+  for (const [a, b] of car.wells ?? []) {
+    for (const x of [...run(a - WELL_RAMP, a + 0.05, () => 0.04), ...run(b - 0.05, b + WELL_RAMP + 0.05, () => 0.04)]) {
+      const along = ((x - bandStart) * car.length) / (bandEnd - bandStart);
+      if (along > 0.02 && along < car.length - 0.02) turning.push(along);
+    }
+  }
+  const clearOf = (all: number[], x: number) => all.every((e) => Math.abs(e - x) > 0.0025);
+  const stations = turning.reduce((all, x) => (clearOf(all, x) ? [...all, x] : all), even).sort((p, q) => p - q);
   const span = car.length;
   let prev = frontRings[rings - 1];
   if (own) {
@@ -921,11 +972,11 @@ export function shell(art: ClassArt, form: Form, car: ShellCar, firstWheel: numb
   };
   if (extra) {
     // Rows on the way from a nose to where they're level, under the roof that a well presses down and over the floor that rises behind a chin, or they'd fold there. Those between them keep up.
-    const roof = Math.max(...startX);
+    const roof = Math.max(...startX) + CREEP * extra;
     startX.forEach((_, i) => {
       const y = outline[i][0];
       const on = onFrom(i);
-      const up = behind ? Math.max(0, roof - on) * eased((y - (h.cantrail - WELL_BAND)) / 0.6 + 1) : 0;
+      const up = Math.max(0, roof - on) * roofward(y);
       const down = under ? (floorFrom - on) * eased((h.bottom + FOOT_BAND - y) / 0.6 + 1) : 0;
       startX[i] = Math.max(left[i] + CREEP * extra, on + up + down);
     });
@@ -950,20 +1001,32 @@ export function shell(art: ClassArt, form: Form, car: ShellCar, firstWheel: numb
   // Rear cap, mirrored: rings shrinking to a pole.
   const endRings = car.tail ? rings : END_RINGS;
   for (let k = endRings - 1; k >= 1; k--) {
-    const row = capRing(tail.outline, k, endRings, onRear, car.tail);
+    const row = capRing(tail.outline, k, endRings, onRear, ends[1]);
     ring(row, prev);
     prev = row;
   }
   const back = add(rear(centre, 0)[0], centre, 0);
   for (let i = 0; i < P; i++) tris.push(back, prev[i], prev[(i + 1) % P]);
 
-  const mesh = tidied({ vertices, quads, tris });
-  return corners.size ? levelled(mesh, corners, n.bends) : mesh;
+  // A nose is cut level where it bends, and either end where its section has a corner, which runs on over the corner of the end; and a nose along the edge of what's hollowed out of it.
+  const cutEnd = (mesh: Mesh, corners: Map<number, Corner>, nose: boolean | undefined, at: Section) => {
+    const levels = [...(nose ? n.bends : []), ...at.corners.map((y) => (nose ? remapBottom(y, n.lowest) : y))].sort((p, q) => p - q);
+    const level = levelled(mesh, corners, (y, z) => (nose ? capAt(y, z)[1] : y), levels);
+    return nose && n.edges.length ? levelled(level, corners, (y, z) => n.hollowed(capAt(y, z)[1], z), n.edges) : level;
+  };
+  return tidied(cutEnd(cutEnd(tidied({ vertices, quads, tris }), ends[0], car.nose, cap), ends[1], car.tail, tail));
 }
 
-/** A mesh whose faces with a corner twice over have it once, and those with fewer than three corners left are gone. */
+/** A mesh whose corners that are in the same place are one, whose faces with a corner twice over have it once, and those with fewer than three corners left are gone. */
 function tidied({ vertices, quads, tris }: Mesh): Mesh {
-  const faces = [...inGroups(quads, 4), ...inGroups(tris, 3)].map((f) => f.filter((v, i) => v !== f[(i + 1) % f.length]));
+  const first = new Map<string, number>();
+  const same = Array.from({ length: vertices.length / 3 }, (_, v) => {
+    const key = vertices.slice(3 * v, 3 * v + 3).map((q) => Math.round(q * 5e4)).join();
+    const had = first.get(key);
+    if (had === undefined) first.set(key, v);
+    return had ?? v;
+  });
+  const faces = [...inGroups(quads, 4), ...inGroups(tris, 3)].map((f) => f.map((v) => same[v])).map((f) => f.filter((v, i) => v !== f[(i + 1) % f.length]));
   return { vertices, quads: faces.filter((f) => f.length === 4).flat(), tris: faces.filter((f) => f.length === 3).flat() };
 }
 
