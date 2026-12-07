@@ -380,27 +380,29 @@ export function smoothTable(table: readonly (readonly [number, number])[]): (x: 
 
 /** A nose bends where it turns by as much as this within so many metres; and it's cut level at each corner in it, where it turns by so much at once, and each time it has turned so much more, but no closer together than this. */
 const BEND = { turn: 0.2, within: 0.03, corner: 0.26, each: 0.1, apart: 0.004 };
+/** And as seen from above. */
+const PLAN_BEND = { ...BEND, each: 0.2, apart: 0.009 };
 
 /** The heights a nose's line bends at, of those it's known at. */
-function bendsOf(front: (y: number) => number, known: number[]): number[] {
+function bendsOf(front: (y: number) => number, known: number[], bend: typeof BEND): number[] {
   const ys = [...new Set(known)].sort((a, b) => a - b).filter((y, i, all) => i === 0 || y - all[i - 1] > 1e-6);
   const way = ys.slice(1).map((y, i) => Math.atan2(front(y - 1e-7) - front(ys[i] + 1e-7), y - ys[i]));
-  const turns = ys.map((y, i) => (i > 0 && i < way.length && y > ys[0] + BEND.within / 2 && y < ys[ys.length - 1] - BEND.within / 2 ? Math.abs(way[i] - way[i - 1]) : 0));
+  const turns = ys.map((y, i) => (i > 0 && i < way.length && y > ys[0] + bend.within / 2 && y < ys[ys.length - 1] - bend.within / 2 ? Math.abs(way[i] - way[i - 1]) : 0));
   const out: number[] = [];
-  const clear = (y: number) => out.every((level) => Math.abs(level - y) >= BEND.apart);
+  const clear = (y: number) => out.every((level) => Math.abs(level - y) >= bend.apart);
   // The sharpest corners first, each in the middle of its turn.
-  const within = (y: number) => turns.flatMap((t, j) => (t > 0 && Math.abs(ys[j] - y) < BEND.apart / 2 ? [[ys[j], t]] : []));
+  const within = (y: number) => turns.flatMap((t, j) => (t > 0 && Math.abs(ys[j] - y) < bend.apart / 2 ? [[ys[j], t]] : []));
   const total = (some: number[][]) => some.reduce((a, [, t]) => a + t, 0);
-  const corners = ys.map(within).filter((some) => total(some) > BEND.corner);
+  const corners = ys.map(within).filter((some) => total(some) > bend.corner);
   for (const some of corners.sort((p, q) => total(q) - total(p))) {
     const y = some.reduce((a, [at, t]) => a + at * t, 0) / total(some);
     if (clear(y)) out.push(y);
   }
   let turned = 0;
   ys.forEach((y, i) => {
-    const near = turns.filter((_, j) => Math.abs(ys[j] - y) < BEND.within / 2).reduce((a, b) => a + b, 0);
-    turned = near > BEND.turn && !out.includes(y) ? turned + turns[i] : 0;
-    if (turned < BEND.each || !clear(y)) return;
+    const near = turns.filter((_, j) => Math.abs(ys[j] - y) < bend.within / 2).reduce((a, b) => a + b, 0);
+    turned = near > bend.turn && out.every((level) => Math.abs(level - y) >= bend.apart / 2) ? turned + turns[i] : 0;
+    if (turned < bend.each || !clear(y)) return;
     out.push(y);
     turned = 0;
   });
@@ -426,7 +428,8 @@ export function noseOf(art: ClassArt, form: Form) {
   const P = (y: number) => front(Math.min(hi - 1e-4, Math.max(lo + 1e-4, y)));
   const Q = smoothTable(form.setback);
   const m = form.squareness;
-  const plan = form.plans ? plansOf(form.plans) : form.plan ? drawnPlan(form.plan) : null;
+  const plans = form.plans ?? (form.plan && [{ y: (art.heights.bottom + art.heights.cantrail) / 2, plan: form.plan }]);
+  const plan = plans ? plansOf(plans, form.width, Q) : null;
   const { hollow } = form;
   const depth = hollow ? smoothTable(hollow.depth) : () => 0;
   const half = hollow ? smoothTable(hollow.half) : () => 0;
@@ -437,7 +440,7 @@ export function noseOf(art: ClassArt, form: Form) {
   return {
     P,
     Q,
-    bends: bendsOf(P, ys),
+    bends: bendsOf(P, ys, BEND),
     /**
      * How much of its width a long nose has at (x, y), of what's drawn: a
      * little less, just ahead of where it's come to its full width and just
@@ -462,57 +465,61 @@ export function noseOf(art: ClassArt, form: Form) {
     plan: plan?.at ?? ((u: number, _y: number) => 1 - Math.sqrt(Math.max(0, 1 - Math.min(1, u) ** m))),
     /** The inverse: how far across a point is that stands `f` of Q back. */
     across,
+    /** Where its plan bends. */
+    planBends: plan?.bends ?? null,
   };
 }
 
-/** A front's plan as drawn (Form.plan), both ways. */
-type Plan = { at: (u: number, y: number) => number; across: (f: number, y: number) => number };
+/** A front's plan as drawn (Form.plan), both ways; and where it bends, as some levels of a measure of it. */
+type Plan = { at: (u: number, y: number) => number; across: (f: number, y: number) => number; bends: { measure: (u: number, y: number) => number; levels: number[] } };
 
-function drawnPlan(drawn: Pt[]): Plan {
-  const pts = sample(drawn, 64);
-  const along = (from: 0 | 1, to: 0 | 1) => (v: number) => {
-    if (v <= pts[0][from]) return pts[0][to];
-    let i = 1;
-    while (i < pts.length - 1 && pts[i][from] < v) i++;
-    const [a, b] = [pts[i - 1], pts[i]];
-    return a[to] + (b[to] - a[to]) * Math.min(1, (v - a[from]) / (b[from] - a[from] || 1));
-  };
-  const at = along(0, 1);
-  const across = along(1, 0);
-  return { at: (u) => at(Math.min(1, Math.max(0, u))), across: (f) => across(Math.min(1, Math.max(0, f))) };
+/** A table's value for keys that go up, and the number of the entry that's just before it. */
+function readOff(keys: number[], values: number[], key: number): { value: number; entry: number } {
+  let [a, b] = [0, keys.length - 1];
+  while (b - a > 1) {
+    const mid = (a + b) >> 1;
+    if (keys[mid] < key) a = mid;
+    else b = mid;
+  }
+  const t = Math.min(1, Math.max(0, (key - keys[a]) / (keys[b] - keys[a] || 1)));
+  return { value: values[a] + (values[b] - values[a]) * t, entry: a + t };
 }
 
-/** A front's plans at heights (Form.plans), each read at the same steps across and eased into the next. */
-function plansOf(drawn: NonNullable<Form['plans']>): Plan {
-  const STEPS = 400;
-  const plans = drawn.map(({ y, plan }) => ({ y, row: Array.from({ length: STEPS + 1 }, (_, k) => drawnPlan(plan).at(k / STEPS, y)) }));
+/** A front's plans at heights (Form.plans): each point of one runs straight to the same point of the next, if that has as many; `width` is the car's, and `setback` how far back its corners are. */
+function plansOf(drawn: { y: number; plan: Pt[] }[], width: number, setback: (y: number) => number): Plan {
+  const EACH = 24;
+  const read = drawn.map(({ y, plan }) => {
+    const pts = sample(plan, EACH);
+    return { y, u: pts.map((p) => p[0]), v: pts.map((p) => p[1]) };
+  });
+  const same = read.findIndex((p) => p.u.length !== read[0].u.length);
   // Asked of one height after another, many times each.
-  let here = { y: Number.NaN, row: plans[0].row };
+  let here = { ...read[0], y: Number.NaN };
   const rowAt = (y: number) => {
-    if (y === here.y) return here.row;
-    const k = plans.findIndex((p) => p.y >= y);
-    const [lo, hi] = k < 0 ? [plans[plans.length - 1], plans[plans.length - 1]] : [plans[Math.max(0, k - 1)], plans[k]];
+    if (y === here.y) return here;
+    const k = read.findIndex((p) => p.y >= y);
+    const [lo, hi] = k < 0 ? [read[read.length - 1], read[read.length - 1]] : [read[Math.max(0, k - 1)], read[k]];
     const t = Math.min(1, Math.max(0, (y - lo.y) / (hi.y - lo.y || 1)));
-    here = { y, row: lo.row.map((v, i) => v + (hi.row[i] - v) * t) };
-    return here.row;
+    const mix = (p: number[], q: number[]) => p.map((v, i) => v + (q[i] - v) * t);
+    const u = lo.u.length === hi.u.length ? mix(lo.u, hi.u) : lo.u;
+    here = { y, u, v: mix(lo.v, lo.u.length === hi.u.length ? hi.v : lo.u.map((q) => readOff(hi.u, hi.v, q).value)) };
+    return here;
   };
+  const clamped = (f: number) => Math.min(1, Math.max(0, f));
+  // Where each bends, as how far out the same point of the middle one is.
+  const alike = read.slice(0, same < 0 ? undefined : same);
+  const middle = alike[alike.length >> 1].u.map((u) => (u * width) / 2);
+  const measure = ({ u, v }: { u: number[]; v: number[] }, at: number) => {
+    const { entry } = readOff(u, v, clamped(at));
+    const k = Math.min(middle.length - 2, Math.floor(entry));
+    return middle[k] + (middle[k + 1] - middle[k]) * (entry - k);
+  };
+  const turns = alike.flatMap((row) => bendsOf((z) => readOff(row.u, row.v, (2 * z) / width).value * setback(row.y), row.u.map((u) => (u * width) / 2), PLAN_BEND).map((z) => measure(row, (2 * z) / width)));
+  const levels = turns.sort((p, q) => p - q).reduce<number[]>((kept, e) => (kept.length && e - kept[kept.length - 1] < PLAN_BEND.apart ? kept : [...kept, e]), []);
   return {
-    at: (u, y) => {
-      const row = rowAt(y);
-      const v = Math.min(1, Math.max(0, u)) * STEPS;
-      const k = Math.min(STEPS - 1, Math.floor(v));
-      return row[k] + (row[k + 1] - row[k]) * (v - k);
-    },
-    across: (f, y) => {
-      const row = rowAt(y);
-      let [a, b] = [0, STEPS];
-      while (b - a > 1) {
-        const mid = (a + b) >> 1;
-        if (row[mid] < f) a = mid;
-        else b = mid;
-      }
-      return (a + Math.min(1, Math.max(0, (f - row[a]) / (row[b] - row[a] || 1)))) / STEPS;
-    },
+    at: (u, y) => readOff(rowAt(y).u, rowAt(y).v, clamped(u)).value,
+    across: (f, y) => readOff(rowAt(y).v, rowAt(y).u, clamped(f)).value,
+    bends: { measure: (u, y) => measure(rowAt(Math.min(y, alike[alike.length - 1].y)), u), levels },
   };
 }
 
@@ -1073,7 +1080,12 @@ export function shell(art: ClassArt, form: Form, car: ShellCar, firstWheel: numb
   // A nose is cut level where it bends, and either end where its section has a corner, which runs on over the corner of the end; and a nose along the edge of what's hollowed out of it.
   const cutEnd = (mesh: Mesh, corners: Map<number, Corner>, nose: boolean | undefined, at: Section) => {
     const levels = [...(nose ? n.bends : []), ...at.corners.map((y) => (nose ? remapBottom(y, n.lowest) : y))].sort((p, q) => p - q);
-    const level = levelled(mesh, corners, (y, z) => (nose ? capAt(y, z)[1] : y), levels);
+    let level = levelled(mesh, corners, (y, z) => (nose ? capAt(y, z)[1] : y), levels);
+    if (nose && n.planBends) {
+      const { measure, levels: across } = n.planBends;
+      // Over the cantrail they run out to its edge.
+      level = levelled(level, corners, (y, z) => measure(acrossAt(y, z), capAt(y, z)[1]) - 2 * Math.max(0, y - h.cantrail), across);
+    }
     return nose && n.edges.length ? levelled(level, corners, (y, z) => n.hollowed(capAt(y, z)[1], z), n.edges) : level;
   };
   return tidied(cutEnd(cutEnd(tidied({ vertices, quads, tris }), ends[0], car.nose, cap), ends[1], car.tail, tail));
