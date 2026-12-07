@@ -4,8 +4,11 @@ import specR142 from '../classes/R142/spec.json';
 import specR142A from '../classes/R142A/spec.json';
 import specR160 from '../classes/R160/spec.json';
 import specR188 from '../classes/R188/spec.json';
+import specR211 from '../classes/R211/spec.json';
+import specR211S from '../classes/R211S/spec.json';
 import specR62 from '../classes/R62/spec.json';
 import specR62A from '../classes/R62A/spec.json';
+import specR68 from '../classes/R68/spec.json';
 import { drawn, type DrawnSpec } from './drawn';
 
 // America's railways, each by letters of its own that no British operator
@@ -25,4 +28,4 @@ const worn = (spec: Spec): Livery => ({
 export const MUNI: Record<string, Livery> = { LRV4: worn(specLRV4) };
 
 /** New York City Subway. */
-export const NYCT: Record<string, Livery> = { R62: worn(specR62), R62A: worn(specR62A), R142: worn(specR142), R142A: worn(specR142A), R160: worn(specR160), R188: worn(specR188) };
+export const NYCT: Record<string, Livery> = { R62: worn(specR62), R62A: worn(specR62A), R68: worn(specR68), R142: worn(specR142), R142A: worn(specR142A), R160: worn(specR160), R188: worn(specR188), R211: worn(specR211), R211S: worn(specR211S) };

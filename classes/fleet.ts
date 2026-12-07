@@ -127,10 +127,13 @@ export const fleet: Record<string, ClassArt> = {
   // The New York subway's.
   R62: runs(america.classR62, ['NYCT']),
   R62A: runs(america.classR62A, ['NYCT']),
+  R68: runs(america.classR68, ['NYCT']),
   R142: runs(america.classR142, ['NYCT']),
   R142A: runs(america.classR142A, ['NYCT']),
   R160: runs(america.classR160, ['NYCT']),
   R188: runs(america.classR188, ['NYCT']),
+  R211: runs(america.classR211, ['NYCT']),
+  R211S: runs(america.classR211S, ['NYCT']),
   // London's own railways, by the names their stock goes by: the Underground's (LT).
   1972: runs(tube.class1972, ['LT']),
   1973: runs(tube.class1973, ['LT']),
