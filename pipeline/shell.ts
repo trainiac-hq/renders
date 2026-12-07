@@ -52,7 +52,7 @@ const RISE = 0.17;
 const FACET = 0.012;
 /** How close together two corners are when they're one. */
 const ONE_PLACE = 0.0002;
-const RINGS = 72;
+const RINGS = 80;
 const END_RINGS = 14;
 /** How close to a step in the body its edges' rows lie. */
 const STEP_EDGE = 0.004;
