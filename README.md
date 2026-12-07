@@ -78,13 +78,17 @@ found to `out/publish/edges.json`.
 - **Paint.** The livery is drawn flat as the side view and the front view
   and projected onto the shell, every outline rounded at its corners.
 - **Laid-on details.** On a long nose (`form.front`), the windscreen,
-  surrounds, panel, grilles and lines are thin meshes laid onto the surface
-  in an unwrapping of it, so their edges stay exact on any curve.
+  surrounds, panel, grilles and lines are one thin skin laid onto the surface
+  (`blender/cladding.py`). It's drawn in an unwrapping of that, so its edges
+  stay exact on any curve, and it's shaded as the body is under it, so what's
+  reflected in one runs on into the other.
 - **Branding.** Logos and wordmarks are built from their SVGs' own curves
   and laid on where the real train carries them (CONTRIBUTING.md).
 - **Modelled details.** Windows and doors are cut in; lamp clusters are
   recessed with reflectors and covers; wipers, bogies, underframe, roof
-  equipment, couplers and gangways are modelled.
+  equipment, couplers and gangways are modelled. Each part is a solid that
+  stops where it meets another (`blender/shapes.py`, `blender/fitted.py`), and
+  what's let into the body is cut out of it.
 
 - **Light.** Soft lamps give a train its shape, and a dark one gets more of
   them than a white one, so each shows on a black screen and on a white one.
@@ -102,10 +106,10 @@ nose stops a few centimetres short of the paint's edge, a
 part (a lamp, a grille, a window) comes within its margin of the edge of what
 holds it, a colour is left showing as a sliver past what's laid over it, a
 livery line doesn't meet itself across the nose, anything laid on would
-hang off the body, or a face of the body's mesh has no area. Inside Blender, every laid-on vertex is ray-cast onto the
-shell and must sit 0.4–3.1 mm off it; the paint must be shaded the way it
+hang off the body, or a face of the body's mesh has no area. Inside Blender, every point of a nose's skin must
+find the body under it; the paint must be shaded the way it
 faces, or the lacquer shows blotches; every door and window must sit on the
-flat bodyside, clear of the nose's corner and the car ends, layers must be at least 0.25 mm apart,
+flat bodyside, clear of the nose's corner and the car ends;
 and an ID render of the cab end must show no body colour between regions.
 After a render, `validate/look.ts` looks at the picture itself: how much of
 the train is burnt out to white, whether its roof shows against black,

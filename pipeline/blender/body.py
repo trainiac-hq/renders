@@ -764,7 +764,7 @@ def cut_out(shell, cutters, paint):
 
 
 def mended(me, near=0.0):
-    """A cut mesh as triangles, without what a cut can leave: corners nearer each other than rounding can tell apart, or than `near`, and pairs of faces back to back."""
+    """A cut mesh as triangles, without what a cut can leave: corners nearer each other than rounding can tell apart, or than `near`, pairs of faces back to back, and faces with no height."""
     me.calc_loop_triangles()
     points, three, of = column(me.vertices, "co", np.float32, 3), column(me.loop_triangles, "vertices", width=3), column(me.loop_triangles, "polygon_index")
     if near:
@@ -786,6 +786,7 @@ def mended(me, near=0.0):
     _, same, many = np.unique(np.sort(three, axis=1), axis=0, return_inverse=True, return_counts=True)
     alone = many[same.ravel()] != 2
     three, of = three[alone], of[alone]
+    without_slivers(points[first].astype(float), three, of)
     used, three = np.unique(three, return_inverse=True)
     out = bpy.data.meshes.new(me.name)
     out.from_pydata(points[first[used]].tolist(), [], three.reshape(-1, 3).tolist())
@@ -795,6 +796,40 @@ def mended(me, near=0.0):
     out.shade_smooth()
     bpy.data.meshes.remove(me)
     return out
+
+
+def without_slivers(points, three, of):
+    """Divides each face that has no height, and the one along its longest side, the other way. There's no telling which way such a face is turned, and what it's next to is shaded as if it were turned that way too."""
+    for _ in range(10):
+        corner = points[three]
+        long = np.linalg.norm(np.roll(corner, -1, 1) - corner, axis=2)
+        height = np.linalg.norm(np.cross(corner[:, 1] - corner[:, 0], corner[:, 2] - corner[:, 0]), axis=1) / np.maximum(long.max(1), 1e-12)
+        thin = np.nonzero(height < SLIVER)[0]
+        ends = np.sort(np.concatenate([three[:, [0, 1]], three[:, [1, 2]], three[:, [2, 0]]]).astype(np.int64), axis=1)
+        key = ends[:, 0] * len(points) + ends[:, 1]
+        order = np.argsort(key)
+        key, owner = key[order], np.tile(np.arange(len(three)), 3)[order]
+        done, joined = set(), set()
+
+        def along(p, q):
+            """Which faces have an edge from one corner to another."""
+            side = min(p, q) * len(points) + max(p, q)
+            return owner[np.searchsorted(key, side) : np.searchsorted(key, side, "right")].tolist()
+
+        for t in thin.tolist():
+            k = int(long[t].argmax())
+            a, b, c = (int(three[t, (k + i) % 3]) for i in range(3))
+            there = [f for f in along(a, b) if f != t]
+            if len(there) != 1 or {t, there[0]} & done or height[there[0]] < SLIVER:
+                continue
+            d = next(v for v in three[there[0]].tolist() if v not in (a, b))
+            if along(c, d) or frozenset((c, d)) in joined:
+                continue
+            three[t], three[there[0]], of[t] = (b, c, d), (c, a, d), of[there[0]]
+            done |= {t, there[0]}
+            joined.add(frozenset((c, d)))
+        if not done:
+            return
 
 
 def column(items, name, kind=np.int32, width=1):
@@ -861,8 +896,10 @@ def shading_from(whole, cut, skin):
 
 # The furthest a smooth surface's shading turns from its own faces, in degrees: the shells' edges are left sharp from here up (load_shell).
 SHADING_TURN = 50
-# How many of a shell's faces may be shaded worse than that: where a ledge dies out in the side (the 185's), the skin folds a little.
-FOLDED = 10
+# How high a face is that's no height at all.
+SLIVER = 0.00002
+# How many of a shell's faces may be shaded worse than that.
+FOLDED = 0
 
 
 def check_shading(name, me, skin, paint):
@@ -1652,7 +1689,7 @@ def wiper(k, pivot, tip, blade, met, p, steps=24):
     out = np.interp(range(steps + 1), taut, [highest[i] for i in taut])
     arm = bar("arm", [on_front_normal(q, -float(t)) for q, t in zip(way, out)], ARM, p.metal, sides=20)
     boss = bar("boss", [on_front_normal(pivot, -foot), on_front_normal(pivot, -(float(out[0]) + ARM + 0.003))], BOSS, p.metal, sides=32)
-    return [rubber, weld(f"wiper arm{k}", [arm, boss])]
+    return [rubber, fitted.tidied(weld(f"wiper arm{k}", [arm, boss]))]
 
 
 def swept(name, path, ups, section, material):

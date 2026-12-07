@@ -213,6 +213,15 @@ def sound(me):
     return all(i >= j or corners[i] & corners[j] for i, j in tree.overlap(tree))
 
 
+def tidied(obj):
+    """A part that's been put together from others, without what that leaves where two of their corners are all but in the same place."""
+    from body import mended
+
+    obj.modifiers.clear()
+    obj.data = mended(obj.data.copy(), FINE)
+    return evened(obj, CORNER)
+
+
 def divided(me, flat=0.1):
     """A mesh with each of its flat faces divided into triangles as well shaped as they can be: a cut leaves slivers. Those within so many degrees of each other are one, if that's any."""
     bm = bmesh.new()

@@ -13,6 +13,7 @@ import os
 
 import addon_utils
 import bpy
+import numpy as np
 from mathutils import Vector
 from mathutils.bvhtree import BVHTree
 from mathutils.geometry import delaunay_2d_cdt, interpolate_bezier
@@ -21,7 +22,7 @@ from body import out_at
 from common import SCENE, SRC, half_width, leant, report
 from materials import paint
 from common import srgb
-from shapes import apart, caster, first_x, made
+from shapes import apart, caster, first_x, made, within
 
 # How far the artwork stands off what it is laid on: well clear of the paint's own texture.
 LIFT = 0.0035
@@ -97,35 +98,70 @@ def drawn_in(line, finest):
 
 
 def meshed(shapes, finest, longest):
-    """Shapes as one flat mesh, centred and 1 unit high: its points, its triangles and each one's colour, how wide it is, and each point's layer: its shape's place over the earlier ones it may overlap."""
+    """Shapes as one flat mesh, centred and 1 unit high: its points, its triangles and each one's colour, how wide it is, each point's layer: its shape's place over the earlier ones it may overlap; and how many pieces there are in the shapes, and how many of them in it."""
     every = [q for lines, _ in shapes for line in lines for q in line]
     x0, x1, y0, y1 = (f(q[i] for q in every) for i in (0, 1) for f in (min, max))
     middle, k = Vector((x0 + x1, y0 + y1)) / 2, 1 / (y1 - y0)
-    flat, faces, colours, layers, boxes = [], [], [], [], []
+    flat, faces, colours, layers, boxes, pieces = [], [], [], [], [], [0, 0]
     for lines, fill in shapes:
-        lines = [drawn_in([(q - middle) * k for q in line], finest) for line in lines]
-        lines = [line for line in lines if len(line) > 2]
-        if not lines:
-            continue
+        whole = [[(q - middle) * k for q in line] for line in lines]
+        lines = [line for line in (drawn_in(line, finest) for line in whole) if len(line) > 2]
         points, loops = [], []
         for line in lines:
-            at, clockwise = len(points), sum(a.cross(b) for a, b in zip(line, line[1:] + line[:1])) < 0
-            points += reversed(line) if clockwise else line
+            at = len(points)
+            points += line
             loops.append(list(range(at, len(points))))
-        got, _, tris, _, _, inside = delaunay_2d_cdt(points, [], loops, 1, 1e-7, True)
+        got, tris = [], []
+        if loops:
+            got, _, tris, *_ = delaunay_2d_cdt(points, [], loops, 0, 1e-7, False)
+            # Filled where an odd number of its lines goes round, whatever the SVG says.
+            at = np.array(got)
+            tris = np.array(tris)[inside_odd(at[np.array(tris)].mean(1), lines)].tolist()
+        there = counted(whole, np.array([[got[v][:] for v in f] for f in tris]).reshape(-1, 3, 2), finest)
+        pieces = [a + b for a, b in zip(pieces, there)]
+        if not tris:
+            continue
         a0, a1, b0, b1 = (f(q[i] for q in got) for i in (0, 1) for f in (min, max))
         layer = 1 + max((l for c0, c1, d0, d1, l in boxes if a0 < c1 and a1 > c0 and b0 < d1 and b1 > d0), default=-1)
         boxes.append((a0, a1, b0, b1, layer))
         base = len(flat)
         flat += [tuple(q) for q in got]
         layers += [layer] * len(got)
-        # Filled where an odd number of its lines goes round, whatever the SVG says.
-        mine, was = apart(flat, [tuple(base + v for v in f) for f, of in zip(tris, inside) if len(of) % 2], finest)
+        mine, was = apart(flat, [tuple(base + v for v in f) for f in tris], finest)
         layers += [layer] * len(was)
         faces += mine
         colours += [tuple(fill)] * len(mine)
     faces, colours = split(flat, faces, colours, layers, longest)
-    return flat, faces, colours, (x1 - x0) * k, layers
+    return flat, faces, colours, (x1 - x0) * k, layers, pieces
+
+
+def inside_odd(points, lines):
+    """Which of some places are inside an odd number of some closed lines."""
+    return np.logical_xor.reduce([within(points, line) for line in lines])
+
+
+def counted(lines, faces, finest):
+    """How many of a shape's lines go round a piece of it, not round a hole in it or nothing at all, and how many of those pieces are built."""
+    pieces = built = 0
+    for line in lines:
+        ends = list(zip(line, line[1:] + line[:1]))
+        if abs(sum(a.cross(b) for a, b in ends)) < finest * sum((b - a).length for a, b in ends):
+            continue
+        xs, ys = zip(*(q[:] for q in line))
+        u, v = np.meshgrid((np.arange(20) + 0.5) / 20, (np.arange(20) + 0.5) / 20)
+        spots = np.stack([min(xs) + u.ravel() * (max(xs) - min(xs)), min(ys) + v.ravel() * (max(ys) - min(ys))], axis=1)
+        spots = spots[within(spots, line)]
+        spots = spots[inside_odd(spots, lines)]
+        if len(spots) < 4:
+            continue
+        pieces += 1
+        a, d, e = faces[:, 0], faces[:, 1] - faces[:, 0], faces[:, 2] - faces[:, 0]
+        det = d[:, 0] * e[:, 1] - d[:, 1] * e[:, 0]
+        det = np.where(abs(det) < 1e-15, np.inf, det)
+        x, y = (spots[:, None] - a)[..., 0], (spots[:, None] - a)[..., 1]
+        s, t = (x * e[:, 1] - y * e[:, 0]) / det, (d[:, 0] * y - d[:, 1] * x) / det
+        built += bool(((s > -1e-6) & (t > -1e-6) & (s + t < 1 + 1e-6)).any(1).mean() > 0.9)
+    return pieces, built
 
 
 # Longest triangle edge laid on: in artwork heights, and in metres, so that a shape on a tight curve stays over the one
@@ -183,11 +219,11 @@ def materials_for(colours, override):
 
 def build():
     places = SCENE.get("branding") or []
-    laid = []
+    laid, under = [], []
     for k, b in enumerate(places):
         on, h = b["on"], b["height"]
         shapes = lettering(b["text"], b["slant"]) if b.get("text") else artwork(os.path.join(SRC, b["file"]))
-        flat, faces, colours, width, layers = meshed(shapes, FINEST / h, min(MAX_EDGE, EDGE[on] / h))
+        flat, faces, colours, width, layers, (pieces, built) = meshed(shapes, FINEST / h, min(MAX_EDGE, EDGE[on] / h))
         mats, index = materials_for(colours, b["color"])
         # Stretched across where the measured width differs from the artwork's proportions.
         sx = b["width"] / (width * h) if b.get("width") else 1.0
@@ -208,16 +244,43 @@ def build():
             # Seen from the far side the train runs the other way: the
             # artwork is turned round so it reads, unless it is a mirror image there.
             flip = side == "far" and b["far"] == "reads"
-            points = lay(b, side, [turned(x, y, flip) for x, y in flat])
-            obj = film(f"branding {k} {on if on == 'front' else side}", points, layers, STACK[on], faces, mats, index)
+            placed = [turned(x, y, flip) for x, y in flat]
+            # It lies over any that's there already.
+            box = [f(q[i] for q in placed) for i in (0, 1) for f in (min, max)]
+            over = max((top for was, a, top in under if was == (on, side) and a[0] < box[1] and box[0] < a[1] and a[2] < box[3] and box[2] < a[3]), default=0)
+            under.append(((on, side), box, over + max(layers) + 1))
+            points = lay(b, side, placed)
+            if on == "side" and not any(k in b and b[k] for k in ("sign", "sink", "inset")):
+                points = rested(points, faces, -1 if side == "near" else 1)
+            obj = film(f"branding {k} {on if on == 'front' else side}", points, [over + layer for layer in layers], STACK[on], faces, mats, index)
             # What reads from left to right on one side isn't what's on the other.
             if len(b["sides"]) == 1 and (on != "front" or abs(cx) > 0.003) or b["far"] == "reads" and not even(flat):
                 obj["one side"] = True
             if on == "side":
                 laid.append((f"{b['file'] or b['text']} on the {side} side", -1 if side == "near" else 1, [at + way * LIFT for at, way in points]))
-        report("branding", f"{b['file'] or b['text']}", True, f"{len(faces)} faces on the {' and '.join(b['sides'])} side, {width * h * sx:.3f} x {h:.3f} m")
+        report("branding", f"{b['file'] or b['text']}", built == pieces, f"{built} of its {pieces} pieces on the {' and '.join(b['sides'])} side, {width * h * sx:.3f} x {h:.3f} m")
     if laid:
         showing(laid)
+
+
+def rested(points, faces, sgn):
+    """A side's artwork, with any piece of it that's all over something let into the side lying on that."""
+    piece = list(range(len(points)))
+
+    def of(i):
+        while piece[i] != i:
+            piece[i] = piece[piece[i]]
+            i = piece[i]
+        return i
+
+    for f in faces:
+        for a, b in zip(f, f[1:]):
+            piece[of(a)] = of(b)
+    gap = {}
+    for i, (at, _) in enumerate(points):
+        behind = abs(at.y) - out_at(at.x, at.z, sgn, True)
+        gap[of(i)] = min(gap.get(of(i), behind), behind)
+    return [(at - way * gap[of(i)], way) if gap[of(i)] > 0.004 else (at, way) for i, (at, way) in enumerate(points)]
 
 
 def even(flat):

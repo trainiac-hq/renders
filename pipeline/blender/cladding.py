@@ -14,7 +14,7 @@ from mathutils.geometry import delaunay_2d_cdt
 from mathutils.kdtree import KDTree
 
 from common import SRC, report
-from shapes import apart, loosened, made, moved, spaced
+from shapes import apart, loosened, made, moved, spaced, within
 
 # How far off the body the skin's back is, and its face.
 BACK, FACE = 0.0008, 0.0015
@@ -186,14 +186,17 @@ def flat(spec, surface, body):
     creases += [(int(number[a]), int(number[b])) for a, b in ridges if ok[a] and ok[b]]
     points += _within([lines[k] for k in areas.values()], points, surface)
     ends = np.cumsum([0, *map(len, lines)])
-    got, _, triangles, _, _, inside = delaunay_2d_cdt([Vector(q) for q in points], creases, [list(range(a, b)) for a, b in zip(ends, ends[1:])], 1, 1e-4, True)
-    faces, of = [], []
-    for f, ids in zip(triangles, inside):
-        ids = set(ids)
-        top = max((k for k, line in areas.items() if line in ids and left_out.get(k) not in ids), default=None)
-        if top is not None and not ids & nothing and not any(a in ids and b not in ids for a, b in joints):
-            faces.append(tuple(f))
-            of.append(top)
+    got, _, triangles, *_ = delaunay_2d_cdt([Vector(q) for q in points], creases, [list(range(a, b)) for a, b in zip(ends, ends[1:])], 0, 1e-4, False)
+    middles = np.array(got)[np.array(triangles)].mean(1)
+    inside = np.array([within(middles, line) for line in lines])
+    top = np.full(len(triangles), -1)
+    for k, line in areas.items():
+        top[inside[line] & ~(inside[left_out[k]] if k in left_out else False)] = k
+    for line in nothing:
+        top[inside[line]] = -1
+    for a, b in joints:
+        top[inside[a] & ~(inside[b] if b is not None else False)] = -1
+    faces, of = [tuple(triangles[i]) for i in np.nonzero(top >= 0)[0]], top[top >= 0].tolist()
     got = [tuple(q) for q in got]
     faces, _ = apart(got, faces, 0.0002)
     return np.array(got), faces, of
