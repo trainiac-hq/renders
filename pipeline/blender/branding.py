@@ -123,8 +123,8 @@ def meshed(shapes, finest, longest):
         pieces = [a + b for a, b in zip(pieces, counted(whole, three, finest))]
         if not tris:
             continue
-        layer = laid.over(three, finest)
-        laid.add(three, np.full(len(three), layer))
+        layer = laid.over(three, finest, tuple(fill))
+        laid.add(three, np.full(len(three), layer), tuple(fill))
         base = len(flat)
         at = np.array([q[:] for q in got])
         ends = {tuple(round(c, 6) for c in (q - middle) * k) for q in ends}
@@ -147,25 +147,27 @@ def corners_of(line):
 
 
 class Laid:
-    """Triangles that have been laid, and which layer each is in."""
+    """Triangles that have been laid, which layer each is in, and their colours."""
 
     def __init__(self):
-        self.three, self.layers = np.zeros((0, 3, 2)), np.zeros(0, int)
+        self.three, self.layers, self.colours = np.zeros((0, 3, 2)), np.zeros(0, int), []
 
-    def add(self, three, layers):
+    def add(self, three, layers, colour=None):
         self.three, self.layers = np.concatenate([self.three, three]), np.concatenate([self.layers, layers])
+        self.colours += [colour] * len(three)
 
-    def over(self, three, slack):
-        """The lowest layer that some more triangles can be laid in: over all of those that they overlap, and with none that they touch."""
+    def over(self, three, slack, colour=None):
+        """The lowest layer that some more triangles can be laid in: over all of those of another colour that they overlap, and with none that they touch."""
         if not len(self.layers):
             return 0
         lo, hi, layer = self.three.min(1) - slack, self.three.max(1) + slack, 0
+        other = np.array([c is None or c != colour for c in self.colours])
         some, touched = np.nonzero(((lo < three.max((0, 1))) & (hi > three.min((0, 1)))).all(1))[0], set()
         for part in np.array_split(some, max(1, math.ceil(len(some) * len(three) / 1e6))):
             i, j = np.nonzero(((lo[part][:, None] < three.max(1)) & (hi[part][:, None] > three.min(1))).all(2))
-            by = _overlap(self.three[part[i]], three[j])
-            layer = max([layer, *(self.layers[part[i[by > slack]]] + 1).tolist()])
-            touched |= set(self.layers[part[i[by > -slack]]].tolist())
+            by, at = _overlap(self.three[part[i]], three[j]), part[i]
+            layer = max([layer, *(self.layers[at[(by > slack) & other[at]]] + 1).tolist()])
+            touched |= set(self.layers[at[by > -slack]].tolist())
         return next(k for k in range(layer, layer + len(touched) + 1) if k not in touched)
 
 
