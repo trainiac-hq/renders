@@ -1340,6 +1340,10 @@ def into_lamp(face, k):
     zs, ys = zip(*face["lamps"][k])
     dz, dy = surface_slope(sum(ys) / len(ys), sum(zs) / len(zs))
     way = (Vector((1.0, -dz, -dy)).normalized() + Vector((1.0, 0.0, 0.0))).normalized()
+    # Straight back right beside where a front's middle is cut back, or it'd come out through the wall of that.
+    rows = (face.get("hollow") or {}).get("rows")
+    if rows and min(abs(z) - np.interp(y, [r["y"] for r in rows], [r["half"] for r in rows], -1, -1) for z, y in face["lamps"][k]) < 0.06:
+        way = Vector((1.0, 0.0, 0.0))
     place = lambda q, t: on_face(q, 0.0) + way * t
     place.front, place.way = True, way
     # How many times further it is to the housing's floor straight back.
@@ -1439,7 +1443,8 @@ def lamp(face, k, p):
         turns = [math.radians(15 * a) for a in range(7)]
         profile = [(CLEAR, -CLEAR), *((CLEAR + LIP_RISE * (1 - math.cos(a)), -LIP_RISE * math.sin(a)) for a in turns[1:]),
                    *((LIP_WIDTH - LIP_RISE * (1 - math.cos(a)), -LIP_RISE * math.sin(a)) for a in turns[:0:-1]), (LIP_WIDTH, -CLEAR)]
-        ring(f"lamp surround{k}", [[on_front_normal(q, t) for q in spread(housing, d)] for d, t in profile], p.body)
+        line = followed(housing, on_face)
+        ring(f"lamp surround{k}", [[square_to_face(q, t) for q in spread(line, d)] for d, t in profile], p.body)
 
 
 def head_lamp(n, c, r, rim, p):
