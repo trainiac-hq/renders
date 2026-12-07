@@ -644,8 +644,8 @@ def alike(outlines):
     out = []
     for line in outlines:
         z, y = middle(line)
-        like = next((other for other in outlines if z > 0.02 and math.dist(middle(other), (-z, y)) < 0.02), None)
-        out.append([(-a, b) for a, b in reversed(like)] if like else line)
+        like = min(outlines, key=lambda other: math.dist(middle(other), (-z, y)))
+        out.append([(-a, b) for a, b in reversed(like)] if like is not line and z > 0 and math.dist(middle(like), (-z, y)) < 0.02 else line)
     return out
 
 
@@ -1226,7 +1226,10 @@ def front_details(face, p, collection):
         cut = cutter_grid if round_it and place is on_face else cutter
         cut(f"screen{k}", screen, place, PANE_DEPTH, p.glass, p.rubber if GASKET else p.black, cuts)
         if GASKET:
-            gasket(f"screen gasket{k}", screen, place, p.rubber, radius=0.013)
+            seal = gasket(f"screen gasket{k}", screen, place, p.rubber, radius=0.013)
+            z0, z1, *ys = bounds(screen)
+            if not any(math.dist(bounds(other), (-z1, -z0, *ys)) < 0.005 for other in face["screens"]):
+                seal["one side"] = True
     for k, g in enumerate(face.get("grooves") or []):
         place, cuts = target(g)
         groove(f"face groove{k}", g, place, 0.012, 0.012, p.rubber, cuts)
@@ -1294,7 +1297,7 @@ def front_fittings(face, p):
     if face["wipers"]:
         met = caster(lambda o: abs(first_x(o) - NOSE_AT[0]) < 3)
         for k, w in enumerate(face["wipers"]):
-            parts = wiper(k, w["pivot"], w["tip"], w.get("blade"), met, p)
+            parts = wiper(k, w["pivot"], w["tip"], w.get("blade"), face["screens"], met, p)
             mirrored = lambda v: all(abs(a[0] + b[0]) < 0.003 and abs(a[1] - b[1]) < 0.003 for a, b in ((v["pivot"], w["pivot"]), (v["tip"], w["tip"])))
             if not any(mirrored(v) for v in face["wipers"]):
                 for obj in parts:
@@ -1770,7 +1773,7 @@ ARM, BOSS, BOSS_HIGH = 0.008, 0.02, 0.018
 BLADE = ((-0.001, 0.0), (0.001, 0.0), (0.0015, 0.005), (0.005, 0.007), (0.005, 0.012), (-0.005, 0.012), (-0.005, 0.007), (-0.0015, 0.005))
 
 
-def wiper(k, pivot, tip, blade, met, p, steps=24):
+def wiper(k, pivot, tip, blade, screens, met, p, steps=24):
     """A parked wiper: the boss that it turns on, an arm from that over whatever's
     in the way, and a blade on the glass, along the arm unless it's given. `met`
     says what's first met on the way to the front."""
@@ -1788,7 +1791,8 @@ def wiper(k, pivot, tip, blade, met, p, steps=24):
     # The blade keeps to the glass: it stops where that does.
     line = [lo.lerp(hi, i / steps) for i in range(steps + 1)]
     glass = [over(q, 0.006) for q in line]
-    a = b = steps // 2
+    runs = [[i for i, _ in run] for there, run in itertools.groupby(enumerate(line), lambda q: any(holds(screen, [q[1]]) for screen in screens)) if there]
+    a = b = max(([run[len(run) // 2] for run in runs]), key=lambda i: max(len(run) for run in runs if i in run), default=steps // 2)
     while a > 0 and abs(glass[a - 1] - glass[a]) < 0.008:
         a -= 1
     while b < steps and abs(glass[b + 1] - glass[b]) < 0.008:
@@ -1814,7 +1818,7 @@ def wiper(k, pivot, tip, blade, met, p, steps=24):
     out = np.interp(range(steps + 1), taut, [highest[i] for i in taut])
     arm = bar("arm", [on_front_normal(q, -float(t)) for q, t in zip(way, out)], ARM, p.metal, sides=20)
     boss = bar("boss", [on_front_normal(pivot, -foot), on_front_normal(pivot, -(float(out[0]) + ARM + 0.003))], BOSS, p.metal, sides=32)
-    return [rubber, fitted.tidied(weld(f"wiper arm{k}", [arm, boss]))]
+    return [fitted.tidied(rubber), fitted.tidied(weld(f"wiper arm{k}", [arm, boss]))]
 
 
 def swept(name, path, ups, section, material):
