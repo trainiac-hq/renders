@@ -166,6 +166,17 @@ def on_leaf(side):
     return lambda p, t: Vector((p[0], side * (leaf_width(p[1]) - t), p[1]))
 
 
+def square_to_leaf(side):
+    """The same, `t` metres in square to it."""
+
+    def place(p, t):
+        lean = (leaf_width(p[1] + 0.02) - leaf_width(p[1] - 0.02)) / 0.04
+        t /= math.hypot(1, lean)
+        return Vector((p[0], side * (leaf_width(p[1]) - t), p[1] + t * lean))
+
+    return place
+
+
 def cutter(name, pts, place, depth, floor, walls, collection):
     """A solid that cuts an opening to `depth` below the surface, its floor
     following the surface. The cut takes `floor` and `walls` materials."""
@@ -832,9 +843,10 @@ def mended(me, near=0.0):
         _, first, number = np.unique(np.round(points.astype(float), 5), axis=0, return_index=True, return_inverse=True)
     three = number.ravel()[three]
     good = (three[:, 0] != three[:, 1]) & (three[:, 1] != three[:, 2]) & (three[:, 2] != three[:, 0])
-    three, of = three[good], of[good]
+    three, of, kind = three[good], of[good], column(me.polygons, "material_index")
     for turn in (False, True):
         if turn:
+            three, of = without_specks(points[first].astype(float), three, of, kind[of])
             without_slivers(points[first].astype(float), three, of)
         _, same, many = np.unique(np.sort(three, axis=1), axis=0, return_inverse=True, return_counts=True)
         alone = many[same.ravel()] != 2
@@ -844,7 +856,7 @@ def mended(me, near=0.0):
     out.from_pydata(points[first[used]].tolist(), [], three.reshape(-1, 3).tolist())
     for m in me.materials:
         out.materials.append(m)
-    out.polygons.foreach_set("material_index", column(me.polygons, "material_index")[of])
+    out.polygons.foreach_set("material_index", kind[of])
     out.shade_smooth()
     bpy.data.meshes.remove(me)
     return out
@@ -853,6 +865,59 @@ def mended(me, near=0.0):
 def heights(three):
     """How high each of some triangles is, stood on its longest side."""
     return np.linalg.norm(np.cross(three[:, 1] - three[:, 0], three[:, 2] - three[:, 0]), axis=1) / np.maximum(np.linalg.norm(np.roll(three, -1, 1) - three, axis=2).max(1), 1e-12)
+
+
+def without_specks(points, three, of, kind):
+    """Makes one corner of two that all but touch, unless that'd fold a face over or put three along an edge."""
+    corner = points[three]
+    facing = np.cross(corner[:, 1] - corner[:, 0], corner[:, 2] - corner[:, 0])
+    facing /= np.maximum(np.linalg.norm(facing, axis=1, keepdims=True), 1e-15)
+    sure = heights(corner) > SLIVER
+    way = np.zeros_like(points)
+    np.add.at(way, three[sure], facing[sure][:, None])
+    way /= np.maximum(np.linalg.norm(way, axis=1, keepdims=True), 1e-15)
+    # Which are on no edge.
+    plain = np.ones(len(points), bool)
+    plain[three[sure][(way[three[sure]] * facing[sure][:, None]).sum(2) < math.cos(math.radians(10))]] = False
+    least, most = np.full(len(points), kind.max()), np.zeros(len(points), kind.dtype)
+    np.minimum.at(least, three, kind[:, None])
+    np.maximum.at(most, three, kind[:, None])
+    plain &= least == most
+    ends = np.sort(np.concatenate([three[:, [0, 1]], three[:, [1, 2]], three[:, [2, 0]]]), axis=1)
+    apart = np.linalg.norm(points[ends[:, 0]] - points[ends[:, 1]], axis=1)
+    order = np.argsort(three, axis=None)
+    flat, at, gone, now = three.ravel()[order], {}, set(), {}
+
+    def around(v):
+        """Which faces have a corner."""
+        if v not in at:
+            at[v] = set((order[np.searchsorted(flat, v) : np.searchsorted(flat, v, "right")] // 3).tolist()) - gone
+        return at[v]
+
+    for a, b in np.unique(ends[apart < SPECK * np.where(plain[ends].any(1), 4, 1)], axis=0).tolist():
+        while a in now:
+            a = now[a]
+        while b in now:
+            b = now[b]
+        if plain[a] and not plain[b]:
+            a, b = b, a
+        both = around(a) & around(b)
+        if a == b or len(both) != 2 or np.linalg.norm(points[a] - points[b]) > SPECK * (4 if plain[b] else 1):
+            continue
+        near = [set(three[list(around(v))].ravel().tolist()) - {a, b} for v in (a, b)]
+        rest = list(around(b) - both)
+        new = np.where(three[rest] == b, a, three[rest])
+        was, will = (np.cross(points[q[:, 1]] - points[q[:, 0]], points[q[:, 2]] - points[q[:, 0]]) for q in (three[rest], new))
+        if len(near[0] & near[1]) != 2 or ((was * will).sum(1) <= 0)[heights(points[three[rest]]) > SPECK].any():
+            continue
+        three[rest] = new
+        gone |= both
+        for v in near[0] & near[1]:
+            at[v] = around(v) - both
+        at[a] = (around(a) | around(b)) - both
+        now[b] = a
+    kept = np.setdiff1d(np.arange(len(three)), list(gone))
+    return three[kept], of[kept]
 
 
 def without_slivers(points, three, of):
@@ -995,8 +1060,8 @@ def shading_from(whole, cut, skin):
 
 # The furthest a smooth surface's shading turns from its own faces, in degrees: the shells' edges are left sharp from here up (load_shell).
 SHADING_TURN = 50
-# How high a face is that's no height at all.
-SLIVER = 0.0001
+# How high a face is that's no height at all, and how long an edge is that's no length.
+SLIVER, SPECK = 0.0001, 0.00005
 # How many of a shell's faces may be shaded worse than that.
 FOLDED = 10
 
@@ -1024,6 +1089,8 @@ LEAF_CHAMFER = 0.006
 LEAF_BACK = 0.004
 # The gap between a pair of leaves, filled with the rubber of their meeting edges.
 LEAF_GAP = 0.008
+# How far one turns at an edge of it.
+LEAF_EDGE = math.radians(25)
 
 
 def slab(name, x0, x1, lo, hi, r, proud, place, material, back=LEAF_BACK):
@@ -1034,10 +1101,11 @@ def slab(name, x0, x1, lo, hi, r, proud, place, material, back=LEAF_BACK):
 
     def rows(inset):
         # Up the leaf: round its bottom corners, up its sides, round its top ones.
-        a, b, c, d, q = x0 + inset, x1 - inset, lo + inset, hi - inset, max(0.0015, r - inset)
-        arc = [(q - q * math.cos(t), q - q * math.sin(t)) for t in (math.radians(90 * i / 16) for i in range(17))]
+        a, b, c, d = x0 + inset, x1 - inset, lo + inset, hi - inset
+        q = min(max(0.0015, r - inset), (b - a) / 2.1)
+        arc = [(q - q * math.cos(t), q - q * math.sin(t)) for t in (math.radians(90 * i / 24) for i in range(25))]
         out = [(a + dx, b - dx, c + dy) for dy, dx in arc]
-        n = max(2, int((hi - lo) / (0.01 if FEATURES["leaf"] else 0.03)))
+        n = max(2, int((hi - lo) / (0.0065 if FEATURES["leaf"] else 0.03)))
         out += [(a, b, c + q + (d - c - 2 * q) * i / n) for i in range(1, n)]
         out += [(a + dx, b - dx, d - dy) for dy, dx in reversed(arc)]
         return out
@@ -1055,7 +1123,7 @@ def slab(name, x0, x1, lo, hi, r, proud, place, material, back=LEAF_BACK):
         m = len(a)
         faces += [(a[i], a[(i + 1) % m], b[(i + 1) % m], b[i]) for i in range(m)]
     obj = mesh_from(name, verts, faces, [material])
-    obj.data.set_sharp_from_angle(angle=math.radians(35))
+    obj.data.set_sharp_from_angle(angle=LEAF_EDGE)
     return link(obj)
 
 
@@ -1078,20 +1146,23 @@ def hung_door(k, door, p, cutters):
     rubber = door.get("rubber") or {}
     trail, meet = rubber.get("trailing", 0.0), rubber.get("meeting", 0.0)
     pair = door["leaves"] == 2
+    # As round as the rubber at its edges.
+    edges = [(w - CLEAR) / 2 if w else r for w in (trail if pair else rubber.get("leading", trail), trail)]
     spans = [(door["x"] - half, door["x"] - LEAF_GAP / 2, -1), (door["x"] + LEAF_GAP / 2, door["x"] + half, 1)] if pair else [(door["x"] - half, door["x"] + half, 0)]
     glazed = []
     for side in (-1, 1):
         place = surface(side)
-        # The body's cut once, for all of it.
-        room = let_in(slab("room", door["x"] - half, door["x"] + half, door["lo"], door["hi"], r, stand, place, p.rubber, back), cutters)
+        square = square_to_leaf(side) if own else place
+        # The body's cut once, for all of it, as far out as its face.
+        room = let_in(slab("room", door["x"] - half, door["x"] + half, door["lo"], door["hi"], min(r, *edges), stand + LEAF_CHAMFER, square, p.rubber, back), cutters)
         bpy.data.objects.remove(room, do_unlink=True)
         for i, (x0, x1, dirn) in enumerate(spans):
             # Which of the leaf's edges trail (slide away from the opening) and which meet its pair.
             left, right = (trail, meet) if dirn < 0 else (meet, trail) if dirn > 0 else (rubber.get("leading", trail), trail)
-            leaf = slab(f"leaf{k}{i}", x0 + left, x1 - right, door["lo"], door["hi"], r, stand, place, p.body, back)
+            leaf = slab(f"leaf{k}{i}", x0 + left, x1 - right, door["lo"], door["hi"], r, stand, square, p.body, back)
             for a, b in ((x0, x0 + left - CLEAR), (x1 - right + CLEAR, x1)):
                 if b > a:
-                    slab(f"leaf rubber{k}{i}", a, b, door["lo"], door["hi"], min(r, (b - a) / 2), stand - 0.003, place, p.rubber, back)
+                    slab(f"leaf rubber{k}{i}", a, b, door["lo"], door["hi"], min(r, (b - a) / 2), stand - 0.003, square, p.rubber, back)
             cuts = bpy.data.collections.new(f"leaf cuts{k}{i}")
             bpy.context.scene.collection.children.link(cuts)
             for j, pane in enumerate(FEATURES["panes"]):
@@ -1113,8 +1184,10 @@ def hung_door(k, door, p, cutters):
                 bar(f"door button face{k}{i}", [place(at, -stand - 0.008 - CLEAR), place(at, -stand - 0.011)], b["r"] * 0.62, p.black, sides=32)
         if pair:
             # The rubber the pair closes on, just inside their faces.
-            slab(f"leaf seal{k}", door["x"] - LEAF_GAP / 2 + CLEAR, door["x"] + LEAF_GAP / 2 - CLEAR, door["lo"] + 0.004, door["hi"] - 0.004, 0.002, stand - 0.012, place, p.rubber, back)
+            slab(f"leaf seal{k}", door["x"] - LEAF_GAP / 2 + CLEAR, door["x"] + LEAF_GAP / 2 - CLEAR, door["lo"] + 0.004, door["hi"] - 0.004, 0.002, stand - 0.012, square, p.rubber, back)
     fitted.baked(glazed)
+    for leaf in glazed:
+        fitted.evened(leaf, LEAF_EDGE)
 
 
 def set_door(k, door, p, cuts):
