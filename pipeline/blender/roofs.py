@@ -136,20 +136,31 @@ class Roof:
         bpy.data.objects.remove(roof, do_unlink=True)
         return obj and self.b.put(obj, whole=whole)
 
+    def free(self, x0, x1, y0, y1, up):
+        """From where to where something as high as `up` stands clear of the roof: its ends aren't in the back of the nose."""
+        low = lambda x: all(self.b.roof(x, y0 + (y1 - y0) * k / 4) < up - min(0.09, (up - H["cantrail"]) / 3) for k in range(5))
+        a, b = x0, x1
+        while a < x0 + 0.5 * (x1 - x0) and not low(a + 0.005):
+            a += 0.02
+        while b > x1 - 0.4 * (x1 - x0) and not low(b - 0.005):
+            b -= 0.02
+        return a, b
+
     def ground(self, s):
         """The roof under something as it is there, and smooth."""
         x0, x1, y0, y1 = s.lo[0] - 0.05, s.hi[0] + 0.05, s.lo[1] - 0.05, s.hi[1] + 0.05
-        nx, ny = max(4, math.ceil((x1 - x0) / 0.06)), max(4, math.ceil((y1 - y0) / 0.04))
-        xs, ys = np.linspace(x0, x1, nx + 1), np.linspace(y0, y1, ny + 1)
-        up = np.array([[self.b.roof(x, y) for y in ys] for x in xs])
+        nx, ny = (max(4, math.ceil(far / 0.03)) for far in (x1 - x0, y1 - y0))
         # Off the body's end or over its side there's none.
         low = s.lo[2] - 0.05
-        up[up < low] = low
-        for _ in range(3):
-            # Never below what it was.
+        fine = np.array([[max(low, self.b.roof(x, y)) for y in np.linspace(y0, y1, 2 * ny + 1)] for x in np.linspace(x0, x1, 2 * nx + 1)])
+        # As high as the highest near each place, and evened out, but never below that.
+        pad = np.pad(fine, 1, mode="edge")
+        most = np.max([pad[i : i + fine.shape[0], j : j + fine.shape[1]] for i in range(3) for j in range(3)], axis=0)
+        xs, ys, up = np.linspace(x0, x1, nx + 1), np.linspace(y0, y1, ny + 1), most[::2, ::2]
+        for _ in range(8):
             pad = np.pad(up, 1, mode="edge")
-            up = np.maximum(up, (pad[:-2, 1:-1] + pad[2:, 1:-1] + pad[1:-1, :-2] + pad[1:-1, 2:] + 2 * up) / 6)
-        up += 0.004
+            up = np.maximum(up, (pad[:-2, 1:-1] + pad[2:, 1:-1] + pad[1:-1, :-2] + pad[1:-1, 2:]) / 4)
+        up = up + 0.004
         foot = low - 0.3
         loops = [[(x, y, z) for y, z in zip(ys, row)] + [(x, y1, foot), (x, y0, foot)] for x, row in zip(xs, up)]
         return lofted("ground", loops, [self.p.kit])
@@ -233,7 +244,8 @@ class Roof:
                 self.put(on_roof("roof plate", x0, x1, lo, hi, top, item["h"], paint), single)
             else:
                 foot = min(roof_height(lo, top), roof_height(hi, top)) - 0.04
-                self.put(frustum("roof block", x0, x1, lo, hi, foot, top + item["h"], item.get("lean", 0.03), paint, bevel=0.015, sides=min(0.06, item.get("lean", 0.03)), ends=item.get("ends")), single)
+                a, b = self.free(x0, x1, lo, hi, top + item["h"])
+                self.put(frustum("roof block", a, b, lo, hi, foot, top + item["h"], item.get("lean", 0.03), paint, bevel=0.015, sides=min(0.06, item.get("lean", 0.03)), ends=item.get("ends")), single)
 
     def wire(self, x0, x1, z, top, up):
         """A cable along the roof, on insulators."""

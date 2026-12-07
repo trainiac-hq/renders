@@ -63,29 +63,40 @@ class Built:
         if body and obj:
             # As it was, for what's cut to it: its face on the body is where theirs will be.
             whole = whole or bpy.data.objects.new("whole", baked(obj))
-            name, spare = obj.name.split(".")[0], link(obj.copy())
-            obj = swept(fit(obj, *(fat.obj for fat in body)))
-            if obj and (faults(obj.data) != (0, 0) or any(Shape(obj).tree.overlap(own.tree) for own, fat in self.bodies if fat in body)):
-                other = swept(fit(spare, *(fat.whole for fat in body)))
-                wrong = lambda o: (faults(o.data), sum(len(Shape(o).tree.overlap(own.tree)) for own, fat in self.bodies if fat in body))
-                if other and wrong(other) < wrong(obj):
-                    obj, other = other, obj
-                spare = other
-            if spare:
-                bpy.data.objects.remove(spare, do_unlink=True)
-            if obj:
-                obj.name = name
+            obj = self._off(obj, body)
         if obj:
             self.add(obj)
             self.shapes[-1].whole = whole or obj
         return obj
+
+    def _off(self, obj, body):
+        """Cuts a part to end at the body: a little further off it, or off what it was before anything was cut out of it, where that doesn't come out clean."""
+        name, best, least = obj.name.split(".")[0], None, None
+        own = [o for o, fat in self.bodies if fat in body]
+        for clear in (0.0, 0.0012, 0.003, 0.006):
+            for kind in ("obj", "whole"):
+                made = swept(fit(link(obj.copy()), *(getattr(fat, kind) for fat in body), clear=clear))
+                s = made and Shape(made)
+                wrong = (faults(made.data), sum(len(s.tree.overlap(o.tree)) for o in own), ragged(s)) if made else ((0, 0), 0, False)
+                if least is None or wrong < least:
+                    best, least, made = made, wrong, best
+                if made:
+                    bpy.data.objects.remove(made, do_unlink=True)
+                if least == ((0, 0), 0, False):
+                    break
+            if least[:2] == ((0, 0), 0):
+                break
+        bpy.data.objects.remove(obj, do_unlink=True)
+        if best:
+            best.name = name
+        return best
 
     def settle(self, obj):
         """Adds a part that's already in place, without what of it would be in the body."""
         shape = Shape(obj)
         hit = [fat for _, fat in self.bodies if shape.near(fat) and shape.tree.overlap(fat.tree)]
         if hit:
-            obj = swept(fit(obj, *(fat.obj for fat in hit)))
+            obj = self._off(obj, hit)
             shape = obj and Shape(obj)
         if obj:
             self.shapes.append(shape)
@@ -101,6 +112,12 @@ class Built:
     def roof(self, x, y):
         """How high the body's top is at a place, or nothing if there's none."""
         hits = [h[0].z for h in (own.tree.ray_cast(Vector((x, y, 9)), Vector((0, 0, -1))) for own, _ in self.bodies if own.lo[0] < x < own.hi[0]) if h[0] is not None]
+        return max(hits, default=0.0)
+
+    def side(self, x0, x1, z0, z1):
+        """How far out the body's side is at most between two places along it and two heights, or nothing if there's none of it there."""
+        spots = [(x0 + (x1 - x0) * i / 8, z0 + (z1 - z0) * j / 5) for i in range(9) for j in range(6)]
+        hits = [h[0].y for x, z in spots for h in (own.tree.ray_cast(Vector((x, 4, z)), Vector((0, -1, 0)), 4) for own, _ in self.bodies if own.lo[0] < x < own.hi[0]) if h[0] is not None]
         return max(hits, default=0.0)
 
     def floor(self, x, y):
@@ -155,6 +172,15 @@ class Built:
         return out
 
 
+    def try_(self, kinds, clear=0.0):
+        """Puts the first of several in place that doesn't come out ragged, or the last."""
+        for k, make in enumerate(kinds):
+            obj = self.put(make(), clear=clear)
+            if not obj or not ragged(self.shapes[-1]) or k == len(kinds) - 1:
+                return obj
+            self.shapes.pop()
+            bpy.data.objects.remove(obj, do_unlink=True)
+
     def _brace(self, name, a, b, node, other, material):
         """Puts a stay between two parts: thinner, or a little way along, where it would come out ragged."""
         for thin, along in ((1, 0), (0.75, 0), (1, 0.012), (1, -0.012), (0.6, 0.02), (0.6, -0.02), (0.5, 0.0)):
@@ -182,7 +208,7 @@ class Web:
     """What touches what: each piece of every part, and which of them are joined, all the way to what holds them."""
 
     def __init__(self, built, root):
-        self.nodes, self.up, self.held = [], [], set()
+        self.nodes, self.up, self.held, self.bodies = [], [], set(), [own for own, _ in built.bodies]
         for own, _ in built.bodies:
             self.held.add(self.take(own)[0])
         for s in built.shapes:
@@ -237,7 +263,9 @@ class Web:
             best = None
             for s, pts, lo1, hi1, *_ in lot:
                 for t, qts, lo2, hi2, *_ in fixed:
-                    far = best[0] if best else reach
+                    # What hangs from the body itself rather than from something else that does, unless that's much nearer.
+                    more = 1.0 if t in self.bodies or not self.bodies else 2.5
+                    far = (best[0] if best else reach) / more
                     if (lo1 - far > hi2).any() or (lo2 - far > hi1).any():
                         continue
                     for here, there, flip in ((pts, t, False), (qts, s, True)):
@@ -245,11 +273,11 @@ class Web:
                             if half and p[1] < 0:
                                 continue
                             at, _, _, d = there.tree.find_nearest(Vector(p), far)
-                            if at is None or best and d >= best[0] or half and at.y < 0:
+                            if at is None or best and d * more >= best[0] or half and at.y < 0:
                                 continue
                             mine = at if flip else Vector(p)
                             if a - 1e-6 <= mine.x <= b + 1e-6:
-                                best = (d, mine, Vector(p) if flip else at, (s, pts, lo1, hi1), (t, qts, lo2, hi2))
+                                best = (d * more, mine, Vector(p) if flip else at, (s, pts, lo1, hi1), (t, qts, lo2, hi2))
                                 far = d
             if best:
                 out.append(best[1:])
@@ -257,7 +285,7 @@ class Web:
 
 
 def ragged(s):
-    """Whether a part that's been cut has an edge that goes in and out, and in and out again."""
+    """Whether a part that's been cut came out ragged: with an edge that goes in and out, and in and out again, or a curve that's all corners."""
     v, f = s.v, s.f
     n = np.cross(v[f[:, 1]] - v[f[:, 0]], v[f[:, 2]] - v[f[:, 0]])
     n /= np.maximum(np.linalg.norm(n, axis=1), 1e-15)[:, None]
@@ -269,11 +297,11 @@ def ragged(s):
     for a, b in sharp:
         near.setdefault(a, []).append(b)
         near.setdefault(b, []).append(a)
-    teeth = set()
+    teeth, corners = set(), set()
     for a, b in sharp:
         y = v[b] - v[a]
         long = np.linalg.norm(y)
-        if not 0.0015 < long < 0.085:
+        if long < 0.0015 or len(near[a]) > 5 or len(near[b]) > 5:
             continue
         for p in near[a]:
             for q in near[b]:
@@ -282,17 +310,20 @@ def ragged(s):
                 x, z = v[a] - v[p], v[q] - v[b]
                 c, d = np.cross(x, y), np.cross(y, z)
                 lx, lz, lc, ld = (np.linalg.norm(w) for w in (x, z, c, d))
-                if min(lx, lz) < 1e-6 or min(lc, ld) < 1e-12 or abs(c @ d) < 0.88 * lc * ld or c @ d > 0:
+                # The way on, in the same plane.
+                if min(lx, lz) < 1e-6 or min(lc, ld) < 1e-12 or abs(c @ d) < 0.88 * lc * ld:
                     continue
                 tx, tz = np.arctan2(lc, x @ y), np.arctan2(ld, z @ y)
-                if min(tx, tz) > 0.38 and long * min(lc / lx, ld / lz) / long > 0.002:
+                if c @ d < 0 and long < 0.085 and min(tx, tz) > 0.38 and min(lc / lx, ld / lz) > 0.002:
                     teeth.add((a, b))
+                if c @ d > 0 and 0.11 < min(tx, tz) and max(tx, tz) < 0.87 and 0.48 < tx / tz < 2.1 and long * (tx + tz) / 16 > 0.0023:
+                    corners.add((a, b))
     at = {}
     for e in teeth:
         for w in e:
             at.setdefault(w, set()).add(e)
     # A step is one tooth, and a saw has three together.
-    return any(len(es) > 1 and any(len(at[w] - es) for e in es for w in e) for es in at.values())
+    return len(corners) > 2 or any(len(es) > 2 or len(es) > 1 and any(len(at[w] - es) for e in es for w in e) for es in at.values())
 
 
 def _bracket(name, a, b, node, other, material, thin=1.0, along=0.0):
