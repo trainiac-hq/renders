@@ -649,6 +649,13 @@ def alike(outlines):
     return out
 
 
+def lone(obj, line, outlines):
+    """Says so if a part of the front that's on one side has none like it on the other; `line` is its outline, of these."""
+    z0, z1, *ys = bounds(line)
+    if not any(math.dist(bounds(other), (-z1, -z0, *ys)) < 0.005 for other in outlines):
+        obj["one side"] = True
+
+
 def glazing(p, cuts):
     """The windows in the sides. A hung door's panes are set in its leaves instead."""
     frame = p.named(f"paint:{FEATURES['frame']['color']}") if FEATURES["frame"] else p.rubber
@@ -1226,10 +1233,7 @@ def front_details(face, p, collection):
         cut = cutter_grid if round_it and place is on_face else cutter
         cut(f"screen{k}", screen, place, PANE_DEPTH, p.glass, p.rubber if GASKET else p.black, cuts)
         if GASKET:
-            seal = gasket(f"screen gasket{k}", screen, place, p.rubber, radius=0.013)
-            z0, z1, *ys = bounds(screen)
-            if not any(math.dist(bounds(other), (-z1, -z0, *ys)) < 0.005 for other in face["screens"]):
-                seal["one side"] = True
+            lone(gasket(f"screen gasket{k}", screen, place, p.rubber, radius=0.013), screen, face["screens"])
     for k, g in enumerate(face.get("grooves") or []):
         place, cuts = target(g)
         groove(f"face groove{k}", g, place, 0.012, 0.012, p.rubber, cuts)
@@ -1244,7 +1248,7 @@ def front_details(face, p, collection):
             cut.material_mode = "TRANSFER"
     # Grilles on a flat face: a perforated panel just proud of the paint.
     for k, gr in enumerate(face.get("grilles") or []):
-        cover(f"face grille{k}", spaced(gr, 0.03), on_face, -0.002, -CLEAR, p.face_grille)
+        lone(cover(f"face grille{k}", spaced(gr, 0.03), on_face, -0.002, -CLEAR, p.face_grille), gr, face["grilles"])
     # Recesses cut back into the face (the coupler's, between the skirts).
     for k, r in enumerate(face.get("recesses") or []):
         cutter(f"recess{k}", r["outline"], on_face, r["depth"], p.black, p.black, collection)
