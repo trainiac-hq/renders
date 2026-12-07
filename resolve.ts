@@ -17,13 +17,14 @@ export function artFor(classCode: string | null, operator: string | null): { art
   const gear = classCode ? GEAR[classCode] : undefined;
   const doorRecess = classCode ? DOORS[classCode] : undefined;
   const coach = classCode ? COACH_SHAPES[classCode] : undefined;
+  const along = classCode ? ALONG.get(classCode) : undefined;
   const { running } = forOperator.next;
   const art = {
     ...forOperator,
     ...(coach && running ? { next: { ...forOperator.next, running: { ...running, shape: coach } } } : {}),
     ...(gear ? { gear: { ...gear, ...forOperator.gear } } : {}),
     ...(doorRecess && forOperator.doorRecess === undefined ? { doorRecess } : {}),
-    ...(classCode && ALONG.has(classCode) ? { along: true } : {}),
+    ...(along ? { along } : {}),
   };
   const own = operator ? liveries[operator] : undefined;
   const livery = own ? (classCode && own[classCode]) || own[art.family] || own.default : neutral;

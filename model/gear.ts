@@ -88,6 +88,8 @@ export type Gear = {
   shoes?: boolean;
   /** Panels carried down the sides between the bogies, hiding what hangs there. */
   skirts?: boolean;
+  /** No bars hang ahead of its leading wheels to push things off the rails. */
+  unguarded?: boolean;
 };
 
 const each = (codes: string, gear: Gear): Record<string, Gear> => Object.fromEntries(codes.split(' ').map((code) => [code, gear]));

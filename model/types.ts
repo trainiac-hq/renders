@@ -58,8 +58,8 @@ export type Face = {
   gangway?: Pt[];
   /** A gangway door set in the face: in a raised rubber surround (the default), or flush, only its seam showing. */
   gangwayMount?: 'surround' | 'flush';
-  /** Openings cut back into a flat face (a coupler pocket between bumper blocks), dark inside, `depth` metres deep. */
-  pockets?: { outline: Pt[]; depth: number }[];
+  /** Openings cut back into a flat face (a coupler pocket between bumper blocks, a doorway), `depth` metres deep, dark inside unless they've a colour (`Part`'s). */
+  pockets?: { outline: Pt[]; depth: number; color?: string }[];
   /**
    * Blocks standing `depth` metres out ahead of the face, black rubber
    * with `ribs` raised ribs across them: anticlimbers either side of a coupler.
@@ -280,7 +280,7 @@ export type RoofItem =
  * the car's front, y up from the rail, z out from the centre line. On both
  * sides unless `sides` says otherwise; `across` runs a box from one side to
  * the other. Its colour is a hex, or a material: 'under', 'black',
- * 'rubber', 'metal', 'bright' (polished), 'glass', 'body'.
+ * 'rubber', 'metal', 'bright' (polished), 'steel' (stainless), 'glass', 'body'.
  */
 export type Part = { color: string; sides?: 'both' | 'near' | 'far' | 'across' } & (
   | { box: readonly [x0: number, x1: number, y0: number, y1: number, z0: number, z1: number]; bevel?: number }
@@ -435,6 +435,8 @@ export type ClassArt = {
   heights: Heights;
   /** Thin joints or creases that run along the bodysides from end to end, broken by the doors: their heights. */
   joints?: readonly number[];
+  /** Where the sides or the roof are pressed into ribs along the car, as stainless steel is: between which heights, how far apart the ribs are, how deep, whether they run on over the doors, and how far they stop short of the leading car's front and of every other end. */
+  flutes?: { lo: number; hi: number; pitch: number; depth?: number; doors?: boolean; short?: readonly [front: number, others: number] }[];
   /**
    * What closes the gap between the cars, where it isn't black bellows: a
    * smooth panel a little inside the sides (with the black `notice` some
@@ -495,8 +497,8 @@ export type ClassArt = {
   doorRecess?: number;
   /** What the rendered art needs that a side view can't say. */
   form?: Form;
-  /** Its seats stand along its sides (model/saloon.ts fills this by class), so that none show through its windows. */
-  along?: boolean;
+  /** Its seats stand along its sides (model/saloon.ts fills this by class), so that none show through its windows: only the poles down its middle, yellow ones or of steel. */
+  along?: 'yellow' | 'steel';
   /** Bogie and coupler types (model/gear.ts); the shared table `GEAR` fills this by class. */
   gear?: Gear;
   /** A snowplough under the front, measured per class (off unless given). */
@@ -693,6 +695,8 @@ export type DoorStripe = { from: number; to: number; lo: number; hi: number; col
 export type Livery = {
   body: string;
   roof: string;
+  /** A car of bare stainless steel: wherever its paint is one of these colours, there's none, and the steel shows, as light or dark as the colour is. */
+  steel?: readonly string[];
   bands?: Band[];
   swooshes?: Swoosh[];
   /** A dark band around the bodyside windows, whatever their height on the class. */

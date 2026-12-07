@@ -1,9 +1,15 @@
 import type { ClassArt } from '../model/types';
 import { tube, type TubeSpec } from './tube';
 import specLRV4 from './LRV4/spec.json';
+import specR160 from './R160/spec.json';
 
 // The trains of San Francisco, New York and Boston. Each is built from its
 // measured spec (classes/<code>/spec.json) as London's are (tube.ts).
 
-/** San Francisco Muni's Siemens LRV4 (classes/LRV4/spec.json). */
-export const classLRV4: ClassArt = tube(specLRV4.model as unknown as TubeSpec, 'other');
+const from = (spec: { model: unknown }): ClassArt => tube(spec.model as TubeSpec, 'other');
+
+/** San Francisco Muni's Siemens LRV4. */
+export const classLRV4 = from(specLRV4);
+
+/** The New York subway's R160. */
+export const classR160 = from(specR160);

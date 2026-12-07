@@ -124,6 +124,8 @@ export const fleet: Record<string, ClassArt> = {
   KISS: runs(electric.kiss, ['CT']),
   // San Francisco Muni's light rail.
   LRV4: runs(america.classLRV4, ['MUNI']),
+  // The New York subway's.
+  R160: runs(america.classR160, ['NYCT']),
   // London's own railways, by the names their stock goes by: the Underground's (LT).
   1972: runs(tube.class1972, ['LT']),
   1973: runs(tube.class1973, ['LT']),

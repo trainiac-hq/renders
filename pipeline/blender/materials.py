@@ -16,7 +16,8 @@ RIPPLE = float(os.environ.get("TRAIN_RIPPLE", "0.003"))
 # A saloon window as it looks by day. Through its dark glass, dimly: the far side's windows, the seats (or the poles,
 # where those stand along the sides) and the ceiling's light. On it: the sky along its top, and a slant of light.
 DARK_GLASS, FAR_WINDOW = (0.028, 0.032, 0.038, 1), (0.045, 0.050, 0.056, 1)
-FAR_SEAT, NEAR_SEAT, POLE = (0.024, 0.027, 0.033, 1), (0.019, 0.022, 0.028, 1), (0.070, 0.054, 0.024, 1)
+FAR_SEAT, NEAR_SEAT = (0.024, 0.027, 0.033, 1), (0.019, 0.022, 0.028, 1)
+POLES = {"yellow": (0.070, 0.054, 0.024, 1), "steel": (0.060, 0.063, 0.066, 1)}
 WARM, SKY, GLINT = (0.030, 0.021, 0.011, 1), (0.064, 0.079, 0.097, 1), (0.012, 0.015, 0.019, 1)
 # How much of what's inside shows.
 INSIDE = float(os.environ.get("TRAIN_INSIDE", "1.0"))
@@ -64,6 +65,44 @@ def albedo_of(g, colour):
         colour = rgb.outputs[0]
     n = g.node("NodeReroute", name="albedo", label="albedo")
     g.link(colour, n.inputs[0])
+
+
+# How bare steel looks: how much of a mirror it is, how dull, and how much duller it is along the car than up it.
+STEEL_METAL = float(os.environ.get("TRAIN_STEEL_METAL", "0.6"))
+STEEL_ROUGH = float(os.environ.get("TRAIN_STEEL_ROUGH", "0.34"))
+
+
+def steel_shader(g, colour, z, height=None):
+    """Brushed stainless steel: it mirrors what's round it dimly, smeared up
+    and down since its grain runs along the car, and each sheet of it a
+    little its own way. `height` is how far out it's pressed, for its ribs."""
+    base, dirt = weathered(g, colour, z, 0.7)
+    grain = g.noise(26.0, stretch=(40.0, 1.0, 1.0), detail=3)
+    sheet = g.noise(0.5, stretch=(1.0, 1.0, 2.5), detail=1)
+    base = g.mix(base, (0.0, 0.0, 0.0, 1), g.math("MULTIPLY", grain, 0.10))
+    rough = g.math("ADD", STEEL_ROUGH, g.math("ADD", g.math("MULTIPLY", g.math("SUBTRACT", grain, 0.5), 0.16), g.math("MULTIPLY", g.math("SUBTRACT", sheet, 0.5), 0.12)))
+    rough = g.math("ADD", rough, g.math("MULTIPLY", dirt, 0.2), clamp=True)
+    brushed = g.node("ShaderNodeBump")
+    brushed.inputs["Strength"].default_value = 0.25
+    brushed.inputs["Distance"].default_value = 0.0006
+    g.link(grain, brushed.inputs["Height"])
+    normal = brushed.outputs["Normal"]
+    if height is not None:
+        ribs = g.node("ShaderNodeBump")
+        ribs.inputs["Strength"].default_value = 1.0
+        ribs.inputs["Distance"].default_value = SCENE["steel"]["ribs"]
+        g.link(height, ribs.inputs["Height"])
+        g.link(normal, ribs.inputs["Normal"])
+        normal = ribs.outputs["Normal"]
+    return principled(g, **{"Base Color": base, "Metallic": STEEL_METAL, "Roughness": rough, "Specular IOR Level": 0.5, "Normal": normal})
+
+
+def steel(name, colour):
+    """Bare steel by itself, for what's made of it but isn't the body."""
+    m, g = new_material(name)
+    albedo_of(g, colour)
+    output(g, steel_shader(g, colour, g.position()["Z"]).outputs[0])
+    return m
 
 
 def body(head_on=False):
@@ -149,6 +188,18 @@ def body(head_on=False):
     normal_out = bump.outputs["Normal"]
 
     paint = principled(g, **{"Base Color": colour, "Roughness": rough, "Specular IOR Level": 0.2, "Normal": normal_out, **lacquer(g, dirt)})
+    if SCENE.get("steel"):
+        # Where the body's colour is its steel's, there's no paint on it.
+        ss = image(g, "side-steel.png", side_uv)
+        bare = g.mixf(ss[0], image(g, "front-steel.png", front_uv)[0], w)
+        for over in (panel, dark, lamp, gangway):
+            bare = g.math("MULTIPLY", bare, g.math("SUBTRACT", 1.0, over))
+        metal = steel_shader(g, unweathered, pos["Z"], g.math("MULTIPLY", ss[1], g.math("SUBTRACT", 1.0, w)))
+        both = g.node("ShaderNodeMixShader")
+        g.link(bare, both.inputs[0])
+        g.link(paint.outputs[0], both.inputs[1])
+        g.link(metal.outputs[0], both.inputs[2])
+        paint = both
     # Painted-on glass, for flush glazing the model doesn't cut: on a long
     # nose's windscreen, say.
     glass = glass_shader(g, normal_out)
@@ -303,7 +354,7 @@ def saloon(g):
         # The poles people hold, down the middle.
         x, _ = sight(half)
         f = g.math("ABSOLUTE", g.math("SUBTRACT", g.math("FRACT", g.math("DIVIDE", x, 1.45)), 0.5))
-        shown.append((POLE, g.math("SUBTRACT", 1.0, g.smoothstep(f, 0.010, 0.020))))
+        shown.append((POLES[SCENE["along"]], g.math("SUBTRACT", 1.0, g.smoothstep(f, 0.010, 0.020))))
     else:
         shown += [(FAR_SEAT, seats(2.15, 0.3, 0.46)), (NEAR_SEAT, seats(0.35, 0.0, 0.42))]
     colour = DARK_GLASS
@@ -536,6 +587,7 @@ class Palette:
         self.surround = plain("surround", srgb(c["dark"]), roughness=0.45)
         self.tail_lamp = tail_lamp("tail lamp lens")
         self.steel_bright = plain("handrail", (0.7, 0.71, 0.72, 1), roughness=0.25, metallic=1.0)
+        self.steel = steel("steel", srgb("#B7B9BB"))
         self.white = plain("white lettering", (0.9, 0.9, 0.9, 1), roughness=0.4)
         self.seam = plain("seam", srgb("#1C1A17"), roughness=0.8)
         # An unlit LED tail lamp behind its frosted cover: pale, faintly pink.

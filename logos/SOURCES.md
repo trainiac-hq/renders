@@ -109,6 +109,7 @@ London's are left off by `TFL_MARKS` in `liveries/tfl.ts`.
 | ME-bike.svg | the bicycle sign on the 777 | drawn by us |
 | MUNI-dest.svg, MUNI-do-not-pass.svg, MUNI-door.svg | the LRV4's destination in dots, the warning over its bumper, and the shapes on its doors' glass | drawn by us, the warning in Inter outlines |
 | MUNI-2138B.svg | 2138's number over its windscreen | Inter outlines |
+| NYCT-*.svg | the number plates of New York's subway cars | Inter outlines on a plate drawn by us |
 | SE-city-beam.svg | CITY BEAM and its skyline as the 707 carries them | drawn by us |
 | SE-javelin.svg, SE-runner.svg | the 395's Javelin lettering and athlete | drawn by us |
 | SN-first.svg | "First class" as the 377 and 171 carry it | Inter outlines |
@@ -122,5 +123,6 @@ London's are left off by `TFL_MARKS` in `liveries/tfl.ts`.
 | TM-roundel.svg | the trams' roundel with TRAMS on its bar, as on 2545 and 2552 | drawn by us |
 | TM-no-*.svg | the trams' numbers | drawn by us |
 | TM-dest-*.svg, TM-side-*.svg | the trams' destinations in dots, likewise | drawn by us |
+| US-flag.svg | the flag on New York's subway cars | drawn by us |
 | VT-1.svg | the 1 in its ring by Avanti's first class windows | drawn by us |
 | XC-web.svg | crosscountrytrains.co.uk | Inter outlines |

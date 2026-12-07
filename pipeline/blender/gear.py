@@ -974,7 +974,8 @@ def build(p):
     collecting = [x for x, on in zip(SCENE["bogies"], SCENE.get("shoegear") or []) if on]
     if collecting:
         repeat(lambda: collector_beam(p), collecting)
-    lifeguards(p, SCENE["bogies"][0] - SCENE["wheelbase"] / 2 - SCENE["wheel"] / 2 - 0.32)
+    if not gear.get("unguarded"):
+        lifeguards(p, SCENE["bogies"][0] - SCENE["wheelbase"] / 2 - SCENE["wheel"] / 2 - 0.32)
     underframe(p)
     made = [o for o in bpy.data.objects if o not in before]
     roof(p)

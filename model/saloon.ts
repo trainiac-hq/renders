@@ -1,6 +1,10 @@
 /**
  * Classes whose seats stand along their sides, backs to the windows: from
- * outside one sees clean across the train over them. Everyone else's stand
- * across it, and their backs show over the windows' sills.
+ * outside one sees clean across the train over them, but for the poles people
+ * hold. Everyone else's stand across it, and their backs show over the
+ * windows' sills.
  */
-export const ALONG: ReadonlySet<string> = new Set(['345', '378', '484', '710', '1972', '1973', '1992', '1992WC', '1995', '1996', '2009', '2024', 'S7', 'B23', 'LRV4']);
+const YELLOW_POLES = ['345', '378', '484', '710', '1972', '1973', '1992', '1992WC', '1995', '1996', '2009', '2024', 'S7', 'B23', 'LRV4'];
+const STEEL_POLES = ['R160'];
+
+export const ALONG: ReadonlyMap<string, 'yellow' | 'steel'> = new Map([...YELLOW_POLES.map((code) => [code, 'yellow'] as const), ...STEEL_POLES.map((code) => [code, 'steel'] as const)]);

@@ -7,6 +7,8 @@ type Shape = { points: number[][]; color: string; car?: CarName; layer?: 'under'
 export type DrawnSpec = {
   model: { heights: { bottom: number; cantrail: number; roof: number }; cab: { length: number }; next: { length: number }; more?: { length: number }[] };
   livery: Record<'body' | 'roof' | 'under' | 'doors' | 'face' | 'surround', string> & {
+    steel?: string[];
+    glass?: string;
     /** Where the roof's own colour starts, over the body's, and that colour. */
     roofTop?: (number | string)[];
     shapes: Shape[];
@@ -30,6 +32,8 @@ export function drawn({ model: m, livery: l }: DrawnSpec): Livery {
   return {
     body: l.body,
     roof: l.roof,
+    ...(l.steel ? { steel: l.steel } : {}),
+    ...(l.glass ? { glass: l.glass } : {}),
     under: l.under,
     doors: l.doors,
     face: l.face,

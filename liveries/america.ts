@@ -1,5 +1,6 @@
 import type { Branding, Livery } from '../model/types';
 import specLRV4 from '../classes/LRV4/spec.json';
+import specR160 from '../classes/R160/spec.json';
 import { drawn, type DrawnSpec } from './drawn';
 
 // America's railways, each by letters of its own that no British operator
@@ -17,3 +18,6 @@ const worn = (spec: Spec): Livery => ({
 
 /** San Francisco Muni. */
 export const MUNI: Record<string, Livery> = { LRV4: worn(specLRV4) };
+
+/** New York City Subway. */
+export const NYCT: Record<string, Livery> = { R160: worn(specR160) };

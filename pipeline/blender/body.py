@@ -1047,7 +1047,9 @@ def front_details(face, p, collection):
 
     # Pockets cut back into the face: a coupler's opening between bumper blocks.
     for k, pocket in enumerate(face.get("pockets") or []):
-        cutter(f"pocket{k}", pocket["outline"], on_front, pocket["depth"], p.recess, p.recess, collection)
+        colour = pocket.get("color")
+        inside = p.steel if colour == "steel" else p.named(f"paint:{colour}") if colour else p.recess
+        cutter(f"pocket{k}", pocket["outline"], on_front, pocket["depth"], inside, inside, collection)
 
     # Blocks standing out ahead of the face, ribbed across: anticlimbers.
     for k, block in enumerate(face.get("blocks") or []):

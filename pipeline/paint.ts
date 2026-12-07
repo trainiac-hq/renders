@@ -519,7 +519,31 @@ export function paint(art: ClassArt, form: Form, livery: Livery): Textures {
     if (bad.length && process.env.TRAIN_STRICT !== '0') throw new Error(`corner paint: ${bad.join('; ')}`);
   }
 
+  // Bare steel, wherever what's painted is its colour; and in the side's other channel how far out its ribs stand.
+  const steel = livery.steel;
+  const steelFiles: Record<string, Uint8Array> = steel
+    ? {
+        'side-steel.png': pack(side, [bare(sideAlbedo, steel), ribs(), s([])]),
+        'front-steel.png': pack(front, [bare(rasterise(front, frontPaint, livery.face ?? livery.body), steel)]),
+      }
+    : {};
+  function ribs(): Uint8Array {
+    const out = new Uint8Array(side.width * side.height);
+    for (const [car, x0] of cars) {
+      for (const { lo, hi, pitch, doors, short: [front, others] = [art.nose.profile[art.nose.profile.length - 1][0], 0] } of art.flutes ?? []) {
+        const across = doors ? [] : layout.doors.filter((d) => d.x > x0 && d.x < x0 + car.length).sort((a, b) => a.x - b.x);
+        const ends = [x0 + (x0 ? others : front), ...across.flatMap((d) => [d.x - d.w / 2 - 0.06, d.x + d.w / 2 + 0.06]), x0 + car.length - others];
+        for (let j = Math.ceil((side.y1 - hi) * SIDE_PPM); j < (side.y1 - lo) * SIDE_PPM; j++) {
+          const v = Math.round(127.5 * (1 - Math.cos((2 * Math.PI * (side.y1 - (j + 0.5) / SIDE_PPM - lo)) / pitch)));
+          for (let k = 0; k < ends.length; k += 2) out.fill(v, j * side.width + Math.round((ends[k] - side.x0) * SIDE_PPM), j * side.width + Math.round((ends[k + 1] - side.x0) * SIDE_PPM));
+        }
+      }
+    }
+    return out;
+  }
+
   const files: Record<string, Uint8Array> = {
+    ...steelFiles,
     'side-albedo.png': encodePng(side.width, side.height, 3, rgb(sideAlbedo)),
     'side-mat.png': pack(side, [s(glass), s(seams), s(louvres)]),
     'side-nose.png': pack(noseDomain, sideOut),
@@ -529,6 +553,18 @@ export function paint(art: ClassArt, form: Form, livery: Livery): Textures {
     'front-albedo.png': encodePng(front.width, front.height, 4, rasterise(front, frontPaint, 'none')),
   };
   return { side, sideNose: noseDomain, front, files, lightness: lightness(sideAlbedo, side, h, art.cab.length) };
+}
+
+/** Where an image is one of some colours, 255, down to 0 where it's another. */
+function bare(rgba: Uint8Array, colours: readonly string[]): Uint8Array {
+  const want = colours.map((hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)));
+  const out = new Uint8Array(rgba.length / 4);
+  for (let i = 0; i < out.length; i++) {
+    let off = 255;
+    for (const [r, g, b] of want) off = Math.min(off, Math.max(Math.abs(rgba[i * 4] - r), Math.abs(rgba[i * 4 + 1] - g), Math.abs(rgba[i * 4 + 2] - b)));
+    out[i] = Math.round(255 * Math.min(1, Math.max(0, 1 - (off - 2) / 12)));
+  }
+  return out;
 }
 
 /** How light the leading car's side is, 0 for black and 1 for white: the studio lights a dark train more (blender/studio.py `exposure`). */

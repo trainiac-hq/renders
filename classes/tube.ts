@@ -1,7 +1,7 @@
 import type { Car, ClassArt, Door, Face, Form, LampSpot, Part, Pt, RoofItem, Windows } from '../model/types';
 import { sample } from '../model/curve';
 import { peanut, rrect } from '../model/shapes';
-import { mirror } from '../model/spec';
+import { besides, mirror } from '../model/spec';
 import { curvePolyline } from '../pipeline/layout';
 import { densify } from '../pipeline/outline';
 import { noseHalfWidth } from '../pipeline/shell';
@@ -52,7 +52,7 @@ type FaceSpec = {
   grooves?: Shape[];
   lines?: number[][][];
   grilles?: Shape[];
-  pockets?: (Shape & { depth: number })[];
+  pockets?: (Shape & { depth: number; color?: string })[];
   blocks?: (Shape & { depth: number; ribs?: number })[];
   pillar?: { outline: Shape; front: [number, number][] };
   valance?: Face['valance'];
@@ -65,7 +65,7 @@ type FaceSpec = {
   headlamps?: Face['headlamps'];
 };
 
-type CarSpec = Pick<Car, 'gap' | 'cabAt' | 'cutaways' | 'fittings' | 'buttons' | 'handrails' | 'blisters' | 'bare' | 'open' | 'hung' | 'wells' | 'crown'> & {
+type CarSpec = Pick<Car, 'gap' | 'cabAt' | 'cutaways' | 'hoppers' | 'fittings' | 'buttons' | 'handrails' | 'blisters' | 'bare' | 'open' | 'hung' | 'wells' | 'crown'> & {
   length: number;
   doors: (Omit<Door, 'x'> & { x: number })[];
   /** Window glass, [from, to] along the car, or with heights of its own. */
@@ -91,6 +91,10 @@ export type TubeSpec = {
   /** Its two halves share a bogie at the joint. */
   articulated?: boolean;
   floor?: number;
+  flutes?: ClassArt['flutes'];
+  joints?: number[];
+  closure?: ClassArt['closure'];
+  ends?: ClassArt['ends'];
   gear?: ClassArt['gear'];
   cab: CarSpec;
   next: CarSpec;
@@ -173,7 +177,7 @@ function faceOf(f: FaceSpec, across: ReturnType<typeof acrossFace>): Face {
     grooves: all(f.grooves),
     grilles: all(f.grilles),
     lines: (f.lines ?? []).map((l) => across.line(l.map(toPt))),
-    pockets: (f.pockets ?? []).flatMap((k) => outlines(k).map((pts) => ({ outline: u(pts), depth: k.depth }))),
+    pockets: (f.pockets ?? []).flatMap((k) => outlines(k).map((pts) => ({ outline: u(pts), depth: k.depth, ...(k.color ? { color: k.color } : {}) }))),
     blocks: (f.blocks ?? []).flatMap((b) => outlines(b).map((pts) => ({ outline: u(pts), depth: b.depth, ...(b.ribs ? { ribs: b.ribs } : {}) }))),
     ...(f.pillar ? { pillar: { outline: u(outlines(f.pillar.outline)[0]), front: f.pillar.front } } : {}),
     ...(f.valance ? { valance: f.valance } : {}),
@@ -216,6 +220,8 @@ export function tube(m: TubeSpec, family: ClassArt['family']): ClassArt {
     between: m.between,
     ...(m.articulated ? { articulated: true } : {}),
     ...(m.floor !== undefined ? { floor: m.floor } : {}),
+    ...(m.flutes ? { flutes: m.flutes } : {}),
+    ...besides(m),
     ...(m.heroReach ? { heroReach: m.heroReach } : {}),
     ...(m.gear ? { gear: m.gear } : {}),
     cab: carOf(m.cab),
