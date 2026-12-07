@@ -21,6 +21,7 @@ from mathutils.bvhtree import BVHTree
 from mathutils.interpolate import poly_3d_calc
 
 from common import FEATURES, H, NOSE_AT, SCENE, SRC, half_width, leaf_width, leant, nose_x, nose_x_clamped, report, side_z
+from solid import evened
 
 GASKET = FEATURES["glazing"] == "gasket"
 # How far the glass sits below the body's surface.
@@ -351,34 +352,59 @@ def gasket(name, pts, place, material, radius=0.011):
     return link(obj)
 
 
+# An edge that's rounded off is in five flats, and these are how far round it their corners are, in degrees. Each turns too
+# little from the next to be an edge itself, and the first and the last least of all.
+ROUND = (0, 12, 39, 51, 78, 90)
+
+
+def rims(tall, by):
+    """The heights that something `tall` goes up through when its two rims are rounded off by `by`, and how far in it is at each."""
+    foot = [(by * (1 - math.sin(t)), by * (1 - math.cos(t))) for t in (math.radians(t) for t in reversed(ROUND))]
+    return foot + [(tall - up, inset) for up, inset in reversed(foot)]
+
+
+def lofted(name, loops, materials):
+    """A solid through loops of places, one after another, all with as many: closed across the first and the last."""
+    bm = bmesh.new()
+    rings = [[bm.verts.new(q) for q in loop] for loop in loops]
+    n = len(rings[0])
+    for a, b in zip(rings, rings[1:]):
+        for k in range(n):
+            j = (k + 1) % n
+            bm.faces.new((a[k], a[j], b[j], b[k]))
+    bm.faces.new(rings[0][::-1])
+    bm.faces.new(rings[-1])
+    # Where a corner's drawn in to a point, its places are one.
+    bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-6)
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    me = bpy.data.meshes.new(name)
+    bm.to_mesh(me)
+    bm.free()
+    for m in materials:
+        me.materials.append(m)
+    return evened(link(bpy.data.objects.new(name, me)))
+
+
 def cylinder(name, start, end, radius, material, vertices=32):
     """A rod from start to end, its rims eased. Built from data, as `box` is:
     an operator call updates the whole scene."""
     a, b = Vector(start), Vector(end)
     d = b - a
-    me = bpy.data.meshes.new(name)
-    bm = bmesh.new()
-    bmesh.ops.create_cone(bm, cap_ends=True, cap_tris=False, segments=vertices, radius1=radius, radius2=radius, depth=d.length)
-    bm.to_mesh(me)
-    bm.free()
-    me.materials.append(material)
-    me.shade_smooth()
-    me.set_sharp_from_angle(angle=math.radians(40))
-    obj = link(bpy.data.objects.new(name, me))
+    tall, by = d.length, min(radius * 0.25, 0.012, d.length / 3)
+    # As many sides as it takes to look round.
+    sides = max(24, vertices, math.ceil(math.sqrt(2100 * radius)))
+    ring = [(math.cos(t), math.sin(t)) for t in (k / sides * math.tau for k in range(sides))]
+    obj = lofted(name, [[(x * (radius - inset), y * (radius - inset), z - tall / 2) for x, y in ring] for z, inset in rims(tall, by)], [material])
     obj.location = (a + b) / 2
     obj.rotation_mode = "QUATERNION"
     obj.rotation_quaternion = Vector((0, 0, 1)).rotation_difference(d.normalized())
-    bevel = obj.modifiers.new("bevel", "BEVEL")
-    bevel.width = min(radius * 0.25, 0.012, d.length / 3)
-    bevel.segments = 2
-    bevel.limit_method = "ANGLE"
     return obj
 
 
 def sphere(name, centre, radius, material, scale=(1, 1, 1)):
     me = bpy.data.meshes.new(name)
     bm = bmesh.new()
-    bmesh.ops.create_uvsphere(bm, u_segments=32, v_segments=16, radius=radius)
+    bmesh.ops.create_uvsphere(bm, u_segments=48, v_segments=24, radius=radius)
     bm.to_mesh(me)
     bm.free()
     me.materials.append(material)
@@ -398,25 +424,18 @@ def closed(obj):
     return ok
 
 
-def box(name, x0, x1, y0, y1, z0, z1, material, bevel=0.03, segments=3):
+def box(name, x0, x1, y0, y1, z0, z1, material, bevel=0.03):
     """An axis-aligned box in Blender coordinates, its edges rounded."""
     # Built from data, not operators: each operator call updates the whole scene (0.6 s a box).
-    me = bpy.data.meshes.new(name)
-    bm = bmesh.new()
-    bmesh.ops.create_cube(bm, size=1)
-    bmesh.ops.scale(bm, vec=(x1 - x0, y1 - y0, z1 - z0), verts=bm.verts)
-    bm.to_mesh(me)
-    bm.free()
-    obj = link(bpy.data.objects.new(name, me))
+    x, y, z = (abs(b - a) / 2 for a, b in ((x0, x1), (y0, y1), (z0, z1)))
+    by = min(bevel, x / 1.05, y / 1.05, z / 1.05)
+    if by:
+        corners = [(sx, sy, [(math.cos(t), math.sin(t)) for t in (math.radians(t) + turn for t in ROUND)]) for sx, sy, turn in ((1, 1, 0.0), (-1, 1, math.pi / 2), (-1, -1, math.pi), (1, -1, math.pi * 1.5))]
+        loops = [[(sx * (x - by) + c * (by - inset), sy * (y - by) + s * (by - inset), up - z) for sx, sy, arc in corners for c, s in arc] for up, inset in rims(2 * z, by)]
+    else:
+        loops = [[(sx * x, sy * y, up) for sx, sy in ((1, 1), (-1, 1), (-1, -1), (1, -1))] for up in (-z, z)]
+    obj = lofted(name, loops, [material])
     obj.location = ((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2)
-    if bevel:
-        mod = obj.modifiers.new("bevel", "BEVEL")
-        mod.width = min(bevel, (x1 - x0) / 2.1, (y1 - y0) / 2.1, (z1 - z0) / 2.1)
-        mod.segments = segments
-        mod.limit_method = "NONE"
-        mod.harden_normals = True
-    obj.data.materials.append(material)
-    me.shade_smooth()
     return obj
 
 
@@ -1560,7 +1579,7 @@ def typed_coupler(p, kind, x, y):
         box("coupler guard arm", x - 0.42, x - 0.32, -h, -h * 0.4, y - h * 0.6, y + h * 0.6, p.under, bevel=0.02)
     if kind == "tightlock":
         # The electrical head, a grey box with a rounded front, hung below.
-        box("electrical head", x - 0.3, x - 0.06, -0.17, 0.17, y - h - 0.17, y - h + 0.01, p.coupler, bevel=0.05, segments=4)
+        box("electrical head", x - 0.3, x - 0.06, -0.17, 0.17, y - h - 0.17, y - h + 0.01, p.coupler, bevel=0.05)
     if electrical:
         # The electrical head on its slide below.
         box("electrical head", x - 0.36, x - 0.1, -h * 0.9, h * 0.9, y - h - 0.17, y - h - 0.03, p.black, bevel=0.02)

@@ -7,10 +7,14 @@ frame), and what isn't is fitted: it stops at the face of what it stands on."""
 
 import math
 
+import bmesh
 import bpy
+import numpy as np
+from mathutils import Vector
+from mathutils.bvhtree import BVHTree
 
 # An edge that turns more than this is a corner, and less is a curve.
-CORNER = math.radians(35)
+CORNER = math.radians(21)
 
 
 def evened(obj, corner=CORNER):
@@ -18,69 +22,201 @@ def evened(obj, corner=CORNER):
     if obj.type == "MESH":
         obj.data.shade_smooth()
         obj.data.set_sharp_from_angle(angle=corner)
-        even = obj.modifiers.new("even", "WEIGHTED_NORMAL")
-        even.mode, even.weight, even.keep_sharp = "FACE_AREA", 100, True
+        if "even" not in obj.modifiers:
+            even = obj.modifiers.new("even", "WEIGHTED_NORMAL")
+            even.mode, even.weight, even.keep_sharp = "FACE_AREA", 100, True
     return obj
 
 
-def _baked(obj, depsgraph):
+def _bench():
+    """A scene with nothing in it to put things together in: in the train's own, every step would wait for all the rest of it."""
+    scene = bpy.data.scenes.get("bench") or bpy.data.scenes.new("bench")
+    return scene.collection, scene.view_layers[0]
+
+
+def _evaluated(obj):
+    """What an object on the bench comes out as."""
+    _, layer = _bench()
+    layer.update()
+    return bpy.data.meshes.new_from_object(obj.evaluated_get(layer.depsgraph), depsgraph=layer.depsgraph)
+
+
+def baked(obj):
     """Its mesh where it stands, with its modifiers done."""
-    me = bpy.data.meshes.new_from_object(obj.evaluated_get(depsgraph), depsgraph=depsgraph)
-    me.transform(obj.matrix_world)
-    if obj.matrix_world.determinant() < 0:
+    if obj.type == "MESH" and all(m.type == "WEIGHTED_NORMAL" for m in obj.modifiers):
+        me = obj.data.copy()
+    else:
+        bench, _ = _bench()
+        bench.objects.link(obj)
+        me = _evaluated(obj)
+        bench.objects.unlink(obj)
+    stands = obj.matrix_world if obj.parent else obj.matrix_basis
+    me.transform(stands)
+    if stands.determinant() < 0:
         me.flip_normals()
-    for name in ("custom_normal", "sharp_edge", "sharp_face"):
-        if name in me.attributes:
-            me.attributes.remove(me.attributes[name])
+    _unshaded(me)
     return me
 
 
-def _combined(name, first, others, operation):
-    """A new object: `first` with `others` added to it or cut from it."""
-    depsgraph = bpy.context.evaluated_depsgraph_get()
-    stand = []
-    for obj in (first, *others):
-        copy = bpy.data.objects.new(name, _baked(obj, depsgraph))
-        bpy.context.scene.collection.objects.link(copy)
-        stand.append(copy)
-    made = stand[0]
-    for other in stand[1:]:
-        mod = made.modifiers.new("with", "BOOLEAN")
-        mod.operation, mod.object, mod.solver, mod.material_mode = operation, other, "MANIFOLD", "TRANSFER"
-    depsgraph = bpy.context.evaluated_depsgraph_get()
-    me = _baked(made, depsgraph)
-    if others and not len(me.polygons):
-        raise RuntimeError(f"{name}: nothing is left, so one of {[o.name for o in (first, *others)]} isn't a solid")
-    made.modifiers.clear()
-    for copy in stand[1:]:
+def _unshaded(me):
+    for name in ("custom_normal", "sharp_edge", "sharp_face"):
+        if name in me.attributes:
+            me.attributes.remove(me.attributes[name])
+
+
+def triangles(me):
+    """A mesh's corners, and which three of them each of its triangles has."""
+    me.calc_loop_triangles()
+    v, f = np.empty(len(me.vertices) * 3), np.empty(len(me.loop_triangles) * 3, np.int64)
+    me.vertices.foreach_get("co", v)
+    me.loop_triangles.foreach_get("vertices", f)
+    return v.reshape(-1, 3), f.reshape(-1, 3)
+
+
+def volume(v, f):
+    """How much triangles hold between them."""
+    if not len(f):
+        return 0.0
+    at = v.mean(0)
+    a, b, c = (v[f[:, k]] - at for k in range(3))
+    return float(np.einsum("ij,ij->", a, np.cross(b, c)) / 6)
+
+
+def faults(me):
+    """What's wrong with a mesh as a solid, once corners in the same place are one: how many of its edges aren't between two
+    faces that agree which side is out, and how many of its faces go through each other."""
+    v, f = triangles(me)
+    if not len(f):
+        return 1, 0
+    _, first, corner = np.unique(np.round(v, 5), axis=0, return_index=True, return_inverse=True)
+    f = corner.ravel()[f]
+    f = f[(f[:, 0] != f[:, 1]) & (f[:, 1] != f[:, 2]) & (f[:, 2] != f[:, 0])]
+    edges = np.concatenate([f[:, [0, 1]], f[:, [1, 2]], f[:, [2, 0]]])
+    _, ways = np.unique(edges, axis=0, return_counts=True)
+    _, faces = np.unique(np.sort(edges, axis=1), axis=0, return_counts=True)
+    torn = int((ways != 1).sum() + (faces != 2).sum())
+    if torn:
+        return torn, 0
+    tree = BVHTree.FromPolygons(v[first].tolist(), f.tolist())
+    own = f.tolist()
+    return 0, sum(1 for i, j in tree.overlap(tree) if i < j and not set(own[i]) & set(own[j]))
+
+
+# How much fatter what's cut out is made, when a cut came out torn and is tried again: two faces of the parts were in the same place.
+FATTER = (0.0, 2e-4, 4e-4, 7e-4, 1.1e-3, 1.6e-3)
+# How near two of its corners are to be one, the first that leaves it a solid.
+NEAR = (1e-4, 4e-4, 0.0)
+
+
+def _combined(name, first, others, operation, keep):
+    """A mesh: `first` with `others` added to it or cut from it. `keep` keeps what each was made of, or else what a cut lays bare is the first one's own."""
+    bench, _ = _bench()
+    made = bpy.data.objects.new(name, baked(first))
+    bench.objects.link(made)
+    beside = bpy.data.collections.new("beside")
+    bench.children.link(beside)
+    stand = [bpy.data.objects.new(name, baked(o)) for o in others]
+    for copy in stand:
+        beside.objects.link(copy)
+        if not keep:
+            copy.data.polygons.foreach_set("material_index", [0] * len(copy.data.polygons))
+    mod = made.modifiers.new("with", "BOOLEAN")
+    mod.operation, mod.operand_type, mod.collection, mod.solver = operation, "COLLECTION", beside, "MANIFOLD"
+    mod.material_mode = "TRANSFER" if keep else "INDEX"
+    best, least = None, None
+    thin = [_corners(copy.data.vertices) for copy in stand]
+    for by in FATTER:
+        for k, (copy, (at, out)) in enumerate(zip(stand, thin) if by else ()):
+            # Not all by the same, or they'd still be in one another's way.
+            copy.data.vertices.foreach_set("co", (at + out * by * (1 + 0.4 * (k % 5))).ravel())
+            copy.data.update()
+        me = _evaluated(made)
+        if operation != "UNION" and not len(me.polygons):
+            best = me
+            break
+        for near in NEAR:
+            neat = _tidied(me, near)
+            wrong = faults(neat)
+            if least is None or wrong < least:
+                best, least = neat, wrong
+            if wrong == (0, 0):
+                break
+        if least == (0, 0):
+            break
+    for copy in (made, *stand):
+        mesh = copy.data
         bpy.data.objects.remove(copy, do_unlink=True)
-    made.data, made.name = me, name
-    for m in list(first.users_collection):
-        if made.name not in m.objects:
-            m.objects.link(made)
-    return made
+        bpy.data.meshes.remove(mesh)
+    bpy.data.collections.remove(beside)
+    _unshaded(best)
+    best.name = name
+    return best
 
 
-def _gone(objects):
-    for obj in objects:
+def _tidied(me, near):
+    """A mesh without the slivers that a cut leaves along it: corners nearer than that are one."""
+    bm = bmesh.new()
+    bm.from_mesh(me)
+    if near:
+        bmesh.ops.dissolve_degenerate(bm, dist=near, edges=bm.edges)
+        bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=near)
+        bmesh.ops.dissolve_limit(bm, angle_limit=math.radians(0.05), use_dissolve_boundaries=False, verts=bm.verts, edges=bm.edges, delimit={"MATERIAL"})
+    bmesh.ops.triangulate(bm, faces=[f for f in bm.faces if len(f.verts) > 4], quad_method="BEAUTY", ngon_method="BEAUTY")
+    neat = me.copy()
+    bm.to_mesh(neat)
+    bm.free()
+    return neat
+
+
+def _corners(vertices):
+    """Where each of a mesh's corners is, and which way is out."""
+    at, out = np.empty(len(vertices) * 3), np.empty(len(vertices) * 3)
+    vertices.foreach_get("co", at)
+    vertices.foreach_get("normal", out)
+    return at.reshape(-1, 3), out.reshape(-1, 3)
+
+
+def _instead(name, me, of, gone):
+    """An object of a mesh that's already where it stands, in place of others."""
+    made = bpy.data.objects.new("new", me)
+    for c in of.users_collection or (bpy.context.scene.collection,):
+        c.objects.link(made)
+    for key in of.keys():
+        made[key] = of[key]
+    for obj in gone:
         bpy.data.objects.remove(obj, do_unlink=True)
+    made.name = name
+    return made
 
 
 def weld(name, objects):
     """One solid of parts that are fixed to each other: what's inside goes, and each face keeps what it's made of. All of them have to be closed."""
     first, *others = objects
-    made = _combined(name, first, others, "UNION")
-    _gone(objects)
-    return evened(made)
+    if not others:
+        first.name = name
+        return evened(first)
+    me = _combined(name, first, others, "UNION", True)
+    if not len(me.polygons):
+        raise RuntimeError(f"{name}: nothing is left, so one of {[o.name for o in objects]} isn't a solid")
+    return evened(_instead(name, me, first, objects))
 
 
 def fit(obj, *against):
-    """Cuts away what of a part is inside others, so that it ends where it meets them."""
-    name = obj.name
-    made = _combined(name, obj, against, "DIFFERENCE")
-    _gone([obj])
-    made.name = name
-    return evened(made)
+    """Cuts away what of a part is inside others, so that it ends where it meets them. Gives back nothing where all of it was."""
+    name = obj.name.split(".")[0]
+    me = _combined(name, obj, against, "DIFFERENCE", False)
+    if not len(me.polygons):
+        bpy.data.objects.remove(obj, do_unlink=True)
+        return None
+    return evened(_instead(name, me, obj, [obj]))
+
+
+def shared(a, b):
+    """How much of two solids is in the same place, in cubic centimetres."""
+    me = _combined("both", a, [b], "INTERSECT", False)
+    v, f = triangles(me)
+    bpy.data.meshes.remove(me)
+    return abs(volume(v, f)) * 1e6
 
 
 def thick(obj, by, out=1.0):
@@ -88,3 +224,54 @@ def thick(obj, by, out=1.0):
     mod = obj.modifiers.new("thick", "SOLIDIFY")
     mod.thickness, mod.offset, mod.use_even_offset = by, out, False
     return obj
+
+
+class Shape:
+    """Where a part is: its corners and triangles in the world, the box round it, and a tree to find what's near."""
+
+    def __init__(self, obj):
+        me = baked(obj)
+        self.obj = obj
+        self.v, self.f = triangles(me)
+        bpy.data.meshes.remove(me)
+        self.lo, self.hi = self.v.min(0), self.v.max(0)
+        self._tree = self._piece = None
+
+    @property
+    def tree(self):
+        if self._tree is None:
+            self._tree = BVHTree.FromPolygons(self.v.tolist(), self.f.tolist())
+        return self._tree
+
+    @property
+    def piece(self):
+        """Which piece each of its corners is of: one number for each lot that are joined."""
+        if self._piece is None:
+            lab = np.arange(len(self.v))
+            e = np.concatenate([self.f[:, [0, 1]], self.f[:, [1, 2]]])
+            while True:
+                low = np.minimum(lab[e[:, 0]], lab[e[:, 1]])
+                new = lab.copy()
+                np.minimum.at(new, e[:, 0], low)
+                np.minimum.at(new, e[:, 1], low)
+                new = new[new]
+                if (new == lab).all():
+                    break
+                lab = new
+            self._piece = lab
+        return self._piece
+
+    def near(self, other, by=0.0):
+        """Whether the boxes round two parts are within `by` of each other."""
+        return bool((self.lo - by <= other.hi).all() and (other.lo - by <= self.hi).all())
+
+    def holds(self, point):
+        """Whether a place is inside it."""
+        n, at, way = 0, Vector(point), Vector((0.5773, 0.5211, 0.6286)).normalized()
+        for _ in range(64):
+            hit = self.tree.ray_cast(at, way)
+            if hit[0] is None:
+                break
+            n += 1
+            at = hit[0] + way * 1e-5
+        return n % 2 == 1
