@@ -73,22 +73,23 @@ export function section(art: ClassArt, form: Form): Section {
   // The higher of the car's crown and its cab's.
   const crown = form.section && Math.max(form.section[form.section.length - 1][1], form.mask?.section.at(-1)?.[1] ?? 0);
   if (crown !== undefined && Math.abs(crown - art.heights.roof) > 1e-6) throw new Error(`section: its crown is at ${crown} m and the roof at ${art.heights.roof}`);
-  return sectionOf(art.heights, form, form.section, ledgeOf(art.nose.profile));
+  return sectionOf(art, form, form.section);
 }
 
 /** The leading car's section at its nose: its mask's, where it has one. */
 export function noseSection(art: ClassArt, form: Form): Section {
-  return sectionOf(art.heights, form, form.mask?.section ?? form.section, ledgeOf(art.nose.profile));
+  return sectionOf(art, form, form.mask?.section ?? form.section);
 }
 
 type Line = [number, number][];
 
-function sectionOf(h: Heights, form: Form, curve: Pt[] | undefined, step: [number, number] | null = null): Section {
+function sectionOf(art: ClassArt, form: Form, curve: Pt[] | undefined): Section {
+  const h = art.heights;
   let cut: { outline: Line; corners: number[] } | null = null;
   // A car's sections are joined point to point, so they're all cut at the same places along them.
   const made = () => {
     if (cut) return cut;
-    const ledge = form.section || curve ? null : step;
+    const ledge = form.section || curve ? null : ledgeOf(art.nose.profile);
     // Over a well it's pressed down, and turns more sharply.
     const from = h.cantrail - WELL_BAND;
     const turn = CUT.turn * Math.min(1, ((h.well ?? h.roof) - from) / (h.roof - from));
@@ -99,7 +100,15 @@ function sectionOf(h: Heights, form: Form, curve: Pt[] | undefined, step: [numbe
     const others = [form.section, form.mask?.section, form.mask?.rear, form.rim?.section].filter((c, i) => i === 0 || c);
     const own = read(curve);
     const [ys, zs] = [0, 1].map((k) => lookUp(own.along, own.pts.map((p) => p[k])));
-    const half = cutsOf(others.map((c) => (c === curve ? own : read(c)))).map((f): [number, number] => [ys(f), zs(f)]);
+    // And up the sides wherever the nose bends, so that there's a row along the car from each end of that.
+    const { bends, lowest } = noseOf(art, form);
+    const heights = bends.map((y) => (y >= h.bottom + FOOT_BAND || lowest >= h.bottom ? y : h.bottom + ((y - lowest) * FOOT_BAND) / (h.bottom + FOOT_BAND - lowest)));
+    const sides = base.pts.flatMap(([y, z], i) => (z > form.width / 4 ? [{ y, along: base.along[i] }] : []));
+    const rows = heights.flatMap((y) => {
+      const i = sides.findIndex((p, k) => k > 0 && sides[k - 1].y <= y && p.y > y);
+      return i < 0 || y > h.cantrail ? [] : [sides[i - 1].along + ((sides[i].along - sides[i - 1].along) * (y - sides[i - 1].y)) / (sides[i].y - sides[i - 1].y)];
+    });
+    const half = cutsOf(others.map((c) => (c === curve ? own : read(c))), rows).map((f): [number, number] => [ys(f), zs(f)]);
     // Corners in what's upright: on a floor or a roof, a level line would run along it.
     const at = (f: number) => [0, 1].map((k) => lookUp(own.along, own.pts.map((p) => p[k]))(f));
     const upright = (f: number) => {
@@ -292,10 +301,10 @@ function lookUp(keys: number[], values: number[]): (key: number) => number {
   };
 }
 
-/** How far along some lines to cut them all, each as finely as it has to be. */
-function cutsOf(all: Reading[]): number[] {
+/** How far along some lines to cut them all, each as finely as it has to be, and at some other places. */
+function cutsOf(all: Reading[], others: number[]): number[] {
   const STEPS = 8000;
-  const corners = [...new Set(all.flatMap((r) => [...r.corners, ...r.crossings]))].sort((p, q) => p - q);
+  const corners = [...new Set([...all.flatMap((r) => [...r.corners, ...r.crossings]), ...others])].sort((p, q) => p - q);
   const ends = [0, ...corners.filter((c, i) => i === 0 || c - corners[i - 1] > 2 / STEPS), 1];
   const longs = all.map((r) => lookUp(r.along, r.long));
   return [
@@ -618,8 +627,8 @@ function turned({ vertices, quads, tris }: Mesh, car: ShellCar): Mesh {
   };
 }
 
-/** A corner of a car's end: which of the lines out from its middle it's on, how far it may be moved, where it is on the end before that's shaped, where it ends up, and whether it's on the end's edge. */
-type Corner = { line: number; give: number; y: number; z: number; place: (y: number, z: number) => Vec; edge: boolean };
+/** A corner of a car's end: which of the lines out from its middle it's on, how far it may be moved, where it is on the end before that's shaped, and where it ends up. */
+type Corner = { line: number; give: number; y: number; z: number; place: (y: number, z: number) => Vec };
 /** A corner's moved to where the end's cut if that's this close, or this much of the way to the next corner; and one this close is as good as there. */
 const SNAP = { most: 0.002, share: 0.3, touch: 0.0002 };
 
@@ -673,12 +682,7 @@ function levelled({ vertices, quads, tris }: Mesh, corners: Map<number, Corner>,
       if (had !== undefined) return had;
       const v = out.length / 3;
       out.push(0, 0, 0);
-      const [p, q] = [corners.get(a)!, corners.get(b)!];
-      const c = between(p, q, level);
-      // An edge up the end's side stays straight: the first row behind it can be very close.
-      const upright = p.edge && q.edge && Math.abs(q.y - p.y) > 3 * Math.abs(q.z - p.z);
-      const straight = [0, 1, 2].map((e) => out[3 * a + e] + ((out[3 * b + e] - out[3 * a + e]) * (c.y - p.y)) / (q.y - p.y)) as Vec;
-      set(v, upright ? { ...c, place: () => straight } : { ...c, edge: p.edge && q.edge });
+      set(v, between(corners.get(a)!, corners.get(b)!, level));
       cuts.set(k, v);
       return v;
     };
@@ -740,8 +744,8 @@ export function shell(art: ClassArt, form: Form, car: ShellCar, firstWheel: numb
   const h = art.heights;
   // The front cap's section: the cab's own, where its mask is wider than the
   // car behind it, or at a plain end the moulding round it; and the rear cap's.
-  const rim = form.rim ? { ...sectionOf(h, form, form.rim.section), to: form.rim.length } : null;
-  const mask = form.mask ? { ...noseSection(art, form), to: form.mask.to, rear: form.mask.rear ? sectionOf(h, form, form.mask.rear).outline : null } : null;
+  const rim = form.rim ? { ...sectionOf(art, form, form.rim.section), to: form.rim.length } : null;
+  const mask = form.mask ? { ...noseSection(art, form), to: form.mask.to, rear: form.mask.rear ? sectionOf(art, form, form.mask.rear).outline : null } : null;
   const own = car.nose ? mask : rim;
   const cap = own ?? sec;
   const tail = rim ?? sec;
@@ -927,7 +931,7 @@ export function shell(art: ClassArt, form: Form, car: ShellCar, firstWheel: numb
         const p = place(a, b);
         return [car.x0 + p[0], p[1], p[2]];
       };
-      corners.set(v, { line: i, give: Math.min(SNAP.most, SNAP.share * gap), y: yy, z: zz, place: there, edge: k === of });
+      corners.set(v, { line: i, give: Math.min(SNAP.most, SNAP.share * gap), y: yy, z: zz, place: there });
     });
     return out;
   };
