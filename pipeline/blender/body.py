@@ -272,7 +272,7 @@ def cutaway(k, spec, p, collection):
         d = min(r, a.length / 2.1, b.length / 2.1)
         s, e = c + a.normalized() * d, c + b.normalized() * d
         line += [s * (1 - t) ** 2 + c * 2 * t * (1 - t) + e * t * t for t in (j / 8 for j in range(9))]
-    n, half, along = len(line), spec["within"] or 2.0, spec["along"]
+    n, half, along = len(line), spec["within"] or 2.0, spec.get("along")
     ends = [[[(x, s * q.x, q.y) for q in line] for x in along] for s in (-1, 1)] if along else [[[(q.x, z, q.y) for q in line] for z in (-half, half)]]
     for a, b in ends:
         faces = [tuple(range(n))[::-1], tuple(range(n, 2 * n))] + [(i, (i + 1) % n, n + (i + 1) % n, n + i) for i in range(n)]
@@ -817,7 +817,7 @@ def mended(me, near=0.0):
 
 
 def without_slivers(points, three, of):
-    """Divides each face that has no height, and the one along its longest side, the other way. There's no telling which way such a face is turned, and what it's next to is shaded as if it were turned that way too."""
+    """Divides each face that has no height, and the one along its longest side, the other way: there's no telling which way such a face is turned, and what it's next to is shaded as if it were turned that way too."""
     for _ in range(10):
         corner = points[three]
         long = np.linalg.norm(np.roll(corner, -1, 1) - corner, axis=2)
@@ -845,6 +845,25 @@ def without_slivers(points, three, of):
                 continue
             three[t], three[there[0]], of[t] = (b, c, d), (c, a, d), of[there[0]]
             done |= {t, there[0]}
+            joined.add(frozenset((c, d)))
+        # And the same of one that's folded back over the next.
+        facing = np.cross(corner[:, 1] - corner[:, 0], corner[:, 2] - corner[:, 0])
+        size = np.linalg.norm(facing, axis=1)
+        two = np.nonzero(key[1:] == key[:-1])[0]
+        back = two[(facing[owner[two]] * facing[owner[two + 1]]).sum(1) < -0.9 * size[owner[two]] * size[owner[two + 1]]]
+        for f, g in zip(owner[back].tolist(), owner[back + 1].tolist()):
+            big, small = (f, g) if size[f] > size[g] else (g, f)
+            if {f, g} & done:
+                continue
+            d = next(v for v in three[small].tolist() if v not in three[big])
+            k = next(i for i in range(3) if three[big, i] not in three[small])
+            c, a, b = (int(three[big, (k + i) % 3]) for i in range(3))
+            new = np.array([(d, b, c), (a, d, c)])
+            way = np.cross(points[new[:, 1]] - points[new[:, 0]], points[new[:, 2]] - points[new[:, 0]]) @ facing[big]
+            if along(c, d) or frozenset((c, d)) in joined or way.min() <= 0:
+                continue
+            three[[f, g]], of[small] = new, of[big]
+            done |= {f, g}
             joined.add(frozenset((c, d)))
         if not done:
             return
