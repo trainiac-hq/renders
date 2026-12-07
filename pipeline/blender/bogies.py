@@ -9,7 +9,7 @@ from mathutils import Matrix, Vector
 
 from body import box, link
 from built import Built
-from common import FEATURES, HALF, H, SCENE, half_width
+from common import FEATURES, HALF, H, SCENE, half_width, report
 from forms import bar, coil, joined, mirrored, pin, plate, softened, turned
 from solid import Shape, fit, weld
 
@@ -718,8 +718,8 @@ def four_wheeler(p):
 
 
 def buried(kind, c):
-    """Whether a bogie's all inside a body that comes down over it, with nothing cut out of that for it."""
-    if floor_over(kind["wheel"]) > FLOOR:
+    """Whether a bogie's all inside a body that comes down over it, to near the rail, with nothing cut out of that for it."""
+    if floor_over(kind["wheel"]) > FLOOR or H["bottom"] > 0.7 * kind["wheel"]:
         return False
     reach = kind["wheelbase"] / 2 + kind["wheel"] / 2
     for i, car in enumerate(SCENE["cars"]):
@@ -756,6 +756,19 @@ def repeat(builder, centres, turned_=(), some=None):
                 copy.location.x += cx
         if not at:
             bpy.data.objects.remove(obj, do_unlink=True)
+
+
+def check(built):
+    """Says of each bogie whether it was made, with its wheels and its frame: a train without one ought not to be drawn at all."""
+    for kind in SCENE["bogieSets"]:
+        reach = kind["wheelbase"] / 2 + 0.3
+        for c in kind["centres"]:
+            top = max(FLOOR, floor_over(kind["wheel"])) + 0.1
+            here = [s.obj.name.split(".")[0] for s in built.shapes if s.lo[0] < c + reach and s.hi[0] > c - reach and s.hi[2] < top]
+            # One that's behind the body's skirts is only its wheels, and one axle has no frame.
+            framed = kind["wheelbase"] < 0.1 or buried(kind, c) or "frame" in here
+            ok = "wheelset" in here and framed
+            report("bogies", f"{c:.2f} m along", ok, "" if ok else "it has no wheels" if "wheelset" not in here else "it has no frame")
 
 
 def build(p):

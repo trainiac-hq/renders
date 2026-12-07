@@ -12,7 +12,7 @@ from mathutils import Vector
 from mathutils.bvhtree import BVHTree
 
 from shapes import CORNER
-from solid import evened
+from solid import evened, straightened
 
 # How far apart two fitted parts are: too little to see, and more than rounding moves them. The others are for trying again.
 GAP, *GAPS = 0.0004, 0.0006, 0.0009, 0.0013, 0.0018
@@ -193,7 +193,7 @@ def baked(objects, good=None):
                 me.attributes.remove(me.attributes[name])
         obj.modifiers.clear()
         obj.data = me
-        evened(obj, CORNER)
+        straightened(evened(obj, CORNER))
     return out
 
 

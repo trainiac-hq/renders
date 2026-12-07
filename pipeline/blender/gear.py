@@ -35,6 +35,7 @@ def build(p):
     bogies.build(p)
     for obj in [o for o in bpy.data.objects if o not in before]:
         built.settle(obj)
+    bogies.check(built)
     # What's at the ends of the cars keeps out of the bogies' way.
     for s in ends:
         hit = built.meets(s, leave=[q.obj for q in ends])

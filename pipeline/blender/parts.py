@@ -249,9 +249,11 @@ def sheet(name, pts, side, out, mat, radius=0.0, columns=14):
 
 
 def looped(name, path, radius, mat, sides=20):
-    """A rod that comes round to where it started, as a gasket round a window does."""
-    # Twice as many places as it's given by, or its corners show.
-    pts = smoothed([tuple(q) for q in path[:-1]], set(), 2)
+    """A rod that comes round to where it started, as a gasket round a window does, or a frame."""
+    pts = [Vector(q) for q in path[:-1]]
+    turns = [(c - a).angle(b - c, 0.0) for a, c, b in zip(pts[-1:] + pts[:-1], pts, pts[1:] + pts[:1])]
+    # A frame's corners are bent round, as a bar's are, and a gasket's curve has twice as many places as it's given by, or its corners show.
+    pts = round_corners(pts, 2.5 * radius) if max(turns) > 0.6 else smoothed([tuple(q) for q in path[:-1]], set(), 2)
     faces = sum((a.cross(b) for a, b in zip(pts, pts[1:] + pts[:1])), Vector()).normalized()
     loops = []
     for before, at, after in zip(pts[-1:] + pts[:-1], pts, pts[1:] + pts[:1]):
@@ -260,6 +262,24 @@ def looped(name, path, radius, mat, sides=20):
         up = along.cross(out)
         loops.append([at + (out * math.cos(t) + up * math.sin(t)) * radius for t in (math.tau * k / sides for k in range(sides))])
     return ring(name, loops, mat)
+
+
+def round_corners(pts, radius, step=15.0):
+    """A closed line of places in space with each of its corners bent round."""
+    out = []
+    for a, c, b in zip(pts[-1:] + pts[:-1], pts, pts[1:] + pts[:1]):
+        back, on = a - c, b - c
+        turn = math.pi - back.angle(on)
+        if math.degrees(turn) < 3:
+            out.append(c)
+            continue
+        d = min(radius * math.tan(turn / 2), back.length * 0.45, on.length * 0.45)
+        back, on = back.normalized(), on.normalized()
+        middle = c + (back + on).normalized() * math.hypot(d, d / math.tan(turn / 2))
+        s, e = c + back * d - middle, c + on * d - middle
+        n = max(2, math.ceil(math.degrees(turn) / step))
+        out += [middle + s.slerp(e, k / n).normalized() * s.length for k in range(n + 1)]
+    return out
 
 
 def smoothed(line, corners, n):
@@ -491,17 +511,25 @@ def build(p):
     before = {obj: obj.data.copy() for obj in made}
     made = alike(repaired(fitted.fit(made, there), there, before))
     # The body makes room for what's let into it, cut again from when it was whole: once cut, it isn't always closed, and a second cut can then leave hardly anything of it.
+    built, again = train(), set()
     for k, (shell, body) in enumerate(zip(shells, bodies)):
         let_in = [s.swollen(f"let in {s.obj.name}", material=p.rubber) for s in fitted.solids(made) if s.closed and s.meets(body)]
         if let_in:
+            again.add(shell)
             cuts = bpy.data.collections[f"cuts{k}"]
             for obj in let_in:
                 cuts.objects.link(obj)
             shell.data = WHOLE[shell.name]
             cut_out(shell, cuts, p.body)
     bpy.context.view_layer.update()
+    # What's let into it is held by it as it is now, not as it was: otherwise what's in it is given a bracket, which sticks out of its side.
+    for i, (own, fat) in enumerate(built.bodies):
+        if own.obj in again:
+            own = Shape(own.obj)
+            own._piece = np.zeros(len(own.v), np.int64)
+            built.bodies[i] = (own, fat)
     # And what nothing holds is given a bracket, to what else there is.
-    built, seen = train(), {s.obj for s in train().shapes}
+    seen = {s.obj for s in built.shapes}
     for obj in [o for o in there if o.name in bpy.context.scene.objects and o.type == "MESH" and not o.hide_render and o not in seen] + made:
         built.add(obj)
     stays = built.hold((), p.under, name="part bracket", only=set(made))
