@@ -351,9 +351,14 @@ function bendsOf(front: (y: number) => number, known: number[]): number[] {
   const turns = ys.map((y, i) => (i > 0 && i < way.length && y > ys[0] + BEND.within / 2 && y < ys[ys.length - 1] - BEND.within / 2 ? Math.abs(way[i] - way[i - 1]) : 0));
   const out: number[] = [];
   const clear = (y: number) => out.every((level) => Math.abs(level - y) >= BEND.apart);
-  // The sharpest corners first.
-  const corners = ys.map((_, i) => i).filter((i) => turns[i] > BEND.corner);
-  for (const i of corners.sort((p, q) => turns[q] - turns[p])) if (clear(ys[i])) out.push(ys[i]);
+  // The sharpest corners first, each in the middle of its turn.
+  const within = (y: number) => turns.flatMap((t, j) => (t > 0 && Math.abs(ys[j] - y) < BEND.apart / 2 ? [[ys[j], t]] : []));
+  const total = (some: number[][]) => some.reduce((a, [, t]) => a + t, 0);
+  const corners = ys.map(within).filter((some) => total(some) > BEND.corner);
+  for (const some of corners.sort((p, q) => total(q) - total(p))) {
+    const y = some.reduce((a, [at, t]) => a + at * t, 0) / total(some);
+    if (clear(y)) out.push(y);
+  }
   let turned = 0;
   ys.forEach((y, i) => {
     const near = turns.filter((_, j) => Math.abs(ys[j] - y) < BEND.within / 2).reduce((a, b) => a + b, 0);
@@ -882,12 +887,9 @@ export function shell(art: ClassArt, form: Form, car: ShellCar, firstWheel: numb
       if (b) [startX[i], endX[i]] = [s0, s1];
     });
   }
-  // Behind a deep face's corner each row eases from the foot it left the face with.
-  const foot = cap.outline.map(([y, z], i) => footAcross(y, z) - bottomAt(left[i]));
-  const footOf = (i: number, x: number) => {
-    const t = Math.max(0, Math.min(1, Math.min(x - left[i], car.tail ? endX[i] - x : Infinity) / 0.2));
-    return deep ? footAt(x) + foot[i] * (1 - t * t * (3 - 2 * t)) : footAt(x);
-  };
+  // Behind a deep face's corner each row stays as low as it left the face, till the rest of the foot has come up to it.
+  const foot = cap.outline.map(([y, z]) => footAcross(y, z));
+  const footOf = (i: number, x: number) => (deep ? Math.max(footAt(x), foot[i]) : footAt(x));
   // How far behind a nose the rows are level in the roof's band, and over its floor, and how many more there are on the way.
   const behind = Math.max(...startX.map((x, i) => x - left[i]));
   const low = left.filter((_, i) => outline[i][0] < h.bottom + FOOT_BAND);
