@@ -894,7 +894,7 @@ export function shell(art: ClassArt, form: Form, car: ShellCar, firstWheel: numb
   const ends = [new Map<number, Corner>(), new Map<number, Corner>()] as const;
   /** A cap's k-th ring of so many: the first is small, round its middle, and the last its edge. Where its corners would be all but in one place, they're one. */
   const capRing = (round: readonly (readonly [number, number])[], k: number, of: number, place: (y: number, z: number) => Vec, corners: Map<number, Corner>) => {
-    const size = (j: number) => 1 - (1 - j / of) ** 2;
+    const size = (j: number) => 1 - (1 - j / of) ** (of > END_RINGS ? 1.6 : 2);
     const r = size(k);
     const out: number[] = [];
     // A nose's shrink as they are on it, where its foot is drawn down: as they are before that, they'd be all aslant there.
@@ -1083,8 +1083,8 @@ export function shell(art: ClassArt, form: Form, car: ShellCar, firstWheel: numb
     let level = levelled(mesh, corners, (y, z) => (nose ? capAt(y, z)[1] : y), levels);
     if (nose && n.planBends) {
       const { measure, levels: across } = n.planBends;
-      // Over the cantrail they run out to its edge.
-      level = levelled(level, corners, (y, z) => measure(acrossAt(y, z), capAt(y, z)[1]) - 2 * Math.max(0, y - h.cantrail), across);
+      // Just under its crown they run out to its edge.
+      level = levelled(level, corners, (y, z) => measure(acrossAt(y, z), capAt(y, z)[1]) - 2 * Math.max(0, y - (h.roof - 0.06)), across);
     }
     return nose && n.edges.length ? levelled(level, corners, (y, z) => n.hollowed(capAt(y, z)[1], z), n.edges) : level;
   };
