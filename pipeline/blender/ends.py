@@ -18,7 +18,7 @@ from solid import weld
 
 
 def concertina(outline, x0, x1, a, b, n, deep, material):
-    """Bellows from x0 to x1, with n folds between a and b: `outline` gives their section drawn in by so much, and they're `deep`."""
+    """Bellows from x0 to x1, with n folds between a and b: `outline` gives their section drawn in by so much, and they're `deep`. Either end may be at a place of its own for each point of it."""
     pitch = (b - a) / n
     thick = min(0.026, pitch * 0.36)
     loops = [(x0, deep)]
@@ -28,7 +28,8 @@ def concertina(outline, x0, x1, a, b, n, deep, material):
         over = [(thick * math.sin(t), thick * (1 - math.cos(t))) for t in (math.radians(18 * k) for k in range(-5, 6))]
         loops += [(x - thick - 0.0015, deep), *((x + dx, inset) for dx, inset in over), (x + thick + 0.0015, deep)]
     loops.append((x1, deep))
-    return lofted("bellows", [[(x, y, z) for y, z in outline(inset)] for x, inset in loops], [material])
+    at = lambda x, k: x[k] if isinstance(x, list) else x
+    return lofted("bellows", [[(at(x, k), y, z) for k, (y, z) in enumerate(outline(inset))] for x, inset in loops], [material])
 
 
 def hose(name, ends, sag, radius, material):
@@ -132,10 +133,11 @@ def bellows(p):
             half = SCENE["width"] / 2 * (closure["half"] if closure else 0.72)
             lo, hi = closure["span"] if closure and closure["span"] else (H["bottom"] + 0.3, H["cantrail"] - 0.02)
             outline = lambda inset: rounded_rect(-half - 0.03 + inset, lo - 0.03 + inset, half + 0.03 - inset, hi + 0.03 - inset, 0.1 - inset * 0.5)
-            # Behind a locomotive they are the coach's own, and stop short of it. Else they're from one car's end to the other's, where that's flat all round them, or some way into it.
+            # Behind a locomotive they are the coach's own, and stop short of it. Else they're from one car's end to the other's, each point of them as far as that's there.
             clear = closure["clear"] if closure else 0
-            x0, x1 = (a + clear, a + clear) if clear else (a + 0.0006, a + 0.0006) if _flat(a, b, outline(0.08)) else (a - 0.2, a - 0.1)
-            x3, x2 = (b - 0.0006, b - 0.0006) if _flat(b, a, outline(0.08)) else (b + 0.2, b + 0.1)
+            x0 = a + clear if clear else _up_to(a, b, outline(0.08))
+            x3 = _up_to(b, a, outline(0.08))
+            x1, x2 = max(a + clear, a + 0.0006), b - 0.0006
             b_.put(concertina(outline, x0, x3, x1, x2, max(3, int((x2 - x1) / 0.085)), 0.08, folds))
             # Under them, or beside them where they're as low as the floor.
             z = min(H["bottom"] + 0.2, lo - 0.09)
@@ -146,15 +148,16 @@ def bellows(p):
                     b_.put(hose("jumper", ((a - 0.12, side * y, H["bottom"] + 0.2 if beside else z), (b + 0.12, side * y, H["bottom"] + 0.2 if beside else z)), drop * 1.6, 0.022, p.rubber))
 
 
-def _flat(end, other, outline):
-    """Whether a car's end is flat where a line goes round it, seen from the car that's next to it."""
+def _up_to(end, other, outline):
+    """How far each point of a line reaches to a car's end from the one next to it, just off it: it may be let into it, as far as a hand's breadth."""
     way = Vector((1.0 if end > other else -1.0, 0.0, 0.0))
-    for y, z in outline[:: max(1, len(outline) // 24)]:
+    out = []
+    for y, z in outline:
         start = Vector(((end + other) / 2, y, z))
-        hits = [h[0].x for h in (own.tree.ray_cast(start, way, abs(end - other) / 2 + 0.4) for own, _ in train().bodies) if h[0] is not None]
-        if not hits or abs((min(hits) if way.x > 0 else max(hits)) - end) > 0.01:
-            return False
-    return True
+        hits = [h[0].x for h in (own.tree.ray_cast(start, way, abs(end - other) / 2 + 0.25) for own, _ in train().bodies) if h[0] is not None]
+        x = (min(hits) if way.x > 0 else max(hits)) if hits else end
+        out.append(x - way.x * 0.0006 if abs(x - end) < 0.25 else end - way.x * 0.0006)
+    return out
 
 
 def section_bellows(a, b, own, p):

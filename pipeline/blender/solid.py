@@ -211,7 +211,9 @@ def _tidied(me, near):
     if near:
         bmesh.ops.dissolve_degenerate(bm, dist=near, edges=bm.edges)
         bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=near)
-        bmesh.ops.dissolve_limit(bm, angle_limit=math.radians(0.05), use_dissolve_boundaries=False, verts=bm.verts, edges=bm.edges, delimit={"MATERIAL"})
+        # Not of a big one: joining thousands of flat faces one by one takes minutes.
+        if len(bm.faces) < 12000:
+            bmesh.ops.dissolve_limit(bm, angle_limit=math.radians(0.05), use_dissolve_boundaries=False, verts=bm.verts, edges=bm.edges, delimit={"MATERIAL"})
     bmesh.ops.triangulate(bm, faces=[f for f in bm.faces if len(f.verts) > 4], quad_method="BEAUTY", ngon_method="BEAUTY")
     neat = me.copy()
     bm.to_mesh(neat)
