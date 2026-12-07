@@ -63,8 +63,8 @@ class Under:
             bag = max((q["r"] for q in shape.get("springs") or [] if q["kind"] == "air"), default=0.0) if shape else 0.27
             self.bags += [(c - bag - 0.04, c + bag + 0.04) for c in kind["centres"] if bag]
 
-    def put(self, obj, clear=0.0):
-        """Puts something up, out of the bogies' way: what of it would be in among their wheels isn't there."""
+    def clear(self, obj):
+        """What of something isn't in the bogies' way, among their wheels."""
         s = Shape(obj)
         out = max(abs(s.lo[1]), abs(s.hi[1]))
         wells = [(a, b, min(y, out - 0.04)) for a, b, y in self.wells if s.lo[0] < b and s.hi[0] > a]
@@ -73,7 +73,35 @@ class Under:
             obj = fit(obj, *cuts)
         for c in cuts:
             bpy.data.objects.remove(c, do_unlink=True)
-        return obj and self.b.put(obj, clear=clear)
+        return obj
+
+    def put(self, obj):
+        """Puts something up, out of the bogies' way."""
+        obj = self.clear(obj)
+        return obj and self.b.put(obj)
+
+    def behind(self, obj):
+        """Puts up what's behind the rest: it's notched from below for each thing that's in its way, in straight lines."""
+        own = Shape(obj)
+        ways = []
+        for h in self.b.meets(own):
+            for lo, hi in h.parts():
+                if (lo - 0.01 < own.hi).all() and (hi + 0.01 > own.lo).all():
+                    ways.append([lo[0] - CLEAR, hi[0] + CLEAR, hi[2] + CLEAR])
+        notches = []
+        # Wide enough to be notches, not teeth, and not too near each other.
+        for x0, x1, z in sorted(ways):
+            middle, half = (x0 + x1) / 2, max(x1 - x0, 0.1) / 2
+            x0, x1 = middle - half, middle + half
+            if notches and x0 < notches[-1][1] + 0.1:
+                notches[-1][1], notches[-1][2] = max(x1, notches[-1][1]), max(z, notches[-1][2])
+            else:
+                notches.append([x0, x1, z])
+        cuts = [box("notch", x0, x1, -HALF, HALF, own.lo[2] - 0.1, z if z < own.hi[2] - 0.035 else own.hi[2] + 0.1, self.p.under, bevel=0) for x0, x1, z in notches]
+        obj = fit(obj, *cuts) if cuts else obj
+        for c in cuts:
+            bpy.data.objects.remove(c, do_unlink=True)
+        return obj and self.b.put(obj)
 
     # --- Cases ---
 
@@ -183,6 +211,39 @@ class Under:
             lean, chamfer = item.get("lean", 0.0), item.get("chamfer", 0.0)
             if self.put(tub("case", x0, x1, half, z0, z1, main, chamfer, lean)):
                 self.face(kind, x0, x1, z0 + max(0.035, chamfer), min(z1, H["bottom"]) - 0.045, lambda z: half - lean * (z1 - z) / (z1 - z0), lid, item.get("doors"))
+
+    def ladders(self, items):
+        """The steps that are measured bar by bar: each lot of rails and posts that meet, as one. Gives back the rest."""
+        bars = [k for k, i in enumerate(items) if i["kind"] == "rail" and not (i["top"] - i["foot"] > 0.3 and i["w"] < 0.7) or i["kind"] == "case" and i["w"] < 0.16]
+        of = {k: [items[k]["x"], items[k]["x"] + items[k]["w"], items[k]["foot"], min(items[k]["top"], DECK)] for k in bars}
+        lots = []
+        for k in bars:
+            a = of[k]
+            joined_ = [lot for lot in lots if any(abs(items[k].get("in", 0.15) - items[j].get("in", 0.15)) < 0.03 and a[0] < of[j][1] + 0.02 and of[j][0] < a[1] + 0.02 and a[2] < of[j][3] + 0.02 and of[j][2] < a[3] + 0.02 for j in lot)]
+            lots = [lot for lot in lots if lot not in joined_] + [[k, *(j for lot in joined_ for j in lot)]]
+        done = set()
+        for lot in lots:
+            if len(lot) < 2:
+                continue
+            # What's all but in line with another's edge is in line with it.
+            for axis in (0, 1), (2, 3):
+                for e in axis:
+                    for k in lot:
+                        for j in lot:
+                            if 0 < abs(of[k][e] - of[j][e]) < 0.035:
+                                of[k][e] = of[j][e] = (min if e in (0, 2) else max)(of[k][e], of[j][e])
+            for side in (-1, 1):
+                parts = []
+                for n, k in enumerate(sorted(lot, key=lambda k: items[k]["kind"] != "rail")):
+                    own = items[k]["color"] and self.p.cased(items[k]["color"])
+                    half = HALF - items[lot[0]].get("in", 0.15)
+                    x0, x1, z0, z1 = of[k]
+                    # A post's a hair thinner than a rail.
+                    thin = 0.0 if items[k]["kind"] == "rail" else 0.003
+                    parts.append(box("hung step", x0 + thin, x1 - thin, side * (half - thin), side * (half - 0.07 + thin), z0 + thin, z1 - thin, own or self.p.under, bevel=0))
+                self.put(weld("hung step", parts))
+            done |= set(lot)
+        return [i for k, i in enumerate(items) if k not in done]
 
     def block(self, x0, x1, z0, z1, y, colour):
         """An engine as measured: only the block and the rails of its raft, out to y from the middle."""
@@ -301,13 +362,15 @@ class Under:
             foot = max(top - 0.13, 0.12)
             if DECK - foot > 0.02:
                 frame = box("underframe", front, max(front + 0.1, car["x0"] + car["length"] - 0.35), -HALF + 0.16, HALF - 0.16, foot, DECK - 0.0016, self.p.under, bevel=0)
-                over = [box("over", a, b, -HALF, HALF, 0, H["bottom"] - 0.019, self.p.under, bevel=0) for a, b in self.bags]
+                over = [box("over", a, b, -HALF, HALF, 0, top + 0.1, self.p.under, bevel=0) for a, b in self.bags]
                 frame = fit(frame, *over) if over else frame
                 for obj in over:
                     bpy.data.objects.remove(obj, do_unlink=True)
-                self.put(frame, CLEAR)
+                frame = self.clear(frame)
+                if frame:
+                    self.behind(frame)
 
-    def behind(self):
+    def middle(self):
         """What lies along the middle of the leading car, behind what's been measured: beams and the other side's cases, all in its shadow."""
         top = H["bottom"]
         (a, b), reach = SCENE["bogies"][:2], SCENE["wheelbase"] / 2 + SCENE["wheel"] / 2 + 0.2
@@ -315,13 +378,22 @@ class Under:
         n = 0 if SCENE["features"]["sills"] or SCENE["cars"][0].get("bare") or SCENE["cars"][0].get("open") else max(1, round((b - a - 2 * reach) / 1.3))
         for k in range(n):
             x0, x1 = (a + reach + (b - a - 2 * reach) * (k + t) / n for t in (0, 1))
-            self.b.put(box("core", x0, x1 - 0.004, -0.62, 0.62, top - deep[k % len(deep)], top - 0.13, self.p.frame, bevel=0), clear=CLEAR)
+            self.behind(box("core", x0, x1 - 0.004, -0.62, 0.62, top - deep[k % len(deep)], top - 0.134, self.p.frame, bevel=0))
         return (a + reach, b - reach, HALF - 0.4) if n else None
 
     def pipes(self, a, b, y):
+        """A pair of pipes along each side, from one thing that's in their way to the next."""
         for z, r in ((0.2, 0.026), (0.11, 0.02)):
+            z = H["bottom"] - z
             for side in (-1, 1):
-                self.b.put(pin("pipe", (a, side * y, H["bottom"] - z), (b, side * y, H["bottom"] - z), r, self.p.metal), clear=CLEAR)
+                whole = pin("pipe", (a, side * y, z), (b, side * y, z), r + 0.004, self.p.metal)
+                way = sorted((max(a, s.lo[0]), min(b, s.hi[0])) for s in self.b.meets(Shape(whole)))
+                bpy.data.objects.remove(whole, do_unlink=True)
+                at = a
+                for x0, x1 in [*way, (b, b)]:
+                    if x0 - at > 0.12:
+                        self.b.put(pin("pipe", (at + 0.001, side * y, z), (x0 - 0.001, side * y, z), r, self.p.metal), clear=CLEAR)
+                    at = max(at, x1)
 
 
 def build(p, built):
@@ -330,11 +402,11 @@ def build(p, built):
     for c in SCENE.get("cases", []):
         u.case(c["x"], c["w"], c["h"], 0.16, material=p.cased(c["color"]))
     things = SCENE.get("hung", [])
-    for k, item in enumerate(things):
+    for k, item in enumerate(u.ladders(things)):
         u.hung(k, item)
     u.runs()
     u.frames()
-    runs = [u.behind()] if things else []
+    runs = [u.middle()] if things else []
     if not SCENE["gear"].get("skirts"):
         runs += [(a, b, HALF - 0.24) for a, b in SCENE["under"]]
     for run in runs:

@@ -355,15 +355,16 @@ class Making:
                 base = under if under is not None and under < hi - 0.06 else self.base
                 foot = min(max(foot, base + 0.018), hi - 0.045)
                 self.b.put(cushion(x, at, min(base, foot - 0.018), foot, hi, R, self.own(s.get("color"), self.dusty(0.8, p.rubber)), self.paint))
-            self.seat = hi
+            # A hair over it, as what's cut to it is.
+            self.seat = hi + 0.0008
 
     def bolster(self):
         """What the body stands on the bogie by: a beam across it over the air springs, and the pivot in the middle that it turns about."""
         p, wide = self.p, min(HALF - 0.22, well(self.floor) - 0.03 if self.over else 9)
         if self.seat - self.base > 0.02:
-            self.b.put(box("bolster", -0.17, 0.17, -0.2, 0.2, self.base, self.seat, p.under, bevel=0.01))
+            self.b.put(box("bolster", -0.17, 0.17, -0.2, 0.2, self.base, self.seat, p.under, bevel=0))
         if self.deck - self.seat > 0.006:
-            self.b.put(box("bolster", -0.34, 0.34, -wide, wide, self.seat, self.deck - 0.0015, p.under, bevel=0.004))
+            self.b.put(box("bolster", -0.34, 0.34, -wide, wide, self.seat, self.deck - 0.0015, p.under, bevel=0))
 
     # --- What's hung on it ---
 

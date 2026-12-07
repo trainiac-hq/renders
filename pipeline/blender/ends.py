@@ -3,6 +3,7 @@ first: its coupler, a locomotive's buffers, a snowplough."""
 
 import math
 
+import numpy as np
 from mathutils import Matrix, Vector
 
 from body import COUPLER_TYPES, box, lofted, rounded_rect, side_plate
@@ -37,51 +38,58 @@ def hose(name, ends, sag, radius, material):
     return tube(name, pts, radius, material)
 
 
-def section(x0, x1, lo, hi, inset, material, top=None):
-    """The body's own section, `inset` inside it, between two heights (or over the roof, where `hi` is above that), carried along the train from x0 to x1; the roof at `top`."""
+def section(x, top):
+    """The body's own section at x, its roof's crown at `top`: what gives its outline so far inside it, from so high up, always with as many places."""
     brow = H["cantrail"] - 0.15
     # Where the roof has dropped into a well the section is pressed down to it (shell.ts `remapTop`).
     pressed = lambda z: z if top is None or z <= brow else brow + (z - brow) * (top - brow) / (H["roof"] - brow)
-    n = 600
-    heights = [H["bottom"] + (H["roof"] - H["bottom"]) * (1 - (1 - k / n) ** 2) for k in range(n + 1)]
-    skin = [Vector((leant((x0 + x1) / 2, z, half_width(z)), pressed(z))) for z in heights]
-    skin[-1].x = 0.0
-    # In by so much, square to it.
-    inner = []
-    for k, q in enumerate(skin):
-        way = (skin[min(k + 1, n)] - skin[max(k - 1, 0)]).normalized() if k < n else Vector((-1, 0))
-        inner.append(q + Vector((-way.y, way.x)) * inset)
-    # Evenly along it.
-    line, last = [], None
-    for q in inner:
-        if q.x < 0 or not lo < q.y < hi:
-            continue
-        if last is None or (q - last).length > 0.022:
-            line.append(q)
-            last = q
-    line.insert(0, Vector((line[0].x, lo)))
-    if hi < inner[-1].y:
-        line.append(Vector((line[-1].x, hi)))
-    else:
-        line.append(Vector((0.0, inner[-1].y)))
-    ring = [(q.x, q.y) for q in line] + [(-q.x, q.y) for q in reversed(line) if q.x > 1e-4]
-    return lofted("closing", [[(x, y, z) for y, z in ring] for x in (x0, x1)], [material])
+    heights = [H["bottom"] + (H["roof"] - H["bottom"]) * (1 - (1 - k / 600) ** 2) for k in range(601)]
+    fine = [Vector((leant(x, z, half_width(z)), pressed(z))) for z in heights]
+    fine[-1].x = 0.0
+    # Evenly along it, and smoothed, as its heights are from a table.
+    far = np.concatenate([[0], np.cumsum([(b - a).length for a, b in zip(fine, fine[1:])])])
+    along = np.linspace(0, far[-1], 160)
+    xs, zs = (np.interp(along, far, [q[k] for q in fine]) for k in (0, 1))
+    for _ in range(6):
+        xs[1:-1] = (xs[:-2] + 2 * xs[1:-1] + xs[2:]) / 4
+        zs[1:-1] = (zs[:-2] + 2 * zs[1:-1] + zs[2:]) / 4
+    dx, dz = np.gradient(xs), np.gradient(zs)
+    dx[-1], dz[-1] = -1.0, 0.0
+    size = np.hypot(dx, dz)
+
+    # From a little way up, where its sides are straight.
+    start = int(np.argmax(zs > H["bottom"] + 0.2))
+
+    def outline(inset, lo):
+        y, z = np.maximum(xs - dz / size * inset, 0.0), zs + dx / size * inset
+        y[-1] = 0.0
+        half = [(y[start], lo), *zip(y[start:].tolist(), z[start:].tolist())]
+        return half + [(-q, r) for q, r in reversed(half)]
+
+    return outline
 
 
 def closing(p, spec, a, b):
     """What closes the gap between two cars instead of bellows: a smooth panel
     a little inside the sides, or the car behind's own moulding."""
-    foot, eaves, top = H["bottom"] + 0.03, H["cantrail"], spec["top"]
-    dark = section(a - 0.08, b + 0.08, foot + 0.1, 9, 0.2, p.rubber, top)
+    foot, eaves = H["bottom"] + 0.03, H["cantrail"]
+    outline = section((a + b) / 2, spec["top"])
+    own = p.named(f"paint:{spec['color']}") if spec["color"] else p.body
     if spec["kind"] == "moulding":
-        own = p.named(f"paint:{spec['color']}") if spec["color"] else p.body
-        train().put(weld("closing", [section(a + spec["gap"], b + 0.02, foot, 9, 0.012, own, top), dark]))
-        return
-    parts = [section(a - 0.015, b + 0.015, foot, eaves, 0.075, p.named(f"paint:{spec['color']}"), top)]
-    parts.append(section(a - 0.016, b + 0.016, eaves - 0.01, 9, 0.08, p.rubber, top))
-    parts.append(section(b - 0.06, b + 0.017, foot + 0.001, eaves - 0.001, 0.066, p.rubber, top))
-    train().put(weld("closing", [*parts, dark]))
-    if spec["notice"]:
+        # Dark behind its edge.
+        edge = a + spec["gap"]
+        loops = [(a - 0.08, 0.2, 0.1), (edge, 0.2, 0.1), (edge, 0.012, 0.0), (b + 0.02, 0.012, 0.0)]
+        dark = lambda q: q.x < edge - 0.001 or q.x < edge + 0.001
+    else:
+        # Rubber over the roof, and in a strip along its edge.
+        edge = b - 0.06
+        loops = [(a - 0.016, 0.075, 0.0), (edge, 0.075, 0.0), (edge, 0.066, 0.0), (b + 0.017, 0.066, 0.0)]
+        dark = lambda q: q.z > eaves or q.x > edge - 0.001
+    obj = lofted("closing", [[(x, y, z) for y, z in outline(inset, foot + up)] for x, inset, up in loops], [own, p.rubber])
+    for f in obj.data.polygons:
+        f.material_index = 1 if dark(f.center) else 0
+    train().put(obj)
+    if spec["kind"] != "moulding" and spec["notice"]:
         mid = (a + b) / 2
         for side in (-1, 1):
             train().put(side_plate("closing notice", (mid - 0.19, mid + 0.13), (2.6, 3.1), side, 0.004, p.black, 0.075))
@@ -258,11 +266,11 @@ def buffers(p):
     # The beam's face is 0.62 m behind the heads, or under the nose's foot where that's nearer.
     beam = min(0.62, pl["x"]) if pl else 0.62
     back = max(beam + 0.34, pl["x"] + 0.06) if pl else beam + 0.34
-    parts = [box("buffer beam", beam, back, -1.16, 1.16, z - 0.23, z + 0.2, p.black, bevel=0.015), box("buffer beam", beam - 0.22, beam + 0.02, -0.035, 0.035, z - 0.06, z + 0.06, p.metal, bevel=0.01)]
+    parts = [box("buffer beam", beam, back, -1.16, 1.16, z - 0.23, z + 0.2, p.black, bevel=0), box("buffer beam", beam - 0.22, beam + 0.02, -0.035, 0.035, z - 0.06, z + 0.06, p.metal, bevel=0.01)]
+    train().put(weld("buffer beam", parts))
     for side in (-1, 1):
         pts = [Vector((beam + 0.02, side * 0.42, z - 0.08)), Vector((beam - 0.04, side * 0.42, z - 0.1)), Vector((beam - 0.1, side * 0.42, z - 0.2)), Vector((beam - 0.14, side * 0.42, z - 0.42))]
-        parts.append(tube("buffer beam", [(1 - t) ** 3 * pts[0] + 3 * t * (1 - t) ** 2 * pts[1] + 3 * t * t * (1 - t) * pts[2] + t**3 * pts[3] for t in (k / 16 for k in range(17))], 0.024, p.rubber))
-    train().put(weld("buffer beam", parts))
+        train().put(tube("buffer hose", [(1 - t) ** 3 * pts[0] + 3 * t * (1 - t) ** 2 * pts[1] + 3 * t * t * (1 - t) * pts[2] + t**3 * pts[3] for t in (k / 16 for k in range(17))], 0.024, p.rubber))
     for side in (-1, 1):
         y = side * 0.865
         line = softened([(0.02, 0.075), (0.26, 0.075), (0.26, 0.125), (beam, 0.125)], 0.006)
@@ -281,9 +289,17 @@ def plough(p):
     if not pl:
         return
     x0, hw, rake, thick = pl["x"], pl["halfWidth"], pl.get("rake", 0.08), 0.025
+    # Bent round in its middle, not folded.
+    slope = (pl["ahead"] - pl["sides"]) / hw
+    bend, turn = min(0.2, hw / 3), math.atan(slope)
+    r = bend / math.tan(turn / 2) if abs(turn) > 0.02 else 0
+    n = max(2, math.ceil(math.degrees(abs(turn)) / 2.4))
+    ahead = lambda y: pl["ahead"] - slope * abs(y)
+    at = [-hw, *([math.sin(turn * k / n) * r for k in range(-n, n + 1)] if r else [0.0]), hw]
     loops = []
-    for y in (-hw, 0.0, hw):
-        x = x0 - (pl["ahead"] if y == 0.0 else pl["sides"])
+    for y in at:
+        lead = ahead(y) if not r or abs(y) >= math.sin(abs(turn)) * r - 1e-6 else ahead(math.sin(turn) * r) + (math.sqrt(r * r - y * y) - math.cos(turn) * r) * math.copysign(1, slope)
+        x = x0 - lead
         loops.append([(x, y, pl["top"]), (x - rake, y, pl["bottom"]), (x - rake + thick, y, pl["bottom"]), (x + thick, y, pl["top"])])
     train().put(lofted("plough", loops, [paint("plough", srgb(pl["color"]))]))
     report("plough", "snowplough", True, f"{2 * hw:.2f} m wide, {pl['bottom']:.2f}-{pl['top']:.2f} m up, point {pl['ahead']:.2f} m ahead of the face")

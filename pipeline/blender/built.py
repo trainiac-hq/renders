@@ -6,9 +6,10 @@ import bpy
 import numpy as np
 from mathutils import Vector
 
+from body import WHOLE, link
 from common import SCENE
 from forms import mirrored, pin
-from solid import Shape, baked, corners, fit, pieces, shared, triangles, volume
+from solid import Shape, baked, corners, faults, fit, pieces, shared, triangles, volume
 
 # Two parts touch that are nearer than this, and this much of one may be in another (cubic centimetres): what rounding makes of it.
 TOUCH, ROUNDING = 0.005, 0.1
@@ -32,10 +33,12 @@ class Built:
 
     def body(self, obj):
         """A car's body, which parts are put on and under."""
-        own, fat = Shape(obj), bpy.data.objects.new("fat", _fattened(obj))
+        own, fat = Shape(obj), Shape(bpy.data.objects.new("fat", _fattened(baked(obj))))
         # It's all one, however many pieces there are to it.
         own._piece = np.zeros(len(own.v), np.int64)
-        self.bodies.append((own, Shape(fat)))
+        # What's cut out for it is it before anything was cut out of it, if that doesn't come out clean.
+        fat.whole = bpy.data.objects.new("fat", _fattened(WHOLE[obj.name].copy())) if obj.name in WHOLE else fat.obj
+        self.bodies.append((own, fat))
 
     def meets(self, shape, leave=()):
         """Those that a part goes into."""
@@ -54,13 +57,23 @@ class Built:
         """Puts a part in place, without what of it is inside others, or not so far `clear` of them. Gives it back, or nothing if that's all of it."""
         shape, whole = Shape(obj), None
         hit = self.meets(shape, leave)
-        body = [fat.obj for _, fat in self.bodies if shape.near(fat) and (shape.tree.overlap(fat.tree) or fat.holds(shape.v[shape.f[0]].mean(0)))]
+        body = [fat for _, fat in self.bodies if shape.near(fat) and (shape.tree.overlap(fat.tree) or fat.holds(shape.v[shape.f[0]].mean(0)))]
         if hit:
             obj = swept(fit(obj, *(h.whole for h in hit), clear=clear))
         if body and obj:
             # As it was, for what's cut to it: its face on the body is where theirs will be.
             whole = bpy.data.objects.new("whole", baked(obj))
-            obj = swept(fit(obj, *body))
+            name, spare = obj.name.split(".")[0], link(obj.copy())
+            obj = swept(fit(obj, *(fat.obj for fat in body)))
+            if obj and faults(obj.data) != (0, 0):
+                other = swept(fit(spare, *(fat.whole for fat in body)))
+                if other and faults(other.data) < faults(obj.data):
+                    obj, other = other, obj
+                spare = other
+            if spare:
+                bpy.data.objects.remove(spare, do_unlink=True)
+            if obj:
+                obj.name = name
         if obj:
             self.add(obj)
             self.shapes[-1].whole = whole or obj
@@ -69,9 +82,9 @@ class Built:
     def settle(self, obj):
         """Adds a part that's already in place, without what of it would be in the body."""
         shape = Shape(obj)
-        hit = [fat.obj for _, fat in self.bodies if shape.near(fat) and shape.tree.overlap(fat.tree)]
+        hit = [fat for _, fat in self.bodies if shape.near(fat) and shape.tree.overlap(fat.tree)]
         if hit:
-            obj = swept(fit(obj, *hit))
+            obj = swept(fit(obj, *(fat.obj for fat in hit)))
             shape = obj and Shape(obj)
         if obj:
             self.shapes.append(shape)
@@ -238,9 +251,8 @@ def _bracket(name, a, b, node, other, material):
     return pin(name, *ends, max(0.007, min(0.017, size[0] / 2.6)), material)
 
 
-def _fattened(obj):
-    """A mesh of a body where it stands, a joint's thickness bigger all round."""
-    me = baked(obj)
+def _fattened(me):
+    """A body's mesh, a joint's thickness bigger all round."""
     at, out = corners(me.vertices)
     me.vertices.foreach_set("co", (at + out * JOINT).ravel())
     me.update()

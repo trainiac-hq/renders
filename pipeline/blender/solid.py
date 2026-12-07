@@ -6,6 +6,7 @@ another. So what's fixed for good is welded (a wheel to its axle, a bracket to i
 frame), and what isn't is fitted: it stops at the face of what it stands on."""
 
 import math
+import os
 
 import bmesh
 import bpy
@@ -138,8 +139,10 @@ def faults(me):
     return 0, sum(1 for i, j in tree.overlap(tree) if i < j and not set(own[i]) & set(own[j]))
 
 
-# How much fatter what's cut out is made, when a cut came out torn and is tried again: two faces of the parts were in the same place.
-FATTER = (0.0, 2e-4, 4e-4, 7e-4, 1.1e-3, 1.6e-3)
+# How much fatter what's cut out is made, and more when a cut came out torn and is tried again: two faces of the parts were in the
+# same place. It's never by nothing, or what's put in next would fill the hair between these. What's welded needn't be.
+FATTER, WELDED = (3e-4, 4e-4, 5.5e-4, 8e-4, 1.2e-3, 1.7e-3), (0.0, 1e-4, 2e-4, 4e-4)
+_CUTS = []
 # How near two of its corners are to be one, the first that leaves it a solid.
 NEAR = (1e-4, 4e-4, 0.0)
 
@@ -162,11 +165,15 @@ def _combined(name, first, others, operation, keep, clear=0.0):
     best, least = None, None
     # Of what's welded all of it, or it wouldn't be as fat on one side as on the other.
     fat = [made, *stand] if operation == "UNION" else stand
+    # And of what's cut never quite the same, or a hair that's been left would be as wide as the next.
+    _CUTS.append(name)
+    if operation == "DIFFERENCE":
+        clear += len(_CUTS) * 7 % 11 * 1e-5
     thin = [corners(copy.data.vertices) for copy in fat]
-    for by in FATTER:
+    for by in WELDED if operation == "UNION" else (0.0,) if operation == "INTERSECT" else FATTER:
         for k, (copy, (at, out)) in enumerate(zip(fat, thin) if by + clear else ()):
             # Not all by the same, or they'd still be in one another's way.
-            copy.data.vertices.foreach_set("co", (at + out * (clear + by * (1 + 0.4 * (k % 5) if operation != "UNION" else 1))).ravel())
+            copy.data.vertices.foreach_set("co", (at + out * (clear + by * (1 + 0.05 * (k % 4) if operation != "UNION" else 1))).ravel())
             copy.data.update()
         me = _evaluated(made)
         if operation != "UNION" and not len(me.polygons):
@@ -181,6 +188,8 @@ def _combined(name, first, others, operation, keep, clear=0.0):
                 break
         if least == (0, 0):
             break
+    if least and least != (0, 0) and operation != "INTERSECT" and os.environ.get("TRAIN_SOLIDS"):
+        print("SOLID", name, operation, "with", [o.name for o in others], "leaves", least)
     for copy in (made, *stand):
         mesh = copy.data
         bpy.data.objects.remove(copy, do_unlink=True)
@@ -307,6 +316,10 @@ class Shape:
         if self._piece is None:
             self._piece = pieces(len(self.v), self.f)
         return self._piece
+
+    def parts(self):
+        """The box round each piece of it: its lowest corner and its highest."""
+        return [(v.min(0), v.max(0)) for v in (self.v[self.piece == k] for k in np.unique(self.piece[np.unique(self.f)]))]
 
     def near(self, other, by=0.0):
         """Whether the boxes round two parts are within `by` of each other."""
