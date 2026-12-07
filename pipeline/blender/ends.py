@@ -8,7 +8,7 @@ from mathutils import Matrix, Vector
 
 from body import COUPLER_TYPES, box, lofted, rounded_rect, side_plate
 from built import train
-from common import H, SCENE, half_width, leant, report, srgb
+from common import H, SCENE, half_width, leant, nose_x_clamped, report, srgb
 from forms import pin, plate, softened, tube, turned
 from materials import paint
 from solid import weld
@@ -176,8 +176,28 @@ def hung_from(x, z):
     return min(hits) if hits else None
 
 
+def standing(y):
+    """Where the back of an opening in the face is, at a height on the middle of it, if there's one there."""
+    face = SCENE["features"].get("face") or {}
+    for hole in (*(face.get("pockets") or []), *(face.get("recesses") or [])):
+        line, inside = hole["outline"], False
+        for (za, ya), (zb, yb) in zip(line, line[1:] + line[:1]):
+            if (ya > y) != (yb > y) and za + (y - ya) / (yb - ya) * (zb - za) > 0:
+                inside = not inside
+        if inside:
+            return nose_x_clamped(y, 0.0) + hole["depth"]
+    return None
+
+
 def shank(p, x, back, front, z, r):
-    """The bar behind a coupler's head, and where its end isn't inside the body, the pocket that hangs it from there."""
+    """The bar behind a coupler's head: to the back of the opening that it stands in, or to where its end isn't inside the body, the pocket that hangs it from there."""
+    if standing(z) is not None:
+        # To the back of the opening as it's been cut, and just short of it.
+        # As near as it comes to any of the bar's end.
+        spots = [(0.0, z), *((r * math.cos(t), z + r * math.sin(t)) for t in (math.tau * k / 8 for k in range(8)))]
+        hits = [h[0].x for y, v in spots for h in (own.tree.ray_cast(Vector((front, y, v)), Vector((1, 0, 0)), 2.0) for own, _ in train().bodies) if h[0] is not None]
+        if hits and min(hits) > front + 0.03:
+            return [pin("coupler", (min(hits) - 0.001, 0, z), (front, 0, z), r, p.under)]
     parts = [pin("coupler", (x + back, 0, z), (front, 0, z), r, p.under)]
     over = hung_from(x + back - 0.06, z)
     if over is not None:
@@ -188,6 +208,9 @@ def shank(p, x, back, front, z, r):
 def hoses(p, x, y, z):
     """The air hoses, each in a loop from the head to the bar behind it."""
     out = []
+    if standing(z) is not None:
+        # In an opening they'd be in the dark, against its sides.
+        return out
     for side in (-1, 1):
         pts = [Vector((x - 0.17, side * y, z - 0.06)), Vector((x - 0.15, side * (y + 0.05), z - 0.2)), Vector((x - 0.06, side * (y + 0.05), z - 0.27)), Vector((x + 0.06, side * y, z - 0.2)), Vector((x + 0.08, 0.0, z - 0.02))]
         line = []
@@ -212,7 +235,9 @@ def coupler(p):
         parts.append(box("coupler", x - 0.38, x - 0.34, -0.15, 0.15, y - 0.13, y + 0.13, p.metal, bevel=0.008))
         parts += hoses(p, x, 0.12, y)
     else:
-        parts = typed(p, kind, x, y, cp["back"])
+        face, electrical = COUPLER_TYPES[kind]
+        # What's under it is clear of the rails.
+        parts = typed(p, kind, x, max(y, 0.35 + face / 2 + 0.17) if electrical else y, cp["back"])
     # Each has its hook on one side, or its pocket, and another's goes on it.
     made = weld("coupler", parts)
     made["one side"] = kind != "generic"
