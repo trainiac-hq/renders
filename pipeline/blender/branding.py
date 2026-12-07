@@ -269,7 +269,13 @@ def build():
     for k, b in enumerate(places):
         on, h = b["on"], b["height"]
         shapes = lettering(b["text"], b["slant"]) if b.get("text") else artwork(os.path.join(SRC, b["file"]))
-        flat, faces, colours, width, layers, (pieces, built), corners = meshed(shapes, FINEST / h, min(MAX_EDGE, EDGE[on] / h))
+        edge = EDGE[on]
+        if on == "side":
+            # Shorter where the side curves, so that a shape doesn't cut through what it's on.
+            ys = np.linspace(b["at"][1] - h / 2, b["at"][1] + h / 2, 40)
+            off = max(abs(half_width(y) - (half_width(y - edge / 2) + half_width(y + edge / 2)) / 2) for y in ys)
+            edge *= max(0.25, min(1.0, math.sqrt(0.0003 / max(off, 1e-9))))
+        flat, faces, colours, width, layers, (pieces, built), corners = meshed(shapes, FINEST / h, min(MAX_EDGE, edge / h))
         mats, index = materials_for(colours, b["color"])
         # Stretched across where the measured width differs from the artwork's proportions.
         sx = b["width"] / (width * h) if b.get("width") else 1.0

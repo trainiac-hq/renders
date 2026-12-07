@@ -1258,8 +1258,14 @@ def front_details(face, p, collection):
 
 def front_fittings(face, p):
     """What's fixed to the front once its openings are cut: the lamps, their glass and the wipers."""
-    for k in range(len(face["lamps"])):
+    for k, line in enumerate(face["lamps"]):
+        there = set(bpy.data.objects)
         lamp(face, k, p)
+        # One that's on one side only.
+        z, y = (sum(q[i] for q in line) / len(line) for i in (0, 1))
+        if not any(math.dist((-z, y), [sum(q[i] for q in other) / len(other) for i in (0, 1)]) < 0.02 for other in face["lamps"]):
+            for obj in set(bpy.data.objects) - there:
+                obj["one side"] = True
     if face["wipers"]:
         met = caster(lambda o: abs(first_x(o) - NOSE_AT[0]) < 3)
         for k, w in enumerate(face["wipers"]):
