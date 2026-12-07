@@ -55,7 +55,9 @@ class Under:
             # As far as a bogie's frames or its wheels go, out and along.
             shape = shape_of(kind) or {}
             out = max((shape.get("frameZ") or (0.93, 1.06))[1], GAUGE + 0.14) + 0.05
-            end = max(abs(x) for x, _ in shape["frame"]) * kind["wheelbase"] / shape["wheelbase"] if shape else 0.0
+            # Its dampers can stick out past its frames.
+            ends = [abs(x) for x, _ in shape["frame"]] + [abs(q[k][0]) + q.get("r", 0.04) for q in shape.get("dampers") or [] for k in ("from", "to")] if shape else [0.0]
+            end = max(ends) * kind["wheelbase"] / shape["wheelbase"] if shape else 0.0
             reach = max(end + 0.02, kind["wheelbase"] / 2 + kind["wheel"] / 2 + 0.04)
             self.wells += [(c - reach, c + reach, out) for c in kind["centres"]]
             # And its air springs.
@@ -94,7 +96,8 @@ class Under:
             if q - at[-1] > 0.015:
                 at.append(q)
         for a, b in zip(at, [*at[1:], x1]):
-            obj = box(name, a + 0.0001, b - 0.0001, y0, y1, z0, z1, material, bevel=0)
+            # Not a hair's width from what it ends at, which may have been cut there too: then they'd both have a face in the same place.
+            obj = box(name, a + 0.0011, b - 0.0011, y0, y1, z0, z1, material, bevel=0)
             own = Shape(obj)
             # Square to what's square: not in behind its rounded edges.
             boxes = [q for h in self.b.meets(own) if not h.obj.name.startswith(("tank", "drum", "silencer", "airspring", "wheelset", "frame")) for q in h.parts()]
