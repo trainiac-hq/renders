@@ -24,7 +24,7 @@ from mathutils.kdtree import KDTree
 
 import cladding
 import fitted
-from common import FEATURES, H, NOSE_AT, SCENE, SRC, half_width, leaf_width, leant, nose_x, nose_x_clamped, report, side_z
+from common import FEATURES, H, NOSE_AT, SCENE, SRC, half_width, leaf_width, nose_x, nose_x_clamped, report, side_z
 from shapes import CLEAR, bar, bent, block, carried, caster, first_x, lofted as loft, made, moved, oblong, plate, ring, shrunk, spaced, tightest, width_at
 from solid import evened, fit, weld
 
@@ -1637,27 +1637,6 @@ def swept(name, path, ups, section, material):
 
 
 # --- Between and under the cars ---------------------------------------------------------------
-
-
-def section_prism(name, x0, x1, y0, y1, inset, material, top=None):
-    """The body's own section at the car ends between two heights, `inset` inside it, from x0 to x1; the roof at `top`."""
-    ys = [y0 + (y1 - y0) * i / 48 for i in range(49)]
-    # Where the roof has dropped into a well the section is pressed down to it (shell.ts `remapTop`).
-    brow = H["cantrail"] - 0.15
-    pressed = lambda y: y if top is None or y <= brow else brow + (y - brow) * (top - brow) / (H["roof"] - brow)
-    ring = [(pressed(y), max(0.02, leant((x0 + x1) / 2, y, half_width(y)) - inset)) for y in ys]
-    ring = ring + [(y, -z) for y, z in ring[::-1]]
-    n = len(ring)
-    verts = [(x, z, y) for x in (x0, x1) for y, z in ring]
-    faces = [(i, (i + 1) % n, n + (i + 1) % n, n + i) for i in range(n)] + [list(range(n))[::-1], list(range(n, 2 * n))]
-    obj = mesh_from(name, verts, faces, [material])
-    bm = bmesh.new()
-    bm.from_mesh(obj.data)
-    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
-    bm.to_mesh(obj.data)
-    bm.free()
-    obj.data.set_sharp_from_angle(angle=math.radians(40))
-    return link(obj)
 
 
 # Couplers by type (model/gear.ts COUPLERS): the head's face size and
