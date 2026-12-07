@@ -402,7 +402,10 @@ export function paint(art: ClassArt, form: Form, livery: Livery): Textures {
   const crown = livery.domeFrom ?? h.roof - 0.12;
   const frontPaint: Shape[] = [
     ...(form.front && livery.dome ? [{ d: fpath([[-2, crown], [2, crown], [2, h.roof + 0.3], [-2, h.roof + 0.3]]), color: livery.dome }] : []),
-    ...shapes.map((sh) => ({ d: onFront(sh.pts, sh.radius ?? RADIUS.livery, 'front shape', !form.front), color: colourOf(livery, sh.color) })),
+    ...shapes.map((sh) => ({
+      d: form.front ? fpath(frontShape(sh.pts, noseWidth, sh.radius ?? RADIUS.livery, 'front shape')) : onFront(sh.pts, sh.radius ?? RADIUS.livery, 'front shape', true),
+      color: colourOf(livery, sh.color),
+    })),
   ];
 
   const s = (shapes: Shape[]) => grey(rasterise(side, shapes, '#000'));
@@ -480,6 +483,23 @@ export function paint(art: ClassArt, form: Form, livery: Livery): Textures {
   }
 
   const sideAlbedo = rasterise(side, albedo, under);
+  /** What's painted on the front, and on the crown of a long nose that has no dome what the side has there. */
+  function frontAlbedo(): Uint8Array {
+    const out = rasterise(front, frontPaint, 'none');
+    if (!form.front || livery.dome) return out;
+    for (let j = 0; j < (front.y1 - crown) * FRONT_PPM; j++) {
+      const y = front.y1 - (j + 0.5) / FRONT_PPM;
+      for (let i = 0; i < front.width; i++) {
+        const to = (j * front.width + i) * 4;
+        if (out[to + 3]) continue;
+        const z = Math.abs(front.x0 + (i + 0.5) / FRONT_PPM);
+        const x = nose.P(y) + nose.Q(y) * nose.plan(Math.min(1, z / Math.max(1e-4, noseWidth(y))), y);
+        const from = (Math.floor(Math.max(0, side.y1 - y) * SIDE_PPM) * side.width + Math.floor((x - side.x0) * SIDE_PPM)) * 4;
+        out.set([...sideAlbedo.subarray(from, from + 3), 255], to);
+      }
+    }
+    return out;
+  }
   // A face shape marked `wraps` (it reaches the face's corner and carries on
   // round it as the side's paint) must find the side wearing the same colour there,
   // its edge at the same height, or the two paints meet in a step at the
@@ -551,7 +571,7 @@ export function paint(art: ClassArt, form: Form, livery: Livery): Textures {
     'side-zone.png': pack(noseDomain, [zone()]),
     'front-nose.png': pack(front, frontOut),
     'front-mat.png': pack(front, [f(frontLayers.gangway), f(frontLayers.lines), f([])]),
-    'front-albedo.png': encodePng(front.width, front.height, 4, rasterise(front, frontPaint, 'none')),
+    'front-albedo.png': encodePng(front.width, front.height, 4, frontAlbedo()),
   };
   return { side, sideNose: noseDomain, front, files, lightness: lightness(sideAlbedo, side, h, art.cab.length) };
 }
