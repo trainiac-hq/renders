@@ -136,10 +136,14 @@ export const fleet: Record<string, ClassArt> = {
   R211S: runs(america.classR211S, ['NYCT']),
   // New York's commuter railroads': Metro-North (MNR) and the Long Island Rail Road (LIRR).
   M7: runs(america.classM7, ['LIRR']),
+  M7A: runs(america.classM7A, ['MNR']),
   M8: runs(america.classM8, ['MNR']),
+  M9: runs(america.classM9, ['LIRR']),
   // Boston's.
   '0700': runs(america.class0700, ['MBTA']),
   1400: runs(america.class1400, ['MBTA']),
+  1700: runs(america.class1700, ['MBTA']),
+  1800: runs(america.class1800, ['MBTA']),
   1900: runs(america.class1900, ['MBTA']),
   TYPE7: runs(america.classType7, ['MBTA']),
   TYPE8: runs(america.classType8, ['MBTA']),

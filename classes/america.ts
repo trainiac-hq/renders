@@ -2,10 +2,14 @@ import type { ClassArt } from '../model/types';
 import { tube, type TubeSpec } from './tube';
 import spec0700 from './0700/spec.json';
 import spec1400 from './1400/spec.json';
+import spec1700 from './1700/spec.json';
+import spec1800 from './1800/spec.json';
 import spec1900 from './1900/spec.json';
 import specLRV4 from './LRV4/spec.json';
 import specM7 from './M7/spec.json';
+import specM7A from './M7A/spec.json';
 import specM8 from './M8/spec.json';
+import specM9 from './M9/spec.json';
 import specR142 from './R142/spec.json';
 import specR142A from './R142A/spec.json';
 import specR160 from './R160/spec.json';
@@ -41,6 +45,8 @@ export const classR211S = from(specR211S);
 // Boston's.
 export const class0700 = from(spec0700);
 export const class1400 = from(spec1400);
+export const class1700 = from(spec1700);
+export const class1800 = from(spec1800);
 export const class1900 = from(spec1900);
 export const classType7 = from(specType7);
 export const classType8 = from(specType8);
@@ -48,4 +54,6 @@ export const classType9 = from(specType9);
 
 // New York's commuter railroads'.
 export const classM7 = from(specM7);
+export const classM7A = from(specM7A);
 export const classM8 = from(specM8);
+export const classM9 = from(specM9);
