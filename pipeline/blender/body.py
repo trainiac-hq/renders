@@ -92,7 +92,7 @@ def check_outline(name, pts, place=None):
     # On the face, outlines are given as seen head-on, which foreshortens
     # them where the nose turns away; scene.ts checked them in true metres
     # over the surface. Here only flat (bodyside) outlines are checked.
-    if place in (on_front_normal, on_face) or getattr(place, "front", False):
+    if place in (on_front_normal, on_face, square_to_face) or getattr(place, "front", False):
         return pts
     n = len(pts)
     for i in range(n):
@@ -259,7 +259,7 @@ def cutter_grid(name, pts, place, depth, floor, walls, collection, pitch=0.03):
     edges = collections.Counter(tuple(sorted(e)) for f in three for e in zip(f, f[1:] + f[:1]))
     n, rim = len(got), [(p, q) for f in three for p, q in zip(f, f[1:] + f[:1]) if edges[tuple(sorted((p, q)))] == 1]
     faces = [tuple(f[::-1]) for f in three] + [tuple(n + v for v in f) for f in three] + [(p, q, n + q, n + p) for p, q in rim]
-    obj = mesh_from(name, [place(tuple(q), t) for t in (-0.3, depth) for q in got], faces, [floor, walls], [0] * (2 * len(three)) + [1] * len(rim), smooth=False)
+    obj = mesh_from(name, [place(tuple(q), t) for t in (-0.04, depth) for q in got], faces, [floor, walls], [0] * (2 * len(three)) + [1] * len(rim), smooth=False)
     obj.hide_render = True
     obj.display_type = "WIRE"
     return link(obj, collection)
@@ -399,7 +399,9 @@ def gasket(name, pts, place, material, radius=0.011, out=None):
     check_outline(name, pts)
     line, inner = followed(spaced(pts), place), min(radius, 0.7 * tightest(pts))
     bead = [((radius if k < 6 else inner) * math.cos(a), -CLEAR - (out or radius) * math.sin(a)) for k, a in ((k, math.radians(15 * k)) for k in range(13))]
-    return ring(name, [[place(q, t) for q in moved(line, d)] for d, t in (*bead, (-inner, LIP), (-CLEAR, LIP), (-CLEAR, -CLEAR))], material)
+    # Seen from ahead, one on a front that turns away is narrower.
+    wider = spread if place is square_to_face else moved
+    return ring(name, [[place(q, t) for q in wider(line, d)] for d, t in (*bead, (-inner, LIP), (-CLEAR, LIP), (-CLEAR, -CLEAR))], material)
 
 
 def cylinder(name, start, end, radius, material, vertices=32):
@@ -655,6 +657,9 @@ def glazing(p, cuts):
         for side in (-1, 1):
             place = on_side(side, inset)
             cut = cutter_rows if FEATURES["drawn"] else cutter
+            # One on a nose's flank is let into that.
+            if not inset and max(abs(on_skin(side)(q, 0.0).y - place(q, 0.0).y) for q in pane[:: max(1, len(pane) // 40)]) > 0.01:
+                place, cut = on_skin(side), cutter_grid
             cut(f"pane{k}", pane, place, depth, p.pane, p.rubber if GASKET else p.black, cuts[car])
             lies = place if inset else on_skin(side)
             if framed:
@@ -1200,7 +1205,9 @@ def front_details(face, p, collection):
     # Windscreens and the gangway door's window, set in gaskets, with wipers.
     for k, screen in enumerate(face["screens"]):
         place, cuts = target(screen)
-        cut = cutter_grid if face.get("bowed") or bowed(screen, place) else cutter
+        # One that goes round the front's curve is let in square to it.
+        round_it = place is on_face and (face.get("bowed") or bowed(screen, place))
+        place, cut = (square_to_face, cutter_grid) if round_it else (place, cutter)
         cut(f"screen{k}", screen, place, PANE_DEPTH, p.glass, p.rubber if GASKET else p.black, cuts)
         if GASKET:
             gasket(f"screen gasket{k}", screen, place, p.rubber, radius=0.013)
@@ -1678,6 +1685,12 @@ def face_x(z, y):
 def on_face(q, t):
     """Places [z, y] on the front as it's built, `t` metres back from it along the train."""
     return Vector((face_x(*q) + t, *q))
+
+
+def square_to_face(q, t):
+    """Places [z, y] on the front as it's built, `t` metres in from it and square to it."""
+    dz, dy = surface_slope(q[1], q[0])
+    return on_face(q, 0.0) + Vector((1.0, -dz, -dy)).normalized() * t
 
 
 def cover(name, outline, place, over, under, material, back=None, rings=10):
