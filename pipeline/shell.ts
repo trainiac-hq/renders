@@ -381,8 +381,8 @@ export function smoothTable(table: readonly (readonly [number, number])[]): (x: 
   };
 }
 
-/** A nose bends where it turns by as much as this within so many metres; and it's cut level at each corner in it, where it turns by so much at once, and each time it has turned so much more, but no closer together than this. */
-const BEND = { turn: 0.2, within: 0.03, corner: 0.26, each: 0.1, apart: 0.004 };
+/** A nose bends where it turns by as much as this within so many metres; and it's cut level at each corner in it, where it turns by so much at once, and each time it has turned so much more, but no closer together than this. It's cut this far either side of a corner too: that's all that's shaded as if it were round. */
+const BEND = { turn: 0.2, within: 0.03, corner: 0.26, each: 0.1, apart: 0.004, beside: 0.006 };
 /** And as seen from above. */
 const PLAN_BEND = { ...BEND, each: 0.2, apart: 0.009 };
 
@@ -401,6 +401,7 @@ function bendsOf(front: (y: number) => number, known: number[], bend: typeof BEN
     const y = some.reduce((a, [at, t]) => a + at * t, 0) / total(some);
     if (clear(y)) out.push(y);
   }
+  const sharp = [...out];
   let turned = 0;
   ys.forEach((y, i) => {
     const near = turns.filter((_, j) => Math.abs(ys[j] - y) < bend.within / 2).reduce((a, b) => a + b, 0);
@@ -409,6 +410,7 @@ function bendsOf(front: (y: number) => number, known: number[], bend: typeof BEN
     out.push(y);
     turned = 0;
   });
+  for (const y of sharp.flatMap((y) => [y - bend.beside, y + bend.beside])) if (out.every((level) => Math.abs(level - y) > 0.004)) out.push(y);
   return out.sort((a, b) => a - b);
 }
 
@@ -518,7 +520,7 @@ function plansOf(drawn: { y: number; plan: Pt[] }[], width: number, setback: (y:
     return middle[k] + (middle[k + 1] - middle[k]) * (entry - k);
   };
   const turns = alike.flatMap((row) => bendsOf((z) => readOff(row.u, row.v, (2 * z) / width).value * setback(row.y), row.u.map((u) => (u * width) / 2), PLAN_BEND).map((z) => measure(row, (2 * z) / width)));
-  const levels = turns.sort((p, q) => p - q).reduce<number[]>((kept, e) => (kept.length && e - kept[kept.length - 1] < PLAN_BEND.apart ? kept : [...kept, e]), []);
+  const levels = turns.sort((p, q) => p - q).reduce<number[]>((kept, e) => (kept.length && e - kept[kept.length - 1] < 0.004 ? kept : [...kept, e]), []);
   return {
     at: (u, y) => readOff(rowAt(y).u, rowAt(y).v, clamped(u)).value,
     across: (f, y) => readOff(rowAt(y).v, rowAt(y).u, clamped(f)).value,
@@ -844,11 +846,13 @@ export function shell(art: ClassArt, form: Form, car: ShellCar, firstWheel: numb
   // The floor's points are drawn in with its edges, not stopped at them: those would land on one another, and the faces between them have no area.
   const narrowed = (y: number, z: number, x: number) => (lifted(y) > 0 ? z * come(x, y) : z);
   // Across a deep-cornered face the foot already rises: at each place, to
-  // the height the valance's end has that far back.
+  // the height the valance's end has that far back, or a little further
+  // where that's all but upright.
+  const further = chinEnd - chinStart < 0.1 ? 0.03 : 0;
   const footAcross = (y: number, z: number) => {
     if (!deep) return n.lowest;
     const u = Math.abs(z) / Math.max(1e-4, cap.halfWidth(y));
-    const under = (foot: number) => bottomAt(n.P(foot) + n.Q(foot) * n.plan(u, foot) + n.hollow(foot, z) + 0.03) > foot;
+    const under = (foot: number) => bottomAt(n.P(foot) + n.Q(foot) * n.plan(u, foot) + n.hollow(foot, z) + further) > foot;
     let [lo, hi] = [n.lowest, n.lowest];
     while (hi < h.bottom && under(hi)) [lo, hi] = [hi, Math.min(h.bottom, hi + 0.005)];
     for (let k = 0; k < 24; k++) {
@@ -952,9 +956,13 @@ export function shell(art: ClassArt, form: Form, car: ShellCar, firstWheel: numb
       if (b) [startX[i], endX[i]] = [s0, s1];
     });
   }
-  // Behind a deep face's corner each row stays as low as it left the face, till the rest of the foot has come up to it.
+  // Behind a deep face each row stays as low as it left the face till the foot has come up to it, or eases up to the foot if that was higher already.
   const foot = cap.outline.map(([y, z]) => footAcross(y, z));
-  const rowFoot = (i: number, x: number) => (deep ? Math.max(footAt(x), foot[i]) : footAt(x));
+  const rowFoot = (i: number, x: number) => {
+    if (!deep) return footAt(x);
+    const low = Math.min(0, foot[i] - bottomAt(left[i]));
+    return Math.max(foot[i], footAt(x) + low * (1 - eased(Math.min(x - left[i], car.tail ? endX[i] - x : Infinity) / 0.2)));
+  };
   // How far behind a nose the rows are level in the roof's band, and over its floor, and how many more there are on the way.
   const behind = Math.max(...startX.map((x, i) => x - left[i]));
   const low = left.filter((_, i) => outline[i][0] < h.bottom + FOOT_BAND);
@@ -1087,7 +1095,7 @@ export function shell(art: ClassArt, form: Form, car: ShellCar, firstWheel: numb
     if (nose && n.planBends) {
       const { measure, levels: across } = n.planBends;
       // Just under its crown they run out to its edge.
-      level = levelled(level, corners, (y, z) => measure(acrossAt(y, z), capAt(y, z)[1]) - 2 * Math.max(0, y - (h.roof - 0.06)), across);
+      level = levelled(level, corners, (y, z) => measure(acrossAt(y, z), capAt(y, z)[1]) - 2 * Math.max(0, y - (h.roof - 0.045)), across);
     }
     return nose && n.edges.length ? levelled(level, corners, (y, z) => n.hollowed(capAt(y, z)[1], z), n.edges) : level;
   };
