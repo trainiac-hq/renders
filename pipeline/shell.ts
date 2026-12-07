@@ -967,7 +967,7 @@ export function shell(art: ClassArt, form: Form, car: ShellCar, firstWheel: numb
   const behind = Math.max(...startX.map((x, i) => x - left[i]));
   const low = left.filter((_, i) => outline[i][0] < h.bottom + FOOT_BAND);
   const under = !car.nose || swept || n.lowest >= h.bottom ? 0 : Math.max(...low) - Math.min(...low);
-  const extra = car.nose && !own && Math.max(behind, under) > 0.06 ? Math.ceil(Math.max(behind, under) / 0.05) : 0;
+  const extra = car.nose && !own && Math.max(behind, under) > 0.02 ? Math.ceil(Math.max(behind, under) / 0.05) : 0;
   const floorFrom = Math.max(...low) + CREEP * extra;
   /** Where a row gets to by the last of those. */
   const roofward = (y: number) => (behind ? eased((y - (h.cantrail - WELL_BAND)) / 0.6 + 1) : 0);
