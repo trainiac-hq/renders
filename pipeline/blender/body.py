@@ -25,7 +25,7 @@ from mathutils.kdtree import KDTree
 import cladding
 import fitted
 from common import FEATURES, H, NOSE_AT, SCENE, SRC, half_width, leaf_width, leant, nose_x, nose_x_clamped, report, side_z
-from shapes import CLEAR, bar, bent, block, carried, caster, first_x, lofted, made, moved, oblong, plate, ring, shrunk, spaced, tightest, width_at
+from shapes import CLEAR, bar, bent, block, carried, caster, first_x, lofted as loft, made, moved, oblong, plate, ring, shrunk, spaced, tightest, width_at
 from solid import evened, fit, weld
 
 GASKET = FEATURES["glazing"] == "gasket"
@@ -1398,24 +1398,24 @@ def gangway_box(door, frame, p):
     eased = min(FRAME_EDGE, 0.7 * tightest(outline))
     edge = [(eased * (1 - math.cos(a)), eased * (1 - math.sin(a))) for a in (math.radians(15 * k) for k in range(7))]
     material = p.rubbery(frame["color"]) if frame.get("color") else p.studded
-    block = lofted("frame", [flat(outline, front + thick), *(flat(moved(outline, -d), front + x) for d, x in edge)], material)
+    block = loft("frame", [flat(outline, front + thick), *(flat(moved(outline, -d), front + x) for d, x in edge)], material)
     if floor + 0.02 > front + thick:
-        block = weld("frame", [block, lofted("tunnel", [flat(moved(door, 0.02), x) for x in (front + thick - 0.01, floor + 0.02)], material)])
-    doorway = lofted("doorway", [flat(moved(door, DOOR_GAP), x) for x in (front - 0.05, floor)], p.rubber)
+        block = weld("frame", [block, loft("tunnel", [flat(moved(door, 0.02), x) for x in (front + thick - 0.01, floor + 0.02)], material)])
+    doorway = loft("doorway", [flat(moved(door, DOOR_GAP), x) for x in (front - 0.05, floor)], p.rubber)
     block = fit(block, doorway)
     block.name = "gangway frame"
 
     # The door, with the joints between its panels cut in it.
     joints = [z0 + (z1 - z0) * f for f in frame["seams"]]
-    joints = [lofted("joint", [flat([(z - 0.004, y0 + 0.04), (z + 0.004, y0 + 0.04), (z + 0.004, y1 - 0.04), (z - 0.004, y1 - 0.04)], x) for x in (leaf - 0.02, leaf + DOOR_JOINT)], p.seam) for z in joints]
-    panel = fit(lofted("gangway door", [flat(door, leaf), flat(door, floor - CLEAR)], p.gangway_door), *joints)
+    joints = [loft("joint", [flat([(z - 0.004, y0 + 0.04), (z + 0.004, y0 + 0.04), (z + 0.004, y1 - 0.04), (z - 0.004, y1 - 0.04)], x) for x in (leaf - 0.02, leaf + DOOR_JOINT)], p.seam) for z in joints]
+    panel = fit(loft("gangway door", [flat(door, leaf), flat(door, floor - CLEAR)], p.gangway_door), *joints)
     if frame.get("lower"):
         painted_below(panel.data, frame["lower"]["to"], p.gangway_door, p.named(f"paint:{frame['lower']['color']}"))
     for obj in (doorway, *joints):
         bpy.data.objects.remove(obj, do_unlink=True)
     for y in (y0 + 0.35, y1 - 0.35):
         z = max(width_at(door, y + dy)[0] for dy in (-0.06, 0.06)) + 0.005
-        hinge = lofted("hinge", [flat([(z, y - 0.06), (z + 0.055, y - 0.06), (z + 0.055, y + 0.06), (z, y + 0.06)], x) for x in (leaf - 0.03, leaf - CLEAR)], p.metal)
+        hinge = loft("hinge", [flat([(z, y - 0.06), (z + 0.055, y - 0.06), (z + 0.055, y + 0.06), (z, y + 0.06)], x) for x in (leaf - 0.03, leaf - CLEAR)], p.metal)
         hinge["one side"] = True
 
     # Folds of rubber from the frame back to the face, where that is all the way round: an upright one before a raked face goes on back to where the face meets its top.
