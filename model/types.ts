@@ -89,6 +89,8 @@ export type Face = {
     bellows?: string;
     /** Leaning back with a raked face: metres back per metre up, from its foot. Upright by default. */
     rake?: number;
+    /** How far in from the frame's front the door is, where that's far enough to see: a Sprinter's is back at the face. */
+    door?: number;
   };
   screens: Pt[][];
   lights?: Pt[][];

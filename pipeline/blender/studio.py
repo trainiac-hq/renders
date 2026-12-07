@@ -360,10 +360,10 @@ def glows(cam, heads):
                 return hit
             start = at + to * 0.001
 
-    for centre, normal, r in heads:
-        to = (eye - centre).normalized()
+    for centre, glass, normal, r in heads:
+        to = (eye - glass).normalized()
         facing = normal.dot(to)
-        if facing < 0.05 or hidden(centre + normal * 0.03, to):
+        if facing < 0.05 or hidden(glass + normal * 0.03, to):
             continue
         at = world_to_camera_view(scene, cam, centre)
         seen.append((at.x * w, (1 - at.y) * h, r * w * cam.data.lens / cam.data.sensor_width / at.z, facing ** 0.5))

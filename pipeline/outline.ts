@@ -30,7 +30,7 @@ export const MAX_TURN = 20;
 /** Turns gentler than this are left as they are. */
 const SMOOTH_TURN = 8;
 /** Each step round a fillet turns at most this much. */
-const STEP_TURN = 12;
+const STEP_TURN = 6;
 
 const turnAt = (p: [number, number], c: [number, number], q: [number, number]) => {
   const [ax, ay] = [c[0] - p[0], c[1] - p[1]];

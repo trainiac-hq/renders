@@ -69,8 +69,8 @@ def leaf_width(y):
     return _by_height(FEATURES["leaf"], y)
 
 
-# Where along the train the tip of the nose that's being built is: 0 but for a cab behind the leading one (SCENE["cabs"]).
-NOSE_AT = [0.0]
+# Where along the train the tip of the nose that's being built is, and which car's it is: 0 but for a cab behind the leading one (SCENE["cabs"]).
+NOSE_AT = [0.0, 0]
 
 
 def nose_x(y, z):
