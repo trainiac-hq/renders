@@ -5,6 +5,7 @@ import spec1700 from '../classes/1700/spec.json';
 import spec1800 from '../classes/1800/spec.json';
 import spec1900 from '../classes/1900/spec.json';
 import spec900 from '../classes/900/spec.json';
+import specCalCar from '../classes/CALCAR/spec.json';
 import specCalifornia from '../classes/CALIFORNIA/spec.json';
 import specCTC4 from '../classes/CTC4/spec.json';
 import specCTC5 from '../classes/CTC5/spec.json';
@@ -48,6 +49,9 @@ export const MUNI: Record<string, Livery> = { CALIFORNIA: worn(specCalifornia), 
 
 /** Sonoma-Marin Area Rail Transit. */
 export const SMART: Record<string, Livery> = { DMU: worn(specDMU) };
+
+/** The Capitol Corridor Joint Powers Authority. */
+export const CCJPA: Record<string, Livery> = { CALCAR: worn(specCalCar) };
 
 /** Santa Clara Valley Transportation Authority. */
 export const VTA: Record<string, Livery> = { 900: worn(spec900) };

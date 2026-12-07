@@ -129,6 +129,8 @@ export const fleet: Record<string, ClassArt> = {
   POWELLMASON: runs(america.classPowellMason, ['MUNI']),
   // SMART's diesel trains, north of it.
   DMU: runs(america.classDMU, ['SMART']),
+  // The Capitol Corridor, from San Jose to Sacramento.
+  CALCAR: runs(america.classCalCar, ['CCJPA']),
   // VTA's light rail, in San Jose.
   900: runs(america.class900, ['VTA']),
   // The New York subway's.

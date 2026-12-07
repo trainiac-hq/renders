@@ -6,6 +6,7 @@ import spec1700 from './1700/spec.json';
 import spec1800 from './1800/spec.json';
 import spec1900 from './1900/spec.json';
 import spec900 from './900/spec.json';
+import specCalCar from './CALCAR/spec.json';
 import specCalifornia from './CALIFORNIA/spec.json';
 import specCTC4 from './CTC4/spec.json';
 import specCTC5 from './CTC5/spec.json';
@@ -42,6 +43,9 @@ export const classLRV4 = from(specLRV4);
 export const classCalifornia = from(specCalifornia);
 export const classPowellHyde = from(specPowellHyde);
 export const classPowellMason = from(specPowellMason);
+
+/** The Capitol Corridor's California Cars, led by a cab car. */
+export const classCalCar = from(specCalCar);
 
 /** The Nippon Sharyo diesel trains of SMART, in Sonoma and Marin. */
 export const classDMU = from(specDMU);
