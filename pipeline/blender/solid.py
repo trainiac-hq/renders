@@ -22,9 +22,45 @@ def evened(obj, corner=CORNER):
     if obj.type == "MESH":
         obj.data.shade_smooth()
         obj.data.set_sharp_from_angle(angle=corner)
-        if "even" not in obj.modifiers:
-            even = obj.modifiers.new("even", "WEIGHTED_NORMAL")
-            even.mode, even.weight, even.keep_sharp = "FACE_AREA", 100, True
+        weighted(obj)
+    return obj
+
+
+def weighted(obj):
+    """Leans each corner's shading to the bigger of the faces that meet there. Gives it back."""
+    if "even" not in obj.modifiers:
+        even = obj.modifiers.new("even", "WEIGHTED_NORMAL")
+        even.mode, even.weight, even.keep_sharp = "FACE_AREA", 100, True
+    return obj
+
+
+def straightened(obj):
+    """Shades as flat each face that would be shaded as if it faced another way: beside a cut, where strips of a rounded edge end. Gives it back."""
+    bench, layer = _bench()
+    bench.objects.link(obj)
+    for _ in range(4):
+        layer.update()
+        seen = obj.evaluated_get(layer.depsgraph)
+        me = seen.to_mesh()
+        faces, size = np.empty(len(me.polygons) * 3), np.empty(len(me.polygons))
+        corners, of = np.empty(len(me.loops) * 3), np.empty(len(me.polygons), np.int64)
+        me.polygons.foreach_get("normal", faces)
+        me.polygons.foreach_get("area", size)
+        me.polygons.foreach_get("loop_total", of)
+        me.corner_normals.foreach_get("vector", corners)
+        seen.to_mesh_clear()
+        face = np.repeat(np.arange(len(of)), of)
+        turned = (corners.reshape(-1, 3) * faces.reshape(-1, 3)[face]).sum(1) < math.cos(math.radians(20.5))
+        wrong = np.unique(face[turned & (size[face] > 1e-4)])
+        if not len(wrong):
+            break
+        sharp = obj.data.attributes.get("sharp_edge") or obj.data.attributes.new("sharp_edge", "BOOLEAN", "EDGE")
+        for k in wrong:
+            poly = obj.data.polygons[k]
+            for loop in poly.loop_indices:
+                sharp.data[obj.data.loops[loop].edge_index].value = True
+        obj.data.update()
+    bench.objects.unlink(obj)
     return obj
 
 
@@ -108,8 +144,8 @@ FATTER = (0.0, 2e-4, 4e-4, 7e-4, 1.1e-3, 1.6e-3)
 NEAR = (1e-4, 4e-4, 0.0)
 
 
-def _combined(name, first, others, operation, keep):
-    """A mesh: `first` with `others` added to it or cut from it. `keep` keeps what each was made of, or else what a cut lays bare is the first one's own."""
+def _combined(name, first, others, operation, keep, clear=0.0):
+    """A mesh: `first` with `others` added to it or cut from it, and this far `clear` of them. `keep` keeps what each was made of, or else what a cut lays bare is the first one's own."""
     bench, _ = _bench()
     made = bpy.data.objects.new(name, baked(first))
     bench.objects.link(made)
@@ -124,11 +160,13 @@ def _combined(name, first, others, operation, keep):
     mod.operation, mod.operand_type, mod.collection, mod.solver = operation, "COLLECTION", beside, "MANIFOLD"
     mod.material_mode = "TRANSFER" if keep else "INDEX"
     best, least = None, None
-    thin = [_corners(copy.data.vertices) for copy in stand]
+    # Of what's welded all of it, or it wouldn't be as fat on one side as on the other.
+    fat = [made, *stand] if operation == "UNION" else stand
+    thin = [corners(copy.data.vertices) for copy in fat]
     for by in FATTER:
-        for k, (copy, (at, out)) in enumerate(zip(stand, thin) if by else ()):
+        for k, (copy, (at, out)) in enumerate(zip(fat, thin) if by + clear else ()):
             # Not all by the same, or they'd still be in one another's way.
-            copy.data.vertices.foreach_set("co", (at + out * by * (1 + 0.4 * (k % 5))).ravel())
+            copy.data.vertices.foreach_set("co", (at + out * (clear + by * (1 + 0.4 * (k % 5) if operation != "UNION" else 1))).ravel())
             copy.data.update()
         me = _evaluated(made)
         if operation != "UNION" and not len(me.polygons):
@@ -168,7 +206,7 @@ def _tidied(me, near):
     return neat
 
 
-def _corners(vertices):
+def corners(vertices):
     """Where each of a mesh's corners is, and which way is out."""
     at, out = np.empty(len(vertices) * 3), np.empty(len(vertices) * 3)
     vertices.foreach_get("co", at)
@@ -198,17 +236,17 @@ def weld(name, objects):
     me = _combined(name, first, others, "UNION", True)
     if not len(me.polygons):
         raise RuntimeError(f"{name}: nothing is left, so one of {[o.name for o in objects]} isn't a solid")
-    return evened(_instead(name, me, first, objects))
+    return straightened(evened(_instead(name, me, first, objects)))
 
 
-def fit(obj, *against):
-    """Cuts away what of a part is inside others, so that it ends where it meets them. Gives back nothing where all of it was."""
+def fit(obj, *against, clear=0.0):
+    """Cuts away what of a part is inside others, so that it ends where it meets them, or so far `clear` of them. Gives back nothing where all of it was."""
     name = obj.name.split(".")[0]
-    me = _combined(name, obj, against, "DIFFERENCE", False)
+    me = _combined(name, obj, against, "DIFFERENCE", False, clear)
     if not len(me.polygons):
         bpy.data.objects.remove(obj, do_unlink=True)
         return None
-    return evened(_instead(name, me, obj, [obj]))
+    return straightened(evened(_instead(name, me, obj, [obj])))
 
 
 def shared(a, b):
@@ -226,14 +264,34 @@ def thick(obj, by, out=1.0):
     return obj
 
 
+def pieces(n, f):
+    """Which piece each of n corners is of, by the triangles that join them: one number for each lot."""
+    lab = np.arange(n)
+    e = np.concatenate([f[:, [0, 1]], f[:, [1, 2]]])
+    while True:
+        low = np.minimum(lab[e[:, 0]], lab[e[:, 1]])
+        new = lab.copy()
+        np.minimum.at(new, e[:, 0], low)
+        np.minimum.at(new, e[:, 1], low)
+        new = new[new]
+        if (new == lab).all():
+            return lab
+        lab = new
+
+
 class Shape:
     """Where a part is: its corners and triangles in the world, the box round it, and a tree to find what's near."""
 
     def __init__(self, obj):
         me = baked(obj)
-        self.obj = obj
-        self.v, self.f = triangles(me)
+        # What's cut out of others for it: itself.
+        self.obj = self.whole = obj
+        v, f = triangles(me)
         bpy.data.meshes.remove(me)
+        # Corners in the same place are one.
+        _, first, back = np.unique(np.round(v, 5), axis=0, return_index=True, return_inverse=True)
+        self.v, f = v[first], back.ravel()[f]
+        self.f = f[(f[:, 0] != f[:, 1]) & (f[:, 1] != f[:, 2]) & (f[:, 2] != f[:, 0])]
         self.lo, self.hi = self.v.min(0), self.v.max(0)
         self._tree = self._piece = None
 
@@ -247,18 +305,7 @@ class Shape:
     def piece(self):
         """Which piece each of its corners is of: one number for each lot that are joined."""
         if self._piece is None:
-            lab = np.arange(len(self.v))
-            e = np.concatenate([self.f[:, [0, 1]], self.f[:, [1, 2]]])
-            while True:
-                low = np.minimum(lab[e[:, 0]], lab[e[:, 1]])
-                new = lab.copy()
-                np.minimum.at(new, e[:, 0], low)
-                np.minimum.at(new, e[:, 1], low)
-                new = new[new]
-                if (new == lab).all():
-                    break
-                lab = new
-            self._piece = lab
+            self._piece = pieces(len(self.v), self.f)
         return self._piece
 
     def near(self, other, by=0.0):

@@ -1,0 +1,204 @@
+"""What stands on the roof: air-conditioning units, covers, plates, drums, the pantograph.
+Each is let a little way down into the roof, and cut to it."""
+
+import math
+
+import bmesh
+import bpy
+from mathutils import Vector
+
+from body import box, link, sphere
+from common import H, HALF, SCENE, half_width
+from forms import joined, pin, plate, softened, turned
+from solid import evened, weld
+
+
+def frustum(name, x0, x1, y0, y1, z0, z1, inset, material, bevel=0.03, sides=None, ends=None):
+    """A box whose top is `inset` smaller all round than its foot (`sides` at its sides, `ends` at its two ends, where those differ), its edges eased: a roof unit's casing."""
+    bm = bmesh.new()
+    across = inset if sides is None else sides
+    front, rear = ends or (inset, inset)
+    foot = [bm.verts.new(v) for v in ((x0, y0, z0), (x1, y0, z0), (x1, y1, z0), (x0, y1, z0))]
+    head = [bm.verts.new(v) for v in ((x0 + front, y0 + across, z1), (x1 - rear, y0 + across, z1), (x1 - rear, y1 - across, z1), (x0 + front, y1 - across, z1))]
+    bm.faces.new(foot[::-1])
+    bm.faces.new(head)
+    for i in range(4):
+        j = (i + 1) % 4
+        bm.faces.new((foot[i], foot[j], head[j], head[i]))
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    by = min(bevel, (z1 - z0) / 2.6, (x1 - x0 - front - rear) / 2.6, (y1 - y0 - 2 * across) / 2.6)
+    if by > 0.001:
+        # All but round its foot, in steps that turn too little to be edges themselves.
+        bmesh.ops.bevel(bm, geom=[e for e in bm.edges if not all(v in foot for v in e.verts)], offset=by, segments=7, profile=0.5, affect="EDGES", clamp_overlap=True)
+    me = bpy.data.meshes.new(name)
+    bm.to_mesh(me)
+    bm.free()
+    me.materials.append(material)
+    return evened(link(bpy.data.objects.new(name, me)))
+
+
+def roof_height(z, top):
+    """How high the roof is at z from the centre line, its crown at `top` (pressed down or drawn out to it as shell.ts `remapTop` does)."""
+    lo, hi = H["cantrail"], H["roof"]
+    for _ in range(24):
+        mid = (lo + hi) / 2
+        lo, hi = (mid, hi) if half_width(mid) > abs(z) else (lo, mid)
+    brow = H["cantrail"] - 0.15
+    return brow + (lo - brow) * (top - brow) / (H["roof"] - brow)
+
+
+def on_roof(name, x0, x1, z0, z1, top, over, material, steps=14):
+    """A slab that follows the roof's curve across it from z0 to z1, its top `over` the roof."""
+    # In steps that each turn too little to look like flats.
+    for n in (steps, 20, 28, 40, 56, 80):
+        zs = [z0 + (z1 - z0) * i / n for i in range(n + 1)]
+        ways = [math.atan2(roof_height(b, top) - roof_height(a, top), b - a) for a, b in zip(zs, zs[1:])]
+        if max((abs(b - a) for a, b in zip(ways, ways[1:])), default=0) < math.radians(2.7):
+            break
+    line = [(z, roof_height(z, top) - 0.02) for z in zs] + [(z, roof_height(z, top) + over) for z in reversed(zs)]
+    return plate(name, line, x0, x1, material, radius=0.0, bevel=min(0.004, over / 3), axis="x")
+
+
+def insulator(x, y, z0, z1, r, material):
+    """A stack of sheds."""
+    n = max(3, round((z1 - z0) / 0.03)) | 1
+    line = [((z1 - z0) * q / n, r * (0.6 if d % 2 else 1.0)) for d in range(n) for q in (d, d + 1)]
+    return turned("insulator", (x, y, z0), (x, y, z1), softened(line, 0.004), material)
+
+
+class Roof:
+    def __init__(self, p, built):
+        self.p, self.b = p, built
+
+    def put(self, obj, single=False):
+        """Puts something on the roof; `single` is for what's on one side of it only."""
+        if single:
+            obj["one side"] = True
+        return self.b.put(obj)
+
+    def unit(self, x0, x1, top, height=0.17, wide=0.92):
+        """An air-conditioning unit: a low casing following the roof's width, chamfered, louvred along both sides and grilled on top."""
+        p = self.p
+        if height < 0.08:
+            # Let into the roof: hatches that follow it, with slots along each shoulder.
+            n = max(1, round((x1 - x0) / 1.1))
+            w = (x1 - x0) / n
+            for i in range(n):
+                a, b = x0 + i * w + 0.02, x0 + (i + 1) * w - 0.02
+                self.put(on_roof("flush unit", a, b, -0.68, 0.68, top, height, p.kit))
+                for side in (-1, 1):
+                    for z in (0.3, 0.41, 0.52):
+                        self.put(on_roof("flush slot", a + 0.08, b - 0.08, *sorted((side * z, side * (z + 0.06))), top, height + 0.004, p.roof_grille, steps=2))
+            return
+        foot = top - 0.16
+        self.put(frustum("pod", x0, x1, -wide, wide, foot, top + height, 0.17, p.kit))
+        n = max(1, round((x1 - x0 - 0.4) / 0.8))
+        w = (x1 - x0 - 0.4) / n
+        for i in range(n):
+            a = x0 + 0.2 + i * w
+            # Fan and condenser grilles on top.
+            self.put(box("pod grille", a + 0.08, a + w - 0.08, -0.5, 0.5, top + height, top + height + 0.012, p.roof_grille, bevel=0.004))
+            for side in (-1, 1):
+                # Louvres lie on the casing's sloping side.
+                rows = []
+                for k in range(3):
+                    z = foot + 0.14 + k * 0.05
+                    y = side * (wide - 0.17 * (z - foot) / (height + 0.16) - 0.004)
+                    rows.append(box("pod louvre", a + 0.1, a + w - 0.1, y - 0.012, y + 0.012, z - 0.008, z + 0.012, p.roof_grille, bevel=0.003))
+                self.put(joined("pod louvre", rows))
+
+    def cover(self, x0, x1, top, height, slots, grilles, sag=0.1):
+        """A casing along the middle of the roof, out to where the roof has fallen `sag` below its crown."""
+        p = self.p
+        wide = next(z / 100 for z in range(1, 140) if roof_height(z / 100, top) < top - sag)
+        self.put(frustum("cover", x0, x1, -wide - 0.05, wide + 0.05, top - sag - 0.04, top + height, 0.05, p.kit, bevel=0.02))
+        for a, b in grilles:
+            self.put(box("cover grille", a, b, -wide * 0.75, wide * 0.75, top + height, top + height + 0.006, p.roof_grille, bevel=0.002))
+        for a, b in slots:
+            n = max(1, round((b - a) / 0.36))
+            w = (b - a) / n
+            for i in range(n):
+                for side in (-1, 1):
+                    y = side * (wide + 0.03)
+                    self.put(box("cover slot", a + i * w + 0.04, a + (i + 1) * w - 0.04, y - 0.02, y + 0.02, top - sag + 0.01, top - sag + 0.075, p.roof_grille, bevel=0.004))
+
+    def lump(self, item, top):
+        """A plate, box or drum on the roof, as measured (model/types.ts RoofItem)."""
+        p, x0, x1 = self.p, item["x"], item["x"] + item["w"]
+        paint = p.lump(item["color"]) if item.get("color") else p.body
+        if item["kind"] == "drum":
+            x, y, foot = (x0 + x1) / 2, -item["z"], roof_height(item["z"], top)
+            single = abs(y) > 0.003
+            if item.get("ribbed"):
+                self.put(insulator(x, y, foot - 0.02, foot + item["h"], item["w"] / 2, paint), single)
+            else:
+                r = item["w"] / 2
+                self.put(turned("roof drum", (x, y, foot - 0.05), (x, y, foot + item["h"]), softened([(0, r), (item["h"] + 0.05, r)], min(0.01, r / 4)), paint), single)
+            return
+        if item.get("y"):
+            # Where the roof falls to each height.
+            at = lambda y: next((z / 200 for z in range(200, 290) if roof_height(min(z / 200, HALF - 0.002), top) <= y), HALF - 0.01) if roof_height(1.0, top) > y else next((z / 200 for z in range(0, 201) if roof_height(z / 200, top) <= y), 1.0)
+            a, b = at(item["y"][1]), at(item["y"][0])
+        else:
+            a, b = item["z"]
+        # One that starts at the middle of the roof is right across it.
+        spans = [(-b, b)] if not a else [(-b, -a)] if item.get("near") else [(-b, -a), (a, b)]
+        for lo, hi in spans:
+            single = bool(item.get("near")) and bool(a)
+            if item["kind"] == "plate":
+                self.put(on_roof("roof plate", x0, x1, lo, hi, top, item["h"], paint), single)
+            else:
+                foot = min(roof_height(lo, top), roof_height(hi, top)) - 0.04
+                self.put(frustum("roof block", x0, x1, lo, hi, foot, top + item["h"], item.get("lean", 0.03), paint, bevel=0.015, sides=min(0.06, item.get("lean", 0.03)), ends=item.get("ends")), single)
+
+    def wire(self, x0, x1, z, top, up):
+        """A cable along the roof, on insulators."""
+        p, y = self.p, -z
+        self.put(pin("roof wire", (x0, y, top + up), (x1, y, top + up), 0.02, p.black), abs(y) > 0.003)
+        for x in (x0 + 0.06, x1 - 0.06):
+            self.put(insulator(x, y, roof_height(z, top) - 0.02, top + up - 0.012, 0.045, p.insulator), abs(y) > 0.003)
+
+    def pantograph(self, x, top):
+        """A single-arm pantograph, lowered."""
+        p = self.p
+        for sx in (-0.75, 0.75):
+            for y in (-0.36, 0.36):
+                self.put(insulator(x + sx, y, roof_height(y, top) - 0.03, top + 0.12, 0.055, p.insulator))
+        self.put(box("pan base", x - 0.95, x + 0.95, -0.42, 0.42, top + 0.12, top + 0.18, p.metal, bevel=0.012))
+        low, elbow, head = (x - 0.6, top + 0.225), (x + 0.3, top + 0.48), (x - 0.31, top + 0.685)
+        parts = [pin("pantograph", (low[0], -0.36, low[1]), (low[0], 0.36, low[1]), 0.035, p.metal), pin("pantograph", (elbow[0], -0.16, elbow[1]), (elbow[0], 0.16, elbow[1]), 0.034, p.metal), pin("pantograph", (elbow[0], 0, elbow[1]), (head[0], 0, head[1]), 0.022, p.metal)]
+        for s in (-1, 1):
+            parts.append(box("pantograph", low[0] - 0.06, low[0] + 0.06, s * 0.27, s * 0.34, top + 0.18, low[1], p.metal, bevel=0.006))
+            parts.append(pin("pantograph", (low[0], s * 0.3, low[1]), (elbow[0], s * 0.12, elbow[1]), 0.028, p.metal))
+            # The two strips that run along the wire, and the horns at their ends.
+            parts.append(box("pantograph", head[0] - 0.05 * s - 0.025, head[0] - 0.05 * s + 0.025, -0.85, 0.85, top + 0.67, top + 0.71, p.black, bevel=0.008))
+            parts.append(box("pantograph", head[0] - 0.06, head[0] + 0.06, s * 0.38, s * 0.42, top + 0.675, top + 0.7, p.metal, bevel=0.004))
+            parts.append(box("pantograph", head[0] - 0.074, head[0] + 0.074, s * 0.82, s * 0.852, top + 0.672, top + 0.708, p.metal, bevel=0.004))
+            parts.append(pin("pantograph", (head[0], s * 0.84, top + 0.692), (head[0], s * 0.98, top + 0.62), 0.012, p.metal))
+        parts.append(box("pantograph", head[0] - 0.06, head[0] + 0.06, -0.03, 0.03, top + 0.665, top + 0.7, p.metal, bevel=0.004))
+        self.put(weld("pantograph", parts))
+
+
+def build(p, built):
+    r = Roof(p, built)
+    for k, item in enumerate(SCENE["roof"]):
+        # Each stands a hair higher than the last: two faces in the same place can't be cut from each other.
+        if "h" in item:
+            item = {**item, "h": item["h"] + 0.0007 * (k % 6)}
+        top, x0, x1 = item.get("top", H["roof"]), item["x"], item["x"] + item.get("w", 0)
+        if item["kind"] == "cover":
+            r.cover(x0, x1, top, item["h"], item.get("slots", []), item.get("grilles", []))
+        elif item["kind"] in ("plate", "block", "drum"):
+            r.lump(item, top)
+        elif item["kind"] == "wire":
+            r.wire(x0, x1, item["z"], top, item["h"])
+        elif item["kind"] == "pantograph":
+            r.pantograph(x0, top)
+        elif item["kind"] == "dome":
+            r.put(sphere("dome", ((x0 + x1) / 2, 0, top - 0.05), 1, p.kit, scale=((x1 - x0) / 2, 0.6, 0.2)))
+            for side in (-1, 1):
+                r.put(box("grille", x0 + (x1 - x0) * 0.2, x0 + (x1 - x0) * 0.8, side * 0.54, side * 0.57, top - 0.02, top + 0.08, p.black, bevel=0.005))
+        elif item["kind"] == "exhaust":
+            r.put(box("pod", x0, x1, -0.35, 0.35, top - 0.12, top + 0.22, p.kit, bevel=0.05))
+        else:
+            r.unit(x0, x1, top, item.get("h", 0.17))

@@ -1419,106 +1419,6 @@ def section_prism(name, x0, x1, y0, y1, inset, material, top=None):
     return link(obj)
 
 
-def closing(p, spec, a, b):
-    """What closes the gap between two cars instead of bellows: a smooth panel
-    a little inside the sides, or the car behind's own moulding."""
-    foot, eaves, crown, top = H["bottom"] + 0.03, H["cantrail"], H["roof"] - 0.01, spec["top"]
-    section_prism("closing dark", a - 0.08, b + 0.08, foot + 0.1, crown - 0.12, 0.2, p.rubber, top)
-    if spec["kind"] == "moulding":
-        section_prism("moulding", a + spec["gap"], b + 0.02, foot, crown, 0.012, p.named(f"paint:{spec['color']}") if spec["color"] else p.body, top)
-        return
-    section_prism("closing panel", a - 0.015, b + 0.015, foot, eaves, 0.075, p.named(f"paint:{spec['color']}"), top)
-    section_prism("closing roof", a - 0.015, b + 0.015, eaves - 0.01, crown, 0.08, p.rubber, top)
-    section_prism("closing edge", b - 0.06, b + 0.01, foot, eaves, 0.066, p.rubber, top)
-    if spec["notice"]:
-        mid = (a + b) / 2
-        for side in (-1, 1):
-            side_plate("closing notice", (mid - 0.19, mid + 0.13), (2.6, 3.1), side, 0.004, p.black, 0.075)
-
-
-def bellows(p):
-    """What joins the cars: concertina bellows (or what closes the gap
-    instead) and the cables slung beside them, or where a class has no
-    gangway, the bar the cars are coupled by and the hoses beside it."""
-    own = SCENE.get("between")
-    for a, b in SCENE["gangways"]:
-        if own == "none":
-            y = SCENE["wheel"] / 2 + 0.12
-            cylinder("bar coupler", (a - 0.4, 0, y), (b + 0.4, 0, y), 0.06, p.under)
-            for z in (-0.32, -0.2, 0.2, 0.32):
-                conduit("inter-car hose", (a - 0.05, z, y + 0.12), (b + 0.05, z, y + 0.12), 0.22, 0.022, p.rubber)
-            continue
-        if own:
-            section_bellows(a, b, own, p)
-            continue
-        closure = SCENE.get("closure")
-        if closure and closure["kind"] != "bellows":
-            closing(p, closure, a, b)
-            continue
-        folds = p.rubbery(closure["color"]) if closure else p.corridor
-        half = SCENE["width"] / 2 * (closure["half"] if closure else 0.72)
-        lo, hi = closure["span"] if closure and closure["span"] else (H["bottom"] + 0.3, H["cantrail"] - 0.02)
-        # Behind a locomotive they are the coach's own, and stop short of it.
-        a0 = a + closure["clear"] if closure and closure["clear"] else a - 0.1
-        box("bellows", a0 - (0.0 if a0 > a else 0.1), b + 0.2, -half + 0.05, half - 0.05, lo + 0.05, hi - 0.05, p.rubber, bevel=0.1)
-        n = max(3, int((b + 0.1 - a0) / 0.085))
-        for i in range(n):
-            x = a0 + (b + 0.1 - a0) * (i + 0.5) / n
-            box("fold", x - 0.026, x + 0.026, -half - 0.03, half + 0.03, lo - 0.03, hi + 0.03, folds, bevel=0.024)
-        for side in (-1, 1):
-            for k, drop in enumerate((0.16, 0.1)):
-                y = side * (half - 0.1 - 0.12 * k)
-                curve = bpy.data.curves.new("jumper", "CURVE")
-                curve.dimensions = "3D"
-                curve.bevel_depth = 0.022
-                spline = curve.splines.new("POLY")
-                spline.points.add(16)
-                for i in range(17):
-                    t = i / 16
-                    spline.points[i].co = (a - 0.12 + (b - a + 0.24) * t, y, H["bottom"] + 0.2 - drop * 4 * t * (1 - t) * 1.6, 1)
-                curve.materials.append(p.rubber)
-                link(bpy.data.objects.new("jumper", curve))
-
-
-def section_bellows(a, b, own, p):
-    """Bellows as wide as the cars, their folds the body's own section set in."""
-    mat = p.rubbery(own["color"]) if own.get("color") else p.rubber
-    lo, hi, shoulder = own["lo"], own["hi"], own["shoulder"]
-
-    def outline(inset):
-        side = []
-        n = 48
-        for i in range(n + 1):
-            y = lo + (hi - inset - lo) * i / n
-            z = half_width(y) - own["inset"] - inset
-            if y > shoulder:
-                z = min(z, half_width(shoulder) - own["inset"] - inset) * max(0.0, 1 - ((y - shoulder) / (hi - inset - shoulder)) ** 3) ** (1 / 3)
-            side.append((z, y))
-        return [(-z, y) for z, y in side] + [(z, y) for z, y in reversed(side) if z > 1e-4]
-
-    prism("bellows", outline(0.045), a - 0.1, b + 0.1, mat)
-    n = max(3, round((b - a) / 0.075))
-    for i in range(n):
-        x = a + (b - a) * (i + 0.5) / n
-        prism("fold", outline(0.0), x - 0.024, x + 0.024, mat, bevel=0.014)
-
-
-def conduit(name, a, b, sag, radius, material, steps=16):
-    """A hose or cable hanging between two points, `sag` metres below them in its middle."""
-    curve = bpy.data.curves.new(name, "CURVE")
-    curve.dimensions = "3D"
-    curve.bevel_depth = radius
-    curve.bevel_resolution = 2
-    spline = curve.splines.new("POLY")
-    spline.points.add(steps)
-    for i in range(steps + 1):
-        t = i / steps
-        v = Vector(a).lerp(Vector(b), t)
-        spline.points[i].co = (v.x, v.y, v.z - sag * 4 * t * (1 - t), 1)
-    curve.materials.append(material)
-    return link(bpy.data.objects.new(name, curve))
-
-
 # Couplers by type (model/gear.ts COUPLERS): the head's face size and
 # whether an electrical head rides below it.
 COUPLER_TYPES = {
@@ -1530,123 +1430,28 @@ COUPLER_TYPES = {
 }
 
 
+# What joins the cars and what's under the nose is in ends.py, which is built of the shapes above.
+
+
+def bellows(p):
+    import ends
+
+    ends.bellows(p)
+
+
 def coupler(p):
-    cp = SCENE["coupler"]
-    if cp is None:
-        return
-    x, y = cp["x"], cp["y"]
-    kind = SCENE["gear"]["coupler"]
-    if kind == "none":
-        return
-    if kind != "generic":
-        typed_coupler(p, kind, x, y)
-        return
-    cylinder("coupler shank", (x + cp["back"], 0, y), (x - 0.15, 0, y), 0.075, p.under)
-    box("coupler head", x - 0.36, x - 0.12, -0.19, 0.19, y - 0.17, y + 0.17, p.under, bevel=0.035)
-    box("coupler face", x - 0.38, x - 0.34, -0.15, 0.15, y - 0.13, y + 0.13, p.metal, bevel=0.01)
-    for z in (-0.13, 0.13):
-        cylinder("air pipe", (x + 0.1, z, y - 0.05), (x - 0.25, z, y - 0.22), 0.022, p.rubber, vertices=12)
+    import ends
 
-
-def typed_coupler(p, kind, x, y):
-    """A coupler of a known type, its head forward of the nose face at x
-    (negative is forward), centred y up."""
-    face, electrical = COUPLER_TYPES[kind]
-    h = face / 2
-    if kind == "wedgelock":
-        wedgelock(p, x, y)
-        return
-    cylinder("coupler shank", (x + SCENE["coupler"]["back"], 0, y), (x - 0.14, 0, y), 0.075, p.under)
-    if kind in ("dellner", "scharfenberg"):
-        # Square head, its face bare metal: a cone beside a funnel on it, the air ports between.
-        box("coupler head", x - 0.35, x - 0.12, -h + 0.02, h - 0.02, y - h + 0.03, y + h - 0.03, p.under, bevel=0.03)
-        box("coupler face", x - 0.385, x - 0.345, -h, h, y - h, y + h, p.coupler, bevel=0.012)
-        cylinder("coupler cone", (x - 0.385, h * 0.48, y + h * 0.1), (x - 0.43, h * 0.48, y + h * 0.1), 0.075, p.coupler, vertices=32)
-        cylinder("coupler cone tip", (x - 0.43, h * 0.48, y + h * 0.1), (x - 0.485, h * 0.48, y + h * 0.1), 0.05, p.coupler, vertices=32)
-        cylinder("coupler funnel", (x - 0.39, -h * 0.48, y + h * 0.1), (x - 0.38, -h * 0.48, y + h * 0.1), 0.078, p.rubber, vertices=32)
-        for z in (-0.05, 0.05):
-            cylinder("coupler port", (x - 0.391, z, y - h * 0.62), (x - 0.381, z, y - h * 0.62), 0.018, p.rubber, vertices=16)
-    elif kind == "bsi":
-        # Round head, flat face with the hook and buffer ring proud of it.
-        cylinder("coupler head", (x - 0.12, 0, y), (x - 0.36, 0, y), h, p.under, vertices=40)
-        cylinder("coupler face", (x - 0.36, 0, y), (x - 0.38, 0, y), h - 0.03, p.metal, vertices=40)
-        cylinder("coupler ring", (x - 0.38, 0, y), (x - 0.395, 0, y), h * 0.45, p.under, vertices=32)
-        box("coupler hook", x - 0.43, x - 0.37, h * 0.3, h * 0.55, y - 0.05, y + 0.05, p.metal, bevel=0.01)
-    else:
-        # Tightlock: a knuckle upright on one side of the head, a guard arm on the other.
-        box("coupler head", x - 0.34, x - 0.12, -h, h, y - h * 0.85, y + h * 0.85, p.under, bevel=0.03)
-        cylinder("coupler knuckle", (x - 0.39, h * 0.55, y - h), (x - 0.39, h * 0.55, y + h), 0.055, p.under, vertices=24)
-        box("coupler guard arm", x - 0.42, x - 0.32, -h, -h * 0.4, y - h * 0.6, y + h * 0.6, p.under, bevel=0.02)
-    if kind == "tightlock":
-        # The electrical head, a grey box with a rounded front, hung below.
-        box("electrical head", x - 0.3, x - 0.06, -0.17, 0.17, y - h - 0.17, y - h + 0.01, p.coupler, bevel=0.05)
-    if electrical:
-        # The electrical head on its slide below.
-        box("electrical head", x - 0.36, x - 0.1, -h * 0.9, h * 0.9, y - h - 0.17, y - h - 0.03, p.black, bevel=0.02)
-        box("electrical face", x - 0.372, x - 0.355, -h * 0.84, h * 0.84, y - h - 0.16, y - h - 0.04, p.metal, bevel=0.01)
-    for z in (-h + 0.02, h - 0.02):
-        cylinder("air pipe", (x + 0.1, z, y - 0.05), (x - 0.25, z, y - 0.22), 0.022, p.rubber, vertices=12)
-
-
-def wedgelock(p, x, y):
-    """London Underground's automatic coupler, its face 0.3 m ahead of the
-    body: a wide head with rounded ends, on the near half the pocket, on the
-    far half the wedge that goes into another's, and the lug under it."""
-    front = x - 0.3
-    cylinder("coupler shank", (x + 0.7, 0, y), (front + 0.1, 0, y), 0.09, p.under)
-    head = p.named("paint:#4F4A45")
-    outline = rounded_rect(-0.28, y - 0.115, 0.28, y + 0.115, 0.075)
-    prism("coupler head", outline, front, front + 0.16, head, bevel=0.016)
-    prism("coupler pocket", rounded_rect(-0.205, y - 0.052, -0.045, y + 0.052, 0.012), front - 0.002, front + 0.01, p.black)
-    prism("coupler pocket rim", rounded_rect(-0.215, y - 0.062, -0.035, y + 0.062, 0.016), front - 0.001, front + 0.004, p.metal)
-    box("coupler wedge", front - 0.1, front + 0.02, 0.04, 0.16, y - 0.035, y + 0.035, head, bevel=0.012)
-    box("coupler wedge tip", front - 0.16, front - 0.06, 0.06, 0.13, y - 0.022, y + 0.022, p.metal, bevel=0.012)
-    for z, dy in ((0.21, 0.04), (0.21, -0.05), (-0.12, -0.085), (0.1, -0.085)):
-        cylinder("coupler port", (front + 0.01, z, y + dy), (front - 0.008, z, y + dy), 0.02, p.rubber, vertices=20)
-    box("coupler lug", front + 0.02, front + 0.08, -0.095, -0.015, y - 0.17, y - 0.1, head, bevel=0.02)
+    ends.coupler(p)
 
 
 def buffers(p):
-    """A locomotive's buffers, their heads at x 0 (model/types.ts Nose.buffers): an oval head, its ram and housing,
-    the beam they stand on, the drawhook between them and a pair of hoses."""
-    y = SCENE["buffers"]
-    if y is None:
-        return
-    pl = SCENE.get("plough")
-    # The beam's face is 0.62 m behind the heads, or under the nose's foot where that's nearer.
-    beam = min(0.62, pl["x"]) if pl else 0.62
-    back = max(beam + 0.34, pl["x"] + 0.06) if pl else beam + 0.34
-    box("buffer beam", beam, back, -1.16, 1.16, y - 0.23, y + 0.2, p.black, bevel=0.02)
-    for side in (-1, 1):
-        z = side * 0.865
-        head = cylinder("buffer head", (0.035, z, y), (0.0, z, y), 0.18, p.black, vertices=48)
-        # Wider than it is tall: the cylinder's own Y lies across the train.
-        head.scale = (1, 1.4, 1)
-        cylinder("buffer ram", (beam - 0.1, z, y), (0.03, z, y), 0.075, p.metal)
-        cylinder("buffer housing", (beam + 0.02, z, y), (0.26, z, y), 0.125, p.black)
-        cylinder("hose", (beam, side * 0.42, y - 0.08), (beam - 0.14, side * 0.42, y - 0.42), 0.024, p.rubber, vertices=12)
-    box("drawhook", beam - 0.22, beam, -0.035, 0.035, y - 0.06, y + 0.06, p.metal, bevel=0.012)
+    import ends
+
+    ends.buffers(p)
 
 
 def plough(p):
-    """A snowplough under the leading end (model/types.ts Plough): a bent
-    steel plate, its point on the centre line leading its outer ends, the
-    foot raked forward of the top, given thickness so it reads from the side."""
-    pl = SCENE.get("plough")
-    if not pl:
-        return
-    from materials import paint
-    from common import srgb
-    mat = paint("plough", srgb(pl["color"]))
-    x0, hw, rake = pl["x"], pl["halfWidth"], pl.get("rake", 0.08)
-    verts, faces = [], []
-    for z in (-hw, 0.0, hw):
-        lead = pl["ahead"] if z == 0.0 else pl["sides"]
-        verts.append((x0 - lead, z, pl["top"]))
-        verts.append((x0 - lead - rake, z, pl["bottom"]))
-    faces = [(0, 1, 3, 2), (2, 3, 5, 4)]
-    obj = mesh_from("plough", verts, faces, [mat], smooth=False)
-    solid = obj.modifiers.new("thickness", "SOLIDIFY")
-    solid.thickness = 0.025
-    link(obj)
-    report("plough", "snowplough", True, f"{2 * hw:.2f} m wide, {pl['bottom']:.2f}-{pl['top']:.2f} m up, point {pl['ahead']:.2f} m ahead of the face")
+    import ends
+
+    ends.plough(p)

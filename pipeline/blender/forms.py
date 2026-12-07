@@ -9,7 +9,7 @@ import numpy as np
 from mathutils import Matrix, Vector
 
 from body import box, link, lofted, rims
-from solid import evened
+from solid import baked, evened, weighted
 
 # How far a curve turns at each of its corners (degrees), so as to look like one.
 TURN = 11.0
@@ -69,6 +69,8 @@ def drawn_in(line, by):
 
 def plate(name, pts, y0, y1, material, radius=0.06, bevel=0.012, axis="y"):
     """A polygon with rounded corners carried along one axis, its edges eased: across the train ([x, z] from y0 to y1), or along it ([y, z] from x0 to x1), or up ([x, y] from z0 to z1)."""
+    # A corner that isn't rounded at all would be a crooked one where the rims are.
+    radius = max(radius, bevel * 1.3)
     line, least = arcs(pts, radius)
     line = [q for i, q in enumerate(line) if (q - line[i - 1]).length > 1e-5]
     lo, hi = sorted((y0, y1))
@@ -106,9 +108,19 @@ def turned(name, start, end, line, materials, pick=None, sides=0):
     return evened(made(name, bm, materials if isinstance(materials, (list, tuple)) else [materials]))
 
 
-def softened(line, radius=0.006):
-    """A lathe's line with its corners rounded a little."""
-    return [tuple(q) for q in arcs(line, radius, loop=False)[0]]
+def softened(line, by=0.005):
+    """A lathe's line with the points taken off its corners."""
+    out = [tuple(line[0])]
+    for a, c, b in zip(line, line[1:], line[2:]):
+        a, c, b = Vector(a), Vector(c), Vector(b)
+        if min((a - c).length, (b - c).length) < 1e-6:
+            continue
+        if math.pi - (a - c).angle(b - c) < math.radians(25):
+            out.append(tuple(c))
+            continue
+        for q in (a, b):
+            out.append(tuple(c + (q - c).normalized() * min(by, (q - c).length / 2.5)))
+    return out + [tuple(line[-1])]
 
 
 def tube(name, points, radius, material, sides=20):
@@ -154,8 +166,8 @@ def bar(name, a, b, wide, deep, material, bevel=0.004, up=(0, 0, 1)):
     a, b = Vector(a), Vector(b)
     way = (b - a).normalized()
     up = Vector(up) if abs(way.dot(Vector(up))) < 0.95 else Vector((1, 0, 0))
-    side = way.cross(up).normalized()
-    tall = side.cross(way)
+    side = up.cross(way).normalized()
+    tall = way.cross(side)
     far = (b - a).length
     obj = box(name, 0, far, -deep / 2, deep / 2, -wide / 2, wide / 2, material, bevel=bevel)
     obj.data.transform(Matrix.Translation((a + b) / 2) @ Matrix((way, side, tall)).transposed().to_4x4())
@@ -169,6 +181,19 @@ def pin(name, a, b, radius, material):
     return turned(name, a, b, [(0, radius), (far, radius)], material)
 
 
+def joined(name, objects):
+    """One part of several that don't touch, all made of the same: a row of fins."""
+    bm = bmesh.new()
+    for obj in objects:
+        me = baked(obj)
+        bm.from_mesh(me)
+        bpy.data.meshes.remove(me)
+    materials = list(objects[0].data.materials)
+    for obj in objects:
+        bpy.data.objects.remove(obj, do_unlink=True)
+    return evened(made(name, bm, materials))
+
+
 def mirrored(obj):
     """The same part on the train's other side."""
     me = obj.data.copy()
@@ -177,4 +202,4 @@ def mirrored(obj):
     copy = link(bpy.data.objects.new(obj.name.split(".")[0], me))
     for key in obj.keys():
         copy[key] = obj[key]
-    return evened(copy)
+    return weighted(copy)

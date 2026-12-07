@@ -6,24 +6,36 @@ import bpy
 import numpy as np
 from mathutils import Vector
 
-from forms import bar, pin
-from solid import Shape, fit, shared, volume
+from common import SCENE
+from forms import mirrored, pin
+from solid import Shape, baked, corners, fit, pieces, shared, triangles, volume
 
 # Two parts touch that are nearer than this, and this much of one may be in another (cubic centimetres): what rounding makes of it.
 TOUCH, ROUNDING = 0.005, 0.1
-# What's left of a part that's been cut, and is smaller than this, isn't a part (cubic metres).
-CRUMB = 4e-6
+# What's left of a part that's been cut, and is smaller than this, isn't a part: in all (cubic metres), in length, in thickness.
+CRUMB, SHORT, THIN = 4e-6, 0.02, 0.0012
+# How far what's on the body stands off it: a joint's thickness.
+JOINT = 0.002
 
 
 class Built:
-    def __init__(self, objects=()):
-        self.shapes = []
-        for obj in objects:
-            self.add(obj)
+    def __init__(self):
+        # Every part, and the body: what it's made of, and the same a joint's thickness fatter, which is what's cut away for it.
+        self.shapes, self.bodies = [], []
+
+    def __contains__(self, obj):
+        return any(s.obj is obj for s in self.shapes)
 
     def add(self, obj):
         self.shapes.append(Shape(obj))
         return obj
+
+    def body(self, obj):
+        """A car's body, which parts are put on and under."""
+        own, fat = Shape(obj), bpy.data.objects.new("fat", _fattened(obj))
+        # It's all one, however many pieces there are to it.
+        own._piece = np.zeros(len(own.v), np.int64)
+        self.bodies.append((own, Shape(fat)))
 
     def meets(self, shape, leave=()):
         """Those that a part goes into."""
@@ -38,12 +50,44 @@ class Built:
                 out.append(other)
         return out
 
-    def put(self, obj, leave=()):
-        """Puts a part in place, without what of it is inside others. Gives it back, or nothing if that's all of it."""
-        hit = self.meets(Shape(obj), leave)
+    def put(self, obj, leave=(), clear=0.0):
+        """Puts a part in place, without what of it is inside others, or not so far `clear` of them. Gives it back, or nothing if that's all of it."""
+        shape, whole = Shape(obj), None
+        hit = self.meets(shape, leave)
+        body = [fat.obj for _, fat in self.bodies if shape.near(fat) and (shape.tree.overlap(fat.tree) or fat.holds(shape.v[shape.f[0]].mean(0)))]
         if hit:
-            obj = swept(fit(obj, *(h.obj for h in hit)))
-        return obj and self.add(obj)
+            obj = swept(fit(obj, *(h.whole for h in hit), clear=clear))
+        if body and obj:
+            # As it was, for what's cut to it: its face on the body is where theirs will be.
+            whole = bpy.data.objects.new("whole", baked(obj))
+            obj = swept(fit(obj, *body))
+        if obj:
+            self.add(obj)
+            self.shapes[-1].whole = whole or obj
+        return obj
+
+    def settle(self, obj):
+        """Adds a part that's already in place, without what of it would be in the body."""
+        shape = Shape(obj)
+        hit = [fat.obj for _, fat in self.bodies if shape.near(fat) and shape.tree.overlap(fat.tree)]
+        if hit:
+            obj = swept(fit(obj, *hit))
+            shape = obj and Shape(obj)
+        if obj:
+            self.shapes.append(shape)
+        return obj
+
+    def recut(self, obj, *against):
+        """Cuts a part that's already in place. Gives it back as it is now."""
+        k = next(i for i, s in enumerate(self.shapes) if s.obj is obj)
+        obj = fit(obj, *against)
+        self.shapes[k] = Shape(obj)
+        return obj
+
+    def floor(self, x, y):
+        """How high the body's underside is over a place, or nothing if there's none."""
+        hits = [h[0].z for h in (own.tree.ray_cast(Vector((x, y, -1)), Vector((0, 0, 1))) for own, _ in self.bodies if own.lo[0] < x < own.hi[0]) if h[0] is not None]
+        return min(hits, default=0.0)
 
     def column(self, x, y, among=None):
         """What's straight up from a place: the height where each solid there starts and stops, from the lowest."""
@@ -77,98 +121,147 @@ class Built:
         a, b, k = max(rooms, key=lambda r: min(r[1], hi) - max(r[0], lo))
         return (a if k else None), (b if k < len(edges) - 2 else None)
 
-    def hold(self, root, material, reach=0.6, name="bracket"):
-        """Gives a bracket to each part that nothing holds, all the way to one of `root`. Gives back the brackets."""
-        out = []
-        for _ in range(8):
-            loose = self._loose(root)
-            if not loose:
-                break
-            for nodes, held in loose:
-                best = _nearest(nodes, held, reach)
-                if best is None:
-                    continue
-                made = self.put(_bracket(name, *best, nodes[0], material))
-                if made:
-                    out.append(made)
+    def hold(self, root, material, reach=0.7, name="bracket", half=False):
+        """Gives a bracket to each part that nothing holds, all the way to the body or one of `root`; with `half`, only on the near side of the middle (y from 0 up), where the far one's a copy of it. Gives back the brackets."""
+        web, out = Web(self, root), []
+        # On the near side, and the same on the far one; then what's left.
+        for near in (True, True, True) if half else (True, True, True, False, False, False):
+            for lot in web.loose():
+                for a, b, node, other in web.ways(lot, reach, near):
+                    made = self.put(_bracket(name, a, b, node, other, material))
+                    for obj in (made, made and near and not half and self.shapes[-1].lo[1] > 0 and self.put(mirrored(made))):
+                        if obj:
+                            out.append(obj)
+                            web.take(next(s for s in self.shapes if s.obj is obj))
         return out
 
-    def _loose(self, root):
-        """The lots of pieces that aren't held, each with those that are."""
-        nodes = []
-        for s in self.shapes:
-            lab = s.piece
-            used = np.unique(s.f)
-            for k in np.unique(lab[used]):
-                v = s.v[used[lab[used] == k]]
-                nodes.append((s, v[:: max(1, len(v) // 200)], v.min(0), v.max(0)))
-        up = list(range(len(nodes)))
 
-        def top(i):
-            while up[i] != i:
-                up[i] = up[up[i]]
-                i = up[i]
-            return i
+_TRAIN = []
 
-        lo, hi = np.array([n[2] for n in nodes]), np.array([n[3] for n in nodes])
-        for i, a in enumerate(nodes):
-            for j in np.nonzero(((lo[i] - TOUCH <= hi) & (lo - TOUCH <= hi[i])).all(1))[0]:
-                if j <= i or top(i) == top(j):
-                    continue
-                b = nodes[j]
-                if a[0] is b[0]:
+
+def train():
+    """The train that's being built, with its cars' bodies: what's put on and under them is put there."""
+    if not _TRAIN:
+        _TRAIN.append(Built())
+        for car in SCENE["cars"]:
+            _TRAIN[0].body(bpy.data.objects[car["mesh"]])
+    return _TRAIN[0]
+
+
+class Web:
+    """What touches what: each piece of every part, and which of them are joined, all the way to what holds them."""
+
+    def __init__(self, built, root):
+        self.nodes, self.up, self.held = [], [], set()
+        for own, _ in built.bodies:
+            self.held.add(self.take(own)[0])
+        for s in built.shapes:
+            mine = self.take(s)
+            if s.obj in root:
+                # The biggest piece of it.
+                self.held.add(max(mine, key=lambda i: float(np.prod(self.nodes[i][3] - self.nodes[i][2]))))
+
+    def top(self, i):
+        while self.up[i] != i:
+            self.up[i] = self.up[self.up[i]]
+            i = self.up[i]
+        return i
+
+    def take(self, s):
+        """Adds a part, and what it touches. Gives its pieces."""
+        lab, used = s.piece, np.unique(s.f)
+        mine = []
+        for k in np.unique(lab[used]):
+            v = s.v[used[lab[used] == k]]
+            i = len(self.nodes)
+            self.nodes.append((s, v[:: max(1, len(v) // 200)], v.min(0), v.max(0)))
+            self.up.append(i)
+            mine.append(i)
+            a = self.nodes[i]
+            for j, b in enumerate(self.nodes[:i]):
+                if b[0] is s or (a[2] - TOUCH > b[3]).any() or (b[2] - TOUCH > a[3]).any() or self.top(i) == self.top(j):
                     continue
                 if any(b[0].tree.find_nearest(Vector(p), TOUCH)[0] is not None for p in a[1]) or any(a[0].tree.find_nearest(Vector(p), TOUCH)[0] is not None for p in b[1]):
-                    up[top(i)] = top(j)
-        # The biggest piece of each that's said to be.
-        size = lambda i: float(np.prod(nodes[i][3] - nodes[i][2]))
-        held = {top(max((i for i, n in enumerate(nodes) if n[0].obj is obj), key=size)) for obj in root if any(n[0].obj is obj for n in nodes)}
-        fixed = [n for i, n in enumerate(nodes) if top(i) in held]
-        lots = {}
-        for i, n in enumerate(nodes):
-            if top(i) not in held:
-                lots.setdefault(top(i), []).append(n)
-        return [(lot, fixed) for lot in lots.values()] if fixed else []
+                    self.up[self.top(i)] = self.top(j)
+        return mine
+
+    def loose(self):
+        """The lots of pieces that aren't held."""
+        held, lots = {self.top(i) for i in self.held}, {}
+        for i, n in enumerate(self.nodes):
+            if self.top(i) not in held:
+                lots.setdefault(self.top(i), []).append(n)
+        return list(lots.values()) if held else []
+
+    def ways(self, lot, reach, half):
+        """Where to hold a lot of pieces by: a place on it, the nearest on what's held, and the piece. Two, where it's long."""
+        held = {self.top(i) for i in self.held}
+        fixed = [n for i, n in enumerate(self.nodes) if self.top(i) in held]
+        lo, hi = min(n[2][0] for n in lot), max(n[3][0] for n in lot)
+        third = (hi - lo) / 3
+        sides = [(lo, lo + third), (hi - third, hi)] if hi - lo > 0.7 else [(lo, hi)]
+        out = []
+        for a, b in sides:
+            best = None
+            for s, pts, lo1, hi1 in lot:
+                for t, qts, lo2, hi2 in fixed:
+                    far = best[0] if best else reach
+                    if (lo1 - far > hi2).any() or (lo2 - far > hi1).any():
+                        continue
+                    for here, there, flip in ((pts, t, False), (qts, s, True)):
+                        for p in here:
+                            if half and p[1] < 0:
+                                continue
+                            at, _, _, d = there.tree.find_nearest(Vector(p), far)
+                            if at is None or best and d >= best[0] or half and at.y < 0:
+                                continue
+                            mine = at if flip else Vector(p)
+                            if a - 1e-6 <= mine.x <= b + 1e-6:
+                                best = (d, mine, Vector(p) if flip else at, (s, pts, lo1, hi1), (t, qts, lo2, hi2))
+                                far = d
+            if best:
+                out.append(best[1:])
+        return out
 
 
-def _nearest(lot, fixed, reach):
-    """Where a lot of pieces is nearest to what's held: there, and on that."""
-    best = None
-    for s, pts, lo, hi in lot:
-        for t, qts, lo2, hi2 in fixed:
-            far = best[0] if best else reach
-            if (lo - far > hi2).any() or (lo2 - far > hi).any():
-                continue
-            for p in pts:
-                at, _, _, d = t.tree.find_nearest(Vector(p), far)
-                if at is not None and (best is None or d < best[0]):
-                    best, far = (d, Vector(p), at), d
-            for q in qts:
-                at, _, _, d = s.tree.find_nearest(Vector(q), far)
-                if at is not None and (best is None or d < best[0]):
-                    best, far = (d, at, Vector(q)), d
-    return best and best[1:]
-
-
-def _bracket(name, a, b, node, material):
-    """What's between a part and what holds it: a boss where they're near, and a flat bar where they aren't."""
-    way = (b - a).normalized()
+def _bracket(name, a, b, node, other, material):
+    """The stay between a part and what holds it, from inside one to inside the other."""
+    way = (b - a).normalized() if (b - a).length > 1e-6 else Vector((0, 0, 1))
+    ends = []
+    for at, out, (_, _, lo, hi) in ((a, way, node), (b, -way, other)):
+        size = sorted(hi - lo)
+        # Away from its edges, towards its middle.
+        middle = Vector(np.clip(np.array(at), (lo + hi) / 2 - (hi - lo) / 4, (lo + hi) / 2 + (hi - lo) / 4))
+        inward = (middle - at).normalized() * min(0.022, (middle - at).length) if (middle - at).length > 1e-6 else Vector()
+        ends.append(at + inward - out * min(0.012, size[0] * 0.3))
     size = sorted(node[3] - node[2])
-    deep = min(0.02, (b - a).length)
-    a, b = a - way * deep, b + way * deep
-    if (b - a).length < 0.12:
-        return pin(name, a, b, max(0.008, min(0.028, size[0] / 2.5)), material)
-    return bar(name, a, b, max(0.03, min(0.07, size[1] / 2)), 0.018, material)
+    return pin(name, *ends, max(0.007, min(0.017, size[0] / 2.6)), material)
+
+
+def _fattened(obj):
+    """A mesh of a body where it stands, a joint's thickness bigger all round."""
+    me = baked(obj)
+    at, out = corners(me.vertices)
+    me.vertices.foreach_set("co", (at + out * JOINT).ravel())
+    me.update()
+    return me
 
 
 def swept(obj):
     """A part that's been cut, without its crumbs. Gives back nothing if that's all there is."""
     if obj is None:
         return None
-    s = Shape(obj)
-    lab = s.piece
-    of = lab[s.f[:, 0]]
-    keep = [k for k in np.unique(of) if volume(s.v, s.f[of == k]) > CRUMB]
+    v, f = triangles(obj.data)
+    lab = pieces(len(v), f)
+    of = lab[f[:, 0]]
+
+    def counts(k):
+        own = f[of == k]
+        size, skin = abs(volume(v, own)), np.linalg.norm(np.cross(v[own[:, 1]] - v[own[:, 0]], v[own[:, 2]] - v[own[:, 0]]), axis=1).sum() / 2
+        long = np.ptp(v[np.unique(own)], axis=0).max()
+        return size > CRUMB and long > SHORT and 2 * size / skin > THIN
+
+    keep = [k for k in np.unique(of) if counts(k)]
     if len(keep) == len(np.unique(of)):
         return obj
     if not keep:

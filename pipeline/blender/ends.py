@@ -1,0 +1,289 @@
+"""The ends of the cars: what joins one to the next, and what's under the nose of the
+first: its coupler, a locomotive's buffers, a snowplough."""
+
+import math
+
+from mathutils import Matrix, Vector
+
+from body import COUPLER_TYPES, box, lofted, rounded_rect, side_plate
+from built import train
+from common import H, SCENE, half_width, leant, report, srgb
+from forms import pin, plate, softened, tube, turned
+from materials import paint
+from solid import weld
+
+
+# --- Between two cars ---------------------------------------------------------------------------
+
+
+def concertina(outline, x0, x1, a, b, n, deep, material):
+    """Bellows from x0 to x1, with n folds between a and b: `outline` gives their section drawn in by so much, and they're `deep`."""
+    pitch = (b - a) / n
+    thick = min(0.026, pitch * 0.36)
+    loops = [(x0, deep)]
+    for i in range(n):
+        x = a + pitch * (i + 0.5)
+        # Round over its edge, and straight down either side of it.
+        over = [(thick * math.sin(t), thick * (1 - math.cos(t))) for t in (math.radians(18 * k) for k in range(-5, 6))]
+        loops += [(x - thick, deep), *((x + dx, inset) for dx, inset in over), (x + thick, deep)]
+    loops.append((x1, deep))
+    return lofted("bellows", [[(x, y, z) for y, z in outline(inset)] for x, inset in loops], [material])
+
+
+def hose(name, ends, sag, radius, material):
+    """A hose or cable that hangs between two places, `sag` below them in its middle."""
+    a, b = (Vector(q) for q in ends)
+    pts = [a.lerp(b, t) - Vector((0, 0, sag * 4 * t * (1 - t))) for t in (k / 24 for k in range(25))]
+    return tube(name, pts, radius, material)
+
+
+def section(x0, x1, lo, hi, inset, material, top=None):
+    """The body's own section, `inset` inside it, between two heights (or over the roof, where `hi` is above that), carried along the train from x0 to x1; the roof at `top`."""
+    brow = H["cantrail"] - 0.15
+    # Where the roof has dropped into a well the section is pressed down to it (shell.ts `remapTop`).
+    pressed = lambda z: z if top is None or z <= brow else brow + (z - brow) * (top - brow) / (H["roof"] - brow)
+    n = 600
+    heights = [H["bottom"] + (H["roof"] - H["bottom"]) * (1 - (1 - k / n) ** 2) for k in range(n + 1)]
+    skin = [Vector((leant((x0 + x1) / 2, z, half_width(z)), pressed(z))) for z in heights]
+    skin[-1].x = 0.0
+    # In by so much, square to it.
+    inner = []
+    for k, q in enumerate(skin):
+        way = (skin[min(k + 1, n)] - skin[max(k - 1, 0)]).normalized() if k < n else Vector((-1, 0))
+        inner.append(q + Vector((-way.y, way.x)) * inset)
+    # Evenly along it.
+    line, last = [], None
+    for q in inner:
+        if q.x < 0 or not lo < q.y < hi:
+            continue
+        if last is None or (q - last).length > 0.022:
+            line.append(q)
+            last = q
+    line.insert(0, Vector((line[0].x, lo)))
+    if hi < inner[-1].y:
+        line.append(Vector((line[-1].x, hi)))
+    else:
+        line.append(Vector((0.0, inner[-1].y)))
+    ring = [(q.x, q.y) for q in line] + [(-q.x, q.y) for q in reversed(line) if q.x > 1e-4]
+    return lofted("closing", [[(x, y, z) for y, z in ring] for x in (x0, x1)], [material])
+
+
+def closing(p, spec, a, b):
+    """What closes the gap between two cars instead of bellows: a smooth panel
+    a little inside the sides, or the car behind's own moulding."""
+    foot, eaves, top = H["bottom"] + 0.03, H["cantrail"], spec["top"]
+    dark = section(a - 0.08, b + 0.08, foot + 0.1, 9, 0.2, p.rubber, top)
+    if spec["kind"] == "moulding":
+        own = p.named(f"paint:{spec['color']}") if spec["color"] else p.body
+        train().put(weld("closing", [section(a + spec["gap"], b + 0.02, foot, 9, 0.012, own, top), dark]))
+        return
+    parts = [section(a - 0.015, b + 0.015, foot, eaves, 0.075, p.named(f"paint:{spec['color']}"), top)]
+    parts.append(section(a - 0.016, b + 0.016, eaves - 0.01, 9, 0.08, p.rubber, top))
+    parts.append(section(b - 0.06, b + 0.017, foot + 0.001, eaves - 0.001, 0.066, p.rubber, top))
+    train().put(weld("closing", [*parts, dark]))
+    if spec["notice"]:
+        mid = (a + b) / 2
+        for side in (-1, 1):
+            train().put(side_plate("closing notice", (mid - 0.19, mid + 0.13), (2.6, 3.1), side, 0.004, p.black, 0.075))
+
+
+def bellows(p):
+    """What joins the cars: concertina bellows (or what closes the gap
+    instead) and the cables slung beside them, or where a class has no
+    gangway, the bar the cars are coupled by and the hoses beside it."""
+    b_, own, closure = train(), SCENE.get("between"), SCENE.get("closure")
+    for a, b in SCENE["gangways"]:
+        if own == "none":
+            z, deck = SCENE["wheel"] / 2 + 0.12, H["bottom"] - 0.003
+            parts = [pin("bar coupler", (a - 0.4, 0, z), (b + 0.4, 0, z), 0.06, p.under)]
+            # It's pinned to each car's underframe.
+            if deck > z + 0.05:
+                parts += [box("bar coupler", x - 0.1, x + 0.1, -0.11, 0.11, z - 0.085, deck, p.under, bevel=0) for x in (a - 0.34, b + 0.34)]
+            b_.put(weld("bar coupler", parts))
+            for y in (-0.32, -0.2, 0.2, 0.32):
+                b_.put(hose("inter-car hose", ((a - 0.12, y, deck), (b + 0.12, y, deck)), max(0.2, min(0.4, deck - z)), 0.022, p.rubber))
+        elif own:
+            section_bellows(a, b, own, p)
+        elif closure and closure["kind"] != "bellows":
+            closing(p, closure, a, b)
+        else:
+            folds = p.rubbery(closure["color"]) if closure else p.corridor
+            half = SCENE["width"] / 2 * (closure["half"] if closure else 0.72)
+            lo, hi = closure["span"] if closure and closure["span"] else (H["bottom"] + 0.3, H["cantrail"] - 0.02)
+            # Behind a locomotive they are the coach's own, and stop short of it.
+            a0 = a + closure["clear"] if closure and closure["clear"] else a - 0.1
+            outline = lambda inset: rounded_rect(-half - 0.03 + inset, lo - 0.03 + inset, half + 0.03 - inset, hi + 0.03 - inset, 0.1 - inset * 0.5)
+            n = max(3, int((b + 0.1 - a0) / 0.085))
+            b_.put(concertina(outline, a0 - (0.0 if a0 > a else 0.1), b + 0.2, a0, b + 0.1, n, 0.08, folds))
+            # Under them, or beside them where they're as low as the floor.
+            z = min(H["bottom"] + 0.2, lo - 0.09)
+            beside = z < H["bottom"] + 0.05
+            for side in (-1, 1):
+                for k, drop in enumerate((0.16, 0.1)):
+                    y = half + 0.09 + 0.07 * k if beside else half - 0.1 - 0.12 * k
+                    b_.put(hose("jumper", ((a - 0.12, side * y, H["bottom"] + 0.2 if beside else z), (b + 0.12, side * y, H["bottom"] + 0.2 if beside else z)), drop * 1.6, 0.022, p.rubber))
+
+
+def section_bellows(a, b, own, p):
+    """Bellows as wide as the cars, their folds the body's own section set in."""
+    mat = p.rubbery(own["color"]) if own.get("color") else p.rubber
+    lo, hi, shoulder = own["lo"], own["hi"], own["shoulder"]
+
+    def outline(inset):
+        side, n = [], 48
+        for i in range(n + 1):
+            y = lo + (hi - inset - lo) * i / n
+            z = half_width(y) - own["inset"] - inset
+            if y > shoulder:
+                z = min(z, half_width(shoulder) - own["inset"] - inset) * max(0.0, 1 - ((y - shoulder) / (hi - inset - shoulder)) ** 3) ** (1 / 3)
+            side.append((z, y))
+        return side + [(-z, y) for z, y in reversed(side)]
+
+    train().put(concertina(outline, a - 0.1, b + 0.1, a, b, max(3, round((b - a) / 0.075)), 0.045, mat))
+
+
+# --- Under the nose ------------------------------------------------------------------------------
+
+
+def hung_from(x, z):
+    """How high the body is over a place under it, or None inside it or clear of it."""
+    at = Vector((x, 0.0, z))
+    for own, _ in train().bodies:
+        if own.holds(at):
+            return None
+    hits = [h[0].z for h in (own.tree.ray_cast(at, Vector((0, 0, 1)), 1.2) for own, _ in train().bodies) if h[0] is not None]
+    return min(hits) if hits else None
+
+
+def shank(p, x, back, front, z, r):
+    """The bar behind a coupler's head, and where its end isn't inside the body, the pocket that hangs it from there."""
+    parts = [pin("coupler", (x + back, 0, z), (front, 0, z), r, p.under)]
+    over = hung_from(x + back - 0.06, z)
+    if over is not None:
+        parts.append(box("coupler", x + back - 0.16, x + back + 0.02, -0.12, 0.12, z - r - 0.03, over + 0.02, p.under, bevel=0))
+    return parts
+
+
+def hoses(p, x, y, z):
+    """The air hoses, each in a loop from the head to the bar behind it."""
+    out = []
+    for side in (-1, 1):
+        pts = [Vector((x - 0.17, side * y, z - 0.06)), Vector((x - 0.15, side * (y + 0.05), z - 0.2)), Vector((x - 0.06, side * (y + 0.05), z - 0.27)), Vector((x + 0.06, side * y, z - 0.2)), Vector((x + 0.08, 0.0, z - 0.02))]
+        line = []
+        for k in range(len(pts) - 1):
+            p0, p1, p2, p3 = pts[max(0, k - 1)], pts[k], pts[k + 1], pts[min(len(pts) - 1, k + 2)]
+            line += [0.5 * (2 * p1 + (p2 - p0) * t + (2 * p0 - 5 * p1 + 4 * p2 - p3) * t * t + (3 * p1 - p0 - 3 * p2 + p3) * t**3) for t in (j / 8 for j in range(8))]
+        out.append(tube("coupler", [*line, pts[-1]], 0.02, p.rubber))
+    return out
+
+
+def coupler(p):
+    cp = SCENE["coupler"]
+    kind = SCENE["gear"]["coupler"]
+    if cp is None or kind == "none":
+        return
+    x, y = cp["x"], cp["y"]
+    if kind == "wedgelock":
+        parts = wedgelock(p, x, y)
+    elif kind == "generic":
+        parts = shank(p, x, cp["back"], x - 0.15, y, 0.075)
+        parts.append(box("coupler", x - 0.36, x - 0.12, -0.19, 0.19, y - 0.17, y + 0.17, p.under, bevel=0.03))
+        parts.append(box("coupler", x - 0.38, x - 0.34, -0.15, 0.15, y - 0.13, y + 0.13, p.metal, bevel=0.008))
+        parts += hoses(p, x, 0.12, y)
+    else:
+        parts = typed(p, kind, x, y, cp["back"])
+    train().put(weld("coupler", parts))
+
+
+def typed(p, kind, x, y, back):
+    """A coupler of a known type, its head forward of the nose face at x
+    (negative is forward), centred y up."""
+    face, electrical = COUPLER_TYPES[kind]
+    h = face / 2
+    parts = shank(p, x, back, x - 0.14, y, 0.075)
+    if kind in ("dellner", "scharfenberg"):
+        # Square head, its face bare metal: a cone beside a funnel on it, the air ports between.
+        parts.append(box("coupler", x - 0.35, x - 0.12, -h + 0.02, h - 0.02, y - h + 0.03, y + h - 0.03, p.under, bevel=0))
+        parts.append(box("coupler", x - 0.385, x - 0.345, -h, h, y - h, y + h, p.coupler, bevel=0.012))
+        line = softened([(0, 0.075), (0.055, 0.075), (0.055, 0.05), (0.11, 0.05)], 0.008)
+        parts.append(turned("coupler", (x - 0.375, h * 0.48, y + h * 0.1), (x - 0.485, h * 0.48, y + h * 0.1), line, p.coupler))
+        parts.append(pin("coupler", (x - 0.391, -h * 0.48, y + h * 0.1), (x - 0.375, -h * 0.48, y + h * 0.1), 0.078, p.rubber))
+        for z in (-0.05, 0.05):
+            parts.append(pin("coupler", (x - 0.392, z, y - h * 0.62), (x - 0.375, z, y - h * 0.62), 0.018, p.rubber))
+    elif kind == "bsi":
+        # Round head, flat face with the hook and buffer ring proud of it.
+        line = softened([(0, h * 0.45), (0.015, h * 0.45), (0.015, h - 0.03), (0.035, h - 0.03), (0.035, h), (0.275, h)], 0.006)
+        parts.append(turned("coupler", (x - 0.395, 0, y), (x - 0.12, 0, y), line, [p.under, p.metal], lambda d, r: 1 if 0.012 < d < 0.034 and r > h * 0.45 + 0.002 else 0, sides=40))
+        parts.append(box("coupler", x - 0.43, x - 0.365, h * 0.3, h * 0.55, y - 0.05, y + 0.05, p.metal, bevel=0.008))
+    else:
+        # Tightlock: a knuckle upright on one side of the head, a guard arm on the other, and the electrical head, a grey box with a rounded front, hung below.
+        parts.append(box("coupler", x - 0.34, x - 0.12, -h, h, y - h * 0.85, y + h * 0.85, p.under, bevel=0.03))
+        parts.append(pin("coupler", (x - 0.375, h * 0.55, y - h), (x - 0.375, h * 0.55, y + h), 0.055, p.under))
+        parts.append(box("coupler", x - 0.42, x - 0.32, -h, -h * 0.4, y - h * 0.6, y + h * 0.6, p.under, bevel=0.02))
+        parts.append(box("coupler", x - 0.3, x - 0.06, -0.17, 0.17, y - h - 0.17, y - h * 0.8, p.coupler, bevel=0.04))
+    if electrical:
+        # The electrical head on its slide below.
+        parts.append(box("coupler", x - 0.36, x - 0.1, -h * 0.9, h * 0.9, y - h - 0.17, y - h - 0.03, p.black, bevel=0.02))
+        parts.append(box("coupler", x - 0.372, x - 0.35, -h * 0.84, h * 0.84, y - h - 0.16, y - h - 0.04, p.metal, bevel=0.008))
+        parts.append(box("coupler", x - 0.28, x - 0.16, -0.06, 0.06, y - h - 0.06, y - h + 0.06, p.under, bevel=0))
+    return parts + hoses(p, x, h - 0.03, y)
+
+
+def wedgelock(p, x, y):
+    """London Underground's automatic coupler, its face 0.3 m ahead of the
+    body: a wide head with rounded ends, on the near half the pocket, on the
+    far half the wedge that goes into another's, and the lug under it."""
+    front = x - 0.3
+    head = p.named("paint:#4F4A45")
+    parts = shank(p, x, 0.7, front + 0.1, y, 0.09)
+    parts.append(plate("coupler", [(-0.28, y - 0.115), (0.28, y - 0.115), (0.28, y + 0.115), (-0.28, y + 0.115)], front, front + 0.16, head, radius=0.075, bevel=0.014, axis="x"))
+    square = lambda z0, y0, z1, y1: [(z0, y0), (z1, y0), (z1, y1), (z0, y1)]
+    parts.append(plate("coupler", square(-0.215, y - 0.062, -0.035, y + 0.062), front - 0.002, front + 0.01, p.metal, radius=0.016, bevel=0, axis="x"))
+    parts.append(plate("coupler", square(-0.205, y - 0.052, -0.045, y + 0.052), front - 0.004, front + 0.012, p.black, radius=0.012, bevel=0, axis="x"))
+    parts.append(box("coupler", front - 0.1, front + 0.02, 0.04, 0.16, y - 0.035, y + 0.035, head, bevel=0.01))
+    parts.append(box("coupler", front - 0.16, front - 0.06, 0.06, 0.13, y - 0.022, y + 0.022, p.metal, bevel=0.01))
+    for z, dy in ((0.21, 0.04), (0.21, -0.05), (-0.12, -0.085), (0.1, -0.085)):
+        parts.append(pin("coupler", (front + 0.01, z, y + dy), (front - 0.008, z, y + dy), 0.02, p.rubber))
+    parts.append(box("coupler", front + 0.02, front + 0.08, -0.095, -0.015, y - 0.17, y - 0.1, head, bevel=0.015))
+    return parts
+
+
+def buffers(p):
+    """A locomotive's buffers, their heads at x 0 (model/types.ts Nose.buffers): an oval head, its ram and housing,
+    the beam they stand on, the drawhook between them and a pair of hoses."""
+    z = SCENE["buffers"]
+    if z is None:
+        return
+    pl = SCENE.get("plough")
+    # The beam's face is 0.62 m behind the heads, or under the nose's foot where that's nearer.
+    beam = min(0.62, pl["x"]) if pl else 0.62
+    back = max(beam + 0.34, pl["x"] + 0.06) if pl else beam + 0.34
+    parts = [box("buffer beam", beam, back, -1.16, 1.16, z - 0.23, z + 0.2, p.black, bevel=0.015), box("buffer beam", beam - 0.22, beam + 0.02, -0.035, 0.035, z - 0.06, z + 0.06, p.metal, bevel=0.01)]
+    for side in (-1, 1):
+        pts = [Vector((beam + 0.02, side * 0.42, z - 0.08)), Vector((beam - 0.04, side * 0.42, z - 0.1)), Vector((beam - 0.1, side * 0.42, z - 0.2)), Vector((beam - 0.14, side * 0.42, z - 0.42))]
+        parts.append(tube("buffer beam", [(1 - t) ** 3 * pts[0] + 3 * t * (1 - t) ** 2 * pts[1] + 3 * t * t * (1 - t) * pts[2] + t**3 * pts[3] for t in (k / 16 for k in range(17))], 0.024, p.rubber))
+    train().put(weld("buffer beam", parts))
+    for side in (-1, 1):
+        y = side * 0.865
+        line = softened([(0.02, 0.075), (0.26, 0.075), (0.26, 0.125), (beam, 0.125)], 0.006)
+        ram = turned("buffer", (0, y, z), (beam, y, z), line, [p.black, p.metal], lambda d, r: 1 if d < 0.259 else 0, sides=32)
+        # Its head's a little domed, and wider than it's tall.
+        head = turned("buffer", (0, 0, 0), (0.04, 0, 0), [(0.0, 0.0), (0.001, 0.06), (0.004, 0.12), (0.01, 0.17), (0.016, 0.178), (0.035, 0.18)], p.black, sides=48)
+        head.data.transform(Matrix.Translation((0, y, z)) @ Matrix.Scale(1.4, 4, (0, 1, 0)))
+        train().put(weld("buffer", [head, ram]))
+
+
+def plough(p):
+    """A snowplough under the leading end (model/types.ts Plough): a bent
+    steel plate, its point on the centre line leading its outer ends, the
+    foot raked forward of the top."""
+    pl = SCENE.get("plough")
+    if not pl:
+        return
+    x0, hw, rake, thick = pl["x"], pl["halfWidth"], pl.get("rake", 0.08), 0.025
+    loops = []
+    for y in (-hw, 0.0, hw):
+        x = x0 - (pl["ahead"] if y == 0.0 else pl["sides"])
+        loops.append([(x, y, pl["top"]), (x - rake, y, pl["bottom"]), (x - rake + thick, y, pl["bottom"]), (x + thick, y, pl["top"])])
+    train().put(lofted("plough", loops, [paint("plough", srgb(pl["color"]))]))
+    report("plough", "snowplough", True, f"{2 * hw:.2f} m wide, {pl['bottom']:.2f}-{pl['top']:.2f} m up, point {pl['ahead']:.2f} m ahead of the face")
