@@ -351,9 +351,14 @@ function bendsOf(front: (y: number) => number, known: number[]): number[] {
   const turns = ys.map((y, i) => (i > 0 && i < way.length && y > ys[0] + BEND.within / 2 && y < ys[ys.length - 1] - BEND.within / 2 ? Math.abs(way[i] - way[i - 1]) : 0));
   const out: number[] = [];
   const clear = (y: number) => out.every((level) => Math.abs(level - y) >= BEND.apart);
-  // The sharpest corners first.
-  const corners = ys.map((_, i) => i).filter((i) => turns[i] > BEND.corner);
-  for (const i of corners.sort((p, q) => turns[q] - turns[p])) if (clear(ys[i])) out.push(ys[i]);
+  // The sharpest corners first, each in the middle of its turn.
+  const within = (y: number) => turns.flatMap((t, j) => (t > 0 && Math.abs(ys[j] - y) < BEND.apart / 2 ? [[ys[j], t]] : []));
+  const total = (some: number[][]) => some.reduce((a, [, t]) => a + t, 0);
+  const corners = ys.map(within).filter((some) => total(some) > BEND.corner);
+  for (const some of corners.sort((p, q) => total(q) - total(p))) {
+    const y = some.reduce((a, [at, t]) => a + at * t, 0) / total(some);
+    if (clear(y)) out.push(y);
+  }
   let turned = 0;
   ys.forEach((y, i) => {
     const near = turns.filter((_, j) => Math.abs(ys[j] - y) < BEND.within / 2).reduce((a, b) => a + b, 0);
@@ -719,6 +724,8 @@ export function shell(art: ClassArt, form: Form, car: ShellCar, firstWheel: numb
     if (y >= h.bottom + FOOT_BAND || bottom >= h.bottom) return y;
     return bottom + ((y - h.bottom) / FOOT_BAND) * (h.bottom + FOOT_BAND - bottom);
   };
+  /** The height that's drawn down to this one on a nose. */
+  const unmapBottom = (y: number) => (y >= h.bottom + FOOT_BAND || n.lowest >= h.bottom ? y : h.bottom + ((y - n.lowest) * FOOT_BAND) / (h.bottom + FOOT_BAND - n.lowest));
   // Over a well the roof comes down, and over a hump up: heights from just under the cantrail up are pressed or drawn out to meet it.
   const inBand = (y: number) => y > h.cantrail - WELL_BAND;
   let noseEnd: number | null = null;
@@ -748,9 +755,12 @@ export function shell(art: ClassArt, form: Form, car: ShellCar, firstWheel: numb
   const flat = !!art.nose.face;
   const chinEnd = form.chin?.to ?? Math.max(lowerFront + 0.3, Math.min(lowerFront + (flat ? 0.8 : 1.5), firstWheel));
   // A long nose's valance ends under the nose itself, ahead of the lower front's corners, and so does a face's whose corners are deep.
-  const deep = flat && !!car.nose && !!form.chin && form.chin.to < lowerFront + 0.2;
-  const chinX = (flat && !deep) || !form.chin ? lowerFront : 0;
+  const corners = flat && !!form.chin && form.chin.to < lowerFront + 0.2;
+  const chinX = (flat && !corners) || !form.chin ? lowerFront : 0;
   const chinStart = Math.max(chinX, chinEnd - (form.chin?.ramp ?? (flat ? 0.3 : Infinity)));
+  // Or one whose underside is all but level as far as that.
+  const level = !flat && !!form.chin && n.P(n.lowest) > chinStart - 0.01 && n.P(n.lowest) - n.P(n.lowest + 0.1) > 0.6;
+  const deep = !!car.nose && (corners || level);
   // A mask comes down to its own foot, and ends there.
   const maskEnd = mask && car.nose ? Math.max(mask.to, ...cap.outline.map(([y, z]) => front(y, z))) + 1e-3 : null;
   const bottomAt = (x: number) => {
@@ -765,7 +775,7 @@ export function shell(art: ClassArt, form: Form, car: ShellCar, firstWheel: numb
   // all at one place along, and widen with the nose on from there: a grid
   // that shears up the edge and never folds. Above them the rows ease back
   // to leaving it where the nose ends.
-  const swept = !!car.nose && !flat && !!form.chin;
+  const swept = !!car.nose && !flat && !!form.chin && !deep;
   const lifted = (y: number) => (swept ? Math.max(0, Math.min(1, (h.bottom + 0.75 - y) / 0.35)) : 0);
   /** How much of its width the nose has come to at x, on the row that starts at this height. */
   const come = (x: number, y: number) => {
@@ -783,7 +793,7 @@ export function shell(art: ClassArt, form: Form, car: ShellCar, firstWheel: numb
   const footAcross = (y: number, z: number) => {
     if (!deep) return n.lowest;
     const u = Math.abs(z) / Math.max(1e-4, cap.halfWidth(y));
-    const under = (foot: number) => bottomAt(n.P(foot) + n.Q(foot) * n.plan(u, foot) + n.hollow(foot, z)) > foot;
+    const under = (foot: number) => bottomAt(n.P(foot) + n.Q(foot) * n.plan(u, foot) + n.hollow(foot, z) + 0.03) > foot;
     let [lo, hi] = [n.lowest, n.lowest];
     while (hi < h.bottom && under(hi)) [lo, hi] = [hi, Math.min(h.bottom, hi + 0.005)];
     for (let k = 0; k < 24; k++) {
@@ -828,8 +838,10 @@ export function shell(art: ClassArt, form: Form, car: ShellCar, firstWheel: numb
     const size = (j: number) => 1 - (1 - j / of) ** 2;
     const r = size(k);
     const out: number[] = [];
+    // A nose's shrink as they are on it, where its foot is drawn down: as they are before that, they'd be all aslant there.
+    const [from, to] = place === onFront && car.nose && !deep ? [(y: number) => remapBottom(y, n.lowest), unmapBottom] : [(y: number) => y, (y: number) => y];
     round.forEach(([y, z], i) => {
-      const [yy, zz] = [centre + (y - centre) * r, z * r];
+      const [yy, zz] = [to(centre + (from(y) - centre) * r), z * r];
       const at = place(yy, zz);
       const same = k < of && [out[i - 1], i === round.length - 1 ? out[0] : undefined].find((v) => v !== undefined && Math.hypot(vertices[3 * v] - car.x0 - at[0], vertices[3 * v + 1] - at[1], vertices[3 * v + 2] - at[2]) < ONE_PLACE);
       if (same) {
@@ -878,17 +890,15 @@ export function shell(art: ClassArt, form: Form, car: ShellCar, firstWheel: numb
       if (b) [startX[i], endX[i]] = [s0, s1];
     });
   }
-  // Behind a deep face's corner each row eases from the foot it left the face with.
+  // Behind a deep face's corner each row stays as low as it left the face, till the rest of the foot has come up to it.
   const foot = cap.outline.map(([y, z]) => footAcross(y, z));
-  const footOf = (i: number, x: number) => {
-    const t = Math.max(0, Math.min(1, Math.min(x - left[i], car.tail ? endX[i] - x : Infinity) / 0.2));
-    return deep ? foot[i] + (footAt(x) - foot[i]) * t * t * (3 - 2 * t) : footAt(x);
-  };
+  const footOf = (i: number, x: number) => (deep ? Math.max(footAt(x), foot[i]) : footAt(x));
   // How far behind a nose the rows are level in the roof's band, and over its floor, and how many more there are on the way.
   const behind = Math.max(...startX.map((x, i) => x - left[i]));
-  const under = !car.nose || swept || n.lowest >= h.bottom ? 0 : lowerFront - Math.min(...left.filter((_, i) => outline[i][0] < h.bottom + FOOT_BAND));
+  const low = left.filter((_, i) => outline[i][0] < h.bottom + FOOT_BAND);
+  const under = !car.nose || swept || n.lowest >= h.bottom ? 0 : Math.max(...low) - Math.min(...low);
   const extra = car.nose && !own && Math.max(behind, under) > 0.06 ? Math.ceil(Math.max(behind, under) / 0.05) : 0;
-  const floorFrom = lowerFront + CREEP * extra;
+  const floorFrom = Math.max(...low) + CREEP * extra;
   /** Where a row gets to by the last of those. */
   const roofward = (y: number) => (behind ? eased((y - (h.cantrail - WELL_BAND)) / 0.6 + 1) : 0);
   const onFrom = (i: number) => left[i] + extra * (0.025 + (CREEP - 0.025) * Math.max(lifted(outline[i][0]), roofward(outline[i][0])));

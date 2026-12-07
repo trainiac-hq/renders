@@ -188,14 +188,16 @@ def flat(spec, surface, body):
     ends = np.cumsum([0, *map(len, lines)])
     got, _, triangles, *_ = delaunay_2d_cdt([Vector(q) for q in points], creases, [list(range(a, b)) for a, b in zip(ends, ends[1:])], 0, 1e-4, False)
     middles = np.array(got)[np.array(triangles)].mean(1)
-    inside = np.array([within(middles, line) for line in lines])
+    inside = {None: np.zeros(len(middles), bool), **{k: within(middles, line) for k, line in enumerate(lines)}}
     top = np.full(len(triangles), -1)
     for k, line in areas.items():
-        top[inside[line] & ~(inside[left_out[k]] if k in left_out else False)] = k
+        top[inside[line] & ~inside[left_out.get(k)]] = k
     for line in nothing:
         top[inside[line]] = -1
     for a, b in joints:
-        top[inside[a] & ~(inside[b] if b is not None else False)] = -1
+        top[inside[a] & ~inside[b]] = -1
+    for k, area in enumerate(spec["areas"]):
+        report("surface", f"a nose's {area['material']}", (top == k).any(), f"{(top == k).sum()} faces of its skin are that")
     faces, of = [tuple(triangles[i]) for i in np.nonzero(top >= 0)[0]], top[top >= 0].tolist()
     got = [tuple(q) for q in got]
     faces, _ = apart(got, faces, 0.0002)
