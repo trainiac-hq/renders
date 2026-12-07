@@ -40,6 +40,7 @@ function avanti390(): Livery {
     body: l.body,
     roof: l.roof,
     dome: l.dome,
+    domeFrom: h.cantrail,
     doors: l.body,
     panel: l.yellow,
     surround: l.surround,
