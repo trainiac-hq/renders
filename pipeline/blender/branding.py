@@ -21,10 +21,9 @@ from body import out_at
 from common import SCENE, SRC, half_width, leant, report
 from materials import paint
 from common import srgb
-from shapes import caster, first_x, made
+from shapes import apart, caster, first_x, made
 
-# How far the artwork stands off what it is laid on: over the 0.4-3.1 mm
-# the long nose's decals take, and well clear of the paint's own texture.
+# How far the artwork stands off what it is laid on: well clear of the paint's own texture.
 LIFT = 0.0035
 # Curve resolution: segments per Bezier span of the outlines.
 RESOLUTION = 24
@@ -121,33 +120,12 @@ def meshed(shapes, finest, longest):
         flat += [tuple(q) for q in got]
         layers += [layer] * len(got)
         # Filled where an odd number of its lines goes round, whatever the SVG says.
-        mine = [tuple(base + v for v in f) for f, of in zip(tris, inside) if len(of) % 2]
-        faces += apart(flat, layers, mine, finest)
+        mine, was = apart(flat, [tuple(base + v for v in f) for f, of in zip(tris, inside) if len(of) % 2], finest)
+        layers += [layer] * len(was)
+        faces += mine
         colours += [tuple(fill)] * len(mine)
     faces, colours = split(flat, faces, colours, layers, longest)
     return flat, faces, colours, (x1 - x0) * k, layers
-
-
-def apart(points, layers, faces, by):
-    """Faces with a corner for each where two of them only touch at one, just apart."""
-    at = collections.defaultdict(list)
-    for k, f in enumerate(faces):
-        for v in f:
-            at[v].append(k)
-    out = [list(f) for f in faces]
-    for v, mine in at.items():
-        groups = []
-        for k in mine:
-            ends = {w for w in faces[k] if w != v}
-            joined = [g for g in groups if g[0] & ends]
-            groups = [g for g in groups if g not in joined] + [(ends.union(*(g[0] for g in joined)), [k, *(n for g in joined for n in g[1])])]
-        for ends, ks in groups[1:]:
-            way = sum((Vector(points[w]) for w in ends), Vector((0, 0))) / len(ends) - Vector(points[v])
-            points.append(tuple(Vector(points[v]) + way.normalized() * by))
-            layers.append(layers[v])
-            for k in ks:
-                out[k][out[k].index(v)] = len(points) - 1
-    return [tuple(f) for f in out]
 
 
 # Longest triangle edge laid on: in artwork heights, and in metres, so that a shape on a tight curve stays over the one

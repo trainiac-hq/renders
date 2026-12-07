@@ -62,6 +62,28 @@ def first_x(obj):
     return min((obj.matrix_world @ Vector(c)).x for c in obj.bound_box)
 
 
+def apart(points, faces, by):
+    """The faces of a flat mesh, with a corner of its own for each where two of them only touch at one: `points` gains those, `by` from where they were. And what each that it gained was."""
+    at = {}
+    for k, f in enumerate(faces):
+        for v in f:
+            at.setdefault(v, []).append(k)
+    out, was = [list(f) for f in faces], []
+    for v, mine in at.items():
+        groups = []
+        for k in mine:
+            ends = {w for w in faces[k] if w != v}
+            joined = [g for g in groups if g[0] & ends]
+            groups = [g for g in groups if g not in joined] + [(ends.union(*(g[0] for g in joined)), [k, *(n for g in joined for n in g[1])])]
+        for ends, ks in groups[1:]:
+            way = sum((Vector(points[w]) for w in ends), Vector((0, 0))) / len(ends) - Vector(points[v])
+            was.append(v)
+            for k in ks:
+                out[k][out[k].index(v)] = len(points)
+            points.append(tuple(Vector(points[v]) + way.normalized() * by))
+    return [tuple(f) for f in out], was
+
+
 # --- Lines -----------------------------------------------------------------------------------
 
 

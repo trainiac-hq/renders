@@ -6,17 +6,17 @@ import { sample } from '../model/curve';
 import { colourOf } from './colour';
 import { check, contain, densify, distanceToEdge, fair, fillet, findings, paintEdge, RADIUS } from './outline';
 
-import { type Mesh, noseHalfWidth, noseOf } from './shell';
+import { noseHalfWidth, noseOf } from './shell';
 
-// A long nose's glazing, black surrounds and warning panel, as thin meshes
-// laid on its surface, so their edges are exact curves whatever the body
-// mesh is doing underneath.
+// A long nose's glazing, black surrounds and warning panel, which Blender
+// lays over its surface as one skin (blender/cladding.py), so their edges are
+// exact curves whatever the body mesh is doing underneath.
 //
-// They are built in the nose's unwrapped surface: s is distance over the
+// They are drawn on the nose's unwrapped surface: s is distance over the
 // surface from the centre line, across the nose and on along the flank, at
 // each height y. Distances there are true distances on the train, so a
-// surround offset by 4 cm is 4 cm wide all the way round, and meshes have
-// even triangles whether they lie on the face or wrap onto the side.
+// surround offset by 4 cm is 4 cm wide all the way round, whether it lies on
+// the face or wraps onto the side.
 
 type P2 = [number, number];
 
@@ -161,180 +161,32 @@ function inside(pts: P2[], [x, y]: P2): boolean {
   return hit;
 }
 
-/** The part of a closed outline inside an axis-aligned cell (Sutherland–Hodgman). */
-function clip(pts: P2[], x0: number, y0: number, x1: number, y1: number): P2[] {
-  const edges: [(p: P2) => boolean, (a: P2, b: P2) => P2][] = [
-    [(p) => p[0] >= x0, (a, b) => [x0, a[1] + ((b[1] - a[1]) * (x0 - a[0])) / (b[0] - a[0])]],
-    [(p) => p[0] <= x1, (a, b) => [x1, a[1] + ((b[1] - a[1]) * (x1 - a[0])) / (b[0] - a[0])]],
-    [(p) => p[1] >= y0, (a, b) => [a[0] + ((b[0] - a[0]) * (y0 - a[1])) / (b[1] - a[1]), y0]],
-    [(p) => p[1] <= y1, (a, b) => [a[0] + ((b[0] - a[0]) * (y1 - a[1])) / (b[1] - a[1]), y1]],
-  ];
-  let out = pts;
-  for (const [keep, cut] of edges) {
-    const input = out;
-    out = [];
-    for (let i = 0; i < input.length; i++) {
-      const [a, b] = [input[i], input[(i + 1) % input.length]];
-      if (keep(b)) {
-        if (!keep(a)) out.push(cut(a, b));
-        out.push(b);
-      } else if (keep(a)) out.push(cut(a, b));
-    }
-    if (out.length === 0) break;
-  }
-  return out;
-}
-
-/**
- * A filled outline as a grid of small cells: whole cells inside it, and
- * the outline clipped to each cell along its edge. Small enough that the
- * flat pieces never dip into the curved body under them, and exact at the
- * edge whatever the outline's shape.
- */
-function fill(pts: P2[], step: number, holes: P2[][] = []): { verts: P2[]; tris: [number, number, number][] } {
-  const xs = pts.map((p) => p[0]);
-  const ys = pts.map((p) => p[1]);
-  const [sx, sy] = [Math.min(...xs), Math.min(...ys)];
-  const nx = Math.ceil((Math.max(...xs) - sx) / step);
-  const ny = Math.ceil((Math.max(...ys) - sy) / step);
-  // Cells the outline passes through.
-  const edge = new Set<number>();
-  for (let i = 0; i < pts.length; i++) {
-    const [a, b] = [pts[i], pts[(i + 1) % pts.length]];
-    const n = Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / (step / 4)) + 1;
-    for (let k = 0; k <= n; k++) {
-      const [x, y] = [a[0] + ((b[0] - a[0]) * k) / n, a[1] + ((b[1] - a[1]) * k) / n];
-      const [cx, cy] = [Math.min(nx - 1, Math.floor((x - sx) / step)), Math.min(ny - 1, Math.floor((y - sy) / step))];
-      for (const [dx, dy] of [[0, 0], [-1, 0], [1, 0], [0, -1], [0, 1]]) edge.add((cy + dy) * nx + cx + dx);
-    }
-  }
-  const boxes = holes.map((h) => {
-    const hx = h.map((p) => p[0]);
-    const hy = h.map((p) => p[1]);
-    return [Math.min(...hx), Math.max(...hx), Math.min(...hy), Math.max(...hy)];
-  });
-  const verts: P2[] = [];
-  const tris: [number, number, number][] = [];
-  const piece = (poly: P2[]) => {
-    if (poly.length < 3) return;
-    const base = verts.length;
-    verts.push(...poly);
-    for (let i = 1; i < poly.length - 1; i++) tris.push([base, base + i, base + i + 1]);
-  };
-  const cell = (x0: number, y0: number, x1: number, y1: number, onEdge: boolean) => {
-    if (onEdge) piece(clip(pts, x0, y0, x1, y1));
-    else if (inside(pts, [(x0 + x1) / 2, (y0 + y1) / 2])) piece([[x0, y0], [x1, y0], [x1, y1], [x0, y1]]);
-  };
-  // Where a hole (a lamp's recess) crosses a cell, the cell is cut into
-  // small pieces: those inside the hole are left out, and those its edge
-  // crosses are cut along that edge, so the fill's edge there is the
-  // hole's own smooth outline rather than a stair-step of whole pieces.
-  const SUB = 6;
-  for (let j = 0; j < ny; j++) {
-    for (let i = 0; i < nx; i++) {
-      const [x0, y0] = [sx + i * step, sy + j * step];
-      const [x1, y1] = [x0 + step, y0 + step];
-      const onEdge = edge.has(j * nx + i);
-      const near = holes.filter((_, k) => boxes[k][0] < x1 && boxes[k][1] > x0 && boxes[k][2] < y1 && boxes[k][3] > y0);
-      if (!near.length) {
-        cell(x0, y0, x1, y1, onEdge);
-        continue;
-      }
-      const d = step / SUB;
-      for (let a = 0; a < SUB; a++) {
-        for (let b = 0; b < SUB; b++) {
-          const [u0, v0] = [x0 + a * d, y0 + b * d];
-          const square: P2[] = [[u0, v0], [u0 + d, v0], [u0 + d, v0 + d], [u0, v0 + d]];
-          let poly = onEdge ? clip(pts, u0, v0, u0 + d, v0 + d) : inside(pts, [u0 + d / 2, v0 + d / 2]) ? square : [];
-          for (const h of near) {
-            if (poly.length < 3) break;
-            poly = outsideHole(poly, h, [u0 + d / 2, v0 + d / 2], d);
-          }
-          piece(poly);
-        }
-      }
-    }
-  }
-  return { verts, tris };
-}
-
-/**
- * The part of a small piece outside a hole. A piece well clear of the
- * hole's edge is wholly in or out; one the edge crosses is cut along the
- * line of the edge's nearest segment, which over a piece a few
- * millimetres across is the edge itself to a hundredth of a millimetre
- * (the holes are lamp recesses, rounded at 25 mm and more).
- */
-function outsideHole(poly: P2[], hole: P2[], centre: P2, size: number): P2[] {
-  let best = Infinity;
-  let at = 0;
-  for (let i = 0; i < hole.length; i++) {
-    const [a, b] = [hole[i], hole[(i + 1) % hole.length]];
-    const [dx, dy] = [b[0] - a[0], b[1] - a[1]];
-    const t = Math.max(0, Math.min(1, ((centre[0] - a[0]) * dx + (centre[1] - a[1]) * dy) / (dx * dx + dy * dy || 1)));
-    const dist = Math.hypot(centre[0] - a[0] - t * dx, centre[1] - a[1] - t * dy);
-    if (dist < best) [best, at] = [dist, i];
-  }
-  if (best > size) return inside(hole, centre) ? [] : poly;
-  const [a, b] = [hole[at], hole[(at + 1) % hole.length]];
-  // Inside the hole is to the left of its edges when it runs anticlockwise.
-  const sign = area(hole) > 0 ? 1 : -1;
-  const side = (p: P2) => sign * ((b[0] - a[0]) * (p[1] - a[1]) - (b[1] - a[1]) * (p[0] - a[0]));
-  const out: P2[] = [];
-  for (let i = 0; i < poly.length; i++) {
-    const [p, q] = [poly[i], poly[(i + 1) % poly.length]];
-    const [sp, sq] = [side(p), side(q)];
-    if (sp <= 0) out.push(p);
-    if ((sp < 0 && sq > 0) || (sp > 0 && sq < 0)) {
-      const t = sp / (sp - sq);
-      out.push([p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t]);
-    }
-  }
-  return out;
-}
-
-/** The band between two outlines, as quads of even width. */
-function band(outer: P2[], inner: P2[], n: number): { verts: P2[]; quads: [number, number, number, number][] } {
-  const a = resample(outer, n);
-  const b = resample(inner, n);
-  // Line the two up from the inner point nearest the outer's first.
-  let start = 0;
-  let best = Infinity;
-  b.forEach((p, i) => {
-    const d = Math.hypot(p[0] - a[0][0], p[1] - a[0][1]);
-    if (d < best) [best, start] = [d, i];
-  });
-  const bb = [...b.slice(start), ...b.slice(0, start)];
-  if (area(a) * area(bb) < 0) bb.reverse();
-  const verts = [...a, ...bb];
-  const quads: [number, number, number, number][] = [];
-  for (let i = 0; i < n; i++) quads.push([i, (i + 1) % n, n + ((i + 1) % n), n + i]);
-  return { verts, quads };
-}
-
 // --- The decals ------------------------------------------------------------------------------
 
-/** The decal mesh: faces carry material numbers; every vertex has the surface's normal there and its layer's lift. */
-export type Decals = Mesh & { materials: number[]; names: string[]; normals: number[]; lifts: number[]; raised: number[] };
+/** What's laid over a nose, all of it as places [s, y] on its unwrapped surface. */
+export type Decals = {
+  /** Each area's material and the line round it, and round what's left out of its middle; each covers those before it. */
+  areas: { material: string; outer: P2[]; inner?: P2[] }[];
+  /** Where there's none of it: the lamps' recesses. */
+  holes: P2[][];
+  /** The joints in it, and in the body under it: the middle of each, how wide they are, and which of them go all the way round. */
+  joints: { line: P2[]; closed: boolean }[];
+  joint: number;
+  /** A panel that stands proud, how far, and over how long it rises to that from its edge. */
+  rise: { outline: P2[]; by: number; ramp: number } | null;
+  /** The surface: how far back and how far across it is, at steps of s from s0 and of y from y0, row by row. */
+  surface: { s0: number; y0: number; ds: number; dy: number; ns: number; ny: number };
+  at: Float32Array;
+};
 
-/**
- * How far each layer stands off the paint, in metres: all between 0.5 and
- * 3 mm, at least 0.25 mm apart, so they stack without fighting and never
- * float visibly. A layer always covers what it's drawn over: regions meant
- * to meet share the upper one's edge, the lower running on under it, so
- * no sliver of body colour can show between them.
- */
-export const LIFT = {
-  panel: 0.0006,
-  /** Painted areas over the panel: a valance along the bottom. */
-  shape: 0.0009,
-  dark: 0.0012,
-  grille: 0.0015,
-  stripe: 0.0018,
-  frame: 0.0021,
-  glass: 0.0024,
-  bar: 0.0027,
-} as const;
+/** The order things are laid in, the lowest first. Regions meant to meet share the upper one's edge, the lower running on under it, so no sliver of body colour can show between them. */
+const ORDER = { panel: 0, /** Painted areas over the panel: a valance along the bottom. */ shape: 1, dark: 2, grille: 3, stripe: 4, frame: 5, glass: 6, bar: 7 } as const;
+/** How far apart the surface is measured: closely upwards, for where it's nearly level. */
+const [DS, DY] = [0.02, 0.004];
+/** How wide a panel joint is. */
+const JOINT = 0.008;
+/** How wide the lip is that stands out round a glazed lamp (blender/body.py). */
+const LIP = 0.015;
 
 /** Margins between a part and the edge of what holds it. */
 const MARGIN = { lamp: 0.012, grille: 0.02, window: 0.02 };
@@ -345,56 +197,10 @@ export function decals(art: ClassArt, form: Form, paints: Livery): Decals | null
   if (!front) return null;
   const a = atlas(art, form);
   const halfWidth = noseHalfWidth(art, form);
-  const out: Decals = { vertices: [], quads: [], tris: [], materials: [], names: [], normals: [], lifts: [], raised: [] };
-  // Materials by name, numbered as they're first used. 'paint:<colour>' is
-  // satin paint in that colour; the rest are the renderer's own.
-  const mat = (name: string) => {
-    const i = out.names.indexOf(name);
-    if (i >= 0) return i;
-    out.names.push(name);
-    return out.names.length - 1;
-  };
-  const triMats: number[] = [];
-  const quadMats: number[] = [];
-
-  // A point on the surface and the outward normal there, from the
-  // unwrapping by finite differences. Blender lays each vertex onto the
-  // shell itself along this normal, at its layer's lift.
   // A panel that stands proud: everything laid on inside its outline is
   // lifted with it, rising over a short ramp at its edge, which is the
   // step between the moulding and the body.
-  // Its outline is the panel's (below); where a lamp's recess is cut
-  // through it, the ramp runs down to the recess's edge too, so the
-  // moulding meets the lamp's cover flush.
-  let cone: P2[] | null = null;
   const RAMP = 0.018;
-  const rise = (p: P2) => {
-    if (!cone || !front.rise || !inside(cone, p)) return 0;
-    const edge = Math.min(distanceToEdge(cone, p), ...holes.map((h) => (inside(h, p) ? 0 : distanceToEdge(h, p))));
-    const t = Math.min(1, edge / RAMP);
-    return front.rise * t * t * (3 - 2 * t);
-  };
-  const place = ([s, y]: P2, layer: number) => {
-    const raised = rise([s, y]);
-    const lift = layer + raised;
-    const p = a.toSurface([s, y]);
-    // Central differences: on the centre line, where the nose's plan may
-    // meet itself at an angle, the normal is the two sides' bisector.
-    const [s0, s1] = [a.toSurface([s - 0.003, y]), a.toSurface([s + 0.003, y])];
-    const [y0, y1] = [a.toSurface([s, y - 0.003]), a.toSurface([s, y + 0.003])];
-    const u = [s1[0] - s0[0], s1[1] - s0[1], s1[2] - s0[2]];
-    const v = [y1[0] - y0[0], y1[1] - y0[1], y1[2] - y0[2]];
-    let n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]];
-    const l = Math.hypot(n[0], n[1], n[2]) || 1;
-    n = n.map((c) => c / l);
-    // Outwards: away from the train's middle and ahead of the nose.
-    const away = n[0] * -1 + n[2] * Math.sign(p[2] || 1e-9);
-    if (away < 0) n = n.map((c) => -c);
-    out.vertices.push(p[0], p[1], p[2]);
-    out.normals.push(n[0], n[1], n[2]);
-    out.lifts.push(lift);
-    out.raised.push(raised);
-  };
   // Nothing laid on may hang off the body's edge.
   const lowest = noseOf(art, form).lowest;
   const onBody = (outline: P2[], name: string) => {
@@ -406,52 +212,24 @@ export function decals(art: ClassArt, form: Form, paints: Livery): Decals | null
   // The lamps' recesses are cut into the body (body.py): nothing laid on
   // the nose may skin over them.
   const holes: P2[][] = [];
-  // Every area laid on, with its height, for the check that what one layer
-  // leaves showing of another is never a sliver.
-  const laid: { area: P2[]; hole?: P2[]; lift: number; material: string }[] = [];
-  const addFill = (outline: P2[], lift: number, material: string, cut: P2[][] = []) => {
-    laid.push({ area: outline, lift, material });
+  const joints: Decals['joints'] = [];
+  // Every area laid on, with what's over what.
+  const laid: { area: P2[]; hole?: P2[]; order: number; material: string; stripe?: true }[] = [];
+  const addFill = (outline: P2[], order: number, material: string) => {
     onBody(outline, material);
-    const { verts, tris } = fill(outline, 0.012, [...holes, ...cut]);
-    const base = out.vertices.length / 3;
-    for (const v of verts) place(v, lift);
-    const m = mat(material);
-    for (const [i, j, k] of tris) {
-      out.tris.push(base + i, base + j, base + k);
-      triMats.push(m);
-    }
+    laid.push({ area: outline, order, material });
   };
-  const addQuads = (verts: P2[], quads: [number, number, number, number][], lift: number, material: string) => {
-    const base = out.vertices.length / 3;
-    for (const v of verts) place(v, lift);
-    const m = mat(material);
-    for (const [i, j, k, l] of quads) {
-      out.quads.push(base + i, base + j, base + k, base + l);
-      quadMats.push(m);
-    }
-  };
-  const addBand = (outer: P2[], inner: P2[], lift: number, material: string) => {
-    laid.push({ area: outer, hole: inner, lift, material });
-    const { verts, quads } = band(outer, inner, Math.max(48, Math.round(perimeter(outer) / 0.004)));
-    addQuads(verts, quads, lift, material);
-  };
+  const addBand = (outer: P2[], inner: P2[], order: number, material: string) => laid.push({ area: outer, hole: inner, order, material });
   /** A strip of even width along an open line. */
-  const addStripe = (raw: P2[], width: number, lift: number, material: string) => {
-    // Over a raised panel's ramp the stripe must follow the ramp's curve,
-    // not a chord across it (which dips under the panel and shows again
-    // at the foot as a blob), so it is sampled well inside the ramp's width.
-    const line = front.rise ? densify(raw, RAMP / 8, false) : raw;
-    const verts: P2[] = [];
-    line.forEach((p, i) => {
+  const addStripe = (line: P2[], width: number, order: number, material: string) => {
+    const sides = line.map((p, i): [P2, P2] => {
       const [q0, q1] = [line[Math.max(0, i - 1)], line[Math.min(line.length - 1, i + 1)]];
       const [dx, dy] = [q1[0] - q0[0], q1[1] - q0[1]];
       const l = Math.hypot(dx, dy) || 1;
       const [nx, ny] = [(-dy / l) * (width / 2), (dx / l) * (width / 2)];
-      verts.push([p[0] + nx, p[1] + ny], [p[0] - nx, p[1] - ny]);
+      return [[p[0] + nx, p[1] + ny], [p[0] - nx, p[1] - ny]];
     });
-    const quads: [number, number, number, number][] = [];
-    for (let i = 0; i < line.length - 1; i++) quads.push([2 * i, 2 * i + 2, 2 * i + 3, 2 * i + 1]);
-    addQuads(verts, quads, lift, material);
+    laid.push({ area: [...sides.map(([p]) => p), ...sides.map(([, p]) => p).reverse()], order, material, stripe: true });
   };
 
   // Outlines are unwrapped first and then shaped in true metres on the
@@ -468,6 +246,7 @@ export function decals(art: ClassArt, form: Form, paints: Livery): Decals | null
   // rim is clean. Set flush, there is no rim to hide an edge: the hole is
   // the housing exactly as body.py cuts it (offset 12 mm on the face,
   // [z, y]), so the paint runs right up to the lamp's cover.
+  // Round a glazed one there's the lip.
   const flush = front.lampStyle === 'flush' || front.lampStyle === 'glazed';
   const housing = (lamp: P2[]): P2[] => {
     const face = lamp.map((p) => {
@@ -477,7 +256,7 @@ export function decals(art: ClassArt, form: Form, paints: Livery): Decals | null
     const even = resample(face, Math.max(8, Math.floor(perimeter(face) / 0.004)));
     return offset(even, 0.012).map(([z, y]) => a.fromFront([z / (2 * halfWidth(y)) + 0.5, y]));
   };
-  const recess = (lamp: P2[]) => (flush ? offset(housing(lamp), 0.0005) : offset(lamp, 0.016));
+  const recess = (lamp: P2[]) => (flush ? offset(housing(lamp), front.lampStyle === 'glazed' ? LIP : 0.0005) : offset(lamp, 0.016));
   for (const lamp of front.lights ?? []) holes.push(recess(fitting(lamp, a.fromFront, RADIUS.fitting, 'lamp recess')));
   for (const lamp of form.side?.lights ?? []) holes.push(...bothSides(fitting(lamp, a.fromSide, RADIUS.fitting, 'flank lamp recess')).map(recess));
 
@@ -487,20 +266,17 @@ export function decals(art: ClassArt, form: Form, paints: Livery): Decals | null
       ? livery(front.panel, a.fromFront, 'panel')
       : paintEdge(fillet(alongLamps(curvePolyline(front.panel, 16, 'chordal').map(a.fromFront), holes, front.panelToLamps), RADIUS.livery), 'panel', (p) => holes.some((h) => inside(h, p) || distanceToEdge(h, p) < 0.005))
     : null;
-  if (front.rise && panelOutline) cone = panelOutline;
 
   // Painted regions, lowest first.
   if (panelShown) {
-    if (panelOutline) addFill(panelOutline, LIFT.panel, 'panel');
-    if (form.side?.panel) for (const p of bothSides(livery(form.side.panel, a.fromSide, 'flank panel'))) addFill(p, LIFT.panel, 'panel');
+    if (panelOutline) addFill(panelOutline, ORDER.panel, 'panel');
+    if (form.side?.panel) for (const p of bothSides(livery(form.side.panel, a.fromSide, 'flank panel'))) addFill(p, ORDER.panel, 'panel');
   }
-  // A later shape is painted over the earlier ones: cut out of them, at the same height.
-  const shapes = (front.shapes ?? []).map((area) => ({ outline: livery(area.pts, a.fromFront, 'painted area'), color: area.color }));
-  for (const [k, sh] of shapes.entries()) addFill(sh.outline, LIFT.shape, `paint:${colourOf(paints, sh.color)}`, shapes.slice(k + 1).map((t) => t.outline));
+  for (const area of front.shapes ?? []) addFill(livery(area.pts, a.fromFront, 'painted area'), ORDER.shape, `paint:${colourOf(paints, area.color)}`);
   const darks = (front.dark ?? []).map((d) => livery(d, a.fromFront, 'nose dark'));
-  for (const d of darks) addFill(d, LIFT.dark, 'dark');
+  for (const d of darks) addFill(d, ORDER.dark, 'dark');
   const flankDarks = (form.side?.dark ?? []).flatMap((d) => bothSides(livery(d, a.fromSide, 'flank dark')));
-  for (const d of flankDarks) addFill(d, LIFT.dark, 'dark');
+  for (const d of flankDarks) addFill(d, ORDER.dark, 'dark');
 
   // Grilles: perforated metal in a black frame, each inside the dark panel that holds it.
   for (const g of front.grilles ?? []) {
@@ -509,25 +285,22 @@ export function decals(art: ClassArt, form: Form, paints: Livery): Decals | null
     const parent = darks.find((d) => inside(d, centroid(grille)));
     if (!parent) throw new Error('grille: not inside any dark panel');
     contain(frame, parent, MARGIN.grille, 'grille');
-    addBand(frame, grille, LIFT.grille, 'black');
-    addFill(grille, LIFT.grille, 'grille');
+    addBand(frame, grille, ORDER.grille, 'black');
+    addFill(grille, ORDER.grille, 'grille');
   }
   for (const line of form.side?.lines ?? []) {
-    for (const l of bothSides(check(densify(fillet(curvePolyline(line, 16).map(a.fromSide), RADIUS.door), 0.006), 'flank joint'))) {
-      addBand(offset(l, 0.004), offset(l, -0.004), LIFT.stripe, 'seam');
-    }
+    for (const l of bothSides(check(densify(fillet(curvePolyline(line, 16).map(a.fromSide), RADIUS.door), 0.006), 'flank joint'))) joints.push({ line: l, closed: true });
   }
   // Panel joints: thin dark lines (a coupler cover's edge and middle).
-  const JOINT = 0.008;
-  const joints = (front.lines ?? []).map((line) => unwrapLine(line, 'joint'));
+  const lines = (front.lines ?? []).map((line) => unwrapLine(line, 'joint'));
   // Joints that run to the panel's edge: each end carried on, or cut
   // back, to where the painted panel ends (its outline, or a lamp's
   // recess cut through it) or to the joint it points at.
   const visible = (p: P2) => !!panelOutline && inside(panelOutline, p) && !holes.some((h) => inside(h, p));
-  for (const line of front.edgeLines ?? []) joints.push(toEdges(unwrapLine(line, 'edge joint'), visible, panelOutline ? [panelOutline, ...holes] : [], joints, JOINT));
-  for (const j of joints) addStripe(j, JOINT, LIFT.stripe, 'seam');
-  if (process.env.DECALS_DUMP) writeFileSync(process.env.DECALS_DUMP, JSON.stringify({ panel: panelOutline, holes, joints }));
-  if (panelOutline && panelShown) checkJointEnds(joints, front.edgeLines?.length ?? 0, [panelOutline, ...holes], visible, JOINT);
+  for (const line of front.edgeLines ?? []) lines.push(toEdges(unwrapLine(line, 'edge joint'), visible, panelOutline ? [panelOutline, ...holes] : [], lines, JOINT));
+  joints.push(...lines.map((line) => ({ line, closed: false })));
+  if (process.env.DECALS_DUMP) writeFileSync(process.env.DECALS_DUMP, JSON.stringify({ panel: panelOutline, holes, joints: lines }));
+  if (panelOutline && panelShown) checkJointEnds(lines, front.edgeLines?.length ?? 0, [panelOutline, ...holes], visible, JOINT);
   // The cantrail line over the nose: the livery's own colour and width,
   // its ends at the bodyside line's height and running on along the flank
   // a little way, level, so the two meet as one line.
@@ -540,7 +313,7 @@ export function decals(art: ClassArt, form: Form, paints: Livery): Decals | null
     const [first, last] = [path[0], path[path.length - 1]];
     const run = (p: P2): P2[] => [0.01, 0.02, 0.03].map((d) => [p[0] + Math.sign(p[0]) * d, y]);
     const whole = [...run(first).reverse(), ...path, ...run(last)];
-    addStripe(whole, width, LIFT.stripe, `paint:${line.color}`);
+    addStripe(whole, width, ORDER.stripe, `paint:${line.color}`);
     // Where it meets the bodyside: same height, same width, level.
     for (const [end, next] of [[first, path[1]], [last, path[path.length - 2]]] as const) {
       const dy = Math.abs(end[1] - y);
@@ -560,30 +333,30 @@ export function decals(art: ClassArt, form: Form, paints: Livery): Decals | null
     // A screen set in a dark panel (a camera's, say) stays inside it.
     const parent = darks.find((d) => inside(d, centroid(glass)));
     if (parent) contain(glass, parent, MARGIN.window, 'screen in its panel');
-    else addBand(offset(glass, 0.04), glass, LIFT.frame, 'frame');
-    addFill(glass, LIFT.glass, 'glass');
+    else addBand(offset(glass, 0.04), glass, ORDER.frame, 'frame');
+    addFill(glass, ORDER.glass, 'glass');
   }
   for (const pane of art.nose.glazing ?? []) {
     for (const glass of bothSides(fitting(pane, a.fromSide, RADIUS.window, 'cab window'))) {
       const parent = flankDarks.find((d) => inside(d, centroid(glass)));
       if (parent) contain(offset(glass, 0.035), parent, MARGIN.window / 2, 'cab window');
-      addBand(offset(glass, 0.035), glass, LIFT.frame, 'frame');
-      addFill(glass, LIFT.glass, 'glass');
+      addBand(offset(glass, 0.035), glass, ORDER.frame, 'frame');
+      addFill(glass, ORDER.glass, 'glass');
     }
   }
   // Glazing bars across those windows.
   for (const bar of form.side?.bars ?? []) {
     const line = check(sample(bar, 16).map(a.fromSide), 'glazing bar', false);
-    for (const l of bothSides(line)) addStripe(l, 0.03, LIFT.bar, 'frame');
+    for (const l of bothSides(line)) addStripe(l, 0.03, ORDER.bar, 'frame');
   }
 
   // A lower area left showing past an upper one's edge must be there by
   // design, never a sliver: what's visible of each painted area, opened
   // by a 12 mm disc, must lose almost nothing.
   for (const [k, region] of laid.entries()) {
-    if (region.hole || !/^(panel|dark|paint:)/.test(region.material)) continue;
+    if (region.hole || region.stripe || !/^(panel|dark|paint:)/.test(region.material)) continue;
     const paints = (r: { material: string }) => r.material.startsWith('paint:');
-    const above = laid.filter((r, j) => j !== k && (r.lift > region.lift || (r.lift === region.lift && j > k && paints(r) && paints(region))));
+    const above = laid.filter((r, j) => j !== k && !r.stripe && (r.order > region.order || (r.order === region.order && j > k && paints(r) && paints(region))));
     // Thin pieces longer than 50 mm: a crescent of one colour along another's edge.
     const pieces = slivers(region.area, [...above, ...holes.map((h) => ({ area: h }))]);
     const long = pieces.filter((p) => p.length > 0.05);
@@ -600,8 +373,19 @@ export function decals(art: ClassArt, form: Form, paints: Livery): Decals | null
     if (!ok) throw new Error(`${region.material}: shows as slivers past the areas over it: ${findings[findings.length - 1].detail}`);
   }
 
-  out.materials = [...quadMats, ...triMats];
-  return out;
+  const areas = laid.toSorted((p, q) => p.order - q.order).map(({ area: outer, hole, material }) => ({ material, outer, ...(hole ? { inner: hole } : {}) }));
+  const every = [...areas.map((r) => r.outer), ...joints.map((j) => j.line)].flat();
+  const reach = Math.ceil((Math.max(...every.map(([s]) => Math.abs(s))) + 0.1) / DS);
+  const y0 = Math.min(...every.map(([, y]) => y)) - 0.1;
+  const surface = { s0: -reach * DS, y0, ds: DS, dy: DY, ns: 2 * reach + 1, ny: Math.ceil((Math.max(...every.map(([, y]) => y)) + 0.1 - y0) / DY) + 1 };
+  const at = new Float32Array(2 * surface.ns * surface.ny);
+  for (let j = 0; j < surface.ny; j++) {
+    for (let i = 0; i < surface.ns; i++) {
+      const [x, , z] = a.toSurface([surface.s0 + i * DS, y0 + j * DY]);
+      at.set([x, z], 2 * (j * surface.ns + i));
+    }
+  }
+  return { areas, holes, joints, joint: JOINT, rise: front.rise && panelOutline ? { outline: panelOutline, by: front.rise, ramp: RAMP } : null, surface, at };
 }
 
 /**

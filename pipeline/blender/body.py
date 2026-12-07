@@ -21,6 +21,7 @@ from mathutils import Vector
 from mathutils.bvhtree import BVHTree
 from mathutils.interpolate import poly_3d_calc
 
+import cladding
 from common import FEATURES, H, NOSE_AT, SCENE, SRC, half_width, leaf_width, leant, nose_x, nose_x_clamped, report, side_z
 from shapes import CLEAR, bar, bent, caster, first_x, lofted, made, moved, oblong, plate, ring, shrunk, spaced, tightest, width_at
 from solid import fit, weld
@@ -429,90 +430,25 @@ def load_shell(car, material):
     q = np.fromfile(base + ".q.bin", dtype=np.uint32).reshape(-1, 4)
     t = np.fromfile(base + ".t.bin", dtype=np.uint32).reshape(-1, 3)
     verts = np.stack([v[:, 0], v[:, 2], v[:, 1]], axis=1)
-    faces = [tuple(f) for f in q.tolist()] + [tuple(f) for f in t.tolist()]
-    obj = mesh_from(car["mesh"], verts, faces, [material])
+    obj = mesh_from(car["mesh"], verts, [*map(tuple, halved(verts, q).tolist()), *map(tuple, t.tolist())], [material])
     obj.data.set_sharp_from_angle(angle=math.radians(50))
     return link(obj)
 
 
-def decals(spec, p):
-    """A long nose's glazing, surrounds and panel, laid on its surface."""
-    base = os.path.join(SRC, spec["mesh"])
-    v = np.fromfile(base + ".v.bin", dtype=np.float32).reshape(-1, 3)
-    q = np.fromfile(base + ".q.bin", dtype=np.uint32).reshape(-1, 4)
-    t = np.fromfile(base + ".t.bin", dtype=np.uint32).reshape(-1, 3)
-    m = np.fromfile(base + ".m.bin", dtype=np.uint8)
-    n = np.fromfile(base + ".n.bin", dtype=np.float32).reshape(-1, 3)
-    lift = np.fromfile(base + ".l.bin", dtype=np.float32)
-    raised = np.fromfile(base + ".r.bin", dtype=np.float32)
-    verts = np.stack([v[:, 0], v[:, 2], v[:, 1]], axis=1)
-    normals = np.stack([n[:, 0], n[:, 2], n[:, 1]], axis=1)
-
-    # Each vertex laid onto the shell as built, along the surface's normal,
-    # at its layer's lift: so nothing sinks into the body's facets or
-    # floats off it.
-    shell = bpy.data.objects[SCENE["cars"][0]["mesh"]].data
-    tree = BVHTree.FromPolygons([vv.co[:] for vv in shell.vertices], [pp.vertices[:] for pp in shell.polygons])
-    missed = []
-    for i in range(len(verts)):
-        origin = Vector(verts[i]) + Vector(normals[i]) * 0.05
-        hit, _, _, _ = tree.ray_cast(origin, -Vector(normals[i]), 0.1)
-        if hit is None:
-            missed.append(i)
-            hit = tree.find_nearest(Vector(verts[i]))[0]
-        verts[i] = hit + Vector(normals[i]) * float(lift[i])
-        # A raised point lifted a long way where the shell folds (a nose's
-        # centre line) comes nearer the facets either side than its lift:
-        # carried on until it stands that far from all of them.
-        if raised[i] > 0:
-            for _ in range(4):
-                gap = (Vector(verts[i]) - tree.find_nearest(Vector(verts[i]))[0]).length
-                if gap >= lift[i] - 1e-6:
-                    break
-                verts[i] = Vector(verts[i]) + Vector(normals[i]) * (float(lift[i]) - gap) * 1.2
-    where = ""
-    if missed:
-        pts = verts[missed]
-        where = " between " + ", ".join(f"{a}={pts[:, k].min():.2f}..{pts[:, k].max():.2f}" for k, a in enumerate("xyz"))
-    report("surface", "decal vertices laid on the shell", not missed, f"{len(missed)} of {len(verts)} found no shell under them{where}")
-
-    # How far every vertex sits from the shell, the nearest way.
-    # Measured from the body, less what a raised panel adds by design.
-    gaps = np.array([(Vector(verts[i]) - tree.find_nearest(Vector(verts[i]))[0]).length for i in range(len(verts))]) - raised
-    worst = int(gaps.argmax())
-    nearest = int(gaps.argmin())
-    low, high = float(gaps.min()), float(gaps.max())
-    report("surface", "decal clearance", 0.0003 <= low and high <= 0.0031,
-           f"{low * 1000:.2f} to {high * 1000:.2f} mm off the body (allowed 0.3 to 3.1); furthest at {tuple(round(float(c), 3) for c in verts[worst])}"
-           f", closest at {tuple(round(float(c), 3) for c in verts[nearest])}")
-    layers = sorted(set(round(float(x), 6) for x in lift - raised))
-    report("z-fighting", "decal layers", all(b - a >= 0.00025 for a, b in zip(layers, layers[1:])),
-           "layers at " + ", ".join(f"{x * 1000:.2f}" for x in layers) + " mm")
-
-    faces = [tuple(f) for f in q.tolist()] + [tuple(f) for f in t.tolist()]
-    obj = mesh_from("nose decals", verts, faces, [p.named(name) for name in spec["materials"]], m.tolist(), normals=normals)
-    if raised.max() > 0:
-        # A raised panel shades by its own shape, its step included; the
-        # rest keeps the body's smooth normals. It's laid in small pieces
-        # that share no corners: corners in one place shade as one, or each
-        # piece would glint on its own.
-        me = obj.data
-        own = np.zeros((len(verts), 3))
-        for poly in me.polygons:
-            own[list(poly.vertices)] += np.array(poly.normal) * poly.area
-        _, place = np.unique(np.round(verts / 1e-5), axis=0, return_inverse=True)
-        shared = np.zeros((place.max() + 1, 3))
-        np.add.at(shared, place.ravel(), own)
-        own = shared[place.ravel()]
-        me.normals_split_custom_set_from_vertices(
-            [tuple(own[i] / (np.linalg.norm(own[i]) or 1)) if raised[i] > 1e-5 else tuple(normals[i]) for i in range(len(verts))])
-    return link(obj)
+def halved(verts, quads):
+    """Each of some four-cornered faces as two triangles, the way that bends it less: left to themselves, some of what reads the mesh would cut it one way and some the other."""
+    ways = np.array([[[0, 1, 2], [0, 2, 3]], [[0, 1, 3], [1, 2, 3]]])
+    three = verts[quads[:, ways]].astype(float)
+    normal = np.cross(three[..., 1, :] - three[..., 0, :], three[..., 2, :] - three[..., 0, :])
+    normal /= np.maximum(np.linalg.norm(normal, axis=-1, keepdims=True), 1e-12)
+    second = (normal[:, 1, 0] * normal[:, 1, 1]).sum(1) > (normal[:, 0, 0] * normal[:, 0, 1]).sum(1) + 1e-7
+    return quads[np.arange(len(quads))[:, None, None], ways[second.astype(int)]].reshape(-1, 3)
 
 
 def antenna(x, p):
     """A small aerial dome on the nose's top, x back from the tip."""
-    over = lambda q, t: Vector((*q, skin(0).ray_cast(Vector((*q, H["roof"] + 1)), Vector((0, 0, -1)))[0].z - t))
-    dome("antenna", (x, 0.0), (0.09, 0.09), over, 0.025, 0.01, p.black)
+    top = caster(lambda o: first_x(o) < x)
+    dome("antenna", (x, 0.0), (0.09, 0.09), lambda q, t: top(Vector((*q, H["roof"] + 1)), Vector((0, 0, -1)))[0] - Vector((0, 0, t)), 0.025, 0.01, p.black)
 
 
 def dome(name, c, half, place, out, sunk, material, around=48, rings=8):
@@ -615,7 +551,7 @@ def build(p):
             dome(f"blister{k}", (b["x"], b["y"]), (b["w"] / 2, b["h"] / 2), on_skin(side), b["out"], 0.02, p.named(b["color"]))
 
     if SCENE["decals"]:
-        decals(SCENE["decals"], p)
+        cladding.build(SCENE["decals"], p, shells[0].data, skin(0), cuts[0])
 
     if SCENE["antenna"] is not None:
         antenna(SCENE["antenna"], p)
@@ -784,12 +720,54 @@ def cut_out(shell, cutters, paint):
     cut.solver = "MANIFOLD" if all(closed(o) for o in (shell, *cutters.objects)) else "EXACT"
     cut.material_mode = "TRANSFER"
     depsgraph = bpy.context.evaluated_depsgraph_get()
-    me = bpy.data.meshes.new_from_object(shell.evaluated_get(depsgraph), depsgraph=depsgraph)
+    me = mended(bpy.data.meshes.new_from_object(shell.evaluated_get(depsgraph), depsgraph=depsgraph))
     shell.modifiers.clear()
     shell.data = me
     skin = BVHTree.FromPolygons(whole.points.tolist(), [whole.corner[a : a + n].tolist() for a, n in zip(whole.start, whole.count)])
     me.normals_split_custom_set([tuple(n) for n in shading_from(whole, Faces(me), skin)])
     check_shading(shell.name, me, skin, paint)
+
+
+def mended(me):
+    """A cut mesh without what a cut can leave: corners nearer each other than rounding can tell apart, those half way along an edge, and pairs of faces back to back."""
+    was = Faces(me)
+    _, first, number = np.unique(np.round(was.points.astype(float), 5), axis=0, return_index=True, return_inverse=True)
+    places = was.points[first].astype(float)
+    corner, of = number.ravel()[was.corner], np.repeat(np.arange(len(was.count)), was.count)
+
+    def neighbours():
+        """The corner before each in its face, and the one after."""
+        first = np.concatenate([[True], of[1:] != of[:-1]])
+        last = np.concatenate([of[1:] != of[:-1], [True]])
+        before, after = np.arange(len(of)) - 1, np.arange(len(of)) + 1
+        before[first], after[last] = np.nonzero(last)[0], np.nonzero(first)[0]
+        return corner[before], corner[after]
+
+    keep = corner != neighbours()[0]
+    corner, of = corner[keep], of[keep]
+    before, after = neighbours()
+    edges = np.unique(np.sort(np.stack([corner, after], axis=1), axis=1), axis=0)
+    lone = np.bincount(edges.ravel(), minlength=len(places)) == 2
+    a, b, m = places[before], places[after], places[corner]
+    t = np.clip(((m - a) * (b - a)).sum(1) / np.maximum(((b - a) ** 2).sum(1), 1e-18), 0, 1)
+    near = np.linalg.norm(a + (b - a) * t[:, None] - m, axis=1) < 6e-4
+    half_way = lone[corner] & near & ~lone[before] & ~lone[after]
+    corner, of = corner[~half_way], of[~half_way]
+
+    count = np.bincount(of, minlength=len(was.count))
+    start = np.concatenate([[0], np.cumsum(count)[:-1]])
+    good = count > 2
+    threes = np.nonzero(count == 3)[0]
+    _, same, many = np.unique(np.sort(corner[start[threes][:, None] + np.arange(3)], axis=1), axis=0, return_inverse=True, return_counts=True)
+    good[threes[many[same.ravel()] == 2]] = False
+    out = bpy.data.meshes.new(me.name)
+    out.from_pydata(places.tolist(), [], [corner[a : a + n].tolist() for a, n in zip(start[good], count[good])])
+    for m in me.materials:
+        out.materials.append(m)
+    out.polygons.foreach_set("material_index", column(me.polygons, "material_index")[good])
+    out.shade_smooth()
+    bpy.data.meshes.remove(me)
+    return out
 
 
 def column(items, name, kind=np.int32, width=1):
@@ -829,11 +807,24 @@ def shading_from(whole, cut, skin):
     kept = np.nonzero(was >= 0)[0]
     same = (after[kept][:, :, None] == before[was[kept]][:, None, :]).argmax(axis=2)
     out[cut.four[kept]] = whole.normals[np.take_along_axis(whole.four[was[kept]], same, axis=1)]
-    for f in np.nonzero(was < 0)[0]:
+    # So does one that's only been divided another way: a corner of it has the normal that it had, if it had only one.
+    total = np.zeros((number.max() + 1, 3))
+    np.add.at(total, number[whole.corner], whole.normals)
+    total /= np.maximum(np.linalg.norm(total, axis=1, keepdims=True), 1e-9)
+    one = np.zeros(len(total), bool)
+    one[number[whole.corner]] = True
+    one[number[whole.corner][(total[number[whole.corner]] * whole.normals).sum(1) < 0.9999]] = False
+    of = np.repeat(np.arange(len(was)), cut.count)
+    mine = number[len(whole.points) :][cut.corner]
+    known = (was[of] < 0) & one[mine]
+    out[known] = total[mine[known]]
+    for f in np.unique(of[(was[of] < 0) & ~known]):
         corners = range(cut.start[f], cut.start[f] + cut.count[f])
         points = [Vector(cut.points[cut.corner[c]]) for c in corners]
         middle = sum(points, Vector()) / len(points)
         for c, point in zip(corners, points):
+            if known[c]:
+                continue
             at, normal, under, _ = skin.find_nearest(point.lerp(middle, 0.05))
             ring = range(whole.start[under], whole.start[under] + whole.count[under])
             weights = poly_3d_calc([Vector(whole.points[whole.corner[k]]) for k in ring], point - normal * (point - at).dot(normal))
@@ -1165,6 +1156,15 @@ def lamp_housing(outline):
     return spaced(offset(outline, 0.012), 0.03, 0.0001)
 
 
+def spread(line, d):
+    """A closed line on the front moved out by `d`, as far as it is over the skin and not as it's seen from ahead."""
+    out = []
+    for q, to in zip(line, moved(line, 0.004)):
+        far = (on_face(to, 0.0) - on_face(q, 0.0)).length / math.dist(q, to)
+        out.append((q[0] + (to[0] - q[0]) / 0.004 * d / far, q[1] + (to[1] - q[1]) / 0.004 * d / far))
+    return out
+
+
 def into_lamp(face, k):
     """Places [z, y] of a lamp cluster `t` metres in from the skin: half way between straight back, which is how its lamps look out, and square to the skin, which is how it's seen from beside."""
     zs, ys = zip(*face["lamps"][k])
@@ -1215,39 +1215,39 @@ def _to_segment(p, a, b):
     return math.hypot(p[0] - a[0] - dx * t, p[1] - a[1] - dy * t)
 
 
+def lamp_materials(face, p):
+    """What a lamp cluster's housing is made of: its floor, with its lamps' bodies, and its walls."""
+    style = face.get("lampStyle") or "recessed"
+    if style == "glazed":
+        return p.recess, p.recess
+    if style == "flush":
+        return p.black, p.black
+    return p.named(f"paint:{face['lampBack']}") if face.get("lampBack") else p.metal, p.black if face.get("lampRim") == "black" else p.chrome
+
+
 def lamp_cut(face, k, p, collection):
     """A lamp cluster's housing cut into the front, and in its floor a seat for each lamp."""
-    style = face.get("lampStyle") or "recessed"
-    housing = lamp_housing(face["lamps"][k])
+    housing, (floor, walls) = lamp_housing(face["lamps"][k]), lamp_materials(face, p)
     depth, units = lamp_plan(face, k)
-    if style == "glazed":
-        floor = walls = p.recess
-    elif style == "flush":
-        floor = walls = p.black
-    else:
-        floor = p.named(f"paint:{face['lampBack']}") if face.get("lampBack") else p.metal
-        walls = p.black if face.get("lampRim") == "black" else p.chrome
     cutter(f"lamp{k}", housing, into_lamp(face, k), depth, floor, walls, collection)
     for i, (_, rim, r, back) in enumerate(units):
         seat = disc(f"lamp seat{k}{i}", rim.yz, r + CLEAR, rim.x, back, floor)
         seat.modifiers.clear()
         seat.hide_render, seat.display_type = True, "WIRE"
         collection.objects.link(seat)
-    if style == "glazed":
+    if face.get("lampStyle") == "glazed":
         # The joint round the lip, where the lamp's moulding meets the body.
-        groove(f"lamp joint{k}", moved(housing, LIP_WIDTH + 0.004), on_front_normal, 0.004, 0.006, p.seam, collection)
+        groove(f"lamp joint{k}", spread(housing, LIP_WIDTH + 0.004), on_front_normal, 0.004, 0.006, p.seam, collection)
 
 
 def lamp(face, k, p):
     """What's in a lamp cluster's housing, every lamp of it looking straight ahead, and the glass over it, which follows the front."""
-    style = face.get("lampStyle") or "recessed"
-    housing = lamp_housing(face["lamps"][k])
+    style, housing = face.get("lampStyle") or "recessed", lamp_housing(face["lamps"][k])
     for i, (kind, rim, r, back) in enumerate(lamp_plan(face, k)[1]):
         n, c, x = f"{k}{i}", rim.yz, rim.x
-        body = lambda name, at, material: disc(f"{name}{k}{i}", c, r, at + CLEAR, back - CLEAR, material)
         if kind == "head":
             head_lamp(n, c, r * 0.86 if style == "glazed" else r, x, p)
-            body("lamp body", x + r * DISH_DEPTH + DISH_THICK, p.black)
+            body, material, x = "lamp body", p.black if style == "glazed" else lamp_materials(face, p)[0], x + r * DISH_DEPTH + DISH_THICK
         elif style == "glazed":
             # A round board of LEDs in a bright ring, behind a red lens of its own where it has one.
             red, board = face.get("glazedTail") == "red", x + r * LED_SIZE + 0.004
@@ -1255,12 +1255,13 @@ def lamp(face, k, p):
             disc(f"led board{n}", c, r * 0.93, board, board + 0.004, p.led_board)
             if red:
                 disc(f"tail lens{n}", c, r, x, x + 0.003, p.red_lens, p.unseen)
-            body("led ring", board + 0.004, p.chrome)
+            body, material, x = "led ring", p.chrome, board + 0.004
         else:
             # A round LED cluster or a small white marker, unlit, or a tail lamp's lens.
             front = p.led if style == "flush" or kind == "marker" else p.diffuser if face.get("tailLens") == "clear" else p.tail
             disc(f"{'led cluster' if front is p.led else 'tail lamp'}{n}", c, r, x, x + LENS, front)
-            body("lamp body", x + LENS, p.black)
+            body, material, x = "lamp body", lamp_materials(face, p)[0], x + LENS
+        disc(f"{body}{n}", c, r, x + CLEAR, back - CLEAR, material)
     glass = p.lamp_glass if style == "glazed" else p.cover
     cover(f"lamp cover{k}", moved(housing, -GLASS_EDGE), into_lamp(face, k), GLASS_IN, GLASS_IN + GLASS_THICK, glass, p.unseen)
     if style == "glazed":
@@ -1268,7 +1269,7 @@ def lamp(face, k, p):
         turns = [math.radians(15 * a) for a in range(7)]
         profile = [(CLEAR, -CLEAR), *((CLEAR + LIP_RISE * (1 - math.cos(a)), -LIP_RISE * math.sin(a)) for a in turns[1:]),
                    *((LIP_WIDTH - LIP_RISE * (1 - math.cos(a)), -LIP_RISE * math.sin(a)) for a in turns[:0:-1]), (LIP_WIDTH, -CLEAR)]
-        ring(f"lamp surround{k}", [[on_front_normal(q, t) for q in moved(housing, d)] for d, t in profile], p.body)
+        ring(f"lamp surround{k}", [[on_front_normal(q, t) for q in spread(housing, d)] for d, t in profile], p.body)
 
 
 def head_lamp(n, c, r, rim, p):

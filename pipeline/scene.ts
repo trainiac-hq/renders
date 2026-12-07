@@ -5,7 +5,7 @@ import { sample } from '../model/curve';
 import type { Car, ClassArt, Face, Form, Hung, LampSpot, Livery, Part, Pt, Plough, RoofItem } from '../model/types';
 import { bodyside, curvePolyline, type DoorPlace } from './layout';
 import { check, checked, contain, densify, fillet, findings, fitLamps, frontShape, inside, type LampUnit, MAX_TURN, paintEdges, type Poly, RADIUS, roundRect, shape, WOBBLE } from './outline';
-import { atlas, decals, LIFT } from './decals';
+import { atlas, decals, type Decals } from './decals';
 import { type BrandingPlace, placeBranding } from './branding';
 import type { BogieShape } from '../model/bogies';
 import { BOGIES, type BogieType, type CouplerType, type UnderType } from '../model/gear';
@@ -76,8 +76,8 @@ export type SceneFile = {
   features: Features;
   /** An aerial on the nose's top, this far back from the tip. */
   antenna: number | null;
-  /** A long nose's glazing, surrounds and panel, laid on its surface; the mesh's faces carry material numbers. */
-  decals: { mesh: string; materials: string[] } | null;
+  /** A long nose's glazing, surrounds and panel, laid over its surface, which is in decals.bin. */
+  decals: Omit<Decals, 'at'> | null;
   /** Logos and wordmarks, their SVGs beside scene.json (branding.ts). */
   branding: BrandingPlace[];
   /** Bogie, coupler and underframe types (model/gear.ts), how far out the bogie's axle-end covers stand, and third-rail shoes. */
@@ -439,15 +439,7 @@ export function prepare(art: ClassArt, livery: Livery, dir: string): SceneFile {
     checkFrontLines(art, form, across);
   }
   const nose = decals(art, form, livery);
-  let decalFile: SceneFile['decals'] = null;
-  if (nose) {
-    writeMesh(join(dir, 'decals'), nose);
-    writeFileSync(join(dir, 'decals.m.bin'), new Uint8Array(nose.materials));
-    writeFileSync(join(dir, 'decals.n.bin'), new Float32Array(nose.normals));
-    writeFileSync(join(dir, 'decals.l.bin'), new Float32Array(nose.lifts));
-    writeFileSync(join(dir, 'decals.r.bin'), new Float32Array(nose.raised));
-    decalFile = { mesh: 'decals', materials: nose.names };
-  }
+  if (nose) writeFileSync(join(dir, 'decals.bin'), nose.at);
 
   const textures = paint(art, form, livery);
   for (const [name, bytes] of Object.entries(textures.files)) writeFileSync(join(dir, name), bytes);
@@ -564,7 +556,7 @@ export function prepare(art: ClassArt, livery: Livery, dir: string): SceneFile {
       glass: livery.glass ?? '#1B232C',
     },
     features: feats,
-    decals: decalFile,
+    decals: nose && { areas: nose.areas, holes: nose.holes, joints: nose.joints, joint: nose.joint, rise: nose.rise, surface: nose.surface },
     branding: placeBranding(art, form, livery, dir),
     parts: [...(art.cab.parts ?? []), ...behind.flatMap(([c, x0]) => (c.parts ?? []).map((part) => along(part, x0)))],
     plough: art.plough
@@ -592,7 +584,6 @@ export function prepare(art: ClassArt, livery: Livery, dir: string): SceneFile {
   };
   writeFileSync(join(dir, 'scene.json'), JSON.stringify(scene, null, 1));
   // What the geometry checks here found; any failure has already thrown.
-  const lifts = Object.values(LIFT).sort((p, q) => p - q);
   const report = [
     { check: 'corners', name: 'every outline', ok: true, detail: `${checked.outlines} outlines, ${checked.points} points, none turning more than ${MAX_TURN}° at a point` },
     {
@@ -602,12 +593,6 @@ export function prepare(art: ClassArt, livery: Livery, dir: string): SceneFile {
       detail: `${paintEdges.count} paint edges faired; the worst wobble ${(paintEdges.worst * 1000).toFixed(2)} mm (limit ${(WOBBLE.limit * 1000).toFixed(1)})${paintEdges.name ? `, ${paintEdges.name} at (${paintEdges.at.map((c) => c.toFixed(2)).join(', ')})` : ''}`,
     },
     ...findings,
-    {
-      check: 'z-fighting',
-      name: 'decal layer lifts',
-      ok: lifts[0] >= 0.0005 && lifts[lifts.length - 1] <= 0.003,
-      detail: `layers between ${(lifts[0] * 1000).toFixed(1)} and ${(lifts[lifts.length - 1] * 1000).toFixed(1)} mm`,
-    },
   ];
   writeFileSync(join(dir, 'validate.json'), JSON.stringify(report, null, 1));
   return scene;
