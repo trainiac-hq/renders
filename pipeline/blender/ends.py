@@ -190,9 +190,9 @@ def section_bellows(a, b, own, p):
 # --- Under the nose ------------------------------------------------------------------------------
 
 
-def hung_from(x, z):
+def hung_from(x, z, y=0.0):
     """How high the body is over a place under it, or None inside it or clear of it."""
-    at = Vector((x, 0.0, z))
+    at = Vector((x, y, z))
     for own, _ in train().bodies:
         if own.holds(at):
             return None
@@ -225,7 +225,10 @@ def shank(p, x, back, front, z, r):
     parts = [pin("coupler", (x + back, 0, z), (front, 0, z), r, p.under)]
     over = hung_from(x + back - 0.06, z)
     if over is not None:
-        parts.append(box("coupler", x + back - 0.16, x + back + 0.02, -0.12, 0.12, z - r - 0.03, over + 0.02, p.under, bevel=0))
+        # Up into the body where that's level over it, and otherwise only up to the lowest of it: cut to a step in it, its top would come out ragged.
+        around = [over, *(t for t in (hung_from(q, z, w) for q in (x + back - 0.155, x + back - 0.07, x + back + 0.015) for w in (-0.115, 0.0, 0.115)) if t is not None)]
+        top = over + 0.02 if max(around) - min(around) < 0.002 or min(around) < z + r + 0.02 else min(around) - 0.0006
+        parts.append(box("coupler", x + back - 0.16, x + back + 0.02, -0.12, 0.12, z - r - 0.03, top, p.under, bevel=0))
     return parts
 
 

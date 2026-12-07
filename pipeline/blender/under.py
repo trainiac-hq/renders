@@ -380,8 +380,8 @@ class Under:
         """The edge of the floor, where that comes down below the body's sides."""
         p, top = self.p, H["bottom"]
         for sill in SCENE["features"]["sills"]:
-            # Along the body's side, as far in as that is where it comes round to the nose, and up to what's over it.
-            n = max(2, math.ceil((sill["x1"] - sill["x0"]) / 0.06))
+            # Along the body's side, as far in as that is where it comes round to the nose, and up to what's over it. Close enough together to look like a curve there.
+            n = max(2, math.ceil((sill["x1"] - sill["x0"]) / 0.02))
             line = []
             for x in (sill["x0"] + (sill["x1"] - sill["x0"]) * k / n for k in range(n + 1)):
                 y = side_z(x, top + 0.02) - 0.012
