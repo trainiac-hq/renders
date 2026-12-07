@@ -257,16 +257,20 @@ def cutter_rows(name, pts, place, depth, floor, walls, collection, pitch=0.008):
     return link(obj, collection)
 
 
-def cutter_grid(name, pts, place, depth, floor, walls, collection, pitch=0.03):
-    """As `cutter`, its floor in small pieces, so it keeps to a front that's bowed."""
-    check_outline(name, pts, place)
-    line = spaced(pts, pitch)
+def small_pieces(line, pitch=0.03):
+    """The inside of a closed line as small triangles: their corners, which start with the line's own, and the three that each has."""
     x0, x1, y0, y1 = bounds(line)
     grid = np.stack(np.meshgrid(np.arange(x0, x1, pitch), np.arange(y0, y1, pitch)), axis=2).reshape(-1, 2)
     got, _, three, *_ = delaunay_2d_cdt([Vector(q) for q in (*line, *grid[within(grid, moved(line, -pitch / 2))])], [], [list(range(len(line)))], 0, 1e-6, False)
     at = np.array([(*q, 0.0) for q in got])[np.array(three)]
     # Outside a straight edge there's nothing but triangles with no height.
-    three = np.array(three)[within(at.mean(1)[:, :2], line) & (heights(at) > 1e-5)].tolist()
+    return got, np.array(three)[within(at.mean(1)[:, :2], line) & (heights(at) > 1e-5)].tolist()
+
+
+def cutter_grid(name, pts, place, depth, floor, walls, collection, pitch=0.03):
+    """As `cutter`, its floor in small pieces, so it keeps to a front that's bowed."""
+    check_outline(name, pts, place)
+    got, three = small_pieces(spaced(pts, pitch), pitch)
     edges = collections.Counter(tuple(sorted(e)) for f in three for e in zip(f, f[1:] + f[:1]))
     n, rim = len(got), [(p, q) for f in three for p, q in zip(f, f[1:] + f[:1]) if edges[tuple(sorted((p, q)))] == 1]
     faces = [tuple(f[::-1]) for f in three] + [tuple(n + v for v in f) for f in three] + [(p, q, n + q, n + p) for p, q in rim]
@@ -1093,24 +1097,26 @@ LEAF_GAP = 0.008
 LEAF_EDGE = math.radians(25)
 
 
-def slab(name, x0, x1, lo, hi, r, proud, place, material, back=LEAF_BACK):
+def slab(name, x0, x1, lo, hi, r, proud, place, material, back=LEAF_BACK, chamfer=LEAF_CHAMFER):
     """A leaf standing `proud` of the surface it's placed on, following its
     curve up the side and reaching `back` behind it: a closed solid, its
     corners rounded, its outer edge chamfered."""
-    r, chamfer = max(0.002, min(r, (x1 - x0) / 2.01, (hi - lo) / 2.01)), min(LEAF_CHAMFER, (x1 - x0) / 4)
+    r, chamfer = max(0.002, min(r, (x1 - x0) / 2.01, (hi - lo) / 2.01)), min(chamfer, (x1 - x0) / 4)
+
+    # How much higher a millimetre up it is, at its foot and at its top.
+    foot, top = (0.01 / (place((x0, y), 0.0) - place((x0, y - 0.01), 0.0)).length for y in (lo + 0.01, hi))
 
     def rows(inset):
         # Up the leaf: round its bottom corners, up its sides, round its top ones.
-        a, b, c, d = x0 + inset, x1 - inset, lo + inset, hi - inset
+        a, b, c, d = x0 + inset, x1 - inset, lo + inset * foot, hi - inset * top
         q = min(max(0.0015, r - inset), (b - a) / 2.1)
         arc = [(q - q * math.cos(t), q - q * math.sin(t)) for t in (math.radians(90 * i / 24) for i in range(25))]
-        out = [(a + dx, b - dx, c + dy) for dy, dx in arc]
         n = max(2, int((hi - lo) / (0.0065 if FEATURES["leaf"] else 0.03)))
-        out += [(a, b, c + q + (d - c - 2 * q) * i / n) for i in range(1, n)]
-        out += [(a + dx, b - dx, d - dy) for dy, dx in reversed(arc)]
-        return out
+        out = [(a + dx, b - dx, c + dy * foot) for dy, dx in arc]
+        out += [(a, b, c + q * foot + (d - q * top - c - q * foot) * i / n) for i in range(1, n)]
+        return out + [(a + dx, b - dx, d - dy * top) for dy, dx in reversed(arc)]
 
-    layers = [(rows(0.0), back), (rows(0.0), -(proud - chamfer)), (rows(chamfer), -proud)]
+    layers = [(rows(0.0), back), (rows(0.0), -(proud - chamfer)), *([(rows(chamfer), -proud)] if chamfer else [])]
     verts, loops, caps = [], [], []
     for layer, t in layers:
         base, n = len(verts), len(layer)
@@ -1153,8 +1159,8 @@ def hung_door(k, door, p, cutters):
     for side in (-1, 1):
         place = surface(side)
         square = square_to_leaf(side) if own else place
-        # The body's cut once, for all of it, as far out as its face.
-        room = let_in(slab("room", door["x"] - half, door["x"] + half, door["lo"], door["hi"], min(r, *edges), stand + LEAF_CHAMFER, square, p.rubber, back), cutters)
+        # The body's cut once, for all of it, and for what's over its edges.
+        room = let_in(slab("room", door["x"] - half, door["x"] + half, door["lo"], door["hi"], min(r, *edges), stand + 0.03, square, p.rubber, back, 0.0), cutters)
         bpy.data.objects.remove(room, do_unlink=True)
         for i, (x0, x1, dirn) in enumerate(spans):
             # Which of the leaf's edges trail (slide away from the opening) and which meet its pair.
@@ -1245,48 +1251,25 @@ PILLAR_CHAMFER = 0.012
 def pillar(spec, p, ahead=0.0):
     """A part of the face standing ahead of it (model/types.ts Face.pillar):
     its front at its own depth by height, its sides back into the face.
-    Built in rows up it, so the front follows its own lean. `ahead` is for
-    what cuts room for it: so much further forward."""
-    outline = resample_even(spec["outline"], 0.005)
-    place = on_pillar(spec["front"])
-    zmin, zmax, ymin, ymax = bounds(outline)
-
-    def rows(inset):
-        line = offset(outline, -inset) if inset else outline
-        _, _, lo, hi = bounds(line)
-        n = max(8, int((hi - lo) / 0.02))
-        out = []
-        for i in range(n + 1):
-            # Closer together at the ends, where its corners turn.
-            t = i / n
-            t = t + math.sin(2 * math.pi * t) / (2 * math.pi) * -0.6
-            y = min(max(lo + (hi - lo) * t, lo + 2e-4), hi - 2e-4)
-            zs = []
-            for k in range(len(line)):
-                (za, ya), (zb, yb) = line[k - 1], line[k]
-                if (ya <= y) != (yb <= y):
-                    zs.append(za + (zb - za) * (y - ya) / (yb - ya))
-            out.append((min(zs), max(zs), y))
-        return out
-
-    plain, inner = rows(0.0), rows(PILLAR_CHAMFER)
-    layers = [(plain, lambda q: Vector((max(nose_x_clamped(q[1], q[0]), place(q, 0).x) + 0.03, q[0], q[1]))),
-              (plain, lambda q: place(q, PILLAR_CHAMFER - ahead)), (inner, lambda q: place(q, -ahead))]
-    verts, loops, caps = [], [], []
-    count = min(len(plain), len(inner))
-    for layer, at in layers:
-        # Every layer has as many rows, so they join one to one.
-        step = [layer[round(i * (len(layer) - 1) / (count - 1))] for i in range(count)]
-        base, n = len(verts), count
-        verts += [at((a, y)) for a, _, y in step] + [at((b, y)) for _, b, y in step]
-        loops.append([base + n + i for i in range(n)] + [base + n - 1 - i for i in range(n)])
-        caps.append([(base + i, base + n + i, base + n + i + 1, base + i + 1) for i in range(n - 1)])
-    faces = caps[0] + caps[-1]
-    for a, b in zip(loops, loops[1:]):
-        m = len(a)
-        faces += [(a[i], a[(i + 1) % m], b[(i + 1) % m], b[i]) for i in range(m)]
+    `ahead` is for what cuts room for it: so much further forward."""
+    line, place = spaced(spec["outline"], 0.02, 0.00005, 0.001), on_pillar(spec["front"])
+    (front, three), (back, behind) = small_pieces(shrunk(line, PILLAR_CHAMFER)), small_pieces(line)
+    # Its back's flat, and behind all of the face that's round it.
+    ys, xs = np.array([(y, max(nose_x_clamped(y, z), place((z, y), 0).x) + 0.03) for z, y in line]).T
+    lean = (xs[ys.argmax()] - xs[ys.argmin()]) / (ys.max() - ys.min())
+    start = (xs - lean * ys).max()
+    verts = [place(q, -ahead) for q in front] + [place(q, PILLAR_CHAMFER - ahead) for q in line] + [Vector((start + lean * y, z, y)) for z, y in back]
+    n, a, b = len(line), len(front), len(front) + len(line)
+    faces = three + [[b + v for v in f] for f in behind]
+    for i in range(n):
+        k = (i + 1) % n
+        faces += [(i, k, a + k, a + i), (a + i, a + k, b + k, b + i)]
     obj = mesh_from("pillar", verts, faces, [p.body])
-    obj.data.set_sharp_from_angle(angle=math.radians(25))
+    bm = bmesh.new()
+    bm.from_mesh(obj.data)
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    bm.to_mesh(obj.data)
+    bm.free()
     return link(obj)
 
 
@@ -1321,6 +1304,8 @@ def front_details(face, p, collection):
             cut.operation, cut.operand_type, cut.collection = "DIFFERENCE", "COLLECTION", set_in
             cut.solver = "MANIFOLD" if all(closed(o) for o in (obj, *set_in.objects)) else "EXACT"
             cut.material_mode = "TRANSFER"
+        fitted.baked([obj])
+        fitted.evened(obj, LEAF_EDGE)
     # Grilles on a flat face: a perforated panel just proud of the paint.
     for k, gr in enumerate(face.get("grilles") or []):
         lone(cover(f"face grille{k}", spaced(gr, 0.03), on_face, -0.002, -CLEAR, p.face_grille), gr, face["grilles"])
