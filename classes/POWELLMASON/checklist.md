@@ -23,5 +23,5 @@ Status: `todo`, `partial`, `done`.
 | 9 | Platform behind | A folding gate at its side, poles | partial (by eye) |
 | 10 | Running board | Along the open front | done |
 | 11 | Trucks | | partial (by eye, and their wheels are as far apart as a full-size train's) |
-| 12 | Colours | Maroon and blue, as most have | done (some of the 28 wear old colours of their own) |
+| 12 | Colours | Maroon and pale blue, Muni's since 1984 | done (14 of the 28 wear it, and 12 wear older colours: <https://www.streetcar.org/cablecars>) |
 | 13 | Advertisements, flags | | left off |
