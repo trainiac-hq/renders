@@ -1,6 +1,8 @@
 """What's been built so far. A part that's put in place ends where it meets one that's
 already there, and one that nothing holds is given a bracket to what's nearest."""
 
+import os
+
 import bmesh
 import bpy
 import numpy as np
@@ -166,6 +168,8 @@ class Built:
                 if only is not None and not any(n[0].obj in only for n in lot):
                     continue
                 for a, b, node, other in web.ways(lot, reach, near):
+                    if os.environ.get("TRAIN_SOLIDS"):
+                        print("HOLD", sorted({n[0].obj.name for n in lot})[:4], "by", other[0].obj.name, tuple(round(q, 2) for q in a))
                     made = self._brace(name, a, b, node, other, material)
                     for obj in (made, made and not half and (self.shapes[-1].lo[1] > 0 or self.shapes[-1].hi[1] < 0) and self.put(mirrored(made), small=True)):
                         if obj:

@@ -210,7 +210,9 @@ class Making:
             cover = (self.box["cover"], self.box.get("coverZ") or self.gauge + 0.16)
         discs = [(0.45, self.r * 0.72)] if not self.inside else [] if mounted else [(0.2, self.r * 0.66)]
         for x in self.axles:
-            self.b.add(wheelset(p, x, self.gauge, 0 if self.inside else outer, discs, mounted, d and self.own(d.get("hub"), p.wheel), cover))
+            # Its end goes into the axlebox.
+            end = 0 if self.inside else outer + min(0.03, (self.a1 - self.a0) / 2)
+            self.b.add(wheelset(p, x, self.gauge, end, discs, mounted, d and self.own(d.get("hub"), p.wheel), cover))
             if d:
                 # The ring of bolts that holds a disc to its wheel.
                 face, out = self.gauge + 0.1, (d["inner"] + min(d["outer"], self.r - 0.085)) / 2

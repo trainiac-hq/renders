@@ -11,6 +11,8 @@ from common import H, SCENE
 
 # How big a cell of the picture is, and how wide a gap has to be to be one that's really open (metres).
 CELL, OPEN = 0.005, 0.065
+# Below this, among the wheels, it's open: a real one is too.
+LOW = min(0.45, H["bottom"] - 0.5)
 
 
 def _mark(grid, x, z):
@@ -105,6 +107,7 @@ class Side:
         self.seen = len(self.built.shapes)
         most = round(OPEN / CELL)
         under = np.maximum.accumulate(self.grid[::-1], 0)[::-1] & self.here[None, :]
+        under[: max(0, int(LOW / CELL))] = False
         out = []
         for off in (_between(self.grid, most), _between(self.grid.T, most).T):
             out += [(c0 * CELL, (c1 + 1) * CELL, r0 * CELL, (r1 + 1) * CELL) for r0, r1, c0, c1, n in _patches(off & under) if n > 3]
@@ -112,9 +115,9 @@ class Side:
 
 
 def shut_out(p, built, half):
-    """Puts a beam across behind each gap, hung from the floor: `half` is how far out it goes at most."""
+    """Puts a post behind each gap, hung from the floor: `half` is how far out from the middle it goes. It's only as wide as that, so that from in front or behind it's a post and not a panel."""
     side, deck = Side(built), H["bottom"] - 0.0012
-    for k, wide in enumerate((half, half, 0.3)):
+    for k, wide in enumerate((half, half, 0.12)):
         # Along all of each, and a little more, as far down as the lowest of those that are there.
         more = 0.02 + 0.0031 * k
         found = [(x0 - more, x1 + more, z0 - 0.012) for x0, x1, z0, _ in side.gaps()]

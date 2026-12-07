@@ -41,7 +41,7 @@ def build(p):
         if hit:
             built.recut(s.obj, *(h.obj for h in hit))
     under.build(p, built)
-    daylight.shut_out(p, built, 0.5)
+    daylight.shut_out(p, built, 0.08)
     roofs.build(p, built)
     built.hold((), p.under)
     low = {s.obj for s in built.shapes if s.hi[2] < H["bottom"] + 0.12}
