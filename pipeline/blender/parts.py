@@ -276,7 +276,10 @@ def fitting(p, name, part, s):
         return sheet(name, part["sheet"], s, part["out"], mat, part.get("radius", 0.0))
     if "rod" in part:
         r, path = part["r"], [(x, g * z, y) for x, y, z in part["rod"]]
-        rod = (lambda q: looped(name, path, q, mat)) if len(path) > 3 and math.dist(path[0], path[-1]) < 1e-3 else (lambda q: bar(name, bent(path, 2.5 * q), q, mat, sides=20))
+        # One that comes back to where it started, or goes on past it, is a ring.
+        round_ = next((m for m in range(1, 4) if len(path) > m + 3 and all(math.dist(path[i], path[i - m]) < 1e-3 for i in range(m))), 0)
+        loop = path[: len(path) - round_ + 1] if round_ else None
+        rod = (lambda q: looped(name, loop, q, mat)) if loop else (lambda q: bar(name, bent(path, 2.5 * q), q, mat, sides=20))
         obj = rod(r)
         AGAIN[obj] = [lambda: rod(r * 1.02), lambda: rod(r * 0.97)]
         return obj
@@ -393,6 +396,14 @@ def build(p):
     there = [o for o in bpy.data.objects if o not in shells and o.name in bpy.context.scene.objects]
     made, bodies = valance(p) + fittings(p), fitted.solids(shells)
     fitted.nudged(made, bodies)
+    # A beam that keeps daylight out from under the train gives way to a part that's where it is.
+    mine = [Shape(o) for o in made]
+    for beam in [o for o in there if o.name.startswith("cross member") and o in train()]:
+        b = Shape(beam)
+        hit = [s.obj for s in mine if b.near(s) and (b.tree.overlap(s.tree) or s.holds(b.v[0]))]
+        if hit:
+            there.remove(beam)
+            there += [q for q in [train().recut(beam, *hit)] if q]
     before = {obj: obj.data.copy() for obj in made}
     made = alike(repaired(fitted.fit(made, there), there, before))
     # The body makes room for what's let into it, cut again from when it was whole: once cut, it isn't always closed, and a second cut can then leave hardly anything of it.

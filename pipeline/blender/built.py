@@ -103,10 +103,10 @@ class Built:
         return obj
 
     def recut(self, obj, *against):
-        """Cuts a part that's already in place. Gives it back as it is now."""
+        """Cuts a part that's already in place. Gives it back as it is now, or nothing if there's nothing left of it."""
         k = next(i for i, s in enumerate(self.shapes) if s.obj is obj)
-        obj = fit(obj, *against)
-        self.shapes[k] = Shape(obj)
+        obj = swept(fit(obj, *against))
+        self.shapes[k : k + 1] = [Shape(obj)] if obj else []
         return obj
 
     def roof(self, x, y):
