@@ -259,7 +259,7 @@ def cutter_grid(name, pts, place, depth, floor, walls, collection, pitch=0.03):
     edges = collections.Counter(tuple(sorted(e)) for f in three for e in zip(f, f[1:] + f[:1]))
     n, rim = len(got), [(p, q) for f in three for p, q in zip(f, f[1:] + f[:1]) if edges[tuple(sorted((p, q)))] == 1]
     faces = [tuple(f[::-1]) for f in three] + [tuple(n + v for v in f) for f in three] + [(p, q, n + q, n + p) for p, q in rim]
-    obj = mesh_from(name, [place(tuple(q), t) for t in (-0.3, depth) for q in got], faces, [floor, walls], [0] * (2 * len(three)) + [1] * len(rim), smooth=False)
+    obj = mesh_from(name, [place(tuple(q), t) for t in (-0.04, depth) for q in got], faces, [floor, walls], [0] * (2 * len(three)) + [1] * len(rim), smooth=False)
     obj.hide_render = True
     obj.display_type = "WIRE"
     return link(obj, collection)
@@ -519,12 +519,12 @@ def antenna(x, p):
     dome("antenna", (x, 0.0), (0.09, 0.09), lambda q, t: top(Vector((*q, H["roof"] + 1)), Vector((0, 0, -1)))[0] - Vector((0, 0, t)), 0.025, 0.01, p.black)
 
 
-def dome(name, c, half, place, out, sunk, material, around=48, rings=8):
+def dome(name, c, half, place, out, sunk, material, around=48, rings=12):
     """The top of an egg that's sunk in a surface so far: `half` as wide each way, and `out` from the surface at its middle."""
     rim = math.acos(sunk / (out + sunk))
     ring_at = lambda a, t: [place((c[0] + half[0] * math.sin(a) * math.cos(b), c[1] + half[1] * math.sin(a) * math.sin(b)), -t) for b in (math.tau * i / around for i in range(around))]
     turns = [rim * k / rings for k in range(1, rings + 1)]
-    loops = [ring_at(a, max(CLEAR, (out + sunk) * math.cos(a) - sunk)) for a in turns] + [ring_at(a, CLEAR) for a in turns[-2::-2]]
+    loops = [ring_at(a, max(CLEAR, (out + sunk) * math.cos(a) - sunk)) for a in turns] + [ring_at(a, CLEAR) for a in turns[-2::-1]]
     verts = [place(c, -out), *(v for loop in loops for v in loop), place(c, -CLEAR)]
     last = len(verts) - 1
     faces = [(0, 1 + i, 1 + (i + 1) % around) for i in range(around)] + [(last, last - around + (i + 1) % around, last - around + i) for i in range(around)]
@@ -634,6 +634,8 @@ def build(p):
         antenna(SCENE["antenna"], p)
 
     face = FEATURES["face"]
+    if face:
+        face = {**face, **{what: alike(face[what]) for what in ("screens", "lamps", "grilles") if face.get(what)}}
     if face and face.get("hollow"):
         hollow_cutter(face["hollow"], p, cuts[0])
     # The same front again, on a tram coupled behind the first: its lamps off, and no number.
@@ -658,6 +660,24 @@ def build(p):
     return shells
 
 
+def alike(outlines):
+    """Outlines on the front, each on its far side the very same as its like on the near side."""
+    middle = lambda line: [sum(q[i] for q in line) / len(line) for i in (0, 1)]
+    out = []
+    for line in outlines:
+        z, y = middle(line)
+        like = min(outlines, key=lambda other: math.dist(middle(other), (-z, y)))
+        out.append([(-a, b) for a, b in reversed(like)] if like is not line and z > 0 and math.dist(middle(like), (-z, y)) < 0.02 else line)
+    return out
+
+
+def lone(obj, line, outlines):
+    """Says so if a part of the front that's on one side has none like it on the other; `line` is its outline, of these."""
+    z0, z1, *ys = bounds(line)
+    if not any(math.dist(bounds(other), (-z1, -z0, *ys)) < 0.005 for other in outlines):
+        obj["one side"] = True
+
+
 def glazing(p, cuts):
     """The windows in the sides. A hung door's panes are set in its leaves instead."""
     frame = p.named(f"paint:{FEATURES['frame']['color']}") if FEATURES["frame"] else p.rubber
@@ -677,6 +697,9 @@ def glazing(p, cuts):
         for side in (-1, 1):
             place = on_side(side, inset)
             cut = cutter_rows if FEATURES["drawn"] else cutter
+            # One on a nose's flank is let into that.
+            if not inset and max(abs(on_skin(side)(q, 0.0).y - place(q, 0.0).y) for q in pane[:: max(1, len(pane) // 40)]) > 0.01:
+                place, cut = on_skin(side), cutter_grid
             cut(f"pane{k}", pane, place, depth, p.pane, p.rubber if GASKET else p.black, cuts[car])
             lies = place if inset else on_skin(side)
             if framed:
@@ -871,11 +894,15 @@ def without_slivers(points, three, of):
             side = min(p, q) * len(points) + max(p, q)
             return owner[np.searchsorted(key, side) : np.searchsorted(key, side, "right")].tolist()
 
+        def runs(f, p, q):
+            """Whether a face goes round from one corner to another."""
+            return any((three[f, i], three[f, (i + 1) % 3]) == (p, q) for i in range(3))
+
         for t in thin.tolist():
             k = int(long[t].argmax())
             a, b, c = (int(three[t, (k + i) % 3]) for i in range(3))
             there = [f for f in along(a, b) if f != t]
-            if len(there) != 1 or {t, there[0]} & done or height[there[0]] < SLIVER:
+            if len(there) != 1 or {t, there[0]} & done or height[there[0]] < SLIVER or not runs(there[0], b, a):
                 continue
             d = next(v for v in three[there[0]].tolist() if v not in (a, b))
             # Unless that'd be no better.
@@ -896,6 +923,8 @@ def without_slivers(points, three, of):
             d = next(v for v in three[small].tolist() if v not in three[big])
             k = next(i for i in range(3) if three[big, i] not in three[small])
             c, a, b = (int(three[big, (k + i) % 3]) for i in range(3))
+            if not runs(small, b, a):
+                continue
             new = np.array([(d, b, c), (a, d, c)])
             way = np.cross(points[new[:, 1]] - points[new[:, 0]], points[new[:, 2]] - points[new[:, 0]]) @ facing[big]
             if along(c, d) or frozenset((c, d)) in joined or way.min() <= 0:
@@ -1220,12 +1249,13 @@ def front_details(face, p, collection):
         return (on_pillar(own["front"]), set_in) if own and holds(own["outline"], pts) else (on_face, collection)
 
     # Windscreens and the gangway door's window, set in gaskets, with wipers.
+    round_it = face.get("bowed") or any(bowed(q, on_face) for q in face["screens"])
     for k, screen in enumerate(face["screens"]):
         place, cuts = target(screen)
-        cut = cutter_grid if face.get("bowed") or bowed(screen, place) else cutter
+        cut = cutter_grid if round_it and place is on_face else cutter
         cut(f"screen{k}", screen, place, PANE_DEPTH, p.glass, p.rubber if GASKET else p.black, cuts)
         if GASKET:
-            gasket(f"screen gasket{k}", screen, place, p.rubber, radius=0.013)
+            lone(gasket(f"screen gasket{k}", screen, place, p.rubber, radius=0.013), screen, face["screens"])
     for k, g in enumerate(face.get("grooves") or []):
         place, cuts = target(g)
         groove(f"face groove{k}", g, place, 0.012, 0.012, p.rubber, cuts)
@@ -1240,7 +1270,7 @@ def front_details(face, p, collection):
             cut.material_mode = "TRANSFER"
     # Grilles on a flat face: a perforated panel just proud of the paint.
     for k, gr in enumerate(face.get("grilles") or []):
-        cover(f"face grille{k}", spaced(gr, 0.03), on_face, -0.002, -CLEAR, p.face_grille)
+        lone(cover(f"face grille{k}", spaced(gr, 0.03), on_face, -0.002, -CLEAR, p.face_grille), gr, face["grilles"])
     # Recesses cut back into the face (the coupler's, between the skirts).
     for k, r in enumerate(face.get("recesses") or []):
         cutter(f"recess{k}", r["outline"], on_face, r["depth"], p.black, p.black, collection)
@@ -1263,7 +1293,9 @@ def front_details(face, p, collection):
             # Each rib a bar across the block's front, a little proud of it.
             y, high = y0 + (y1 - y0) * (i + 0.5) / n, (y1 - y0) / n * 0.28
             pieces.append(block("rib", front - b["depth"] - 0.018, front - b["depth"] + 0.02, z0 + 0.012, z1 - 0.012, y - high, y + high, p.black, 0.006))
-        let_in(weld(f"block{k}", pieces), collection)
+        obj = weld(f"block{k}", pieces)
+        fitted.divided(obj.data, 0.0).set_sharp_from_angle(angle=CORNER)
+        let_in(obj, collection)
 
     # The unit number, white on the black panel under a windscreen, or as the class says.
     if face["number"]:
@@ -1280,12 +1312,18 @@ def front_details(face, p, collection):
 
 def front_fittings(face, p):
     """What's fixed to the front once its openings are cut: the lamps, their glass and the wipers."""
-    for k in range(len(face["lamps"])):
+    for k, line in enumerate(face["lamps"]):
+        there = set(bpy.data.objects)
         lamp(face, k, p)
+        # One that's on one side only.
+        z, y = (sum(q[i] for q in line) / len(line) for i in (0, 1))
+        if not any(math.dist((-z, y), [sum(q[i] for q in other) / len(other) for i in (0, 1)]) < 0.02 for other in face["lamps"]):
+            for obj in set(bpy.data.objects) - there:
+                obj["one side"] = True
     if face["wipers"]:
         met = caster(lambda o: abs(first_x(o) - NOSE_AT[0]) < 3)
         for k, w in enumerate(face["wipers"]):
-            parts = wiper(k, w["pivot"], w["tip"], w.get("blade"), met, p)
+            parts = wiper(k, w["pivot"], w["tip"], w.get("blade"), face["screens"], met, p)
             mirrored = lambda v: all(abs(a[0] + b[0]) < 0.003 and abs(a[1] - b[1]) < 0.003 for a, b in ((v["pivot"], w["pivot"]), (v["tip"], w["tip"])))
             if not any(mirrored(v) for v in face["wipers"]):
                 for obj in parts:
@@ -1347,6 +1385,10 @@ def into_lamp(face, k):
     zs, ys = zip(*face["lamps"][k])
     dz, dy = surface_slope(sum(ys) / len(ys), sum(zs) / len(zs))
     way = (Vector((1.0, -dz, -dy)).normalized() + Vector((1.0, 0.0, 0.0))).normalized()
+    # Straight back right beside where a front's middle is cut back, or it'd come out through the wall of that.
+    rows = (face.get("hollow") or {}).get("rows")
+    if rows and min(abs(z) - np.interp(y, [r["y"] for r in rows], [r["half"] for r in rows], -1, -1) for z, y in face["lamps"][k]) < 0.06:
+        way = Vector((1.0, 0.0, 0.0))
     place = lambda q, t: on_face(q, 0.0) + way * t
     place.front, place.way = True, way
     # How many times further it is to the housing's floor straight back.
@@ -1446,7 +1488,8 @@ def lamp(face, k, p):
         turns = [math.radians(15 * a) for a in range(7)]
         profile = [(CLEAR, -CLEAR), *((CLEAR + LIP_RISE * (1 - math.cos(a)), -LIP_RISE * math.sin(a)) for a in turns[1:]),
                    *((LIP_WIDTH - LIP_RISE * (1 - math.cos(a)), -LIP_RISE * math.sin(a)) for a in turns[:0:-1]), (LIP_WIDTH, -CLEAR)]
-        ring(f"lamp surround{k}", [[on_front_normal(q, t) for q in spread(housing, d)] for d, t in profile], p.body)
+        line = followed(housing, on_face)
+        ring(f"lamp surround{k}", [[square_to_face(q, t) for q in spread(line, d)] for d, t in profile], p.body)
 
 
 def head_lamp(n, c, r, rim, p):
@@ -1696,6 +1739,12 @@ def on_face(q, t):
     return Vector((face_x(*q) + t, *q))
 
 
+def square_to_face(q, t):
+    """Places [z, y] on the front as it's built, `t` metres in from it and square to it."""
+    dz, dy = surface_slope(q[1], q[0])
+    return on_face(q, 0.0) + Vector((1.0, -dz, -dy)).normalized() * t
+
+
 def cover(name, outline, place, over, under, material, back=None, rings=10):
     """A sheet over an outline on the front: rings of it shrinking to its middle,
     so that it follows the front's curve. Its face is `over` metres in, and its
@@ -1750,7 +1799,7 @@ ARM, BOSS, BOSS_HIGH = 0.008, 0.02, 0.018
 BLADE = ((-0.001, 0.0), (0.001, 0.0), (0.0015, 0.005), (0.005, 0.007), (0.005, 0.012), (-0.005, 0.012), (-0.005, 0.007), (-0.0015, 0.005))
 
 
-def wiper(k, pivot, tip, blade, met, p, steps=24):
+def wiper(k, pivot, tip, blade, screens, met, p, steps=24):
     """A parked wiper: the boss that it turns on, an arm from that over whatever's
     in the way, and a blade on the glass, along the arm unless it's given. `met`
     says what's first met on the way to the front."""
@@ -1768,7 +1817,8 @@ def wiper(k, pivot, tip, blade, met, p, steps=24):
     # The blade keeps to the glass: it stops where that does.
     line = [lo.lerp(hi, i / steps) for i in range(steps + 1)]
     glass = [over(q, 0.006) for q in line]
-    a = b = steps // 2
+    runs = [[i for i, _ in run] for there, run in itertools.groupby(enumerate(line), lambda q: any(holds(screen, [q[1]]) for screen in screens)) if there]
+    a = b = max(([run[len(run) // 2] for run in runs]), key=lambda i: max(len(run) for run in runs if i in run), default=steps // 2)
     while a > 0 and abs(glass[a - 1] - glass[a]) < 0.008:
         a -= 1
     while b < steps and abs(glass[b + 1] - glass[b]) < 0.008:
@@ -1794,7 +1844,7 @@ def wiper(k, pivot, tip, blade, met, p, steps=24):
     out = np.interp(range(steps + 1), taut, [highest[i] for i in taut])
     arm = bar("arm", [on_front_normal(q, -float(t)) for q, t in zip(way, out)], ARM, p.metal, sides=20)
     boss = bar("boss", [on_front_normal(pivot, -foot), on_front_normal(pivot, -(float(out[0]) + ARM + 0.003))], BOSS, p.metal, sides=32)
-    return [rubber, fitted.tidied(weld(f"wiper arm{k}", [arm, boss]))]
+    return [fitted.tidied(rubber), fitted.tidied(weld(f"wiper arm{k}", [arm, boss]))]
 
 
 def swept(name, path, ups, section, material):

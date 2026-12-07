@@ -304,6 +304,13 @@ function features(art: ClassArt, form: Form, livery: Livery): Features {
       return [-s0, y];
     }, 'outboard', 'flank lamp', form.side?.lampUnits);
   }
+  // Lamps that were fitted into a housing are in the same places in the one on the other side.
+  const middle = (line: Poly) => [0, 1].map((k) => line.reduce((sum, p) => sum + p[k], 0) / line.length);
+  lampShapes.forEach((line, k) => {
+    const [z, y] = middle(line);
+    const like = lampShapes.findIndex((other) => Math.hypot(middle(other)[0] + z, middle(other)[1] - y) < 0.01);
+    if (like >= 0 && like < k) lampUnits[k] = lampUnits[like].map((u) => ({ ...u, x: -u.x }));
+  });
   return {
     glazing: form.glazing ?? 'bonded',
     panes: layout.panes.map((p) =>

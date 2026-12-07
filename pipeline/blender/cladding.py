@@ -181,6 +181,12 @@ def flat(spec, surface, body):
     at, ridges = _ridges(body, surface.points[..., 0].max())
     drawn, (lo, hi) = surface.flat(at), (f(np.array(points), axis=0) for f in (np.min, np.max))
     ok = np.isfinite(drawn[:, 0]) & (drawn > lo - 0.02).all(1) & (drawn < hi + 0.02).all(1)
+    # But for those that all but touch another: it's a sliver between them that'd fold when it's laid.
+    runs = ridges[ok[ridges].all(1)]
+    start, way = drawn[runs[:, 0]], drawn[runs[:, 1]] - drawn[runs[:, 0]]
+    for k in np.nonzero(ok)[0]:
+        t = np.clip(((drawn[k] - start) * way).sum(1) / np.maximum((way**2).sum(1), 1e-12), 0, 1)
+        ok[k] = not ((np.linalg.norm(drawn[k] - start - t[:, None] * way, axis=1) < 0.001) & (runs != k).all(1)).any()
     number = len(points) + np.cumsum(ok) - 1
     points += map(tuple, drawn[ok].tolist())
     creases += [(int(number[a]), int(number[b])) for a, b in ridges if ok[a] and ok[b]]
