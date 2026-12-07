@@ -920,7 +920,7 @@ def shading_from(whole, cut, skin):
 # The furthest a smooth surface's shading turns from its own faces, in degrees: the shells' edges are left sharp from here up (load_shell).
 SHADING_TURN = 50
 # How high a face is that's no height at all.
-SLIVER = 0.00002
+SLIVER = 0.0001
 # How many of a shell's faces may be shaded worse than that.
 FOLDED = 10
 
