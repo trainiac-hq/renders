@@ -1320,7 +1320,8 @@ def front_details(face, p, collection):
     for k, pocket in enumerate(face.get("pockets") or []):
         colour = pocket.get("color")
         inside = p.steel if colour == "steel" else p.named(f"paint:{colour}") if colour else p.recess
-        cutter(f"pocket{k}", pocket["outline"], on_face, pocket["depth"], inside, inside, collection)
+        cut = cutter_grid if bowed(pocket["outline"], on_face) else cutter
+        cut(f"pocket{k}", pocket["outline"], on_face, pocket["depth"], inside, inside, collection)
 
     # Blocks standing out ahead of the face, ribbed across: anticlimbers.
     for k, b in enumerate(face.get("blocks") or []):
