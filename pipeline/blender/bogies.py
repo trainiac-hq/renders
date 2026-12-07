@@ -665,6 +665,27 @@ def four_wheeler(p):
     return {}
 
 
+def buried(kind, c):
+    """Whether a bogie's all inside a body that comes down over it, with nothing cut out of that for it."""
+    if floor_over(kind["wheel"]) > FLOOR:
+        return False
+    reach = kind["wheelbase"] / 2 + kind["wheel"] / 2
+    for i, car in enumerate(SCENE["cars"]):
+        if car["x0"] - 0.1 <= c <= car["x0"] + car["length"] + 0.1:
+            xs = [[q[0] for q in cut["outline"]] for cut in FEATURES.get("cutaways") or [] if cut["car"] == i]
+            return bool(car.get("bare")) and not any(min(x) < c + reach and max(x) > c - reach for x in xs)
+    return False
+
+
+def only_wheels(p, shape):
+    """What shows of a bogie that's all inside the body: the feet of its wheels."""
+    m = Making(p, shape)
+    m.wheels()
+    if m.over:
+        bpy.data.objects.remove(m.over, do_unlink=True)
+    return {}
+
+
 def repeat(builder, centres, turned_=(), some=None):
     """Runs `builder` once at the origin, then gives every centre its own copy of what it made, the `turned_` ones the other way round along the train. What the builder says is only for some goes where `some` says that those are."""
     before = set(bpy.data.objects)
@@ -697,6 +718,12 @@ def build(p):
         # One that's turned round leads by its other end.
         ahead = -1 if any(abs(first - t) < 0.01 for t in away) else 1
         shape = shape_of(kind)
+        hidden = [c for c in kind["centres"] if shape and buried(kind, c)]
+        if hidden:
+            repeat(lambda: only_wheels(p, shape), hidden)
+            kind = {**kind, "centres": [c for c in kind["centres"] if c not in hidden]}
+            if not kind["centres"]:
+                continue
         if not shape:
             repeat(lambda: four_wheeler(p), kind["centres"])
             continue

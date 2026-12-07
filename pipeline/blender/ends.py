@@ -161,6 +161,12 @@ def section_bellows(a, b, own, p):
     """Bellows as wide as the cars, their folds the body's own section set in."""
     mat = p.rubbery(own["color"]) if own.get("color") else p.rubber
     lo, hi, shoulder = own["lo"], own["hi"], own["shoulder"]
+    # Over a bogie that's under them they're an arch, or no lower than the top of it.
+    under = SCENE["wheel"] / 2 + 0.5 if any(a - 1.3 < x < b + 1.3 for x in SCENE["bogies"]) else None
+    if under and lo > under - 0.25:
+        lo, under = max(lo, under), None
+    inside = lambda y: max(0.3, half_width(y) - own["inset"] - 0.18)
+    arch = [(-inside(y), y) for y in (lo + (under - lo) * k / 8 for k in range(9))] + [(inside(y), y) for y in (under - (under - lo) * k / 8 for k in range(9))] if under else []
 
     def outline(inset):
         # Up its side, and round its shoulder, closer together where that turns.
@@ -170,7 +176,7 @@ def section_bellows(a, b, own, p):
         for t in (math.pi / 2 * k / 60 for k in range(1, 61)):
             y = shoulder + tall * math.sin(t) ** (2 / 3)
             side.append((min(half_width(y) - own["inset"] - inset, wide) * max(0.0, math.cos(t)) ** (2 / 3), y))
-        return side + [(-z, y) for z, y in reversed(side)]
+        return side + [(-z, y) for z, y in reversed(side)] + arch
 
     # From one car's end to the other's, just off each.
     a, b = a + 0.0006, b - 0.0006
