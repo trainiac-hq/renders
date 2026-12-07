@@ -22,8 +22,8 @@ BACK, FACE = 0.0005, 0.0013
 PITCH = 0.024
 # How deep a joint goes into the body.
 JOINT_DEPTH = 0.003
-# How much the body turns between two of its faces for there to be a ridge there.
-RIDGE = math.radians(3)
+# How much the body turns between two of its faces for there to be a ridge there, and how far it's turned from how it's drawn where there's a crease.
+RIDGE, CREASE = math.radians(3), math.radians(12)
 
 
 class Surface:
@@ -243,7 +243,7 @@ def _ridges(body, far):
 
 
 def skin(surface, points, faces, of, spec, p):
-    """The skin as a solid: its face, its back on the body, and a wall round its edges. It's shaded as smooth as the nose is drawn, but for what stands proud of it."""
+    """The skin as a solid: its face, its back on the body, and a wall round its edges. It's shaded as smooth as the nose is drawn, but for what stands proud of it and what's at a crease in it."""
     used = np.unique(np.array(faces))
     number = {int(v): i for i, v in enumerate(used)}
     q = points[used]
@@ -256,7 +256,8 @@ def skin(surface, points, faces, of, spec, p):
     normal = np.cross(face[f[:, 1]] - face[f[:, 0]], face[f[:, 2]] - face[f[:, 0]])
     if (normal * out[f].mean(1)).sum() < 0:
         f, normal = f[:, ::-1], -normal
-    proud = (risen[f] > 1e-5).any(1)
+    facing = normal / np.maximum(np.linalg.norm(normal, axis=1, keepdims=True), 1e-12)
+    proud = (risen[f] > 1e-5).any(1) | ((out[f] * facing[:, None]).sum(2) < math.cos(CREASE)).any(1)
     own = np.zeros((n, 3))
     for k in range(3):
         np.add.at(own, f[proud, k], normal[proud])

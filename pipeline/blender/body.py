@@ -514,14 +514,15 @@ def on_skin(side, cut=False):
 
 
 def side_plate(name, xs, ys, side, out, material, inset=0.0, on=0.0, ease=0.0, cut=False):
-    """A plate on the train's side, following it up and, on a nose's flank, along: its face `out` from the side, and its back on it, or `on` another that's on it already."""
+    """A plate on the train's side, following it up and, on a nose's flank, along: `out` thick, with its back on the side or `on` so far from it, on another. Says how far from the side it reaches."""
     place = on_side(side, inset) if inset else on_skin(side, cut)
     grid = oblong(*xs, *ys, across=max(2, round((xs[1] - xs[0]) / 0.12)))
     # It's clear of the ridges where the skin turns between its points.
     rows = [[(q, abs(place(q, 0).y)) for q in row] for row in grid(0.0)]
     ends = [pair for row in rows for pair in zip(row, row[1:])] + [pair for a, b in zip(rows, rows[1:]) for pair in (*zip(a, b), *zip(a, b[1:]))]
     on += max(0.0, *(abs(place(((p[0] + q[0]) / 2, (p[1] + q[1]) / 2), 0).y) - (a + b) / 2 for (p, a), (q, b) in ends))
-    return plate(name, grid, place, -on - out, -on - CLEAR, material, ease)
+    plate(name, grid, place, -on - out, -on - CLEAR, material, ease)
+    return on + out
 
 
 def car_of(x):
@@ -686,15 +687,15 @@ def side_fittings(p):
             xs, ys = (max(xs[0], pane[0] + 0.001), min(xs[1], pane[1] - 0.001)), (max(ys[0], pane[2] + 0.001), min(ys[1], pane[3] - 0.001))
         lies = dict(cut=True) if pane else dict(inset=f["inset"])
         if f["kind"] == "lamp":
-            wide = [(a - LAMP_EDGE, b + LAMP_EDGE) for a, b in (xs, ys)]
-            for side in (-1, 1):
-                side_plate(f"side lamp{k}", *wide, side, LAMP_SURROUND, p.black, on=on, **lies)
-                side_plate(f"side lamp lens{k}", xs, ys, side, LAMP_LENS, p.lamp_of(f["color"]), on=on + LAMP_SURROUND, ease=0.003, **lies)
-            lying.append((*wide, on + LAMP_SURROUND + LAMP_LENS))
+            # As much of its surround shows as there's room for before the next one's.
+            gaps = [max(abs(f["x"] - g["x"]) - (f["w"] + g["w"]) / 2, abs(f["y"] - g["y"]) - (f["h"] + g["h"]) / 2) for g in FEATURES["fittings"] if g is not f and g["kind"] == "lamp"]
+            edge = min([LAMP_EDGE, *(gap / 2 - CLEAR for gap in gaps)])
+            wide = [(a - edge, b + edge) for a, b in (xs, ys)]
+            top = max(side_plate(f"side lamp{k}", *wide, side, LAMP_SURROUND, p.black, on=on, **lies) for side in (-1, 1))
+            top = max(side_plate(f"side lamp lens{k}", xs, ys, side, LAMP_LENS, p.lamp_of(f["color"]), on=top, ease=0.003, **lies) for side in (-1, 1))
+            lying.append((*wide, top))
             continue
-        for side in (-1, 1):
-            side_plate(f"{f['kind']}{k}", xs, ys, side, THICK[f["kind"]], p.named(f"paint:{f['color']}"), on=on, **lies)
-        lying.append((xs, ys, on + THICK[f["kind"]]))
+        lying.append((xs, ys, max(side_plate(f"{f['kind']}{k}", xs, ys, side, THICK[f["kind"]], p.named(f"paint:{f['color']}"), on=on, **lies) for side in (-1, 1))))
 
 
 # Each car's shell as it was before anything was cut out of it, for laying things on.

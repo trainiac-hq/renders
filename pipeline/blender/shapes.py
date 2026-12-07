@@ -12,6 +12,8 @@ from solid import evened
 
 # How far off what it's fixed to a part stops: too little to see, and more than rounding moves it.
 CLEAR = 0.0005
+# What's round here turns 15 degrees at a time, and what turns more than this has a corner.
+CORNER = math.radians(21)
 
 
 def made(name, verts, faces, materials, which=None):
@@ -29,7 +31,7 @@ def made(name, verts, faces, materials, which=None):
     bm.free()
     obj = bpy.data.objects.new(name, me)
     bpy.context.scene.collection.objects.link(obj)
-    return evened(obj)
+    return evened(obj, CORNER)
 
 
 def caster(near):
