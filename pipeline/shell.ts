@@ -92,8 +92,10 @@ function sectionOf(h: Heights, form: Form, curve: Pt[] | undefined, step: [numbe
     // Over a well it's pressed down, and turns more sharply.
     const from = h.cantrail - WELL_BAND;
     const turn = CUT.turn * Math.min(1, ((h.well ?? h.roof) - from) / (h.roof - from));
-    const base = reading(halfOf(h, form, form.section), ledge, turn);
-    const read = (c: Pt[] | undefined) => (c === form.section ? base : matched(reading(halfOf(h, form, c), ledge, turn), base));
+    // Under a nose whose corners are drawn, the floor's cut more finely towards them.
+    const floor = form.plan || form.plans ? 0.4 * form.width : Infinity;
+    const base = reading(halfOf(h, form, form.section), ledge, floor, turn);
+    const read = (c: Pt[] | undefined) => (c === form.section ? base : matched(reading(halfOf(h, form, c), ledge, floor, turn), base));
     const others = [form.section, form.mask?.section, form.mask?.rear, form.rim?.section].filter((c, i) => i === 0 || c);
     const own = read(curve);
     const [ys, zs] = [0, 1].map((k) => lookUp(own.along, own.pts.map((p) => p[k])));
@@ -209,8 +211,8 @@ function ledgeOf(profile: ClassArt['nose']['profile']): [number, number] | null 
 /** A line as it's read: its points, how far along it each of them is (0 to 1), how long a piece of it may be there, where its corners are, and where it crosses another. */
 type Reading = { pts: Line; along: number[]; long: number[]; corners: number[]; crossings: number[] };
 
-/** How a line is to be cut so that it looks as smooth as it is: into shorter pieces where it turns, so that each turns by so much at most, or at a ledge. Its corners stay where they are. */
-function reading(line: Line, ledge: [number, number] | null, most: number): Reading {
+/** How a line is to be cut so that it looks as smooth as it is: into shorter pieces where it turns, so that each turns by so much at most, or at a ledge, or so far out along the floor. Its corners stay where they are. */
+function reading(line: Line, ledge: [number, number] | null, floor: number, most: number): Reading {
   const pts = line.filter((p, i) => i === 0 || distance(line[i - 1], p) > 1e-9);
   const turns = turnsOf(pts);
   const ends = [0, pts.length - 1];
@@ -224,10 +226,11 @@ function reading(line: Line, ledge: [number, number] | null, most: number): Read
     const bends = turnsOf(even);
     const step = even.map((p, i) => (i ? distance(even[i - 1], p) : 0));
     // How long a piece may be at each point, and no longer than one near by lets it.
-    const long = even.map(([y], i) => {
+    const long = even.map(([y, z], i) => {
       const near = [i - 2, i - 1, i, i + 1, i + 2].filter((j) => j > 0 && j < even.length - 1);
       const turn = near.reduce((sum, j) => sum + bends[j], 0) / Math.max(1e-9, near.reduce((sum, j) => sum + step[j], 0));
-      return Math.min(CUT.pitch / (ledge && y > ledge[0] - 0.3 && y < ledge[1] + 0.35 ? CUT.ledge : 1), Math.max(CUT.least, most / Math.max(1e-9, turn)));
+      const finely = (ledge && y > ledge[0] - 0.3 && y < ledge[1] + 0.35) || (z > floor && y < pts[0][0] + 1e-6);
+      return Math.min(CUT.pitch / (finely ? CUT.ledge : 1), Math.max(CUT.least, most / Math.max(1e-9, turn)));
     });
     if (k > 0) long[0] = Math.min(long[0], CUT.edge);
     if (k < ends.length - 2) long[long.length - 1] = Math.min(long[long.length - 1], CUT.edge);
