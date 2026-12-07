@@ -397,6 +397,7 @@ which cites the MTA. "Shared" means that the line has other classes too.
 | | | 0700 | the Blue Line |
 | | | 1700, 1800, 1900 | shared on the Red Line |
 | | | TYPE7, TYPE8, TYPE9 | shared on the Green Line |
+| | | PCC | the Mattapan Line |
 | Boston's commuter rail | MBTA | CTC4, CTC5 | the cab cars of every line |
 | San Francisco's Muni | MUNI | LRV4 | the J, K, L, M, N and T |
 | | | CALIFORNIA, POWELLHYDE, POWELLMASON | the cable cars |

@@ -104,8 +104,10 @@ def lettering(text, slant):
     return flat, faces, colours, (max(xs) - min(xs)) * k, layers
 
 
-# Longest triangle edge laid on, in artwork heights.
+# Longest triangle edge laid on, in artwork heights; and on a front, in metres too, so that a shape on a tight curve stays
+# over the one drawn before it.
 MAX_EDGE = 0.25
+FRONT_EDGE = 0.02
 
 
 def split(flat, faces, colours, layers, longest=MAX_EDGE):
@@ -184,7 +186,7 @@ def build():
     places = SCENE.get("branding") or []
     laid = []
     for k, b in enumerate(places):
-        flat, faces, colours, width, layers = lettering(b["text"], b["slant"]) if b.get("text") else artwork(os.path.join(SRC, b["file"]), MAX_EDGE if b["on"] == "front" else MAX_EDGE / 3)
+        flat, faces, colours, width, layers = lettering(b["text"], b["slant"]) if b.get("text") else artwork(os.path.join(SRC, b["file"]), min(MAX_EDGE, FRONT_EDGE / b["height"]) if b["on"] == "front" else MAX_EDGE / 3)
         mats, index = materials_for(colours, b["color"])
         h = b["height"]
         # Stretched across where the measured width differs from the artwork's proportions.
