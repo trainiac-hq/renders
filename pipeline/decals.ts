@@ -4,7 +4,7 @@ import type { ClassArt, Form, Livery, Pt } from '../model/types';
 import { cantrailBand, curvePolyline } from './layout';
 import { sample } from '../model/curve';
 import { colourOf } from './colour';
-import { check, contain, densify, distanceToEdge, fair, fillet, findings, paintEdge, RADIUS } from './outline';
+import { check, contain, densify, distanceToEdge, fair, fillet, findings, frontShape, paintEdge, RADIUS } from './outline';
 
 import { noseHalfWidth, noseOf } from './shell';
 
@@ -261,6 +261,8 @@ export function decals(art: ClassArt, form: Form, paints: Livery): Decals | null
   for (const lamp of form.side?.lights ?? []) holes.push(...bothSides(fitting(lamp, a.fromSide, RADIUS.fitting, 'flank lamp recess')).map(recess));
   // Openings cut back into the nose, such as a coupler's: a little larger too.
   for (const pocket of front.pockets ?? []) holes.push(offset(fitting(pocket.outline, a.fromFront, RADIUS.door, 'opening'), 0.004));
+  // Nor over the blocks that stand ahead of it.
+  for (const b of front.blocks ?? []) holes.push(offset(frontShape(b.outline, halfWidth, RADIUS.door, 'face block'), 0.001).map(([z, y]) => a.fromFront([z / (2 * halfWidth(y)) + 0.5, y])));
 
   // The panel, its sides carried along the lamps' inner edges where the class says so.
   const panelOutline = front.panel

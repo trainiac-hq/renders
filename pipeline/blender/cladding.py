@@ -44,6 +44,9 @@ class Surface:
         # Out is ahead, and away from the train's middle.
         out *= np.where(out[..., 1] * np.sign(self.points[..., 1]) - out[..., 0] < 0, -1, 1)[..., None]
         self.out = out / np.linalg.norm(out, axis=2, keepdims=True)
+        # How high each row of it is, and how far up the nose's middle that is.
+        middle = self.points[:, int(round(-self.low[0] / self.step[0]))]
+        self.rows, self.far = middle[:, 2], np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(middle, axis=0), axis=1))])
         self.missed = 0
 
     def _between(self, table, q):
@@ -52,6 +55,16 @@ class Surface:
         i, j = at.astype(int).T
         a, b = (at - np.floor(at)).T[..., None]
         return (table[j, i] * (1 - a) + table[j, i + 1] * a) * (1 - b) + (table[j + 1, i] * (1 - a) + table[j + 1, i + 1] * a) * b
+
+    def unrolled(self, q):
+        """Places [s, y] with how far up the nose's middle they are instead of how high: what's near on its chin or its crown is near there too."""
+        q = np.asarray(q, float)
+        return np.stack([q[:, 0], np.interp(q[:, 1], self.rows, self.far)], axis=1)
+
+    def rolled(self, q):
+        """The same, the other way round."""
+        q = np.asarray(q, float)
+        return np.stack([q[:, 0], np.interp(q[:, 1], self.far, self.rows)], axis=1)
 
     def drawn(self, q):
         """Where places [s, y] are on the train as it's drawn."""
@@ -192,8 +205,9 @@ def flat(spec, surface, body):
     creases += [(int(number[a]), int(number[b])) for a, b in ridges if ok[a] and ok[b]]
     points += _within([lines[k] for k in areas.values()], points, surface)
     ends = np.cumsum([0, *map(len, lines)])
-    got, _, triangles, *_ = delaunay_2d_cdt([Vector(q) for q in points], creases, [list(range(a, b)) for a, b in zip(ends, ends[1:])], 0, 1e-4, False)
-    middles = np.array(got)[np.array(triangles)].mean(1)
+    got, _, triangles, *_ = delaunay_2d_cdt([Vector(q) for q in surface.unrolled(points)], creases, [list(range(a, b)) for a, b in zip(ends, ends[1:])], 0, 1e-4, False)
+    middles = surface.rolled(np.array(got)[np.array(triangles)].mean(1))
+    got = surface.rolled([tuple(q) for q in got])
     inside = {None: np.zeros(len(middles), bool), **{k: within(middles, line) for k, line in enumerate(lines)}}
     top = np.full(len(triangles), -1)
     for k, line in areas.items():
