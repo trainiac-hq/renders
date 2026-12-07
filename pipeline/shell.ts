@@ -41,7 +41,7 @@ export const defaultForm: Form = { width: 2.75, tumblehome: 0.1, setback: [[0, 0
  * how closely it's read, and how many of those steps either way it's smoothed
  * over.
  */
-const CUT = { pitch: 0.045, ledge: 4, turn: 0.04, grow: 0.4, least: 0.003, corner: 0.14, edge: 0.006, read: 0.001, smooth: 5 };
+const CUT = { pitch: 0.045, ledge: 4, turn: 0.036, grow: 0.4, least: 0.003, corner: 0.14, edge: 0.006, read: 0.001, smooth: 5 };
 /** How far up from a car's foot it's stretched to reach a nose's. */
 const FOOT_BAND = 0.4;
 /** How far back the rows behind a nose go each time, at the least. */
@@ -192,7 +192,10 @@ function halfOf(h: Heights, form: Form, curve: Pt[] | undefined): Line {
  * height it passes twice would have two widths.
  */
 function sectionCurve(drawn: Pt[], h: Heights): (y: number) => number {
-  const pts = sample(drawn, 400);
+  // Level over the middle, where the other half of it starts, unless it'd be higher than that before it.
+  const [x, y] = drawn[drawn.length - 2];
+  const level = sample([...drawn, [-x, y]], 400).slice(0, 400 * (drawn.length - 1) + 1);
+  const pts = level.every((p, i) => i === 0 || p[1] >= level[i - 1][1] - 1e-9) ? level : sample(drawn, 400);
   const [first, last] = [pts[0], pts[pts.length - 1]];
   if (Math.abs(first[1] - h.bottom) > 1e-6 || last[1] > h.roof + 1e-6 || Math.abs(last[0]) > 1e-6)
     throw new Error(`section: it runs from [${first}] to [${last}], not from the skirt's foot (${h.bottom} m) to a crown on the centre line (at most ${h.roof} m up)`);
