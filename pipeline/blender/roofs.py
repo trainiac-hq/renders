@@ -10,7 +10,7 @@ import numpy as np
 from body import box, link, lofted, sphere
 from common import H, HALF, SCENE, half_width
 from forms import joined, pin, plate, softened, turned
-from solid import Shape, baked, evened, fit, weld
+from solid import Shape, baked, evened, faults, fit, weld
 
 
 def frustum(name, x0, x1, y0, y1, z0, z1, inset, material, bevel=0.03, sides=None, ends=None):
@@ -29,8 +29,11 @@ def frustum(name, x0, x1, y0, y1, z0, z1, inset, material, bevel=0.03, sides=Non
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
     by = min(bevel, (z1 - z0) / 2.6, (x1 - x0 - front - rear) / 2.6, (y1 - y0 - 2 * across) / 2.6)
     if by > 0.001:
-        # All but round its foot, in steps that turn too little to be edges themselves.
-        bmesh.ops.bevel(bm, geom=[e for e in bm.edges if not all(v in foot for v in e.verts)], offset=by, segments=7, profile=0.5, affect="EDGES", clamp_overlap=True)
+        # All but round its foot, in steps that turn too little to be edges themselves, or too much to look like flats.
+        edges = [e for e in bm.edges if not all(v in foot for v in e.verts)]
+        turns = [math.degrees(e.calc_face_angle(0.0)) for e in edges]
+        steps = next((n for n in (7, 8, 9, 10, 6, 12) if not any(2.8 < t / n < 3.8 for t in turns)), 7)
+        bmesh.ops.bevel(bm, geom=edges, offset=by, segments=steps, profile=0.5, affect="EDGES", clamp_overlap=True)
     me = bpy.data.meshes.new(name)
     bm.to_mesh(me)
     bm.free()
@@ -48,23 +51,23 @@ def roof_height(z, top):
     return brow + (lo - brow) * (top - brow) / (H["roof"] - brow)
 
 
-def across(z0, z1, top):
+def across(z0, z1, top, turn=1.6):
     """The roof's curve from z0 to z1 across it: places on it, smoothly through a few of its own heights, in steps that each turn too little to look like flats."""
     # The same on either side of the middle.
     if z0 < 0 < z1:
-        half = across(0.0, z1, top)
-        return [(-z, y) for z, y in half[:0:-1] if z < -z0 + 1e-6] + half if abs(z0 + z1) < 1e-6 else [(-z, y) for z, y in across(0.0, -z0, top)[:0:-1]] + half
+        return [(-z, y) for z, y in across(0.0, -z0, top, turn)[:0:-1]] + across(0.0, z1, top, turn)
     if z1 <= 0:
-        return [(-z, y) for z, y in reversed(across(-z1, -z0, top))]
+        return [(-z, y) for z, y in reversed(across(-z1, -z0, top, turn))]
     knots = max(4, math.ceil((z1 - z0) / 0.07))
-    at = [z0 + (z1 - z0) * i / knots for i in range(knots + 1)]
+    # From the other side of the middle, if it starts there, so that it's level over it.
+    at = [z0 + (z1 - z0) * i / knots for i in range(-3 if z0 < 1e-6 else 0, knots + 1)]
     smooth = spline(at, [roof_height(z, top) for z in at])
     fine = [z0 + (z1 - z0) * i / 600 for i in range(601)]
     up = [smooth(z) for z in fine]
     out, way = [(fine[0], up[0])], math.atan2(up[1] - up[0], fine[1] - fine[0])
     for i in range(1, 600):
         now = math.atan2(up[i + 1] - up[i], fine[i + 1] - fine[i])
-        if abs(now - way) > math.radians(1.6) or fine[i] - out[-1][0] > 0.12:
+        if abs(now - way) > math.radians(turn) or fine[i] - out[-1][0] > 0.12:
             out.append((fine[i], up[i]))
             way = now
     return [*out, (fine[-1], up[-1])]
@@ -86,10 +89,10 @@ def on_roof(name, x0, x1, z0, z1, top, over, material):
     return plate(name, raised(line, -0.02) + raised(line, over)[::-1], x0, x1, material, radius=0.0, bevel=0.0, axis="x")
 
 
-def crown(x0, x1, top, material):
+def crown(x0, x1, top, material, turn=1.6):
     """The roof itself under something, as what stands on it is cut to it: a joint's thickness above the body's own, and smooth."""
     edge = half_width(H["cantrail"] + 0.03) - 0.01
-    line = raised(across(-edge, edge, top), 0.0035)
+    line = raised(across(-edge, edge, top, turn), 0.0035)
     return plate("crown", [*line, (line[-1][0], H["cantrail"] - 0.6), (line[0][0], H["cantrail"] - 0.6)], x0, x1, material, radius=0.0, bevel=0.0, axis="x")
 
 
@@ -131,14 +134,28 @@ class Roof:
         s = Shape(obj)
         # What's cut to it is cut to all of it, down into the roof.
         whole = bpy.data.objects.new("whole", baked(obj))
-        roof = crown(s.lo[0] - 0.1, s.hi[0] + 0.1, self.top, self.p.kit) if self.even(s) else self.ground(s)
-        obj = fit(obj, roof) if s.tree.overlap(Shape(roof).tree) else obj
-        bpy.data.objects.remove(roof, do_unlink=True)
+        roofs = [lambda turn=turn: crown(s.lo[0] - 0.1, s.hi[0] + 0.1, self.top, self.p.kit, turn) for turn in (1.6, 1.9, 1.25)] if self.even(s) else [lambda: self.ground(s)]
+        for make in roofs:
+            roof = make()
+            made = fit(link(obj.copy()), roof) if s.tree.overlap(Shape(roof).tree) else obj
+            bpy.data.objects.remove(roof, do_unlink=True)
+            # If that doesn't come out clean it's drawn otherwise, or in the end cut to the body itself.
+            if made is None or made is obj or faults(made.data) == (0, 0):
+                break
+            bpy.data.objects.remove(made, do_unlink=True)
+            made = obj
+        if made is not obj:
+            name = obj.name.split(".")[0]
+            bpy.data.objects.remove(obj, do_unlink=True)
+            obj = made
+            if obj:
+                obj.name = name
         return obj and self.b.put(obj, whole=whole)
 
     def free(self, x0, x1, y0, y1, up):
         """From where to where something as high as `up` stands clear of the roof: its ends aren't in the back of the nose."""
-        low = lambda x: all(self.b.roof(x, y0 + (y1 - y0) * k / 4) < up - min(0.09, (up - H["cantrail"]) / 3) for k in range(5))
+        across = [y0 + (y1 - y0) * k / 4 for k in range(5)]
+        low = lambda x: not any(z > up - 0.09 and z > roof_height(y, self.top) + 0.02 for y, z in ((y, self.b.roof(x, y)) for y in across))
         a, b = x0, x1
         while a < x0 + 0.5 * (x1 - x0) and not low(a + 0.005):
             a += 0.02
@@ -149,10 +166,11 @@ class Roof:
     def ground(self, s):
         """The roof under something as it is there, and smooth."""
         x0, x1, y0, y1 = s.lo[0] - 0.05, s.hi[0] + 0.05, s.lo[1] - 0.05, s.hi[1] + 0.05
-        nx, ny = (max(4, math.ceil(far / 0.03)) for far in (x1 - x0, y1 - y0))
+        nx, ny = max(4, math.ceil((x1 - x0) / 0.04)), max(4, math.ceil((y1 - y0) / 0.016))
         # Off the body's end or over its side there's none.
         low = s.lo[2] - 0.05
-        fine = np.array([[max(low, self.b.roof(x, y)) for y in np.linspace(y0, y1, 2 * ny + 1)] for x in np.linspace(x0, x1, 2 * nx + 1)])
+        # The same on both sides, though the body's may not quite be.
+        fine = np.array([[max(low, self.b.roof(x, y), self.b.roof(x, -y)) for y in np.linspace(y0, y1, 2 * ny + 1)] for x in np.linspace(x0, x1, 2 * nx + 1)])
         # As high as the highest near each place, and evened out, but never below that.
         pad = np.pad(fine, 1, mode="edge")
         most = np.max([pad[i : i + fine.shape[0], j : j + fine.shape[1]] for i in range(3) for j in range(3)], axis=0)
@@ -169,7 +187,7 @@ class Roof:
         """Whether the roof under something is as it's drawn: it isn't where it's still coming up from the nose."""
         n = max(3, math.ceil((s.hi[0] - s.lo[0]) / 0.6))
         spots = [(s.lo[0] + 0.01 + (s.hi[0] - s.lo[0] - 0.02) * i / n, s.lo[1] + (s.hi[1] - s.lo[1]) * j / 6) for i in range(n + 1) for j in range(7)]
-        return all(-0.0045 < self.b.roof(x, y) - roof_height(y, self.top) < 0.0015 for x, y in spots if abs(y) < half_width(H["cantrail"] + 0.05))
+        return all(-0.0045 < self.b.roof(x, y) - roof_height(y, self.top) < 0.0028 for x, y in spots if abs(y) < half_width(H["cantrail"] + 0.05))
 
     def unit(self, x0, x1, top, height=0.17, wide=0.92):
         """An air-conditioning unit: a low casing following the roof's width, chamfered, louvred along both sides and grilled on top."""
@@ -199,7 +217,7 @@ class Roof:
                 for k in range(3):
                     z = foot + 0.14 + k * 0.05
                     y = side * (wide - 0.17 * (z - foot) / (height + 0.16) - 0.004)
-                    rows.append(box("pod louvre", a + 0.1, a + w - 0.1, y - 0.012, y + 0.012, z - 0.008, z + 0.012, p.roof_grille, bevel=0.003))
+                    rows.append(box("pod louvre", a + 0.1, a + w - 0.1, y - 0.012, y + 0.012, z - 0.008, z + 0.012, p.roof_grille, bevel=0))
                 self.put(joined("pod louvre", rows))
 
     def cover(self, x0, x1, top, height, slots, grilles, sag=0.1):
@@ -236,6 +254,8 @@ class Roof:
             a, b = at(item["y"][1]), at(item["y"][0])
         else:
             a, b = item["z"]
+        if b - a < 0.004:
+            return
         # One that starts at the middle of the roof is right across it.
         spans = [(-b, b)] if not a else [(-b, -a)] if item.get("near") else [(-b, -a), (a, b)]
         for lo, hi in spans:
@@ -245,7 +265,13 @@ class Roof:
             else:
                 foot = min(roof_height(lo, top), roof_height(hi, top)) - 0.04
                 a, b = self.free(x0, x1, lo, hi, top + item["h"])
-                self.put(frustum("roof block", a, b, lo, hi, foot, top + item["h"], item.get("lean", 0.03), paint, bevel=0.015, sides=min(0.06, item.get("lean", 0.03)), ends=item.get("ends")), single)
+                make = lambda bevel: frustum("roof block", a, b, lo, hi, foot, top + item["h"], item.get("lean", 0.03), paint, bevel=bevel, sides=min(0.06, item.get("lean", 0.03)), ends=item.get("ends"))
+                obj = make(0.015)
+                if self.b.meets(Shape(obj)):
+                    # One that's cut to another has square edges.
+                    bpy.data.objects.remove(obj, do_unlink=True)
+                    obj = make(0.0)
+                self.put(obj, single)
 
     def wire(self, x0, x1, z, top, up):
         """A cable along the roof, on insulators."""
@@ -277,7 +303,10 @@ class Roof:
 
 def build(p, built):
     r = Roof(p, built)
-    for k, item in enumerate(SCENE["roof"]):
+    # The highest first: what's lower is cut to it, and not it to that.
+    # And what's on one side only last of all, or that side of the rest would be another shape.
+    single = lambda q: bool(q.get("near")) and isinstance(q.get("z"), list) and q["z"][0] > 0 or bool(q.get("near") and q.get("y")) or q["kind"] == "drum" and bool(q.get("z"))
+    for k, item in sorted(enumerate(SCENE["roof"]), key=lambda q: (single(q[1]), -q[1].get("top", H["roof"]) - q[1].get("h", 0.17))):
         # Each stands a hair higher than the last: two faces in the same place can't be cut from each other.
         if "h" in item:
             item = {**item, "h": item["h"] + 0.0007 * (k % 6)}

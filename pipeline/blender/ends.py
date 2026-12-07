@@ -316,4 +316,11 @@ def plough(p):
         x = x0 - lead
         loops.append([(x, y, pl["top"]), (x - rake, y, pl["bottom"]), (x - rake + thick, y, pl["bottom"]), (x + thick, y, pl["top"])])
     train().put(lofted("plough", loops, [paint("plough", srgb(pl["color"]))]))
+    # The brackets that hang it from the body, behind it.
+    for side in (-1, 1):
+        y = min(0.55, hw * 0.6)
+        x = x0 - (pl["ahead"] + (pl["sides"] - pl["ahead"]) * y / hw)
+        over = train().floor(x + 0.16, y)
+        if pl["top"] < over < pl["top"] + 0.6:
+            train().put(box("plough bracket", x - rake, x + 0.28, side * (y - 0.04), side * (y + 0.04), max(pl["bottom"] + 0.05, pl["top"] - 0.2), over + 0.01, p.under, bevel=0))
     report("plough", "snowplough", True, f"{2 * hw:.2f} m wide, {pl['bottom']:.2f}-{pl['top']:.2f} m up, point {pl['ahead']:.2f} m ahead of the face")

@@ -16,8 +16,8 @@ from solid import Shape, fit, weld
 GAUGE = 0.7175
 # What the bogies stand under: the sides may come down past it (model/types.ts ClassArt.floor).
 FLOOR = SCENE.get("floor", H["bottom"])
-# How near a part comes to the body.
-JOINT = 0.003
+# How near a part comes to the body: any more and there'd be a line of daylight over it.
+JOINT = 0.0006
 
 
 def floor_over(wheel):
@@ -300,16 +300,17 @@ class Making:
     def spring(self, s, x, y, lo, hi):
         """A spring that's wanted from lo to hi, on a seat on what's under it and to one under what's over it."""
         p, axle, want = self.p, min(self.axles, key=lambda a: abs(a - x)), x
-        # Clear of what's beside it: a little further from the axle, or a little thinner. If it can't be, there's a pocket for it.
-        for away, thin, pocket in ((0, 1, 0), (0.01, 1, 0), (0.02, 1, 0), (0.03, 1, 0), (0.02, 0.94, 0), (0.03, 0.94, 0), (0.04, 0.94, 0), (0.03, 0.88, 0), (0.05, 0.88, 0), (0.0, 0.82, 0), (0.05, 0.82, 0), (0.0, 0.76, 0), (0.04, 0.76, 0), (0.0, 0.7, 0), (0.05, 0.7, 0), (0.0, 0.63, 0), (0.02, 0.9, 1)):
+        # Clear of what's beside it: a little further from the axle, or a little thinner, or shorter. If it can't be, there's a pocket for it.
+        thinner = ((0, 1), (0.01, 1), (0.02, 1), (0.03, 1), (0.02, 0.94), (0.03, 0.94), (0.04, 0.94), (0.03, 0.88), (0.05, 0.88), (0.0, 0.82), (0.05, 0.82))
+        for away, thin, rim, pocket in (*((q, t, 0.6, 0) for q, t in thinner), *((q, t, 0.98, 0) for q, t in thinner), (0.0, 0.7, 0.98, 0), (0.05, 0.7, 0.98, 0), (0.02, 0.9, 0.6, 1)):
             x, R = want + (math.copysign(away, want - axle) if abs(want - axle) > 0.02 else 0.0), s["r"] * thin
-            ring = [(R * 0.6 * math.cos(t), R * 0.6 * math.sin(t)) for t in (k / 8 * math.tau for k in range(8))]
-            under, over = self.b.gap(x, y, lo, hi, (0.05, self.deck), self.firm, ring)
+            ring = lambda far: [(R * far * math.cos(t), R * far * math.sin(t)) for t in (k / 12 * math.tau for k in range(12))]
+            under, over = self.b.gap(x, y, lo, hi, (0.05, self.deck), self.firm, [*ring(0.6), *(ring(rim) if rim > 0.6 else [])])
             a = lo if under is None or lo - under > 0.08 else under
             b = self.deck if over is None and self.deck - hi < 0.2 else hi if over is None or over - hi > 0.08 else over
             if pocket and b - a < 0.08:
                 a, b = lo, hi
-            if b - a < 0.05:
+            if b - a < (0.05 if rim < 0.9 else 0.07):
                 continue
             trial = turned("trial", (x, y, a + 0.01), (x, y, b - 0.01), [(0, R), (b - a - 0.02, R)], self.paint)
             hit = self.b.meets(Shape(trial))
@@ -320,6 +321,13 @@ class Making:
                 break
         if b - a < 0.05:
             return
+        # What's over it or under it may be hollow: a block fills that, between its faces.
+        for at, faces, up in ((b, (self.z0, self.z1), True), (a, (self.a0, self.a1), False)):
+            ends = [e for dx, dy in ((0, 0), *ring(0.5)) for lo_, hi_ in self.b.column(x + dx, y + dy, self.firm) for e in ([lo_] if up else [hi_]) if -0.001 < (e - at if up else at - e) < 0.07]
+            y0, y1 = max(faces[0] + 0.015, y - R * 0.8), min(faces[1] - 0.015, y + R * 0.8)
+            if ends and max(abs(e - at) for e in ends) > 0.005 and y1 - y0 > 0.03:
+                z0, z1 = sorted((at + (-0.004 if up else 0.004), (max(ends) + 0.002) if up else (min(ends) - 0.002)))
+                self.b.put(box("spring seat", x - R * 0.55, x + R * 0.55, y0, y1, z0, z1, self.paint, bevel=0))
         seat = min(0.012, (b - a) / 8)
         for z0, z1 in ((a - 0.03 if under is None else min(a, under) - 0.001, a + seat), (b - seat, b + 0.03 if over is None else max(b, over) + 0.001)):
             z1 = min(z1, self.deck)
@@ -385,7 +393,7 @@ class Making:
         if parts and y > 0.3 and self.seat - foot > 0.05:
             parts.append(box("bolster", -x, x, -y, y, foot, self.seat + 0.002, p.under, bevel=0))
         if self.deck - self.seat > 0.006:
-            parts.append(box("bolster", -x, x, -wide, wide, self.seat, self.deck - 0.0015, p.under, bevel=0))
+            parts.append(box("bolster", -x, x, -wide, wide, self.seat, self.deck - 0.0004, p.under, bevel=0))
         if parts:
             self.b.put(weld("bolster", parts))
 
@@ -396,7 +404,9 @@ class Making:
         for d in self.shape.get("dampers") or []:
             for m in (1, -1) if d.get("both") else (1,):
                 (x0, y0), (x1, y1) = d["from"], d["to"]
-                ends = [Vector((m * x * self.kx, d["z"], min(self.deck - d["r"], self.up(y)))) for x, y in ((x0, y0), (x1, y1))]
+                # Under the body, or the well in it if it's that far in.
+                top = FLOOR - JOINT if self.over and d["z"] + d["r"] > well(self.floor) - 0.02 else self.deck
+                ends = [Vector((m * x * self.kx, d["z"], min(top - d["r"], self.up(y)))) for x, y in ((x0, y0), (x1, y1))]
                 if (ends[1] - ends[0]).length < 4 * d["r"]:
                     continue
                 for out in range(14):
@@ -503,14 +513,13 @@ class Making:
         turn = lambda pts: [(way * q, w) for q, w in pts]
         if end - x < 0.75 and x < at:
             # Bolted to the frame's side, ahead of the wheel, and hung from there over the rail.
-            face, inner = (self.z1 + 0.0006, self.z1 + 0.03) if self.inside else (self.z0 - 0.03, self.z0 - 0.0006)
-            parts = [box("lifeguard", *across(at, end + 0.22), face, inner, z - 0.05, z + 0.05, p.frame, bevel=0)]
-            parts.append(box("lifeguard", *across(at, at + 0.08), min(0.7, face), max(0.76, inner - 0.002), z - 0.048, z + 0.048, p.frame, bevel=0))
-            parts.append(plate("lifeguard", turn([(x - 0.05, 0.1), (x + 0.03, 0.1), (at + 0.079, z - 0.047), (at + 0.079, z + 0.047), (at + 0.001, z + 0.047), (at - 0.02, z - 0.03)]), 0.7, 0.76, p.frame, radius=0.02, bevel=0.005))
-            self.b.put(weld("lifeguard", parts))
+            near, far = (self.z1 + 0.0006, self.z1 + 0.03) if self.inside else (self.z0 - 0.03, self.z0 - 0.0006)
+            self.b.put(box("lifeguard", *across(at, end + 0.22), near, far, z - 0.05, z + 0.05, p.frame, bevel=0))
+            self.b.put(box("lifeguard", *across(at, at + 0.08), *((far + 0.0005, 0.76) if self.inside else (0.7, near - 0.0005)), z - 0.048, z + 0.048, p.frame, bevel=0))
+            self.b.put(plate("lifeguard", turn([(x - 0.05, 0.1), (x + 0.03, 0.1), (at + 0.079, z - 0.0485), (at + 0.001, z - 0.0485)]), 0.7, 0.76, p.frame, radius=0.0, bevel=0))
         else:
             top = FLOOR - JOINT
-            self.b.put(plate("lifeguard", turn([(x - 0.05, 0.1), (x + 0.03, 0.1), (x + 0.14, r + 0.1), (x + 0.2, top), (x + 0.04, top), (x + 0.02, r + 0.12)]), 0.7, 0.76, p.under, radius=0.02, bevel=0.005))
+            self.b.put(plate("lifeguard", turn([(x - 0.05, 0.1), (x + 0.03, 0.1), (x + 0.14, r + 0.1), (x + 0.2, top), (x + 0.04, top), (x + 0.02, r + 0.12)]), 0.7, 0.76, p.under, radius=0.02, bevel=0))
 
     def hold(self):
         """Gives a bracket to what nothing holds: neither the frame nor the body over it."""
