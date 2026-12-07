@@ -36,9 +36,72 @@ def lit():
     return emissive("lit strip", (0.93, 0.96, 1.0, 1), 1.1)
 
 
+def arcs(line, deep=0.0):
+    """A closed outline whose curves are drawn in too few steps, with more of them, where they'd look like corners or (on something `deep`) like flats: three or more sides in a row that are about as long as each other and turn about as much are taken for an arc."""
+    P = np.array([q[:2] for q in line], float)
+    n, plain = len(P), [tuple(q) for q in line]
+    way = np.roll(P, -1, 0) - P
+    long = np.hypot(*way.T)
+    if n < 5 or long.min() < 1e-7:
+        return plain
+    a, b = np.roll(way, 1, 0), way
+    # How much it turns at each place, from the side before it to the side after.
+    turn = np.arctan2(a[:, 0] * b[:, 1] - a[:, 1] * b[:, 0], (a * b).sum(1))
+    alike = lambda p, q: max(p, q) < 1.35 * min(p, q)
+    # A side that would look like a corner (kit/check.py `_jagged`).
+    ends = [(abs(turn[k]), abs(turn[(k + 1) % n])) for k in range(n)]
+    corner = [turn[k] * turn[(k + 1) % n] > 0 and 0.11 < min(q) and max(q) < 0.87 and max(q) < 2.1 * min(q) and long[k] * sum(q) / 16 > 0.0023 for k, q in enumerate(ends)]
+    joins = [0.045 < abs(turn[k]) < 0.9 and alike(long[k - 1], long[k]) for k in range(n)]
+    start = next((k for k in range(n) if not joins[k]), 0)
+    out, at, k = [], start, start
+    while k < start + n:
+        m = k
+        while m < k + n - 1 and joins[(m + 1) % n] and (m == k or np.sign(turn[(m + 1) % n]) == np.sign(turn[(k + 1) % n]) and alike(abs(turn[(m + 1) % n]), abs(turn[(k + 1) % n]))):
+            m += 1
+        pts = P[[j % n for j in range(k, m + 2)]]
+        sharp = any(corner[j % n] for j in range(k - 1, m + 2))
+        flat = deep * max(long[j % n] for j in range(k, m + 1)) > 0.001
+        centre, r, off = circle(pts) if m - k >= 2 and (sharp or flat) else (None, 0, 1)
+        if off < 0.02 * r + 0.0003 and r < 12:
+            out += [tuple(P[j % n]) for j in range(at, k)] + [tuple(pts[0])]
+            first, last = (math.atan2(*(q - centre)[::-1]) for q in (pts[0], pts[-1]))
+            # Round the way that it turns, and all the way round if that's all there is of it.
+            ahead = turn[[(j + 1) % n for j in range(k, m)]].sum() > 0
+            sweep = math.tau * (1 if ahead else -1) if m - k == n - 1 else (last - first) % math.tau if ahead else -((first - last) % math.tau)
+            steps = max(len(pts) - 1, math.ceil(abs(sweep) / math.radians(2.4 if flat else 5)))
+            out += [tuple(centre + r * np.array([math.cos(q), math.sin(q)])) for q in (first + sweep * i / steps for i in range(1, steps))]
+            at = m + 1
+        k = m + 1
+    out = out + [tuple(P[j % n]) for j in range(at, start + n)] if out else plain
+    return out if simple(out) else plain
+
+
+def simple(line):
+    """Whether a closed outline doesn't cross itself."""
+    P = np.array(line)
+    n = len(P)
+    a, d = P, np.roll(P, -1, 0) - P
+    i, j = np.triu_indices(n, 2)
+    keep = (i > 0) | (j < n - 1)
+    i, j = i[keep], j[keep]
+    cross = lambda p, q: p[:, 0] * q[:, 1] - p[:, 1] * q[:, 0]
+    denom = cross(d[i], d[j])
+    with np.errstate(divide="ignore", invalid="ignore"):
+        t, u = cross(a[j] - a[i], d[j]) / denom, cross(a[j] - a[i], d[i]) / denom
+    return not ((np.abs(denom) > 1e-14) & (t > 1e-6) & (t < 1 - 1e-6) & (u > 1e-6) & (u < 1 - 1e-6)).any()
+
+
+def circle(pts):
+    """The circle nearest to some places, its middle and how big it is, and how far from it the furthest of them is."""
+    sol, *_ = np.linalg.lstsq(np.column_stack([pts, np.ones(len(pts))]), -(pts**2).sum(1), rcond=None)
+    centre = -sol[:2] / 2
+    r = math.sqrt(max(1e-12, centre @ centre - sol[2]))
+    return centre, r, np.abs(np.hypot(*(pts - centre).T) - r).max()
+
+
 def prism(name, pts, axis, a, b, mat, radius=0.0, ease=0.0):
     """An outline carried along one axis (model/types.ts Part, `prism`), its axes the class data's own: x, y up, z across."""
-    line = rounded_line(pts, radius) if radius else [tuple(q) for q in pts]
+    line = rounded_line(pts, radius) if radius else arcs(pts, abs(b - a))
     at = {"x": lambda q, t: (t, q[0], q[1]), "y": lambda q, t: (q[0], q[1], t), "z": lambda q, t: (q[0], t, q[1])}[axis]
     make = lambda by: carried(name, [[at(q, t) for q in line] for t in (a, b)], mat, by)
     return tidy(ease, lambda: make(ease), lambda: forms.plate(name, line, a, b, mat, radius=ease, bevel=ease, axis={"x": "x", "y": "z", "z": "y"}[axis]), lambda: make(0.0))
@@ -180,15 +243,17 @@ def _as_was(obj, me):
 
 def sheet(name, pts, side, out, mat, radius=0.0, columns=14):
     """A panel lying on the car's skin (model/types.ts Part, `sheet`), in rows up it, each from edge to edge."""
-    line = rounded_line(pts, radius) if radius else [tuple(q) for q in pts]
+    line = rounded_line(pts, radius) if radius else arcs(pts)
     rows = [[(a + (b - a) * k / columns, y) for k in range(columns + 1)] for a, b, y in rows_of(line, 0.04)]
     return plate(name, lambda _: rows, on_skin(side), -out, -CLEAR, mat)
 
 
 def looped(name, path, radius, mat, sides=20):
-    """A rod that comes round to where it started, as a gasket round a window does."""
-    # Twice as many places as it's given by, or its corners show.
-    pts = smoothed([tuple(q) for q in path[:-1]], set(), 2)
+    """A rod that comes round to where it started, as a gasket round a window does, or a frame."""
+    pts = [Vector(q) for q in path[:-1]]
+    turns = [(c - a).angle(b - c, 0.0) for a, c, b in zip(pts[-1:] + pts[:-1], pts, pts[1:] + pts[:1])]
+    # A frame's corners are bent round, as a bar's are, and a gasket's curve has twice as many places as it's given by, or its corners show.
+    pts = round_corners(pts, 2.5 * radius) if max(turns) > 0.6 else smoothed([tuple(q) for q in path[:-1]], set(), 2)
     faces = sum((a.cross(b) for a, b in zip(pts, pts[1:] + pts[:1])), Vector()).normalized()
     loops = []
     for before, at, after in zip(pts[-1:] + pts[:-1], pts, pts[1:] + pts[:1]):
@@ -197,6 +262,24 @@ def looped(name, path, radius, mat, sides=20):
         up = along.cross(out)
         loops.append([at + (out * math.cos(t) + up * math.sin(t)) * radius for t in (math.tau * k / sides for k in range(sides))])
     return ring(name, loops, mat)
+
+
+def round_corners(pts, radius, step=15.0):
+    """A closed line of places in space with each of its corners bent round."""
+    out = []
+    for a, c, b in zip(pts[-1:] + pts[:-1], pts, pts[1:] + pts[:1]):
+        back, on = a - c, b - c
+        turn = math.pi - back.angle(on)
+        if math.degrees(turn) < 3:
+            out.append(c)
+            continue
+        d = min(radius * math.tan(turn / 2), back.length * 0.45, on.length * 0.45)
+        back, on = back.normalized(), on.normalized()
+        middle = c + (back + on).normalized() * math.hypot(d, d / math.tan(turn / 2))
+        s, e = c + back * d - middle, c + on * d - middle
+        n = max(2, math.ceil(math.degrees(turn) / step))
+        out += [middle + s.slerp(e, k / n).normalized() * s.length for k in range(n + 1)]
+    return out
 
 
 def smoothed(line, corners, n):
@@ -428,17 +511,25 @@ def build(p):
     before = {obj: obj.data.copy() for obj in made}
     made = alike(repaired(fitted.fit(made, there), there, before))
     # The body makes room for what's let into it, cut again from when it was whole: once cut, it isn't always closed, and a second cut can then leave hardly anything of it.
+    built, again = train(), set()
     for k, (shell, body) in enumerate(zip(shells, bodies)):
         let_in = [s.swollen(f"let in {s.obj.name}", material=p.rubber) for s in fitted.solids(made) if s.closed and s.meets(body)]
         if let_in:
+            again.add(shell)
             cuts = bpy.data.collections[f"cuts{k}"]
             for obj in let_in:
                 cuts.objects.link(obj)
             shell.data = WHOLE[shell.name]
             cut_out(shell, cuts, p.body)
     bpy.context.view_layer.update()
+    # What's let into it is held by it as it is now, not as it was: otherwise what's in it is given a bracket, which sticks out of its side.
+    for i, (own, fat) in enumerate(built.bodies):
+        if own.obj in again:
+            own = Shape(own.obj)
+            own._piece = np.zeros(len(own.v), np.int64)
+            built.bodies[i] = (own, fat)
     # And what nothing holds is given a bracket, to what else there is.
-    built, seen = train(), {s.obj for s in train().shapes}
+    seen = {s.obj for s in built.shapes}
     for obj in [o for o in there if o.name in bpy.context.scene.objects and o.type == "MESH" and not o.hide_render and o not in seen] + made:
         built.add(obj)
     stays = built.hold((), p.under, name="part bracket", only=set(made))
