@@ -132,6 +132,34 @@ fractions of the bodyside height; shapes on the leading car are metres
 from the nose tip. Add the operator to `liveries/index.ts` and its classes'
 `operators` in `classes/fleet.ts`, and record the photos you worked from.
 
+## America's trains
+
+They're built as London's are: `tube` in `classes/tube.ts` makes one from the
+`model` in its spec.json (a `TubeSpec`), and that file has its `livery` too
+(`worn` in `liveries/america.ts`). Copy from `R160` (a subway car), `LRV4` (a
+tram), `M7` (a commuter train) or `CALIFORNIA` (a cable car).
+
+- An operator's code is longer than two letters, because Britain's have two:
+  `NYCT`, `MBTA`, `MUNI`.
+- No train carries its agency's logo, or its line's symbol: leave those places
+  plain. Street names and destinations are fine.
+
+These came with them, and any class can use them (`model/types.ts` has each):
+
+- `cab.cutaways`: what's cut out of a car right across it, as round a tram's
+  bogies or all of a cable car's open ends; `floor`: how high the floor is over
+  the bogies then;
+- `cab.cabAt`: another cab like the first, at a car's rear or on the tram
+  coupled behind;
+- `flutes`: sides or a roof of steel pressed into ribs; `steel` in a livery:
+  the colours that are bare stainless steel, not paint;
+- `form.plans`: the front's plan where it isn't the same at every height;
+- a part that's a `hull` is the solid stretched round some points. A part's
+  colour can be `matte:` and a hex, for a roof that doesn't shine, or `clear`,
+  for glass one sees through;
+- `sign` in a piece of branding: it's on a sign that stands off the side;
+- `gauge` in a bogie's file: rails that aren't 1.435 m apart.
+
 ## Bogies and couplers
 
 `model/gear.ts` holds the types that look different from a platform
@@ -273,7 +301,7 @@ source in `trace` (the 800 is the worked example: `classes/800/spec.json`
 - No published artwork (a class's own lettering, "First class", an old
   wordmark)? Draw it: shapes of your own with the photograph beside you, and
   letters as outlines of a typeface under the SIL Open Font License (Inter,
-  as Blender ships it, or STIX Two). Nothing is traced off a photograph's
+  as Blender ships it, STIX Two, or Cinzel). Nothing is traced off a photograph's
   pixels. Say in `logos/SOURCES.md` how it was made.
 - The check (`pipeline/branding.ts`) fails a missing file, and a side logo
   that reaches onto the nose's corner or a car end, off the bodyside, or

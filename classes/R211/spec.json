@@ -2663,8 +2663,7 @@
      "from": 0.0,
      "to": 0.66,
      "color": "#8A857F",
-     "bevel": 0.01,
-     "sides": "across"
+     "bevel": 0.01
     },
     {
      "prism": [
@@ -2689,8 +2688,7 @@
      "from": 0.0,
      "to": 0.66,
      "color": "#8A857F",
-     "bevel": 0.01,
-     "sides": "across"
+     "bevel": 0.01
     },
     {
      "rod": [
@@ -3666,8 +3664,7 @@
      "from": 0.0,
      "to": 0.66,
      "color": "#8A857F",
-     "bevel": 0.01,
-     "sides": "across"
+     "bevel": 0.01
     },
     {
      "prism": [
@@ -3692,8 +3689,7 @@
      "from": 0.0,
      "to": 0.66,
      "color": "#8A857F",
-     "bevel": 0.01,
-     "sides": "across"
+     "bevel": 0.01
     },
     {
      "box": [

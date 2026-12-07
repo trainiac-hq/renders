@@ -1,10 +1,11 @@
 # Trainiac renders
 
-3D renders of British passenger trains, each class in each operator's
-livery, for the [Trainiac](https://traini.ac) app. Every train is built
-procedurally from data — a class's dimensions, nose, windows and doors, an
-operator's livery — and rendered in Blender, so adding a class or a livery
-is adding data, not modelling by hand.
+3D renders of passenger trains in Great Britain, the San Francisco Bay Area,
+New York and Boston, each class in each operator's livery, for the
+[Trainiac](https://traini.ac) app. Every train is built procedurally from
+data — a class's dimensions, nose, windows and doors, an operator's livery —
+and rendered in Blender, so adding a class or a livery is adding data, not
+modelling by hand.
 
 ## What's here
 
@@ -18,7 +19,8 @@ classes/        the trains
   sprinter.ts, electrostar.ts, hitachi.ts, ...  the classes, a file a family
   fleet.ts      class number -> geometry, and the operators running it
   generic/      the plain unit that stands for a train whose class isn't known
-liveries/       one file per operator (ATOC code), shared.ts for what they share
+liveries/       one file per British operator (ATOC code), america.ts for America's,
+                shared.ts for what they share
 logos/          operators' logos and wordmarks as SVGs, laid on as the trains carry them
 model/          the data's types (types.ts), curve and shape helpers
 resolve.ts      which geometry and livery a class and operator get; what's rendered
@@ -49,7 +51,8 @@ bun scripts/contact-sheet.ts                   # out/contact-sheet-hero.png
 ```
 
 A train's name is `<class>-<operator>` (`390-VT`), `generic-<operator>` for
-an unknown class, or `generic-none`. Views: `hero` (the cab car and the start
+an unknown class, or `generic-none`. A British operator's code is two letters,
+and an American one's is longer (`R160-NYCT`). Views: `hero` (the cab car and the start
 of the next, as seen from a platform), `plate` (the cab end), and for checking
 `close`, `corner`, `side`, `face`, `top`. `--threads N` (or
 `BLENDER_THREADS`) caps Blender's CPU threads; `TRAIN_SAMPLES` (default 64),

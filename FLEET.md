@@ -372,3 +372,34 @@ pair only when no plausible logged journey could reference it (e.g. 456 SW, gone
 Each class x operator renders the livery most units carry today; on a near tie, the newer
 scheme. 220 XC: maroon and silver (2026 photos: 11 units vs 7 refreshed red; red kept as
 `liveries.XC-red` in classes/220/spec.json). 221 XC: maroon and silver (none refreshed in photos).
+
+## America, December 2026
+
+What runs where on 6 December 2026, from Wikipedia's articles on each class and line as they were
+that day. New York's is from [its table of what each line has](https://en.wikipedia.org/wiki/Template:NYCS_const),
+which cites the MTA. "Shared" means that the line has other classes too.
+
+| Railway | Code | Class | Where |
+| --- | --- | --- | --- |
+| New York's subway | NYCT | R62 | the 3 |
+| | | R62A | the 1, the 6 and the 42nd Street shuttle |
+| | | R68 | the Franklin Avenue shuttle; shared on the B, D, N, Q and W |
+| | | R142 | the 2 and 5; shared on the 4 |
+| | | R142A | shared on the 4 |
+| | | R160 | the E, F and R; shared on the J, L, M, Q and Z |
+| | | R188 | the 7 |
+| | | R211 | the G; shared on the A, B, C and D |
+| | | R211S | the Staten Island Railway |
+| Metro-North | MNR | M8 | the New Haven and New Canaan lines |
+| | | M7A | shared on the Hudson and Harlem lines |
+| Long Island Rail Road | LIRR | M7, M9 | shared everywhere |
+| Boston's subway | MBTA | 1400 | the Orange Line |
+| | | 0700 | the Blue Line |
+| | | 1700, 1800, 1900 | shared on the Red Line |
+| | | TYPE7, TYPE8, TYPE9 | shared on the Green Line |
+| Boston's commuter rail | MBTA | CTC4, CTC5 | the cab cars of every line |
+| San Francisco's Muni | MUNI | LRV4 | the J, K, L, M, N and T |
+| | | CALIFORNIA, POWELLHYDE, POWELLMASON | the cable cars |
+| SMART | SMART | DMU | all of it |
+| VTA light rail | VTA | 900 | all of it |
+| Capitol Corridor | CCJPA | CALCAR | all of it, at the end that isn't the locomotive |

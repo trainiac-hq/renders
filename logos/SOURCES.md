@@ -77,6 +77,8 @@ London's are left off by `TFL_MARKS` in `liveries/tfl.ts`.
 | AW-67-DB.svg | the DB badge on the 67's side: its frame drawn by us, its letters Inter | Inter outlines |
 | AW-67025.svg, CH-68022.svg, CS-73967.svg, CS-92014.svg, GR-91127.svg, SR-43012.svg | the locomotives' numbers | Inter outlines |
 | AW-metro.svg | the three red chevrons and Metro as the 398's and 756's sides carry them | drawn by us |
+| CABLE-*.svg | what is painted on San Francisco's cable cars: street names, signs, numbers | drawn by us, in outlines of Cinzel and Overlock (SIL Open Font License 1.1) |
+| CALCAR-*.svg | the California Cars' numbers | Cinzel outlines |
 | CT-308.svg, CT-308-grey.svg | the KISS's unit number, in the cab-side white and the far-end grey | Inter outlines |
 | CT-dest.svg | the KISS's LED sign ("622 TAMIEN", as photographed on 330), a 5x7 dot matrix | drawn by us |
 | CT-lamps.svg | the two lamps in the black over the KISS's sign | drawn by us |
@@ -99,6 +101,7 @@ London's are left off by `TFL_MARKS` in `liveries/tfl.ts`.
 | IL-front.svg, IL-line.svg | Island Line's name and arrow, in two lines on the 484's front and on one line on its side | drawn by us |
 | LD.svg | lumo as on the 803 and 222 | drawn by us |
 | LD-222605.svg | "222 605" as 222605 carries it on its skirt | Inter outlines |
+| LIRR-*.svg, MNR-*.svg | the car numbers of the Long Island Rail Road and Metro-North | Inter outlines |
 | LM-bletchley.svg, LM-marston.svg | "Bedford-Bletchley" and "Marston Vale" as 150139 carries them | Inter outlines |
 | LM-northwestern.svg | London Northwestern Railway's mark as the 350 carries it: the W drawn by us, three lines of lettering | Inter outlines |
 | LM-W.svg | the W alone | drawn by us |
@@ -106,12 +109,14 @@ London's are left off by `TFL_MARKS` in `liveries/tfl.ts`.
 | LT-no-*.svg | the Underground's car numbers, their figures after those on car 205 | drawn by us |
 | LT-line-*.svg | lines' names as their trains carry them (the Jubilee's plate, the Victoria's strip, the Bakerloo's board) | drawn by us |
 | LT-dest-*.svg, LT-set-*.svg | destinations and set numbers in dots, each line as tall, as wide and as thick as on photographs of its train; the Bakerloo's destination in letters | drawn by us |
+| MBTA-*.svg | the car numbers of Boston's trains, some on a plate drawn by us | Inter outlines |
 | ME-bike.svg | the bicycle sign on the 777 | drawn by us |
 | MUNI-dest.svg, MUNI-do-not-pass.svg, MUNI-door.svg | the LRV4's destination in dots, the warning over its bumper, and the shapes on its doors' glass | drawn by us, the warning in Inter outlines |
 | MUNI-2138B.svg | 2138's number over its windscreen | Inter outlines |
 | NYCT-*.svg | the number plates of New York's subway cars | Inter outlines on a plate drawn by us |
 | SE-city-beam.svg | CITY BEAM and its skyline as the 707 carries them | drawn by us |
 | SE-javelin.svg, SE-runner.svg | the 395's Javelin lettering and athlete | drawn by us |
+| SMART-*.svg | the car numbers of SMART's trains | Inter outlines |
 | SN-first.svg | "First class" as the 377 and 171 carry it | Inter outlines |
 | SR-inter7city.svg | the Inter7City lettering, its dotted 7 drawn by us | Inter outlines |
 | SR-skyline.svg | the skyline on the near side of an Inter7City power car (castle, horseman on his rock, tower, crane, arch), drawn beside [43147 ScotRail Inter 7 Cities HST Set at Perth.jpg](https://commons.wikimedia.org/wiki/File:43147_ScotRail_Inter_7_Cities_HST_Set_at_Perth.jpg) (kitmasterbloke) | drawn by us |
@@ -125,4 +130,5 @@ London's are left off by `TFL_MARKS` in `liveries/tfl.ts`.
 | TM-dest-*.svg, TM-side-*.svg | the trams' destinations in dots, likewise | drawn by us |
 | US-flag.svg | the flag on New York's subway cars | drawn by us |
 | VT-1.svg | the 1 in its ring by Avanti's first class windows | drawn by us |
+| VTA-*.svg | the car numbers of VTA's light rail | Inter outlines |
 | XC-web.svg | crosscountrytrains.co.uk | Inter outlines |
