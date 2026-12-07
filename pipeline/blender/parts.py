@@ -4,7 +4,6 @@ cab's face."""
 
 import functools
 import math
-import os
 
 import bpy
 import numpy as np

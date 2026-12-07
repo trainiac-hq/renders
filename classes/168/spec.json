@@ -889,7 +889,11 @@
      3.78,
      1
     ]
-   ]
+   ],
+   "coupler": {
+    "x": 0.3,
+    "y": 0.8
+   }
   },
   "form": {
    "width": 2.7,
@@ -1273,6 +1277,21 @@
      ],
      "color": "#E2E5E2",
      "what": "top light"
+    }
+   ],
+   "recesses": [
+    {
+     "m": [
+      -0.48,
+      0.48
+     ],
+     "y": [
+      0.4,
+      0.995
+     ],
+     "r": 0.03,
+     "depth": 0.45,
+     "what": "the opening between the boxes that the coupler stands in"
     }
    ]
   },
