@@ -99,7 +99,7 @@ export type TubeSpec = {
   cab: CarSpec;
   next: CarSpec;
   more?: CarSpec[];
-  nose: { profile: Pt[]; coupler?: { x: number; y: number } };
+  nose: { profile: Pt[]; coupler?: { x: number; y: number }; /** The cab's side windows lie on the nose, which draws in as far back as they reach. */ glazingOnNose?: true };
   form: Form;
   face: FaceSpec;
 };
@@ -210,6 +210,7 @@ export function tube(m: TubeSpec, family: ClassArt['family']): ClassArt {
       profile: m.nose.profile,
       ...(m.nose.coupler ? { coupler: m.nose.coupler } : {}),
       ...(m.cab.glazing ? { glazing: m.cab.glazing.map((g) => g.map(toPt)) } : {}),
+      ...(m.nose.glazingOnNose ? { glazingOnNose: true } : {}),
     },
     heights: { ...m.heights, window: [m.heights.window[0], m.heights.window[1]] },
     ...(m.windowRadius !== undefined ? { windowRadius: m.windowRadius } : {}),

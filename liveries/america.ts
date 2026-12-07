@@ -13,6 +13,7 @@ import specR62 from '../classes/R62/spec.json';
 import specR62A from '../classes/R62A/spec.json';
 import specR68 from '../classes/R68/spec.json';
 import specType7 from '../classes/TYPE7/spec.json';
+import specType8 from '../classes/TYPE8/spec.json';
 import { drawn, type DrawnSpec } from './drawn';
 
 // America's railways, each by letters of its own that no British operator
@@ -35,4 +36,4 @@ export const MUNI: Record<string, Livery> = { LRV4: worn(specLRV4) };
 export const NYCT: Record<string, Livery> = { R62: worn(specR62), R62A: worn(specR62A), R68: worn(specR68), R142: worn(specR142), R142A: worn(specR142A), R160: worn(specR160), R188: worn(specR188), R211: worn(specR211), R211S: worn(specR211S) };
 
 /** The Massachusetts Bay Transportation Authority, in Boston. */
-export const MBTA: Record<string, Livery> = { '0700': worn(spec0700), 1400: worn(spec1400), 1900: worn(spec1900), TYPE7: worn(specType7) };
+export const MBTA: Record<string, Livery> = { '0700': worn(spec0700), 1400: worn(spec1400), 1900: worn(spec1900), TYPE7: worn(specType7), TYPE8: worn(specType8) };

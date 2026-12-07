@@ -14,6 +14,7 @@ import specR62 from './R62/spec.json';
 import specR62A from './R62A/spec.json';
 import specR68 from './R68/spec.json';
 import specType7 from './TYPE7/spec.json';
+import specType8 from './TYPE8/spec.json';
 
 // The trains of San Francisco, New York and Boston. Each is built from its
 // measured spec (classes/<code>/spec.json) as London's are (tube.ts).
@@ -39,3 +40,4 @@ export const class0700 = from(spec0700);
 export const class1400 = from(spec1400);
 export const class1900 = from(spec1900);
 export const classType7 = from(specType7);
+export const classType8 = from(specType8);

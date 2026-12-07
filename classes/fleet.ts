@@ -139,6 +139,7 @@ export const fleet: Record<string, ClassArt> = {
   1400: runs(america.class1400, ['MBTA']),
   1900: runs(america.class1900, ['MBTA']),
   TYPE7: runs(america.classType7, ['MBTA']),
+  TYPE8: runs(america.classType8, ['MBTA']),
   // London's own railways, by the names their stock goes by: the Underground's (LT).
   1972: runs(tube.class1972, ['LT']),
   1973: runs(tube.class1973, ['LT']),

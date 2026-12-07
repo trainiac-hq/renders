@@ -5,6 +5,7 @@ cab's face."""
 import functools
 import math
 
+import bmesh
 import bpy
 from mathutils import Vector
 from mathutils.bvhtree import BVHTree
@@ -70,6 +71,27 @@ def solid(name, pts, axis, a, b, mat, radius=0.0, bevel=0.0):
     return obj
 
 
+def stretched(name, pts, mat, bevel=0.0):
+    """The solid stretched round some points (model/types.ts Part, `hull`)."""
+    bm = bmesh.new()
+    for q in pts:
+        bm.verts.new(q)
+    got = bmesh.ops.convex_hull(bm, input=bm.verts)
+    inside = {v for v in got["geom_interior"] if isinstance(v, bmesh.types.BMVert)}
+    bmesh.ops.delete(bm, geom=list(inside), context="VERTS")
+    bmesh.ops.dissolve_limit(bm, angle_limit=math.radians(0.5), verts=bm.verts, edges=bm.edges)
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    me = bpy.data.meshes.new(name)
+    bm.to_mesh(me)
+    bm.free()
+    me.materials.append(mat)
+    obj = link(bpy.data.objects.new(name, me))
+    if bevel:
+        mod = obj.modifiers.new("bevel", "BEVEL")
+        mod.width, mod.segments, mod.limit_method, mod.angle_limit, mod.harden_normals = bevel, 2, "ANGLE", math.radians(20), True
+    return obj
+
+
 @functools.cache
 def skin(car):
     """A car's shell, for laying things on."""
@@ -113,6 +135,8 @@ def fittings(p):
                 x0, x1, y0, y1, z0, z1 = part["box"]
                 lo, hi = (-z1, z1) if s == 0 else sorted((s * z0, s * z1))
                 box(f"part{k}", x0, x1, lo, hi, y0, y1, mat, bevel=part.get("bevel", 0.012))
+            elif "hull" in part:
+                stretched(f"part{k}", [(x, (s or 1) * z, y) for x, y, z in part["hull"]], mat, part.get("bevel", 0.0))
             elif "prism" in part:
                 # Mirrored across where it's on the far side: in its outline, or in its ends when it runs across.
                 g = s or 1
