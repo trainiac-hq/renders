@@ -53,29 +53,29 @@ class Built:
                 out.append(other)
         return out
 
-    def put(self, obj, leave=(), clear=0.0, whole=None):
-        """Puts a part in place, without what of it is inside others, or not so far `clear` of them: `whole` is what's cut from those that come after, if that isn't what it is. Gives it back, or nothing if that's all of it."""
+    def put(self, obj, leave=(), clear=0.0, whole=None, small=False):
+        """Puts a part in place, without what of it is inside others, or not so far `clear` of them: `whole` is what's cut from those that come after, if that isn't what it is; `small` if it's a bracket, and what's left of it may be too. Gives it back, or nothing if that's all of it."""
         shape = Shape(obj)
         hit = self.meets(shape, leave)
         body = [fat for _, fat in self.bodies if shape.near(fat) and (shape.tree.overlap(fat.tree) or fat.holds(shape.v[shape.f[0]].mean(0)))]
         if hit:
-            obj = swept(fit(obj, *(h.whole for h in hit), clear=clear))
+            obj = swept(fit(obj, *(h.whole for h in hit), clear=clear), small)
         if body and obj:
             # As it was, for what's cut to it: its face on the body is where theirs will be.
             whole = whole or bpy.data.objects.new("whole", baked(obj))
-            obj = self._off(obj, body)
+            obj = self._off(obj, body, small)
         if obj:
             self.add(obj)
             self.shapes[-1].whole = whole or obj
         return obj
 
-    def _off(self, obj, body):
+    def _off(self, obj, body, small=False):
         """Cuts a part to end at the body: a little further off it, or off what it was before anything was cut out of it, where that doesn't come out clean."""
         name, best, least = obj.name.split(".")[0], None, None
         own = [o for o, fat in self.bodies if fat in body]
         for clear in (0.0, 0.0012, 0.003, 0.006):
             for kind in ("obj", "whole"):
-                made = swept(fit(link(obj.copy()), *(getattr(fat, kind) for fat in body), clear=clear))
+                made = swept(fit(link(obj.copy()), *(getattr(fat, kind) for fat in body), clear=clear), small)
                 s = made and Shape(made)
                 wrong = (faults(made.data), sum(len(s.tree.overlap(o.tree)) for o in own), ragged(s)) if made else ((0, 0), 0, False)
                 if least is None or wrong < least:
@@ -157,18 +157,26 @@ class Built:
         a, b, k = max(rooms, key=lambda r: min(r[1], hi) - max(r[0], lo))
         return (a if k else None), (b if k < len(edges) - 2 else None)
 
-    def hold(self, root, material, reach=0.7, name="bracket", half=False):
-        """Gives a bracket to each part that nothing holds, all the way to the body or one of `root`; with `half`, only on the near side of the middle (y from 0 up), where the far one's a copy of it. Gives back the brackets."""
+    def hold(self, root, material, reach=0.7, name="bracket", half=False, only=None):
+        """Gives a bracket to each part that nothing holds, all the way to the body or one of `root`; with `half`, only on the near side of the middle (y from 0 up), where the far one's a copy of it; `only` those that some of these are among. Gives back the brackets."""
         web, out = Web(self, root), []
         # On the near side, and the same on the far one; then what's left.
         for near in (True, True, True) if half else (True, True, True, False, False, False):
             for lot in web.loose():
+                if only is not None and not any(n[0].obj in only for n in lot):
+                    continue
                 for a, b, node, other in web.ways(lot, reach, near):
                     made = self._brace(name, a, b, node, other, material)
-                    for obj in (made, made and not half and (self.shapes[-1].lo[1] > 0 or self.shapes[-1].hi[1] < 0) and self.put(mirrored(made))):
+                    for obj in (made, made and not half and (self.shapes[-1].lo[1] > 0 or self.shapes[-1].hi[1] < 0) and self.put(mirrored(made), small=True)):
                         if obj:
                             out.append(obj)
                             web.take(next(s for s in self.shapes if s.obj is obj))
+        # One that still doesn't reach isn't one.
+        loose = {n[0].obj for lot in web.loose() for n in lot}
+        for obj in [o for o in out if o in loose]:
+            out.remove(obj)
+            self.shapes = [s for s in self.shapes if s.obj is not obj]
+            bpy.data.objects.remove(obj, do_unlink=True)
         return out
 
 
@@ -198,7 +206,7 @@ class Built:
     def _brace(self, name, a, b, node, other, material):
         """Puts a stay between two parts: thinner, or a little way along, where it would come out ragged."""
         for thin, along in ((1, 0), (0.75, 0), (1, 0.012), (1, -0.012), (0.6, 0.02), (0.6, -0.02), (0.5, 0.0)):
-            made = self.put(_bracket(name, a, b, node, other, material, thin, along))
+            made = self.put(_bracket(name, a, b, node, other, material, thin, along), small=True)
             if made and not ragged(self.shapes[-1]) and not self.flush(self.shapes[-1]) or along == 0 and thin == 0.5:
                 return made
             if made:
@@ -366,8 +374,8 @@ def _fattened(me):
     return me
 
 
-def swept(obj):
-    """A part that's been cut, without its crumbs. Gives back nothing if that's all there is."""
+def swept(obj, small=False):
+    """A part that's been cut, without its crumbs, which are smaller of a `small` one. Gives back nothing if that's all there is."""
     if obj is None:
         return None
     v, f = triangles(obj.data)
@@ -378,7 +386,7 @@ def swept(obj):
         own = f[of == k]
         size, skin = abs(volume(v, own)), np.linalg.norm(np.cross(v[own[:, 1]] - v[own[:, 0]], v[own[:, 2]] - v[own[:, 0]]), axis=1).sum() / 2
         long = np.ptp(v[np.unique(own)], axis=0).max()
-        return size > CRUMB and long > SHORT and 2 * size / skin > THIN
+        return size > CRUMB / (20 if small else 1) and long > SHORT / (8 if small else 1) and 2 * size / skin > THIN
 
     keep = [k for k in np.unique(of) if counts(k)]
     if len(keep) == len(np.unique(of)):
