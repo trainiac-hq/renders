@@ -125,6 +125,8 @@ export const fleet: Record<string, ClassArt> = {
   // San Francisco Muni's light rail.
   LRV4: runs(america.classLRV4, ['MUNI']),
   // The New York subway's.
+  R62: runs(america.classR62, ['NYCT']),
+  R62A: runs(america.classR62A, ['NYCT']),
   R142: runs(america.classR142, ['NYCT']),
   R142A: runs(america.classR142A, ['NYCT']),
   R160: runs(america.classR160, ['NYCT']),

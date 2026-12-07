@@ -1,0 +1,20 @@
+{
+ "classes": ["R62", "R62A"],
+ "trace": "New York City Transit's data sheet of the R62A (https://www.nycsubway.org/img/cars/sheet-r62a.jpg) for its wheels, 34 in, and wheelbase, 6 ft 10 in; its frame by eye from a photograph (https://commons.wikimedia.org/wiki/File:R62A_(1)_train_at_Dyckman_St.jpg)",
+ "wheelbase": 2.083,
+ "wheel": 0.864,
+ "frame": [[0, 0.8], [0.5, 0.8], [0.82, 0.78], [1.1, 0.73], [1.3, 0.64], [1.43, 0.52], [1.5, 0.4], [1.6, 0.38], [1.6, 0.28], [1.44, 0.28], [1.36, 0.38], [1.27, 0.5], [1.12, 0.58], [0.9, 0.62], [0.7, 0.6], [0.5, 0.56], [0, 0.56]],
+ "frameZ": [0.92, 1.05],
+ "axlebox": { "outline": [[-0.17, 0.27], [-0.18, 0.6], [0.18, 0.6], [0.17, 0.27]], "z": [0.93, 1.08], "cover": 0.1, "coverZ": 1.13, "color": "#4A443E" },
+ "springs": [
+  { "kind": "coil", "x": 0.42, "lo": 0.36, "hi": 0.58, "r": 0.085, "z": 1.02, "color": "#A68930" },
+  { "kind": "air", "x": 0, "lo": 0.66, "hi": 0.84, "r": 0.24, "z": 1.0 }
+ ],
+ "boxes": [
+  { "x0": 0.2, "x1": 0.9, "y0": 0.28, "y1": 0.37, "z0": 0.96, "z1": 1.06, "both": true, "color": "#3E3832" },
+  { "x0": -0.2, "x1": 0.2, "y0": 0.2, "y1": 0.5, "z0": 0.85, "z1": 1.04, "color": "#2B2825" }
+ ],
+ "beam": { "to": 0.82, "lo": 0.31, "hi": 0.4, "z": 1.18, "shoe": 0, "color": "#6B5734" },
+ "color": "#322D29",
+ "dirt": 0.4
+}

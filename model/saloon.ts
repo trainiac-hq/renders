@@ -5,6 +5,6 @@
  * windows' sills.
  */
 const YELLOW_POLES = ['345', '378', '484', '710', '1972', '1973', '1992', '1992WC', '1995', '1996', '2009', '2024', 'S7', 'B23', 'LRV4'];
-const STEEL_POLES = ['R142', 'R142A', 'R160', 'R188'];
+const STEEL_POLES = ['R62', 'R62A', 'R142', 'R142A', 'R160', 'R188'];
 
 export const ALONG: ReadonlyMap<string, 'yellow' | 'steel'> = new Map([...YELLOW_POLES.map((code) => [code, 'yellow'] as const), ...STEEL_POLES.map((code) => [code, 'steel'] as const)]);
