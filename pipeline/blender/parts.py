@@ -20,7 +20,9 @@ def material(p, colour):
     named = {"under": p.under, "black": p.black, "rubber": p.rubber, "metal": p.metal, "bright": p.steel_bright, "glass": p.glass, "body": p.body, "steel": p.steel}
     if colour == "lit":
         return lit()
-    return named[colour] if colour in named else p.named(f"paint:{colour}")
+    if colour in named:
+        return named[colour]
+    return p.named(colour if colour.startswith("matte:") else f"paint:{colour}")
 
 
 @functools.cache

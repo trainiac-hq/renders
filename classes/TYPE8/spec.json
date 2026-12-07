@@ -1624,7 +1624,7 @@
        0.86
       ]
      ],
-     "color": "#97958E",
+     "color": "matte:#ABA89F",
      "bevel": 0.012,
      "sides": "across"
     },
@@ -2221,7 +2221,7 @@
        0.86
       ]
      ],
-     "color": "#94928B",
+     "color": "matte:#A5A299",
      "bevel": 0.012,
      "sides": "across"
     },
@@ -2268,7 +2268,7 @@
        0.9014
       ]
      ],
-     "color": "#57432F"
+     "color": "matte:#4A3A2A"
     },
     {
      "hull": [
@@ -2313,7 +2313,7 @@
        0.9014
       ]
      ],
-     "color": "#8D8A83"
+     "color": "matte:#7E7B74"
     },
     {
      "hull": [
@@ -2358,7 +2358,7 @@
        0.9014
       ]
      ],
-     "color": "#8D8A83"
+     "color": "matte:#7E7B74"
     },
     {
      "hull": [
@@ -2403,7 +2403,7 @@
        0.9014
       ]
      ],
-     "color": "#8D8A83"
+     "color": "matte:#7E7B74"
     },
     {
      "hull": [
@@ -2448,7 +2448,7 @@
        0.9014
       ]
      ],
-     "color": "#8D8A83"
+     "color": "matte:#7E7B74"
     },
     {
      "hull": [
@@ -2493,7 +2493,7 @@
        0.9014
       ]
      ],
-     "color": "#8D8A83"
+     "color": "matte:#7E7B74"
     },
     {
      "hull": [
@@ -2538,7 +2538,7 @@
        0.9014
       ]
      ],
-     "color": "#8D8A83"
+     "color": "matte:#7E7B74"
     },
     {
      "hull": [
@@ -2583,7 +2583,7 @@
        0.86
       ]
      ],
-     "color": "#908E88",
+     "color": "matte:#9F9C94",
      "bevel": 0.012,
      "sides": "across"
     },
@@ -2630,7 +2630,7 @@
        0.8983
       ]
      ],
-     "color": "#A9A7A1"
+     "color": "matte:#B7B5AE"
     },
     {
      "rod": [
@@ -5744,7 +5744,7 @@
         0.86
        ]
       ],
-      "color": "#97958E",
+      "color": "matte:#ABA89F",
       "bevel": 0.012,
       "sides": "across"
      },
@@ -6341,7 +6341,7 @@
         0.86
        ]
       ],
-      "color": "#94928B",
+      "color": "matte:#A5A299",
       "bevel": 0.012,
       "sides": "across"
      },
@@ -6388,7 +6388,7 @@
         0.9014
        ]
       ],
-      "color": "#57432F"
+      "color": "matte:#4A3A2A"
      },
      {
       "hull": [
@@ -6433,7 +6433,7 @@
         0.9014
        ]
       ],
-      "color": "#8D8A83"
+      "color": "matte:#7E7B74"
      },
      {
       "hull": [
@@ -6478,7 +6478,7 @@
         0.9014
        ]
       ],
-      "color": "#8D8A83"
+      "color": "matte:#7E7B74"
      },
      {
       "hull": [
@@ -6523,7 +6523,7 @@
         0.9014
        ]
       ],
-      "color": "#8D8A83"
+      "color": "matte:#7E7B74"
      },
      {
       "hull": [
@@ -6568,7 +6568,7 @@
         0.9014
        ]
       ],
-      "color": "#8D8A83"
+      "color": "matte:#7E7B74"
      },
      {
       "hull": [
@@ -6613,7 +6613,7 @@
         0.9014
        ]
       ],
-      "color": "#8D8A83"
+      "color": "matte:#7E7B74"
      },
      {
       "hull": [
@@ -6658,7 +6658,7 @@
         0.9014
        ]
       ],
-      "color": "#8D8A83"
+      "color": "matte:#7E7B74"
      },
      {
       "hull": [
@@ -6703,7 +6703,7 @@
         0.86
        ]
       ],
-      "color": "#908E88",
+      "color": "matte:#9F9C94",
       "bevel": 0.012,
       "sides": "across"
      },
@@ -6750,7 +6750,7 @@
         0.8983
        ]
       ],
-      "color": "#A9A7A1"
+      "color": "matte:#B7B5AE"
      },
      {
       "rod": [

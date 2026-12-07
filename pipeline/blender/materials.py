@@ -225,6 +225,16 @@ def paint(name, colour):
     return m
 
 
+def matte(name, colour):
+    """Paint with no clear coat over it, as a roof's is."""
+    m, g = new_material(name)
+    pos = g.position()
+    albedo_of(g, colour)
+    base, _ = weathered(g, colour, pos["Z"])
+    output(g, principled(g, **{"Base Color": base, "Roughness": 0.75, "Specular IOR Level": 0.15}).outputs[0])
+    return m
+
+
 def lacquer(g, dirt):
     """The clear coat over a train's paint: it mirrors the studio
     (studio.world), the more so at a glance, dulls where it's dirty, and
@@ -652,6 +662,10 @@ class Palette:
                  "cover": self.cover, "lens": self.lens, "seam": self.seam}
         if name in fixed:
             return fixed[name]
+        if name.startswith("matte:"):
+            if name not in self._paints:
+                self._paints[name] = matte(name, srgb(name[len("matte:"):]))
+            return self._paints[name]
         if name.startswith("paint:"):
             colour = name[len("paint:"):]
             if colour == "under":

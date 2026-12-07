@@ -279,8 +279,9 @@ export type RoofItem =
  * A fitting modelled on its own, placed in metres on its car: x back from
  * the car's front, y up from the rail, z out from the centre line. On both
  * sides unless `sides` says otherwise; `across` runs a box from one side to
- * the other. Its colour is a hex, or a material: 'under', 'black',
- * 'rubber', 'metal', 'bright' (polished), 'steel' (stainless), 'glass', 'body'.
+ * the other. Its colour is a hex, one after `matte:` for paint that doesn't
+ * shine (a roof's), or a material: 'under', 'black', 'rubber', 'metal',
+ * 'bright' (polished), 'steel' (stainless), 'glass', 'body'.
  */
 export type Part = { color: string; sides?: 'both' | 'near' | 'far' | 'across' } & (
   | { box: readonly [x0: number, x1: number, y0: number, y1: number, z0: number, z1: number]; bevel?: number }

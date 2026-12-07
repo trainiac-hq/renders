@@ -1,4 +1,4 @@
-# Class SMART: reference photos
+# Class DMU: reference photos
 
 From Wikimedia Commons. Files kept in refs/ are those whose licence allows
 redistribution; the rest are listed for reference only.

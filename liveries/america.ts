@@ -4,6 +4,7 @@ import spec1400 from '../classes/1400/spec.json';
 import spec1700 from '../classes/1700/spec.json';
 import spec1800 from '../classes/1800/spec.json';
 import spec1900 from '../classes/1900/spec.json';
+import spec900 from '../classes/900/spec.json';
 import specDMU from '../classes/DMU/spec.json';
 import specLRV4 from '../classes/LRV4/spec.json';
 import specM7 from '../classes/M7/spec.json';
@@ -42,6 +43,9 @@ export const MUNI: Record<string, Livery> = { LRV4: worn(specLRV4) };
 
 /** Sonoma-Marin Area Rail Transit. */
 export const SMART: Record<string, Livery> = { DMU: worn(specDMU) };
+
+/** Santa Clara Valley Transportation Authority. */
+export const VTA: Record<string, Livery> = { 900: worn(spec900) };
 
 /** New York City Subway. */
 export const NYCT: Record<string, Livery> = { R62: worn(specR62), R62A: worn(specR62A), R68: worn(specR68), R142: worn(specR142), R142A: worn(specR142A), R160: worn(specR160), R188: worn(specR188), R211: worn(specR211), R211S: worn(specR211S) };
