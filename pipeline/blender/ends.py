@@ -235,10 +235,13 @@ def typed(p, kind, x, y, back):
         for z in (-0.05, 0.05):
             parts.append(pin("coupler", (x - 0.392, z, y - h * 0.62), (x - 0.375, z, y - h * 0.62), 0.018, p.rubber))
     elif kind == "bsi":
-        # Round head, flat face with the hook and buffer ring proud of it.
-        line = softened([(0, h * 0.45), (0.015, h * 0.45), (0.015, h - 0.03), (0.035, h - 0.03), (0.035, h), (0.275, h)], 0.006)
-        parts.append(turned("coupler", (x - 0.395, 0, y), (x - 0.12, 0, y), line, [p.under, p.metal], lambda d, r: 1 if 0.012 < d < 0.034 and r > h * 0.45 + 0.002 else 0, sides=40))
-        parts.append(box("coupler", x - 0.43, x - 0.365, h * 0.3, h * 0.55, y - 0.05, y + 0.05, p.metal, bevel=0.008))
+        # A block of dull metal under a plate, on its face a hook and, beside it, the hole that another's goes into.
+        dull = p.named("matte:#5E5F5C")
+        parts.append(box("coupler", x - 0.345, x - 0.12, -h * 0.9, h * 0.9, y - h * 0.8, y + h * 0.72, dull, bevel=0.018))
+        parts.append(box("coupler", x - 0.365, x - 0.18, -h * 1.08, h * 1.08, y + h * 0.72 - 0.002, y + h * 0.95, p.coupler, bevel=0.01))
+        parts.append(box("coupler", x - 0.445, x - 0.34, h * 0.28, h * 0.68, y - 0.055, y + 0.055, p.coupler, bevel=0.016))
+        parts.append(pin("coupler", (x - 0.347, -h * 0.42, y - 0.005), (x - 0.33, -h * 0.42, y - 0.005), 0.065, p.black))
+        parts.append(pin("coupler", (x - 0.35, -h * 0.42, y - 0.005), (x - 0.34, -h * 0.42, y - 0.005), 0.028, dull))
     else:
         # Tightlock: a knuckle upright on one side of the head, a guard arm on the other, and the electrical head, a grey box with a rounded front, hung below.
         parts.append(box("coupler", x - 0.34, x - 0.12, -h, h, y - h * 0.85, y + h * 0.85, p.under, bevel=0.03))
@@ -249,6 +252,8 @@ def typed(p, kind, x, y, back):
         # The electrical head on its slide below.
         parts.append(box("coupler", x - 0.36, x - 0.1, -h * 0.9, h * 0.9, y - h - 0.17, y - h - 0.03, p.black, bevel=0.02))
         parts.append(box("coupler", x - 0.372, x - 0.35, -h * 0.84, h * 0.84, y - h - 0.16, y - h - 0.04, p.metal, bevel=0.008))
+        # Its danger sign.
+        parts.append(box("coupler", x - 0.3735, x - 0.37, -0.035, 0.035, y - h - 0.135, y - h - 0.065, p.named("paint:#E3B52C"), bevel=0))
         parts.append(box("coupler", x - 0.28, x - 0.16, -0.06, 0.06, y - h - 0.06, y - h + 0.06, p.under, bevel=0))
     return parts + hoses(p, x, h - 0.03, y)
 

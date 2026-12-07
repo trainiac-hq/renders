@@ -72,7 +72,7 @@ export type ModelSpec = {
   cab: CarSpecIn;
   next: CarSpecIn;
   /** `long`: the face is seen head-on and laid over a long nose (`Form.front`) instead of standing flat. */
-  nose: { long?: boolean; buffers?: number; profile: Coords; windscreen?: Coords; surround?: Coords; glazing?: Coords[]; panel?: Coords; lines?: Coords[]; glazingOnNose?: boolean };
+  nose: { long?: boolean; buffers?: number; /** Where the coupler is (`Nose.coupler`), where it isn't under the nose's foot. */ coupler?: Nose['coupler']; profile: Coords; windscreen?: Coords; surround?: Coords; glazing?: Coords[]; panel?: Coords; lines?: Coords[]; glazingOnNose?: boolean };
   form?: Form;
   face: FaceSpec;
   plough?: ClassArt['plough'];
@@ -237,6 +237,7 @@ function artOf(m: ModelSpec, family: Family, livery?: LiverySpec): Omit<ClassArt
     ...(n.panel ? { panel: pts(n.panel) } : {}),
     ...(n.lines ? { lines: n.lines.map(pts) } : {}),
     ...(n.buffers !== undefined ? { buffers: n.buffers } : {}),
+    ...(n.coupler ? { coupler: n.coupler } : {}),
     ...(n.long ? {} : { face }),
   };
   const art: Omit<ClassArt, 'byOperator'> = {
