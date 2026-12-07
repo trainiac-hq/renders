@@ -24,9 +24,9 @@ def concertina(outline, x0, x1, a, b, n, deep, material):
     loops = [(x0, deep)]
     for i in range(n):
         x = a + pitch * (i + 0.5)
-        # Round over its edge, and straight down either side of it.
+        # Round over its edge, and all but straight down either side of it: not quite, or where it's flat underneath its sides would be one line.
         over = [(thick * math.sin(t), thick * (1 - math.cos(t))) for t in (math.radians(18 * k) for k in range(-5, 6))]
-        loops += [(x - thick, deep), *((x + dx, inset) for dx, inset in over), (x + thick, deep)]
+        loops += [(x - thick - 0.0015, deep), *((x + dx, inset) for dx, inset in over), (x + thick + 0.0015, deep)]
     loops.append((x1, deep))
     return lofted("bellows", [[(x, y, z) for y, z in outline(inset)] for x, inset in loops], [material])
 
@@ -149,16 +149,18 @@ def section_bellows(a, b, own, p):
     lo, hi, shoulder = own["lo"], own["hi"], own["shoulder"]
 
     def outline(inset):
-        side, n = [], 48
-        for i in range(n + 1):
-            y = lo + (hi - inset - lo) * i / n
-            z = half_width(y) - own["inset"] - inset
-            if y > shoulder:
-                z = min(z, half_width(shoulder) - own["inset"] - inset) * max(0.0, 1 - ((y - shoulder) / (hi - inset - shoulder)) ** 3) ** (1 / 3)
-            side.append((z, y))
+        # Up its side, and round its shoulder, closer together where that turns.
+        up = [lo + (shoulder - lo) * i / 30 for i in range(31)]
+        side = [(half_width(y) - own["inset"] - inset, y) for y in up]
+        wide, tall = side[-1][0], hi - inset - shoulder
+        for t in (math.pi / 2 * k / 60 for k in range(1, 61)):
+            y = shoulder + tall * math.sin(t) ** (2 / 3)
+            side.append((min(half_width(y) - own["inset"] - inset, wide) * max(0.0, math.cos(t)) ** (2 / 3), y))
         return side + [(-z, y) for z, y in reversed(side)]
 
-    train().put(concertina(outline, a - 0.1, b + 0.1, a, b, max(3, round((b - a) / 0.075)), 0.045, mat))
+    # From one car's end to the other's, just off each.
+    a, b = a + 0.0006, b - 0.0006
+    train().put(concertina(outline, a, b, a, b, max(3, round((b - a) / 0.075)), 0.045, mat))
 
 
 # --- Under the nose ------------------------------------------------------------------------------
@@ -211,7 +213,10 @@ def coupler(p):
         parts += hoses(p, x, 0.12, y)
     else:
         parts = typed(p, kind, x, y, cp["back"])
-    train().put(weld("coupler", parts))
+    # Each has its hook on one side, or its pocket, and another's goes on it.
+    made = weld("coupler", parts)
+    made["one side"] = kind != "generic"
+    train().put(made)
 
 
 def typed(p, kind, x, y, back):

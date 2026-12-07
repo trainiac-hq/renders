@@ -9,10 +9,10 @@ import bpy
 from mathutils import Vector
 
 import fitted
-from body import cut_out, link, mesh_from, on_skin, rows_of
+from body import WHOLE, cut_out, link, mesh_from, on_skin, rows_of
 from common import FEATURES, H, SCENE, nose_x_clamped, report
 from materials import emissive
-from shapes import CLEAR, bar, bent, block, carried, plate, rounded as rounded_line, rounded_bar, stretched
+from shapes import CLEAR, bar, bent, block, carried, lofted, plate, ring, rounded as rounded_line, rounded_bar, stretched
 from solid import weld
 
 
@@ -45,12 +45,76 @@ def sheet(name, pts, side, out, mat, radius=0.0, columns=14):
     return plate(name, lambda _: rows, on_skin(side), -out, -CLEAR, mat)
 
 
+def looped(name, path, radius, mat, sides=16):
+    """A rod that comes round to where it started, as a gasket round a window does."""
+    pts = [Vector(q) for q in path[:-1]]
+    faces = sum((a.cross(b) for a, b in zip(pts, pts[1:] + pts[:1])), Vector()).normalized()
+    loops = []
+    for before, at, after in zip(pts[-1:] + pts[:-1], pts, pts[1:] + pts[:1]):
+        along = (after - before).normalized()
+        out = (faces - along * faces.dot(along)).normalized()
+        up = along.cross(out)
+        loops.append([at + (out * math.cos(t) + up * math.sin(t)) * radius for t in (math.tau * k / sides for k in range(sides))])
+    return ring(name, loops, mat)
+
+
+def smoothed(line, corners, n):
+    """A closed outline through the places of another, with as many between each two, curved but for its corners."""
+    out = []
+    for k, (a, b) in enumerate(zip(line, line[1:] + line[:1])):
+        before = a if k in corners else line[k - 1]
+        after = b if (k + 1) % len(line) in corners else line[(k + 2) % len(line)]
+        p0, p1, p2, p3 = (Vector(q) for q in (before, a, b, after))
+        out += [0.5 * (2 * p1 + (p2 - p0) * t + (2 * p0 - 5 * p1 + 4 * p2 - p3) * t * t + (3 * p1 - p0 - 3 * p2 + p3) * t**3) for t in (j / n for j in range(n))]
+    return out
+
+
+def stepped(name, run, g, mat):
+    """Thin prisms one beside the next, each a little narrower than the last, as the rounded edge that they're drawn as steps of."""
+    run = run if run[0]["from"] < run[1]["from"] else run[::-1]
+    outlines = [[(g * a, b) for a, b in q["prism"]] for q in run]
+    xs = [run[0]["from"], *((q["from"] + q["to"]) / 2 for q in run), run[-1]["to"]]
+    corners = set()
+    for line in outlines:
+        for k in range(len(line)):
+            a, c, b = Vector(line[k - 1]), Vector(line[k]), Vector(line[(k + 1) % len(line)])
+            if (c - a).length > 1e-6 and (b - c).length > 1e-6 and (c - a).angle(b - c) > math.radians(30):
+                corners.add(k)
+    lines = [smoothed(q, corners, 4) for q in [outlines[0], *outlines, outlines[-1]]]
+    return lofted(name, [[(x, y, z) for y, z in line] for x, line in zip(xs, lines)], mat)
+
+
+def stairs(parts, k):
+    """How many of a class's fittings from this one on are steps of one thing."""
+    first, n = parts[k], 1
+    if "prism" not in first or first["axis"] != "x" or first.get("bevel") or first.get("radius"):
+        return 1
+    same = lambda q: "prism" in q and q["axis"] == "x" and not q.get("bevel") and not q.get("radius") and q["color"] == first["color"] and len(q["prism"]) == len(first["prism"]) and q.get("sides") == first.get("sides")
+    while k + n < len(parts) and same(parts[k + n]):
+        a, b = parts[k + n - 1], parts[k + n]
+        if abs(b["from"] - a["to"]) > 1e-3 and abs(b["to"] - a["from"]) > 1e-3 or abs(b["to"] - b["from"]) > 0.03:
+            break
+        n += 1
+    return n if n > 2 and abs(first["to"] - first["from"]) < 0.03 else 1
+
+
 def fittings(p):
     """The fittings of a class's own. Gives them back."""
-    made = []
-    for k, part in enumerate(SCENE.get("parts") or []):
+    made, parts, done = [], SCENE.get("parts") or [], 0
+    for k, part in enumerate(parts):
+        if k < done:
+            continue
         mat, name = material(p, part["color"]), f"part{k}"
         want = part.get("sides", "both")
+        n = stairs(parts, k)
+        if n > 1:
+            # Steps of something round: drawn as that.
+            for s in {"both": (-1, 1), "near": (-1,), "far": (1,), "across": (0,)}[want]:
+                obj = stepped(name, parts[k : k + n], s or 1, mat)
+                obj["one side"] = want in ("near", "far")
+                made.append(obj)
+            done = k + n
+            continue
         # The near side, the one the hero view sees, is negative across.
         for s in {"both": (-1, 1), "near": (-1,), "far": (1,), "across": (0,)}[want]:
             g = s or 1
@@ -68,8 +132,8 @@ def fittings(p):
             elif "sheet" in part:
                 obj = sheet(name, part["sheet"], s, part["out"], mat, part.get("radius", 0.0))
             elif "rod" in part:
-                r = part["r"]
-                obj = bar(name, bent([(x, g * z, y) for x, y, z in part["rod"]], 2.5 * r), r, mat, sides=20)
+                r, path = part["r"], [(x, g * z, y) for x, y, z in part["rod"]]
+                obj = looped(name, path, r, mat) if len(path) > 3 and math.dist(path[0], path[-1]) < 1e-3 else bar(name, bent(path, 2.5 * r), r, mat, sides=20)
             else:
                 x, y, z = part["disc"]
                 at, deep, r = Vector((x, g * z, y)), part["depth"], part["r"]
@@ -189,14 +253,14 @@ def build(p):
     made, bodies = valance(p) + fittings(p), fitted.solids(shells)
     fitted.nudged(made, bodies)
     made = fitted.fit(made, there)
-    # The body makes room for what's let into it.
-    for shell, body in zip(shells, bodies):
+    # The body makes room for what's let into it, cut again from when it was whole: once cut, it isn't always closed, and a second cut can then leave hardly anything of it.
+    for k, (shell, body) in enumerate(zip(shells, bodies)):
         let_in = [s.swollen(f"let in {s.obj.name}", material=p.rubber) for s in fitted.solids(made) if s.closed and s.meets(body)]
         if let_in:
-            cuts = bpy.data.collections.new(f"let into {shell.name}")
-            bpy.context.scene.collection.children.link(cuts)
+            cuts = bpy.data.collections[f"cuts{k}"]
             for obj in let_in:
                 cuts.objects.link(obj)
+            shell.data = WHOLE[shell.name]
             cut_out(shell, cuts, p.body)
     bpy.context.view_layer.update()
     return [o for o in made if max((o.matrix_world @ Vector(c)).z for c in o.bound_box) < H["bottom"] + 0.12]
