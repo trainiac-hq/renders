@@ -236,7 +236,7 @@ def build():
             if len(b["sides"]) == 1 and (on != "front" or abs(cx) > 0.003) or b["far"] == "reads" and not even(flat):
                 obj["one side"] = True
             if on == "side":
-                laid.append((f"{b['file'] or b['text']} on the {side} side", -1 if side == "near" else 1, [at for at, _ in points]))
+                laid.append((f"{b['file'] or b['text']} on the {side} side", -1 if side == "near" else 1, [at + way * LIFT for at, way in points]))
         report("branding", f"{b['file'] or b['text']}", True, f"{len(faces)} faces on the {' and '.join(b['sides'])} side, {width * h * sx:.3f} x {h:.3f} m")
     if laid:
         showing(laid)

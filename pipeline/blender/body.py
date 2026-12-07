@@ -86,7 +86,7 @@ def check_outline(name, pts, place=None):
     # On the face, outlines are given as seen head-on, which foreshortens
     # them where the nose turns away; scene.ts checked them in true metres
     # over the surface. Here only flat (bodyside) outlines are checked.
-    if place in (on_front, on_front_normal, on_face):
+    if place in (on_front, on_front_normal, on_face) or getattr(place, "front", False):
         return pts
     n = len(pts)
     for i in range(n):
@@ -1134,7 +1134,7 @@ def front_fittings(face, p):
 
 # --- Lamps ------------------------------------------------------------------------------------
 
-# Every head lamp as built, for the glow round it (studio.glows): its centre, which way it faces, its radius.
+# Every head lamp as built, for the glow round it (studio.glows): its centre, where its light comes out of the glass over it and which way that faces, and its radius.
 HEADS = []
 # How deep each sort of lamp's housing is, at the least.
 LAMP_DEPTH = {"recessed": 0.07, "flush": 0.014, "glazed": 0.06}
@@ -1165,16 +1165,48 @@ def lamp_housing(outline):
     return spaced(offset(outline, 0.012), 0.03, 0.0001)
 
 
+def into_lamp(face, k):
+    """Places [z, y] of a lamp cluster `t` metres in from the skin: half way between straight back, which is how its lamps look out, and square to the skin, which is how it's seen from beside."""
+    zs, ys = zip(*face["lamps"][k])
+    dz, dy = surface_slope(sum(ys) / len(ys), sum(zs) / len(zs))
+    way = (Vector((1.0, -dz, -dy)).normalized() + Vector((1.0, 0.0, 0.0))).normalized()
+    place = lambda q, t: on_face(q, 0.0) + way * t
+    place.front, place.way = True, way
+    # How many times further it is to the housing's floor straight back.
+    place.back = way.dot(Vector((1.0, -dz, -dy)))
+    return place
+
+
 def lamp_plan(face, k):
-    """How a lamp cluster's made: how deep its housing is, and each lamp's kind, centre and radius, how far back its rim is and how far back its body goes. Lamps look straight ahead, so the more the front leans the deeper they stand. Each is no bigger than shows through the housing, and clear of the next."""
-    style, edge = face.get("lampStyle") or "recessed", lamp_housing(face["lamps"][k])
-    units = [(u["kind"], (u["x"], u["y"]), min(u["r"], min(_to_segment((u["x"], u["y"]), edge[i - 1], edge[i]) for i in range(len(edge))) - 0.004)) for u in face["lampUnits"][k]]
+    """How a lamp cluster's made: how deep its housing is, and each lamp's kind, the middle of its rim, its radius and how far back its body goes. Lamps look straight ahead, so the more the front leans the deeper they stand. Each is no bigger than the housing holds, and clear of the next."""
+    style, edge, place = face.get("lampStyle") or "recessed", lamp_housing(face["lamps"][k]), into_lamp(face, k)
+
+    def to_skin(v):
+        """How far on the skin is from a place, the way the housing goes in."""
+        hit = skin(NOSE_AT[1]).ray_cast(v - place.way, place.way)[0]
+        return 0.0 if hit is None else (hit - v).dot(place.way)
+
+    def ring_of(c, r):
+        return [to_skin(v) for v in (on_face(c, 0.0) + Vector((0.0, r * math.cos(a), r * math.sin(a))) for a in (math.tau * i / 24 for i in range(24)))]
+
+    def holds_lamp(c, r):
+        over = [(v + place.way * t).yz for v, t in zip((on_face(c, 0.0) + Vector((0.0, *q)) for q in circle((0.0, 0.0), r, 24)), ring_of(c, r))]
+        return all(holds(edge, [q]) and min(_to_segment(q, edge[i - 1], edge[i]) for i in range(len(edge))) > 0.003 for q in over)
+
+    units = []
+    for u in face["lampUnits"][k]:
+        c = (u["x"], u["y"])
+        r = next((u["r"] * f for f in np.linspace(1, 0.4, 25) if holds_lamp(c, u["r"] * f)), u["r"] * 0.4)
+        units.append((u["kind"], c, float(r)))
     units = [(kind, c, min([r, *(r * (math.dist(c, at) - 0.002) / (r + other) for _, at, other in units if at != c)])) for kind, c, r in units]
-    around = [[face_x(*q) for q in (c, *circle(c, r, 24))] for _, c, r in units]
-    rims = [max(xs) + GLASS_IN + GLASS_THICK + LAMP_BACK[style] for xs in around]
-    behind = [max(r * DISH_DEPTH + DISH_THICK, r * LED_SIZE + LENS) + 0.01 for _, _, r in units]
-    depth = max([LAMP_DEPTH[style], *(rim + deep - min(xs) for rim, deep, xs in zip(rims, behind, around))])
-    return depth, [(*unit, rim, max(xs) + depth + 0.003) for unit, rim, xs in zip(units, rims, around)]
+    off = [ring_of(c, r) for _, c, r in units]
+    ins = [max(0.0, *o) + GLASS_IN + GLASS_THICK + LAMP_BACK[style] for o in off]
+    depth = max([LAMP_DEPTH[style], *(t - min(o) + max(r * DISH_DEPTH + DISH_THICK, r * LED_SIZE + LENS) + 0.01 for t, o, (_, _, r) in zip(ins, off, units))])
+    out = []
+    for (kind, c, r), o, t in zip(units, off, ins):
+        rim = place(c, t)
+        out.append((kind, rim, r, rim.x + (depth - t + max(o)) * place.back + 0.01))
+    return depth, out
 
 
 def _to_segment(p, a, b):
@@ -1184,7 +1216,7 @@ def _to_segment(p, a, b):
 
 
 def lamp_cut(face, k, p, collection):
-    """A lamp cluster's housing cut into the front, straight back along the train: its lamps look the way the train goes, so the more the front leans, the deeper it has to be."""
+    """A lamp cluster's housing cut into the front, and in its floor a seat for each lamp."""
     style = face.get("lampStyle") or "recessed"
     housing = lamp_housing(face["lamps"][k])
     depth, units = lamp_plan(face, k)
@@ -1195,9 +1227,9 @@ def lamp_cut(face, k, p, collection):
     else:
         floor = p.named(f"paint:{face['lampBack']}") if face.get("lampBack") else p.metal
         walls = p.black if face.get("lampRim") == "black" else p.chrome
-    cutter(f"lamp{k}", housing, on_face, depth, floor, walls, collection)
-    for i, (_, c, r, rim, back) in enumerate(units):
-        seat = disc(f"lamp seat{k}{i}", c, r + CLEAR, rim, back, floor)
+    cutter(f"lamp{k}", housing, into_lamp(face, k), depth, floor, walls, collection)
+    for i, (_, rim, r, back) in enumerate(units):
+        seat = disc(f"lamp seat{k}{i}", rim.yz, r + CLEAR, rim.x, back, floor)
         seat.modifiers.clear()
         seat.hide_render, seat.display_type = True, "WIRE"
         collection.objects.link(seat)
@@ -1210,26 +1242,27 @@ def lamp(face, k, p):
     """What's in a lamp cluster's housing, every lamp of it looking straight ahead, and the glass over it, which follows the front."""
     style = face.get("lampStyle") or "recessed"
     housing = lamp_housing(face["lamps"][k])
-    for i, (kind, c, r, rim, back) in enumerate(lamp_plan(face, k)[1]):
-        n, body = f"{k}{i}", lambda name, x, material: disc(f"{name}{k}{i}", c, r, x + CLEAR, back - CLEAR, material)
+    for i, (kind, rim, r, back) in enumerate(lamp_plan(face, k)[1]):
+        n, c, x = f"{k}{i}", rim.yz, rim.x
+        body = lambda name, at, material: disc(f"{name}{k}{i}", c, r, at + CLEAR, back - CLEAR, material)
         if kind == "head":
-            head_lamp(n, c, r * 0.86 if style == "glazed" else r, rim, p)
-            body("lamp body", rim + r * DISH_DEPTH + DISH_THICK, p.black)
+            head_lamp(n, c, r * 0.86 if style == "glazed" else r, x, p)
+            body("lamp body", x + r * DISH_DEPTH + DISH_THICK, p.black)
         elif style == "glazed":
             # A round board of LEDs in a bright ring, behind a red lens of its own where it has one.
-            red, board = face.get("glazedTail") == "red", rim + r * LED_SIZE + 0.004
+            red, board = face.get("glazedTail") == "red", x + r * LED_SIZE + 0.004
             leds(f"leds{n}", c, r, board - CLEAR, p.tail if red else p.led_dot)
             disc(f"led board{n}", c, r * 0.93, board, board + 0.004, p.led_board)
             if red:
-                disc(f"tail lens{n}", c, r, rim, rim + 0.003, p.red_lens, p.unseen)
+                disc(f"tail lens{n}", c, r, x, x + 0.003, p.red_lens, p.unseen)
             body("led ring", board + 0.004, p.chrome)
         else:
             # A round LED cluster or a small white marker, unlit, or a tail lamp's lens.
             front = p.led if style == "flush" or kind == "marker" else p.diffuser if face.get("tailLens") == "clear" else p.tail
-            disc(f"{'led cluster' if front is p.led else 'tail lamp'}{n}", c, r, rim, rim + LENS, front)
-            body("lamp body", rim + LENS, p.black)
+            disc(f"{'led cluster' if front is p.led else 'tail lamp'}{n}", c, r, x, x + LENS, front)
+            body("lamp body", x + LENS, p.black)
     glass = p.lamp_glass if style == "glazed" else p.cover
-    cover(f"lamp cover{k}", moved(housing, -GLASS_EDGE), on_face, GLASS_IN, GLASS_IN + GLASS_THICK, glass, p.unseen)
+    cover(f"lamp cover{k}", moved(housing, -GLASS_EDGE), into_lamp(face, k), GLASS_IN, GLASS_IN + GLASS_THICK, glass, p.unseen)
     if style == "glazed":
         # A thin raised lip of the body's colour round it.
         turns = [math.radians(15 * a) for a in range(7)]
@@ -1247,8 +1280,8 @@ def head_lamp(n, c, r, rim, p):
         return
     seat = rim + deep * (1 - BEAM * BEAM) - CLEAR
     disc(f"beam{n}", c, r * BEAM, max(rim, seat - 0.003), seat, p.lit)
-    face, inside = on_front_normal(c, 0.0), on_front_normal(c, 0.05)
-    HEADS.append((face, (face - inside).normalized(), r))
+    glass, inside = on_front_normal(c, 0.0), on_front_normal(c, 0.05)
+    HEADS.append((Vector((rim, *c)), glass, (glass - inside).normalized(), r))
 
 
 def lathe(name, c, profile, materials, which=None, segments=48):
