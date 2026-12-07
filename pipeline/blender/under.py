@@ -225,6 +225,8 @@ class Under:
         elif kind in ("rail", "panel"):
             self.strip(f"hung {kind}", x0, x1, half - (0.07 if kind == "rail" else 0.04), half, z0, z1, main if kind == "rail" else lid)
         elif kind in ("tank", "silencer"):
+            # Not up against the floor, or what's round it would be cut along the top of it.
+            z1 = min(z1, DECK - 0.03)
             r, shell = (z1 - z0) / 2, own or (p.dust if kind == "silencer" else p.under)
             w = x1 - x0
             for side in (-1, 1):
@@ -428,9 +430,9 @@ class Under:
             if DECK - foot < 0.02:
                 continue
             back, up = max(front + 0.1, car["x0"] + car["length"] - 0.35), DECK - 0.0004
-            # As far out as the floor's flat: some are ribbed along their sides, and it'd be cut like a saw.
+            # As far out as nothing of the floor hangs down to it: some are ribbed along their sides, and it'd be cut like a saw.
             spots = [front + (back - front) * k / 5 for k in range(1, 5)]
-            wide = next((y for y in (HALF - 0.16 - 0.01 * k for k in range(40)) if sum(self.even(x, y) for x in spots) > 2), HALF - 0.16)
+            wide = next((y for y in (HALF - 0.16 - 0.01 * k for k in range(40)) if sum(self.clear_of(x, y, up) for x in spots) > 2), HALF - 0.16)
             # Right across between the bogies, and over each only along the sides, but for where its air springs are.
             wells = sorted((max(a, front), min(b, back), y) for a, b, y in self.wells if a < back and b > front)
             at = front
@@ -447,10 +449,9 @@ class Under:
                     here = max(here, q)
                 at = max(at, b)
 
-    def even(self, x, y):
-        """Whether the floor's flat for a little way along at a distance out from the middle."""
-        heights = [self.b.floor(x + d, y) for d in (0.004 * k for k in range(60))]
-        return max(heights) - min(heights) < 0.002
+    def clear_of(self, x, y, up):
+        """Whether the floor stays over a height for a little way along, at a distance out from the middle."""
+        return all(self.b.floor(x + d, y) > up + 0.0003 for d in (0.004 * k for k in range(60)))
 
     def middle(self):
         """What lies along the middle of the leading car, behind what's been measured: beams and the other side's cases, all in its shadow."""

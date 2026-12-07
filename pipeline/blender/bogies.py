@@ -134,8 +134,8 @@ def cushion(x, y, foot, lo, hi, R, bag, seat):
     return turned("airspring", (x, y, foot), (x, y, hi), line, [bag, seat], lambda d, _: 0 if lo - foot + 1e-4 < d < hi - 0.014 - foot - 1e-4 else 1, sides=48)
 
 
-def chevron(x, y0, y1, z0, z1, lean, rubber, plates):
-    """A spring of rubber with steel plates bonded into it, standing on edge and leaning along the train."""
+def chevron(x, y0, y1, z0, z1, lean, rubber, plates, step=0.006):
+    """A spring of rubber with steel plates bonded into it, standing on edge and leaning along the train: the rubber stands `step` in from the plates."""
     layers = []
     n, each = 5, 0.026
     for m in range(n):
@@ -143,7 +143,7 @@ def chevron(x, y0, y1, z0, z1, lean, rubber, plates):
         shift = math.tan(lean) * (z1 - z0) / 2
         # Each goes a hair into the next, so that they're one.
         a, b = at - each / 2 - 0.0005, at + each / 2 + 0.0005
-        inset = 0.006 if m % 2 == 0 else 0.0
+        inset = step if m % 2 == 0 else 0.0
         layers.append(plate("chevron", [(a - shift, z0 + inset), (b - shift, z0 + inset), (b + shift, z1 - inset), (a + shift, z1 - inset)], y0 + inset, y1 - inset, plates if m % 2 else rubber, radius=0.0, bevel=0.0))
     return weld("chevron", layers)
 
@@ -295,7 +295,8 @@ class Making:
                 if s["kind"] == "chevron":
                     # Leaning in to its axle at the foot.
                     axle = min(self.axles, key=lambda a: abs(a - x))
-                    self.b.put(chevron(x, y - 0.0585, y + 0.0572, lo, hi, math.copysign(0.3, x - axle), p.rubber, p.metal))
+                    lean = math.copysign(0.3, x - axle)
+                    self.b.try_([lambda: chevron(x, y - 0.0585, y + 0.0572, lo, hi, lean, p.rubber, p.metal), lambda: chevron(x, y - 0.0585, y + 0.0572, lo, hi, lean, p.rubber, p.metal, 0.0)]) or self.b.put(chevron(x, y - 0.0585, y + 0.0572, lo, hi, lean, p.rubber, p.metal, 0.0))
                 else:
                     self.spring(s, x, y, lo, hi)
 
@@ -464,7 +465,14 @@ class Making:
                 face = self.face(x0, x1, lo, hi, y0, y1)
                 if face and face < y1 - 0.02:
                     y0 = face
-                self.b.put(box("bogie box", x0 + hair, x1 - hair * 0.8, y0, y1, lo, hi, self.own(b.get("color"), self.paint), bevel=0.012))
+                colour = self.own(b.get("color"), self.paint)
+                for out in (0.0, 0.0009, -0.0009, 0.0017):
+                    made = self.b.put(box("bogie box", x0 + hair, x1 - hair * 0.8, y0 - out, y1 + out, lo, hi, colour, bevel=0.012))
+                    # Not with a face where another part has one.
+                    if not made or not self.b.flush(self.b.shapes[-1]) or out == 0.0017:
+                        break
+                    self.b.shapes.pop()
+                    bpy.data.objects.remove(made, do_unlink=True)
         for d in self.shape.get("spots") or []:
             for m in (1, -1):
                 x, z = m * d["x"] * self.kx, self.up(d["y"])
@@ -509,7 +517,8 @@ class Making:
     def guards(self, way):
         """The bars hung ahead of the leading wheels to push things off the rail: the bogie's end that leads is `way` along."""
         p, r = self.p, self.r
-        x, end = min(self.axles) - r - 0.32, min(q for q, _ in self.outline)
+        # Where the frame's end really is.
+        x, end = min(self.axles) - r - 0.32, min([s.lo[0] for s in self.b.shapes if s.obj.name.startswith("frame")] or [min(q for q, _ in self.outline)])
         lo, hi = span(self.outline, end + 0.1)
         z = (lo + hi) / 2
         # Where the wheel's front is, at the frame's height.
