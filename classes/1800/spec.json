@@ -1203,7 +1203,7 @@
       0.0,
       0.39
      ],
-     "color": "#A61C28",
+     "color": "#A2232B",
      "bevel": 0.001,
      "sides": "across"
     },
@@ -2604,7 +2604,7 @@
        1
       ]
      ],
-     "color": "#A61C28",
+     "color": "#A2232B",
      "radius": 0.0
     }
    ],
@@ -3685,7 +3685,7 @@
       1
      ]
     ],
-    "color": "#A61C28",
+    "color": "#A2232B",
     "radius": 0.002,
     "layer": "doors"
    },
@@ -3739,7 +3739,7 @@
       1
      ]
     ],
-    "color": "#A61C28",
+    "color": "#A2232B",
     "radius": 0.002,
     "layer": "doors"
    },
@@ -3793,7 +3793,7 @@
       1
      ]
     ],
-    "color": "#A61C28",
+    "color": "#A2232B",
     "radius": 0.002,
     "layer": "doors"
    },
@@ -4951,7 +4951,7 @@
       1
      ]
     ],
-    "color": "#A61C28",
+    "color": "#A2232B",
     "radius": 0.002,
     "layer": "doors",
     "car": 1
@@ -5007,7 +5007,7 @@
       1
      ]
     ],
-    "color": "#A61C28",
+    "color": "#A2232B",
     "radius": 0.002,
     "layer": "doors",
     "car": 1
@@ -5063,7 +5063,7 @@
       1
      ]
     ],
-    "color": "#A61C28",
+    "color": "#A2232B",
     "radius": 0.002,
     "layer": "doors",
     "car": 1
@@ -5102,10 +5102,10 @@
     "logo": "MBTA-01858white",
     "on": "front",
     "at": [
-     0.8661,
-     3.41
+     0.8797,
+     3.4
     ],
-    "height": 0.13
+    "height": 0.11
    },
    {
     "logo": "MBTA-01858dark",
