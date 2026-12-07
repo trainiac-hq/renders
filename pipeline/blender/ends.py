@@ -105,7 +105,11 @@ def closing(p, spec, a, b):
     if spec["kind"] != "moulding" and spec["notice"]:
         mid = (a + b) / 2
         for side in (-1, 1):
-            train().put(side_plate("closing notice", (mid - 0.19, mid + 0.13), (2.6, 3.1), side, 0.004, p.black, 0.075))
+            # It says only how far out it goes, and not what it made.
+            there = set(bpy.data.objects)
+            side_plate("closing notice", (mid - 0.19, mid + 0.13), (2.6, 3.1), side, 0.004, p.black, 0.075)
+            for obj in set(bpy.data.objects) - there:
+                train().put(obj)
 
 
 def bellows(p):
