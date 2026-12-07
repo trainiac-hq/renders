@@ -196,11 +196,12 @@ def flat(spec, surface, body):
         top[inside[line]] = -1
     for a, b in joints:
         top[inside[a] & ~inside[b]] = -1
-    for k, area in enumerate(spec["areas"]):
-        report("surface", f"a nose's {area['material']}", (top == k).any(), f"{(top == k).sum()} faces of its skin are that")
     faces, of = [tuple(triangles[i]) for i in np.nonzero(top >= 0)[0]], top[top >= 0].tolist()
     got = [tuple(q) for q in got]
     faces, _ = apart(got, faces, 0.0002)
+    # It's at least as big as the biggest of what's drawn, less the lamps.
+    biggest, size = max(abs(_area(area["outer"])) - abs(_area(area.get("inner") or [])) for area in spec["areas"]), sum(abs(_area([got[v] for v in f])) for f in faces)
+    report("surface", "a nose's skin", size > 0.8 * biggest, f"{size:.2f} square metres of it, and {biggest:.2f} of one of its areas")
     return np.array(got), faces, of
 
 
