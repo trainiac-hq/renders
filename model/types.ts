@@ -346,8 +346,8 @@ export type Car = {
   gap?: number;
   /** A cab of its own, the leading car's again: at its front where it leads another tram coupled behind the first, or turned round at its rear. */
   cabAt?: 'front' | 'rear';
-  /** What's cut away of it, right across: round its bogies, under its cab. The outline of each as the side sees it, its corners rounded by `radius`; `within`, only so far out from the centre line; the colour of the cut, a hex or a livery's part by name (its underframe's unless it says). */
-  cutaways?: { outline: (readonly [number, number])[]; radius?: number; within?: number; color?: string }[];
+  /** What's cut away of it, right across: round its bogies, under its cab. The outline of each as the side sees it, its corners rounded by `radius`; `within`, only so far out from the centre line; `along`, its outline is as the front sees it, [z out from the centre line, y], on each side, from one place along the car to another; the colour of the cut, a hex, a livery's part by name (its underframe's unless it says), or `body` for whatever's painted there. */
+  cutaways?: { outline: (readonly [number, number])[]; radius?: number; within?: number; along?: readonly [number, number]; color?: string }[];
   doors: Door[];
   windows: Windows[];
   /** Window heights, when this car's differ from the class's: a loco's coach. */
@@ -531,6 +531,8 @@ export type Form = {
   tumblehome: number;
   /** How far in the sides stand at heights below the waist, where they curve under, as [y, metres]; the last entry 0. */
   tuck?: (readonly [number, number])[];
+  /** How far in the sides of the nose come at heights near its foot, as [y, metres], the last entry 0; and how far back they're out to the car's own again. */
+  foot?: { in: (readonly [number, number])[]; to: number };
   /** The roof across, cantrail to crown: 2 (the default) an ellipse; higher, flatter on top with tighter shoulders. */
   roofSquareness?: number;
   /**

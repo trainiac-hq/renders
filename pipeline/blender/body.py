@@ -264,7 +264,7 @@ def cutter_grid(name, pts, place, depth, floor, walls, collection, columns=48):
 
 
 def cutaway(k, spec, p, collection):
-    """A piece cut out of a car, right across it or only `within` so far of its middle (model/types.ts Car.cutaways)."""
+    """A piece cut out of a car, right across it or only `within` so far of its middle; or one out of each side of it, `along` so much of it (model/types.ts Car.cutaways)."""
     pts, r = [Vector(q) for q in spec["outline"]], spec["radius"]
     line = []
     for i, c in enumerate(pts):
@@ -272,19 +272,20 @@ def cutaway(k, spec, p, collection):
         d = min(r, a.length / 2.1, b.length / 2.1)
         s, e = c + a.normalized() * d, c + b.normalized() * d
         line += [s * (1 - t) ** 2 + c * 2 * t * (1 - t) + e * t * t for t in (j / 8 for j in range(9))]
-    n, half = len(line), spec["within"] or 2.0
-    verts = [Vector((q.x, z, q.y)) for z in (-half, half) for q in line]
-    faces = [tuple(range(n))[::-1], tuple(range(n, 2 * n))] + [(i, (i + 1) % n, n + (i + 1) % n, n + i) for i in range(n)]
-    obj = mesh_from(f"cutaway{k}", verts, faces, [p.named(spec["color"])], smooth=False)
-    bm = bmesh.new()
-    bm.from_mesh(obj.data)
-    bmesh.ops.triangulate(bm, faces=[f for f in bm.faces if len(f.verts) > 4], ngon_method="EAR_CLIP")
-    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
-    bm.to_mesh(obj.data)
-    bm.free()
-    obj.hide_render = True
-    obj.display_type = "WIRE"
-    return link(obj, collection)
+    n, half, along = len(line), spec["within"] or 2.0, spec["along"]
+    ends = [[[(x, s * q.x, q.y) for q in line] for x in along] for s in (-1, 1)] if along else [[[(q.x, z, q.y) for q in line] for z in (-half, half)]]
+    for a, b in ends:
+        faces = [tuple(range(n))[::-1], tuple(range(n, 2 * n))] + [(i, (i + 1) % n, n + (i + 1) % n, n + i) for i in range(n)]
+        obj = mesh_from(f"cutaway{k}", [Vector(q) for q in a + b], faces, [p.body if spec["color"] == "body" else p.named(spec["color"])], smooth=False)
+        bm = bmesh.new()
+        bm.from_mesh(obj.data)
+        bmesh.ops.triangulate(bm, faces=[f for f in bm.faces if len(f.verts) > 4], ngon_method="EAR_CLIP")
+        bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+        bm.to_mesh(obj.data)
+        bm.free()
+        obj.hide_render = True
+        obj.display_type = "WIRE"
+        link(obj, collection)
 
 
 def hollow_cutter(spec, p, collection):
@@ -884,10 +885,15 @@ def shading_from(whole, cut, skin):
         corners = range(cut.start[f], cut.start[f] + cut.count[f])
         points = [Vector(cut.points[cut.corner[c]]) for c in corners]
         middle = sum(points, Vector()) / len(points)
+        facing = (points[1] - points[0]).cross(points[2] - points[0]).normalized()
         for c, point in zip(corners, points):
             if known[c]:
                 continue
-            at, normal, under, _ = skin.find_nearest(point.lerp(middle, 0.05))
+            at, normal, under, far = skin.find_nearest(point.lerp(middle, 0.05))
+            # What's well inside it and faces another way has its own.
+            if far > 0.03 and facing.dot(normal) < 0.5:
+                out[c] = facing
+                continue
             ring = range(whole.start[under], whole.start[under] + whole.count[under])
             weights = poly_3d_calc([Vector(whole.points[whole.corner[k]]) for k in ring], point - normal * (point - at).dot(normal))
             out[c] = np.dot(weights, whole.normals[ring.start : ring.stop])
