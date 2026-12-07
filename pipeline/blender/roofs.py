@@ -203,7 +203,8 @@ class Roof:
                     for z in (0.3, 0.41, 0.52):
                         self.put(on_roof("flush slot", a + 0.08, b - 0.08, *sorted((side * z, side * (z + 0.06))), top, height + 0.004, p.roof_grille))
             return
-        foot = top - 0.16
+        # Down to the roof all the way out, or there'd be an edge under it.
+        foot = min(top - 0.16, roof_height(wide, top) - 0.012)
         self.put(frustum("pod", x0, x1, -wide, wide, foot, top + height, 0.17, p.kit))
         n = max(1, round((x1 - x0 - 0.4) / 0.8))
         w = (x1 - x0 - 0.4) / n
@@ -215,8 +216,8 @@ class Roof:
                 # Louvres lie on the casing's sloping side.
                 rows = []
                 for k in range(3):
-                    z = foot + 0.14 + k * 0.05
-                    y = side * (wide - 0.17 * (z - foot) / (height + 0.16) - 0.004)
+                    z = top - 0.02 + k * 0.05
+                    y = side * (wide - 0.17 * (z - foot) / (top + height - foot) - 0.004)
                     rows.append(box("pod louvre", a + 0.1, a + w - 0.1, y - 0.012, y + 0.012, z - 0.008, z + 0.012, p.roof_grille, bevel=0))
                 self.put(joined("pod louvre", rows))
 
