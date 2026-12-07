@@ -164,6 +164,39 @@ _CUTS = []
 NEAR = (1e-4, 4e-4, 0.0)
 
 
+def knit(me, near=3e-5):
+    """Splits each edge of a mesh that another of its corners is on: a cut can leave one there, so near to it that further along the train it's on the other side of it. Gives it back."""
+    bm = bmesh.new()
+    bm.from_mesh(me)
+    for _ in range(4):
+        bm.verts.ensure_lookup_table()
+        bm.edges.ensure_lookup_table()
+        at = np.array([v.co for v in bm.verts])
+        ends = np.array([[v.index for v in e.verts] for e in bm.edges])
+        a, way = at[ends[:, 0]], at[ends[:, 1]] - at[ends[:, 0]]
+        long = np.linalg.norm(way, axis=1)
+        on = []
+        for k, (p, (i, j)) in enumerate(zip(a, ends)):
+            t = (at - p) @ way[k] / max(long[k] ** 2, 1e-18)
+            off = np.linalg.norm(at - (p + way[k] * t[:, None]), axis=1)
+            for v in np.nonzero((off < near) & (t * long[k] > 2 * near) & ((1 - t) * long[k] > 2 * near))[0]:
+                if v not in (i, j):
+                    on.append((bm.edges[k], bm.verts[v], float(t[v])))
+        if not on:
+            break
+        done = set()
+        for e, v, t in on:
+            if e.is_valid and v.is_valid and e not in done:
+                done.add(e)
+                _, new = bmesh.utils.edge_split(e, e.verts[0], t)
+                bmesh.ops.pointmerge(bm, verts=[v, new], merge_co=v.co)
+    bmesh.ops.triangulate(bm, faces=[f for f in bm.faces if len(f.verts) > 3])
+    bm.to_mesh(me)
+    bm.free()
+    me.update()
+    return me
+
+
 def _combined(name, first, others, operation, keep, clear=0.0):
     """A mesh: `first` with `others` added to it or cut from it, and this far `clear` of them. `keep` keeps what each was made of, or else what a cut lays bare is the first one's own."""
     bench, _ = _bench()
@@ -205,6 +238,13 @@ def _combined(name, first, others, operation, keep, clear=0.0):
                 break
         if least == (0, 0):
             break
+    if least and least[1] and best and len(best.polygons) < 4000 and operation != "INTERSECT":
+        neat = knit(best.copy())
+        wrong = faults(neat)
+        if wrong < least:
+            best, least = neat, wrong
+        else:
+            bpy.data.meshes.remove(neat)
     if least and least != (0, 0) and operation != "INTERSECT" and os.environ.get("TRAIN_SOLIDS"):
         print("SOLID", name, operation, "with", [o.name for o in others], "leaves", least)
     for copy in (made, *stand):

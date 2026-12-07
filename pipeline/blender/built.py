@@ -215,8 +215,8 @@ class Built:
 
     def _brace(self, name, a, b, node, other, material):
         """Puts a stay between two parts: thinner, or a little way along, where it would come out ragged."""
-        ways = ((1, 0), (0.75, 0), (1, 0.012), (1, -0.012), (0.6, 0.02), (0.6, -0.02), (0.5, 0.0))
-        for thin, along in (ways if name == "bracket" else (ways[0], ways[-1])):
+        ways = ((1, 0), (0.75, 0), (1, 0.012), (1, -0.012), (0.9, 0.006), (0.85, -0.006), (0.6, 0.02), (0.6, -0.02), (0.65, 0), (0.55, 0.004), (0.5, 0.0))
+        for thin, along in ways:
             made = self.put(_bracket(name, a, b, node, other, material, thin, along), small=True)
             if made and faults(made.data) == (0, 0) and not ragged(self.shapes[-1]) and not self.flush(self.shapes[-1]) or along == 0 and thin == 0.5:
                 return made

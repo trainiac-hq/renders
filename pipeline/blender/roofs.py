@@ -33,7 +33,7 @@ def frustum(name, x0, x1, y0, y1, z0, z1, inset, material, bevel=0.03, sides=Non
         # All but round its foot, in steps that turn too little to be edges themselves, or too much to look like flats.
         edges = [e for e in bm.edges if not all(v in foot for v in e.verts)]
         turns = [math.degrees(e.calc_face_angle(0.0)) for e in edges]
-        steps = next((n for n in (7, 8, 9, 10, 6, 12) if not any(2.8 < t / n < 3.8 for t in turns)), 7)
+        steps = next((n for n in (7, 8, 9, 10, 11, 12, 13, 14, 6, 5) if not any(2.6 < t / n < 4.0 for t in turns)), 7)
         bmesh.ops.bevel(bm, geom=edges, offset=by, segments=steps, profile=0.5, affect="EDGES", clamp_overlap=True)
     me = bpy.data.meshes.new(name)
     bm.to_mesh(me)

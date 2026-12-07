@@ -257,6 +257,13 @@ def clad():
         train().add(skin)
 
 
+def shut_in(x, y):
+    """Whether a coupler's face would be inside the body, where there's no opening for it: what's drawn of it couldn't be seen, and would only go through the body."""
+    spots = [Vector((x - 0.36, 0.14 * j, y + 0.06 * k)) for j in (-1, 0, 1) for k in (0, 1)]
+    # Most of it, as there may be a small hole in the body there for something else.
+    return standing(y) is None and sum(any(own.holds(q) for own, _ in train().bodies) for q in spots) > 3
+
+
 def coupler(p):
     clad()
     cp = SCENE["coupler"]
@@ -264,6 +271,8 @@ def coupler(p):
     if cp is None or kind == "none":
         return
     x, y = cp["x"], cp["y"]
+    if shut_in(x, y):
+        return
     if kind == "wedgelock":
         parts = wedgelock(p, x, y)
     elif kind == "generic":
