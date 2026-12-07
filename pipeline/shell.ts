@@ -92,7 +92,8 @@ function sectionOf(h: Heights, form: Form, curve: Pt[] | undefined, step: [numbe
     // Over a well it's pressed down, and turns more sharply.
     const from = h.cantrail - WELL_BAND;
     const turn = CUT.turn * Math.min(1, ((h.well ?? h.roof) - from) / (h.roof - from));
-    const read = (c: Pt[] | undefined) => reading(halfOf(h, form, c), ledge, turn);
+    const base = reading(halfOf(h, form, form.section), ledge, turn);
+    const read = (c: Pt[] | undefined) => (c === form.section ? base : matched(reading(halfOf(h, form, c), ledge, turn), base));
     const others = [form.section, form.mask?.section, form.mask?.rear, form.rim?.section].filter((c, i) => i === 0 || c);
     const own = read(curve);
     const [ys, zs] = [0, 1].map((k) => lookUp(own.along, own.pts.map((p) => p[k])));
@@ -205,8 +206,8 @@ function ledgeOf(profile: ClassArt['nose']['profile']): [number, number] | null 
   return null;
 }
 
-/** A line as it's read: its points, how far along it each of them is (0 to 1), how long a piece of it may be there, and where its corners are. */
-type Reading = { pts: Line; along: number[]; long: number[]; corners: number[] };
+/** A line as it's read: its points, how far along it each of them is (0 to 1), how long a piece of it may be there, where its corners are, and where it crosses another. */
+type Reading = { pts: Line; along: number[]; long: number[]; corners: number[]; crossings: number[] };
 
 /** How a line is to be cut so that it looks as smooth as it is: into shorter pieces where it turns, so that each turns by so much at most, or at a ledge. Its corners stay where they are. */
 function reading(line: Line, ledge: [number, number] | null, most: number): Reading {
@@ -217,7 +218,7 @@ function reading(line: Line, ledge: [number, number] | null, most: number): Read
   const corners = turns.flatMap((t, i) => (t > CUT.corner ? [i] : [])).sort((i, j) => turns[j] - turns[i]);
   for (const i of corners) if (ends.every((e) => distance(pts[e], pts[i]) > CUT.least)) ends.push(i);
   ends.sort((i, j) => i - j);
-  const out: Reading = { pts: [pts[0]], along: [0], long: [], corners: [] };
+  const out: Reading = { pts: [pts[0]], along: [0], long: [], corners: [], crossings: [] };
   ends.slice(1).forEach((e, k) => {
     const even = smoothed(evenly(pts.slice(ends[k], e + 1)));
     const bends = turnsOf(even);
@@ -240,7 +241,43 @@ function reading(line: Line, ledge: [number, number] | null, most: number): Read
   });
   const total = out.along[out.along.length - 1];
   const share = (d: number) => d / total;
-  return { pts: out.pts, along: out.along.map(share), long: out.long.map(share), corners: out.corners.slice(0, -1).map(share) };
+  return { pts: out.pts, along: out.along.map(share), long: out.long.map(share), corners: out.corners.slice(0, -1).map(share), crossings: [] };
+}
+
+/** A section's reading, put as far along at each of its corners as another is at its own, and as that is where they cross: they're joined point to point, and the step from one to the other would fold there. */
+function matched(line: Reading, other: Reading): Reading {
+  const side = (r: Reading) => r.pts.flatMap(([y, z], i) => (y > r.pts[0][0] + 0.01 && z > 0.01 ? [{ y, z, along: r.along[i] }] : []));
+  const [a, b] = [side(line), side(other)];
+  const at = (some: typeof a, y: number) => {
+    const i = Math.max(1, some.findIndex((p) => p.y >= y));
+    const t = (y - some[i - 1].y) / (some[i].y - some[i - 1].y || 1);
+    return { z: some[i - 1].z + (some[i].z - some[i - 1].z) * t, along: some[i - 1].along + (some[i].along - some[i - 1].along) * t };
+  };
+  const apart = (y: number) => at(a, y).z - at(b, y).z;
+  const crossed: [number, number][] = [];
+  const [from, top] = [Math.max(a[0].y, b[0].y), Math.min(a[a.length - 1].y, b[b.length - 1].y)];
+  for (let y = from + 0.001, was = y; y < top; y += 0.001) {
+    if (Math.abs(apart(y)) < 0.001) continue;
+    if (apart(y) * apart(was) < 0) {
+      let [lo, hi] = [was, y];
+      for (let k = 0; k < 20; k++) {
+        const mid = (lo + hi) / 2;
+        if (apart(mid) * apart(lo) > 0) lo = mid;
+        else hi = mid;
+      }
+      crossed.push([at(a, lo).along, at(b, lo).along]);
+    }
+    was = y;
+  }
+  const place = (r: Reading, f: number) => r.pts[r.along.findIndex((g) => g >= f - 1e-9)];
+  const corners = line.corners.flatMap((c) => {
+    const near = other.corners.map((d) => ({ d, far: distance(place(line, c), place(other, d)) })).sort((p, q) => p.far - q.far)[0];
+    return near && near.far < 0.08 ? [[c, near.d]] : [];
+  });
+  const pairs = [[0, 0], ...corners, ...crossed, [1, 1]].sort((p, q) => p[0] - q[0]).reduce<number[][]>((kept, p) => (kept.length && Math.min(p[0] - kept[kept.length - 1][0], p[1] - kept[kept.length - 1][1]) < 0.002 ? kept : [...kept, p]), []);
+  const to = (f: number) => lookUp(...([0, 1].map((k) => pairs.map((p) => p[k])) as [number[], number[]]))(f);
+  const stretch = (f: number) => (to(Math.min(1, f + 0.001)) - to(Math.max(0, f - 0.001))) / (Math.min(1, f + 0.001) - Math.max(0, f - 0.001));
+  return { ...line, along: line.along.map(to), long: line.long.map((l, i) => l * stretch(line.along[i])), corners: line.corners.map(to), crossings: crossed.map(([c]) => to(c)) };
 }
 
 /** A table's value between its entries, for keys that go up. */
@@ -255,7 +292,7 @@ function lookUp(keys: number[], values: number[]): (key: number) => number {
 /** How far along some lines to cut them all, each as finely as it has to be. */
 function cutsOf(all: Reading[]): number[] {
   const STEPS = 8000;
-  const corners = [...new Set(all.flatMap((r) => r.corners))].sort((p, q) => p - q);
+  const corners = [...new Set(all.flatMap((r) => [...r.corners, ...r.crossings]))].sort((p, q) => p - q);
   const ends = [0, ...corners.filter((c, i) => i === 0 || c - corners[i - 1] > 2 / STEPS), 1];
   const longs = all.map((r) => lookUp(r.along, r.long));
   return [
