@@ -12,7 +12,7 @@ from mathutils import Vector
 from mathutils.bvhtree import BVHTree
 
 from shapes import CORNER
-from solid import evened, straightened
+from solid import distinct, evened, straightened
 
 # How far apart two fitted parts are: too little to see, and more than rounding moves them. The others are for trying again.
 GAP, *GAPS = 0.0004, 0.0006, 0.0009, 0.0013, 0.0018
@@ -133,6 +133,8 @@ def nudged(parts, bodies):
 def fit(parts, others):
     """Fits parts to what's there already, and to each other: of two that meet, the smaller loses what's inside the bigger. Gives back those with anything left."""
     bpy.context.view_layer.update()
+    for obj in parts:
+        distinct(obj.data)
     mine = sorted(solids(parts), key=lambda s: -s.volume)
     if not mine:
         return []
