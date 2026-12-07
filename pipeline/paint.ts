@@ -229,7 +229,7 @@ export function paint(art: ClassArt, form: Form, livery: Livery): Textures {
       }
     };
     for (const door of layout.doors) {
-      if (door.cab || door.lead !== lead) continue;
+      if (door.cab || door.x < x0 || door.x > x0 + car.length) continue;
       if (lv.doors) albedo.push({ d: doorPath(door), color: lv.doors });
       for (const st of lv.doorStripes ?? []) {
         for (const side of door.leaves === 2 ? [-1, 1] : [1]) {
@@ -433,7 +433,7 @@ export function paint(art: ClassArt, form: Form, livery: Livery): Textures {
       const i1 = Math.min(noseDomain.width, Math.ceil((p + q + wrap - noseDomain.x0) * NOSE_PPM));
       for (let i = i0; i < i1; i++) {
         const x = noseDomain.x0 + (i + 0.5) / NOSE_PPM;
-        const z = Math.min(nose.across((x - p) / q) * hw, hw - 0.01);
+        const z = Math.min(nose.across((x - p) / q, y) * hw, hw - 0.01);
         const v = sampleMask(mask, front, z, y, FRONT_PPM);
         if (v > into[j * noseDomain.width + i]) into[j * noseDomain.width + i] = v;
       }
@@ -447,7 +447,7 @@ export function paint(art: ClassArt, form: Form, livery: Livery): Textures {
       for (let i = 0; i < front.width; i++) {
         const z = front.x0 + (i + 0.5) / FRONT_PPM;
         if (Math.abs(z) > hw) continue;
-        const x = p + q * nose.plan(Math.abs(z) / hw);
+        const x = p + q * nose.plan(Math.abs(z) / hw, y);
         const v = sampleMask(mask, noseDomain, x, y, NOSE_PPM);
         if (v > into[j * front.width + i]) into[j * front.width + i] = v;
       }

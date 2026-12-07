@@ -1,3 +1,4 @@
+import * as america from './america';
 import * as bremu from './bremu';
 import * as civity from './civity';
 import * as desiro from './desiro';
@@ -121,6 +122,8 @@ export const fleet: Record<string, ClassArt> = {
   '810': runs(hitachi.aurora, ['EM']),
   // Not a TOPS class: Caltrain's (CT) Stadler double-deckers.
   KISS: runs(electric.kiss, ['CT']),
+  // San Francisco Muni's light rail.
+  LRV4: runs(america.classLRV4, ['MUNI']),
   // London's own railways, by the names their stock goes by: the Underground's (LT).
   1972: runs(tube.class1972, ['LT']),
   1973: runs(tube.class1973, ['LT']),

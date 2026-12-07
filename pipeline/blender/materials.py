@@ -8,7 +8,7 @@ import os
 import bpy
 import numpy as np
 
-from common import FEATURES, H, SCENE, SRC, Graph, image, new_material, output, principled, projection, srgb
+from common import FEATURES, H, SCENE, SRC, Graph, from_tip, image, new_material, output, principled, projection, srgb
 
 # How much lacquer is over the paint, and how deep its ripples are (metres).
 COAT = float(os.environ.get("TRAIN_COAT", "1.0"))
@@ -77,7 +77,8 @@ def body(head_on=False):
     front_uv = projection(g, tex["front"], "front")
     albedo = image(g, "side-albedo.png", side_uv, colour=True)
     glass_s, seams_s, louvres = image(g, "side-mat.png", side_uv)[:3]
-    sn = image(g, "side-nose.png", projection(g, tex["sideNose"], "side"))
+    tip = from_tip(g)
+    sn = image(g, "side-nose.png", projection(g, tex["sideNose"], "side", tip))
     fn = image(g, "front-nose.png", front_uv)
     fm = image(g, "front-mat.png", front_uv)
 
@@ -92,8 +93,8 @@ def body(head_on=False):
     lean = g.math("SUBTRACT", g.math("ABSOLUTE", normal.outputs["X"]), g.math("ABSOLUTE", normal.outputs["Y"]))
     ahead = g.smoothstep(lean, -0.2, 0.2)
     forward = g.smoothstep(g.math("MULTIPLY", normal.outputs["X"], -1.0), -0.05, 0.2)
-    on_nose = g.math("SUBTRACT", 1.0, g.smoothstep(pos["X"], SCENE["noseLength"] - 0.5, SCENE["noseLength"]))
-    zone = image(g, "side-zone.png", projection(g, tex["sideNose"], "side"))[0]
+    on_nose = g.math("SUBTRACT", 1.0, g.smoothstep(tip, SCENE["noseLength"] - 0.5, SCENE["noseLength"]))
+    zone = image(g, "side-zone.png", projection(g, tex["sideNose"], "side", tip))[0]
     w = g.math("MULTIPLY", g.math("MULTIPLY", g.math("MULTIPLY", ahead, forward), on_nose), zone)
     if head_on:
         w = g.math("MAXIMUM", w, 1.0)

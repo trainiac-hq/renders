@@ -12,6 +12,8 @@ from body import box, cylinder, link, sphere
 from common import H, HALF, SCENE, half_width
 
 GAUGE = 0.7175
+# What the bogies stand under: the sides may come down past it (model/types.ts ClassArt.floor).
+FLOOR = SCENE.get("floor", H["bottom"])
 
 
 def lathe(name, profile, materials, pick, segments=48):
@@ -303,7 +305,7 @@ def measured(p, wheel, shape):
     drawn out to this class's wheelbase and wheels and kept under its floor."""
     r, wb = SCENE["wheel"] / 2, SCENE["wheelbase"] / 2
     r0, kx = shape["wheel"] / 2, wb / (shape["wheelbase"] / 2)
-    k = min(1.0, (H["bottom"] - 0.03 - r) / (max(y for _, y in shape["frame"]) - r0))
+    k = min(1.0, (FLOOR - 0.03 - r) / (max(y for _, y in shape["frame"]) - r0))
     up = lambda y: r + (y - r0) * (k if y > r0 else 1.0)
     # A measured colour has its dust in it already.
     dirt = shape.get("dirt", 0.3 if shape.get("color") else 0.75)
@@ -342,7 +344,7 @@ def measured(p, wheel, shape):
                     cylinder("axlebox cap", (x, side * out, r), (x, side * (out + 0.01), r), box_["cover"] * 0.55, p.metal, vertices=20)
         for s in shape.get("springs") or []:
             lo, z = up(s["lo"]), s.get("z") or 1.0
-            hi = min(H["bottom"] - 0.02, up(s["hi"]) + 0.12) if s["kind"] == "air" else up(s["hi"])
+            hi = min(FLOOR - 0.02, up(s["hi"]) + 0.12) if s["kind"] == "air" else up(s["hi"])
             if hi - lo < 0.03:
                 continue
             for x in {s["x"] * kx, -s["x"] * kx}:
@@ -376,7 +378,7 @@ def measured(p, wheel, shape):
                 box("bogie box", *sorted((m * b["x0"] * kx, m * b["x1"] * kx)), *sorted((side * b["z0"], side * b["z1"])), up(b["y0"]), up(b["y1"]), own(b.get("color"), paint), bevel=0.02)
     box("transom", -0.3, 0.3, -0.92, 0.92, r - 0.05, r + 0.14, paint, bevel=0.04)
     # Motors, brakes and the body's bolster fill what the frames leave open.
-    box("core", -wb + 0.42, wb - 0.42, -0.62, 0.62, r - 0.12, H["bottom"] - 0.02, p.frame, bevel=0.03)
+    box("core", -wb + 0.42, wb - 0.42, -0.62, 0.62, r - 0.12, FLOOR - 0.02, p.frame, bevel=0.03)
     for y in (-0.45, 0.45):
         for x in (-wb, wb):
             cylinder("disc", (x, y - 0.03, r), (x, y + 0.03, r), r * 0.72, p.frame)
@@ -730,7 +732,7 @@ def underframe(p):
         # A low floor's clears the rails all the same.
         box("underframe", front, max(front + 0.1, car["x0"] + car["length"] - 0.35), -HALF + 0.16, HALF - 0.16, max(top - 0.13, 0.12), top + 0.04, p.under, bevel=0.02)
     for cx in SCENE["bogies"]:
-        box("bolster", cx - 0.34, cx + 0.34, -HALF + 0.22, HALF - 0.22, max(top - 0.24, 0.12), top, p.under, bevel=0.04)
+        box("bolster", cx - 0.34, cx + 0.34, -HALF + 0.22, HALF - 0.22, max(FLOOR - 0.24, 0.12), FLOOR, p.under, bevel=0.04)
     for sill in SCENE["features"]["sills"]:
         for side in (-1, 1):
             y = side * (half_width(top) - 0.02)

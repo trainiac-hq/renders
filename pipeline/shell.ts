@@ -53,7 +53,8 @@ export type Section = {
 };
 
 export function section(art: ClassArt, form: Form): Section {
-  const crown = form.section?.at(-1)?.[1];
+  // The higher of the car's crown and its cab's.
+  const crown = form.section && Math.max(form.section[form.section.length - 1][1], form.mask?.section.at(-1)?.[1] ?? 0);
   if (crown !== undefined && Math.abs(crown - art.heights.roof) > 1e-6) throw new Error(`section: its crown is at ${crown} m and the roof at ${art.heights.roof}`);
   return sectionOf(art.heights, form, form.section, ledgeOf(art.nose.profile));
 }
@@ -204,7 +205,7 @@ export function noseOf(art: ClassArt, form: Form) {
   const P = (y: number) => front(Math.min(hi - 1e-4, Math.max(lo + 1e-4, y)));
   const Q = smoothTable(form.setback);
   const m = form.squareness;
-  const plan = form.plan ? drawnPlan(form.plan) : null;
+  const plan = form.plans ? plansOf(form.plans) : form.plan ? drawnPlan(form.plan) : null;
   const { hollow } = form;
   const depth = hollow ? smoothTable(hollow.depth) : () => 0;
   const half = hollow ? smoothTable(hollow.half) : () => 0;
@@ -218,15 +219,17 @@ export function noseOf(art: ClassArt, form: Form) {
       return depth(y) * t * t * (3 - 2 * t);
     },
     lowest: Math.min(lo, art.heights.bottom),
-    /** How far back from the centre line the front is, as a fraction of Q, at u across from it. */
-    plan: plan?.at ?? ((u: number) => 1 - Math.sqrt(Math.max(0, 1 - Math.min(1, u) ** m))),
+    /** How far back from the centre line the front is, as a fraction of Q, at u across from it, at a height. */
+    plan: plan?.at ?? ((u: number, _y: number) => 1 - Math.sqrt(Math.max(0, 1 - Math.min(1, u) ** m))),
     /** The inverse: how far across a point is that stands `f` of Q back. */
-    across: plan?.across ?? ((f: number) => Math.max(0, 1 - (1 - Math.min(1, Math.max(0, f))) ** 2) ** (1 / m)),
+    across: plan?.across ?? ((f: number, _y: number) => Math.max(0, 1 - (1 - Math.min(1, Math.max(0, f))) ** 2) ** (1 / m)),
   };
 }
 
 /** A front's plan as drawn (Form.plan), both ways. */
-function drawnPlan(drawn: Pt[]): { at: (u: number) => number; across: (f: number) => number } {
+type Plan = { at: (u: number, y: number) => number; across: (f: number, y: number) => number };
+
+function drawnPlan(drawn: Pt[]): Plan {
   const pts = sample(drawn, 64);
   const along = (from: 0 | 1, to: 0 | 1) => (v: number) => {
     if (v <= pts[0][from]) return pts[0][to];
@@ -238,6 +241,40 @@ function drawnPlan(drawn: Pt[]): { at: (u: number) => number; across: (f: number
   const at = along(0, 1);
   const across = along(1, 0);
   return { at: (u) => at(Math.min(1, Math.max(0, u))), across: (f) => across(Math.min(1, Math.max(0, f))) };
+}
+
+/** A front's plans at heights (Form.plans), each read at the same steps across and eased into the next. */
+function plansOf(drawn: NonNullable<Form['plans']>): Plan {
+  const STEPS = 400;
+  const plans = drawn.map(({ y, plan }) => ({ y, row: Array.from({ length: STEPS + 1 }, (_, k) => drawnPlan(plan).at(k / STEPS, y)) }));
+  // Asked of one height after another, many times each.
+  let here = { y: Number.NaN, row: plans[0].row };
+  const rowAt = (y: number) => {
+    if (y === here.y) return here.row;
+    const k = plans.findIndex((p) => p.y >= y);
+    const [lo, hi] = k < 0 ? [plans[plans.length - 1], plans[plans.length - 1]] : [plans[Math.max(0, k - 1)], plans[k]];
+    const t = Math.min(1, Math.max(0, (y - lo.y) / (hi.y - lo.y || 1)));
+    here = { y, row: lo.row.map((v, i) => v + (hi.row[i] - v) * t) };
+    return here.row;
+  };
+  return {
+    at: (u, y) => {
+      const row = rowAt(y);
+      const v = Math.min(1, Math.max(0, u)) * STEPS;
+      const k = Math.min(STEPS - 1, Math.floor(v));
+      return row[k] + (row[k + 1] - row[k]) * (v - k);
+    },
+    across: (f, y) => {
+      const row = rowAt(y);
+      let [a, b] = [0, STEPS];
+      while (b - a > 1) {
+        const mid = (a + b) >> 1;
+        if (row[mid] < f) a = mid;
+        else b = mid;
+      }
+      return (a + Math.min(1, Math.max(0, (f - row[a]) / (row[b] - row[a] || 1)))) / STEPS;
+    },
+  };
 }
 
 /**
@@ -252,7 +289,7 @@ export function noseField(art: ClassArt, form: Form): (y: number, z: number) => 
     if (y < n.lowest || y > art.heights.roof) return null;
     const hw = halfWidth(y);
     if (Math.abs(z) > hw) return null;
-    return n.P(y) + n.Q(y) * n.plan(Math.abs(z) / Math.max(1e-4, hw)) + n.hollow(y, z);
+    return n.P(y) + n.Q(y) * n.plan(Math.abs(z) / Math.max(1e-4, hw), y) + n.hollow(y, z);
   };
 }
 
@@ -301,11 +338,28 @@ export function thinnestFace({ vertices, quads, tris }: Mesh): { width: number; 
   return thinnest;
 }
 
+/** A car whose cab is at its rear as it would be the other way round. */
+function turnedCar({ wells, crown, ...car }: ShellCar): ShellCar {
+  const flip = (spans: readonly (readonly [number, number])[]) => spans.map(([a, b]) => [car.length - b, car.length - a] as const).reverse();
+  return { ...car, nose: true, tail: false, ...(wells ? { wells: flip(wells) } : {}), ...(crown ? { crown: crown.map(([x, y]) => [car.length - x, y] as const).reverse() } : {}) };
+}
+
+/** A car's mesh turned round where it stands. */
+function turned({ vertices, quads, tris }: Mesh, car: ShellCar): Mesh {
+  const by = <T>(list: T[], n: number) => Array.from({ length: list.length / n }, (_, k) => list.slice(k * n, (k + 1) * n));
+  return {
+    vertices: vertices.map((v, i) => (i % 3 === 0 ? 2 * car.x0 + car.length - v : v)),
+    quads: by(quads, 4).flatMap((q) => q.reverse()),
+    tris: by(tris, 3).flatMap((t) => t.reverse()),
+  };
+}
+
 /**
  * One car's shell. Its front is the class's nose when `nose` is set, else
  * a flat end like its rear, the corners rounded by the class's end radius.
  */
 export function shell(art: ClassArt, form: Form, car: ShellCar, firstWheel: number): Mesh {
+  if (car.tail && !car.nose) return turned(shell(art, form, turnedCar(car), firstWheel), car);
   const sec = section(art, form);
   const h = art.heights;
   // The front cap's section: the cab's own, where its mask is wider than the
@@ -362,7 +416,7 @@ export function shell(art: ClassArt, form: Form, car: ShellCar, firstWheel: numb
   const front = (y: number, z: number) => {
     if (!car.nose) return end(y, z, cap);
     const yy = remapBottom(y, n.lowest);
-    return n.P(yy) + n.Q(yy) * n.plan(Math.abs(z) / Math.max(1e-4, cap.halfWidth(y))) + n.hollow(yy, z);
+    return n.P(yy) + n.Q(yy) * n.plan(Math.abs(z) / Math.max(1e-4, cap.halfWidth(y)), yy) + n.hollow(yy, z);
   };
   const lowerFront = Math.max(...cap.outline.filter(([y]) => y < h.bottom + 0.4).map(([y, z]) => front(y, z)));
   const flat = !!art.nose.face;
@@ -390,7 +444,7 @@ export function shell(art: ClassArt, form: Form, car: ShellCar, firstWheel: numb
   /** How much of its width the nose has come to at x, on the row that starts at this height. */
   const come = (x: number, y: number) => {
     const yy = remapBottom(y, bottomAt(x));
-    return n.across((x - n.P(yy)) / Math.max(1e-4, n.Q(yy)));
+    return n.across((x - n.P(yy)) / Math.max(1e-4, n.Q(yy)), yy);
   };
   const leaves = (y: number, z: number) => {
     const x = capAt(y, z)[0];
@@ -402,8 +456,8 @@ export function shell(art: ClassArt, form: Form, car: ShellCar, firstWheel: numb
   // the height the valance's end has that far back.
   const footAcross = (y: number, z: number) => {
     if (!deep) return n.lowest;
-    const u = n.plan(Math.abs(z) / Math.max(1e-4, cap.halfWidth(y)));
-    const under = (foot: number) => bottomAt(n.P(foot) + n.Q(foot) * u + n.hollow(foot, z)) > foot;
+    const u = Math.abs(z) / Math.max(1e-4, cap.halfWidth(y));
+    const under = (foot: number) => bottomAt(n.P(foot) + n.Q(foot) * n.plan(u, foot) + n.hollow(foot, z)) > foot;
     let [lo, hi] = [n.lowest, n.lowest];
     while (hi < h.bottom && under(hi)) [lo, hi] = [hi, Math.min(h.bottom, hi + 0.005)];
     for (let k = 0; k < 24; k++) {
@@ -416,7 +470,7 @@ export function shell(art: ClassArt, form: Form, car: ShellCar, firstWheel: numb
   const capAt = (y: number, z: number): [number, number] => {
     if (!deep) return [front(y, z), car.nose ? remapBottom(y, n.lowest) : y];
     const at = remapBottom(y, footAcross(y, z));
-    return [n.P(at) + n.Q(at) * n.plan(Math.abs(z) / Math.max(1e-4, cap.halfWidth(y))) + n.hollow(at, z), at];
+    return [n.P(at) + n.Q(at) * n.plan(Math.abs(z) / Math.max(1e-4, cap.halfWidth(y)), at) + n.hollow(at, z), at];
   };
   const capOutline = cap.outline.map(([y, z]) => [y, narrowed(y, z, leaves(y, z))] as const);
 

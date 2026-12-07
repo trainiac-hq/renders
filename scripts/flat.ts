@@ -55,7 +55,7 @@ function laidOn(art: ClassArt): Partial<Nose> {
       return Array.from({ length: steps }, (_, k) => [p[0] + ((q[0] - p[0]) * k) / steps, p[1] + ((q[1] - p[1]) * k) / steps] as const);
     });
     return simple(
-      fine.flatMap(([u, y]) => (u < 0.5 ? [] : [[n.P(y) + n.Q(y) * n.plan(Math.min(1, 2 * u - 1)), y, 1] as Pt])),
+      fine.flatMap(([u, y]) => (u < 0.5 ? [] : [[n.P(y) + n.Q(y) * n.plan(Math.min(1, 2 * u - 1), y), y, 1] as Pt])),
       1,
     );
   };

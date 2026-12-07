@@ -50,7 +50,8 @@ export function combinations(): Combination[] {
     // Pairs that ran until a date are still rendered, for journeys logged then.
     for (const [op, until] of Object.entries(art.historical ?? {})) out.push({ classCode: code, operator: op, key: keyOf(code, op), until });
   }
-  for (const op of Object.keys(liveries)) out.push({ classCode: null, operator: op, key: keyOf(null, op) });
+  // An operator with no livery for the generic unit has none: nothing stands in for its trains.
+  for (const [op, own] of Object.entries(liveries)) if (own.default) out.push({ classCode: null, operator: op, key: keyOf(null, op) });
   out.push({ classCode: null, operator: null, key: keyOf(null, null) });
   return out;
 }

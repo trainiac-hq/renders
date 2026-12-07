@@ -11,7 +11,7 @@ import type { BogieShape } from '../model/bogies';
 import { BOGIES, type BogieType, type CouplerType, type UnderType } from '../model/gear';
 import { checkBodyside } from './bodyside';
 import { checkFrontFeatures, checkFrontLines } from './frontface';
-import { carsOf, nextStartOf } from './layout';
+import { carsOf, nextStartOf, otherCabs } from './layout';
 import { colourOf } from './colour';
 import { type Fitting, fittings } from './fittings';
 import { type Domain, paint } from './paint';
@@ -28,8 +28,12 @@ export type SceneFile = {
   wheelbase: number;
   /** The bogies, those of one kind together: a locomotive's coach has its own. */
   bogieSets: { centres: number[]; wheel: number; wheelbase: number; bogie: BogieType; shape: BogieShape | null }[];
-  cars: { x0: number; length: number; nose: boolean; /** Nothing is seen below its sides. */ bare: boolean; /** One sees through beside what hangs there. */ open: boolean; mesh: string; vertices: number; quads: number; tris: number }[];
+  cars: { x0: number; length: number; nose: boolean; tail: boolean; /** Nothing is seen below its sides. */ bare: boolean; /** One sees through beside what hangs there. */ open: boolean; mesh: string; vertices: number; quads: number; tris: number }[];
   bogies: number[];
+  /** How high the floor over the bogies is. */
+  floor: number;
+  /** The cabs behind the leading one whose fronts face the way it does: which car's each is, and where its tip is. */
+  cabs: { car: number; x: number }[];
   /** Whether its seats stand along its sides. */
   along: boolean;
   /** A car's second bogie is its first turned round: those that are. */
@@ -102,6 +106,8 @@ export type Features = {
   handrails: { x: number; span: readonly [number, number]; w: number; out: number; color: string; slot?: number }[];
   /** Sides carried lower between the bogies (Car.sills), along the train. */
   sills: { x0: number; x1: number; foot: number; color: string }[];
+  /** What's cut away of the cars (Car.cutaways), along the train. */
+  cutaways: { car: number; outline: [number, number][]; radius: number; within: number | null; color: string }[];
   doors: DoorPlace[];
   /** Lamps and buttons on the sides (pipeline/fittings.ts). */
   fittings: Fitting[];
@@ -121,6 +127,8 @@ export type Features = {
     wipers: { pivot: [number, number]; tip: [number, number]; blade?: [[number, number], [number, number]] }[];
     /** Whether the glass is laid on the nose (a long nose) rather than set into it. */
     laidOn: boolean;
+    /** Whether the front is bowed more at some heights than at others (Form.plans), and its glass with it. */
+    bowed: boolean;
     lampRim: 'chrome' | 'black';
     tailLens: 'red' | 'clear';
     lampStyle: 'recessed' | 'flush' | 'glazed';
@@ -306,6 +314,9 @@ function features(art: ClassArt, form: Form, livery: Livery): Features {
     blisters: cars.flatMap(([car, x0]) => (car.blisters ?? []).map((b) => ({ ...b, x: x0 + b.x, color: `paint:${colourOf(livery, b.color)}` }))),
     handrails: cars.flatMap(([car, x0]) => (car.handrails ?? []).map((r) => ({ ...r, x: x0 + r.x, color: `paint:${colourOf(livery, r.color)}` }))),
     sills: cars.flatMap(([car, x0]) => (car.sills ?? []).map((l) => ({ x0: x0 + l.from, x1: x0 + l.to, foot: l.foot, color: `paint:${colourOf(livery, l.color)}` }))),
+    cutaways: cars.flatMap(([car, x0], i) =>
+      (car.cutaways ?? []).map((c) => ({ car: i, outline: c.outline.map(([x, y]) => [x0 + x, y] as [number, number]), radius: c.radius ?? 0.01, within: c.within ?? null, color: `paint:${colourOf(livery, c.color ?? 'under')}` })),
+    ),
     doors: layout.doors,
     fittings: fittings(livery, cars, layout),
     face: {
@@ -322,6 +333,7 @@ function features(art: ClassArt, form: Form, livery: Livery): Features {
         : null,
       wipers: wipers(face ?? form.front, faceWidth),
       laidOn: !face && !!form.front,
+      bowed: !!form.plans,
       lampRim: (face ?? form.front)?.lampRim ?? 'chrome',
       tailLens: (face ?? form.front)?.tailLens ?? 'red',
       lampStyle: (face ?? form.front)?.lampStyle ?? 'recessed',
@@ -405,7 +417,7 @@ export function prepare(art: ClassArt, livery: Livery, dir: string): SceneFile {
   const all = carsOf(art);
   const behind = all.slice(1);
   const more = all.slice(2);
-  const cars = all.map(([c, x0], i) => ({ x0, length: c.length, nose: i === 0, tail: art.single, wells: c.wells, crown: c.crown, bare: !!c.bare, open: !!c.open })).map((car, i) => {
+  const cars = all.map(([c, x0], i) => ({ x0, length: c.length, nose: i === 0 || c.cabAt === 'front', tail: !!art.single || c.cabAt === 'rear', wells: c.wells, crown: c.crown, bare: !!c.bare, open: !!c.open })).map((car, i) => {
     const mesh = shell(art, form, car, firstWheel);
     const name = `car${i}`;
     checkFaces(mesh, name);
@@ -488,6 +500,8 @@ export function prepare(art: ClassArt, livery: Livery, dir: string): SceneFile {
     bogieSets,
     cars,
     bogies,
+    floor: art.floor ?? art.heights.bottom,
+    cabs: otherCabs(art).flatMap(({ car, x, way }) => (way > 0 ? [{ car, x }] : [])),
     along: art.along ?? false,
     turned,
     shoegear,
@@ -511,7 +525,8 @@ export function prepare(art: ClassArt, livery: Livery, dir: string): SceneFile {
       })),
     ),
     roof,
-    gangways: behind.map(([, x0], i) => [all[i][1] + all[i][0].length, x0] as [number, number]),
+    // None between two trams, coupled cab to cab.
+    gangways: behind.flatMap(([car, x0], i) => (car.cabAt === 'front' ? [] : [[all[i][1] + all[i][0].length, x0] as [number, number]])),
     between: art.between ?? null,
     heroReach: art.heroReach ?? null,
     closure: art.closure

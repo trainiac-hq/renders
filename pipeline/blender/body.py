@@ -20,7 +20,7 @@ from mathutils import Vector
 from mathutils.bvhtree import BVHTree
 from mathutils.interpolate import poly_3d_calc
 
-from common import FEATURES, H, SCENE, SRC, half_width, leaf_width, leant, nose_x, nose_x_clamped, report, side_z
+from common import FEATURES, H, NOSE_AT, SCENE, SRC, half_width, leaf_width, leant, nose_x, nose_x_clamped, report, side_z
 
 GASKET = FEATURES["glazing"] == "gasket"
 # How far the glass sits below the body's surface.
@@ -220,6 +220,50 @@ def cutter_rows(name, pts, place, depth, floor, walls, collection):
         faces.append((a, b, 2 * n + b, 2 * n + a))
         mats.append(1)
     obj = mesh_from(name, verts, faces, [floor, walls], mats, smooth=False)
+    obj.hide_render = True
+    obj.display_type = "WIRE"
+    return link(obj, collection)
+
+
+def cutter_grid(name, pts, place, depth, floor, walls, collection, columns=14):
+    """As `cutter_rows`, its floor in columns across it too, so it keeps to a
+    front that's bowed and not the same way at every height."""
+    check_outline(name, pts, place)
+    rows = rows_of(pts, 0.02)
+    n, w = len(rows), columns + 1
+    verts = [place((a + (b - a) * c / columns, y), t) for t in (-0.3, depth) for a, b, y in rows for c in range(w)]
+    at = lambda layer, i, c: layer * n * w + i * w + c
+    faces = [(at(l, i, c), at(l, i, c + 1), at(l, i + 1, c + 1), at(l, i + 1, c)) for l in (0, 1) for i in range(n - 1) for c in range(columns)]
+    mats = [0] * len(faces)
+    ring = [(0, c) for c in range(columns)] + [(i, columns) for i in range(n - 1)] + [(n - 1, c) for c in range(columns, 0, -1)] + [(i, 0) for i in range(n - 1, 0, -1)]
+    for a, b in zip(ring, ring[1:] + ring[:1]):
+        faces.append((at(0, *a), at(0, *b), at(1, *b), at(1, *a)))
+        mats.append(1)
+    obj = mesh_from(name, verts, faces, [floor, walls], mats, smooth=False)
+    obj.hide_render = True
+    obj.display_type = "WIRE"
+    return link(obj, collection)
+
+
+def cutaway(k, spec, p, collection):
+    """A piece cut out of a car, right across it or only `within` so far of its middle (model/types.ts Car.cutaways)."""
+    pts, r = [Vector(q) for q in spec["outline"]], spec["radius"]
+    line = []
+    for i, c in enumerate(pts):
+        a, b = pts[i - 1] - c, pts[(i + 1) % len(pts)] - c
+        d = min(r, a.length / 2.1, b.length / 2.1)
+        s, e = c + a.normalized() * d, c + b.normalized() * d
+        line += [s * (1 - t) ** 2 + c * 2 * t * (1 - t) + e * t * t for t in (j / 8 for j in range(9))]
+    n, half = len(line), spec["within"] or 2.0
+    verts = [Vector((q.x, z, q.y)) for z in (-half, half) for q in line]
+    faces = [tuple(range(n))[::-1], tuple(range(n, 2 * n))] + [(i, (i + 1) % n, n + (i + 1) % n, n + i) for i in range(n)]
+    obj = mesh_from(f"cutaway{k}", verts, faces, [p.named(spec["color"])], smooth=False)
+    bm = bmesh.new()
+    bm.from_mesh(obj.data)
+    bmesh.ops.triangulate(bm, faces=[f for f in bm.faces if len(f.verts) > 4], ngon_method="EAR_CLIP")
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    bm.to_mesh(obj.data)
+    bm.free()
     obj.hide_render = True
     obj.display_type = "WIRE"
     return link(obj, collection)
@@ -629,6 +673,14 @@ def build(p):
         hollow_cutter(face["hollow"], p, cuts[0])
     if face:
         front_details(face, p, cuts[0])
+        for cab in SCENE.get("cabs", []):
+            # The same front again, on a tram coupled behind the first: its lamps off, and no number.
+            NOSE_AT[0] = cab["x"]
+            front_details({**face, "number": None}, p, cuts[cab["car"]])
+            NOSE_AT[0] = 0.0
+
+    for k, c in enumerate(FEATURES.get("cutaways", [])):
+        cutaway(k, c, p, cuts[c["car"]])
 
     for shell, collection in zip(shells, cuts):
         WHOLE[shell.name] = shell.data
@@ -930,7 +982,8 @@ def front_details(face, p, collection):
     # Windscreens and the gangway door's window, set in gaskets, with wipers.
     for k, screen in enumerate(face["screens"]):
         place, cuts = target(screen)
-        cutter(f"screen{k}", screen, place, PANE_DEPTH, p.glass, p.rubber if GASKET else p.black, cuts)
+        cut = cutter_grid if face.get("bowed") else cutter
+        cut(f"screen{k}", screen, place, PANE_DEPTH, p.glass, p.rubber if GASKET else p.black, cuts)
         if GASKET:
             gasket(f"screen gasket{k}", screen, place, p.rubber, radius=0.013)
     for k, g in enumerate(face.get("grooves") or []):
@@ -1044,7 +1097,9 @@ HEADS = []
 
 
 def beam(name, c, r, depth, p):
-    """A head lamp lit, as a train in service carries it: a disc of light over the reflector's middle."""
+    """A head lamp lit, as a train in service carries it: a disc of light over the reflector's middle. Only its leading cab's are."""
+    if NOSE_AT[0]:
+        return
     cylinder(name, on_front_normal(c, depth), on_front_normal(c, depth - 0.003), r * 0.66, p.lit)
     face, inside = on_front_normal(c, 0.0), on_front_normal(c, 0.05)
     HEADS.append((face, (face - inside).normalized(), r))

@@ -43,7 +43,7 @@ export function atlas(art: ClassArt, form: Form) {
     for (let i = 0; i <= SAMPLES; i++) {
       // Crowd samples towards the flank, where the curve turns fastest.
       const tt = 1 - (1 - i / SAMPLES) ** 2;
-      const here: P2 = [tt * hw, p + q * nose.plan(tt)];
+      const here: P2 = [tt * hw, p + q * nose.plan(tt, y)];
       total += Math.hypot(here[0] - prev[0], here[1] - prev[1]);
       prev = here;
       t.push(tt);
@@ -87,7 +87,7 @@ export function atlas(art: ClassArt, form: Form) {
     const yy = clampY(y);
     const [p, q] = [nose.P(yy), nose.Q(yy)];
     if (x >= p + q) return [-(edgeAt(yy) + x - p - q), y];
-    return [-sOf(nose.across((x - p) / q), yy), y];
+    return [-sOf(nose.across((x - p) / q, yy), yy), y];
   };
   /** (s, y) to a point on the surface, [x, y, z]. */
   const toSurface = ([s, y]: P2): [number, number, number] => {
@@ -97,7 +97,7 @@ export function atlas(art: ClassArt, form: Form) {
     const edge = edgeAt(yy);
     if (a >= edge) return [p + q + (a - edge), y, Math.sign(s) * hw];
     const t = tOf(a, yy);
-    return [p + q * nose.plan(t), y, Math.sign(s) * t * hw];
+    return [p + q * nose.plan(t, yy), y, Math.sign(s) * t * hw];
   };
   return { fromFront, fromSide, toSurface };
 }

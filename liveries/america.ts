@@ -1,0 +1,19 @@
+import type { Branding, Livery } from '../model/types';
+import specLRV4 from '../classes/LRV4/spec.json';
+import { drawn, type DrawnSpec } from './drawn';
+
+// America's railways, each by letters of its own that no British operator
+// has: those have two. No train here carries its agency's logo or its lines'
+// symbols: those places are left plain.
+
+type Spec = { livery: { marks: unknown[]; numbers?: unknown[] } };
+
+/** A livery drawn in its class's spec, with the marks and numbers the spec places. */
+const worn = (spec: Spec): Livery => ({
+  ...drawn({ ...spec, livery: { ...spec.livery, marks: [] } } as unknown as DrawnSpec),
+  branding: spec.livery.marks as Branding[],
+  ...(spec.livery.numbers ? { numbers: spec.livery.numbers as Livery['numbers'] } : {}),
+});
+
+/** San Francisco Muni. */
+export const MUNI: Record<string, Livery> = { LRV4: worn(specLRV4) };

@@ -69,8 +69,12 @@ def leaf_width(y):
     return _by_height(FEATURES["leaf"], y)
 
 
+# Where along the train the tip of the nose that's being built is: 0 but for a cab behind the leading one (SCENE["cabs"]).
+NOSE_AT = [0.0]
+
+
 def nose_x(y, z):
-    """How far back from the nose tip the leading car's surface is at (y, z), or None outside it."""
+    """How far back the leading car's surface is at (y, z), or None outside it."""
     fj = (y - _nose["y0"]) / _nose["step"]
     fi = (z - _nose["z0"]) / _nose["step"]
     if fj < 0 or fi < 0 or fj > _nose["ny"] - 1 or fi > _nose["nz"] - 1:
@@ -84,7 +88,7 @@ def nose_x(y, z):
             if v is not None and wj * wi > 0:
                 total += v * wj * wi
                 weight += wj * wi
-    return total / weight if weight > 0 else None
+    return NOSE_AT[0] + total / weight if weight > 0 else None
 
 
 def nose_x_clamped(y, z):
@@ -229,10 +233,19 @@ def image(g, name, vector, colour=False):
     return [sep.outputs[0], sep.outputs[1], sep.outputs[2], n.outputs["Alpha"]]
 
 
-def projection(g, domain, axis):
-    """Texture coordinates for a texture spanning `domain`, seen along an axis."""
+def from_tip(g):
+    """How far back along the train a point is from the tip of its own cab: the leading one's, or that of one behind it once that's reached."""
+    x = g.position()["X"]
+    out = x
+    for cab in SCENE.get("cabs", []):
+        out = g.mixf(out, g.math("SUBTRACT", x, cab["x"]), g.math("GREATER_THAN", x, cab["x"] - 0.5))
+    return out
+
+
+def projection(g, domain, axis, along=None):
+    """Texture coordinates for a texture spanning `domain`, seen along an axis; `along` is how far along the train it is, where that isn't from the train's own tip."""
     pos = g.position()
-    across = pos["X"] if axis == "side" else pos["Y"]
+    across = (along if along is not None else pos["X"]) if axis == "side" else pos["Y"]
     u = g.math("DIVIDE", g.math("SUBTRACT", across, domain["x0"]), domain["x1"] - domain["x0"])
     v = g.math("DIVIDE", g.math("SUBTRACT", pos["Z"], domain["y0"]), domain["y1"] - domain["y0"])
     comb = g.node("ShaderNodeCombineXYZ")

@@ -107,6 +107,8 @@ London's are left off by `TFL_MARKS` in `liveries/tfl.ts`.
 | LT-line-*.svg | lines' names as their trains carry them (the Jubilee's plate, the Victoria's strip, the Bakerloo's board) | drawn by us |
 | LT-dest-*.svg, LT-set-*.svg | destinations and set numbers in dots, each line as tall, as wide and as thick as on photographs of its train; the Bakerloo's destination in letters | drawn by us |
 | ME-bike.svg | the bicycle sign on the 777 | drawn by us |
+| MUNI-dest.svg, MUNI-do-not-pass.svg, MUNI-door.svg | the LRV4's destination in dots, the warning over its bumper, and the shapes on its doors' glass | drawn by us, the warning in Inter outlines |
+| MUNI-2138B.svg | 2138's number over its windscreen | Inter outlines |
 | SE-city-beam.svg | CITY BEAM and its skyline as the 707 carries them | drawn by us |
 | SE-javelin.svg, SE-runner.svg | the 395's Javelin lettering and athlete | drawn by us |
 | SN-first.svg | "First class" as the 377 and 171 carry it | Inter outlines |

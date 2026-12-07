@@ -19,7 +19,7 @@ export function cantrailBand(art: ClassArt, livery: Livery): { lo: number; hi: n
   const at = (f: number) => h.bottom + f * (h.cantrail - h.bottom);
   return { lo: at(band.lo), hi: at(band.hi), color: band.color };
 }
-export const nextStartOf = (art: ClassArt) => art.cab.length + (art.gap ?? (art.articulated ? 0.35 : GAP));
+export const nextStartOf = (art: ClassArt) => art.cab.length + (art.next.gap ?? art.gap ?? (art.articulated ? 0.35 : GAP));
 
 /** Every car drawn, and where along the train it starts: the leading one by itself where it runs alone. */
 export function carsOf(art: ClassArt): [Car, number][] {
@@ -27,10 +27,16 @@ export function carsOf(art: ClassArt): [Car, number][] {
   const out: [Car, number][] = [];
   let x = 0;
   for (const car of art.single ? [art.cab] : [art.cab, art.next, ...(art.more ?? [])]) {
+    if (out.length) x += car.gap ?? gap;
     out.push([car, x]);
-    x += car.length + gap;
+    x += car.length;
   }
   return out;
+}
+
+/** Every cab but the leading one, the nose it has again: where its tip is, and which way that points along the train. */
+export function otherCabs(art: ClassArt): { car: number; x: number; way: 1 | -1 }[] {
+  return carsOf(art).flatMap(([car, x0], i) => (car.cabAt ? [{ car: i, x: car.cabAt === 'front' ? x0 : x0 + car.length, way: car.cabAt === 'front' ? (1 as const) : (-1 as const) }] : []));
 }
 
 /** Which of them a livery means: the leading car when it doesn't say. */
@@ -134,8 +140,12 @@ export function bodyside(art: ClassArt): Bodyside {
   }
   // A long nose's own glazing is laid on as decals (decals.ts) rather than cut.
   if (!art.form?.front) panes.push(...(art.nose.glazing ?? []));
-  // A railcar's rear cab is its front turned round.
-  if (art.single) panes.push(...(art.nose.glazing ?? []).map((pts) => pts.map((p): Pt => (p.length === 3 ? [art.cab.length - p[0], p[1], 1] : [art.cab.length - p[0], p[1]])).reverse()));
+  // A railcar's rear cab is its front turned round, as is a tram's, and one coupled behind it has a front of its own.
+  const turned = (tip: number) => (art.nose.glazing ?? []).map((pts) => pts.map((p): Pt => (p.length === 3 ? [tip - p[0], p[1], 1] : [tip - p[0], p[1]])).reverse());
+  if (art.single) panes.push(...turned(art.cab.length));
+  if (!art.form?.front) {
+    for (const { x, way } of otherCabs(art)) panes.push(...(way < 0 ? turned(x) : (art.nose.glazing ?? []).map((pts) => pts.map((p): Pt => (p.length === 3 ? [x + p[0], p[1], 1] : [x + p[0], p[1]])))));
+  }
   return { doors, panes, bars };
 }
 

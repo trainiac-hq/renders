@@ -65,7 +65,7 @@ type FaceSpec = {
   headlamps?: Face['headlamps'];
 };
 
-type CarSpec = {
+type CarSpec = Pick<Car, 'gap' | 'cabAt' | 'cutaways' | 'fittings' | 'buttons' | 'handrails' | 'blisters' | 'bare' | 'open' | 'hung' | 'wells' | 'crown'> & {
   length: number;
   doors: (Omit<Door, 'x'> & { x: number })[];
   /** Window glass, [from, to] along the car, or with heights of its own. */
@@ -90,6 +90,7 @@ export type TubeSpec = {
   between: ClassArt['between'];
   /** Its two halves share a bogie at the joint. */
   articulated?: boolean;
+  floor?: number;
   gear?: ClassArt['gear'];
   cab: CarSpec;
   next: CarSpec;
@@ -191,15 +192,10 @@ function faceOf(f: FaceSpec, across: ReturnType<typeof acrossFace>): Face {
   };
 }
 
-const carOf = (c: CarSpec): Car => ({
-  length: c.length,
-  doors: c.doors,
-  windows: c.windows.map(([a, b, lo, hi]): Windows => (lo === undefined ? [a, b, 1] : [a, b, 1, [lo, hi]])),
-  bogies: c.bogies,
-  ...(c.shoegear ? { shoegear: true } : {}),
-  ...(c.roof ? { roof: c.roof } : {}),
-  ...(c.under ? { under: c.under.map(([a, b]) => [a, b] as const) } : {}),
-  ...(c.parts ? { parts: c.parts } : {}),
+const carOf = ({ windows, under, glazing: _glazing, ...car }: CarSpec): Car => ({
+  ...car,
+  windows: windows.map(([a, b, lo, hi]): Windows => (lo === undefined ? [a, b, 1] : [a, b, 1, [lo, hi]])),
+  ...(under ? { under: under.map(([a, b]) => [a, b] as const) } : {}),
 });
 
 /** A train built from its measured spec. */
@@ -219,6 +215,7 @@ export function tube(m: TubeSpec, family: ClassArt['family']): ClassArt {
     gap: m.gap,
     between: m.between,
     ...(m.articulated ? { articulated: true } : {}),
+    ...(m.floor !== undefined ? { floor: m.floor } : {}),
     ...(m.heroReach ? { heroReach: m.heroReach } : {}),
     ...(m.gear ? { gear: m.gear } : {}),
     cab: carOf(m.cab),

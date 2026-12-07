@@ -134,7 +134,8 @@ export function placeBranding(art: ClassArt, form: Form, livery: Livery, dir: st
       if (bx1 > x0 + length - 0.12) bad.push(`${name} reaches onto the car's rear corner`);
       if (by0 < h.bottom || by1 > h.cantrail) bad.push(`${name} runs off the bodyside (${by0.toFixed(2)} to ${by1.toFixed(2)} m up; the side runs ${h.bottom} to ${h.cantrail})`);
       for (const f of features) {
-        if (b.glass !== undefined && f.name.startsWith('window')) continue;
+        // A label on a window's glass, or on a door's.
+        if (b.glass !== undefined && /^(window|door)/.test(f.name)) continue;
         if (f.x0 < bx1 && f.x1 > bx0 && f.y0 < by1 && f.y1 > by0) bad.push(`${name} overlaps the ${f.name}`);
       }
       const sides = b.sides === 'near' ? ['near'] : b.sides === 'far' ? ['far'] : ['near', 'far'];

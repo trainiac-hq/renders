@@ -336,6 +336,12 @@ export type Hung = {
 
 export type Car = {
   length: number;
+  /** How far behind the car ahead it is, where that isn't as far as the others are (`ClassArt.gap`). */
+  gap?: number;
+  /** A cab of its own, the leading car's again: at its front where it leads another tram coupled behind the first, or turned round at its rear. */
+  cabAt?: 'front' | 'rear';
+  /** What's cut away of it, right across: round its bogies, under its cab. The outline of each as the side sees it, its corners rounded by `radius`; `within`, only so far out from the centre line; the colour of the cut, a hex or a livery's part by name (its underframe's unless it says). */
+  cutaways?: { outline: (readonly [number, number])[]; radius?: number; within?: number; color?: string }[];
   doors: Door[];
   windows: Windows[];
   /** Window heights, when this car's differ from the class's: a loco's coach. */
@@ -453,6 +459,8 @@ export type ClassArt = {
   ribs?: { at: readonly number[]; from: number };
   wheel: number;
   wheelbase: number;
+  /** How high the floor over the bogies is, where the sides come down past it (`Car.cutaways`). */
+  floor?: number;
   /** The leading car, nose included. */
   cab: Car;
   /** The car behind it, of which only the front shows. */
@@ -559,6 +567,8 @@ export type Form = {
    * fraction out from the centre line, as [fraction, setback].
    */
   plan?: Pt[];
+  /** Plans at heights, where the front isn't as broad low down as it is higher up: the one at any height is between those drawn above and below it. */
+  plans?: { y: number; plan: Pt[] }[];
   /**
    * The front's middle set back between its sides (a panel between two
    * bumpers): how deep and how far out from the centre line, by height, as
