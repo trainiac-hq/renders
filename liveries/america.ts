@@ -3,6 +3,7 @@ import spec0700 from '../classes/0700/spec.json';
 import spec1400 from '../classes/1400/spec.json';
 import spec1900 from '../classes/1900/spec.json';
 import specLRV4 from '../classes/LRV4/spec.json';
+import specM7 from '../classes/M7/spec.json';
 import specM8 from '../classes/M8/spec.json';
 import specR142 from '../classes/R142/spec.json';
 import specR142A from '../classes/R142A/spec.json';
@@ -42,3 +43,6 @@ export const MBTA: Record<string, Livery> = { '0700': worn(spec0700), 1400: worn
 
 /** Metro-North Railroad. */
 export const MNR: Record<string, Livery> = { M8: worn(specM8) };
+
+/** The Long Island Rail Road. */
+export const LIRR: Record<string, Livery> = { M7: worn(specM7) };

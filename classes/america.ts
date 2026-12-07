@@ -4,6 +4,7 @@ import spec0700 from './0700/spec.json';
 import spec1400 from './1400/spec.json';
 import spec1900 from './1900/spec.json';
 import specLRV4 from './LRV4/spec.json';
+import specM7 from './M7/spec.json';
 import specM8 from './M8/spec.json';
 import specR142 from './R142/spec.json';
 import specR142A from './R142A/spec.json';
@@ -46,4 +47,5 @@ export const classType8 = from(specType8);
 export const classType9 = from(specType9);
 
 // New York's commuter railroads'.
+export const classM7 = from(specM7);
 export const classM8 = from(specM8);
