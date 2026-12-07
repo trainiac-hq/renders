@@ -169,7 +169,8 @@ class Roof:
         nx, ny = max(4, math.ceil((x1 - x0) / 0.04)), max(4, math.ceil((y1 - y0) / 0.016))
         # Off the body's end or over its side there's none.
         low = s.lo[2] - 0.05
-        fine = np.array([[max(low, self.b.roof(x, y)) for y in np.linspace(y0, y1, 2 * ny + 1)] for x in np.linspace(x0, x1, 2 * nx + 1)])
+        # The same on both sides, though the body's may not quite be.
+        fine = np.array([[max(low, self.b.roof(x, y), self.b.roof(x, -y)) for y in np.linspace(y0, y1, 2 * ny + 1)] for x in np.linspace(x0, x1, 2 * nx + 1)])
         # As high as the highest near each place, and evened out, but never below that.
         pad = np.pad(fine, 1, mode="edge")
         most = np.max([pad[i : i + fine.shape[0], j : j + fine.shape[1]] for i in range(3) for j in range(3)], axis=0)
@@ -216,7 +217,7 @@ class Roof:
                 for k in range(3):
                     z = foot + 0.14 + k * 0.05
                     y = side * (wide - 0.17 * (z - foot) / (height + 0.16) - 0.004)
-                    rows.append(box("pod louvre", a + 0.1, a + w - 0.1, y - 0.012, y + 0.012, z - 0.008, z + 0.012, p.roof_grille, bevel=0.003))
+                    rows.append(box("pod louvre", a + 0.1, a + w - 0.1, y - 0.012, y + 0.012, z - 0.008, z + 0.012, p.roof_grille, bevel=0))
                 self.put(joined("pod louvre", rows))
 
     def cover(self, x0, x1, top, height, slots, grilles, sag=0.1):
@@ -253,6 +254,8 @@ class Roof:
             a, b = at(item["y"][1]), at(item["y"][0])
         else:
             a, b = item["z"]
+        if b - a < 0.004:
+            return
         # One that starts at the middle of the roof is right across it.
         spans = [(-b, b)] if not a else [(-b, -a)] if item.get("near") else [(-b, -a), (a, b)]
         for lo, hi in spans:
@@ -262,7 +265,13 @@ class Roof:
             else:
                 foot = min(roof_height(lo, top), roof_height(hi, top)) - 0.04
                 a, b = self.free(x0, x1, lo, hi, top + item["h"])
-                self.put(frustum("roof block", a, b, lo, hi, foot, top + item["h"], item.get("lean", 0.03), paint, bevel=0.015, sides=min(0.06, item.get("lean", 0.03)), ends=item.get("ends")), single)
+                make = lambda bevel: frustum("roof block", a, b, lo, hi, foot, top + item["h"], item.get("lean", 0.03), paint, bevel=bevel, sides=min(0.06, item.get("lean", 0.03)), ends=item.get("ends"))
+                obj = make(0.015)
+                if self.b.meets(Shape(obj)):
+                    # One that's cut to another has square edges.
+                    bpy.data.objects.remove(obj, do_unlink=True)
+                    obj = make(0.0)
+                self.put(obj, single)
 
     def wire(self, x0, x1, z, top, up):
         """A cable along the roof, on insulators."""
@@ -294,7 +303,10 @@ class Roof:
 
 def build(p, built):
     r = Roof(p, built)
-    for k, item in enumerate(SCENE["roof"]):
+    # The highest first: what's lower is cut to it, and not it to that.
+    # And what's on one side only last of all, or that side of the rest would be another shape.
+    single = lambda q: bool(q.get("near")) and isinstance(q.get("z"), list) and q["z"][0] > 0 or bool(q.get("near") and q.get("y")) or q["kind"] == "drum" and bool(q.get("z"))
+    for k, item in sorted(enumerate(SCENE["roof"]), key=lambda q: (single(q[1]), -q[1].get("top", H["roof"]) - q[1].get("h", 0.17))):
         # Each stands a hair higher than the last: two faces in the same place can't be cut from each other.
         if "h" in item:
             item = {**item, "h": item["h"] + 0.0007 * (k % 6)}

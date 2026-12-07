@@ -216,10 +216,11 @@ class Under:
         elif kind == "engine":
             self.block(x0, x1, z0, min(z1, H["bottom"] - 0.03), HALF - item.get("in", 0.4), own)
         elif kind == "rail" and z1 - z0 > 0.3 and x1 - x0 < 0.7:
-            # Steps: two uprights and the treads between them.
+            # Steps: two uprights and the treads between them, no deeper than there's room for beside a bogie.
+            inner = min(half - 0.05, max(half - 0.17, self.among(x0, x1) and self.among(x0, x1) + 0.012))
             for side in (-1, 1):
-                parts = [box("step", x, x + 0.035, side * half, side * (half - 0.16), z0, z1, p.frame, bevel=0) for x in (x0, x1 - 0.035)]
-                parts += [box("step", x0 - 0.001, x1 + 0.001, side * (half + 0.01), side * (half - 0.17), z - 0.0005, z + 0.035, main, bevel=0) for z in (z0, z0 + 0.62 * (z1 - z0))]
+                parts = [box("step", x, x + 0.035, side * half, side * (inner + 0.01), z0, z1, p.frame, bevel=0) for x in (x0, x1 - 0.035)]
+                parts += [box("step", x0 - 0.001, x1 + 0.001, side * (half + 0.01), side * inner, z - 0.0005, z + 0.035, main, bevel=0) for z in (z0, z0 + 0.62 * (z1 - z0))]
                 self.put(weld("step", parts))
         elif kind in ("rail", "panel"):
             self.strip(f"hung {kind}", x0, x1, half - (0.07 if kind == "rail" else 0.04), half, z0, z1, main if kind == "rail" else lid)
@@ -375,18 +376,19 @@ class Under:
             n = max(2, math.ceil((sill["x1"] - sill["x0"]) / 0.06))
             line = []
             for x in (sill["x0"] + (sill["x1"] - sill["x0"]) * k / n for k in range(n + 1)):
-                y = side_z(x, top + 0.02)
-                over = min(self.b.floor(x, q) or 9 for q in (y - 0.038, y - 0.02, y - 0.004))
+                y = side_z(x, top + 0.02) - 0.012
+                over = min(self.b.floor(x, q) or 9 for q in (y - 0.038, y - 0.02, y - 0.002))
                 if over < 9 and over > sill["foot"] + 0.02:
-                    line.append((x, y, min(over, top) - 0.0006))
-            if len(line) < 2:
+                    line.append((x, y, top - 0.0006 if over > top - 1e-4 else over - 0.004))
+            if len(line) < 2 or line[-1][0] - line[0][0] < 0.12:
                 continue
             paint = p.named(sill["color"])
             for side in (-1, 1):
                 self.put(lofted("sill", [[(x, side * (y - 0.04), sill["foot"]), (x, side * y, sill["foot"]), (x, side * y, z), (x, side * (y - 0.04), z)] for x, y, z in line], [paint]))
             y = min(q for _, q, _ in line) - 0.06
             if line[-1][0] - line[0][0] > 0.15:
-                self.put(box("sill floor", line[0][0] + 0.02, line[-1][0] - 0.02, -y, y, sill["foot"] + 0.01, sill["foot"] + 0.05, p.under, bevel=0))
+                floor = lambda wide: lambda: self.clear(box("sill floor", line[0][0] + 0.02, line[-1][0] - 0.02, -wide, wide, sill["foot"] + 0.01, sill["foot"] + 0.05, p.under, bevel=0))
+                self.b.try_([floor(y * k) for k in (1.0, 0.93, 0.85, 0.7, 0.5)])
 
     def runs(self):
         """Between the bogies, the equipment for the kind of train it is."""
@@ -418,8 +420,9 @@ class Under:
             wheels = SCENE["bogies"][0] - SCENE["wheelbase"] / 2 - SCENE["wheel"] / 2 - 0.15
             front = car["x0"] + (max(0.4, min(SCENE["noseLength"] - 0.6, wheels)) if car["nose"] else 0.35)
             # And where the body's own is as high as that.
-            while front < car["x0"] + 6 and not all(self.b.floor(front, y) > top - 0.0006 for y in (0, 0.6, HALF - 0.2)):
-                front += 0.05
+            for x in (front + 0.05 * k for k in range(80)):
+                if x < car["x0"] + 6 and not all(self.b.floor(x, y) > top - 0.0006 for y in (0, 0.3, 0.6, 0.9, HALF - 0.25, HALF - 0.2, HALF - 0.16)):
+                    front = x + 0.06
             # A low floor's clears the rails all the same.
             foot = max(top - 0.13, 0.12)
             if DECK - foot < 0.02:
@@ -431,7 +434,7 @@ class Under:
             for a, b, y in [*wells, (back, back, 0)]:
                 if a - at > 0.02:
                     self.behind("underframe", at, a, -wide, wide, foot, up, self.p.under)
-                y = min(y, wide - 0.04)
+                y = min(y + 0.004, wide - 0.04)
                 bags = sorted((max(p, a), min(q, b)) for p, q in self.bags if p < b and q > a)
                 here = a
                 for p, q in [*bags, (b, b)]:

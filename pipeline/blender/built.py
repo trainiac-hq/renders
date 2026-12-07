@@ -175,17 +175,31 @@ class Built:
     def try_(self, kinds, clear=0.0):
         """Puts the first of several in place that doesn't come out ragged, or none of them."""
         for make in kinds:
-            obj = self.put(make(), clear=clear)
+            obj = make()
+            obj = obj and self.put(obj, clear=clear)
             if not obj or not ragged(self.shapes[-1]):
                 return obj
             self.shapes.pop()
             bpy.data.objects.remove(obj, do_unlink=True)
 
+    def flush(self, s):
+        """Whether a part has a face where another one has, facing the same way: neither's in front."""
+        n = np.cross(s.v[s.f[:, 1]] - s.v[s.f[:, 0]], s.v[s.f[:, 2]] - s.v[s.f[:, 0]])
+        size = np.linalg.norm(n, axis=1) / 2
+        n /= np.maximum(2 * size, 1e-15)[:, None]
+        at = s.v[s.f].mean(1)
+        for other in self.shapes:
+            if other is not s and s.near(other, 0.0005):
+                hits = (other.tree.find_nearest(Vector(q), 3e-4) for q in at)
+                if sum(a for h, m, a in zip(hits, n, size) if h[0] is not None and h[1].dot(Vector(m)) > 0.97) > 5e-5:
+                    return True
+        return False
+
     def _brace(self, name, a, b, node, other, material):
         """Puts a stay between two parts: thinner, or a little way along, where it would come out ragged."""
         for thin, along in ((1, 0), (0.75, 0), (1, 0.012), (1, -0.012), (0.6, 0.02), (0.6, -0.02), (0.5, 0.0)):
             made = self.put(_bracket(name, a, b, node, other, material, thin, along))
-            if made and not ragged(self.shapes[-1]) or along == 0 and thin == 0.5:
+            if made and not ragged(self.shapes[-1]) and not self.flush(self.shapes[-1]) or along == 0 and thin == 0.5:
                 return made
             if made:
                 self.shapes.pop()
