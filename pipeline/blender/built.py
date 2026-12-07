@@ -97,6 +97,11 @@ class Built:
         self.shapes[k] = Shape(obj)
         return obj
 
+    def roof(self, x, y):
+        """How high the body's top is at a place, or nothing if there's none."""
+        hits = [h[0].z for h in (own.tree.ray_cast(Vector((x, y, 9)), Vector((0, 0, -1))) for own, _ in self.bodies if own.lo[0] < x < own.hi[0]) if h[0] is not None]
+        return max(hits, default=0.0)
+
     def floor(self, x, y):
         """How high the body's underside is over a place, or nothing if there's none."""
         hits = [h[0].z for h in (own.tree.ray_cast(Vector((x, y, -1)), Vector((0, 0, 1))) for own, _ in self.bodies if own.lo[0] < x < own.hi[0]) if h[0] is not None]
@@ -141,12 +146,23 @@ class Built:
         for near in (True, True, True) if half else (True, True, True, False, False, False):
             for lot in web.loose():
                 for a, b, node, other in web.ways(lot, reach, near):
-                    made = self.put(_bracket(name, a, b, node, other, material))
+                    made = self._brace(name, a, b, node, other, material)
                     for obj in (made, made and not half and (self.shapes[-1].lo[1] > 0 or self.shapes[-1].hi[1] < 0) and self.put(mirrored(made))):
                         if obj:
                             out.append(obj)
                             web.take(next(s for s in self.shapes if s.obj is obj))
         return out
+
+
+    def _brace(self, name, a, b, node, other, material):
+        """Puts a stay between two parts: thinner, or a little way along, where it would come out ragged."""
+        for thin, along in ((1, 0), (0.75, 0), (1, 0.012), (1, -0.012), (0.6, 0.02), (0.6, -0.02), (0.5, 0.0)):
+            made = self.put(_bracket(name, a, b, node, other, material, thin, along))
+            if made and not ragged(self.shapes[-1]) or along == 0 and thin == 0.5:
+                return made
+            if made:
+                self.shapes.pop()
+                bpy.data.objects.remove(made, do_unlink=True)
 
 
 _TRAIN = []
@@ -239,11 +255,50 @@ class Web:
         return out
 
 
-def _bracket(name, a, b, node, other, material):
+def ragged(s):
+    """Whether a part that's been cut has an edge that goes in and out, and in and out again."""
+    v, f = s.v, s.f
+    n = np.cross(v[f[:, 1]] - v[f[:, 0]], v[f[:, 2]] - v[f[:, 0]])
+    n /= np.maximum(np.linalg.norm(n, axis=1), 1e-15)[:, None]
+    faces, near = {}, {}
+    for k, t in enumerate(f.tolist()):
+        for i in range(3):
+            faces.setdefault(tuple(sorted((t[i], t[(i + 1) % 3]))), []).append(k)
+    sharp = [e for e, of in faces.items() if len(of) == 2 and n[of[0]] @ n[of[1]] < 0.94]
+    for a, b in sharp:
+        near.setdefault(a, []).append(b)
+        near.setdefault(b, []).append(a)
+    teeth = set()
+    for a, b in sharp:
+        y = v[b] - v[a]
+        long = np.linalg.norm(y)
+        if not 0.0015 < long < 0.085:
+            continue
+        for p in near[a]:
+            for q in near[b]:
+                if p in (b, q) or q == a:
+                    continue
+                x, z = v[a] - v[p], v[q] - v[b]
+                c, d = np.cross(x, y), np.cross(y, z)
+                lx, lz, lc, ld = (np.linalg.norm(w) for w in (x, z, c, d))
+                if min(lx, lz) < 1e-6 or min(lc, ld) < 1e-12 or abs(c @ d) < 0.88 * lc * ld or c @ d > 0:
+                    continue
+                tx, tz = np.arctan2(lc, x @ y), np.arctan2(ld, z @ y)
+                if min(tx, tz) > 0.38 and long * min(lc / lx, ld / lz) / long > 0.002:
+                    teeth.add((a, b))
+    at = {}
+    for e in teeth:
+        for w in e:
+            at.setdefault(w, set()).add(e)
+    # A step is one tooth, and a saw has three together.
+    return any(len(es) > 1 and any(len(at[w] - es) for e in es for w in e) for es in at.values())
+
+
+def _bracket(name, a, b, node, other, material, thin=1.0, along=0.0):
     """The stay between a part and what holds it, from inside one to inside the other."""
     way = (b - a).normalized() if (b - a).length > 1e-6 else Vector((0, 0, 1))
     ends = []
-    for at, out, (_, _, lo, hi) in ((a, way, node), (b, -way, other)):
+    for at, out, (_, _, lo, hi, *_) in ((a, way, node), (b, -way, other)):
         size = sorted(hi - lo)
         # Away from its edges, towards its middle.
         middle = Vector(np.clip(np.array(at), (lo + hi) / 2 - (hi - lo) / 4, (lo + hi) / 2 + (hi - lo) / 4))
@@ -254,7 +309,7 @@ def _bracket(name, a, b, node, other, material):
         # On the middle, it's right on it.
         for q in ends:
             q.y = 0.0
-    return pin(name, *ends, max(0.007, min(0.017, size[0] / 2.6)), material)
+    return pin(name, *(q + Vector((along, 0, 0)) for q in ends), thin * max(0.007, min(0.017, size[0] / 2.6)), material)
 
 
 def _fattened(me):

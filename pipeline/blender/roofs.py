@@ -81,7 +81,7 @@ def raised(line, by):
 
 def on_roof(name, x0, x1, z0, z1, top, over, material):
     """A slab that follows the roof's curve across it from z0 to z1, its top `over` the roof."""
-    line = across(z0, z1, top)
+    line, over = across(z0, z1, top), max(over, 0.0075)
     return plate(name, raised(line, -0.02) + raised(line, over)[::-1], x0, x1, material, radius=0.0, bevel=0.0, axis="x")
 
 
@@ -130,10 +130,17 @@ class Roof:
         s = Shape(obj)
         # What's cut to it is cut to all of it, down into the roof.
         whole = bpy.data.objects.new("whole", baked(obj))
-        roof = crown(s.lo[0] - 0.1, s.hi[0] + 0.1, self.top, self.p.kit)
-        obj = fit(obj, roof) if s.tree.overlap(Shape(roof).tree) else obj
-        bpy.data.objects.remove(roof, do_unlink=True)
+        if self.even(s):
+            roof = crown(s.lo[0] - 0.1, s.hi[0] + 0.1, self.top, self.p.kit)
+            obj = fit(obj, roof) if s.tree.overlap(Shape(roof).tree) else obj
+            bpy.data.objects.remove(roof, do_unlink=True)
         return obj and self.b.put(obj, whole=whole)
+
+    def even(self, s):
+        """Whether the roof under something is as it's drawn: it isn't where it's still coming up from the nose."""
+        n = max(3, math.ceil((s.hi[0] - s.lo[0]) / 0.6))
+        spots = [(s.lo[0] + 0.01 + (s.hi[0] - s.lo[0] - 0.02) * i / n, s.lo[1] + (s.hi[1] - s.lo[1]) * j / 6) for i in range(n + 1) for j in range(7)]
+        return all(-0.0045 < self.b.roof(x, y) - roof_height(y, self.top) < 0.0015 for x, y in spots if abs(y) < half_width(H["cantrail"] + 0.05))
 
     def unit(self, x0, x1, top, height=0.17, wide=0.92):
         """An air-conditioning unit: a low casing following the roof's width, chamfered, louvred along both sides and grilled on top."""

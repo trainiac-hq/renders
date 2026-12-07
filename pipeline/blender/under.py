@@ -87,21 +87,28 @@ class Under:
     def behind(self, obj):
         """Puts up what's behind the rest: it's notched from below for each thing that's in its way, in straight lines."""
         own = Shape(obj)
-        ways = []
+        # Right across for what is, and only as far in as that goes for what's on one side.
+        ways = {0: [], 1: [], -1: []}
         for h in self.b.meets(own):
             for lo, hi in h.parts():
                 if (lo - 0.01 < own.hi).all() and (hi + 0.01 > own.lo).all():
-                    ways.append([lo[0] - CLEAR, hi[0] + CLEAR, hi[2] + CLEAR])
-        notches = []
-        # Wide enough to be notches, not teeth, and not too near each other.
-        for x0, x1, z in sorted(ways):
-            middle, half = (x0 + x1) / 2, max(x1 - x0, 0.1) / 2
-            x0, x1 = middle - half, middle + half
-            if notches and x0 < notches[-1][1] + 0.1:
-                notches[-1][1], notches[-1][2] = max(x1, notches[-1][1]), max(z, notches[-1][2])
-            else:
-                notches.append([x0, x1, z])
-        cuts = [box("notch", x0, x1, -HALF, HALF, own.lo[2] - 0.1, z if z < own.hi[2] - 0.035 else own.hi[2] + 0.1, self.p.under, bevel=0) for x0, x1, z in notches]
+                    side = 1 if lo[1] > 0.15 else -1 if hi[1] < -0.15 else 0
+                    ways[side].append([lo[0] - CLEAR, hi[0] + CLEAR, hi[2] + CLEAR, (lo[1] if side > 0 else -hi[1]) - CLEAR])
+        cuts = []
+        for side, lots in ways.items():
+            notches = []
+            # Wide enough to be notches, not teeth, and not too near each other.
+            for x0, x1, z, y in sorted(lots):
+                middle, half = (x0 + x1) / 2, max(x1 - x0, 0.1) / 2
+                x0, x1 = middle - half, middle + half
+                if notches and x0 < notches[-1][1] + 0.1:
+                    n = notches[-1]
+                    n[1], n[2], n[3] = max(x1, n[1]), max(z, n[2]), min(y, n[3])
+                else:
+                    notches.append([x0, x1, z, y])
+            for x0, x1, z, y in notches:
+                ends = (side * y, side * (HALF + 0.1)) if side else (-HALF - 0.1, HALF + 0.1)
+                cuts.append(box("notch", x0, x1, *ends, own.lo[2] - 0.1, z if z < own.hi[2] - 0.035 else own.hi[2] + 0.1, self.p.under, bevel=0))
         obj = fit(obj, *cuts) if cuts else obj
         for c in cuts:
             bpy.data.objects.remove(c, do_unlink=True)
@@ -365,7 +372,7 @@ class Under:
             wheels = SCENE["bogies"][0] - SCENE["wheelbase"] / 2 - SCENE["wheel"] / 2 - 0.15
             front = car["x0"] + (max(0.4, min(SCENE["noseLength"] - 0.6, wheels)) if car["nose"] else 0.35)
             # And where the body's own is as high as that.
-            while front < car["x0"] + 6 and not all(abs(self.b.floor(front, y) - top) < 0.0006 for y in (0, 0.6, HALF - 0.2)):
+            while front < car["x0"] + 6 and not all(self.b.floor(front, y) > top - 0.0006 for y in (0, 0.6, HALF - 0.2)):
                 front += 0.05
             # A low floor's clears the rails all the same.
             foot = max(top - 0.13, 0.12)

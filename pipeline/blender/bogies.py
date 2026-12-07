@@ -10,7 +10,7 @@ from mathutils import Matrix, Vector
 from body import box, link
 from built import Built
 from common import FEATURES, HALF, H, SCENE, half_width
-from forms import bar, coil, mirrored, pin, plate, softened, turned
+from forms import bar, coil, joined, mirrored, pin, plate, softened, turned
 from solid import Shape, fit, weld
 
 GAUGE = 0.7175
@@ -211,6 +211,11 @@ class Making:
         discs = [(0.45, self.r * 0.72)] if not self.inside else [] if mounted else [(0.2, self.r * 0.66)]
         for x in self.axles:
             self.b.add(wheelset(p, x, self.gauge, 0 if self.inside else outer, discs, mounted, d and self.own(d.get("hub"), p.wheel), cover))
+            if d:
+                # The ring of bolts that holds a disc to its wheel.
+                face, out = self.gauge + 0.1, (d["inner"] + min(d["outer"], self.r - 0.085)) / 2
+                spots = [(x + out * math.cos(t), self.r + out * math.sin(t)) for t in (k / 8 * math.tau for k in range(8))]
+                self.b.add(joined("disc bolts", [pin("disc bolt", (bx, face - 0.001, bz), (bx, face + 0.008, bz), 0.016, p.frame) for bx, bz in spots]))
 
     def axleboxes(self):
         """On each axle's end, or where the frames are inside the wheels, round the axle between them."""
@@ -245,7 +250,8 @@ class Making:
         middles = [0.0] if len(self.axles) == 2 else [(a + b) / 2 for a, b in zip(self.axles, self.axles[1:])]
         room = min(abs(x - m) for x in self.axles for m in middles) - r
         wide = max(0.12, min(0.3, room - 0.04))
-        lots, tops = [side, mirrored(side)], []
+        lots, tops, self.high = [side, mirrored(side)], [], 0.0
+        bag = max((s["r"] for s in self.bags), default=0.0)
         for m in middles:
             foot, top = span(self.outline, m)
             lo, hi = max(foot + 0.015, r - 0.05), min(top - 0.015, r + 0.14)
@@ -260,7 +266,12 @@ class Making:
             for sx in (-1, 1):
                 reach = min(abs(x - m) for x in self.axles if (x - m) * sx > 0) - 0.42
                 if reach > wide + 0.1:
-                    lots.append(box("frame", m + sx * (wide - 0.02), m + sx * reach, -across, across, max(0.165, r - 0.115), max(hi + 0.003, min(r + 0.22, self.floor - 0.14)), p.frame, bevel=0))
+                    head = max(hi + 0.003, min(r + 0.22, self.floor - 0.14))
+                    lots.append(box("frame", m + sx * (wide - 0.02), m + sx * reach, -across, across, max(0.165, r - 0.115), head, p.frame, bevel=0))
+                    self.high = max(self.high, head)
+                    # Up to just under the floor, clear of the air springs.
+                    if len(middles) == 1 and reach > max(wide, bag + 0.05) + 0.08 and self.floor - 0.05 > head + 0.02:
+                        lots.append(box("frame", m + sx * max(wide, bag + 0.05), m + sx * (reach - 0.002), 0.003 - across, across - 0.003, head - 0.03, self.floor - 0.05, p.frame, bevel=0))
         if len(middles) > 1:
             lots.append(box("frame", middles[0], middles[-1], -0.4, 0.4, r + 0.12, max(max(tops), r + 0.2) + 0.02, p.frame, bevel=0))
             tops.append(max(max(tops), r + 0.2) + 0.02)
@@ -366,10 +377,19 @@ class Making:
     def bolster(self):
         """What the body stands on the bogie by: a beam across it over the air springs, and the pivot in the middle that it turns about."""
         p, wide = self.p, min(HALF - 0.22, well(self.floor) - 0.03 if self.over else 9)
+        parts = []
         if self.seat - self.base > 0.02:
-            self.b.put(box("bolster", -0.17, 0.17, -0.2, 0.2, self.base, self.seat, p.under, bevel=0))
+            parts.append(box("bolster", -0.17, 0.17, -0.2, 0.2, self.base, self.seat + 0.001, p.under, bevel=0))
+        # What's between the air springs.
+        inner = min([min(s.get("z") or 1.0, HALF - 0.06 - s["r"]) - s["r"] for s in self.bags], default=0.6)
+        y, x = min(inner - 0.04, self.z0 - 0.05 if self.inside else 0.6), min(0.5, max([s["r"] for s in self.bags], default=0.3) + 0.03)
+        foot = max(self.base, self.high) + 0.02
+        if parts and y > 0.22 and self.seat - foot > 0.05:
+            parts.append(box("bolster", -x, x, -y, y, foot, self.seat + 0.002, p.under, bevel=0))
         if self.deck - self.seat > 0.006:
-            self.b.put(box("bolster", -0.34, 0.34, -wide, wide, self.seat, self.deck - 0.0015, p.under, bevel=0))
+            parts.append(box("bolster", -0.34, 0.34, -wide, wide, self.seat, self.deck - 0.0015, p.under, bevel=0))
+        if parts:
+            self.b.put(weld("bolster", parts))
 
     # --- What's hung on it ---
 
