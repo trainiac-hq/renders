@@ -30,6 +30,28 @@ def well(top):
     return min(half_width(H["bottom"] + (top - H["bottom"]) * k / 8) for k in range(9)) - 0.07
 
 
+def openings(kind, c, car, cuts):
+    """What's cut out of a car over a bogie of a kind that's at c."""
+    reach = (kind["wheelbase"] + kind["wheel"]) / 2
+    return [cut["outline"] for cut in cuts if cut["car"] == car and min(q[0] for q in cut["outline"]) < c + reach and max(q[0] for q in cut["outline"]) > c - reach]
+
+
+def level(outline, z):
+    """How far along a closed outline [x, z] goes at a height, or nothing if it isn't there."""
+    at = [a[0] + (b[0] - a[0]) * (z - a[1]) / (b[1] - a[1]) for a, b in zip(outline, [*outline[1:], outline[0]]) if (a[1] <= z) != (b[1] <= z)]
+    return (min(at), max(at)) if at else None
+
+
+def ceiling(kind):
+    """How high the body is over a kind's bogies: its floor, or where what's cut out of it for them ends, if that's lower."""
+    top, cuts = floor_over(kind["wheel"]), FEATURES.get("cutaways") or []
+    for c in kind["centres"]:
+        for i, car in enumerate(SCENE["cars"]):
+            if car.get("bare") and car["x0"] - 0.1 <= c <= car["x0"] + car["length"] + 0.1:
+                top = min([top, *(max(q[1] for q in line) for line in openings(kind, c, i, cuts))])
+    return top
+
+
 def wells():
     """Cuts a well in the body over each bogie whose wheels would come up through its floor, or that the body comes down over with an opening in its side that's narrower than the bogie (body.py `cutaway`)."""
     cuts = FEATURES.get("cutaways") or []
@@ -42,9 +64,14 @@ def wells():
                     continue
                 up = top
                 if top <= FLOOR:
+                    over = openings(kind, c, i, cuts)
+                    # Not in one that's shorter than its bogie, which would have nothing left of its ends.
+                    if not over or not car.get("bare") or car["length"] < 2 * reach + 0.2:
+                        continue
+                    # Where its wheels and its frame are, the body's opening has to be as wide as they are.
                     lo, hi = c - (kind["wheelbase"] + kind["wheel"]) / 2, c + (kind["wheelbase"] + kind["wheel"]) / 2
-                    over = [cut["outline"] for cut in cuts if cut["car"] == i and min(q[0] for q in cut["outline"]) < hi and max(q[0] for q in cut["outline"]) > lo]
-                    if not car.get("bare") or not over or (min(q[0] for line in over for q in line) <= lo + 0.02 and max(q[0] for line in over for q in line) >= hi - 0.02):
+                    wide = [level(line, z) for line in over for z in (0.15, kind["wheel"] / 2, 0.5)]
+                    if all(w for w in wide) and min(w[0] for w in wide) <= lo + 0.02 and max(w[1] for w in wide) >= hi - 0.02:
                         continue
                     up = min(max(q[1] for q in line) for line in over) - 0.004
                 line = [[c - reach, H["bottom"] - 0.3], [c - reach, up], [c + reach, up], [c + reach, H["bottom"] - 0.3]]
@@ -116,7 +143,9 @@ def wheelset(p, x, gauge, end, discs=(), mounted=None, hub=None, cover=None):
             return 6 if cover and y > reach + 0.0005 else 5
         return 0
 
-    line = [(far - y, r) for y, r in half[::-1]] + [(far + y, r) for y, r in half[1:]]
+    # Straight across the middle, without a ring of places on it if it's the same all the way there.
+    middle = [] if abs(half[0][1] - half[1][1]) < 1e-9 else [(far, half[0][1])]
+    line = [(far - y, r) for y, r in half[:0:-1]] + middle + [(far + y, r) for y, r in half[1:]]
     mats = [p.wheel, p.tread, p.frame, (mounted or {}).get("paint") or p.disc, hub or p.wheel, (cover and p.axlebox) or p.frame, p.metal]
     return turned("wheelset", (x, -far, R), (x, far, R), line, mats, pick, sides=56)
 
@@ -164,7 +193,7 @@ class Making:
     def __init__(self, p, shape):
         self.p, self.shape, self.b = p, shape, Built()
         self.r, self.wb = SCENE["wheel"] / 2, SCENE["wheelbase"] / 2
-        self.floor = floor_over(SCENE["wheel"])
+        self.floor = min(floor_over(SCENE["wheel"]), SCENE.get("ceiling", 9.0))
         self.deck = self.floor - JOINT
         self.r0, self.kx = shape["wheel"] / 2, self.wb / (shape["wheelbase"] / 2)
         top = max(y for _, y in shape["frame"])
@@ -269,7 +298,8 @@ class Making:
         bag = max((s["r"] + 0.07 for s in self.bags), default=0.35)
         for m in middles:
             foot, top = span(self.outline, m)
-            lo, hi = max(foot + 0.015, r - 0.05), min(top - 0.015, r + 0.14)
+            # Clear of the frame's rounded edges, which it would come out ragged against.
+            lo, hi = max(foot + 0.026, r - 0.05), min(top - 0.026, r + 0.14)
             if hi - lo < 0.08:
                 lo, hi = foot + 0.012, top - 0.012
             out = self.z0 + 0.02 if not self.inside else max([self.z1 - 0.01] + [min(0.95, s.get("z", 1.0) + 0.45 * s["r"]) for s in self.bags])
@@ -348,10 +378,11 @@ class Making:
         seat = min(0.012, (b - a) / 8)
         for z0, z1 in ((a - 0.03 if under is None else min(a, under) - 0.001, a + seat), (b - seat, b + 0.03 if over is None else max(b, over) + 0.001)):
             z1 = min(z1, self.deck)
-            # Round, or square where a round one doesn't come out clean.
+            # Round, or square or smaller where a round one doesn't come out clean.
             round_ = lambda z0=z0, z1=z1: turned("spring seat", (x, y, z0), (x, y, z1), softened([(0, R + 0.006), (z1 - z0, R + 0.006)], 0.003), self.paint)
-            square = lambda z0=z0, z1=z1: box("spring seat", x - R * 0.95, x + R * 0.95, y - R * 0.95, y + R * 0.95, z0, z1, self.paint, bevel=0)
-            self.b.try_([round_, square]) or self.b.put(square())
+            plain = lambda k: lambda z0=z0, z1=z1: turned("spring seat", (x, y, z0), (x, y, z1), [(0, R * k), (z1 - z0, R * k)], self.paint)
+            square = lambda k: lambda z0=z0, z1=z1: box("spring seat", x - R * k, x + R * k, y - R * k, y + R * k, z0, z1, self.paint, bevel=0)
+            self.b.try_([round_, square(0.95), plain(1.0), plain(0.85), square(0.8), plain(0.7)]) or self.b.put(square(0.95)())
         a, b = a + seat, b - seat
         if s["kind"] == "coil":
             self.b.add(coil("spring", x, y, a, b, R, min(0.019, R * 0.16, (b - a) / 8), self.own(s.get("color"), p.spring)))
@@ -736,7 +767,7 @@ def build(p):
     first = SCENE["bogies"][0]
     for kind in SCENE["bogieSets"]:
         # The builders read the wheels they're for from the scene.
-        SCENE["wheel"], SCENE["wheelbase"] = kind["wheel"], kind["wheelbase"]
+        SCENE["wheel"], SCENE["wheelbase"], SCENE["ceiling"] = kind["wheel"], kind["wheelbase"], ceiling(kind)
         here = lambda xs: [x for x in kind["centres"] if any(abs(x - y) < 0.01 for y in xs)]
         leads = not gear.get("unguarded") and bool(here([first]))
         # One that's turned round leads by its other end.
@@ -754,3 +785,4 @@ def build(p):
         repeat(lambda: measured(p, shape, bool(gear.get("shoes")), bool(here(collecting)), ahead if leads else 0),
                kind["centres"], away, {"collector": here(collecting), "lifeguard": here([first])})
     SCENE["wheel"], SCENE["wheelbase"] = own
+    SCENE.pop("ceiling", None)

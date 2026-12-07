@@ -225,10 +225,11 @@ def shank(p, x, back, front, z, r):
     parts = [pin("coupler", (x + back, 0, z), (front, 0, z), r, p.under)]
     over = hung_from(x + back - 0.06, z)
     if over is not None:
-        # Up into the body where that's level over it, and otherwise only up to the lowest of it: cut to a step in it, its top would come out ragged.
-        around = [over, *(t for t in (hung_from(q, z, w) for q in (x + back - 0.155, x + back - 0.07, x + back + 0.015) for w in (-0.115, 0.0, 0.115)) if t is not None)]
-        top = over + 0.02 if max(around) - min(around) < 0.002 or min(around) < z + r + 0.02 else min(around) - 0.0006
-        parts.append(box("coupler", x + back - 0.16, x + back + 0.02, -0.12, 0.12, z - r - 0.03, top, p.under, bevel=0))
+        # Up into the body where that's level over it, and otherwise only up to the lowest of it: cut to a step in it, its top would come out ragged. Where the body comes down to the bar, that's held by it.
+        around = [over, *(t for t in (hung_from(x + back - 0.158 + 0.176 * k / 10, z, 0.119 * (j - 4) / 4) for k in range(11) for j in range(9)) if t is not None)]
+        top = over + 0.02 if max(around) - min(around) < 0.002 else min(around) - 0.0006
+        if top > z + r + 0.015:
+            parts.append(box("coupler", x + back - 0.16, x + back + 0.02, -0.12, 0.12, z - r - 0.03, top, p.under, bevel=0))
     return parts
 
 

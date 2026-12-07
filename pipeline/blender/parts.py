@@ -36,9 +36,72 @@ def lit():
     return emissive("lit strip", (0.93, 0.96, 1.0, 1), 1.1)
 
 
+def arcs(line, deep=0.0):
+    """A closed outline whose curves are drawn in too few steps, with more of them, where they'd look like corners or (on something `deep`) like flats: three or more sides in a row that are about as long as each other and turn about as much are taken for an arc."""
+    P = np.array([q[:2] for q in line], float)
+    n, plain = len(P), [tuple(q) for q in line]
+    way = np.roll(P, -1, 0) - P
+    long = np.hypot(*way.T)
+    if n < 5 or long.min() < 1e-7:
+        return plain
+    a, b = np.roll(way, 1, 0), way
+    # How much it turns at each place, from the side before it to the side after.
+    turn = np.arctan2(a[:, 0] * b[:, 1] - a[:, 1] * b[:, 0], (a * b).sum(1))
+    alike = lambda p, q: max(p, q) < 1.35 * min(p, q)
+    # A side that would look like a corner (kit/check.py `_jagged`).
+    ends = [(abs(turn[k]), abs(turn[(k + 1) % n])) for k in range(n)]
+    corner = [turn[k] * turn[(k + 1) % n] > 0 and 0.11 < min(q) and max(q) < 0.87 and max(q) < 2.1 * min(q) and long[k] * sum(q) / 16 > 0.0023 for k, q in enumerate(ends)]
+    joins = [0.045 < abs(turn[k]) < 0.9 and alike(long[k - 1], long[k]) for k in range(n)]
+    start = next((k for k in range(n) if not joins[k]), 0)
+    out, at, k = [], start, start
+    while k < start + n:
+        m = k
+        while m < k + n - 1 and joins[(m + 1) % n] and (m == k or np.sign(turn[(m + 1) % n]) == np.sign(turn[(k + 1) % n]) and alike(abs(turn[(m + 1) % n]), abs(turn[(k + 1) % n]))):
+            m += 1
+        pts = P[[j % n for j in range(k, m + 2)]]
+        sharp = any(corner[j % n] for j in range(k - 1, m + 2))
+        flat = deep * max(long[j % n] for j in range(k, m + 1)) > 0.001
+        centre, r, off = circle(pts) if m - k >= 2 and (sharp or flat) else (None, 0, 1)
+        if off < 0.02 * r + 0.0003 and r < 12:
+            out += [tuple(P[j % n]) for j in range(at, k)] + [tuple(pts[0])]
+            first, last = (math.atan2(*(q - centre)[::-1]) for q in (pts[0], pts[-1]))
+            # Round the way that it turns, and all the way round if that's all there is of it.
+            ahead = turn[[(j + 1) % n for j in range(k, m)]].sum() > 0
+            sweep = math.tau * (1 if ahead else -1) if m - k == n - 1 else (last - first) % math.tau if ahead else -((first - last) % math.tau)
+            steps = max(len(pts) - 1, math.ceil(abs(sweep) / math.radians(2.4 if flat else 5)))
+            out += [tuple(centre + r * np.array([math.cos(q), math.sin(q)])) for q in (first + sweep * i / steps for i in range(1, steps))]
+            at = m + 1
+        k = m + 1
+    out = out + [tuple(P[j % n]) for j in range(at, start + n)] if out else plain
+    return out if simple(out) else plain
+
+
+def simple(line):
+    """Whether a closed outline doesn't cross itself."""
+    P = np.array(line)
+    n = len(P)
+    a, d = P, np.roll(P, -1, 0) - P
+    i, j = np.triu_indices(n, 2)
+    keep = (i > 0) | (j < n - 1)
+    i, j = i[keep], j[keep]
+    cross = lambda p, q: p[:, 0] * q[:, 1] - p[:, 1] * q[:, 0]
+    denom = cross(d[i], d[j])
+    with np.errstate(divide="ignore", invalid="ignore"):
+        t, u = cross(a[j] - a[i], d[j]) / denom, cross(a[j] - a[i], d[i]) / denom
+    return not ((np.abs(denom) > 1e-14) & (t > 1e-6) & (t < 1 - 1e-6) & (u > 1e-6) & (u < 1 - 1e-6)).any()
+
+
+def circle(pts):
+    """The circle nearest to some places, its middle and how big it is, and how far from it the furthest of them is."""
+    sol, *_ = np.linalg.lstsq(np.column_stack([pts, np.ones(len(pts))]), -(pts**2).sum(1), rcond=None)
+    centre = -sol[:2] / 2
+    r = math.sqrt(max(1e-12, centre @ centre - sol[2]))
+    return centre, r, np.abs(np.hypot(*(pts - centre).T) - r).max()
+
+
 def prism(name, pts, axis, a, b, mat, radius=0.0, ease=0.0):
     """An outline carried along one axis (model/types.ts Part, `prism`), its axes the class data's own: x, y up, z across."""
-    line = rounded_line(pts, radius) if radius else [tuple(q) for q in pts]
+    line = rounded_line(pts, radius) if radius else arcs(pts, abs(b - a))
     at = {"x": lambda q, t: (t, q[0], q[1]), "y": lambda q, t: (q[0], q[1], t), "z": lambda q, t: (q[0], t, q[1])}[axis]
     make = lambda by: carried(name, [[at(q, t) for q in line] for t in (a, b)], mat, by)
     return tidy(ease, lambda: make(ease), lambda: forms.plate(name, line, a, b, mat, radius=ease, bevel=ease, axis={"x": "x", "y": "z", "z": "y"}[axis]), lambda: make(0.0))
@@ -180,7 +243,7 @@ def _as_was(obj, me):
 
 def sheet(name, pts, side, out, mat, radius=0.0, columns=14):
     """A panel lying on the car's skin (model/types.ts Part, `sheet`), in rows up it, each from edge to edge."""
-    line = rounded_line(pts, radius) if radius else [tuple(q) for q in pts]
+    line = rounded_line(pts, radius) if radius else arcs(pts)
     rows = [[(a + (b - a) * k / columns, y) for k in range(columns + 1)] for a, b, y in rows_of(line, 0.04)]
     return plate(name, lambda _: rows, on_skin(side), -out, -CLEAR, mat)
 
