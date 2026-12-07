@@ -79,8 +79,18 @@ body.buffers(palette)
 body.plough(palette)
 low = [o for o in bpy.data.objects if o not in before] + gear.build(palette) + parts.build(palette)
 studio.ground()
+
+
+def standing(obj):
+    """Whether something is still there: what's put on after it may have been made one with it."""
+    try:
+        return obj.name != ""
+    except ReferenceError:
+        return False
+
+
 # Skirts stand out at the body's side, in its light.
-studio.lights([o for o in low if not o.name.startswith("skirt") or o.name.startswith("skirt floor")])
+studio.lights([o for o in filter(standing, low) if not o.name.startswith("skirt") or o.name.startswith("skirt floor")])
 # Geometry checks first; the gap check renders an ID pass of the cab end.
 stage("checking for gaps")
 if not os.environ.get("TRAIN_QUICK"):
