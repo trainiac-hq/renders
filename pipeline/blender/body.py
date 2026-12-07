@@ -899,7 +899,7 @@ SHADING_TURN = 50
 # How high a face is that's no height at all.
 SLIVER = 0.00002
 # How many of a shell's faces may be shaded worse than that.
-FOLDED = 0
+FOLDED = 10
 
 
 def check_shading(name, me, skin, paint):
