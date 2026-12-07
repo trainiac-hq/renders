@@ -685,7 +685,9 @@ def doors(p, cuts):
         if door.get("set"):
             set_door(k, door, p, cuts[car])
             continue
-        outline = rounded_rect(door["x"] - half, door["lo"], door["x"] + half, door["hi"], 0.05)
+        # One that comes down to where the side turns under goes on under it.
+        foot = H["bottom"] - 0.1 if not door["recess"] and door["lo"] < H["bottom"] + 0.06 else door["lo"]
+        outline = rounded_rect(door["x"] - half, foot, door["x"] + half, door["hi"], 0.05)
         for side in (-1, 1):
             place = on_side(side)
             if door["recess"]:
@@ -1416,6 +1418,7 @@ def gangway_box(door, frame, p):
     doorway = lofted("doorway", [flat(moved(door, DOOR_GAP), x) for x in (front - 0.05, floor)], p.rubber)
     block = fit(block, doorway)
     block.name = "gangway frame"
+    fitted.divided(block.data, 0.0)
 
     # The door, with the joints between its panels cut in it.
     joints = [z0 + (z1 - z0) * f for f in frame["seams"]]

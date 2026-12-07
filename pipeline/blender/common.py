@@ -111,7 +111,7 @@ def leant(x, y, z):
     reach = 1.0 if top is None else min(1.0, (top - y) / (top - H["bottom"]))
     d = ends["in"] * max(0.0, reach - max(0.0, away) / ends["from"])
     half = ends["half"]
-    return z * (1 - d / half) if ends.get("corner") or top is not None else min(z, half - d)
+    return z * (1 - d / half) if ends.get("corner") or top is not None or y < H["window"][0] else min(z, half - d)
 
 
 def side_z(x, y):
