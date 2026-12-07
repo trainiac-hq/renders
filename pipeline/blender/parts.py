@@ -341,6 +341,52 @@ def stairs(parts, k):
     return n if n > 2 and abs(first["to"] - first["from"]) < 0.03 else 1
 
 
+def layers(parts, k):
+    """How many of a class's fittings from this one on are layers of one thing: strips of an outline along it, each starting and stopping a little further along than the last or less far."""
+    first = parts[k]
+    half = len(first.get("prism", ())) // 2
+    plain = lambda q: "prism" in q and q["axis"] == "x" and len(q["prism"]) == 2 * half and not q.get("bevel") and not q.get("radius") and q["color"] == first["color"] and q.get("sides") == first.get("sides")
+    if half < 2 or not plain(first):
+        return 1
+    n = 1
+    while k + n < len(parts) and plain(parts[k + n]):
+        a, b = parts[k + n - 1], parts[k + n]
+        # Each starts where the last one's outline stops.
+        if math.dist(a["prism"][half - 1], b["prism"][0]) > 1e-3 or math.dist(a["prism"][half], b["prism"][-1]) > 1e-3 or max(abs(a["from"] - b["from"]), abs(a["to"] - b["to"])) > 0.03:
+            break
+        n += 1
+    uneven = any(abs(q["from"] - first["from"]) > 5e-4 or abs(q["to"] - first["to"]) > 5e-4 for q in parts[k : k + n])
+    return n if n > 2 and uneven else 1
+
+
+def layered(name, run, g, mat):
+    """Strips of an outline along something, with the rounded ends that they're drawn as steps of: each end is the two quarters of an ellipse, from where the first strip stops out to the one that goes furthest and back to where the last does."""
+    half = len(run[0]["prism"]) // 2
+    places, far, middles = [], 0.0, []
+    for q in run:
+        # Out along it, and the place inside it that's across from each.
+        outer, inner = q["prism"][:half], q["prism"][: half - 1 : -1]
+        for j in range(half):
+            if j or not places:
+                far += math.dist(outer[j], places[-1][1]) if places else 0.0
+                places.append((far, outer[j], inner[j]))
+        middles.append(places[half // 2 - half][0])
+    ends = []
+    for key, sign in (("from", -1), ("to", 1)):
+        most = max(range(len(run)), key=lambda k: sign * run[k][key])
+        ends.append((run[0][key], run[most][key], run[-1][key], middles[most]))
+    # Where it's furthest, and finely either side of that: closely where its ends turn most.
+    peak = min(max((ends[0][3] + ends[1][3]) / 2, 1e-4), far - 1e-4)
+    turns = [math.pi / 2 * k / 14 for k in range(15)]
+    spots = [peak * (1 - math.cos(t)) for t in turns] + [peak + (far - peak) * math.sin(t) for t in turns[1:]]
+    along = [s for s, *_ in places]
+    across = lambda k, i: np.interp(spots, along, [q[k][i] for q in places])
+    oy, oz, iy, iz = (across(k, i) for k in (1, 2) for i in (0, 1))
+    reach = lambda first, most, last, _: [first + (most - first) * math.sqrt(max(0.0, 1 - (1 - min(1.0, s / peak)) ** 2)) if s <= peak else last + (most - last) * math.sqrt(max(0.0, 1 - ((s - peak) / (far - peak)) ** 2)) for s in spots]
+    x0, x1 = (reach(*e) for e in ends)
+    return lofted(name, [[(a, g * u, v), (b, g * u, v), (b, g * w, z), (a, g * w, z)] for a, b, u, v, w, z in zip(x0, x1, oy, oz, iy, iz)], mat)
+
+
 def fittings(p):
     """The fittings of a class's own. Gives them back."""
     made, parts, done = [], SCENE.get("parts") or [], 0
@@ -348,13 +394,15 @@ def fittings(p):
         if k < done:
             continue
         n = stairs(parts, k)
-        if n > 1:
-            done = k + n
+        # A window's trim drawn as strips along it.
+        strips = layers(parts, k) if n < 2 else 1
+        if max(n, strips) > 1:
+            done = k + max(n, strips)
         want = part.get("sides", "both")
         # The near side, the one the hero view sees, is negative across.
         for s in {"both": (-1, 1), "near": (-1,), "far": (1,), "across": (0,)}[want]:
             # Steps of something round are drawn as that.
-            obj = stepped(f"part{k}", parts[k:done], s or 1, material(p, part["color"])) if n > 1 else fitting(p, f"part{k}", part, s)
+            obj = stepped(f"part{k}", parts[k:done], s or 1, material(p, part["color"])) if n > 1 else layered(f"part{k}", parts[k:done], s or 1, material(p, part["color"])) if strips > 1 else fitting(p, f"part{k}", part, s)
             if want in ("near", "far"):
                 obj["one side"] = True
             made.append(obj)
@@ -494,6 +542,20 @@ def _at(y):
     return [nose["z0"] + i * nose["step"] for i, x in enumerate(row) if x is not None]
 
 
+def cutter(s, was, material):
+    """What the body makes room for a part with: the part a little swollen, or, where that goes through itself, as it was before its edges were rounded or before it was cut to the rest."""
+    obj = s.swollen(f"let in {s.obj.name}", material=material)
+    if fitted.sound(obj.data):
+        return obj
+    for other in ([s.plain] if s.plain is not s else []) + ([fitted.Solid(s.obj, was)] if was else []):
+        new = other.swollen(obj.name, material=material)
+        if fitted.sound(new.data):
+            bpy.data.objects.remove(obj, do_unlink=True)
+            return new
+        bpy.data.objects.remove(new, do_unlink=True)
+    return obj
+
+
 def build(p):
     """Builds the fittings, each fitted to the rest of the train. Returns those that hang below the floor, for the lights (studio.lights)."""
     shells = [bpy.data.objects[car["mesh"]] for car in SCENE["cars"]]
@@ -513,7 +575,7 @@ def build(p):
     # The body makes room for what's let into it, cut again from when it was whole: once cut, it isn't always closed, and a second cut can then leave hardly anything of it.
     built, again = train(), set()
     for k, (shell, body) in enumerate(zip(shells, bodies)):
-        let_in = [s.swollen(f"let in {s.obj.name}", material=p.rubber) for s in fitted.solids(made) if s.closed and s.meets(body)]
+        let_in = [cutter(s, before.get(s.obj), p.rubber) for s in fitted.solids(made) if s.closed and s.meets(body)]
         if let_in:
             again.add(shell)
             cuts = bpy.data.collections[f"cuts{k}"]

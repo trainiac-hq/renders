@@ -78,6 +78,19 @@ def _evaluated(obj):
     return bpy.data.meshes.new_from_object(obj.evaluated_get(layer.depsgraph), depsgraph=layer.depsgraph)
 
 
+def distinct(me):
+    """Gives a mesh each of its materials once, and gives it back. Blender's cuts drop those that are there twice, and then a face has the wrong one: what's cut off by a body came out in the body's colour."""
+    if len(set(me.materials)) < len(me.materials):
+        slots = list(dict.fromkeys(me.materials))
+        to, which = np.array([slots.index(m) for m in me.materials], np.int32), np.zeros(len(me.polygons), np.int32)
+        me.polygons.foreach_get("material_index", which)
+        me.materials.clear()
+        for m in slots:
+            me.materials.append(m)
+        me.polygons.foreach_set("material_index", to[np.clip(which, 0, len(to) - 1)])
+    return me
+
+
 def baked(obj):
     """Its mesh where it stands, with its modifiers done."""
     if obj.type == "MESH" and all(m.type == "WEIGHTED_NORMAL" for m in obj.modifiers):
@@ -154,11 +167,11 @@ NEAR = (1e-4, 4e-4, 0.0)
 def _combined(name, first, others, operation, keep, clear=0.0):
     """A mesh: `first` with `others` added to it or cut from it, and this far `clear` of them. `keep` keeps what each was made of, or else what a cut lays bare is the first one's own."""
     bench, _ = _bench()
-    made = bpy.data.objects.new(name, baked(first))
+    made = bpy.data.objects.new(name, distinct(baked(first)))
     bench.objects.link(made)
     beside = bpy.data.collections.new("beside")
     bench.children.link(beside)
-    stand = [bpy.data.objects.new(name, baked(o)) for o in others]
+    stand = [bpy.data.objects.new(name, distinct(baked(o))) for o in others]
     for copy in stand:
         beside.objects.link(copy)
         if not keep:

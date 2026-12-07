@@ -3,6 +3,7 @@ first: its coupler, a locomotive's buffers, a snowplough."""
 
 import math
 
+import bpy
 import numpy as np
 from mathutils import Matrix, Vector
 
@@ -249,7 +250,15 @@ def hoses(p, x, y, z):
     return out
 
 
+def clad():
+    """Keeps what's put under the nose clear of what's laid over it (cladding.py)."""
+    skin = bpy.data.objects.get("nose skin")
+    if skin and skin not in train():
+        train().add(skin)
+
+
 def coupler(p):
+    clad()
     cp = SCENE["coupler"]
     kind = SCENE["gear"]["coupler"]
     if cp is None or kind == "none":
@@ -333,6 +342,7 @@ def wedgelock(p, x, y):
 def buffers(p):
     """A locomotive's buffers, their heads at x 0 (model/types.ts Nose.buffers): an oval head, its ram and housing,
     the beam they stand on, the drawhook between them and a pair of hoses."""
+    clad()
     z = SCENE["buffers"]
     if z is None:
         return
