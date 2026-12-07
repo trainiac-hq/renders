@@ -29,10 +29,16 @@ def rounded(pts, radius, steps=5):
 def build(p):
     """Builds the running gear and everything on it. Returns what's below the floor of the objects it made, for the lights (studio.lights)."""
     built = train()
+    ends = list(built.shapes)
     before = set(bpy.data.objects)
     bogies.build(p)
     for obj in [o for o in bpy.data.objects if o not in before]:
         built.settle(obj)
+    # What's at the ends of the cars keeps out of the bogies' way.
+    for s in ends:
+        hit = built.meets(s, leave=[q.obj for q in ends])
+        if hit:
+            built.recut(s.obj, *(h.obj for h in hit))
     under.build(p, built)
     roofs.build(p, built)
     built.hold((), p.under)

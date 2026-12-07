@@ -48,20 +48,31 @@ def section(x, top):
     fine[-1].x = 0.0
     # Evenly along it, and smoothed, as its heights are from a table.
     far = np.concatenate([[0], np.cumsum([(b - a).length for a, b in zip(fine, fine[1:])])])
-    along = np.linspace(0, far[-1], 160)
+    along = np.linspace(0, far[-1], 800)
     xs, zs = (np.interp(along, far, [q[k] for q in fine]) for k in (0, 1))
-    for _ in range(6):
+    for _ in range(60):
         xs[1:-1] = (xs[:-2] + 2 * xs[1:-1] + xs[2:]) / 4
         zs[1:-1] = (zs[:-2] + 2 * zs[1:-1] + zs[2:]) / 4
     dx, dz = np.gradient(xs), np.gradient(zs)
     dx[-1], dz[-1] = -1.0, 0.0
+    # As many as it takes for none to turn enough from the next to look like a flat.
+    keep, way = [0], math.atan2(dz[0], dx[0])
+    for k in range(1, 799):
+        now = math.atan2(dz[k], dx[k])
+        if abs(now - way) > math.radians(1.7) or along[k] - along[keep[-1]] > 0.12:
+            keep.append(k)
+            way = now
+    keep.append(799)
+    xs, zs = xs[keep], zs[keep]
+    # Inside it is towards its middle.
+    dx, dz = -xs, H["bottom"] + 0.6 * (H["roof"] - H["bottom"]) - zs
     size = np.hypot(dx, dz)
 
     # From a little way up, where its sides are straight.
     start = int(np.argmax(zs > H["bottom"] + 0.2))
 
     def outline(inset, lo):
-        y, z = np.maximum(xs - dz / size * inset, 0.0), zs + dx / size * inset
+        y, z = xs + dx / size * inset, zs + dz / size * inset
         y[-1] = 0.0
         half = [(y[start], lo), *zip(y[start:].tolist(), z[start:].tolist())]
         return half + [(-q, r) for q, r in reversed(half)]
@@ -266,7 +277,10 @@ def buffers(p):
     # The beam's face is 0.62 m behind the heads, or under the nose's foot where that's nearer.
     beam = min(0.62, pl["x"]) if pl else 0.62
     back = max(beam + 0.34, pl["x"] + 0.06) if pl else beam + 0.34
-    parts = [box("buffer beam", beam, back, -1.16, 1.16, z - 0.23, z + 0.2, p.black, bevel=0), box("buffer beam", beam - 0.22, beam + 0.02, -0.035, 0.035, z - 0.06, z + 0.06, p.metal, bevel=0.01)]
+    # Up to the floor behind it.
+    floor = train().floor(beam + 0.12, 0.0) - 0.003
+    top = min(z + 0.2, floor) if floor > z + 0.02 else z + 0.2
+    parts = [box("buffer beam", beam, back, -1.16, 1.16, z - 0.23, top, p.black, bevel=0), box("buffer beam", beam - 0.22, beam + 0.02, -0.035, 0.035, z - 0.06, z + 0.06, p.metal, bevel=0.01)]
     train().put(weld("buffer beam", parts))
     for side in (-1, 1):
         pts = [Vector((beam + 0.02, side * 0.42, z - 0.08)), Vector((beam - 0.04, side * 0.42, z - 0.1)), Vector((beam - 0.1, side * 0.42, z - 0.2)), Vector((beam - 0.14, side * 0.42, z - 0.42))]

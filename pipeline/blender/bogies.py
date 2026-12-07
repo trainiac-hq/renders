@@ -88,6 +88,11 @@ def wheelset(p, x, gauge, end, discs=(), mounted=None, hub=None, cover=None):
     else:
         half += [(out, axle * 0.9), (out + 0.008, axle * 0.9)]
     half = softened(half, 0.007)
+    # A long face is a chain of short ones.
+    for k in range(len(half) - 1, 0, -1):
+        (y0, r0), (y1, r1) = half[k - 1], half[k]
+        n = math.ceil(abs(y1 - y0) / 0.07)
+        half[k:k] = [(y0 + (y1 - y0) * i / n, r0 + (r1 - r0) * i / n) for i in range(1, n)]
     far = half[-1][0]
 
     def pick(d, r):
@@ -434,28 +439,27 @@ class Making:
         if beam:
             bar_ = p.geared(beam["color"], 0.2) if beam.get("color") else p.beam
             y, at, lo, hi, to = beam["z"], beam["shoe"], beam["lo"], beam["hi"], beam["to"]
-            self.b.put(box("shoe beam", -to - 0.1, to + 0.1, y - 0.03, y + 0.03, lo, hi, bar_, bevel=0.01))
-            for x in (-to, to):
-                self.b.put(box("shoe bracket", x - 0.08, x + 0.08, min(self.z1, y - 0.06), y - 0.03, lo, hi + 0.11, p.frame, bevel=0.01))
+            parts = [box("shoe gear", -to - 0.1, to + 0.1, y - 0.03, y + 0.03, lo, hi, bar_, bevel=0.01)]
+            parts += [box("shoe gear", x - 0.08, x + 0.08, min(self.z1 - 0.01, y - 0.06), y - 0.025, lo + 0.004, hi + 0.11, p.frame, bevel=0) for x in (-to, to)]
             foot = lo - 0.12
         else:
             y, at, lo, hi = 1.22, 0.0, r - 0.16, r - 0.07
-            self.b.put(box("shoe beam", -wb - 0.06, wb + 0.06, y - 0.03, y + 0.03, lo, hi, p.beam, bevel=0.01))
-            for x in (-wb, wb):
-                self.b.put(box("shoe hanger", x - 0.06, x + 0.06, 1.02, y - 0.03, r - 0.12, r - 0.02, p.frame, bevel=0.01))
+            parts = [box("shoe gear", -wb - 0.09, wb + 0.09, y - 0.03, y + 0.03, lo, hi, p.beam, bevel=0.01)]
+            parts += [box("shoe gear", x - 0.06, x + 0.06, 1.02, y - 0.025, r - 0.12, r - 0.02, p.frame, bevel=0) for x in (-wb, wb)]
             foot = r - 0.22
-        self.b.put(box("shoe gear", at - 0.14, at + 0.14, y + 0.03, y + 0.1, foot, hi - 0.01, p.damper if beam else p.frame, bevel=0.015))
-        self.b.put(box("shoe", at - 0.13, at + 0.13, y + 0.04, y + 0.2, foot - 0.045, foot, p.metal, bevel=0.01))
+        parts.append(box("shoe gear", at - 0.14, at + 0.14, y + 0.025, y + 0.1, foot, hi - 0.01, p.damper if beam else p.frame, bevel=0.012))
+        parts.append(box("shoe gear", at - 0.13, at + 0.13, y + 0.04, y + 0.2, foot - 0.045, foot + 0.005, p.metal, bevel=0.008))
+        self.b.put(weld("shoe gear", parts))
 
     def collector(self):
         """What an Underground car picks up current with: a beam along the bogie
         between its axleboxes, and the shoe on its arm over the outside rail."""
         p, r, wb = self.p, self.r, self.wb
-        self.b.put(box("shoe beam", -wb - 0.32, wb + 0.32, 1.12, 1.2, r - 0.18, r - 0.09, p.beam, bevel=0.012))
-        for x in (-wb, wb):
-            self.b.put(box("shoe bracket", x - 0.07, x + 0.07, 1.04, 1.12, r - 0.18, r + 0.02, p.frame, bevel=0.012))
-        self.b.put(box("shoe arm", -0.06, 0.06, 1.1, 1.24, r - 0.24, r - 0.18, p.frame, bevel=0.012))
-        self.b.put(box("shoe", -0.24, 0.24, 1.15, 1.27, r - 0.28, r - 0.24, p.metal, bevel=0.012))
+        parts = [box("shoe gear", -wb - 0.32, wb + 0.32, 1.12, 1.2, r - 0.18, r - 0.09, p.beam, bevel=0.01)]
+        parts += [box("shoe gear", x - 0.07, x + 0.07, 1.04, 1.125, r - 0.176, r + 0.02, p.frame, bevel=0) for x in (-wb, wb)]
+        parts.append(box("shoe gear", -0.06, 0.06, 1.1, 1.24, r - 0.245, r - 0.17, p.frame, bevel=0))
+        parts.append(box("shoe gear", -0.24, 0.24, 1.15, 1.27, r - 0.28, r - 0.24, p.metal, bevel=0.01))
+        self.b.put(weld("shoe gear", parts))
 
     def guards(self, way):
         """The bars hung ahead of the leading wheels to push things off the rail: the bogie's end that leads is `way` along."""
@@ -470,7 +474,7 @@ class Making:
         turn = lambda pts: [(way * q, w) for q, w in pts]
         if end - x < 0.75 and x < at:
             # Bolted to the frame's side, ahead of the wheel, and hung from there over the rail.
-            face, inner = (self.z1, self.z1 + 0.03) if self.inside else (self.z0 - 0.03, self.z0)
+            face, inner = (self.z1 + 0.0006, self.z1 + 0.03) if self.inside else (self.z0 - 0.03, self.z0 - 0.0006)
             parts = [box("lifeguard", *across(at, end + 0.22), face, inner, z - 0.05, z + 0.05, p.frame, bevel=0)]
             parts.append(box("lifeguard", *across(at, at + 0.08), min(0.7, face), max(0.76, inner - 0.002), z - 0.048, z + 0.048, p.frame, bevel=0))
             parts.append(plate("lifeguard", turn([(x - 0.05, 0.1), (x + 0.03, 0.1), (at + 0.079, z - 0.047), (at + 0.079, z + 0.047), (at + 0.001, z + 0.047), (at - 0.02, z - 0.03)]), 0.7, 0.76, p.frame, radius=0.02, bevel=0.005))

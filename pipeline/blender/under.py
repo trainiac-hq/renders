@@ -63,6 +63,10 @@ class Under:
             bag = max((q["r"] for q in shape.get("springs") or [] if q["kind"] == "air"), default=0.0) if shape else 0.27
             self.bags += [(c - bag - 0.04, c + bag + 0.04) for c in kind["centres"] if bag]
 
+    def among(self, x0, x1):
+        """How far out the bogie goes that's anywhere between two places along the train, or nothing if none is."""
+        return max((y for a, b, y in self.wells if x0 < b and x1 > a), default=0.0)
+
     def clear(self, obj):
         """What of something isn't in the bogies' way, among their wheels."""
         s = Shape(obj)
@@ -207,6 +211,11 @@ class Under:
             # A post.
             for side in (-1, 1):
                 self.put(box("post", x0, x1, side * half, side * (half - 0.07), z0, z1, main, bevel=0))
+        elif x1 - x0 < 0.9 and self.among(x0, x1):
+            # Beside a bogie, on each side of it.
+            inner = min(self.among(x0, x1), half - 0.06)
+            for side in (-1, 1):
+                self.b.put(box("case", x0, x1, side * half, side * inner, z0, z1, main, bevel=0))
         else:
             lean, chamfer = item.get("lean", 0.0), item.get("chamfer", 0.0)
             if self.put(tub("case", x0, x1, half, z0, z1, main, chamfer, lean)):
@@ -267,7 +276,7 @@ class Under:
             return half - lean * (t ** 2.2 if curved else t)
 
         edges = [x0, *[x for x in item.get("joints") or [] if x0 + 0.1 < x < x1 - 0.1], x1]
-        zs = [z0 + (z1 - z0) * k / 12 for k in range(13)]
+        zs = [z0 + (z1 - z0) * k / 12 for k in range(13)] if curved else [z0, z1]
         for side in (-1, 1):
             # Its foot turns in.
             line = [(side * at(z), z) for z in zs] + [(side * (at(z) - 0.02), z) for z in reversed(zs[1:])] + [(side * (at(z0) - 0.02), z0 + 0.02), (side * (at(z0) - 0.06), z0 + 0.02), (side * (at(z0) - 0.06), z0)]

@@ -10,7 +10,7 @@ import numpy as np
 from body import box, link, sphere
 from common import H, HALF, SCENE, half_width
 from forms import joined, pin, plate, softened, turned
-from solid import Shape, evened, fit, weld
+from solid import Shape, baked, evened, fit, weld
 
 
 def frustum(name, x0, x1, y0, y1, z0, z1, inset, material, bevel=0.03, sides=None, ends=None):
@@ -49,28 +49,47 @@ def roof_height(z, top):
 
 def across(z0, z1, top):
     """The roof's curve from z0 to z1 across it: places on it, smoothly through a few of its own heights, in steps that each turn too little to look like flats."""
+    # The same on either side of the middle.
+    if z0 < 0 < z1:
+        half = across(0.0, z1, top)
+        return [(-z, y) for z, y in half[:0:-1] if z < -z0 + 1e-6] + half if abs(z0 + z1) < 1e-6 else [(-z, y) for z, y in across(0.0, -z0, top)[:0:-1]] + half
+    if z1 <= 0:
+        return [(-z, y) for z, y in reversed(across(-z1, -z0, top))]
     knots = max(4, math.ceil((z1 - z0) / 0.07))
     at = [z0 + (z1 - z0) * i / knots for i in range(knots + 1)]
     smooth = spline(at, [roof_height(z, top) for z in at])
-    for n in (14, 20, 28, 40, 56, 80, 110):
-        zs = [z0 + (z1 - z0) * i / n for i in range(n + 1)]
-        ways = [math.atan2(smooth(b) - smooth(a), b - a) for a, b in zip(zs, zs[1:])]
-        if max((abs(b - a) for a, b in zip(ways, ways[1:])), default=0) < math.radians(2.5):
-            break
-    return [(z, smooth(z)) for z in zs]
+    fine = [z0 + (z1 - z0) * i / 600 for i in range(601)]
+    up = [smooth(z) for z in fine]
+    out, way = [(fine[0], up[0])], math.atan2(up[1] - up[0], fine[1] - fine[0])
+    for i in range(1, 600):
+        now = math.atan2(up[i + 1] - up[i], fine[i + 1] - fine[i])
+        if abs(now - way) > math.radians(1.6) or fine[i] - out[-1][0] > 0.12:
+            out.append((fine[i], up[i]))
+            way = now
+    return [*out, (fine[-1], up[-1])]
+
+
+def raised(line, by):
+    """A line across the roof with every place on it moved out of the roof by so much."""
+    out = []
+    for i, (z, y) in enumerate(line):
+        (z0, y0), (z1, y1) = line[max(0, i - 1)], line[min(len(line) - 1, i + 1)]
+        far = math.hypot(z1 - z0, y1 - y0)
+        out.append((z - (y1 - y0) / far * by, y + (z1 - z0) / far * by))
+    return out
 
 
 def on_roof(name, x0, x1, z0, z1, top, over, material):
     """A slab that follows the roof's curve across it from z0 to z1, its top `over` the roof."""
     line = across(z0, z1, top)
-    return plate(name, [(z, y - 0.02) for z, y in line] + [(z, y + over) for z, y in reversed(line)], x0, x1, material, radius=0.0, bevel=0.0, axis="x")
+    return plate(name, raised(line, -0.02) + raised(line, over)[::-1], x0, x1, material, radius=0.0, bevel=0.0, axis="x")
 
 
 def crown(x0, x1, top, material):
     """The roof itself under something, as what stands on it is cut to it: a joint's thickness above the body's own, and smooth."""
     edge = half_width(H["cantrail"] + 0.03) - 0.01
-    line = [(z, y + 0.0035) for z, y in across(-edge, edge, top)]
-    return plate("crown", [*line, (edge, H["cantrail"] - 0.6), (-edge, H["cantrail"] - 0.6)], x0, x1, material, radius=0.0, bevel=0.0, axis="x")
+    line = raised(across(-edge, edge, top), 0.0035)
+    return plate("crown", [*line, (line[-1][0], H["cantrail"] - 0.6), (line[0][0], H["cantrail"] - 0.6)], x0, x1, material, radius=0.0, bevel=0.0, axis="x")
 
 
 def spline(xs, ys):
@@ -109,10 +128,12 @@ class Roof:
         if single:
             obj["one side"] = True
         s = Shape(obj)
+        # What's cut to it is cut to all of it, down into the roof.
+        whole = bpy.data.objects.new("whole", baked(obj))
         roof = crown(s.lo[0] - 0.1, s.hi[0] + 0.1, self.top, self.p.kit)
         obj = fit(obj, roof) if s.tree.overlap(Shape(roof).tree) else obj
         bpy.data.objects.remove(roof, do_unlink=True)
-        return obj and self.b.put(obj)
+        return obj and self.b.put(obj, whole=whole)
 
     def unit(self, x0, x1, top, height=0.17, wide=0.92):
         """An air-conditioning unit: a low casing following the roof's width, chamfered, louvred along both sides and grilled on top."""
@@ -223,6 +244,8 @@ def build(p, built):
         # Each stands a hair higher than the last: two faces in the same place can't be cut from each other.
         if "h" in item:
             item = {**item, "h": item["h"] + 0.0007 * (k % 6)}
+        if item.get("w", 0) > 0.02:
+            item = {**item, "x": item["x"] + 0.0004 * (k % 7), "w": item["w"] - 0.0009 * (k % 7)}
         top, x0, x1 = item.get("top", H["roof"]), item["x"], item["x"] + item.get("w", 0)
         r.top = top
         if item["kind"] == "cover":

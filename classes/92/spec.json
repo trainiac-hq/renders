@@ -1912,8 +1912,8 @@
    "top": 1.2,
    "bottom": 0.25,
    "halfWidth": 1.15,
-   "ahead": -0.6,
-   "sides": -0.8,
+   "ahead": -0.36,
+   "sides": -0.5,
    "rake": 0.1,
    "color": "#202123"
   },

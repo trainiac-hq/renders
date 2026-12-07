@@ -53,16 +53,16 @@ class Built:
                 out.append(other)
         return out
 
-    def put(self, obj, leave=(), clear=0.0):
-        """Puts a part in place, without what of it is inside others, or not so far `clear` of them. Gives it back, or nothing if that's all of it."""
-        shape, whole = Shape(obj), None
+    def put(self, obj, leave=(), clear=0.0, whole=None):
+        """Puts a part in place, without what of it is inside others, or not so far `clear` of them: `whole` is what's cut from those that come after, if that isn't what it is. Gives it back, or nothing if that's all of it."""
+        shape = Shape(obj)
         hit = self.meets(shape, leave)
         body = [fat for _, fat in self.bodies if shape.near(fat) and (shape.tree.overlap(fat.tree) or fat.holds(shape.v[shape.f[0]].mean(0)))]
         if hit:
             obj = swept(fit(obj, *(h.whole for h in hit), clear=clear))
         if body and obj:
             # As it was, for what's cut to it: its face on the body is where theirs will be.
-            whole = bpy.data.objects.new("whole", baked(obj))
+            whole = whole or bpy.data.objects.new("whole", baked(obj))
             name, spare = obj.name.split(".")[0], link(obj.copy())
             obj = swept(fit(obj, *(fat.obj for fat in body)))
             if obj and faults(obj.data) != (0, 0):
@@ -142,7 +142,7 @@ class Built:
             for lot in web.loose():
                 for a, b, node, other in web.ways(lot, reach, near):
                     made = self.put(_bracket(name, a, b, node, other, material))
-                    for obj in (made, made and near and not half and self.shapes[-1].lo[1] > 0 and self.put(mirrored(made))):
+                    for obj in (made, made and not half and (self.shapes[-1].lo[1] > 0 or self.shapes[-1].hi[1] < 0) and self.put(mirrored(made))):
                         if obj:
                             out.append(obj)
                             web.take(next(s for s in self.shapes if s.obj is obj))
@@ -186,15 +186,17 @@ class Web:
         mine = []
         for k in np.unique(lab[used]):
             v = s.v[used[lab[used] == k]]
-            i = len(self.nodes)
-            self.nodes.append((s, v[:: max(1, len(v) // 200)], v.min(0), v.max(0)))
+            i, n = len(self.nodes), max(1, len(v) // 200)
+            # Some of its corners, and others, so that what's seen to touch doesn't only by chance.
+            self.nodes.append((s, v[::n], v.min(0), v.max(0), v[::-n], v[n // 2 :: n]))
             self.up.append(i)
             mine.append(i)
             a = self.nodes[i]
             for j, b in enumerate(self.nodes[:i]):
                 if b[0] is s or (a[2] - TOUCH > b[3]).any() or (b[2] - TOUCH > a[3]).any() or self.top(i) == self.top(j):
                     continue
-                if any(b[0].tree.find_nearest(Vector(p), TOUCH)[0] is not None for p in a[1]) or any(a[0].tree.find_nearest(Vector(p), TOUCH)[0] is not None for p in b[1]):
+                near = lambda pts, t: any(t.tree.find_nearest(Vector(p), TOUCH)[0] is not None for p in pts)
+                if all(near(a[k], b[0]) or near(b[k], a[0]) for k in (1, 4, 5)):
                     self.up[self.top(i)] = self.top(j)
         return mine
 
@@ -216,8 +218,8 @@ class Web:
         out = []
         for a, b in sides:
             best = None
-            for s, pts, lo1, hi1 in lot:
-                for t, qts, lo2, hi2 in fixed:
+            for s, pts, lo1, hi1, *_ in lot:
+                for t, qts, lo2, hi2, *_ in fixed:
                     far = best[0] if best else reach
                     if (lo1 - far > hi2).any() or (lo2 - far > hi1).any():
                         continue
@@ -248,6 +250,10 @@ def _bracket(name, a, b, node, other, material):
         inward = (middle - at).normalized() * min(0.022, (middle - at).length) if (middle - at).length > 1e-6 else Vector()
         ends.append(at + inward - out * min(0.012, size[0] * 0.3))
     size = sorted(node[3] - node[2])
+    if max(abs(q.y) for q in ends) < 0.05:
+        # On the middle, it's right on it.
+        for q in ends:
+            q.y = 0.0
     return pin(name, *ends, max(0.007, min(0.017, size[0] / 2.6)), material)
 
 
