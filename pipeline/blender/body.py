@@ -325,10 +325,23 @@ def hollow_cutter(spec, p, collection):
     return link(obj, collection)
 
 
+def followed(line, place, off=0.0002, least=0.008):
+    """A closed line with points put in where what it's placed on curves between two of it."""
+    def between(a, b, to, end):
+        middle = ((a[0] + b[0]) / 2, (a[1] + b[1]) / 2)
+        at = place(middle, 0.0)
+        if math.dist(a, b) < least or (at - (to + end) / 2).length < off:
+            return []
+        return [*between(a, middle, to, at), middle, *between(middle, b, at, end)]
+
+    there = [place(q, 0.0) for q in line]
+    return [q for k, a in enumerate(line) for q in (a, *between(a, line[(k + 1) % len(line)], there[k], there[(k + 1) % len(line)]))]
+
+
 def groove(name, pts, place, width, depth, material, collection):
     """A narrow groove along a closed outline: a door's edge, a gangway door's."""
     check_outline(name, pts, place)
-    line = spaced(loosened(pts, 0.75 * width))
+    line = followed(spaced(loosened(pts, 0.75 * width)), place)
     obj = ring_solid(name, moved(line, width / 2), moved(line, -width / 2), place, -0.3, depth, material, collection)
     obj.hide_render = True
     obj.display_type = "WIRE"
@@ -375,7 +388,7 @@ def gasket(name, pts, place, material, radius=0.011, out=None):
     half over the opening, with a lip down inside. `out` is how far it stands
     off the skin: as far as it's wide, unless it's said."""
     check_outline(name, pts)
-    line, inner = spaced(pts), min(radius, 0.7 * tightest(pts))
+    line, inner = followed(spaced(pts), place), min(radius, 0.7 * tightest(pts))
     bead = [((radius if k < 6 else inner) * math.cos(a), -CLEAR - (out or radius) * math.sin(a)) for k, a in ((k, math.radians(15 * k)) for k in range(13))]
     return ring(name, [[place(q, t) for q in moved(line, d)] for d, t in (*bead, (-inner, LIP), (-CLEAR, LIP), (-CLEAR, -CLEAR))], material)
 
@@ -544,7 +557,11 @@ def on_skin(side, cut=False):
 def side_plate(name, xs, ys, side, out, material, inset=0.0, on=0.0, ease=0.0, cut=False):
     """A plate on the train's side, following it up and, on a nose's flank, along: `out` thick, with its back on the side or `on` so far from it, on another. Says how far from the side it reaches."""
     place = on_side(side, inset) if inset else on_skin(side, cut)
-    grid = oblong(*xs, *ys, across=max(2, round((xs[1] - xs[0]) / 0.12)))
+    # It stops where the side turns under.
+    x, (lo, hi) = sum(xs) / 2, ys
+    while lo < hi - 0.02 and abs(place((x, lo + 0.004), 0).y) - abs(place((x, lo), 0).y) > 0.004:
+        lo += 0.004
+    grid = oblong(*xs, lo, hi, across=max(2, round((xs[1] - xs[0]) / 0.12)))
     # It's clear of the ridges where the skin turns between its points.
     rows = [[(q, abs(place(q, 0).y)) for q in row] for row in grid(0.0)]
     ends = [pair for row in rows for pair in zip(row, row[1:])] + [pair for a, b in zip(rows, rows[1:]) for pair in (*zip(a, b), *zip(a, b[1:]))]
@@ -1236,14 +1253,16 @@ def circle(c, r, n=48):
     return [(c[0] + r * math.cos(a), c[1] + r * math.sin(a)) for a in (math.tau * i / n for i in range(n))]
 
 
-def lamp_housing(outline):
-    """A lamp cluster's housing, as the front view has it, and the same the other way round on the other side."""
+def lamp_housing(face, k):
+    """A lamp cluster's housing, as the front view has it, and the same the other way round on the other side: a little bigger than it's drawn, if there's room before the next."""
+    outline, others = face["lamps"][k], [q for j, other in enumerate(face["lamps"]) if j != k for q in other[::2]]
+    bigger = min(0.012, (min((math.dist(p, q) for p in outline[::2] for q in others), default=1.0) - 0.005) / 2)
     side = math.copysign(1, sum(z for z, _ in outline))
     line = [(side * z, y) for z, y in outline]
     if sum(a[0] * b[1] - b[0] * a[1] for a, b in zip(line, line[1:] + line[:1])) < 0:
         line.reverse()
     first = max(range(len(line)), key=lambda i: line[i])
-    line = spaced(offset(loosened(line[first:] + line[:first], 0.014), 0.012), 0.03, 0.0001)
+    line = spaced(offset(loosened(line[first:] + line[:first], 0.014), bigger), 0.03, 0.0001)
     return [(side * z, y) for z, y in line]
 
 
@@ -1270,7 +1289,7 @@ def into_lamp(face, k):
 
 def lamp_plan(face, k):
     """How a lamp cluster's made: how deep its housing is, and each lamp's kind, the middle of its rim, its radius and how far back its body goes. Lamps look straight ahead, so the more the front leans the deeper they stand. Each is no bigger than the housing holds, and clear of the next."""
-    style, edge, place = face.get("lampStyle") or "recessed", lamp_housing(face["lamps"][k]), into_lamp(face, k)
+    style, edge, place = face.get("lampStyle") or "recessed", lamp_housing(face, k), into_lamp(face, k)
 
     def to_skin(v):
         """How far on the skin is from a place, the way the housing goes in."""
@@ -1318,7 +1337,7 @@ def lamp_materials(face, p):
 
 def lamp_cut(face, k, p, collection):
     """A lamp cluster's housing cut into the front, and in its floor a seat for each lamp."""
-    housing, (floor, walls) = lamp_housing(face["lamps"][k]), lamp_materials(face, p)
+    housing, (floor, walls) = lamp_housing(face, k), lamp_materials(face, p)
     depth, units = lamp_plan(face, k)
     cutter(f"lamp{k}", housing, into_lamp(face, k), depth, floor, walls, collection)
     for i, (_, rim, r, back) in enumerate(units):
@@ -1333,7 +1352,7 @@ def lamp_cut(face, k, p, collection):
 
 def lamp(face, k, p):
     """What's in a lamp cluster's housing, every lamp of it looking straight ahead, and the glass over it, which follows the front."""
-    style, housing = face.get("lampStyle") or "recessed", lamp_housing(face["lamps"][k])
+    style, housing = face.get("lampStyle") or "recessed", lamp_housing(face, k)
     for i, (kind, rim, r, back) in enumerate(lamp_plan(face, k)[1]):
         n, c, x = f"{k}{i}", rim.yz, rim.x
         if kind == "head":
