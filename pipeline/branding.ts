@@ -37,6 +37,8 @@ export type BrandingPlace = {
   sink?: number;
   /** On a door's leaf, how far in from the side that stands. */
   inset?: number;
+  /** On a sign of its own, how far out from the centre line its face is. */
+  sign?: number;
 };
 
 /** The artwork's width over its height, from its viewBox (or width and height). */
@@ -117,6 +119,10 @@ export function placeBranding(art: ClassArt, form: Form, livery: Livery, dir: st
       }
       const sides = b.sides === 'near' ? ['near'] : b.sides === 'far' ? ['far'] : ['near', 'far'];
       out.push({ ...what, on: 'side', inset: door?.recess ?? 0, at: [x0 + b.at[0], b.at[1]], height: b.height, width: b.width ?? null, rotate, color: b.color ?? null, sides: sides as ('near' | 'far')[], far: b.far ?? 'reads' });
+    } else if (on === 'side' && b.sign !== undefined) {
+      const [, x0] = cars[carIndex(b.car)];
+      const sides = b.sides === 'near' ? ['near'] : b.sides === 'far' ? ['far'] : ['near', 'far'];
+      out.push({ ...what, on, sign: b.sign, at: [x0 + b.at[0], b.at[1]], height: b.height, width: b.width ?? null, rotate, color: b.color ?? null, sides: sides as ('near' | 'far')[], far: b.far ?? 'reads' });
     } else if (on === 'side') {
       const lead = carIndex(b.car) === 0;
       const [{ length }, x0] = cars[carIndex(b.car)];

@@ -5,6 +5,7 @@ import spec1700 from '../classes/1700/spec.json';
 import spec1800 from '../classes/1800/spec.json';
 import spec1900 from '../classes/1900/spec.json';
 import spec900 from '../classes/900/spec.json';
+import specCalifornia from '../classes/CALIFORNIA/spec.json';
 import specCTC4 from '../classes/CTC4/spec.json';
 import specCTC5 from '../classes/CTC5/spec.json';
 import specDMU from '../classes/DMU/spec.json';
@@ -13,6 +14,8 @@ import specM7 from '../classes/M7/spec.json';
 import specM7A from '../classes/M7A/spec.json';
 import specM8 from '../classes/M8/spec.json';
 import specM9 from '../classes/M9/spec.json';
+import specPowellHyde from '../classes/POWELLHYDE/spec.json';
+import specPowellMason from '../classes/POWELLMASON/spec.json';
 import specR142 from '../classes/R142/spec.json';
 import specR142A from '../classes/R142A/spec.json';
 import specR160 from '../classes/R160/spec.json';
@@ -41,7 +44,7 @@ const worn = (spec: Spec): Livery => ({
 });
 
 /** San Francisco Muni. */
-export const MUNI: Record<string, Livery> = { LRV4: worn(specLRV4) };
+export const MUNI: Record<string, Livery> = { CALIFORNIA: worn(specCalifornia), LRV4: worn(specLRV4), POWELLHYDE: worn(specPowellHyde), POWELLMASON: worn(specPowellMason) };
 
 /** Sonoma-Marin Area Rail Transit. */
 export const SMART: Record<string, Livery> = { DMU: worn(specDMU) };

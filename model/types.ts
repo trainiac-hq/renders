@@ -281,7 +281,8 @@ export type RoofItem =
  * sides unless `sides` says otherwise; `across` runs a box from one side to
  * the other. Its colour is a hex, one after `matte:` for paint that doesn't
  * shine (a roof's), or a material: 'under', 'black', 'rubber', 'metal',
- * 'bright' (polished), 'steel' (stainless), 'glass', 'body'.
+ * 'bright' (polished), 'steel' (stainless), 'glass', 'clear' (glass one sees
+ * through), 'body'.
  */
 export type Part = { color: string; sides?: 'both' | 'near' | 'far' | 'across' } & (
   | { box: readonly [x0: number, x1: number, y0: number, y1: number, z0: number, z1: number]; bevel?: number }
@@ -812,4 +813,6 @@ export type Branding = {
   far?: 'reads' | 'mirrored';
   /** On a side, a label on the glass of a window: how far in from the bodyside the glass is. */
   glass?: number;
+  /** On a sign of its own (`Car.parts`) and not the side: how far out from the centre line the sign's face is. */
+  sign?: number;
 };

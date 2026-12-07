@@ -116,12 +116,12 @@ def place(name, data, x, y, z, scale=(1, 1, 1)):
     return link(obj)
 
 
-def wheelsets(p, wheel, axle_to, axles=None):
+def wheelsets(p, wheel, axle_to, axles=None, gauge=GAUGE):
     r, wb = SCENE["wheel"] / 2, SCENE["wheelbase"] / 2
     for x in axles or (-wb, wb):
         cylinder("axle", (x, -axle_to, r), (x, axle_to, r), 0.075, p.frame, vertices=24)
         for side in (-1, 1):
-            place("wheel", wheel, x, side * (GAUGE - 0.005), r, (1, side, 1))
+            place("wheel", wheel, x, side * (gauge - 0.005), r, (1, side, 1))
 
 
 def outside_frame(p, wheel):
@@ -314,7 +314,8 @@ def measured(p, wheel, shape):
     # What isn't said is in the frame's dust: a damper a little lighter, its rod and the air springs darker.
     dusty = lambda by, usual: p.geared(toned(shape["color"], by), dirt) if shape.get("color") else usual
     axles = [x * kx for x in shape["axles"]] if shape.get("axles") else [-wb, wb]
-    wheelsets(p, wheel, 0.95, axles)
+    gauge = shape["gauge"] / 2 if shape.get("gauge") else GAUGE
+    wheelsets(p, wheel, gauge + 0.2325, axles, gauge)
     half = [(x * kx, up(y)) for x, y in shape["frame"]]
     # Its other half mirrored, without the points on the middle twice.
     frame = half if shape.get("whole") else half + [(-x, z) for x, z in half[::-1] if x > 0.005]

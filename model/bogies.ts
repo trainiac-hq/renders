@@ -1,4 +1,4 @@
-// The measured bogies: 46.
+// The measured bogies: 47.
 import b323 from './bogies/323.json';
 import b333 from './bogies/333.json';
 import b57 from './bogies/57.json';
@@ -17,6 +17,7 @@ import bt13NoShoes from './bogies/bt13-no-shoes.json';
 import bt13 from './bogies/bt13.json';
 import bt38 from './bogies/bt38.json';
 import bt41 from './bogies/bt41.json';
+import cable from './bogies/cable.json';
 import caf from './bogies/caf.json';
 import civity from './bogies/civity.json';
 import coradia from './bogies/coradia.json';
@@ -59,6 +60,8 @@ export type BogieShape = {
   wheel: number;
   /** Where its axles are, where they aren't one at either end of the wheelbase. */
   axles?: number[];
+  /** How far apart its rails are, where that isn't 1.435 m. */
+  gauge?: number;
   /** The side frame's outer face: the half behind the middle, from the middle of its top round its end to the middle of its foot; or all of it, where `whole`. */
   frame: (readonly [number, number])[];
   whole?: boolean;
@@ -84,7 +87,7 @@ export type BogieShape = {
 };
 
 /** Each with the classes that run on it and what it was measured from. */
-const MEASURED = [b323, b333, b57, b67, b68, b73, b91, b92, at200, at300, b5005, bp10, bt10Sleeper, bt10, bt13NoShoes, bt13, bt38, bt41, caf, civity, coradia, d78484, d78, flexxEco701, flexxEco, flexx, flirtWales, flirt, juniper458, juniper, kiss, lrv4, networker, nyctChevron, nyctEqualizer, nyct, p323, p325378, p325NoYaw, p325, p4, pendolino, sf5000, sf7000, turbo, voyagerTilt] as unknown as (BogieShape & { classes: string[]; trace: string })[];
+const MEASURED = [b323, b333, b57, b67, b68, b73, b91, b92, at200, at300, b5005, bp10, bt10Sleeper, bt10, bt13NoShoes, bt13, bt38, bt41, cable, caf, civity, coradia, d78484, d78, flexxEco701, flexxEco, flexx, flirtWales, flirt, juniper458, juniper, kiss, lrv4, networker, nyctChevron, nyctEqualizer, nyct, p323, p325378, p325NoYaw, p325, p4, pendolino, sf5000, sf7000, turbo, voyagerTilt] as unknown as (BogieShape & { classes: string[]; trace: string })[];
 
 const byClass = (pick: (code: string) => string | null): Record<string, BogieShape> =>
   Object.fromEntries(

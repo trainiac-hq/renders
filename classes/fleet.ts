@@ -124,6 +124,9 @@ export const fleet: Record<string, ClassArt> = {
   KISS: runs(electric.kiss, ['CT']),
   // San Francisco Muni's light rail.
   LRV4: runs(america.classLRV4, ['MUNI']),
+  CALIFORNIA: runs(america.classCalifornia, ['MUNI']),
+  POWELLHYDE: runs(america.classPowellHyde, ['MUNI']),
+  POWELLMASON: runs(america.classPowellMason, ['MUNI']),
   // SMART's diesel trains, north of it.
   DMU: runs(america.classDMU, ['SMART']),
   // VTA's light rail, in San Jose.

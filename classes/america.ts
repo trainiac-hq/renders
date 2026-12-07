@@ -6,6 +6,7 @@ import spec1700 from './1700/spec.json';
 import spec1800 from './1800/spec.json';
 import spec1900 from './1900/spec.json';
 import spec900 from './900/spec.json';
+import specCalifornia from './CALIFORNIA/spec.json';
 import specCTC4 from './CTC4/spec.json';
 import specCTC5 from './CTC5/spec.json';
 import specDMU from './DMU/spec.json';
@@ -14,6 +15,8 @@ import specM7 from './M7/spec.json';
 import specM7A from './M7A/spec.json';
 import specM8 from './M8/spec.json';
 import specM9 from './M9/spec.json';
+import specPowellHyde from './POWELLHYDE/spec.json';
+import specPowellMason from './POWELLMASON/spec.json';
 import specR142 from './R142/spec.json';
 import specR142A from './R142A/spec.json';
 import specR160 from './R160/spec.json';
@@ -34,6 +37,11 @@ const from = (spec: { model: unknown }): ClassArt => tube(spec.model as TubeSpec
 
 /** San Francisco Muni's Siemens LRV4. */
 export const classLRV4 = from(specLRV4);
+
+/** San Francisco's cable cars: California Street's, and Powell Street's, signed for either of its lines. */
+export const classCalifornia = from(specCalifornia);
+export const classPowellHyde = from(specPowellHyde);
+export const classPowellMason = from(specPowellMason);
 
 /** The Nippon Sharyo diesel trains of SMART, in Sonoma and Marin. */
 export const classDMU = from(specDMU);

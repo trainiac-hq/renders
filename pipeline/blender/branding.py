@@ -210,7 +210,8 @@ def build():
                 verts = []
                 for (x, y), layer in zip(flat, layers):
                     X, Y = turned(x, y, flip)
-                    verts.append(Vector((X, sgn * (leant(X, Y, half_width(Y)) - b.get("sink", 0.0) - (b.get("inset") or 0) + LIFT + layer * SIDE_STACK), Y)))
+                    on = b["sign"] if "sign" in b else leant(X, Y, half_width(Y)) - b.get("sink", 0.0) - (b.get("inset") or 0)
+                    verts.append(Vector((X, sgn * (on + LIFT + layer * SIDE_STACK), Y)))
                 obj = mesh_from(f"branding {k} {side}", verts, faces if sgn < 0 or flip else [f[::-1] for f in faces], mats, index, smooth=False)
                 link(obj)
                 laid.append((f"{b['file'] or b['text']} on the {side} side", sgn, verts))
