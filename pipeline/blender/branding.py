@@ -22,7 +22,7 @@ from body import out_at
 from common import SCENE, SRC, half_width, leant, report
 from materials import paint
 from common import srgb
-from shapes import apart, caster, first_x, made, within
+from shapes import CORNER, apart, caster, first_x, made, within
 
 # How far the artwork stands off what it is laid on: well clear of the paint's own texture.
 LIFT = 0.0035
@@ -37,7 +37,7 @@ FILM = 0.5
 
 
 def artwork(path):
-    """The SVG's filled shapes, in the order it draws them: each the closed lines round it, and its colour."""
+    """The SVG's filled shapes, in the order it draws them: each the closed lines round it, where the straight parts of those end, and its colour."""
     addon_utils.enable("io_curve_svg", default_set=False)
     before = set(bpy.data.objects)
     bpy.ops.import_curve.svg(filepath=path)
@@ -45,7 +45,7 @@ def artwork(path):
     curves = sorted((o for o in bpy.data.objects if o not in before and o.type == "CURVE"), key=lambda o: o.name)
     if not curves:
         raise SystemExit(f"branding: nothing to draw in {path}")
-    shapes = [(outlines(o.data, o.matrix_world), o.active_material.diffuse_color[:] if o.active_material else (1, 1, 1, 1)) for o in curves]
+    shapes = [(*outlines(o.data, o.matrix_world), o.active_material.diffuse_color[:] if o.active_material else (1, 1, 1, 1)) for o in curves]
     for obj in curves:
         bpy.data.objects.remove(obj, do_unlink=True)
     return shapes
@@ -65,23 +65,25 @@ def lettering(text, slant):
     bpy.context.scene.collection.objects.link(obj)
     depsgraph = bpy.context.evaluated_depsgraph_get()
     drawn = obj.evaluated_get(depsgraph)
-    lines = outlines(drawn.to_curve(depsgraph), drawn.matrix_world)
+    lines, ends = outlines(drawn.to_curve(depsgraph), drawn.matrix_world)
     drawn.to_curve_clear()
     bpy.data.objects.remove(obj, do_unlink=True)
-    return [(lines, (1, 1, 1, 1))]
+    return [(lines, ends, (1, 1, 1, 1))]
 
 
 def outlines(curve, matrix):
-    """A curve's closed lines, as points in its plane."""
-    out = []
+    """A curve's closed lines, as points in its plane, and those that a straight part of one ends at."""
+    out, ends = [], []
     for spline in curve.splines:
         if spline.type == "BEZIER":
-            ends = zip(spline.bezier_points, [*spline.bezier_points[1:], spline.bezier_points[0]])
-            line = [q for a, b in ends for q in interpolate_bezier(a.co, a.handle_right, b.handle_left, b.co, RESOLUTION + 1)[:-1]]
+            spans = list(zip(spline.bezier_points, [*spline.bezier_points[1:], spline.bezier_points[0]]))
+            line = [q for a, b in spans for q in interpolate_bezier(a.co, a.handle_right, b.handle_left, b.co, RESOLUTION + 1)[:-1]]
+            ends += [q.co for a, b in spans if all((h - a.co).cross(b.co - a.co).length < 1e-4 * (b.co - a.co).length_squared for h in (a.handle_right, b.handle_left)) for q in (a, b)]
         else:
             line = [Vector(q.co[:3]) for q in spline.points]
+            ends += line
         out.append([(matrix @ q).to_2d() for q in line])
-    return out
+    return out, [(matrix @ q).to_2d() for q in ends]
 
 
 def drawn_in(line, finest):
@@ -98,12 +100,12 @@ def drawn_in(line, finest):
 
 
 def meshed(shapes, finest, longest):
-    """Shapes as one flat mesh, centred and 1 unit high: its points, its triangles and each one's colour, how wide it is, each point's layer: its shape's place over the earlier ones it may overlap; and how many pieces there are in the shapes, and how many of them in it."""
-    every = [q for lines, _ in shapes for line in lines for q in line]
+    """Shapes as one flat mesh, centred and 1 unit high: its points, its triangles and each one's colour, how wide it is, each point's layer: its shape's place over the earlier ones it may overlap; how many pieces there are in the shapes, and how many of them in it; and which of its points are corners of the drawing that a straight line runs to."""
+    every = [q for lines, *_ in shapes for line in lines for q in line]
     x0, x1, y0, y1 = (f(q[i] for q in every) for i in (0, 1) for f in (min, max))
     middle, k = Vector((x0 + x1, y0 + y1)) / 2, 1 / (y1 - y0)
-    flat, faces, colours, layers, boxes, pieces = [], [], [], [], [], [0, 0]
-    for lines, fill in shapes:
+    flat, faces, colours, layers, pieces, laid, corners = [], [], [], [], [0, 0], Laid(), []
+    for lines, ends, fill in shapes:
         whole = [[(q - middle) * k for q in line] for line in lines]
         lines = [line for line in (drawn_in(line, finest) for line in whole) if len(line) > 2]
         points, loops = [], []
@@ -117,14 +119,16 @@ def meshed(shapes, finest, longest):
             # Filled where an odd number of its lines goes round, whatever the SVG says.
             at = np.array(got)
             tris = np.array(tris)[inside_odd(at[np.array(tris)].mean(1), lines)].tolist()
-        there = counted(whole, np.array([[got[v][:] for v in f] for f in tris]).reshape(-1, 3, 2), finest)
-        pieces = [a + b for a, b in zip(pieces, there)]
+        three = np.array([[got[v][:] for v in f] for f in tris]).reshape(-1, 3, 2)
+        pieces = [a + b for a, b in zip(pieces, counted(whole, three, finest))]
         if not tris:
             continue
-        a0, a1, b0, b1 = (f(q[i] for q in got) for i in (0, 1) for f in (min, max))
-        layer = 1 + max((l for c0, c1, d0, d1, l in boxes if a0 < c1 and a1 > c0 and b0 < d1 and b1 > d0), default=-1)
-        boxes.append((a0, a1, b0, b1, layer))
+        layer = laid.over(three, finest)
+        laid.add(three, np.full(len(three), layer))
         base = len(flat)
+        at = np.array([q[:] for q in got])
+        ends = {tuple(round(c, 6) for c in (q - middle) * k) for q in ends}
+        corners += [base + int(np.linalg.norm(at - q[:], axis=1).argmin()) for line in whole for q in corners_of(line) if tuple(round(c, 6) for c in q) in ends]
         flat += [tuple(q) for q in got]
         layers += [layer] * len(got)
         mine, was = apart(flat, [tuple(base + v for v in f) for f in tris], finest)
@@ -132,7 +136,49 @@ def meshed(shapes, finest, longest):
         faces += mine
         colours += [tuple(fill)] * len(mine)
     faces, colours = split(flat, faces, colours, layers, longest)
-    return flat, faces, colours, (x1 - x0) * k, layers, pieces
+    return flat, faces, colours, (x1 - x0) * k, layers, pieces, corners
+
+
+def corners_of(line):
+    """Where a closed line turns sharply."""
+    line = [q for i, q in enumerate(line) if (q - line[i - 1]).length > 1e-7]
+    ends = zip(line[-1:] + line[:-1], line, line[1:] + line[:1])
+    return [q for p, q, r in ends if (q - p).dot(r - q) < math.cos(CORNER) * (q - p).length * (r - q).length]
+
+
+class Laid:
+    """Triangles that have been laid, and which layer each is in."""
+
+    def __init__(self):
+        self.three, self.layers = np.zeros((0, 3, 2)), np.zeros(0, int)
+
+    def add(self, three, layers):
+        self.three, self.layers = np.concatenate([self.three, three]), np.concatenate([self.layers, layers])
+
+    def over(self, three, slack):
+        """The lowest layer that some more triangles can be laid in: over all of those that they overlap, and with none that they touch."""
+        if not len(self.layers):
+            return 0
+        lo, hi, layer = self.three.min(1) - slack, self.three.max(1) + slack, 0
+        some, touched = np.nonzero(((lo < three.max((0, 1))) & (hi > three.min((0, 1)))).all(1))[0], set()
+        for part in np.array_split(some, max(1, math.ceil(len(some) * len(three) / 1e6))):
+            i, j = np.nonzero(((lo[part][:, None] < three.max(1)) & (hi[part][:, None] > three.min(1))).all(2))
+            by = _overlap(self.three[part[i]], three[j])
+            layer = max([layer, *(self.layers[part[i[by > slack]]] + 1).tolist()])
+            touched |= set(self.layers[part[i[by > -slack]]].tolist())
+        return next(k for k in range(layer, layer + len(touched) + 1) if k not in touched)
+
+
+def _overlap(a, b):
+    """How far each of some pairs of triangles overlap, or are apart if it's less than nothing: the least of how far they do seen along a side of either."""
+    out = np.full(len(a), np.inf)
+    for of in (a, b):
+        for k in range(3):
+            side = of[:, (k + 1) % 3] - of[:, k]
+            across = np.stack([-side[:, 1], side[:, 0]], axis=1) / np.maximum(np.linalg.norm(side, axis=1), 1e-12)[:, None]
+            (p, q), (r, t) = (((m * across[:, None]).sum(2).min(1), (m * across[:, None]).sum(2).max(1)) for m in (a, b))
+            out = np.minimum(out, np.minimum(q, t) - np.maximum(p, r))
+    return out
 
 
 def inside_odd(points, lines):
@@ -219,11 +265,11 @@ def materials_for(colours, override):
 
 def build():
     places = SCENE.get("branding") or []
-    laid, under = [], []
+    laid, under = [], {}
     for k, b in enumerate(places):
         on, h = b["on"], b["height"]
         shapes = lettering(b["text"], b["slant"]) if b.get("text") else artwork(os.path.join(SRC, b["file"]))
-        flat, faces, colours, width, layers, (pieces, built) = meshed(shapes, FINEST / h, min(MAX_EDGE, EDGE[on] / h))
+        flat, faces, colours, width, layers, (pieces, built), corners = meshed(shapes, FINEST / h, min(MAX_EDGE, EDGE[on] / h))
         mats, index = materials_for(colours, b["color"])
         # Stretched across where the measured width differs from the artwork's proportions.
         sx = b["width"] / (width * h) if b.get("width") else 1.0
@@ -246,13 +292,14 @@ def build():
             flip = side == "far" and b["far"] == "reads"
             placed = [turned(x, y, flip) for x, y in flat]
             # It lies over any that's there already.
-            box = [f(q[i] for q in placed) for i in (0, 1) for f in (min, max)]
-            over = max((top for was, a, top in under if was == (on, side) and a[0] < box[1] and box[0] < a[1] and a[2] < box[3] and box[2] < a[3]), default=0)
-            under.append(((on, side), box, over + max(layers) + 1))
+            three, there = np.array(placed)[np.array(faces)], under.setdefault((on, side), Laid())
+            over = there.over(three, 2 * FINEST)
+            there.add(three, over + np.array(layers)[np.array(faces)[:, 0]])
             points = lay(b, side, placed)
             if on == "side" and not any(k in b and b[k] for k in ("sign", "sink", "inset")):
                 points = rested(points, faces, -1 if side == "near" else 1)
             obj = film(f"branding {k} {on if on == 'front' else side}", points, [over + layer for layer in layers], STACK[on], faces, mats, index)
+            obj["drawn"] = [c for v in corners for c in obj.data.vertices[v].co]
             # What reads from left to right on one side isn't what's on the other.
             if len(b["sides"]) == 1 and (on != "front" or abs(cx) > 0.003) or b["far"] == "reads" and not even(flat):
                 obj["one side"] = True

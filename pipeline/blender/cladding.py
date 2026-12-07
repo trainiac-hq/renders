@@ -196,6 +196,19 @@ def flat(spec, surface, body):
         top[inside[line]] = -1
     for a, b in joints:
         top[inside[a] & ~inside[b]] = -1
+    # There's nothing of it outside a straight edge but triangles with no height.
+    three, at = np.array(triangles), np.array(got)[np.array(triangles)]
+    long = np.linalg.norm(np.roll(at, -1, 1) - at, axis=2)
+    (ax, ay), (bx, by) = (at[:, k].T - at[:, 0].T for k in (1, 2))
+    flat_ = np.abs(ax * by - ay * bx) < 2e-5 * long.max(1)
+    edges = np.sort(np.stack([three, np.roll(three, -1, 1)], axis=2), axis=2)
+    for _ in range(9):
+        there, count = np.unique(edges[top >= 0].reshape(-1, 2), axis=0, return_counts=True)
+        alone = {tuple(e) for e in there[count == 1].tolist()}
+        gone = [t for t in np.nonzero(flat_ & (top >= 0))[0] if tuple(edges[t, long[t].argmax()].tolist()) in alone]
+        top[gone] = -1
+        if not gone:
+            break
     faces, of = [tuple(triangles[i]) for i in np.nonzero(top >= 0)[0]], top[top >= 0].tolist()
     got = [tuple(q) for q in got]
     faces, _ = apart(got, faces, 0.0002)
