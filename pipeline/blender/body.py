@@ -867,7 +867,7 @@ def slab(name, x0, x1, lo, hi, r, proud, place, material, back=LEAF_BACK):
     def rows(inset):
         # Up the leaf: round its bottom corners, up its sides, round its top ones.
         a, b, c, d, q = x0 + inset, x1 - inset, lo + inset, hi - inset, max(0.0015, r - inset)
-        arc = [(q - q * math.cos(t), q - q * math.sin(t)) for t in (math.radians(90 * i / 8) for i in range(9))]
+        arc = [(q - q * math.cos(t), q - q * math.sin(t)) for t in (math.radians(90 * i / 16) for i in range(17))]
         out = [(a + dx, b - dx, c + dy) for dy, dx in arc]
         n = max(2, int((hi - lo) / (0.01 if FEATURES["leaf"] else 0.03)))
         out += [(a, b, c + q + (d - c - 2 * q) * i / n) for i in range(1, n)]
@@ -1078,7 +1078,7 @@ def front_details(face, p, collection):
             cut.material_mode = "TRANSFER"
     # Grilles on a flat face: a perforated panel just proud of the paint.
     for k, gr in enumerate(face.get("grilles") or []):
-        cover(f"face grille{k}", gr, on_face, -0.002, -CLEAR, p.face_grille)
+        cover(f"face grille{k}", spaced(gr, 0.03), on_face, -0.002, -CLEAR, p.face_grille)
     # Recesses cut back into the face (the coupler's, between the skirts).
     for k, r in enumerate(face.get("recesses") or []):
         cutter(f"recess{k}", r["outline"], on_front, r["depth"], p.black, p.black, collection)

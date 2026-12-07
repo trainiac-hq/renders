@@ -186,9 +186,11 @@ def build(p):
     """Builds the fittings, each fitted to the rest of the train. Returns those that hang below the floor, for the lights (studio.lights)."""
     shells = [bpy.data.objects[car["mesh"]] for car in SCENE["cars"]]
     there = [o for o in bpy.data.objects if o not in shells]
-    made = fitted.fit(valance(p) + fittings(p), there)
+    made, bodies = valance(p) + fittings(p), fitted.solids(shells)
+    fitted.nudged(made, bodies)
+    made = fitted.fit(made, there)
     # The body makes room for what's let into it.
-    for shell, body in zip(shells, fitted.solids(shells)):
+    for shell, body in zip(shells, bodies):
         let_in = [s.swollen(f"let in {s.obj.name}") for s in fitted.solids(made) if s.closed and s.meets(body)]
         if let_in:
             cuts = bpy.data.collections.new(f"let into {shell.name}")

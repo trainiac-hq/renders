@@ -114,7 +114,7 @@ def bent(points, radius, step=15.0):
     return out + [pts[-1]]
 
 
-def rounded(pts, radius, step=15.0):
+def rounded(pts, radius, step=12.0):
     """A closed line with each of its corners cut back to an arc, less of one where its sides are short."""
     pts, out = [Vector(q[:2]) for q in pts], []
     for a, c, b in zip(pts[-1:] + pts[:-1], pts, pts[1:] + pts[:1]):
@@ -274,18 +274,23 @@ def block(name, x0, x1, y0, y1, z0, z1, material, ease=0.012):
     bmesh.ops.create_cube(bm, size=1)
     for v in bm.verts:
         v.co = (x0 + (v.co.x + 0.5) * (x1 - x0), y0 + (v.co.y + 0.5) * (y1 - y0), z0 + (v.co.z + 0.5) * (z1 - z0))
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
     return _eased(name, bm, min(ease, (x1 - x0) / 2.1, (y1 - y0) / 2.1, (z1 - z0) / 2.1), material)
 
 
 def _eased(name, bm, by, material):
-    """An object of a closed mesh with its edges rounded: in steps small enough to be round."""
+    """An object of a closed mesh with its edges rounded, if it's by enough to see: in steps small enough to be round. It keeps what it was before that, for cutting others with (fitted.py)."""
     edges = [e for e in bm.edges if e.is_manifold and e.calc_face_angle() > math.radians(35)]
-    if by > 0.002 and edges:
-        bmesh.ops.bevel(bm, geom=edges, offset=by, offset_type="OFFSET", segments=5, profile=0.5, affect="EDGES", clamp_overlap=True)
+    plain = bpy.data.meshes.new(f"{name} plain")
+    bm.to_mesh(plain)
+    if by >= 0.004 and edges:
+        bmesh.ops.bevel(bm, geom=edges, offset=by, offset_type="OFFSET", segments=7, profile=0.5, affect="EDGES", clamp_overlap=True)
         bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=2e-5)
     me = bpy.data.meshes.new(name)
     me.materials.append(material)
-    return _of(name, bm, me)
+    obj = _of(name, bm, me)
+    obj["plain"] = plain
+    return obj
 
 
 def carried(name, loops, material, ease=0.0):

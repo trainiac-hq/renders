@@ -1,6 +1,7 @@
 """Parts fitted together. They're drawn straight through each other, and real ones
 can't be: so what of one is inside another is cut away, which nobody sees."""
 
+import copy
 import functools
 import math
 
@@ -15,6 +16,8 @@ from solid import evened
 
 # How far apart two fitted parts are: too little to see, and more than rounding moves them. The others are for trying again.
 GAP, *GAPS = 0.0004, 0.0006, 0.0009, 0.0013, 0.0018
+# How far a part is moved that only just goes into the body.
+NUDGES = 0.0008, 0.0014, 0.002
 # What's left of a part that's smaller than this (cubic metres) goes, and what's finer than this of what's left.
 CRUMB, FINE = 3e-8, 0.00002
 
@@ -34,6 +37,11 @@ class Solid:
         self.lo, self.hi = self.v.min(0), self.v.max(0)
 
     @functools.cached_property
+    def plain(self):
+        """It before its edges were rounded, which makes a cleaner cut."""
+        return Solid(self.obj, self.obj["plain"]) if "plain" in self.obj else self
+
+    @functools.cached_property
     def tree(self):
         return BVHTree.FromPolygons(self.v.tolist(), self.t.tolist())
 
@@ -47,6 +55,14 @@ class Solid:
         edges = np.concatenate([self.t[:, [0, 1]], self.t[:, [1, 2]], self.t[:, [2, 0]]])
         _, count = np.unique(np.sort(edges, axis=1), axis=0, return_counts=True)
         return bool((count == 2).all()) and self.volume > 0
+
+    def moved(self, way, by):
+        """It so far one way."""
+        other = copy.copy(self)
+        other.__dict__.pop("tree", None)
+        other.v = self.v + np.array(way) * by
+        other.lo, other.hi = other.v.min(0), other.v.max(0)
+        return other
 
     def near(self, other):
         return bool((self.lo - GAP <= other.hi).all() and (other.lo - GAP <= self.hi).all())
@@ -99,6 +115,21 @@ def solids(objects):
     return out
 
 
+def nudged(parts, bodies):
+    """Moves each of some parts that only just goes into a body out of it."""
+    bpy.context.view_layer.update()
+    for s in solids(parts):
+        for body in bodies:
+            if not s.near(body) or not s.meets(body):
+                continue
+            out = 1 if s.lo[1] + s.hi[1] > 0 else -1
+            for way in ((0, 0, -1), (0, out, 0), (-1, 0, 0)):
+                by = next((by for by in NUDGES if not s.moved(way, by).meets(body)), None)
+                if by:
+                    s.obj.location += Vector(way) * by
+                    break
+
+
 def fit(parts, others):
     """Fits parts to what's there already, and to each other: of two that meet, the smaller loses what's inside the bigger. Gives back those with anything left."""
     bpy.context.view_layer.update()
@@ -110,7 +141,7 @@ def fit(parts, others):
     todo = {s: against for k, s in enumerate(mine) if s.closed and (against := [t for t in (*there, *mine[:k]) if t.closed and s.meets(t)])}
     gone = []
     for gap in (GAP, *GAPS):
-        cutters = {t: t.swollen("fitted", gap) for t in {t for against in todo.values() for t in against}}
+        cutters = {t: t.plain.swollen("fitted", gap) for t in {t for against in todo.values() for t in against}}
         for obj in cutters.values():
             bpy.context.scene.collection.objects.link(obj)
         cuts = {s: [s.obj.modifiers.new("fitted", "BOOLEAN") for _ in against] for s, against in todo.items()}
