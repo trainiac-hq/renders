@@ -1248,7 +1248,9 @@ def front_details(face, p, collection):
             # Each rib a bar across the block's front, a little proud of it.
             y, high = y0 + (y1 - y0) * (i + 0.5) / n, (y1 - y0) / n * 0.28
             pieces.append(block("rib", front - b["depth"] - 0.018, front - b["depth"] + 0.02, z0 + 0.012, z1 - 0.012, y - high, y + high, p.black, 0.006))
-        let_in(weld(f"block{k}", pieces), collection)
+        obj = weld(f"block{k}", pieces)
+        fitted.divided(obj.data, 0.0).set_sharp_from_angle(angle=CORNER)
+        let_in(obj, collection)
 
     # The unit number, white on the black panel under a windscreen, or as the class says.
     if face["number"]:
