@@ -34,8 +34,8 @@
    }
   ],
   "ends": {
-   "from": 0.4,
-   "in": 0.2,
+   "from": 0.26,
+   "in": 0.13,
    "corner": true
   },
   "gear": {
