@@ -147,6 +147,12 @@ class Under:
                 x1 = a - 0.005
             if x0 < b < x1 and b - x0 < 0.35 * w:
                 x0 = b + 0.005
+        # No higher than the floor is anywhere over it, or its top would be cut to that.
+        half, z0, z1, *rest = shape
+        low = min((self.b.floor(x0 + (x1 - x0) * k / 6, y) or 9.0) for k in range(7) for y in (0.0, half * 0.5, half * 0.9, half - 0.02))
+        if z0 + 0.05 < low - 0.0006 < z1:
+            z1 = low - 0.0006
+        shape = (half, z0, z1, *rest)
         obj = tub("case", x0, x1, *shape)
         if self.among(x0, x1) or self.b.meets(Shape(obj)):
             bpy.data.objects.remove(obj, do_unlink=True)
