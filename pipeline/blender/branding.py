@@ -19,6 +19,7 @@ from body import link, mesh_from
 from common import SCENE, SRC, half_width, leant, report
 from materials import paint
 from common import srgb
+from shapes import caster, first_x
 
 # How far the artwork stands off what it is laid on: over the 0.4-3.1 mm
 # the long nose's decals take, and well clear of the paint's own texture.
@@ -155,33 +156,6 @@ def materials_for(colours, override):
     return out, index
 
 
-def caster(depsgraph, reach=6.0):
-    """scene.ray_cast's answer, from search trees built once over the meshes
-    within `reach` metres of the nose: scene.ray_cast builds its own on every
-    call, which took half an hour for a front logo of a thousand points."""
-    trees = []
-    for o in bpy.context.scene.objects:
-        # Not the solids that cut the openings: they reach ahead of the face.
-        if o.type != "MESH" or o.hide_render or min((o.matrix_world @ Vector(c)).x for c in o.bound_box) > reach:
-            continue
-        m = o.matrix_world
-        inv = m.inverted()
-        trees.append((BVHTree.FromObject(o, depsgraph), m, inv, inv.to_3x3(), inv.transposed().to_3x3()))
-
-    def cast(origin, direction, distance=10.0):
-        best = None
-        for tree, m, inv, rot, normals in trees:
-            loc, n, _, _ = tree.ray_cast(inv @ origin, rot @ direction, distance)
-            if loc is None:
-                continue
-            w = m @ loc
-            if best is None or (w - origin).length < best[0]:
-                best = ((w - origin).length, w, (normals @ n).normalized())
-        return (True, best[1], best[2]) if best else (False, None, None)
-
-    return cast
-
-
 def build():
     places = SCENE.get("branding") or []
     laid = []
@@ -246,15 +220,15 @@ def flank(k, b, side, flat, faces, mats, index, turned, layers):
     """On the nose's flank: each point of the artwork, placed in the side view
     at [x, y], dropped onto the curved surface from that side and lifted off
     it along the surface's normal."""
-    cast = caster(bpy.context.evaluated_depsgraph_get(), reach=max(X for X, _ in (turned(x, y) for x, y in flat)) + 1.0)
+    reach = max(X for X, _ in (turned(x, y) for x, y in flat)) + 1.0
+    cast = caster(lambda o: first_x(o) < reach)
     sgn = -1 if side == "near" else 1
     verts, missed = [], 0
     for (x, y), layer in zip(flat, layers):
         X, Y = turned(x, y)
-        got, loc, nn = cast(Vector((X, sgn * 3.0, Y)), Vector((0.0, -sgn, 0.0)))
-        if not got:
-            missed += 1
-            loc, nn = Vector((X, sgn * half_width(Y), Y)), Vector((0.0, sgn, 0.0))
+        got = cast(Vector((X, sgn * 3.0, Y)), Vector((0.0, -sgn, 0.0)))
+        missed += not got
+        loc, nn = got or (Vector((X, sgn * half_width(Y), Y)), Vector((0.0, sgn, 0.0)))
         nn = nn if nn.y * sgn > 0 else -nn
         verts.append(loc + nn * (LIFT + layer * FLANK_STACK))
     link(mesh_from(f"branding {k} flank {side}", verts, faces, mats, index, smooth=False))
@@ -265,13 +239,13 @@ def front(k, b, flat, faces, mats, index, turned, layers):
     """On the front: the artwork's plane is the face's tangent plane where
     its centre lands (seen head-on, the near side, negative Y, is on the
     right), and each point is dropped onto the surface along that normal."""
-    cast = caster(bpy.context.evaluated_depsgraph_get())
+    cast = caster(lambda o: first_x(o) < 6.0)
     cz, cy = b["at"]
-    hit, centre, normal = cast(Vector((-5.0, cz, cy)), Vector((1.0, 0.0, 0.0)))
+    hit = cast(Vector((-5.0, cz, cy)), Vector((1.0, 0.0, 0.0)))
     if not hit:
         report("branding", f"{b['file'] or b['text']} on the front", False, f"nothing on the front at [{cz:.3f}, {cy:.3f}]")
         return
-    n = normal.normalized()
+    centre, n = hit
     if n.x > 0:
         n = -n
     across = Vector((0.0, -1.0, 0.0))
@@ -284,10 +258,9 @@ def front(k, b, flat, faces, mats, index, turned, layers):
         # In metres from the centre, turned as placed.
         X, Y = turned(x, y)
         P = centre + across * (X - cz) + up * (Y - cy)
-        got, loc, nn = cast(P + n * 0.5, -n)
-        if not got:
-            missed += 1
-            loc, nn = P, n
+        got = cast(P + n * 0.5, -n)
+        missed += not got
+        loc, nn = got or (P, n)
         nn = nn if nn.dot(n) > 0 else -nn
         verts.append(loc + nn * (LIFT + layer * STACK))
     link(mesh_from(f"branding {k} front", verts, faces, mats, index, smooth=False))

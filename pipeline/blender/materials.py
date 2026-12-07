@@ -545,6 +545,13 @@ def clear_glass(name, tint=None, reflect=0.45):
     return m
 
 
+def unseen(name):
+    """The back of a sheet of glass: what it mirrors is on its face already."""
+    m, g = new_material(name)
+    output(g, g.node("ShaderNodeBsdfTransparent").outputs[0])
+    return m
+
+
 def kept(colour):
     """How much of a measured colour under the floor is kept: half of a dusty brown, so that not all of it is one brown, and all of what's painted or rusty."""
     parts = [int(colour.lstrip("#")[i : i + 2], 16) for i in (0, 2, 4)]
@@ -589,6 +596,7 @@ class Palette:
         self.lit = emissive("lit lamp", (1.0, 0.98, 0.94, 1), LAMPS)
         self.tail = plain("tail lamp", srgb("#5A0A0A"), roughness=0.15)
         self.cover = clear_glass("lamp glass")
+        self.unseen = unseen("glass back")
         self.lens = lens("lamp lens")
         self.module = lamp_module("lamp module")
         self.grille = grille("grille")

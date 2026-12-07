@@ -8,9 +8,8 @@ import math
 import bmesh
 import bpy
 from mathutils import Vector
-from mathutils.bvhtree import BVHTree
 
-from body import WHOLE, box, car_of, cylinder, link, mesh_from, rows_of
+from body import box, car_of, cylinder, link, mesh_from, rows_of, skin
 from gear import rounded as corners
 from common import FEATURES, H, SCENE, nose_x_clamped, report
 from materials import emissive
@@ -92,13 +91,6 @@ def stretched(name, pts, mat, bevel=0.0):
         mod = obj.modifiers.new("bevel", "BEVEL")
         mod.width, mod.segments, mod.limit_method, mod.angle_limit, mod.harden_normals = bevel, 2, "ANGLE", math.radians(20), True
     return obj
-
-
-@functools.cache
-def skin(car):
-    """A car's shell, for laying things on."""
-    me = WHOLE[SCENE["cars"][car]["mesh"]]
-    return BVHTree.FromPolygons([v.co[:] for v in me.vertices], [f.vertices[:] for f in me.polygons])
 
 
 def sheet(name, pts, side, out, mat, radius=0.0, columns=14, deep=0.02):

@@ -1,0 +1,198 @@
+"""Solids for what's fixed to a train's outside: bars, plates that lie on it, and
+rubber round its openings. Each is closed, and stops just short of what it's on."""
+
+import math
+
+import bmesh
+import bpy
+from mathutils import Vector
+from mathutils.bvhtree import BVHTree
+
+from solid import evened
+
+# How far off what it's fixed to a part stops: too little to see, and more than rounding moves it.
+CLEAR = 0.0005
+
+
+def made(name, verts, faces, materials, which=None):
+    """An object of a closed mesh; `which` says which of the materials each face is of."""
+    me = bpy.data.meshes.new(name)
+    me.from_pydata([tuple(v) for v in verts], [], faces)
+    for m in materials:
+        me.materials.append(m)
+    if which is not None:
+        me.polygons.foreach_set("material_index", which)
+    bm = bmesh.new()
+    bm.from_mesh(me)
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    bm.to_mesh(me)
+    bm.free()
+    obj = bpy.data.objects.new(name, me)
+    bpy.context.scene.collection.objects.link(obj)
+    return evened(obj)
+
+
+def caster(near):
+    """A function that says what's first met from a place, going one way: where, and how that faces. It looks in search trees
+    built once, of the meshes that are `near`: scene.ray_cast builds its own on every call, which took half an hour for
+    a front logo of a thousand points."""
+    depsgraph = bpy.context.evaluated_depsgraph_get()
+    trees = []
+    for o in bpy.context.scene.objects:
+        # Not the solids that cut the openings: they reach ahead of the face.
+        if o.type == "MESH" and not o.hide_render and near(o):
+            inverse = o.matrix_world.inverted()
+            trees.append((BVHTree.FromObject(o, depsgraph), o.matrix_world, inverse, inverse.to_3x3(), inverse.transposed().to_3x3()))
+
+    def cast(start, way):
+        best = None
+        for tree, matrix, inverse, turned, normals in trees:
+            at, normal, _, _ = tree.ray_cast(inverse @ start, turned @ way, 10.0)
+            if at is not None:
+                at = matrix @ at
+                if best is None or (at - start).length < (best[0] - start).length:
+                    best = at, (normals @ normal).normalized()
+        return best
+
+    return cast
+
+
+def first_x(obj):
+    """How far back along the train an object starts."""
+    return min((obj.matrix_world @ Vector(c)).x for c in obj.bound_box)
+
+
+# --- Lines -----------------------------------------------------------------------------------
+
+
+def bent(points, radius, step=15.0):
+    """A line of points with each of its corners bent round."""
+    pts = [Vector(q) for q in points]
+    out, last = [pts[0]], len(pts) - 2
+    for i, (a, c, b) in enumerate(zip(pts, pts[1:], pts[2:]), 1):
+        back, on = a - c, b - c
+        turn = math.pi - back.angle(on)
+        if math.degrees(turn) < 3:
+            out.append(c)
+            continue
+        # A bend takes half of the straight before it and after it, or most of the line's end.
+        d = min(radius * math.tan(turn / 2), back.length * (0.75 if i == 1 else 0.49), on.length * (0.75 if i == last else 0.49))
+        back, on = back.normalized(), on.normalized()
+        middle = c + (back + on).normalized() * math.hypot(d, d / math.tan(turn / 2))
+        s, e = c + back * d - middle, c + on * d - middle
+        n = max(2, math.ceil(math.degrees(turn) / step))
+        out += [middle + s.slerp(e, k / n).normalized() * s.length for k in range(n + 1)]
+    return out + [pts[-1]]
+
+
+def spaced(pts, reach=0.1, off=0.00015, pitch=0.005):
+    """A closed line with as few points as keep it within `off` of where it was, none further than `reach` from the next or nearer than `pitch`."""
+    pts = [Vector(q[:2]) for q in pts]
+    ends = list(zip(pts, pts[1:] + pts[:1]))
+    total = sum((b - a).length for a, b in ends)
+    n = max(8, int(total / pitch))
+    even, past = [], 0.0
+    for a, b in ends:
+        long = (b - a).length
+        while len(even) < n and total * len(even) / n < past + long:
+            even.append(a.lerp(b, (total * len(even) / n - past) / long))
+        past += long
+    even.append(even[0])
+    kept, at, most = [], 0, max(1, int(reach / (total / n)))
+    while at < len(even) - 1:
+        kept.append(tuple(even[at]))
+        to = at + 1
+        while to < min(len(even) - 1, at + most) and all(_from_line(even[k], even[at], even[to + 1]) < off for k in range(at + 1, to + 1)):
+            to += 1
+        at = to
+    return kept
+
+
+def _from_line(p, a, b):
+    d = b - a
+    t = max(0.0, min(1.0, (p - a).dot(d) / (d.length_squared or 1)))
+    return (p - a - d * t).length
+
+
+def tightest(pts):
+    """The radius of the tightest corner that a closed line has."""
+    even = [Vector(q) for q in spaced(pts, 0.005)]
+    n = len(even)
+    turns = [(even[i] - even[i - 2]).angle(even[(i + 2) % n] - even[i], 0.0) for i in range(n)]
+    return min((even[i] - even[i - 2]).length / max(turn, 1e-6) for i, turn in enumerate(turns))
+
+
+def moved(pts, d):
+    """A closed line moved out by `d`, or in by less than nothing: point by point, so that two of them can be joined."""
+    n = len(pts)
+    sign = 1 if sum(pts[i - 1][0] * pts[i][1] - pts[i][0] * pts[i - 1][1] for i in range(n)) > 0 else -1
+    out = []
+    for i in range(n):
+        p, c, q = Vector(pts[i - 1]), Vector(pts[i]), Vector(pts[(i + 1) % n])
+        a, b = (c - p).normalized(), (q - c).normalized()
+        a, b = Vector((a.y, -a.x)) * sign, Vector((b.y, -b.x)) * sign
+        way = (a + b).normalized()
+        out.append(tuple(c + way * (d / max(0.5, a.dot(way)))))
+    return out
+
+
+# --- Solids ------------------------------------------------------------------------------------
+
+
+def bar(name, path, radius, material, sides=24, start=None, end=None, across=None, domed=False):
+    """A bar along a line of points: round, or `radius` is how wide it is (the way `across` points) and how deep. `start` and `end` move the points round its ends, to lie on what it's fixed to; `domed` rounds them."""
+    path = [Vector(q) for q in path]
+    wide, deep = radius if isinstance(radius, tuple) else (radius, radius)
+    ways = [(b - a).normalized() for a, b in zip(path, path[1:])]
+    ways = [ways[0], *((a + b).normalized() for a, b in zip(ways, ways[1:])), ways[-1]]
+    stops = [(at, way, 1.0) for at, way in zip(path, ways)]
+    if domed:
+        # Each end is a quarter turn drawn in, and no longer than the bar was.
+        turns = [math.radians(15 * k) for k in range(1, 6)]
+        dome = lambda at, way: [(at + way * deep * 0.5 * (math.sin(a) - 1), way, math.cos(a)) for a in turns]
+        stops[0], stops[-1] = (path[0] + ways[0] * deep * 0.5, ways[0], 1.0), (path[-1] - ways[-1] * deep * 0.5, ways[-1], 1.0)
+        stops = [(at, -way, k) for at, way, k in reversed(dome(path[0], -ways[0]))] + stops + dome(path[-1], ways[-1])
+    across = Vector(across) if across else ways[0].orthogonal()
+    verts = []
+    for at, way, k in stops:
+        across = (across - way * across.dot(way)).normalized()
+        up = way.cross(across)
+        verts += [at + (across * wide * math.cos(a) + up * deep * math.sin(a)) * k for a in (math.tau * i / sides for i in range(sides))]
+    last = len(verts) - sides
+    for i in range(sides):
+        verts[i] = start(verts[i]) if start else verts[i]
+        verts[last + i] = end(verts[last + i]) if end else verts[last + i]
+    faces = [(r + i, r + (i + 1) % sides, r + sides + (i + 1) % sides, r + sides + i) for r in range(0, last, sides) for i in range(sides)]
+    faces += [tuple(range(sides))[::-1], tuple(range(last, last + sides))]
+    return made(name, verts, faces, [material])
+
+
+def plate(name, grid, place, over, under, material, ease=0.0):
+    """A plate on a surface. `grid` gives rows of points over it, drawn in from its edge by so much; its face is `over` metres in from the surface (out of it, where that's less than nothing) and its back `under`. `ease` rounds the edge of its face."""
+    turns = [math.radians(15 * k) for k in range(7)] if ease else [math.pi / 2]
+    levels = [(0.0, under)] + [(ease * (1 - math.cos(a)), over + ease * (1 - math.sin(a))) for a in turns]
+    rows = grid(0.0)
+    h, w = len(rows), len(rows[0])
+    edge = [k for k in range(w)] + [i * w + w - 1 for i in range(1, h - 1)] + [(h - 1) * w + k for k in reversed(range(w))] + [i * w for i in range(h - 2, 0, -1)]
+    layers = [[place(q, t) for row in grid(d) for q in row] for d, t in levels]
+    verts = layers[0] + [layer[i] for layer in layers[1:-1] for i in edge] + layers[-1]
+    top = len(verts) - h * w
+    cap = [(i * w + k, i * w + k + 1, (i + 1) * w + k + 1, (i + 1) * w + k) for i in range(h - 1) for k in range(w - 1)]
+    faces = cap + [tuple(top + v for v in f) for f in cap]
+    m = len(edge)
+    loops = [edge] + [[h * w + j * m + i for i in range(m)] for j in range(len(layers) - 2)] + [[top + i for i in edge]]
+    faces += [(a[i], a[(i + 1) % m], b[(i + 1) % m], b[i]) for a, b in zip(loops, loops[1:]) for i in range(m)]
+    return made(name, verts, faces, [material])
+
+
+def oblong(x0, x1, y0, y1, across=2, up=None):
+    """The grid of an upright oblong, for `plate`."""
+    up = up or max(2, round((y1 - y0) / 0.012))
+    return lambda d: [[(x0 + d + (x1 - x0 - 2 * d) * i / across, y0 + d + (y1 - y0 - 2 * d) * j / up) for i in range(across + 1)] for j in range(up + 1)]
+
+
+def ring(name, loops, material):
+    """What goes all the way round something: closed lines of as many points each, joined one to the next and the last to the first."""
+    n, m = len(loops[0]), len(loops)
+    faces = [(k * n + i, k * n + (i + 1) % n, (k + 1) % m * n + (i + 1) % n, (k + 1) % m * n + i) for k in range(m) for i in range(n)]
+    return made(name, [v for loop in loops for v in loop], faces, [material])

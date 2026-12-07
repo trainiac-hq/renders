@@ -10,6 +10,7 @@ window's floor, rubber for its sides. The cut shell then shades as it did
 whole, so the booleans leave no marks on the paint.
 """
 
+import functools
 import math
 import os
 
@@ -21,6 +22,8 @@ from mathutils.bvhtree import BVHTree
 from mathutils.interpolate import poly_3d_calc
 
 from common import FEATURES, H, NOSE_AT, SCENE, SRC, half_width, leaf_width, leant, nose_x, nose_x_clamped, report, side_z
+from shapes import CLEAR, bar, bent, caster, first_x, made, moved, oblong, plate, ring, spaced, tightest
+from solid import weld
 
 GASKET = FEATURES["glazing"] == "gasket"
 # How far the glass sits below the body's surface.
@@ -83,7 +86,7 @@ def check_outline(name, pts, place=None):
     # On the face, outlines are given as seen head-on, which foreshortens
     # them where the nose turns away; scene.ts checked them in true metres
     # over the surface. Here only flat (bodyside) outlines are checked.
-    if place in (on_front, on_front_normal):
+    if place in (on_front, on_front_normal, on_face):
         return pts
     n = len(pts)
     for i in range(n):
@@ -203,11 +206,11 @@ def rows_of(pts, pitch=0.008):
     return out
 
 
-def cutter_rows(name, pts, place, depth, floor, walls, collection):
+def cutter_rows(name, pts, place, depth, floor, walls, collection, pitch=0.008):
     """As `cutter`, its floor built in rows up it, so it keeps to a surface
     that curves over (a Tube car's shoulder) rather than cutting across."""
     check_outline(name, pts, place)
-    rows = rows_of(pts)
+    rows = rows_of(pts, pitch)
     n = len(rows)
     verts, faces, mats = [], [], []
     for t in (-0.3, depth):
@@ -309,7 +312,8 @@ def hollow_cutter(spec, p, collection):
 def groove(name, pts, place, width, depth, material, collection):
     """A narrow groove along a closed outline: a door's edge, a gangway door's."""
     check_outline(name, pts, place)
-    obj = ring_solid(name, offset(pts, width / 2), offset(pts, -width / 2), place, -0.3, depth, material, collection)
+    line = spaced(pts)
+    obj = ring_solid(name, moved(line, width / 2), moved(line, -width / 2), place, -0.3, depth, material, collection)
     obj.hide_render = True
     obj.display_type = "WIRE"
     return obj
@@ -333,22 +337,18 @@ def ring_solid(name, outer, inner, place, t0, t1, material, collection=None):
     return link(obj, collection)
 
 
-def gasket(name, pts, place, material, radius=0.011):
-    """A rubber seal round an opening, standing just proud of the surface."""
+# How far down inside the opening a gasket's lip goes.
+LIP = 0.004
+
+
+def gasket(name, pts, place, material, radius=0.011, out=None):
+    """A seal round an opening: a bead along its edge, half on the skin and
+    half over the opening, with a lip down inside. `out` is how far it stands
+    off the skin: as far as it's wide, unless it's said."""
     check_outline(name, pts)
-    curve = bpy.data.curves.new(name, "CURVE")
-    curve.dimensions = "3D"
-    curve.bevel_depth = radius
-    curve.bevel_resolution = 3
-    spline = curve.splines.new("POLY")
-    spline.points.add(len(pts) - 1)
-    for sp, p in zip(spline.points, pts):
-        v = place(p, -0.002)
-        sp.co = (v.x, v.y, v.z, 1)
-    spline.use_cyclic_u = True
-    obj = bpy.data.objects.new(name, curve)
-    obj.data.materials.append(material)
-    return link(obj)
+    line, inner = spaced(pts), min(radius, 0.7 * tightest(pts))
+    bead = [((radius if k < 6 else inner) * math.cos(a), -CLEAR - (out or radius) * math.sin(a)) for k, a in ((k, math.radians(15 * k)) for k in range(13))]
+    return ring(name, [[place(q, t) for q in moved(line, d)] for d, t in (*bead, (-inner, LIP), (-CLEAR, LIP), (-CLEAR, -CLEAR))], material)
 
 
 def cylinder(name, start, end, radius, material, vertices=32):
@@ -511,62 +511,76 @@ def decals(spec, p):
 
 def antenna(x, p):
     """A small aerial dome on the nose's top, x back from the tip."""
-    lo, hi = H["bottom"], H["roof"]
-    for _ in range(40):
-        mid = (lo + hi) / 2
-        if (nose_x(mid, 0.0) or 0.0) < x:
-            lo = mid
-        else:
-            hi = mid
-    sphere("antenna", (x, 0, lo - 0.01), 1, p.black, scale=(0.09, 0.09, 0.035))
+    over = lambda q, t: Vector((*q, skin(0).ray_cast(Vector((*q, H["roof"] + 1)), Vector((0, 0, -1)))[0].z - t))
+    dome("antenna", (x, 0.0), (0.09, 0.09), over, 0.025, 0.01, p.black)
+
+
+def dome(name, c, half, place, out, sunk, material, around=48, rings=8):
+    """The top of an egg that's sunk in a surface so far: `half` as wide each way, and `out` from the surface at its middle."""
+    rim = math.acos(sunk / (out + sunk))
+    ring_at = lambda a, t: [place((c[0] + half[0] * math.sin(a) * math.cos(b), c[1] + half[1] * math.sin(a) * math.sin(b)), -t) for b in (math.tau * i / around for i in range(around))]
+    turns = [rim * k / rings for k in range(1, rings + 1)]
+    loops = [ring_at(a, max(CLEAR, (out + sunk) * math.cos(a) - sunk)) for a in turns] + [ring_at(a, CLEAR) for a in turns[-2::-2]]
+    verts = [place(c, -out), *(v for loop in loops for v in loop), place(c, -CLEAR)]
+    last = len(verts) - 1
+    faces = [(0, 1 + i, 1 + (i + 1) % around) for i in range(around)] + [(last, last - around + (i + 1) % around, last - around + i) for i in range(around)]
+    faces += [(k + i, k + (i + 1) % around, k + around + (i + 1) % around, k + around + i) for k in range(1, last - around, around) for i in range(around)]
+    return made(name, verts, faces, [material])
 
 
 def grab_rails(k, door, p):
-    """Grab rails up both sides of a cab door, on standoffs off the body."""
-    y0, y1 = door["lo"] + 0.35, door["hi"] - 0.25
-    for side in (-1, 1):
-        for dx in (-door["w"] / 2 - 0.07, door["w"] / 2 + 0.07):
-            x = door["x"] + dx
-            out = lambda y, t: Vector((x, side * (half_width(y) + t), y))
-            cylinder(f"grab rail{k}", out(y0, 0.045), out(y1, 0.045), 0.014, p.steel_bright, vertices=16)
-            for y in (y0, y1):
-                cylinder(f"grab stand{k}", out(y, -0.01), out(y, 0.05), 0.011, p.steel_bright, vertices=12)
-
-
-def side_plate(name, xs, ys, side, out, material, inset=0.0):
-    """A thin plate on the train's side, following it up and, on a nose's flank, along."""
-    across, up = 2, max(4, round((ys[1] - ys[0]) / 0.03))
-    grid = [(xs[0] + (xs[1] - xs[0]) * i / across, ys[0] + (ys[1] - ys[0]) * j / up) for j in range(up + 1) for i in range(across + 1)]
-    n = len(grid)
-    verts = [Vector((x, side * (side_z(x, y) - inset + t), y)) for t in (out, -0.02) for x, y in grid]
-    at = lambda i, j, layer=0: layer * n + j * (across + 1) + i
-    faces = [(at(i, j, l), at(i + 1, j, l), at(i + 1, j + 1, l), at(i, j + 1, l)) for l in (0, 1) for j in range(up) for i in range(across)]
-    edge = [(i, 0) for i in range(across)] + [(across, j) for j in range(up)] + [(i, up) for i in range(across, 0, -1)] + [(0, j) for j in range(up, 0, -1)]
-    faces += [(at(*a), at(*b), at(*b, 1), at(*a, 1)) for a, b in zip(edge, edge[1:] + edge[:1])]
-    obj = mesh_from(name, verts, faces, [material], smooth=False)
-    bm = bmesh.new()
-    bm.from_mesh(obj.data)
-    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
-    bm.to_mesh(obj.data)
-    bm.free()
-    return link(obj)
+    """Grab rails up both sides of a cab door."""
+    for dx in (-door["w"] / 2 - 0.07, door["w"] / 2 + 0.07):
+        rails(f"grab rail{k}", door["x"] + dx, door["lo"] + 0.336, door["hi"] - 0.236, 0.014, 0.059, 0.0, p.steel_bright)
 
 
 def handrail(k, rail, p):
-    """An upright rail up both sides, following them, on a foot at each end."""
-    material = p.named(rail["color"])
-    lo, hi = rail["span"]
-    r = rail["w"] / 2
-    steps = 6
+    """An upright rail up both sides, on its own or let into a slot."""
+    rails(f"handrail{k}", rail["x"], *rail["span"], rail["w"] / 2, rail["out"], RAIL_SLOT if rail.get("slot") else 0.0, p.named(rail["color"]))
+
+
+# How deep the slots are that rails are let into, and how far behind them a hand goes.
+RAIL_SLOT = 0.05
+BEHIND_RAIL = 0.006
+
+
+def rails(name, x, lo, hi, half, out, deep, material):
+    """A rail up each side from lo to hi, following it, `out` from it at the furthest, and fixed to it, or to what's `deep` behind it."""
+    thick = min(half, (out + deep - BEHIND_RAIL) / 2)
+    stand = out - thick
+    # It may go on below the side, but it's fixed above where that turns under.
+    low = H["bottom"] + 0.12
+    ends = max(lo, low), hi
     for side in (-1, 1):
-        out = lambda y, t: Vector((rail["x"], side * (side_z(rail["x"], y) + t), y))
-        at = [out(lo + (hi - lo) * i / steps, rail["out"] - r) for i in range(steps + 1)]
-        for a, b in zip(at, at[1:]):
-            cylinder(f"handrail{k}", a, b, r, material, vertices=16)
-        for q in at[1:-1]:
-            sphere(f"handrail joint{k}", q, r, material)
-        for y in (lo + r, hi - r):
-            cylinder(f"handrail foot{k}", out(y, -0.01), out(y, rail["out"] - r), r * 0.9, material, vertices=12)
+        at = lambda y, t: Vector((x, side * (out_at(x, max(y, low), side) + t), y))
+        foot = lambda v: Vector((v.x, side * (out_at(v.x, v.z, side) - deep + CLEAR), v.z))
+        up = lambda a, b: [at(a + (b - a) * i / 8, stand) for i in range(9)]
+        if stand + deep > 2.2 * thick:
+            # There's room for it to bend in at each end.
+            a, b = ends[0] + thick, ends[1] - thick
+            line = bent([at(a, -deep), *up(a, b), at(b, -deep)], min(2.5 * thick, stand + deep))
+            bar(name, line, (half, thick), material, start=foot, end=foot, across=(1, 0, 0))
+        else:
+            # It's on a post near each end.
+            posts = [bar("post", [at(y, -deep), at(y, stand)], 0.6 * thick, material, start=foot) for y in (ends[0] + 0.05, ends[1] - 0.05)]
+            weld(name, [bar("rail", up(lo, hi), (half, thick), material, across=(1, 0, 0), domed=True), *posts])
+
+
+def out_at(x, y, side):
+    """How far out from the centre line the skin of the car at x is, on one side."""
+    hit = skin(car_of(x)).ray_cast(Vector((x, side * 4, y)), Vector((0, -side, 0)))[0]
+    return side_z(x, y) if hit is None else abs(hit.y)
+
+
+def on_skin(side):
+    """Places [x, y] on a side as it's built, `t` metres in from it."""
+    return lambda p, t: Vector((p[0], side * (out_at(p[0], p[1], side) - t), p[1]))
+
+
+def side_plate(name, xs, ys, side, out, material, inset=0.0, on=0.0, ease=0.0):
+    """A plate on the train's side, following it up and, on a nose's flank, along: its face `out` from the side, and its back on it, or `on` another that's on it already."""
+    place = on_side(side, inset) if inset else on_skin(side)
+    return plate(name, oblong(*xs, *ys, across=max(2, round((xs[1] - xs[0]) / 0.2))), place, -out, -on - CLEAR, material, ease)
 
 
 def car_of(x):
@@ -578,19 +592,62 @@ def car_of(x):
 def build(p):
     """Builds the shells with everything set into them. `p` is the palette."""
     shells = [load_shell(car, p.body) for car in SCENE["cars"]]
+    WHOLE.update((shell.name, shell.data) for shell in shells)
     cuts = [bpy.data.collections.new(f"cuts{i}") for i in range(len(shells))]
     for c in cuts:
         bpy.context.scene.collection.children.link(c)
+    glazing(p, cuts)
+    doors(p, cuts)
+    for k, rail in enumerate(FEATURES.get("handrails", [])):
+        if rail.get("slot"):
+            w, (lo, hi) = rail["slot"] / 2, rail["span"]
+            for side in (-1, 1):
+                cutter_rows(f"rail slot{k}", rounded_rect(rail["x"] - w, lo - 0.02, rail["x"] + w, hi + 0.02, w * 0.6), on_side(side), RAIL_SLOT, p.black, p.black, cuts[car_of(rail["x"])], PITCH)
+        handrail(k, rail, p)
 
-    # Bodyside glazing, both sides. A hung door's panes are set in its leaves instead.
-    frame = p.named(f"paint:{FEATURES['frame']['color']}") if FEATURES["frame"] else p.rubber
-    for k, (x0, x1, y0, y1) in enumerate(FEATURES["bars"]):
+    for k, b in enumerate(FEATURES["blisters"]):
         for side in (-1, 1):
-            at = side * (half_width((y0 + y1) / 2) - PANE_DEPTH + 0.012)
-            box(f"window bar{k}", x0, x1, at - 0.012, at + 0.012, y0, y1, frame, bevel=0.006)
+            dome(f"blister{k}", (b["x"], b["y"]), (b["w"] / 2, b["h"] / 2), on_skin(side), b["out"], 0.02, p.named(b["color"]))
+
+    if SCENE["decals"]:
+        decals(SCENE["decals"], p)
+
+    if SCENE["antenna"] is not None:
+        antenna(SCENE["antenna"], p)
+
+    face = FEATURES["face"]
+    if face and face.get("hollow"):
+        hollow_cutter(face["hollow"], p, cuts[0])
+    # The same front again, on a tram coupled behind the first: its lamps off, and no number.
+    fronts = [(0, 0.0, face), *((cab["car"], cab["x"], {**face, "number": None}) for cab in SCENE.get("cabs", []))] if face else []
+    for car, x, view in fronts:
+        NOSE_AT[:] = x, car
+        front_details(view, p, cuts[car])
+
+    for k, c in enumerate(FEATURES.get("cutaways", [])):
+        cutaway(k, c, p, cuts[c["car"]])
+
+    for shell, collection in zip(shells, cuts):
+        if collection.objects:
+            cut_out(shell, collection, p.body)
+
+    # What's fixed to the cars, now that they're the shape they'll be.
+    side_fittings(p)
+    for car, x, view in fronts:
+        NOSE_AT[:] = x, car
+        front_fittings(view, p)
+    NOSE_AT[:] = 0.0, 0
+    return shells
+
+
+def glazing(p, cuts):
+    """The windows in the sides. A hung door's panes are set in its leaves instead."""
+    frame = p.named(f"paint:{FEATURES['frame']['color']}") if FEATURES["frame"] else p.rubber
     hung = [d for d in FEATURES["doors"] if d.get("hung")]
     let_in = [d for d in FEATURES["doors"] if d.get("set")]
+    edges = []
     for k, pane in enumerate(FEATURES["panes"]):
+        edges.append(0.0)
         centre, y = sum(q[0] for q in pane) / len(pane), sum(q[1] for q in pane) / len(pane)
         if any(abs(centre - d["x"]) < d["w"] / 2 for d in hung):
             continue
@@ -598,19 +655,61 @@ def build(p):
         depth = PANE_DEPTH + next((d["set"] for d in let_in if abs(centre - d["x"]) < d["w"] / 2), 0.0)
         # A window in a door that stands in from the side stands in with it.
         inset = max((d["recess"] for d in FEATURES["doors"] if abs(centre - d["x"]) < d["w"] / 2 and d["lo"] < y < d["hi"]), default=0.0)
+        framed = FEATURES["frame"] and FEATURES["framed"][k]
         for side in (-1, 1):
             place = on_side(side, inset)
             cut = cutter_rows if FEATURES["drawn"] else cutter
             cut(f"pane{k}", pane, place, depth, p.pane, p.rubber if GASKET else p.black, cuts[car])
-            if FEATURES["frame"] and FEATURES["framed"][k]:
-                gasket(f"frame{k}", pane, place, frame, radius=FEATURES["frame"]["width"] / 2)
+            lies = place if inset else on_skin(side)
+            if framed:
+                edges[k] = FEATURES["frame"]["width"] / 2
+                gasket(f"frame{k}", pane, lies, frame, edges[k], min(edges[k], FRAME_OUT))
             elif GASKET:
-                gasket(f"gasket{k}", pane, place, p.rubber)
+                edges[k] = 0.011
+                gasket(f"gasket{k}", pane, lies, p.rubber, edges[k])
+    window_bars(edges, frame)
 
-    # Door edges and the joint between a pair of leaves.
+
+# How far a window's metal frame stands off the side, and the bars across it: how thick they are, and how far off it they stand at the most.
+FRAME_OUT = 0.008
+BAR_DEPTH, BAR_OUT = 0.024, 0.004
+
+
+def window_bars(edges, material):
+    """The bars across windows that open, from one side of the opening to the other; `edges` is how far into each pane's opening what's round it reaches."""
+    over = max(-BAR_OUT, PANE_DEPTH - BAR_DEPTH)
+    there = []
+    for k, (x0, x1, y0, y1) in enumerate(FEATURES["bars"]):
+        x, y = (x0 + x1) / 2, (y0 + y1) / 2
+        boxes = [(*bounds(pane), edge) for pane, edge in zip(FEATURES["panes"], edges)]
+        a, b, c, d, edge = next((q for q in boxes if q[0] < x < q[1] and q[2] < y < q[3]), (x0, x1, y0, y1, 0.0))
+        # A bar deep in the opening passes under what's round it.
+        short = CLEAR if over > LIP else edge + CLEAR
+        x0, x1, y0, y1 = max(x0, a + short), min(x1, b - short), max(y0, c + short), min(y1, d - short)
+        # One that meets another stops at it.
+        y0 = max([y0, *(t + CLEAR for l, r, f, t in there if l < x < r and f <= y0 < t)])
+        there.append((x0, x1, y0, y1))
+        for side in (-1, 1):
+            plate(f"window bar{k}", oblong(x0, x1, y0, y1), on_side(side), over, PANE_DEPTH - CLEAR, material, ease=0.004)
+
+
+# How far apart the rows are of a floor that follows the side.
+PITCH = 0.05
+
+
+def doors(p, cuts):
+    """The doors' edges, and the joint between a pair of leaves."""
     for k, door in enumerate(FEATURES["doors"]):
         car = car_of(door["x"])
         half = door["w"] / 2
+        if door["rails"] == "proud":
+            grab_rails(k, door, p)
+        elif door["rails"] == "recessed":
+            # Upright slots let into the body either side of the door.
+            for dx in (-door["w"] / 2 - 0.1, door["w"] / 2 + 0.1):
+                slot = rounded_rect(door["x"] + dx - 0.035, door["lo"] + 0.25, door["x"] + dx + 0.035, door["hi"] - 0.45, 0.034)
+                for side in (-1, 1):
+                    cutter_rows(f"rail slot{k}", slot, on_side(side), RAIL_SLOT, p.black, p.black, cuts[car], PITCH)
         if door.get("hung"):
             hung_door(k, door, p)
             continue
@@ -622,75 +721,48 @@ def build(p):
             place = on_side(side)
             if door["recess"]:
                 # A doorway in the skin, the leaves in their own paint at its foot.
-                cutter(f"doorway{k}", outline, place, door["recess"], p.body, p.body, cuts[car])
+                cutter_rows(f"doorway{k}", outline, place, door["recess"], p.body, p.body, cuts[car], PITCH)
             else:
                 groove(f"door{k}", outline, place, 0.012, 0.014, p.rubber, cuts[car])
             if door["leaves"] == 2:
                 split = rounded_rect(door["x"] - 0.005, door["lo"] + 0.01, door["x"] + 0.005, door["hi"] - 0.01, 0.005)
-                cutter(f"split{k}", split, on_side(side, door["recess"]), 0.014, p.rubber, p.rubber, cuts[car])
+                cutter_rows(f"split{k}", split, on_side(side, door["recess"]), 0.014, p.rubber, p.rubber, cuts[car], PITCH)
 
+
+# How thick a label on the side is, and a button.
+THICK = {"label": 0.0015, "button": 0.009}
+
+
+def side_fittings(p):
+    """The small things on the sides: lamps, labels and buttons. One that's over another lies on it."""
+    lying = []
     for k, f in enumerate(FEATURES.get("fittings", [])):
-        x0, x1 = f["x"] - f["w"] / 2, f["x"] + f["w"] / 2
-        z0, z1 = f["y"] - f["h"] / 2, f["y"] + f["h"] / 2
-        for side in (-1, 1):
-            at = side * (side_z(f["x"], f["y"]) - f["inset"])
-            if f["kind"] == "lamp":
-                # A lens in a dark surround.
-                box(f"side lamp{k}", x0 - 0.012, x1 + 0.012, at - 0.006, at + 0.006, z0 - 0.012, z1 + 0.012, p.black, bevel=0.003)
-                box(f"side lamp lens{k}", x0, x1, at - 0.011, at + 0.011, z0, z1, p.lamp_of(f["color"]), bevel=0.005)
-            else:
-                side_plate(f"{f['kind']}{k}", (x0, x1), (z0, z1), side, 0.009 if f["kind"] == "button" else 0.006, p.named(f"paint:{f['color']}"), f["inset"])
-
-    for k, rail in enumerate(FEATURES.get("handrails", [])):
-        if rail.get("slot"):
-            w, (lo, hi) = rail["slot"] / 2, rail["span"]
+        xs, ys = (f["x"] - f["w"] / 2, f["x"] + f["w"] / 2), (f["y"] - f["h"] / 2, f["y"] + f["h"] / 2)
+        on = max((out for a, b, out in lying if xs[0] < a[1] and xs[1] > a[0] and ys[0] < b[1] and ys[1] > b[0]), default=0.0)
+        if f["kind"] == "lamp":
+            # A lens on a dark surround.
+            edge = 0.012
             for side in (-1, 1):
-                cutter(f"rail slot{k}", rounded_rect(rail["x"] - w, lo - 0.02, rail["x"] + w, hi + 0.02, w * 0.6), on_side(side), 0.05, p.black, p.black, cuts[car_of(rail["x"])])
-        handrail(k, rail, p)
-
-    for k, b in enumerate(FEATURES["blisters"]):
+                side_plate(f"side lamp{k}", (xs[0] - edge, xs[1] + edge), (ys[0] - edge, ys[1] + edge), side, on + 0.006, p.black, f["inset"], on)
+                side_plate(f"side lamp lens{k}", xs, ys, side, on + 0.011, p.lamp_of(f["color"]), f["inset"], on + 0.006, ease=0.003)
+            lying.append(((xs[0] - edge, xs[1] + edge), (ys[0] - edge, ys[1] + edge), on + 0.011))
+            continue
+        out = on + THICK[f["kind"]]
         for side in (-1, 1):
-            sphere(f"blister{k}", (b["x"], side * (half_width(b["y"]) - 0.02), b["y"]), 1, p.named(b["color"]),
-                   scale=(b["w"] / 2, b["out"] + 0.02, b["h"] / 2))
-
-    if SCENE["decals"]:
-        decals(SCENE["decals"], p)
-
-    if SCENE["antenna"] is not None:
-        antenna(SCENE["antenna"], p)
-    for k, door in enumerate(FEATURES["doors"]):
-        if door["rails"] == "proud":
-            grab_rails(k, door, p)
-        elif door["rails"] == "recessed":
-            # Upright slots let into the body either side of the door.
-            for dx in (-door["w"] / 2 - 0.1, door["w"] / 2 + 0.1):
-                slot = rounded_rect(door["x"] + dx - 0.035, door["lo"] + 0.25, door["x"] + dx + 0.035, door["hi"] - 0.45, 0.034)
-                for side in (-1, 1):
-                    cutter(f"rail slot{k}", slot, on_side(side), 0.05, p.black, p.black, cuts[car_of(door["x"])])
-
-    face = FEATURES["face"]
-    if face and face.get("hollow"):
-        hollow_cutter(face["hollow"], p, cuts[0])
-    if face:
-        front_details(face, p, cuts[0])
-        for cab in SCENE.get("cabs", []):
-            # The same front again, on a tram coupled behind the first: its lamps off, and no number.
-            NOSE_AT[0] = cab["x"]
-            front_details({**face, "number": None}, p, cuts[cab["car"]])
-            NOSE_AT[0] = 0.0
-
-    for k, c in enumerate(FEATURES.get("cutaways", [])):
-        cutaway(k, c, p, cuts[c["car"]])
-
-    for shell, collection in zip(shells, cuts):
-        WHOLE[shell.name] = shell.data
-        if collection.objects:
-            cut_out(shell, collection, p.body)
-    return shells
+            side_plate(f"{f['kind']}{k}", xs, ys, side, out, p.named(f"paint:{f['color']}"), f["inset"], on)
+        lying.append((xs, ys, out))
 
 
 # Each car's shell as it was before anything was cut out of it, for laying things on.
 WHOLE = {}
+
+
+@functools.cache
+def skin(car, cut=False):
+    """A car's skin, for finding where it is: as it was before anything was cut out of it, or after."""
+    name = SCENE["cars"][car]["mesh"]
+    me = bpy.data.objects[name].data if cut else WHOLE[name]
+    return BVHTree.FromPolygons([v.co[:] for v in me.vertices], [f.vertices[:] for f in me.polygons])
 
 
 def cut_out(shell, cutters, paint):
@@ -998,52 +1070,13 @@ def front_details(face, p, collection):
             cut.material_mode = "TRANSFER"
     # Grilles on a flat face: a perforated panel just proud of the paint.
     for k, gr in enumerate(face.get("grilles") or []):
-        cover(f"face grille{k}", gr, -0.002, p.face_grille)
+        cover(f"face grille{k}", gr, on_face, -0.002, -CLEAR, p.face_grille)
     # Recesses cut back into the face (the coupler's, between the skirts).
     for k, r in enumerate(face.get("recesses") or []):
         cutter(f"recess{k}", r["outline"], on_front, r["depth"], p.black, p.black, collection)
-    # Wipers on every screen wide enough for one, cut in or laid on.
-    for k, w in enumerate(face["wipers"]):
-        wiper(k, w["pivot"], w["tip"], -0.006 if face["laidOn"] else PANE_DEPTH, p, w.get("blade"))
-
-    # Lamp clusters: a black recess cut into the body along its normal,
-    # holding a chrome reflector with its bulb and a red tail lamp (fitted
-    # inside the housing by scene.ts), under a clear cover flush with the
-    # surface.
-    for k, lamp in enumerate(face["lamps"]):
-        housing = offset(lamp, 0.012)
-        rim = p.black if face.get("lampRim") == "black" else p.chrome
-        tail = p.diffuser if face.get("tailLens") == "clear" else p.tail
-        if face.get("lampStyle") == "glazed":
-            glazed_lamp(k, lamp, face["lampUnits"][k], p, collection, face.get("glazedTail"))
-            continue
-        if face.get("lampStyle") == "flush":
-            # Flush: a shallow black pocket under one clear cover that
-            # follows the surface; behind it a shallow reflector and a
-            # round LED cluster, nothing standing proud.
-            cutter(f"lamp{k}", housing, on_front_normal, 0.014, p.black, p.black, collection)
-            for i, unit in enumerate(face["lampUnits"][k]):
-                c, r = (unit["x"], unit["y"]), unit["r"]
-                if unit["kind"] == "head":
-                    cylinder(f"reflector{k}{i}", on_front_normal(c, 0.0135), on_front_normal(c, 0.009), r, p.chrome)
-                    beam(f"beam{k}{i}", c, r, 0.0085, p)
-                else:
-                    cylinder(f"led cluster{k}{i}", on_front_normal(c, 0.0135), on_front_normal(c, 0.009), r, p.led)
-            cover(f"lamp cover{k}", housing, 0.002, p.cover)
-            continue
-        back = p.named(f"paint:{face['lampBack']}") if face.get("lampBack") else p.metal
-        cutter(f"lamp{k}", housing, on_front_normal, 0.07, back, rim, collection)
-        for i, unit in enumerate(face["lampUnits"][k]):
-            c, r = (unit["x"], unit["y"]), unit["r"]
-            head = unit["kind"] == "head"
-            if unit["kind"] == "marker":
-                # A small white marker: an LED cluster, unlit, behind the cover.
-                cylinder(f"marker{k}{i}", on_front_normal(c, 0.068), on_front_normal(c, 0.052), r, p.led)
-                continue
-            cylinder(f"reflector{k}{i}", on_front_normal(c, 0.068), on_front_normal(c, 0.052), r, p.chrome if head else tail)
-            if head:
-                beam(f"beam{k}{i}", c, r, 0.051, p)
-        cover(f"lamp cover{k}", housing, 0.003, p.cover)
+    # Lamp clusters: a housing cut straight back into the body, for what `lamp` puts in it.
+    for k in range(len(face["lamps"])):
+        lamp_cut(face, k, p, collection)
 
     # Pockets cut back into the face: a coupler's opening between bumper blocks.
     for k, pocket in enumerate(face.get("pockets") or []):
@@ -1094,53 +1127,35 @@ def front_details(face, p, collection):
         cylinder("handle stem", (s - 0.035, z1 - 0.07, hy), (s + 0.005, z1 - 0.07, hy), 0.008, p.metal)
 
 
+def front_fittings(face, p):
+    """What's fixed to the front once its openings are cut: the lamps, their glass and the wipers."""
+    for k in range(len(face["lamps"])):
+        lamp(face, k, p)
+    if face["wipers"]:
+        met = caster(lambda o: abs(first_x(o) - NOSE_AT[0]) < 3)
+        for k, w in enumerate(face["wipers"]):
+            parts = wiper(k, w["pivot"], w["tip"], w.get("blade"), met, p)
+            mirrored = lambda v: all(abs(a[0] + b[0]) < 0.003 and abs(a[1] - b[1]) < 0.003 for a, b in ((v["pivot"], w["pivot"]), (v["tip"], w["tip"])))
+            if not any(mirrored(v) for v in face["wipers"]):
+                for obj in parts:
+                    obj["one side"] = True
+
+
+# --- Lamps ------------------------------------------------------------------------------------
+
 # Every head lamp as built, for the glow round it (studio.glows): its centre, which way it faces, its radius.
 HEADS = []
-
-
-def beam(name, c, r, depth, p):
-    """A head lamp lit, as a train in service carries it: a disc of light over the reflector's middle. Only its leading cab's are."""
-    if NOSE_AT[0]:
-        return
-    cylinder(name, on_front_normal(c, depth), on_front_normal(c, depth - 0.003), r * 0.66, p.lit)
-    face, inside = on_front_normal(c, 0.0), on_front_normal(c, 0.05)
-    HEADS.append((face, (face - inside).normalized(), r))
-
-
-def glazed_lamp(k, lamp, units, p, collection, tail_lens=None):
-    """A lamp under clear glass, as on a Hitachi's nose: a deep dark recess
-    cut along the surface's normal, a thin raised lip of body colour round
-    its outline, the glass flush with the surface, and behind it a
-    honeycomb LED cluster (its emitters each modelled) and a chrome
-    headlamp reflector with its lamp."""
-    housing = offset(lamp, 0.012)
-    cutter(f"lamp{k}", housing, on_front_normal, LAMP_DEPTH, p.recess, p.recess, collection)
-    lip = ring_solid(f"lamp lip{k}", offset(housing, LIP_WIDTH), offset(housing, -0.002), on_front_normal, -LIP_RISE, 0.008, p.body)
-    bevel = lip.modifiers.new("bevel", "BEVEL")
-    bevel.width = 0.003
-    bevel.segments = 2
-    bevel.limit_method = "ANGLE"
-    # The joint round the lip, where the lamp's moulding meets the body.
-    groove(f"lamp joint{k}", offset(housing, LIP_WIDTH + 0.004), on_front_normal, 0.004, 0.006, p.seam, collection)
-    for i, unit in enumerate(units):
-        c, r = (unit["x"], unit["y"]), unit["r"]
-        if unit["kind"] == "head":
-            # The reflector bowl, the lamp in its middle, a dark bezel round it.
-            cylinder(f"headlamp bezel{k}{i}", on_front_normal(c, LAMP_DEPTH - 0.002), on_front_normal(c, 0.026), r, p.black)
-            cylinder(f"reflector{k}{i}", on_front_normal(c, 0.027), on_front_normal(c, 0.024), r * 0.86, p.chrome)
-            beam(f"beam{k}{i}", c, r, 0.0235, p)
-        else:
-            cylinder(f"led ring{k}{i}", on_front_normal(c, LAMP_DEPTH - 0.002), on_front_normal(c, 0.027), r, p.chrome)
-            cylinder(f"led board{k}{i}", on_front_normal(c, 0.03), on_front_normal(c, 0.026), r * 0.93, p.led_board)
-            led_dots(f"leds{k}{i}", c, r, 0.026, p.tail if tail_lens == "red" else p.led_dot)
-            if tail_lens == "red":
-                # The tail's own red lens over its LEDs, just behind the cover.
-                cylinder(f"tail lens{k}{i}", on_front_normal(c, 0.016), on_front_normal(c, 0.013), r, p.red_lens)
-    cover(f"lamp cover{k}", offset(housing, -0.001), 0.003, p.lamp_glass)
-
-
-# Glazed lamps: how deep the recess behind the glass is, and the lip round it.
-LAMP_DEPTH = 0.06
+# How deep each sort of lamp's housing is, at the least.
+LAMP_DEPTH = {"recessed": 0.07, "flush": 0.014, "glazed": 0.06}
+# How far behind the glass each sort is.
+LAMP_BACK = {"recessed": 0.02, "flush": 0.003, "glazed": 0.018}
+# The glass over a housing: how far in from the skin it is, how thick, and how far in from the housing's edge it stops.
+GLASS_IN, GLASS_THICK, GLASS_EDGE = 0.002, 0.003, 0.001
+# How deep a head lamp's reflector is, for its radius, and how thick; and how wide its light is.
+DISH_DEPTH, DISH_THICK, BEAM = 0.22, 0.003, 0.66
+# How thick a tail lamp's lens is.
+LENS = 0.006
+# The lip round a glazed lamp: how wide it is, and how far it stands out.
 LIP_WIDTH = 0.014
 LIP_RISE = 0.003
 # An LED cluster's emitters: a honeycomb, this far apart for a cluster of
@@ -1150,33 +1165,136 @@ LED_SIZE = 0.075
 LED_EDGE = 0.86
 
 
-def led_dots(name, centre, r, depth, material):
-    """The emitters of a round LED cluster, a honeycomb of small domes on
-    its board, as one mesh."""
-    o = on_front_normal(centre, depth)
-    n = (on_front_normal(centre, depth - 0.01) - o).normalized()
-    u = n.cross(Vector((0.0, 0.0, 1.0))).normalized()
-    v = u.cross(n).normalized()
-    pitch, size = LED_PITCH * r, LED_SIZE * r
+def circle(c, r, n=48):
+    return [(c[0] + r * math.cos(a), c[1] + r * math.sin(a)) for a in (math.tau * i / n for i in range(n))]
+
+
+def lamp_housing(outline):
+    """A lamp cluster's housing, as the front view has it."""
+    return spaced(offset(outline, 0.012), 0.03, 0.0001)
+
+
+def lamp_plan(face, k):
+    """How a lamp cluster's made: how deep its housing is, and each lamp's kind, centre and radius, how far back its rim is and how far back its body goes. Lamps look straight ahead, so the more the front leans the deeper they stand. Each is no bigger than shows through the housing, and clear of the next."""
+    style, edge = face.get("lampStyle") or "recessed", lamp_housing(face["lamps"][k])
+    units = [(u["kind"], (u["x"], u["y"]), min(u["r"], min(_to_segment((u["x"], u["y"]), edge[i - 1], edge[i]) for i in range(len(edge))) - 0.004)) for u in face["lampUnits"][k]]
+    units = [(kind, c, min([r, *(r * (math.dist(c, at) - 0.002) / (r + other) for _, at, other in units if at != c)])) for kind, c, r in units]
+    around = [[face_x(*q) for q in (c, *circle(c, r, 24))] for _, c, r in units]
+    rims = [max(xs) + GLASS_IN + GLASS_THICK + LAMP_BACK[style] for xs in around]
+    behind = [max(r * DISH_DEPTH + DISH_THICK, r * LED_SIZE + LENS) + 0.01 for _, _, r in units]
+    depth = max([LAMP_DEPTH[style], *(rim + deep - min(xs) for rim, deep, xs in zip(rims, behind, around))])
+    return depth, [(*unit, rim, max(xs) + depth + 0.003) for unit, rim, xs in zip(units, rims, around)]
+
+
+def _to_segment(p, a, b):
+    dx, dy = b[0] - a[0], b[1] - a[1]
+    t = max(0.0, min(1.0, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / (dx * dx + dy * dy or 1)))
+    return math.hypot(p[0] - a[0] - dx * t, p[1] - a[1] - dy * t)
+
+
+def lamp_cut(face, k, p, collection):
+    """A lamp cluster's housing cut into the front, straight back along the train: its lamps look the way the train goes, so the more the front leans, the deeper it has to be."""
+    style = face.get("lampStyle") or "recessed"
+    housing = lamp_housing(face["lamps"][k])
+    depth, units = lamp_plan(face, k)
+    if style == "glazed":
+        floor = walls = p.recess
+    elif style == "flush":
+        floor = walls = p.black
+    else:
+        floor = p.named(f"paint:{face['lampBack']}") if face.get("lampBack") else p.metal
+        walls = p.black if face.get("lampRim") == "black" else p.chrome
+    cutter(f"lamp{k}", housing, on_face, depth, floor, walls, collection)
+    for i, (_, c, r, rim, back) in enumerate(units):
+        seat = disc(f"lamp seat{k}{i}", c, r + CLEAR, rim, back, floor)
+        seat.modifiers.clear()
+        seat.hide_render, seat.display_type = True, "WIRE"
+        collection.objects.link(seat)
+    if style == "glazed":
+        # The joint round the lip, where the lamp's moulding meets the body.
+        groove(f"lamp joint{k}", moved(housing, LIP_WIDTH + 0.004), on_front_normal, 0.004, 0.006, p.seam, collection)
+
+
+def lamp(face, k, p):
+    """What's in a lamp cluster's housing, every lamp of it looking straight ahead, and the glass over it, which follows the front."""
+    style = face.get("lampStyle") or "recessed"
+    housing = lamp_housing(face["lamps"][k])
+    for i, (kind, c, r, rim, back) in enumerate(lamp_plan(face, k)[1]):
+        n, body = f"{k}{i}", lambda name, x, material: disc(f"{name}{k}{i}", c, r, x + CLEAR, back - CLEAR, material)
+        if kind == "head":
+            head_lamp(n, c, r * 0.86 if style == "glazed" else r, rim, p)
+            body("lamp body", rim + r * DISH_DEPTH + DISH_THICK, p.black)
+        elif style == "glazed":
+            # A round board of LEDs in a bright ring, behind a red lens of its own where it has one.
+            red, board = face.get("glazedTail") == "red", rim + r * LED_SIZE + 0.004
+            leds(f"leds{n}", c, r, board - CLEAR, p.tail if red else p.led_dot)
+            disc(f"led board{n}", c, r * 0.93, board, board + 0.004, p.led_board)
+            if red:
+                disc(f"tail lens{n}", c, r, rim, rim + 0.003, p.red_lens, p.unseen)
+            body("led ring", board + 0.004, p.chrome)
+        else:
+            # A round LED cluster or a small white marker, unlit, or a tail lamp's lens.
+            front = p.led if style == "flush" or kind == "marker" else p.diffuser if face.get("tailLens") == "clear" else p.tail
+            disc(f"{'led cluster' if front is p.led else 'tail lamp'}{n}", c, r, rim, rim + LENS, front)
+            body("lamp body", rim + LENS, p.black)
+    glass = p.lamp_glass if style == "glazed" else p.cover
+    cover(f"lamp cover{k}", moved(housing, -GLASS_EDGE), on_face, GLASS_IN, GLASS_IN + GLASS_THICK, glass, p.unseen)
+    if style == "glazed":
+        # A thin raised lip of the body's colour round it.
+        turns = [math.radians(15 * a) for a in range(7)]
+        profile = [(CLEAR, -CLEAR), *((CLEAR + LIP_RISE * (1 - math.cos(a)), -LIP_RISE * math.sin(a)) for a in turns[1:]),
+                   *((LIP_WIDTH - LIP_RISE * (1 - math.cos(a)), -LIP_RISE * math.sin(a)) for a in turns[:0:-1]), (LIP_WIDTH, -CLEAR)]
+        ring(f"lamp surround{k}", [[on_front_normal(q, t) for q in moved(housing, d)] for d, t in profile], p.body)
+
+
+def head_lamp(n, c, r, rim, p):
+    """A head lamp: a shallow bowl, and lit, as a train in service carries it, a disc of light in it. Only its leading cab's are."""
+    deep = r * DISH_DEPTH
+    bowl = [(r * t, rim + deep * (1 - t * t)) for t in (j / 8 for j in range(9))]
+    lathe(f"reflector{n}", c, [*bowl, (r, rim + deep + DISH_THICK), (0.0, rim + deep + DISH_THICK)], [p.chrome])
+    if NOSE_AT[0]:
+        return
+    seat = rim + deep * (1 - BEAM * BEAM) - CLEAR
+    disc(f"beam{n}", c, r * BEAM, max(rim, seat - 0.003), seat, p.lit)
+    face, inside = on_front_normal(c, 0.0), on_front_normal(c, 0.05)
+    HEADS.append((face, (face - inside).normalized(), r))
+
+
+def lathe(name, c, profile, materials, which=None, segments=48):
+    """A solid turned about a line along the train, [z, y] on the front: its profile is each point's radius and how far back it is, from its face's middle round to its back's."""
+    verts, rows = [], []
+    for r, x in profile:
+        rows.append(range(len(verts), len(verts) + (segments if r > 1e-6 else 1)))
+        verts += [Vector((x, *q)) for q in (circle(c, r, segments) if r > 1e-6 else [c])]
+    faces, mats = [], []
+    for j, (a, b) in enumerate(zip(rows, rows[1:])):
+        for i in range(segments):
+            k = (i + 1) % segments
+            faces.append((a[0], b[k], b[i]) if len(a) == 1 else (a[i], a[k], b[0]) if len(b) == 1 else (a[i], a[k], b[k], b[i]))
+            mats.append(which[j] if which else 0)
+    return made(name, verts, faces, materials, mats)
+
+
+def disc(name, c, r, x0, x1, material, back=None):
+    """A round plate square to the train, from x0 to x1; its face of one material, and the rest of another where that's given."""
+    return lathe(name, c, [(0.0, x0), (r, x0), (r, x1), (0.0, x1)], [material, back or material], [0, 1, 1])
+
+
+def leds(name, centre, r, x0, material):
+    """The emitters of a round LED cluster, a honeycomb of small domes on its board, as one mesh."""
+    pitch, size, n = LED_PITCH * r, LED_SIZE * r, 10
     verts, faces = [], []
     rows = int(LED_EDGE / LED_PITCH / 0.866) + 1
     for j in range(-rows, rows + 1):
         b = j * pitch * 0.866
-        shift = pitch / 2 if j % 2 else 0.0
         for i in range(-rows - 1, rows + 2):
-            a = i * pitch + shift
+            a = i * pitch + (pitch / 2 if j % 2 else 0.0)
             if math.hypot(a, b) > LED_EDGE * r - size:
                 continue
-            base = len(verts)
-            mid = o + u * a + v * b
-            ring = 10
-            for q in range(ring):
-                t = q / ring * math.tau
-                verts.append(mid + (u * math.cos(t) + v * math.sin(t)) * size)
-            verts.append(mid + n * size * 0.6)
-            for q in range(ring):
-                faces.append((base + q, base + (q + 1) % ring, base + ring))
-    return link(mesh_from(name, verts, faces, [material]))
+            k, mid = len(verts), (centre[0] + a, centre[1] + b)
+            verts += [Vector((x0, *q)) for q in circle(mid, size, n)] + [Vector((x0 - size * 0.6, *mid))]
+            faces += [(k + q, k + (q + 1) % n, k + n) for q in range(n)] + [tuple(range(k, k + n))]
+    return made(name, verts, faces, [material])
 
 
 def prism(name, outline, x0, x1, material, bevel=0.0):
@@ -1283,27 +1401,30 @@ def on_front_normal(q, t):
     return Vector((x, z, y)) + inward * t
 
 
-def cover(name, outline, t, material, rings=10):
-    """A thin sheet filling an outline on the face, `t` metres in from the
-    surface: rings of the outline shrinking to its middle, so it follows
-    the surface's curve."""
+def face_x(z, y):
+    """How far back the skin of the front that's being built is."""
+    hit = skin(NOSE_AT[1]).ray_cast(Vector((NOSE_AT[0] - 3, z, y)), Vector((1, 0, 0)))[0]
+    return nose_x_clamped(y, z) if hit is None else hit.x
+
+
+def on_face(q, t):
+    """Places [z, y] on the front as it's built, `t` metres back from it along the train."""
+    return Vector((face_x(*q) + t, *q))
+
+
+def cover(name, outline, place, over, under, material, back=None, rings=10):
+    """A sheet over an outline on the front: rings of it shrinking to its middle,
+    so that it follows the front's curve. Its face is `over` metres in, and its
+    back, of another material where that's given, `under`."""
     cz = sum(q[0] for q in outline) / len(outline)
     cy = sum(q[1] for q in outline) / len(outline)
     n = len(outline)
-    verts, faces = [], []
-    for k in range(rings):
-        f = 1 - k / rings
-        verts.extend(on_front_normal((cz + (q[0] - cz) * f, cy + (q[1] - cy) * f), t) for q in outline)
-    verts.append(on_front_normal((cz, cy), t))
-    for k in range(rings - 1):
-        for i in range(n):
-            j = (i + 1) % n
-            faces.append((k * n + i, k * n + j, (k + 1) * n + j, (k + 1) * n + i))
-    centre = len(verts) - 1
-    last = (rings - 1) * n
-    for i in range(n):
-        faces.append((last + i, last + (i + 1) % n, centre))
-    return link(mesh_from(name, verts, faces, [material]))
+    layer = [(cz + (q[0] - cz) * (1 - k / rings), cy + (q[1] - cy) * (1 - k / rings)) for k in range(rings) for q in outline] + [(cz, cy)]
+    m, last = len(layer), (rings - 1) * n
+    sheet = [(k * n + i, k * n + (i + 1) % n, (k + 1) * n + (i + 1) % n, (k + 1) * n + i) for k in range(rings - 1) for i in range(n)]
+    sheet += [(last + i, last + (i + 1) % n, m - 1) for i in range(n)]
+    faces = sheet + [tuple(m + v for v in f) for f in sheet] + [(i, (i + 1) % n, m + (i + 1) % n, m + i) for i in range(n)]
+    return made(name, [place(q, t) for t in (over, under) for q in layer], faces, [material, back or material], [0] * len(sheet) + [1] * (len(sheet) + n))
 
 
 def number(spec, p):
@@ -1340,40 +1461,70 @@ def number(spec, p):
     return link(obj)
 
 
-def wiper(k, pivot, tip, glass, p, blade=None):
-    """A parked wiper from pivot to tip on the glass, which lies `glass`
-    metres in from the surface: arm, blade and the pivot's boss. The blade
-    lies along the arm unless it's given."""
-    length = math.hypot(tip[0] - pivot[0], tip[1] - pivot[1])
-    lo = (pivot[0] + (tip[0] - pivot[0]) * 0.12 / length, pivot[1] + (tip[1] - pivot[1]) * 0.12 / length)
-    if blade:
-        lo, tip_of_blade = blade
-    else:
-        tip_of_blade = tip
-    # Arm and blade follow the glass's curve: each built through points
-    # set off the surface along its normal, so they never cut into it.
-    conforming(f"wiper arm{k}", pivot, tip, glass - 0.022, glass - 0.016, 0.008, p.metal)
-    conforming(f"wiper blade{k}", lo, tip_of_blade, glass - 0.009, glass - 0.009, 0.006, p.rubber)
-    cylinder(f"wiper pivot{k}", on_front_normal(pivot, glass - 0.03), on_front_normal(pivot, glass - 0.002), 0.02, p.metal,
-             vertices=16)
+# A wiper: how thick its arm is, how wide and high the boss that it turns on, and its blade from across it (how far to each side, and how high over the glass).
+ARM, BOSS, BOSS_HIGH = 0.008, 0.02, 0.018
+BLADE = ((-0.001, 0.0), (0.001, 0.0), (0.0015, 0.005), (0.005, 0.007), (0.005, 0.012), (-0.005, 0.012), (-0.005, 0.007), (-0.0015, 0.005))
 
 
-def conforming(name, a, b, ta, tb, radius, material, steps=24):
-    """A rod from face point a to b, held off the surface by ta..tb (negative is outward)."""
-    curve = bpy.data.curves.new(name, "CURVE")
-    curve.dimensions = "3D"
-    curve.bevel_depth = radius
-    curve.bevel_resolution = 2
-    curve.use_fill_caps = True
-    spline = curve.splines.new("POLY")
-    spline.points.add(steps)
-    for i in range(steps + 1):
-        t = i / steps
-        q = (a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t)
-        v = on_front_normal(q, ta + (tb - ta) * t)
-        spline.points[i].co = (v.x, v.y, v.z, 1)
-    curve.materials.append(material)
-    return link(bpy.data.objects.new(name, curve))
+def wiper(k, pivot, tip, blade, met, p, steps=24):
+    """A parked wiper: the boss that it turns on, an arm from that over whatever's
+    in the way, and a blade on the glass, along the arm unless it's given. `met`
+    says what's first met on the way to the front."""
+    pivot, tip = Vector(pivot), Vector(tip)
+    lo, hi = (Vector(q) for q in blade) if blade else (pivot.lerp(tip, 0.12 / (tip - pivot).length), tip)
+
+    def over(q, r):
+        """How far out from the front the highest thing is within r of a place on it."""
+        def out(a):
+            top = on_front_normal(a, -0.3)
+            hit = met(top, on_front_normal(a, 0.0) - top)
+            return 0.3 - (hit[0] - top).length if hit else 0.0
+        return max(out(a) for a in (q, *circle(q, r, 8)))
+
+    # The blade keeps to the glass: it stops where that does.
+    line = [lo.lerp(hi, i / steps) for i in range(steps + 1)]
+    glass = [over(q, 0.006) for q in line]
+    a = b = steps // 2
+    while a > 0 and abs(glass[a - 1] - glass[a]) < 0.004:
+        a -= 1
+    while b < steps and abs(glass[b + 1] - glass[b]) < 0.004:
+        b += 1
+    line, glass = line[a : b + 1], [g + CLEAR for g in glass[a : b + 1]]
+    rubber = swept(f"wiper blade{k}", [on_front_normal(q, -g) for q, g in zip(line, glass)], [on_front_normal(q, -1) - on_front_normal(q, 0) for q in line], BLADE, p.rubber)
+
+    # The arm, to the blade's middle, or where it's given.
+    end = min(range(len(line)), key=lambda i: (line[i] - (tip if blade else line[len(line) // 2])).length)
+    way = [pivot.lerp(line[end], i / steps) for i in range(steps + 1)]
+    highest = []
+    for q in way:
+        near = min(range(len(line)), key=lambda i: (line[i] - q).length)
+        on = glass[near] + BLADE[4][1] if (line[near] - q).length < 0.02 else -1.0
+        highest.append(max(over(q, ARM + 0.002), on) + ARM + 0.001)
+    foot = over(pivot, BOSS) + CLEAR
+    highest[0] = max(highest[0], foot + BOSS_HIGH)
+    # Straight from the top of one thing to the top of the next.
+    taut = [0]
+    while taut[-1] < steps:
+        i = taut[-1]
+        taut.append(max(range(i + 1, steps + 1), key=lambda j: ((highest[j] - highest[i]) / (j - i), j)))
+    out = np.interp(range(steps + 1), taut, [highest[i] for i in taut])
+    arm = bar("arm", [on_front_normal(q, -float(t)) for q, t in zip(way, out)], ARM, p.metal, sides=20)
+    boss = bar("boss", [on_front_normal(pivot, -foot), on_front_normal(pivot, -(float(out[0]) + ARM + 0.003))], BOSS, p.metal, sides=32)
+    return [rubber, weld(f"wiper arm{k}", [arm, boss])]
+
+
+def swept(name, path, ups, section, material):
+    """A section carried along a line of points: each of its points is how far to the side of the line it is, and how far up (`ups`, the way up at each)."""
+    n, m = len(section), len(path)
+    verts = []
+    for i, (at, up) in enumerate(zip(path, ups)):
+        along = (path[min(i + 1, m - 1)] - path[max(i - 1, 0)]).normalized()
+        up = (up - along * up.dot(along)).normalized()
+        side = along.cross(up)
+        verts += [at + side * a + up * b for a, b in section]
+    faces = [(r * n + i, r * n + (i + 1) % n, (r + 1) * n + (i + 1) % n, (r + 1) * n + i) for r in range(m - 1) for i in range(n)]
+    faces += [tuple(range(n))[::-1], tuple(range((m - 1) * n, m * n))]
+    return made(name, verts, faces, [material])
 
 
 # --- Between and under the cars ---------------------------------------------------------------
