@@ -46,7 +46,7 @@ export type FaceSpec = {
   lights?: FaceShape[];
   lampUnits?: LampSpec[][];
   gangway?: FaceShape;
-  gangwayFrame?: { outline: FaceShape; depth: number; seams?: number[]; color?: string };
+  gangwayFrame?: { outline: FaceShape; depth: number; seams?: number[]; color?: string; door?: number };
   lines?: FaceShape[];
   shapes?: { shape: FaceShape; color: string }[];
   number?: { text: string; m: number; y: number; height: number; color?: string; both?: boolean };
@@ -124,7 +124,7 @@ export function faceOf(f: FaceSpec): Face {
     ...(lampUnits ? { lampUnits } : {}),
     ...(f.gangway ? { gangway: one(f.gangway) } : {}),
     ...(f.gangwayFrame
-      ? { gangwayFrame: { outline: one(f.gangwayFrame.outline)!, depth: f.gangwayFrame.depth, seams: f.gangwayFrame.seams, color: f.gangwayFrame.color } }
+      ? { gangwayFrame: { outline: one(f.gangwayFrame.outline)!, depth: f.gangwayFrame.depth, seams: f.gangwayFrame.seams, color: f.gangwayFrame.color, ...(f.gangwayFrame.door ? { door: f.gangwayFrame.door } : {}) } }
       : {}),
     lines: all(f.lines).map(outline),
     shapes: (f.shapes ?? []).flatMap((s) => metres(s.shape).map((p) => ({ pts: u(p), color: s.color }))),

@@ -1,5 +1,5 @@
 """Logos and wordmarks (pipeline/branding.ts places them): each built from
-its SVG's own curves, filled, as a thin mesh laid on the train, so it is as
+its SVG's own curves, filled, as a film laid on the train, so it is as
 sharp at any size as the artwork is. On a bodyside it follows the side's
 tumblehome. On the front it is laid onto whatever is there (the shell, or a
 long nose's panel over it) along the face's normal at the artwork's centre,
@@ -7,6 +7,7 @@ so its size is measured on the surface: on a raked nose the lettering keeps
 its proportions instead of being squashed as a projection along the train
 would squash it."""
 
+import collections
 import math
 import os
 
@@ -14,31 +15,28 @@ import addon_utils
 import bpy
 from mathutils import Vector
 from mathutils.bvhtree import BVHTree
+from mathutils.geometry import delaunay_2d_cdt, interpolate_bezier
 
-from body import link, mesh_from
+from body import out_at
 from common import SCENE, SRC, half_width, leant, report
 from materials import paint
 from common import srgb
+from shapes import apart, caster, first_x, made
 
-# How far the artwork stands off what it is laid on: over the 0.4-3.1 mm
-# the long nose's decals take, and well clear of the paint's own texture.
+# How far the artwork stands off what it is laid on: well clear of the paint's own texture.
 LIFT = 0.0035
 # Curve resolution: segments per Bezier span of the outlines.
 RESOLUTION = 24
 # Each shape stands this much further off than the one drawn before it, as
-# the SVG paints them (later over earlier), so a letter on a box never
-# shares the box's plane.
-STACK = 0.0002
-# On a nose's flank, where each shape bends to the curve in its own facets,
-# and on a side, which bends at its waist.
-FLANK_STACK = 0.0015
-SIDE_STACK = 0.001
+# the SVG paints them (later over earlier), so a letter on a box is clear
+# of the box: on a side, on the front, and on a nose's flank, where each
+# bends to the curve in its own facets. And how much of that the film is.
+STACK = {"side": 0.001, "front": 0.0006, "flank": 0.0015}
+FILM = 0.5
 
 
-def artwork(path, longest):
-    """The SVG's filled shapes as one mesh in its own plane (x right, y up),
-    centred, 1 unit high; the colour of each face's fill; and each vertex's
-    layer: its shape's place over the earlier ones it may overlap."""
+def artwork(path):
+    """The SVG's filled shapes, in the order it draws them: each the closed lines round it, and its colour."""
     addon_utils.enable("io_curve_svg", default_set=False)
     before = set(bpy.data.objects)
     bpy.ops.import_curve.svg(filepath=path)
@@ -46,41 +44,16 @@ def artwork(path, longest):
     curves = sorted((o for o in bpy.data.objects if o not in before and o.type == "CURVE"), key=lambda o: o.name)
     if not curves:
         raise SystemExit(f"branding: nothing to draw in {path}")
-    verts, faces, colours, layers, boxes = [], [], [], [], []
-    depsgraph = bpy.context.evaluated_depsgraph_get()
-    for obj in curves:
-        obj.data.dimensions = "2D"
-        obj.data.fill_mode = "BOTH"
-        obj.data.resolution_u = RESOLUTION
-        fill = obj.active_material.diffuse_color[:] if obj.active_material else (1, 1, 1, 1)
-        me = obj.evaluated_get(depsgraph).to_mesh()
-        m = obj.matrix_world
-        base = len(verts)
-        verts.extend((m @ v.co).to_tuple() for v in me.vertices)
-        mine = verts[base:]
-        x0, x1, y0, y1 = (f(v[i] for v in mine) for i in (0, 1) for f in (min, max)) if mine else (0, 0, 0, 0)
-        layer = 1 + max((l for a0, a1, b0, b1, l in boxes if x0 < a1 and x1 > a0 and y0 < b1 and y1 > b0), default=-1)
-        boxes.append((x0, x1, y0, y1, layer))
-        layers.extend([layer] * len(mine))
-        for p in me.polygons:
-            faces.append(tuple(base + i for i in p.vertices))
-            colours.append(tuple(fill))
-        obj.evaluated_get(depsgraph).to_mesh_clear()
+    shapes = [(outlines(o.data, o.matrix_world), o.active_material.diffuse_color[:] if o.active_material else (1, 1, 1, 1)) for o in curves]
     for obj in curves:
         bpy.data.objects.remove(obj, do_unlink=True)
-    xs, ys = [v[0] for v in verts], [v[1] for v in verts]
-    cx, cy = (min(xs) + max(xs)) / 2, (min(ys) + max(ys)) / 2
-    k = 1.0 / (max(ys) - min(ys))
-    flat = [((x - cx) * k, (y - cy) * k) for x, y, _ in verts]
-    faces, colours = split(flat, faces, colours, layers, longest)
-    return flat, faces, colours, (max(xs) - min(xs)) * k, layers
+    return shapes
 
 
 def lettering(text, slant):
-    """Figures set in Inter, as `artwork` gives a logo: their mesh 1 unit high, centred."""
+    """Figures set in Inter, as `artwork` gives a logo."""
     curve = bpy.data.curves.new("lettering", "FONT")
     curve.body = text
-    curve.resolution_u = RESOLUTION
     curve.shear = slant
     # A touch heavier than the typeface's regular: vinyl figures are.
     curve.offset = 0.008
@@ -90,24 +63,77 @@ def lettering(text, slant):
     obj = bpy.data.objects.new("lettering", curve)
     bpy.context.scene.collection.objects.link(obj)
     depsgraph = bpy.context.evaluated_depsgraph_get()
-    me = obj.evaluated_get(depsgraph).to_mesh()
-    verts = [v.co.to_tuple() for v in me.vertices]
-    faces = [tuple(p.vertices) for p in me.polygons]
-    obj.evaluated_get(depsgraph).to_mesh_clear()
+    drawn = obj.evaluated_get(depsgraph)
+    lines = outlines(drawn.to_curve(depsgraph), drawn.matrix_world)
+    drawn.to_curve_clear()
     bpy.data.objects.remove(obj, do_unlink=True)
-    xs, ys = [v[0] for v in verts], [v[1] for v in verts]
-    cx, cy = (min(xs) + max(xs)) / 2, (min(ys) + max(ys)) / 2
-    k = 1.0 / (max(ys) - min(ys))
-    flat = [((x - cx) * k, (y - cy) * k) for x, y, _ in verts]
-    layers = [0] * len(flat)
-    faces, colours = split(flat, faces, [(1, 1, 1, 1)] * len(faces), layers)
-    return flat, faces, colours, (max(xs) - min(xs)) * k, layers
+    return [(lines, (1, 1, 1, 1))]
 
 
-# Longest triangle edge laid on, in artwork heights; and on a front, in metres too, so that a shape on a tight curve stays
-# over the one drawn before it.
+def outlines(curve, matrix):
+    """A curve's closed lines, as points in its plane."""
+    out = []
+    for spline in curve.splines:
+        if spline.type == "BEZIER":
+            ends = zip(spline.bezier_points, [*spline.bezier_points[1:], spline.bezier_points[0]])
+            line = [q for a, b in ends for q in interpolate_bezier(a.co, a.handle_right, b.handle_left, b.co, RESOLUTION + 1)[:-1]]
+        else:
+            line = [Vector(q.co[:3]) for q in spline.points]
+        out.append([(matrix @ q).to_2d() for q in line])
+    return out
+
+
+def drawn_in(line, finest):
+    """A closed line without the points that are within `finest` of where it would be without them (Ramer, Douglas and Peucker)."""
+    far = max(range(len(line)), key=lambda i: (line[i] - line[0]).length)
+
+    def some(a, b):
+        p, q = line[a], line[b % len(line)]
+        off = lambda i: abs((q - p).cross(line[i] - p)) / (q - p).length if (q - p).length > 1e-12 else (line[i] - p).length
+        worst = max(range(a + 1, b), key=off, default=None)
+        return [p] if worst is None or off(worst) < finest else some(a, worst) + some(worst, b)
+
+    return some(0, far) + some(far, len(line)) if far else []
+
+
+def meshed(shapes, finest, longest):
+    """Shapes as one flat mesh, centred and 1 unit high: its points, its triangles and each one's colour, how wide it is, and each point's layer: its shape's place over the earlier ones it may overlap."""
+    every = [q for lines, _ in shapes for line in lines for q in line]
+    x0, x1, y0, y1 = (f(q[i] for q in every) for i in (0, 1) for f in (min, max))
+    middle, k = Vector((x0 + x1, y0 + y1)) / 2, 1 / (y1 - y0)
+    flat, faces, colours, layers, boxes = [], [], [], [], []
+    for lines, fill in shapes:
+        lines = [drawn_in([(q - middle) * k for q in line], finest) for line in lines]
+        lines = [line for line in lines if len(line) > 2]
+        if not lines:
+            continue
+        points, loops = [], []
+        for line in lines:
+            at, clockwise = len(points), sum(a.cross(b) for a, b in zip(line, line[1:] + line[:1])) < 0
+            points += reversed(line) if clockwise else line
+            loops.append(list(range(at, len(points))))
+        got, _, tris, _, _, inside = delaunay_2d_cdt(points, [], loops, 1, 1e-7, True)
+        a0, a1, b0, b1 = (f(q[i] for q in got) for i in (0, 1) for f in (min, max))
+        layer = 1 + max((l for c0, c1, d0, d1, l in boxes if a0 < c1 and a1 > c0 and b0 < d1 and b1 > d0), default=-1)
+        boxes.append((a0, a1, b0, b1, layer))
+        base = len(flat)
+        flat += [tuple(q) for q in got]
+        layers += [layer] * len(got)
+        # Filled where an odd number of its lines goes round, whatever the SVG says.
+        mine, was = apart(flat, [tuple(base + v for v in f) for f, of in zip(tris, inside) if len(of) % 2], finest)
+        layers += [layer] * len(was)
+        faces += mine
+        colours += [tuple(fill)] * len(mine)
+    faces, colours = split(flat, faces, colours, layers, longest)
+    return flat, faces, colours, (x1 - x0) * k, layers
+
+
+# Longest triangle edge laid on: in artwork heights, and in metres, so that a shape on a tight curve stays over the one
+# drawn before it.
 MAX_EDGE = 0.25
-FRONT_EDGE = 0.02
+EDGE = {"side": 0.06, "front": 0.02, "flank": 0.03}
+# How far from the artwork's own curves its edges may be.
+FINEST = 0.0001
 
 
 def split(flat, faces, colours, layers, longest=MAX_EDGE):
@@ -155,40 +181,14 @@ def materials_for(colours, override):
     return out, index
 
 
-def caster(depsgraph, reach=6.0):
-    """scene.ray_cast's answer, from search trees built once over the meshes
-    within `reach` metres of the nose: scene.ray_cast builds its own on every
-    call, which took half an hour for a front logo of a thousand points."""
-    trees = []
-    for o in bpy.context.scene.objects:
-        # Not the solids that cut the openings: they reach ahead of the face.
-        if o.type != "MESH" or o.hide_render or min((o.matrix_world @ Vector(c)).x for c in o.bound_box) > reach:
-            continue
-        m = o.matrix_world
-        inv = m.inverted()
-        trees.append((BVHTree.FromObject(o, depsgraph), m, inv, inv.to_3x3(), inv.transposed().to_3x3()))
-
-    def cast(origin, direction, distance=10.0):
-        best = None
-        for tree, m, inv, rot, normals in trees:
-            loc, n, _, _ = tree.ray_cast(inv @ origin, rot @ direction, distance)
-            if loc is None:
-                continue
-            w = m @ loc
-            if best is None or (w - origin).length < best[0]:
-                best = ((w - origin).length, w, (normals @ n).normalized())
-        return (True, best[1], best[2]) if best else (False, None, None)
-
-    return cast
-
-
 def build():
     places = SCENE.get("branding") or []
     laid = []
     for k, b in enumerate(places):
-        flat, faces, colours, width, layers = lettering(b["text"], b["slant"]) if b.get("text") else artwork(os.path.join(SRC, b["file"]), min(MAX_EDGE, FRONT_EDGE / b["height"]) if b["on"] == "front" else MAX_EDGE / 3)
+        on, h = b["on"], b["height"]
+        shapes = lettering(b["text"], b["slant"]) if b.get("text") else artwork(os.path.join(SRC, b["file"]))
+        flat, faces, colours, width, layers = meshed(shapes, FINEST / h, min(MAX_EDGE, EDGE[on] / h))
         mats, index = materials_for(colours, b["color"])
-        h = b["height"]
         # Stretched across where the measured width differs from the artwork's proportions.
         sx = b["width"] / (width * h) if b.get("width") else 1.0
         flat = [(x * sx, y) for x, y in flat]
@@ -203,29 +203,49 @@ def build():
                 return cx + (-x * c + y * s) * h, cy + (x * s + y * c) * h
             return cx + (x * c - y * s) * h, cy + (x * s + y * c) * h
 
-        if b["on"] == "side":
-            for side in b["sides"]:
-                sgn = -1 if side == "near" else 1
-                # Seen from the far side the train runs the other way: the
-                # artwork is turned round so it reads, unless it is a mirror image there.
-                flip = side == "far" and b["far"] == "reads"
-                verts = []
-                for (x, y), layer in zip(flat, layers):
-                    X, Y = turned(x, y, flip)
-                    on = b["sign"] if "sign" in b else leant(X, Y, half_width(Y)) - b.get("sink", 0.0) - (b.get("inset") or 0)
-                    verts.append(Vector((X, sgn * (on + LIFT + layer * SIDE_STACK), Y)))
-                obj = mesh_from(f"branding {k} {side}", verts, faces if sgn < 0 or flip else [f[::-1] for f in faces], mats, index, smooth=False)
-                link(obj)
-                laid.append((f"{b['file'] or b['text']} on the {side} side", sgn, verts))
-            report("branding", f"{b['file'] or b['text']}", True, f"{len(faces)} faces on the {' and '.join(b['sides'])} side, {width * h * sx:.3f} x {h:.3f} m")
-        elif b["on"] == "flank":
-            for side in b["sides"]:
-                flip = side == "far" and b["far"] == "reads"
-                flank(k, b, side, flat, faces if side == "near" or flip else [f[::-1] for f in faces], mats, index, lambda x, y, fl=flip: turned(x, y, fl), layers)
-        else:
-            front(k, b, flat, faces, mats, index, lambda x, y: turned(x, y, False), layers)
+        lay = {"side": side_at, "flank": flank_at, "front": front_at}[on]
+        for side in b["sides"]:
+            # Seen from the far side the train runs the other way: the
+            # artwork is turned round so it reads, unless it is a mirror image there.
+            flip = side == "far" and b["far"] == "reads"
+            points = lay(b, side, [turned(x, y, flip) for x, y in flat])
+            obj = film(f"branding {k} {on if on == 'front' else side}", points, layers, STACK[on], faces, mats, index)
+            # What reads from left to right on one side isn't what's on the other.
+            if len(b["sides"]) == 1 and (on != "front" or abs(cx) > 0.003) or b["far"] == "reads" and not even(flat):
+                obj["one side"] = True
+            if on == "side":
+                laid.append((f"{b['file'] or b['text']} on the {side} side", -1 if side == "near" else 1, [at + way * LIFT for at, way in points]))
+        report("branding", f"{b['file'] or b['text']}", True, f"{len(faces)} faces on the {' and '.join(b['sides'])} side, {width * h * sx:.3f} x {h:.3f} m")
     if laid:
         showing(laid)
+
+
+def even(flat):
+    """Whether artwork is the same the other way round."""
+    cells = {(round(x * 25), round(y * 25)) for x, y in flat}
+    return all(any((round(-x * 25) + i, round(y * 25) + j) in cells for i in (-1, 0, 1) for j in (-1, 0, 1)) for x, y in flat)
+
+
+def film(name, points, layers, stack, faces, mats, index):
+    """Artwork as a solid: its face, its back, and a wall round the edge of every shape. Each of its points is a place on the train and which way is out from there."""
+    out = [at + way * (LIFT + layer * stack) for (at, way), layer in zip(points, layers)]
+    back = [at - way * stack * FILM for at, (_, way) in zip(out, points)]
+    n = len(out)
+    sides = collections.Counter(tuple(sorted(e)) for f in faces for e in zip(f, f[1:] + f[:1]))
+    walls = [((a, b, n + b, n + a), m) for f, m in zip(faces, index) for a, b in zip(f, f[1:] + f[:1]) if sides[tuple(sorted((a, b)))] == 1]
+    return made(name, out + back, [*faces, *(tuple(n + v for v in reversed(f)) for f in faces), *(w for w, _ in walls)], mats, [*index, *index, *(m for _, m in walls)])
+
+
+def side_at(b, side, points):
+    """Where artwork's points are on a side: on the bodyside, on glass or a door that stands in from it, or on a sign that stands out."""
+    sgn = -1 if side == "near" else 1
+
+    def out(x, y):
+        if "sign" in b:
+            return b["sign"]
+        return out_at(x, y, sgn, True) if b.get("sink") else leant(x, y, half_width(y)) - (b.get("inset") or 0)
+
+    return [(Vector((x, sgn * out(x, y), y)), Vector((0.0, sgn, 0.0))) for x, y in points]
 
 
 def showing(laid):
@@ -242,36 +262,30 @@ def showing(laid):
     report("branding", "marks on the sides show", not sunk, "; ".join(sunk) or f"{len(laid)} stand clear of the body")
 
 
-def flank(k, b, side, flat, faces, mats, index, turned, layers):
-    """On the nose's flank: each point of the artwork, placed in the side view
-    at [x, y], dropped onto the curved surface from that side and lifted off
-    it along the surface's normal."""
-    cast = caster(bpy.context.evaluated_depsgraph_get(), reach=max(X for X, _ in (turned(x, y) for x, y in flat)) + 1.0)
-    sgn = -1 if side == "near" else 1
-    verts, missed = [], 0
-    for (x, y), layer in zip(flat, layers):
-        X, Y = turned(x, y)
-        got, loc, nn = cast(Vector((X, sgn * 3.0, Y)), Vector((0.0, -sgn, 0.0)))
-        if not got:
-            missed += 1
-            loc, nn = Vector((X, sgn * half_width(Y), Y)), Vector((0.0, sgn, 0.0))
-        nn = nn if nn.y * sgn > 0 else -nn
-        verts.append(loc + nn * (LIFT + layer * FLANK_STACK))
-    link(mesh_from(f"branding {k} flank {side}", verts, faces, mats, index, smooth=False))
-    report("branding", f"{b['file'] or b['text']} on the {side} flank", missed == 0, f"{len(verts) - missed} of {len(verts)} points laid on the nose")
+def flank_at(b, side, points):
+    """Where artwork's points are on the nose's flank: each is placed in the side view and dropped onto the curved surface from that side."""
+    reach, sgn = max(x for x, _ in points) + 1.0, -1 if side == "near" else 1
+    cast = caster(lambda o: first_x(o) < reach)
+    out, missed = [], 0
+    for x, y in points:
+        got = cast(Vector((x, sgn * 3.0, y)), Vector((0.0, -sgn, 0.0)))
+        missed += not got
+        at, way = got or (Vector((x, sgn * half_width(y), y)), Vector((0.0, sgn, 0.0)))
+        out.append((at, way if way.y * sgn > 0 else -way))
+    report("branding", f"{b['file'] or b['text']} on the {side} flank", missed == 0, f"{len(out) - missed} of {len(out)} points laid on the nose")
+    return out
 
 
-def front(k, b, flat, faces, mats, index, turned, layers):
-    """On the front: the artwork's plane is the face's tangent plane where
+def front_at(b, side, points):
+    """Where artwork's points are on the front: its plane is the face's tangent plane where
     its centre lands (seen head-on, the near side, negative Y, is on the
     right), and each point is dropped onto the surface along that normal."""
-    cast = caster(bpy.context.evaluated_depsgraph_get())
+    cast = caster(lambda o: first_x(o) < 6.0)
     cz, cy = b["at"]
-    hit, centre, normal = cast(Vector((-5.0, cz, cy)), Vector((1.0, 0.0, 0.0)))
+    hit = cast(Vector((-5.0, cz, cy)), Vector((1.0, 0.0, 0.0)))
     if not hit:
-        report("branding", f"{b['file'] or b['text']} on the front", False, f"nothing on the front at [{cz:.3f}, {cy:.3f}]")
-        return
-    n = normal.normalized()
+        raise ValueError(f"{b['file'] or b['text']}: there's nothing on the front at [{cz:.3f}, {cy:.3f}]")
+    centre, n = hit
     if n.x > 0:
         n = -n
     across = Vector((0.0, -1.0, 0.0))
@@ -279,17 +293,14 @@ def front(k, b, flat, faces, mats, index, turned, layers):
     up = n.cross(across)
     if up.z < 0:
         up = -up
-    verts, missed = [], 0
-    for (x, y), layer in zip(flat, layers):
+    out, missed = [], 0
+    for x, y in points:
         # In metres from the centre, turned as placed.
-        X, Y = turned(x, y)
-        P = centre + across * (X - cz) + up * (Y - cy)
-        got, loc, nn = cast(P + n * 0.5, -n)
-        if not got:
-            missed += 1
-            loc, nn = P, n
-        nn = nn if nn.dot(n) > 0 else -nn
-        verts.append(loc + nn * (LIFT + layer * STACK))
-    link(mesh_from(f"branding {k} front", verts, faces, mats, index, smooth=False))
+        flat = centre + across * (x - cz) + up * (y - cy)
+        got = cast(flat + n * 0.5, -n)
+        missed += not got
+        at, way = got or (flat, n)
+        out.append((at, way if way.dot(n) > 0 else -way))
     report("branding", f"{b['file'] or b['text']} on the front", missed == 0,
-           f"{len(verts) - missed} of {len(verts)} points laid on the front, centre at x {centre.x:.3f}, face normal {tuple(round(v, 2) for v in n)}")
+           f"{len(out) - missed} of {len(out)} points laid on the front, centre at x {centre.x:.3f}, face normal {tuple(round(v, 2) for v in n)}")
+    return out

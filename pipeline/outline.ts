@@ -29,8 +29,8 @@ export const RADIUS = {
 export const MAX_TURN = 20;
 /** Turns gentler than this are left as they are. */
 const SMOOTH_TURN = 8;
-/** Each step round a fillet turns at most this much. */
-const STEP_TURN = 12;
+/** Each step round a fillet turns at most this much, and round one that's built and not painted. */
+const [STEP_TURN, BUILT_TURN] = [12, 6];
 
 const turnAt = (p: [number, number], c: [number, number], q: [number, number]) => {
   const [ax, ay] = [c[0] - p[0], c[1] - p[1]];
@@ -46,7 +46,7 @@ const turnAt = (p: [number, number], c: [number, number], q: [number, number]) =
  * circular arc of `radius`, smaller where the edges either side are too
  * short for it.
  */
-export function fillet(pts: Poly, radius: number, closed = true): Poly {
+export function fillet(pts: Poly, radius: number, closed = true, step = STEP_TURN): Poly {
   // Drop repeated points first: they hide corners from the turn test.
   const clean: Poly = [];
   for (const p of pts) {
@@ -99,7 +99,7 @@ export function fillet(pts: Poly, radius: number, closed = true): Poly {
     while (sweep > Math.PI) sweep -= 2 * Math.PI;
     while (sweep < -Math.PI) sweep += 2 * Math.PI;
     a1 = a0 + sweep;
-    const steps = Math.max(2, Math.ceil(turn / STEP_TURN));
+    const steps = Math.max(2, Math.ceil(turn / step));
     for (let k = 0; k <= steps; k++) {
       const t = a0 + ((a1 - a0) * k) / steps;
       out.push([o[0] + r * Math.cos(t), o[1] + r * Math.sin(t)]);
@@ -300,7 +300,7 @@ export function paintShape(pts: Pt[], radius: number, name: string): Poly {
 
 /** A closed shape from the class data, filleted and checked. */
 export function shape(pts: Pt[], radius: number, name: string): Poly {
-  return check(fillet(dataCurve(pts, 16), radius), name);
+  return check(fillet(dataCurve(pts, 16), radius, true, BUILT_TURN), name);
 }
 
 /** An open line from the class data (a panel joint), smoothed and checked. */
@@ -311,7 +311,7 @@ export function line(pts: Pt[], name: string): Poly {
 /** A rectangle with every corner rounded by r, checked. */
 export function roundRect(x0: number, y0: number, x1: number, y1: number, r: number, name: string): Poly {
   const rr = Math.max(1e-4, Math.min(r, (x1 - x0) / 2, (y1 - y0) / 2));
-  return check(fillet([[x0, y0], [x1, y0], [x1, y1], [x0, y1]], rr), name);
+  return check(fillet([[x0, y0], [x1, y0], [x1, y1], [x0, y1]], rr, true, BUILT_TURN), name);
 }
 
 /**
@@ -326,7 +326,7 @@ export function frontShape(pts: Pt[], halfWidth: (y: number) => number, radius: 
   const placed = dataCurve(past, 16, paint ? 'chordal' : 'uniform').map(([u, y]) => [(u - 0.5) * 2 * halfWidth(y), y] as [number, number]);
   // A paint edge is faired and checked for wobble too.
   if (paint) return paintEdge(fillet(placed, radius), name, ([z, y]) => Math.abs(z) > halfWidth(y) - 0.003);
-  const fine = densify(fillet(placed, radius), 0.02);
+  const fine = densify(fillet(placed, radius, true, BUILT_TURN), 0.02);
   return check(fine.map(([z, y]) => [z, y] as [number, number]), name);
 }
 

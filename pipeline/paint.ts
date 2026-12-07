@@ -395,14 +395,15 @@ export function paint(art: ClassArt, form: Form, livery: Livery): Textures {
     gangway: view?.gangway ? [{ d: onFront(view.gangway, RADIUS.door, 'gangway door') }] : [],
     lines: (view?.lines ?? []).map((p) => ({ d: frontLine(p, 'front joint'), stroke: 0.03 * FRONT_PPM })),
   };
-  // Painted areas on a flat face in colours of their own: a line of the
-  // livery across it, say. A long nose lays its shapes on as decals, all but
-  // the crown of its dome, which they stop short of.
-  const frontPaint: Shape[] = form.front
-    ? livery.dome
-      ? [{ d: fpath([[-2, livery.domeFrom ?? h.roof - 0.12], [2, livery.domeFrom ?? h.roof - 0.12], [2, h.roof + 0.3], [-2, h.roof + 0.3]]), color: livery.dome }]
-      : []
-    : (face?.shapes ?? []).map((sh) => ({ d: onFront(sh.pts, sh.radius ?? RADIUS.livery, 'front shape', true), color: colourOf(livery, sh.color) }));
+  // Painted areas in colours of their own: a line of the livery across a
+  // face, say. A long nose's are laid on as decals too, and this is what shows
+  // where they stop, just short of its sides and of the crown of its dome.
+  const shapes = (form.front ?? face)?.shapes ?? [];
+  const crown = livery.domeFrom ?? h.roof - 0.12;
+  const frontPaint: Shape[] = [
+    ...(form.front && livery.dome ? [{ d: fpath([[-2, crown], [2, crown], [2, h.roof + 0.3], [-2, h.roof + 0.3]]), color: livery.dome }] : []),
+    ...shapes.map((sh) => ({ d: onFront(sh.pts, sh.radius ?? RADIUS.livery, 'front shape', !form.front), color: colourOf(livery, sh.color) })),
+  ];
 
   const s = (shapes: Shape[]) => grey(rasterise(side, shapes, '#000'));
   const f = (shapes: Shape[]) => grey(rasterise(front, shapes, '#000'));

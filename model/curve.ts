@@ -44,8 +44,32 @@ export function curvePath(pts: Pt[], closed: boolean, place: (p: Pt) => string):
 
 /** The open curve through the points as a polyline, `steps` points per segment. */
 export function sample(pts: Pt[], steps = 12): [number, number][] {
+  return polyline(pts, beziers(pts, false), steps);
+}
+
+/** A line that ends less steeply than this ends level. */
+const NEARLY_LEVEL = Math.tan((20 * Math.PI) / 180);
+
+/**
+ * As `sample`, for a line that climbs to a roof. Between two points it's never
+ * higher or lower than both of them: a curve overshoots where a short segment
+ * follows a long one, and there the short one's `chordal`. And if it's nearly
+ * level where it ends, it's level, so that the roof runs on from it.
+ */
+export function climb(pts: Pt[], steps = 12): [number, number][] {
+  const short = beziers(pts, false, 'chordal');
+  const curve = beziers(pts, false).map(([p1, c1, c2, p2], i, all): Bezier => {
+    const [lo, hi] = [Math.min(p1[1], p2[1]), Math.max(p1[1], p2[1])];
+    const within = (c: Pt, d: Pt): Pt => (c[1] >= lo && c[1] <= hi ? c : [d[0], Math.min(hi, Math.max(lo, d[1]))]);
+    const ends = i === all.length - 1 && Math.abs(p2[1] - p1[1]) < NEARLY_LEVEL * Math.abs(p2[0] - p1[0]);
+    return [p1, within(c1, short[i][1]), ends ? [p2[0] - (p2[0] - p1[0]) / 3, p2[1]] : within(c2, short[i][2]), p2];
+  });
+  return polyline(pts, curve, steps);
+}
+
+function polyline(pts: Pt[], curve: Bezier[], steps: number): [number, number][] {
   const out: [number, number][] = [[pts[0][0], pts[0][1]]];
-  for (const [p1, c1, c2, p2] of beziers(pts, false)) {
+  for (const [p1, c1, c2, p2] of curve) {
     for (let i = 1; i <= steps; i++) {
       const t = i / steps;
       const u = 1 - t;

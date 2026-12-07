@@ -1,6 +1,6 @@
 import spec458 from '../classes/458/spec.json';
 import type { Livery, Pt, Swoosh } from '../model/types';
-import { frontAt, sample } from '../model/curve';
+import { climb, frontAt } from '../model/curve';
 import { fracOf } from '../model/spec';
 import spec444 from '../classes/444/spec.json';
 import spec450 from '../classes/450/spec.json';
@@ -55,7 +55,7 @@ export function swrDesiro(spec: DesiroSpec): Livery {
   // corner has turned to face sideways: 0.9 of the setback behind the
   // nose's front at each height, as the shell builds it.
   const profile = spec.model.nose.profile as unknown as Pt[];
-  const sampled = sample(profile, 64);
+  const sampled = climb(profile, 64);
   const ys = sampled.map((p) => p[1]);
   const [pLo, pHi] = [Math.min(...ys), Math.max(...ys)];
   const noseFront = (y: number) => frontAt(sampled, Math.min(pHi - 1e-4, Math.max(pLo + 1e-4, y)), profile[profile.length - 1][0]);
