@@ -198,12 +198,12 @@ function sectionCurve(drawn: Pt[], h: Heights): (y: number) => number {
   };
 }
 
-/** Where a nose steps back over a bumper, nearly level and more than 0.17 m deep: the step's foot and top. */
+/** Where a nose steps back over a bumper, nearly level and more than 0.14 m deep: the step's foot and top. */
 function ledgeOf(profile: ClassArt['nose']['profile']): [number, number] | null {
   for (let i = 1; i < profile.length; i++) {
     const [x0, y0] = profile[i - 1];
     const [x1, y1] = profile[i];
-    if (y0 > 0.6 && y1 > y0 && y1 < 1.6 && x1 - x0 > 0.17 && x1 - x0 > 1.9 * (y1 - y0)) return [y0, y1];
+    if (y0 > 0.6 && y1 > y0 && y1 < 1.6 && x1 - x0 > 0.14 && x1 - x0 > 1.9 * (y1 - y0)) return [y0, y1];
   }
   return null;
 }
@@ -618,8 +618,8 @@ function turned({ vertices, quads, tris }: Mesh, car: ShellCar): Mesh {
   };
 }
 
-/** A corner of a car's end: which of the lines out from its middle it's on, how far it may be moved, where it is on the end before that's shaped, and where it ends up. */
-type Corner = { line: number; give: number; y: number; z: number; place: (y: number, z: number) => Vec };
+/** A corner of a car's end: which of the lines out from its middle it's on, how far it may be moved, where it is on the end before that's shaped, where it ends up, and whether it's on the end's edge. */
+type Corner = { line: number; give: number; y: number; z: number; place: (y: number, z: number) => Vec; edge: boolean };
 /** A corner's moved to where the end's cut if that's this close, or this much of the way to the next corner; and one this close is as good as there. */
 const SNAP = { most: 0.002, share: 0.3, touch: 0.0002 };
 
@@ -673,7 +673,12 @@ function levelled({ vertices, quads, tris }: Mesh, corners: Map<number, Corner>,
       if (had !== undefined) return had;
       const v = out.length / 3;
       out.push(0, 0, 0);
-      set(v, between(corners.get(a)!, corners.get(b)!, level));
+      const [p, q] = [corners.get(a)!, corners.get(b)!];
+      const c = between(p, q, level);
+      // An edge up the end's side stays straight: the first row behind it can be very close.
+      const upright = p.edge && q.edge && Math.abs(q.y - p.y) > 3 * Math.abs(q.z - p.z);
+      const straight = [0, 1, 2].map((e) => out[3 * a + e] + ((out[3 * b + e] - out[3 * a + e]) * (c.y - p.y)) / (q.y - p.y)) as Vec;
+      set(v, upright ? { ...c, place: () => straight } : { ...c, edge: p.edge && q.edge });
       cuts.set(k, v);
       return v;
     };
@@ -922,7 +927,7 @@ export function shell(art: ClassArt, form: Form, car: ShellCar, firstWheel: numb
         const p = place(a, b);
         return [car.x0 + p[0], p[1], p[2]];
       };
-      corners.set(v, { line: i, give: Math.min(SNAP.most, SNAP.share * gap), y: yy, z: zz, place: there });
+      corners.set(v, { line: i, give: Math.min(SNAP.most, SNAP.share * gap), y: yy, z: zz, place: there, edge: k === of });
     });
     return out;
   };

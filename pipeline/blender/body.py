@@ -922,22 +922,32 @@ def shading_from(whole, cut, skin):
     mine = number[len(whole.points) :][cut.corner]
     known = (was[of] < 0) & one[mine]
     out[known] = total[mine[known]]
+    deep = {}
     for f in np.unique(of[(was[of] < 0) & ~known]):
         corners = range(cut.start[f], cut.start[f] + cut.count[f])
         points = [Vector(cut.points[cut.corner[c]]) for c in corners]
         middle = sum(points, Vector()) / len(points)
-        facing = (points[1] - points[0]).cross(points[2] - points[0]).normalized()
+        facing = (points[1] - points[0]).cross(points[2] - points[0])
+        _, normal, _, far = skin.find_nearest(middle)
+        if far > 0.03 and facing.dot(normal) < 0.5 * facing.length:
+            deep[f] = corners, np.array(facing)
+            continue
         for c, point in zip(corners, points):
             if known[c]:
                 continue
-            at, normal, under, far = skin.find_nearest(point.lerp(middle, 0.05))
-            # What's well inside it and faces another way has its own.
-            if far > 0.03 and facing.dot(normal) < 0.5:
-                out[c] = facing
-                continue
+            at, normal, under, _ = skin.find_nearest(point.lerp(middle, 0.05))
             ring = range(whole.start[under], whole.start[under] + whole.count[under])
             weights = poly_3d_calc([Vector(whole.points[whole.corner[k]]) for k in ring], point - normal * (point - at).dot(normal))
             out[c] = np.dot(weights, whole.normals[ring.start : ring.stop])
+    # What's well inside it and faces another way is shaded by itself.
+    around = {}
+    for corners, facing in deep.values():
+        for c in corners:
+            around.setdefault(mine[c], []).append(facing)
+    for corners, facing in deep.values():
+        for c in corners:
+            near = np.array(around[mine[c]])
+            out[c] = near[near @ facing > math.cos(CORNER) * np.linalg.norm(near, axis=1) * np.linalg.norm(facing)].sum(0)
     return out / np.maximum(np.linalg.norm(out, axis=1, keepdims=True), 1e-9)
 
 
