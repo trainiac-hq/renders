@@ -927,7 +927,8 @@ def without_slivers(points, three, of):
                 continue
             new = np.array([(d, b, c), (a, d, c)])
             way = np.cross(points[new[:, 1]] - points[new[:, 0]], points[new[:, 2]] - points[new[:, 0]]) @ facing[big]
-            if along(c, d) or frozenset((c, d)) in joined or way.min() <= 0:
+            off = abs((points[d] - points[a]) @ facing[big]) / size[big]
+            if along(c, d) or frozenset((c, d)) in joined or way.min() <= 0 or off > SLIVER:
                 continue
             three[[f, g]], of[small] = new, of[big]
             done |= {f, g}
