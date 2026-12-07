@@ -78,7 +78,8 @@ class Others:
 
     def swap(self, old, new):
         """Puts a part where another was."""
-        self.__init__([new if s.obj is old else s.obj for s in self.shapes])
+        k, s = next(k for k, s in enumerate(self.shapes) if s.obj is old), Shape(new)
+        self.shapes[k], self.lo[k], self.hi[k] = s, s.lo, s.hi
 
 
 def wrong(objects, others):
