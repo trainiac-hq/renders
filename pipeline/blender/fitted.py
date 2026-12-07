@@ -13,10 +13,10 @@ from mathutils.bvhtree import BVHTree
 from shapes import CORNER
 from solid import evened
 
-# How far apart two fitted parts are: too little to see, and more than rounding moves them.
-GAP = 0.0004
+# How far apart two fitted parts are: too little to see, and more than rounding moves them. The others are for trying again.
+GAP, *GAPS = 0.0004, 0.0006, 0.0009, 0.0013, 0.0018
 # What's left of a part that's smaller than this (cubic metres) goes, and what's finer than this of what's left.
-CRUMB, FINE = 3e-8, 0.0004
+CRUMB, FINE = 3e-8, 0.00002
 
 
 class Solid:
@@ -62,7 +62,7 @@ class Solid:
         """Whether the two go into each other."""
         return self.near(other) and bool(self.tree.overlap(other.tree) or other.holds(self.v[0]) or self.holds(other.v[0]))
 
-    def swollen(self, name):
+    def swollen(self, name, gap=GAP):
         """An object to cut others with: this, and a little more all round."""
         a, b, c = self.v[self.t[:, 0]], self.v[self.t[:, 1]], self.v[self.t[:, 2]]
         face = np.cross(b - a, c - a)
@@ -78,7 +78,7 @@ class Solid:
         for k in range(3):
             np.minimum.at(least, self.t[:, k], (out[self.t[:, k]] * face).sum(1))
         me = bpy.data.meshes.new(name)
-        me.from_pydata((self.v + out * (GAP / np.maximum(least, 0.35))[:, None]).tolist(), [], self.t.tolist())
+        me.from_pydata((self.v + out * (gap / np.maximum(least, 0.35))[:, None]).tolist(), [], self.t.tolist())
         for m in self.obj.data.materials:
             me.materials.append(m)
         obj = bpy.data.objects.new(name, me)
@@ -107,23 +107,31 @@ def fit(parts, others):
         return []
     lo, hi = np.min([s.lo for s in mine], axis=0), np.max([s.hi for s in mine], axis=0)
     there = [s for s in solids(o for o in others if _reaches(o, lo, hi)) if s.closed]
-    cutters, hidden = {}, []
-    for k, s in enumerate(mine):
-        if not s.closed:
-            continue
-        against = [t for t in (*there, *mine[:k]) if t.closed and s.meets(t)]
-        for t in against:
-            if t not in cutters:
-                cutters[t] = t.swollen("fitted")
-                bpy.context.scene.collection.objects.link(cutters[t])
-            mod = s.obj.modifiers.new("fitted", "BOOLEAN")
-            mod.operation, mod.object, mod.solver = "DIFFERENCE", cutters[t], "MANIFOLD"
-        if against:
-            hidden.append(s.obj)
-    gone = set(baked(hidden))
-    for obj in (*cutters.values(), *gone):
+    todo = {s: against for k, s in enumerate(mine) if s.closed and (against := [t for t in (*there, *mine[:k]) if t.closed and s.meets(t)])}
+    gone = []
+    for gap in (GAP, *GAPS):
+        cutters = {t: t.swollen("fitted", gap) for t in {t for against in todo.values() for t in against}}
+        for obj in cutters.values():
+            bpy.context.scene.collection.objects.link(obj)
+        cuts = {s: [s.obj.modifiers.new("fitted", "BOOLEAN") for _ in against] for s, against in todo.items()}
+        for s, mods in cuts.items():
+            for mod, t in zip(mods, todo[s]):
+                mod.operation, mod.object, mod.solver = "DIFFERENCE", cutters[t], "MANIFOLD"
+        # What isn't sound is cut again, a hair further off: a cut can leave slivers.
+        done = baked([s.obj for s in todo], None if gap == GAPS[-1] else sound)
+        gone += [obj for obj, left in done.items() if not left]
+        todo = {s: against for s, against in todo.items() if s.obj not in done}
+        for s in todo:
+            for mod in cuts[s]:
+                s.obj.modifiers.remove(mod)
+        for obj in cutters.values():
+            bpy.data.objects.remove(obj, do_unlink=True)
+        if not todo:
+            break
+    kept = [s.obj for s in mine if s.obj not in gone]
+    for obj in gone:
         bpy.data.objects.remove(obj, do_unlink=True)
-    return [s.obj for s in mine if s.obj not in gone]
+    return kept
 
 
 def _reaches(obj, lo, hi):
@@ -134,17 +142,20 @@ def _reaches(obj, lo, hi):
     return bool((box.min(0) <= hi).all() and (box.max(0) >= lo).all())
 
 
-def baked(objects):
-    """Makes what's been done to objects all that they are, without crumbs. Gives back those with nothing left."""
+def baked(objects, good=None):
+    """Makes what's been done to objects all that they are, without crumbs, if that's `good`. Says of which it was, and whether anything's left of each."""
     from body import mended
 
     depsgraph = bpy.context.evaluated_depsgraph_get()
     done = [(obj, bpy.data.meshes.new_from_object(obj.evaluated_get(depsgraph), depsgraph=depsgraph)) for obj in objects]
-    nothing = []
+    out = {}
     for obj, me in done:
-        me = whole(divided(mended(me, FINE))) if len(me.polygons) else me
-        if not len(me.polygons):
-            nothing.append(obj)
+        me = whole(mended(divided(mended(me, FINE)))) if len(me.polygons) else me
+        if good and len(me.polygons) and not good(me):
+            bpy.data.meshes.remove(me)
+            continue
+        out[obj] = bool(len(me.polygons))
+        if not out[obj]:
             continue
         for name in ("custom_normal", "sharp_edge", "sharp_face"):
             if name in me.attributes:
@@ -152,7 +163,23 @@ def baked(objects):
         obj.modifiers.clear()
         obj.data = me
         evened(obj, CORNER)
-    return nothing
+    return out
+
+
+def sound(me):
+    """Whether a mesh of triangles is closed, and doesn't go through itself, to the hundredth of a millimetre."""
+    me.calc_loop_triangles()
+    v, t = np.zeros(len(me.vertices) * 3), np.zeros(len(me.loop_triangles) * 3, np.int64)
+    me.vertices.foreach_get("co", v)
+    me.loop_triangles.foreach_get("vertices", t)
+    _, first, number = np.unique(np.round(v.reshape(-1, 3), 5), axis=0, return_index=True, return_inverse=True)
+    v, t = v.reshape(-1, 3)[first], number.ravel()[t].reshape(-1, 3)
+    t = t[(t[:, 0] != t[:, 1]) & (t[:, 1] != t[:, 2]) & (t[:, 2] != t[:, 0])]
+    edges = np.sort(np.concatenate([t[:, [0, 1]], t[:, [1, 2]], t[:, [2, 0]]]), axis=1)
+    if (np.unique(edges, axis=0, return_counts=True)[1] != 2).any():
+        return False
+    tree, corners = BVHTree.FromPolygons(v.tolist(), t.tolist()), [set(f) for f in t.tolist()]
+    return all(i >= j or corners[i] & corners[j] for i, j in tree.overlap(tree))
 
 
 def divided(me):

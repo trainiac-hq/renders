@@ -914,13 +914,16 @@ def hung_door(k, door, p, cutters):
     glazed = []
     for side in (-1, 1):
         place = surface(side)
+        # The body's cut once, for all of it.
+        room = let_in(slab("room", door["x"] - half, door["x"] + half, door["lo"], door["hi"], r, stand, place, p.rubber, back), cutters)
+        bpy.data.objects.remove(room, do_unlink=True)
         for i, (x0, x1, dirn) in enumerate(spans):
             # Which of the leaf's edges trail (slide away from the opening) and which meet its pair.
             left, right = (trail, meet) if dirn < 0 else (meet, trail) if dirn > 0 else (rubber.get("leading", trail), trail)
-            leaf = let_in(slab(f"leaf{k}{i}", x0 + left, x1 - right, door["lo"], door["hi"], r, stand, place, p.body, back), cutters)
+            leaf = slab(f"leaf{k}{i}", x0 + left, x1 - right, door["lo"], door["hi"], r, stand, place, p.body, back)
             for a, b in ((x0, x0 + left - CLEAR), (x1 - right + CLEAR, x1)):
                 if b > a:
-                    let_in(slab(f"leaf rubber{k}{i}", a, b, door["lo"], door["hi"], min(r, (b - a) / 2), stand - 0.003, place, p.rubber, back), cutters)
+                    slab(f"leaf rubber{k}{i}", a, b, door["lo"], door["hi"], min(r, (b - a) / 2), stand - 0.003, place, p.rubber, back)
             cuts = bpy.data.collections.new(f"leaf cuts{k}{i}")
             bpy.context.scene.collection.children.link(cuts)
             for j, pane in enumerate(FEATURES["panes"]):
@@ -942,7 +945,7 @@ def hung_door(k, door, p, cutters):
                 bar(f"door button face{k}{i}", [place(at, -stand - 0.008 - CLEAR), place(at, -stand - 0.011)], b["r"] * 0.62, p.black, sides=32)
         if pair:
             # The rubber the pair closes on, just inside their faces.
-            let_in(slab(f"leaf seal{k}", door["x"] - LEAF_GAP / 2 + CLEAR, door["x"] + LEAF_GAP / 2 - CLEAR, door["lo"] + 0.004, door["hi"] - 0.004, 0.002, stand - 0.012, place, p.rubber, back), cutters)
+            slab(f"leaf seal{k}", door["x"] - LEAF_GAP / 2 + CLEAR, door["x"] + LEAF_GAP / 2 - CLEAR, door["lo"] + 0.004, door["hi"] - 0.004, 0.002, stand - 0.012, place, p.rubber, back)
     fitted.baked(glazed)
 
 
