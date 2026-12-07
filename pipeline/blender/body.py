@@ -22,8 +22,8 @@ from mathutils.bvhtree import BVHTree
 from mathutils.interpolate import poly_3d_calc
 
 from common import FEATURES, H, NOSE_AT, SCENE, SRC, half_width, leaf_width, leant, nose_x, nose_x_clamped, report, side_z
-from shapes import CLEAR, bar, bent, caster, first_x, made, moved, oblong, plate, ring, spaced, tightest
-from solid import weld
+from shapes import CLEAR, bar, bent, caster, first_x, lofted, made, moved, oblong, plate, ring, shrunk, spaced, tightest, width_at
+from solid import fit, weld
 
 GASKET = FEATURES["glazing"] == "gasket"
 # How far the glass sits below the body's surface.
@@ -566,21 +566,26 @@ def rails(name, x, lo, hi, half, out, deep, material):
             weld(name, [bar("rail", up(lo, hi), (half, thick), material, across=(1, 0, 0), domed=True), *posts])
 
 
-def out_at(x, y, side):
-    """How far out from the centre line the skin of the car at x is, on one side."""
-    hit = skin(car_of(x)).ray_cast(Vector((x, side * 4, y)), Vector((0, -side, 0)))[0]
+def out_at(x, y, side, cut=False):
+    """How far out from the centre line the skin of the car at x is, on one side: before anything was cut out of it, or after."""
+    hit = skin(car_of(x), cut).ray_cast(Vector((x, side * 4, y)), Vector((0, -side, 0)))[0]
     return side_z(x, y) if hit is None else abs(hit.y)
 
 
-def on_skin(side):
+def on_skin(side, cut=False):
     """Places [x, y] on a side as it's built, `t` metres in from it."""
-    return lambda p, t: Vector((p[0], side * (out_at(p[0], p[1], side) - t), p[1]))
+    return lambda p, t: Vector((p[0], side * (out_at(p[0], p[1], side, cut) - t), p[1]))
 
 
-def side_plate(name, xs, ys, side, out, material, inset=0.0, on=0.0, ease=0.0):
+def side_plate(name, xs, ys, side, out, material, inset=0.0, on=0.0, ease=0.0, cut=False):
     """A plate on the train's side, following it up and, on a nose's flank, along: its face `out` from the side, and its back on it, or `on` another that's on it already."""
-    place = on_side(side, inset) if inset else on_skin(side)
-    return plate(name, oblong(*xs, *ys, across=max(2, round((xs[1] - xs[0]) / 0.2))), place, -out, -on - CLEAR, material, ease)
+    place = on_side(side, inset) if inset else on_skin(side, cut)
+    grid = oblong(*xs, *ys, across=max(2, round((xs[1] - xs[0]) / 0.12)))
+    # It's clear of the ridges where the skin turns between its points.
+    rows = [[(q, abs(place(q, 0).y)) for q in row] for row in grid(0.0)]
+    ends = [pair for row in rows for pair in zip(row, row[1:])] + [pair for a, b in zip(rows, rows[1:]) for pair in (*zip(a, b), *zip(a, b[1:]))]
+    on += max(0.0, *(abs(place(((p[0] + q[0]) / 2, (p[1] + q[1]) / 2), 0).y) - (a + b) / 2 for (p, a), (q, b) in ends))
+    return plate(name, grid, place, -on - out, -on - CLEAR, material, ease)
 
 
 def car_of(x):
@@ -729,28 +734,31 @@ def doors(p, cuts):
                 cutter_rows(f"split{k}", split, on_side(side, door["recess"]), 0.014, p.rubber, p.rubber, cuts[car], PITCH)
 
 
-# How thick a label on the side is, and a button.
+# How thick a label on the side is, and a button; and a lamp's surround, how far that shows round its lens, and the lens.
 THICK = {"label": 0.0015, "button": 0.009}
+LAMP_SURROUND, LAMP_EDGE, LAMP_LENS = 0.006, 0.012, 0.005
 
 
 def side_fittings(p):
-    """The small things on the sides: lamps, labels and buttons. One that's over another lies on it."""
+    """The small things on the sides: lamps, labels and buttons. One that's over another lies on it, and one that's in a window on its glass."""
     lying = []
     for k, f in enumerate(FEATURES.get("fittings", [])):
         xs, ys = (f["x"] - f["w"] / 2, f["x"] + f["w"] / 2), (f["y"] - f["h"] / 2, f["y"] + f["h"] / 2)
-        on = max((out for a, b, out in lying if xs[0] < a[1] and xs[1] > a[0] and ys[0] < b[1] and ys[1] > b[0]), default=0.0)
+        on = max((top for a, b, top in lying if xs[0] < a[1] and xs[1] > a[0] and ys[0] < b[1] and ys[1] > b[0]), default=0.0)
+        pane = next((bounds(q) for q in FEATURES["panes"] if holds(q, [(f["x"], f["y"])])), None)
+        if pane:
+            xs, ys = (max(xs[0], pane[0] + 0.001), min(xs[1], pane[1] - 0.001)), (max(ys[0], pane[2] + 0.001), min(ys[1], pane[3] - 0.001))
+        lies = dict(cut=True) if pane else dict(inset=f["inset"])
         if f["kind"] == "lamp":
-            # A lens on a dark surround.
-            edge = 0.012
+            wide = [(a - LAMP_EDGE, b + LAMP_EDGE) for a, b in (xs, ys)]
             for side in (-1, 1):
-                side_plate(f"side lamp{k}", (xs[0] - edge, xs[1] + edge), (ys[0] - edge, ys[1] + edge), side, on + 0.006, p.black, f["inset"], on)
-                side_plate(f"side lamp lens{k}", xs, ys, side, on + 0.011, p.lamp_of(f["color"]), f["inset"], on + 0.006, ease=0.003)
-            lying.append(((xs[0] - edge, xs[1] + edge), (ys[0] - edge, ys[1] + edge), on + 0.011))
+                side_plate(f"side lamp{k}", *wide, side, LAMP_SURROUND, p.black, on=on, **lies)
+                side_plate(f"side lamp lens{k}", xs, ys, side, LAMP_LENS, p.lamp_of(f["color"]), on=on + LAMP_SURROUND, ease=0.003, **lies)
+            lying.append((*wide, on + LAMP_SURROUND + LAMP_LENS))
             continue
-        out = on + THICK[f["kind"]]
         for side in (-1, 1):
-            side_plate(f"{f['kind']}{k}", xs, ys, side, out, p.named(f"paint:{f['color']}"), f["inset"], on)
-        lying.append((xs, ys, out))
+            side_plate(f"{f['kind']}{k}", xs, ys, side, THICK[f["kind"]], p.named(f"paint:{f['color']}"), on=on, **lies)
+        lying.append((xs, ys, on + THICK[f["kind"]]))
 
 
 # Each car's shell as it was before anything was cut out of it, for laying things on.
@@ -1106,25 +1114,8 @@ def front_details(face, p, collection):
 
     if face["gangway"] and face["gangwayFrame"]:
         gangway_box(face["gangway"], face["gangwayFrame"], p)
-    # The gangway door: its edge as a gap, the rubber surround standing
-    # proud round it, hinges down one side, a handle.
     elif face["gangway"]:
-        door = face["gangway"]
-        groove("gangway door", door, on_front, 0.012, 0.02, p.rubber, collection)
-        if face.get("gangwayMount", "surround") == "surround":
-            surround = ring_solid("gangway surround", offset(door, 0.2), offset(door, 0.012), on_front, -0.07, 0.02, p.studded)
-            bevel = surround.modifiers.new("bevel", "BEVEL")
-            bevel.width = 0.02
-            bevel.segments = 3
-            bevel.limit_method = "ANGLE"
-        z0, z1, y0, y1 = bounds(door)
-        for y in (y0 + 0.35, y1 - 0.35):
-            s = nose_x_clamped(y, z0 + 0.03)
-            box("hinge", s - 0.02, s + 0.01, z0 + 0.005, z0 + 0.06, y - 0.06, y + 0.06, p.metal, bevel=0.008)
-        hy = (y0 + y1) / 2 - 0.15
-        s = nose_x_clamped(hy, z1 - 0.07)
-        cylinder("handle", (s - 0.035, z1 - 0.07, hy - 0.09), (s - 0.035, z1 - 0.07, hy + 0.09), 0.012, p.metal)
-        cylinder("handle stem", (s - 0.035, z1 - 0.07, hy), (s + 0.005, z1 - 0.07, hy), 0.008, p.metal)
+        gangway_door(face["gangway"], face.get("gangwayMount", "surround") == "surround", p, collection)
 
 
 def front_fittings(face, p):
@@ -1328,50 +1319,94 @@ def clip_below(outline, top):
     return out
 
 
+# A gangway that stands out: how thick its frame is and how round its edge, the gap round its door, how thick the door is and how far in it is unless the class says, how deep its panels' joints are, and how deep the bellows' folds.
+FRAME_THICK, FRAME_EDGE, DOOR_GAP, DOOR_THICK, DOOR_IN, DOOR_JOINT, FOLD = 0.12, 0.02, 0.008, 0.04, 0.015, 0.008, 0.03
+
+
 def gangway_box(door, frame, p):
-    """A gangway standing out ahead of the face: the dark frame round the
-    door at the front, grey bellows behind it back to the face, the door
-    flush in the frame with its seams, hinges and handle."""
-    outline = resample_even(frame["outline"], 0.01)
-    rake = frame.get("rake") or 0.0
-    before = set(bpy.data.objects)
-    if rake:
-        # Leaning back with a raked face: built upright from its foot, then sheared.
-        foot = min(y for _, y in outline)
-        face_x = min(nose_x_clamped(y, z) for z, y in outline if y < foot + 0.05)
-    else:
-        face_x = min(nose_x_clamped(y, z) for z, y in outline)
-    front = face_x - frame["depth"]
-    # Bellows: folds of rubber from the face forward to the frame; an upright
-    # one before a raked face carries on back to where the face meets its top.
-    back = face_x if rake else max(nose_x_clamped(y, z) for z, y in outline if y < H["roof"] - 0.3)
-    inner = offset(outline, -0.035)
-    bellows = p.rubbery(frame["bellows"]) if frame.get("bellows") else p.bellows
-    prism("gangway bellows", inner, front + 0.1, back + 0.08, bellows)
-    folds = max(3, int((back - front - 0.1) / 0.06))
-    for i in range(folds):
-        x = front + 0.1 + (back - front - 0.1) * (i + 0.5) / folds
-        prism("gangway fold", offset(outline, -0.015), x - 0.012, x + 0.012, bellows, bevel=0.006)
-    frame_material = p.rubbery(frame["color"]) if frame.get("color") else p.studded
-    prism("gangway frame", outline, front, front + 0.12, frame_material, bevel=0.02)
-    # The door, a few millimetres proud of the frame, its edge a dark gap.
-    prism("gangway door gap", offset(door, 0.012), front - 0.002, front + 0.05, p.rubber)
-    prism("gangway door", door, front - 0.008, front + 0.05, p.gangway_door)
-    if frame.get("lower"):
-        # Its lower part in another colour, a skin of paint over the door.
-        below = clip_below(door, frame["lower"]["to"])
-        if len(below) >= 3:
-            prism("gangway door lower", below, front - 0.0088, front - 0.0078, p.named(f"paint:{frame['lower']['color']}"))
+    """A gangway standing out ahead of the face: bellows from the face forward to a dark frame, and the door set in that."""
+    # Their points are near enough that each side's answer to the other's.
+    outline, door = spaced(frame["outline"], 0.02), spaced(door, 0.02)
     z0, z1, y0, y1 = bounds(door)
-    for f in frame["seams"]:
-        z = z0 + (z1 - z0) * f
-        box("gangway seam", front - 0.0095, front - 0.007, z - 0.004, z + 0.004, y0 + 0.04, y1 - 0.04, p.seam, bevel=0.001)
+    rake, foot = frame.get("rake") or 0.0, min(y for _, y in outline)
+    # Upright, or leaning back with a raked face.
+    flat = lambda line, x: [Vector((x + rake * (y - foot), z, y)) for z, y in line]
+    front = min(face_x(*q) for q in outline if not rake or q[1] < foot + 0.05) - frame["depth"]
+    room = min(face_x(z, y) - rake * (y - foot) for z in (z0, 0.0, z1) for y in np.linspace(y0, y1, 9)) - front
+    inset = min(frame.get("door") or DOOR_IN, room - DOOR_THICK - 0.04)
+    leaf, floor = front + inset, front + inset + DOOR_THICK
+    thick = min(FRAME_THICK, frame["depth"] - 0.03)
+
+    # The frame, its front edge rounded, and behind it what the door shuts against.
+    eased = min(FRAME_EDGE, 0.7 * tightest(outline))
+    edge = [(eased * (1 - math.cos(a)), eased * (1 - math.sin(a))) for a in (math.radians(15 * k) for k in range(7))]
+    material = p.rubbery(frame["color"]) if frame.get("color") else p.studded
+    block = lofted("frame", [flat(outline, front + thick), *(flat(moved(outline, -d), front + x) for d, x in edge)], material)
+    if floor + 0.02 > front + thick:
+        block = weld("frame", [block, lofted("tunnel", [flat(moved(door, 0.02), x) for x in (front + thick - 0.01, floor + 0.02)], material)])
+    doorway = lofted("doorway", [flat(moved(door, DOOR_GAP), x) for x in (front - 0.05, floor)], p.rubber)
+    block = fit(block, doorway)
+    block.name = "gangway frame"
+
+    # The door, with the joints between its panels cut in it.
+    joints = [z0 + (z1 - z0) * f for f in frame["seams"]]
+    joints = [lofted("joint", [flat([(z - 0.004, y0 + 0.04), (z + 0.004, y0 + 0.04), (z + 0.004, y1 - 0.04), (z - 0.004, y1 - 0.04)], x) for x in (leaf - 0.02, leaf + DOOR_JOINT)], p.seam) for z in joints]
+    panel = fit(lofted("gangway door", [flat(door, leaf), flat(door, floor - CLEAR)], p.gangway_door), *joints)
+    if frame.get("lower"):
+        painted_below(panel.data, frame["lower"]["to"], p.gangway_door, p.named(f"paint:{frame['lower']['color']}"))
+    for obj in (doorway, *joints):
+        bpy.data.objects.remove(obj, do_unlink=True)
     for y in (y0 + 0.35, y1 - 0.35):
-        box("hinge", front - 0.03, front, z0 + 0.005, z0 + 0.06, y - 0.06, y + 0.06, p.metal, bevel=0.008)
-    if rake:
-        for obj in set(bpy.data.objects) - before:
-            for v in obj.data.vertices:
-                v.co.x += rake * (v.co.z + obj.location.z - foot)
+        z = max(width_at(door, y + dy)[0] for dy in (-0.06, 0.06)) + 0.005
+        hinge = lofted("hinge", [flat([(z, y - 0.06), (z + 0.055, y - 0.06), (z + 0.055, y + 0.06), (z, y + 0.06)], x) for x in (leaf - 0.03, leaf - CLEAR)], p.metal)
+        hinge["one side"] = True
+
+    # Folds of rubber from the frame back to the face, where that is all the way round: an upright one before a raked face goes on back to where the face meets its top.
+    back = max(face_x(*q) for q in outline if q[1] < H["roof"] - 0.3)
+    folds = 2 * max(3, round((back - front - thick) / 0.07))
+    loops = []
+    for k in range(folds + 1):
+        line = shrunk(outline, 0.015 if k % 2 else 0.015 + FOLD)
+        loops.append([a.lerp(b, k / folds) for a, b in zip(flat(line, front + thick + CLEAR), _on_the_face(line, back, rake, foot))])
+    line = shrunk(outline, 0.027 + FOLD)
+    loops += [_on_the_face(line, back, rake, foot), flat(line, front + thick + CLEAR)]
+    ring("gangway bellows", loops, p.rubbery(frame["bellows"]) if frame.get("bellows") else p.bellows)
+
+
+def _on_the_face(line, back, rake, foot):
+    """Where a line of [z, y] meets the face, no further back than `back`, or than that leant back."""
+    return [Vector((min(face_x(z, y), back + rake * (y - foot)) - CLEAR, z, y)) for z, y in line]
+
+
+def painted_below(me, height, over, under):
+    """Paints what of a mesh is below a height in another material, with a clean edge between the two."""
+    bm = bmesh.new()
+    bm.from_mesh(me)
+    bmesh.ops.bisect_plane(bm, geom=[*bm.verts, *bm.edges, *bm.faces], plane_co=(0, 0, height), plane_no=(0, 0, 1))
+    me.materials.append(under)
+    own = me.materials.find(over.name)
+    for face in bm.faces:
+        if face.material_index == own and face.calc_center_median().z < height:
+            face.material_index = len(me.materials) - 1
+    bm.to_mesh(me)
+    bm.free()
+
+
+def gangway_door(door, surround, p, collection):
+    """A gangway door in the face: its edge a gap, the rubber that stands out round it, hinges down one side and a handle."""
+    groove("gangway door", door, on_front, 0.012, 0.02, p.rubber, collection)
+    if surround:
+        turns = [math.radians(15 * k) for k in range(7)]
+        profile = [(0.2, -CLEAR), *((0.2 - 0.02 * (1 - math.cos(a)), -0.05 - 0.02 * math.sin(a)) for a in turns), *((0.012 + 0.02 * (1 - math.cos(a)), -0.05 - 0.02 * math.sin(a)) for a in reversed(turns)), (0.012, -CLEAR)]
+        line = spaced(door, 0.02)
+        ring("gangway surround", [[on_face(q, t) for q in moved(line, d)] for d, t in profile], p.studded)
+    z0, z1, y0, y1 = bounds(door)
+    parts = [plate("hinge", oblong(z0 + 0.005, z0 + 0.06, y - 0.06, y + 0.06), on_face, -0.02, -CLEAR, p.metal, ease=0.004) for y in (y0 + 0.35, y1 - 0.35)]
+    z, y = z1 - 0.07, (y0 + y1) / 2 - 0.15
+    foot = lambda v: on_face((v.y, v.z), -CLEAR)
+    parts.append(bar("handle", bent([on_face((z, y + dy), t) for dy, t in ((-0.09, 0), (-0.09, -0.035), (0.09, -0.035), (0.09, 0))], 0.025), 0.01, p.metal, sides=20, start=foot, end=foot))
+    for obj in parts:
+        obj["one side"] = True
 
 
 def surface_slope(y, z, e=0.01):

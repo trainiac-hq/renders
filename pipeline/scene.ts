@@ -120,7 +120,7 @@ export type Features = {
     /** A gangway standing out ahead of the face: its frame's outline ([z, y]) and how far forward it comes. */
     recesses: { outline: [number, number][]; depth: number }[];
     grilles: [number, number][][];
-    gangwayFrame: { outline: [number, number][]; depth: number; seams: number[]; color: string | null; lower?: { to: number; color: string }; bellows?: string; rake?: number } | null;
+    gangwayFrame: { outline: [number, number][]; depth: number; seams: number[]; color: string | null; lower?: { to: number; color: string }; bellows?: string; rake?: number; door?: number } | null;
     /** A unit number on the front: its text, where its middle is ([z, y]), its height. */
     number: { text: string; at: [number, number]; height: number; color?: string; both?: boolean; weight?: 'regular' | 'light' } | null;
     /** The lamps in each housing, fitted inside it. */
@@ -331,7 +331,7 @@ function features(art: ClassArt, form: Form, livery: Livery): Features {
       grilles: (face?.grilles ?? []).map((g) => frontShape(g, faceWidth, RADIUS.fitting, 'face grille')),
       recesses: (face?.recesses ?? []).map((r) => ({ outline: frontShape(r.outline, faceWidth, RADIUS.door, 'front recess'), depth: r.depth })),
       gangwayFrame: face?.gangwayFrame
-        ? { outline: frontShape(face.gangwayFrame.outline, faceWidth, RADIUS.door, 'gangway frame'), depth: face.gangwayFrame.depth, seams: face.gangwayFrame.seams ?? [], color: face.gangwayFrame.color ?? null, ...(face.gangwayFrame.lower ? { lower: face.gangwayFrame.lower } : {}), ...(face.gangwayFrame.bellows ? { bellows: face.gangwayFrame.bellows } : {}), ...(face.gangwayFrame.rake ? { rake: face.gangwayFrame.rake } : {}) }
+        ? { outline: frontShape(face.gangwayFrame.outline, faceWidth, RADIUS.door, 'gangway frame'), depth: face.gangwayFrame.depth, seams: face.gangwayFrame.seams ?? [], color: face.gangwayFrame.color ?? null, ...(face.gangwayFrame.lower ? { lower: face.gangwayFrame.lower } : {}), ...(face.gangwayFrame.bellows ? { bellows: face.gangwayFrame.bellows } : {}), ...(face.gangwayFrame.rake ? { rake: face.gangwayFrame.rake } : {}), ...(face.gangwayFrame.door ? { door: face.gangwayFrame.door } : {}) }
         : null,
       wipers: wipers(face ?? form.front, faceWidth),
       laidOn: !face && !!form.front,

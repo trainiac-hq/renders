@@ -136,6 +136,20 @@ def moved(pts, d):
     return out
 
 
+def shrunk(pts, d):
+    """A closed line drawn in towards its middle by `d` at its sides, top and foot: further than `moved` can where its corners are tight."""
+    xs, ys = [q[0] for q in pts], [q[1] for q in pts]
+    cx, cy, w, h = (min(xs) + max(xs)) / 2, (min(ys) + max(ys)) / 2, (max(xs) - min(xs)) / 2, (max(ys) - min(ys)) / 2
+    return [(cx + (x - cx) * (1 - d / w), cy + (y - cy) * (1 - d / h)) for x, y in pts]
+
+
+def width_at(pts, y):
+    """Where a closed line is at a height: its furthest to each side."""
+    ends = [(a, b) for a, b in zip(pts, pts[1:] + pts[:1]) if (a[1] <= y) != (b[1] <= y)]
+    xs = [a[0] + (b[0] - a[0]) * (y - a[1]) / (b[1] - a[1]) for a, b in ends]
+    return min(xs), max(xs)
+
+
 # --- Solids ------------------------------------------------------------------------------------
 
 
@@ -195,4 +209,12 @@ def ring(name, loops, material):
     """What goes all the way round something: closed lines of as many points each, joined one to the next and the last to the first."""
     n, m = len(loops[0]), len(loops)
     faces = [(k * n + i, k * n + (i + 1) % n, (k + 1) % m * n + (i + 1) % n, (k + 1) % m * n + i) for k in range(m) for i in range(n)]
+    return made(name, [v for loop in loops for v in loop], faces, [material])
+
+
+def lofted(name, loops, material):
+    """A solid through closed lines of as many points each, one after the other, its two ends filled in."""
+    n, m = len(loops[0]), len(loops)
+    faces = [(k * n + i, k * n + (i + 1) % n, (k + 1) * n + (i + 1) % n, (k + 1) * n + i) for k in range(m - 1) for i in range(n)]
+    faces += [tuple(range(n))[::-1], tuple(range((m - 1) * n, m * n))]
     return made(name, [v for loop in loops for v in loop], faces, [material])
