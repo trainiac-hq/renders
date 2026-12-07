@@ -26,6 +26,11 @@ def made(name, verts, faces, materials, which=None):
         me.polygons.foreach_set("material_index", which)
     bm = bmesh.new()
     bm.from_mesh(me)
+    return _of(name, bm, me)
+
+
+def _of(name, bm, me):
+    """An object of a closed mesh that's still being worked on."""
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
     bm.to_mesh(me)
     bm.free()
@@ -107,6 +112,24 @@ def bent(points, radius, step=15.0):
         n = max(2, math.ceil(math.degrees(turn) / step))
         out += [middle + s.slerp(e, k / n).normalized() * s.length for k in range(n + 1)]
     return out + [pts[-1]]
+
+
+def rounded(pts, radius, step=15.0):
+    """A closed line with each of its corners cut back to an arc, less of one where its sides are short."""
+    pts, out = [Vector(q[:2]) for q in pts], []
+    for a, c, b in zip(pts[-1:] + pts[:-1], pts, pts[1:] + pts[:1]):
+        back, on = a - c, b - c
+        turn = math.pi - back.angle(on, math.pi)
+        d = min(radius * math.tan(turn / 2), back.length * 0.45, on.length * 0.45)
+        if math.degrees(turn) < 3 or d < 1e-5:
+            out.append(tuple(c))
+            continue
+        s, e = c + back.normalized() * d, c + on.normalized() * d
+        middle = c + (back.normalized() + on.normalized()).normalized() * math.hypot(d, d / math.tan(turn / 2))
+        n, first = max(1, math.ceil(math.degrees(turn) / step)), math.atan2(*(s - middle).yx)
+        sweep = (math.atan2(*(e - middle).yx) - first + math.pi) % math.tau - math.pi
+        out += [tuple(middle + Vector((math.cos(a), math.sin(a))) * (s - middle).length) for a in (first + sweep * k / n for k in range(n + 1))]
+    return out
 
 
 def spaced(pts, reach=0.1, off=0.00015, pitch=0.005):
@@ -242,3 +265,57 @@ def lofted(name, loops, material):
     faces = [(k * n + i, k * n + (i + 1) % n, (k + 1) * n + (i + 1) % n, (k + 1) * n + i) for k in range(m - 1) for i in range(n)]
     faces += [tuple(range(n))[::-1], tuple(range((m - 1) * n, m * n))]
     return made(name, [v for loop in loops for v in loop], faces, [material])
+
+
+def block(name, x0, x1, y0, y1, z0, z1, material, ease=0.012):
+    """A box with rounded edges."""
+    (x0, x1), (y0, y1), (z0, z1) = sorted((x0, x1)), sorted((y0, y1)), sorted((z0, z1))
+    bm = bmesh.new()
+    bmesh.ops.create_cube(bm, size=1)
+    for v in bm.verts:
+        v.co = (x0 + (v.co.x + 0.5) * (x1 - x0), y0 + (v.co.y + 0.5) * (y1 - y0), z0 + (v.co.z + 0.5) * (z1 - z0))
+    return _eased(name, bm, min(ease, (x1 - x0) / 2.1, (y1 - y0) / 2.1, (z1 - z0) / 2.1), material)
+
+
+def _eased(name, bm, by, material):
+    """An object of a closed mesh with its edges rounded: in steps small enough to be round."""
+    edges = [e for e in bm.edges if e.is_manifold and e.calc_face_angle() > math.radians(35)]
+    if by > 0.002 and edges:
+        bmesh.ops.bevel(bm, geom=edges, offset=by, offset_type="OFFSET", segments=5, profile=0.5, affect="EDGES", clamp_overlap=True)
+        bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=2e-5)
+    me = bpy.data.meshes.new(name)
+    me.materials.append(material)
+    return _of(name, bm, me)
+
+
+def carried(name, loops, material, ease=0.0):
+    """A solid between two closed lines of as many points each, its edges rounded."""
+    n, bm = len(loops[0]), bmesh.new()
+    near, far = ([bm.verts.new(v) for v in loop] for loop in loops)
+    for f in (near[::-1], far, *((near[i], near[(i + 1) % n], far[(i + 1) % n], far[i]) for i in range(n))):
+        bm.faces.new(f)
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    return _eased(name, bm, ease, material)
+
+
+def stretched(name, points, material, ease=0.0):
+    """The solid stretched round some points, its edges rounded."""
+    bm = bmesh.new()
+    for q in points:
+        bm.verts.new(q)
+    got = bmesh.ops.convex_hull(bm, input=bm.verts)
+    bmesh.ops.delete(bm, geom=[v for v in got["geom_interior"] if isinstance(v, bmesh.types.BMVert)], context="VERTS")
+    bmesh.ops.dissolve_limit(bm, angle_limit=math.radians(0.5), verts=bm.verts, edges=bm.edges)
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    return _eased(name, bm, ease, material)
+
+
+def rounded_bar(name, start, end, radius, material, ease=0.0, sides=48):
+    """A round bar between two places, the edges of its ends rounded."""
+    start, end = Vector(start), Vector(end)
+    way = (end - start).normalized()
+    across = way.orthogonal().normalized()
+    up, turns = way.cross(across), [math.radians(15 * k) for k in range(7)] if ease else [0.0]
+    stops = [(start + way * ease * (1 - math.sin(a)), radius - ease * (1 - math.cos(a))) for a in reversed(turns)] + [(end - way * ease * (1 - math.sin(a)), radius - ease * (1 - math.cos(a))) for a in turns]
+    loops = [[at + (across * math.cos(a) + up * math.sin(a)) * r for a in (math.tau * i / sides for i in range(sides))] for at, r in stops]
+    return lofted(name, loops, material)

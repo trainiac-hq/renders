@@ -5,14 +5,15 @@ cab's face."""
 import functools
 import math
 
-import bmesh
 import bpy
 from mathutils import Vector
 
-from body import box, car_of, cylinder, link, mesh_from, rows_of, skin
-from gear import rounded as corners
+import fitted
+from body import cut_out, link, mesh_from, on_skin, rows_of
 from common import FEATURES, H, SCENE, nose_x_clamped, report
 from materials import emissive
+from shapes import CLEAR, bar, bent, block, carried, plate, rounded as rounded_line, rounded_bar, stretched
+from solid import weld
 
 
 def material(p, colour):
@@ -30,124 +31,54 @@ def lit():
     return emissive("lit strip", (0.93, 0.96, 1.0, 1), 1.1)
 
 
-def rod(name, points, radius, mat):
-    """A pipe along points, its bends rounded."""
-    out = []
-    pts = [Vector(q) for q in points]
-    for i, c in enumerate(pts):
-        if i in (0, len(pts) - 1):
-            out.append(c)
-            continue
-        a, b = pts[i - 1] - c, pts[i + 1] - c
-        d = min(radius * 2.5, a.length / 2.2, b.length / 2.2)
-        s, e = c + a.normalized() * d, c + b.normalized() * d
-        for k in range(7):
-            t = k / 6
-            out.append(s * (1 - t) ** 2 + c * 2 * t * (1 - t) + e * t * t)
-    curve = bpy.data.curves.new(name, "CURVE")
-    curve.dimensions = "3D"
-    curve.bevel_depth = radius
-    curve.bevel_resolution = 4
-    curve.use_fill_caps = True
-    spline = curve.splines.new("POLY")
-    spline.points.add(len(out) - 1)
-    for sp, v in zip(spline.points, out):
-        sp.co = (v.x, v.y, v.z, 1)
-    curve.materials.append(mat)
-    return link(bpy.data.objects.new(name, curve))
-
-
-def solid(name, pts, axis, a, b, mat, radius=0.0, bevel=0.0):
+def prism(name, pts, axis, a, b, mat, radius=0.0, ease=0.0):
     """An outline carried along one axis (model/types.ts Part, `prism`), its axes the class data's own: x, y up, z across."""
-    line = [(q.x, q.y) for q in corners(pts, radius)] if radius else [tuple(q) for q in pts]
-    at = {"x": lambda q, t: Vector((t, q[0], q[1])), "y": lambda q, t: Vector((q[0], q[1], t)), "z": lambda q, t: Vector((q[0], t, q[1]))}[axis]
-    n = len(line)
-    verts = [at(q, t) for t in (a, b) for q in line]
-    faces = [tuple(range(n))[::-1], tuple(range(n, 2 * n))] + [(i, (i + 1) % n, n + (i + 1) % n, n + i) for i in range(n)]
-    obj = link(mesh_from(name, verts, faces, [mat]))
-    obj.data.set_sharp_from_angle(angle=math.radians(35))
-    if bevel:
-        mod = obj.modifiers.new("bevel", "BEVEL")
-        mod.width, mod.segments, mod.limit_method, mod.angle_limit, mod.harden_normals = bevel, 2, "ANGLE", math.radians(35), True
-    return obj
+    line = rounded_line(pts, radius) if radius else [tuple(q) for q in pts]
+    at = {"x": lambda q, t: (t, q[0], q[1]), "y": lambda q, t: (q[0], q[1], t), "z": lambda q, t: (q[0], t, q[1])}[axis]
+    return carried(name, [[at(q, t) for q in line] for t in (a, b)], mat, ease)
 
 
-def stretched(name, pts, mat, bevel=0.0):
-    """The solid stretched round some points (model/types.ts Part, `hull`)."""
-    bm = bmesh.new()
-    for q in pts:
-        bm.verts.new(q)
-    got = bmesh.ops.convex_hull(bm, input=bm.verts)
-    inside = {v for v in got["geom_interior"] if isinstance(v, bmesh.types.BMVert)}
-    bmesh.ops.delete(bm, geom=list(inside), context="VERTS")
-    bmesh.ops.dissolve_limit(bm, angle_limit=math.radians(0.5), verts=bm.verts, edges=bm.edges)
-    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
-    me = bpy.data.meshes.new(name)
-    bm.to_mesh(me)
-    bm.free()
-    me.materials.append(mat)
-    obj = link(bpy.data.objects.new(name, me))
-    if bevel:
-        mod = obj.modifiers.new("bevel", "BEVEL")
-        mod.width, mod.segments, mod.limit_method, mod.angle_limit, mod.harden_normals = bevel, 2, "ANGLE", math.radians(20), True
-    return obj
-
-
-def sheet(name, pts, side, out, mat, radius=0.0, columns=14, deep=0.02):
+def sheet(name, pts, side, out, mat, radius=0.0, columns=14):
     """A panel lying on the car's skin (model/types.ts Part, `sheet`), in rows up it, each from edge to edge."""
-    line = [(q.x, q.y) for q in corners(pts, radius)] if radius else [tuple(q) for q in pts]
-    rows = rows_of(line)
-    tree = skin(car_of(sum(x for x, _ in line) / len(line)))
-
-    def lay(x, y, t):
-        hit, normal, _, _ = tree.ray_cast(Vector((x, side * 3, y)), Vector((0, -side, 0)))
-        if hit is None:
-            raise ValueError(f"{name}: there's no skin to lie on at {x:.3f} m back, {y:.3f} m up")
-        return hit + normal * t
-
-    verts = [lay(a + (b - a) * k / columns, y, out) for a, b, y in rows for k in range(columns + 1)]
-    w = columns + 1
-    faces = [(i * w + k, i * w + k + 1, (i + 1) * w + k + 1, (i + 1) * w + k) for i in range(len(rows) - 1) for k in range(columns)]
-    ring = list(range(w)) + [i * w + columns for i in range(1, len(rows))] + [(len(rows) - 1) * w + k for k in reversed(range(columns))] + [i * w for i in reversed(range(1, len(rows) - 1))]
-    foot = len(verts)
-    verts += [verts[i] - Vector((0, side * deep, 0)) for i in ring]
-    n = len(ring)
-    faces += [(ring[j], ring[(j + 1) % n], foot + (j + 1) % n, foot + j) for j in range(n)]
-    obj = link(mesh_from(name, verts, faces, [mat]))
-    obj.data.set_sharp_from_angle(angle=math.radians(35))
-    return obj
+    line = rounded_line(pts, radius) if radius else [tuple(q) for q in pts]
+    rows = [[(a + (b - a) * k / columns, y) for k in range(columns + 1)] for a, b, y in rows_of(line, 0.04)]
+    return plate(name, lambda _: rows, on_skin(side), -out, -CLEAR, mat)
 
 
 def fittings(p):
+    """The fittings of a class's own. Gives them back."""
+    made = []
     for k, part in enumerate(SCENE.get("parts") or []):
-        mat = material(p, part["color"])
+        mat, name = material(p, part["color"]), f"part{k}"
         want = part.get("sides", "both")
         # The near side, the one the hero view sees, is negative across.
-        signs = {"both": (-1, 1), "near": (-1,), "far": (1,), "across": (0,)}[want]
-        for s in signs:
+        for s in {"both": (-1, 1), "near": (-1,), "far": (1,), "across": (0,)}[want]:
+            g = s or 1
             if "box" in part:
                 x0, x1, y0, y1, z0, z1 = part["box"]
-                lo, hi = (-z1, z1) if s == 0 else sorted((s * z0, s * z1))
-                box(f"part{k}", x0, x1, lo, hi, y0, y1, mat, bevel=part.get("bevel", 0.012))
+                obj = block(name, x0, x1, *((-z1, z1) if s == 0 else (s * z0, s * z1)), y0, y1, mat, part.get("bevel", 0.012))
             elif "hull" in part:
-                stretched(f"part{k}", [(x, (s or 1) * z, y) for x, y, z in part["hull"]], mat, part.get("bevel", 0.0))
+                obj = stretched(name, [(x, g * z, y) for x, y, z in part["hull"]], mat, part.get("bevel", 0.0))
             elif "prism" in part:
                 # Mirrored across where it's on the far side: in its outline, or in its ends when it runs across.
-                g = s or 1
                 axis, lo, hi = part["axis"], part["from"], part["to"]
                 flat = {"x": lambda q: (g * q[0], q[1]), "y": lambda q: (q[0], g * q[1]), "z": lambda q: (q[0], q[1])}[axis]
-                ends = (lo, hi) if axis != "z" else sorted((g * lo, g * hi))
-                solid(f"part{k}", [flat(q) for q in part["prism"]], axis, *ends, mat, part.get("radius", 0.0), part.get("bevel", 0.008))
+                ends = (lo, hi) if axis != "z" else (g * lo, g * hi)
+                obj = prism(name, [flat(q) for q in part["prism"]], axis, *ends, mat, part.get("radius", 0.0), part.get("bevel", 0.008))
             elif "sheet" in part:
-                sheet(f"part{k}", part["sheet"], s, part["out"], mat, part.get("radius", 0.0))
+                obj = sheet(name, part["sheet"], s, part["out"], mat, part.get("radius", 0.0))
             elif "rod" in part:
-                rod(f"part{k}", [(x, (s or 1) * z, y) for x, y, z in part["rod"]], part["r"], mat)
+                r = part["r"]
+                obj = bar(name, bent([(x, g * z, y) for x, y, z in part["rod"]], 2.5 * r), r, mat, sides=20)
             else:
                 x, y, z = part["disc"]
-                z = (s or 1) * z
-                a = Vector((x, z, y))
-                out = Vector((-part["depth"], 0, 0)) if part["faces"] == "front" else Vector((0, math.copysign(part["depth"], z), 0))
-                cylinder(f"part{k}", a, a + out, part["r"], mat, vertices=40)
+                at, deep, r = Vector((x, g * z, y)), part["depth"], part["r"]
+                to = at + (Vector((-deep, 0, 0)) if part["faces"] == "front" else Vector((0, math.copysign(deep, g * z), 0)))
+                obj = rounded_bar(name, at, to, r, mat, min(0.25 * r, 0.012, 0.3 * abs(deep)))
+            if want in ("near", "far"):
+                obj["one side"] = True
+            made.append(obj)
+    return made
 
 
 def even(points, n):
@@ -165,7 +96,7 @@ def even(points, n):
     return out
 
 
-def rounded(points, steps=10):
+def curved(points, steps=10):
     """A line of [x, z] as a smooth curve through its points (Catmull-Rom)."""
     out = [tuple(points[0])]
     n = len(points)
@@ -180,13 +111,14 @@ def rounded(points, steps=10):
 
 def valance(p):
     """The moulding under a cab's face (model/types.ts Face.valance): a solid
-    each side of the coupler, its top sloping in to the face above it."""
-    v = FEATURES["face"].get("valance")
+    each side of the coupler, its top sloping in to the face above it, with
+    the bars across its front. Gives them back."""
+    v, made = FEATURES["face"].get("valance"), []
     if not v:
-        return
+        return made
     mat = material(p, v["color"])
     n = 60
-    plan = even(rounded(v["plan"]), n)
+    plan = even(curved(v["plan"]), n)
     back = plan[-1][0]
     inner = plan[0][1]
     # Where the face is at the valance's top, from the same inner edge round to the same back.
@@ -219,26 +151,27 @@ def valance(p):
         for loop in (loops[0], loops[-1]):
             # Filled as a fan from the corner inside.
             faces += [(loop[n], loop[i], loop[i + 1]) for i in range(n - 1)]
-        obj = mesh_from("valance", verts, faces, [mat])
-        obj.data.set_sharp_from_angle(angle=math.radians(38))
-        link(obj)
+        obj = link(mesh_from("valance", verts, faces, [mat]))
+        pieces = [obj]
         if v.get("outline"):
             front = min(x for x, _ in plan)
-            keep = solid("valance outline", [(s * z, y) for z, y in v["outline"]], "x", front - 0.4, back + 0.4, mat, v.get("radius", 0.0))
-            keep.hide_render = True
-            keep.display_type = "WIRE"
+            keep = prism("valance outline", [(s * z, y) for z, y in v["outline"]], "x", front - 0.4, back + 0.4, mat, v.get("radius", 0.0))
             cut = obj.modifiers.new("outline", "BOOLEAN")
-            cut.operation, cut.object, cut.solver = "INTERSECT", keep, "EXACT"
+            cut.operation, cut.object, cut.solver = "INTERSECT", keep, "MANIFOLD"
+            fitted.baked([obj])
+            bpy.data.objects.remove(keep, do_unlink=True)
         rb = v.get("ribs")
         if rb:
             front = min(x for x, z in plan if rb["inner"] <= z <= rb["outer"])
-            z0, z1 = sorted((s * rb["inner"], s * rb["outer"]))
-            box("anticlimber", front - rb["depth"], front + 0.12, z0, z1, rb["lo"], rb["hi"], mat, bevel=0.008)
+            pieces.append(block("anticlimber", front - rb["depth"], front + 0.12, s * rb["inner"], s * rb["outer"], rb["lo"], rb["hi"], mat, 0.008))
             pitch = (rb["hi"] - rb["lo"]) / rb["count"]
             for i in range(rb["count"]):
                 y = rb["lo"] + pitch * (i + 0.5)
-                box("anticlimber rib", front - rb["depth"] - 0.024, front, z0 + 0.004, z1 - 0.004, y - pitch * 0.24, y + pitch * 0.24, mat, bevel=0.007)
+                pieces.append(block("rib", front - rb["depth"] - 0.024, front, s * (rb["inner"] + 0.004), s * (rb["outer"] - 0.004), y - pitch * 0.24, y + pitch * 0.24, mat, 0.007))
+        made.append(weld("valance", pieces))
+        fitted.baked(made[-1:])
     report("valance", "under the cab", True, f"{lo:.2f}-{hi:.2f} m up, its front at {plan[0][0]:.3f} m and its side back to {back:.2f} m")
+    return made
 
 
 def _at(y):
@@ -250,10 +183,18 @@ def _at(y):
 
 
 def build(p):
-    """Builds the fittings. Returns those that hang below the floor, for the lights (studio.lights)."""
-    before = set(bpy.data.objects)
-    fittings(p)
-    valance(p)
+    """Builds the fittings, each fitted to the rest of the train. Returns those that hang below the floor, for the lights (studio.lights)."""
+    shells = [bpy.data.objects[car["mesh"]] for car in SCENE["cars"]]
+    there = [o for o in bpy.data.objects if o not in shells]
+    made = fitted.fit(valance(p) + fittings(p), there)
+    # The body makes room for what's let into it.
+    for shell, body in zip(shells, fitted.solids(shells)):
+        let_in = [s.swollen(f"let in {s.obj.name}") for s in fitted.solids(made) if s.closed and s.meets(body)]
+        if let_in:
+            cuts = bpy.data.collections.new(f"let into {shell.name}")
+            bpy.context.scene.collection.children.link(cuts)
+            for obj in let_in:
+                cuts.objects.link(obj)
+            cut_out(shell, cuts, p.body)
     bpy.context.view_layer.update()
-    made = [o for o in bpy.data.objects if o not in before]
     return [o for o in made if max((o.matrix_world @ Vector(c)).z for c in o.bound_box) < H["bottom"] + 0.12]

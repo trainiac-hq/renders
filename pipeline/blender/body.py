@@ -20,10 +20,12 @@ import numpy as np
 from mathutils import Vector
 from mathutils.bvhtree import BVHTree
 from mathutils.interpolate import poly_3d_calc
+from mathutils.kdtree import KDTree
 
 import cladding
+import fitted
 from common import FEATURES, H, NOSE_AT, SCENE, SRC, half_width, leaf_width, leant, nose_x, nose_x_clamped, report, side_z
-from shapes import CLEAR, bar, bent, caster, first_x, lofted, made, moved, oblong, plate, ring, shrunk, spaced, tightest, width_at
+from shapes import CLEAR, bar, bent, block, carried, caster, first_x, lofted, made, moved, oblong, plate, ring, shrunk, spaced, tightest, width_at
 from solid import fit, weld
 
 GASKET = FEATURES["glazing"] == "gasket"
@@ -653,7 +655,7 @@ def doors(p, cuts):
                 for side in (-1, 1):
                     cutter_rows(f"rail slot{k}", slot, on_side(side), RAIL_SLOT, p.black, p.black, cuts[car], PITCH)
         if door.get("hung"):
-            hung_door(k, door, p)
+            hung_door(k, door, p, cuts[car])
             continue
         if door.get("set"):
             set_door(k, door, p, cuts[car])
@@ -729,43 +731,35 @@ def cut_out(shell, cutters, paint):
     check_shading(shell.name, me, skin, paint)
 
 
-def mended(me):
-    """A cut mesh without what a cut can leave: corners nearer each other than rounding can tell apart, those half way along an edge, and pairs of faces back to back."""
-    was = Faces(me)
-    _, first, number = np.unique(np.round(was.points.astype(float), 5), axis=0, return_index=True, return_inverse=True)
-    places = was.points[first].astype(float)
-    corner, of = number.ravel()[was.corner], np.repeat(np.arange(len(was.count)), was.count)
-
-    def neighbours():
-        """The corner before each in its face, and the one after."""
-        first = np.concatenate([[True], of[1:] != of[:-1]])
-        last = np.concatenate([of[1:] != of[:-1], [True]])
-        before, after = np.arange(len(of)) - 1, np.arange(len(of)) + 1
-        before[first], after[last] = np.nonzero(last)[0], np.nonzero(first)[0]
-        return corner[before], corner[after]
-
-    keep = corner != neighbours()[0]
-    corner, of = corner[keep], of[keep]
-    before, after = neighbours()
-    edges = np.unique(np.sort(np.stack([corner, after], axis=1), axis=1), axis=0)
-    lone = np.bincount(edges.ravel(), minlength=len(places)) == 2
-    a, b, m = places[before], places[after], places[corner]
-    t = np.clip(((m - a) * (b - a)).sum(1) / np.maximum(((b - a) ** 2).sum(1), 1e-18), 0, 1)
-    near = np.linalg.norm(a + (b - a) * t[:, None] - m, axis=1) < 6e-4
-    half_way = lone[corner] & near & ~lone[before] & ~lone[after]
-    corner, of = corner[~half_way], of[~half_way]
-
-    count = np.bincount(of, minlength=len(was.count))
-    start = np.concatenate([[0], np.cumsum(count)[:-1]])
-    good = count > 2
-    threes = np.nonzero(count == 3)[0]
-    _, same, many = np.unique(np.sort(corner[start[threes][:, None] + np.arange(3)], axis=1), axis=0, return_inverse=True, return_counts=True)
-    good[threes[many[same.ravel()] == 2]] = False
+def mended(me, near=0.0):
+    """A cut mesh as triangles, without what a cut can leave: corners nearer each other than rounding can tell apart, or than `near`, and pairs of faces back to back."""
+    me.calc_loop_triangles()
+    points, three, of = column(me.vertices, "co", np.float32, 3), column(me.loop_triangles, "vertices", width=3), column(me.loop_triangles, "polygon_index")
+    if near:
+        tree = KDTree(len(points))
+        for i, q in enumerate(points.tolist()):
+            tree.insert(q, i)
+        tree.balance()
+        number = np.full(len(points), -1)
+        for i, q in enumerate(points.tolist()):
+            if number[i] < 0:
+                close = [j for _, j, _ in tree.find_range(q, near) if number[j] < 0]
+                number[close] = i
+        first = np.arange(len(points))
+    else:
+        _, first, number = np.unique(np.round(points.astype(float), 5), axis=0, return_index=True, return_inverse=True)
+    three = number.ravel()[three]
+    good = (three[:, 0] != three[:, 1]) & (three[:, 1] != three[:, 2]) & (three[:, 2] != three[:, 0])
+    three, of = three[good], of[good]
+    _, same, many = np.unique(np.sort(three, axis=1), axis=0, return_inverse=True, return_counts=True)
+    alone = many[same.ravel()] != 2
+    three, of = three[alone], of[alone]
+    used, three = np.unique(three, return_inverse=True)
     out = bpy.data.meshes.new(me.name)
-    out.from_pydata(places.tolist(), [], [corner[a : a + n].tolist() for a, n in zip(start[good], count[good])])
+    out.from_pydata(points[first[used]].tolist(), [], three.reshape(-1, 3).tolist())
     for m in me.materials:
         out.materials.append(m)
-    out.polygons.foreach_set("material_index", column(me.polygons, "material_index")[good])
+    out.polygons.foreach_set("material_index", column(me.polygons, "material_index")[of])
     out.shade_smooth()
     bpy.data.meshes.remove(me)
     return out
@@ -868,7 +862,7 @@ def slab(name, x0, x1, lo, hi, r, proud, place, material, back=LEAF_BACK):
     """A leaf standing `proud` of the surface it's placed on, following its
     curve up the side and reaching `back` behind it: a closed solid, its
     corners rounded, its outer edge chamfered."""
-    r = max(0.002, min(r, (x1 - x0) / 2.01, (hi - lo) / 2.01))
+    r, chamfer = max(0.002, min(r, (x1 - x0) / 2.01, (hi - lo) / 2.01)), min(LEAF_CHAMFER, (x1 - x0) / 4)
 
     def rows(inset):
         # Up the leaf: round its bottom corners, up its sides, round its top ones.
@@ -880,7 +874,7 @@ def slab(name, x0, x1, lo, hi, r, proud, place, material, back=LEAF_BACK):
         out += [(a + dx, b - dx, d - dy) for dy, dx in reversed(arc)]
         return out
 
-    layers = [(rows(0.0), back), (rows(0.0), -(proud - LEAF_CHAMFER)), (rows(LEAF_CHAMFER), -proud)]
+    layers = [(rows(0.0), back), (rows(0.0), -(proud - chamfer)), (rows(chamfer), -proud)]
     verts, loops, caps = [], [], []
     for layer, t in layers:
         base, n = len(verts), len(layer)
@@ -897,7 +891,13 @@ def slab(name, x0, x1, lo, hi, r, proud, place, material, back=LEAF_BACK):
     return link(obj)
 
 
-def hung_door(k, door, p):
+def let_in(obj, cutters):
+    """Has the body cut to fit a part that's let into it."""
+    cutters.objects.link(fitted.Solid(obj, obj.data).swollen(f"let in {obj.name}"))
+    return obj
+
+
+def hung_door(k, door, p, cutters):
     """A door whose leaves hang on the outside of the body and slide along
     it: each leaf a slab of its own with its window cut in, black rubber down
     its trailing edge and where a pair meets, and its push button."""
@@ -911,34 +911,39 @@ def hung_door(k, door, p):
     trail, meet = rubber.get("trailing", 0.0), rubber.get("meeting", 0.0)
     pair = door["leaves"] == 2
     spans = [(door["x"] - half, door["x"] - LEAF_GAP / 2, -1), (door["x"] + LEAF_GAP / 2, door["x"] + half, 1)] if pair else [(door["x"] - half, door["x"] + half, 0)]
+    glazed = []
     for side in (-1, 1):
+        place = surface(side)
         for i, (x0, x1, dirn) in enumerate(spans):
             # Which of the leaf's edges trail (slide away from the opening) and which meet its pair.
             left, right = (trail, meet) if dirn < 0 else (meet, trail) if dirn > 0 else (rubber.get("leading", trail), trail)
-            leaf = slab(f"leaf{k}{i}", x0 + left, x1 - right, door["lo"], door["hi"], r, stand, surface(side), p.body, back)
-            for x, w in ((x0, left), (x1 - right, right)):
-                if w:
-                    slab(f"leaf rubber{k}{i}", x, x + w, door["lo"], door["hi"], min(r, w / 2), stand - 0.003, surface(side), p.rubber, back)
+            leaf = let_in(slab(f"leaf{k}{i}", x0 + left, x1 - right, door["lo"], door["hi"], r, stand, place, p.body, back), cutters)
+            for a, b in ((x0, x0 + left - CLEAR), (x1 - right + CLEAR, x1)):
+                if b > a:
+                    let_in(slab(f"leaf rubber{k}{i}", a, b, door["lo"], door["hi"], min(r, (b - a) / 2), stand - 0.003, place, p.rubber, back), cutters)
             cuts = bpy.data.collections.new(f"leaf cuts{k}{i}")
             bpy.context.scene.collection.children.link(cuts)
             for j, pane in enumerate(FEATURES["panes"]):
                 c = sum(q[0] for q in pane) / len(pane)
                 if x0 < c < x1:
-                    cut_pane(f"leaf pane{k}{i}{j}", pane, surface(side), PANE_DEPTH - stand, p.pane, p.black, cuts)
+                    cut_pane(f"leaf pane{k}{i}{j}", pane, place, PANE_DEPTH - stand, p.pane, p.black, cuts)
             if cuts.objects:
                 cut = leaf.modifiers.new("cut", "BOOLEAN")
                 cut.operation, cut.operand_type, cut.collection = "DIFFERENCE", "COLLECTION", cuts
                 cut.solver = "MANIFOLD" if all(closed(o) for o in (leaf, *cuts.objects)) else "EXACT"
                 cut.material_mode = "TRANSFER"
+                glazed.append(leaf)
             b = door.get("button")
             if b:
-                x = door["x"] + (dirn or 1) * b["from"]
-                out = surface(side)
-                cylinder(f"door button{k}{i}", out((x, b["y"]), -stand), out((x, b["y"]), -stand - 0.008), b["r"], p.steel_bright, vertices=40)
-                cylinder(f"door button face{k}{i}", out((x, b["y"]), -stand), out((x, b["y"]), -stand - 0.011), b["r"] * 0.62, p.black, vertices=32)
+                # A bright ring, and its face on that.
+                at = (door["x"] + (dirn or 1) * b["from"], b["y"])
+                on_leaf_face = lambda v: place((v.x, v.z), -stand - CLEAR)
+                bar(f"door button{k}{i}", [place(at, -stand), place(at, -stand - 0.008)], b["r"], p.steel_bright, sides=40, start=on_leaf_face)
+                bar(f"door button face{k}{i}", [place(at, -stand - 0.008 - CLEAR), place(at, -stand - 0.011)], b["r"] * 0.62, p.black, sides=32)
         if pair:
             # The rubber the pair closes on, just inside their faces.
-            slab(f"leaf joint{k}", door["x"] - LEAF_GAP, door["x"] + LEAF_GAP, door["lo"] + 0.004, door["hi"] - 0.004, 0.002, stand - 0.012, surface(side), p.rubber, back)
+            let_in(slab(f"leaf seal{k}", door["x"] - LEAF_GAP / 2 + CLEAR, door["x"] + LEAF_GAP / 2 - CLEAR, door["lo"] + 0.004, door["hi"] - 0.004, 0.002, stand - 0.012, place, p.rubber, back), cutters)
+    fitted.baked(glazed)
 
 
 def set_door(k, door, p, cuts):
@@ -1062,7 +1067,7 @@ def front_details(face, p, collection):
         place, cuts = target(g)
         groove(f"face groove{k}", g, place, 0.012, 0.012, p.rubber, cuts)
     if own:
-        obj = pillar(own, p)
+        obj = let_in(pillar(own, p), collection)
         if set_in.objects:
             cut = obj.modifiers.new("cut", "BOOLEAN")
             cut.operation, cut.operand_type, cut.collection = "DIFFERENCE", "COLLECTION", set_in
@@ -1085,17 +1090,15 @@ def front_details(face, p, collection):
         cutter(f"pocket{k}", pocket["outline"], on_front, pocket["depth"], inside, inside, collection)
 
     # Blocks standing out ahead of the face, ribbed across: anticlimbers.
-    for k, block in enumerate(face.get("blocks") or []):
-        out = block["outline"]
-        front = min(nose_x_clamped(y, z) for z, y in out)
-        prism(f"block{k}", out, front - block["depth"], front + 0.15, p.black, bevel=0.012)
-        z0, z1, y0, y1 = bounds(out)
-        n = block.get("ribs") or 0
+    for k, b in enumerate(face.get("blocks") or []):
+        line, n = spaced(b["outline"], 0.02), b.get("ribs") or 0
+        front, (z0, z1, y0, y1) = min(face_x(*q) for q in line), bounds(line)
+        pieces = [carried("block", [[(x, *q) for q in line] for x in (front - b["depth"], front + 0.15)], p.black, 0.012)]
         for i in range(n):
             # Each rib a bar across the block's front, a little proud of it.
-            yc = y0 + (y1 - y0) * (i + 0.5) / n
-            hb = (y1 - y0) / n * 0.28
-            box(f"block{k} rib{i}", front - block["depth"] - 0.018, front - block["depth"] + 0.02, z0 + 0.012, z1 - 0.012, yc - hb, yc + hb, p.black, bevel=0.006)
+            y, high = y0 + (y1 - y0) * (i + 0.5) / n, (y1 - y0) / n * 0.28
+            pieces.append(block("rib", front - b["depth"] - 0.018, front - b["depth"] + 0.02, z0 + 0.012, z1 - 0.012, y - high, y + high, p.black, 0.006))
+        let_in(weld(f"block{k}", pieces), collection)
 
     # The unit number, white on the black panel under a windscreen, or as the class says.
     if face["number"]:
