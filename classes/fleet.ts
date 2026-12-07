@@ -149,6 +149,8 @@ export const fleet: Record<string, ClassArt> = {
   1700: runs(america.class1700, ['MBTA']),
   1800: runs(america.class1800, ['MBTA']),
   1900: runs(america.class1900, ['MBTA']),
+  CTC4: runs(america.classCTC4, ['MBTA']),
+  CTC5: runs(america.classCTC5, ['MBTA']),
   TYPE7: runs(america.classType7, ['MBTA']),
   TYPE8: runs(america.classType8, ['MBTA']),
   TYPE9: runs(america.classType9, ['MBTA']),

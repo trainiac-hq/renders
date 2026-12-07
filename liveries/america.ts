@@ -5,6 +5,8 @@ import spec1700 from '../classes/1700/spec.json';
 import spec1800 from '../classes/1800/spec.json';
 import spec1900 from '../classes/1900/spec.json';
 import spec900 from '../classes/900/spec.json';
+import specCTC4 from '../classes/CTC4/spec.json';
+import specCTC5 from '../classes/CTC5/spec.json';
 import specDMU from '../classes/DMU/spec.json';
 import specLRV4 from '../classes/LRV4/spec.json';
 import specM7 from '../classes/M7/spec.json';
@@ -51,7 +53,7 @@ export const VTA: Record<string, Livery> = { 900: worn(spec900) };
 export const NYCT: Record<string, Livery> = { R62: worn(specR62), R62A: worn(specR62A), R68: worn(specR68), R142: worn(specR142), R142A: worn(specR142A), R160: worn(specR160), R188: worn(specR188), R211: worn(specR211), R211S: worn(specR211S) };
 
 /** The Massachusetts Bay Transportation Authority, in Boston. */
-export const MBTA: Record<string, Livery> = { '0700': worn(spec0700), 1400: worn(spec1400), 1700: worn(spec1700), 1800: worn(spec1800), 1900: worn(spec1900), TYPE7: worn(specType7), TYPE8: worn(specType8), TYPE9: worn(specType9) };
+export const MBTA: Record<string, Livery> = { '0700': worn(spec0700), 1400: worn(spec1400), 1700: worn(spec1700), 1800: worn(spec1800), 1900: worn(spec1900), CTC4: worn(specCTC4), CTC5: worn(specCTC5), TYPE7: worn(specType7), TYPE8: worn(specType8), TYPE9: worn(specType9) };
 
 /** Metro-North Railroad. */
 export const MNR: Record<string, Livery> = { M7A: worn(specM7A), M8: worn(specM8) };
