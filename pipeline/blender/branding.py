@@ -37,7 +37,7 @@ FILM = 0.5
 
 
 def artwork(path):
-    """The SVG's filled shapes, in the order it draws them: each the closed lines round it, and its colour."""
+    """The SVG's filled shapes, in the order it draws them: each the closed lines round it, where the straight parts of those end, and its colour."""
     addon_utils.enable("io_curve_svg", default_set=False)
     before = set(bpy.data.objects)
     bpy.ops.import_curve.svg(filepath=path)
@@ -45,7 +45,7 @@ def artwork(path):
     curves = sorted((o for o in bpy.data.objects if o not in before and o.type == "CURVE"), key=lambda o: o.name)
     if not curves:
         raise SystemExit(f"branding: nothing to draw in {path}")
-    shapes = [(outlines(o.data, o.matrix_world), o.active_material.diffuse_color[:] if o.active_material else (1, 1, 1, 1)) for o in curves]
+    shapes = [(*outlines(o.data, o.matrix_world), o.active_material.diffuse_color[:] if o.active_material else (1, 1, 1, 1)) for o in curves]
     for obj in curves:
         bpy.data.objects.remove(obj, do_unlink=True)
     return shapes
@@ -65,23 +65,25 @@ def lettering(text, slant):
     bpy.context.scene.collection.objects.link(obj)
     depsgraph = bpy.context.evaluated_depsgraph_get()
     drawn = obj.evaluated_get(depsgraph)
-    lines = outlines(drawn.to_curve(depsgraph), drawn.matrix_world)
+    lines, ends = outlines(drawn.to_curve(depsgraph), drawn.matrix_world)
     drawn.to_curve_clear()
     bpy.data.objects.remove(obj, do_unlink=True)
-    return [(lines, (1, 1, 1, 1))]
+    return [(lines, ends, (1, 1, 1, 1))]
 
 
 def outlines(curve, matrix):
-    """A curve's closed lines, as points in its plane."""
-    out = []
+    """A curve's closed lines, as points in its plane, and those that a straight part of one ends at."""
+    out, ends = [], []
     for spline in curve.splines:
         if spline.type == "BEZIER":
-            ends = zip(spline.bezier_points, [*spline.bezier_points[1:], spline.bezier_points[0]])
-            line = [q for a, b in ends for q in interpolate_bezier(a.co, a.handle_right, b.handle_left, b.co, RESOLUTION + 1)[:-1]]
+            spans = list(zip(spline.bezier_points, [*spline.bezier_points[1:], spline.bezier_points[0]]))
+            line = [q for a, b in spans for q in interpolate_bezier(a.co, a.handle_right, b.handle_left, b.co, RESOLUTION + 1)[:-1]]
+            ends += [q.co for a, b in spans if all((h - a.co).cross(b.co - a.co).length < 1e-4 * (b.co - a.co).length_squared for h in (a.handle_right, b.handle_left)) for q in (a, b)]
         else:
             line = [Vector(q.co[:3]) for q in spline.points]
+            ends += line
         out.append([(matrix @ q).to_2d() for q in line])
-    return out
+    return out, [(matrix @ q).to_2d() for q in ends]
 
 
 def drawn_in(line, finest):
@@ -98,12 +100,12 @@ def drawn_in(line, finest):
 
 
 def meshed(shapes, finest, longest):
-    """Shapes as one flat mesh, centred and 1 unit high: its points, its triangles and each one's colour, how wide it is, each point's layer: its shape's place over the earlier ones it may overlap; how many pieces there are in the shapes, and how many of them in it; and which of its points are corners of the drawing."""
-    every = [q for lines, _ in shapes for line in lines for q in line]
+    """Shapes as one flat mesh, centred and 1 unit high: its points, its triangles and each one's colour, how wide it is, each point's layer: its shape's place over the earlier ones it may overlap; how many pieces there are in the shapes, and how many of them in it; and which of its points are corners of the drawing that a straight line runs to."""
+    every = [q for lines, *_ in shapes for line in lines for q in line]
     x0, x1, y0, y1 = (f(q[i] for q in every) for i in (0, 1) for f in (min, max))
     middle, k = Vector((x0 + x1, y0 + y1)) / 2, 1 / (y1 - y0)
     flat, faces, colours, layers, pieces, laid, corners = [], [], [], [], [0, 0], Laid(), []
-    for lines, fill in shapes:
+    for lines, ends, fill in shapes:
         whole = [[(q - middle) * k for q in line] for line in lines]
         lines = [line for line in (drawn_in(line, finest) for line in whole) if len(line) > 2]
         points, loops = [], []
@@ -125,7 +127,8 @@ def meshed(shapes, finest, longest):
         laid.add(three, np.full(len(three), layer))
         base = len(flat)
         at = np.array([q[:] for q in got])
-        corners += [base + int(np.linalg.norm(at - q[:], axis=1).argmin()) for line in whole for q in corners_of(line)]
+        ends = {tuple(round(c, 6) for c in (q - middle) * k) for q in ends}
+        corners += [base + int(np.linalg.norm(at - q[:], axis=1).argmin()) for line in whole for q in corners_of(line) if tuple(round(c, 6) for c in q) in ends]
         flat += [tuple(q) for q in got]
         layers += [layer] * len(got)
         mine, was = apart(flat, [tuple(base + v for v in f) for f in tris], finest)
