@@ -29,8 +29,11 @@ def frustum(name, x0, x1, y0, y1, z0, z1, inset, material, bevel=0.03, sides=Non
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
     by = min(bevel, (z1 - z0) / 2.6, (x1 - x0 - front - rear) / 2.6, (y1 - y0 - 2 * across) / 2.6)
     if by > 0.001:
-        # All but round its foot, in steps that turn too little to be edges themselves.
-        bmesh.ops.bevel(bm, geom=[e for e in bm.edges if not all(v in foot for v in e.verts)], offset=by, segments=7, profile=0.5, affect="EDGES", clamp_overlap=True)
+        # All but round its foot, in steps that turn too little to be edges themselves, or too much to look like flats.
+        edges = [e for e in bm.edges if not all(v in foot for v in e.verts)]
+        turns = [math.degrees(e.calc_face_angle(0.0)) for e in edges]
+        steps = next((n for n in (7, 8, 9, 10, 6, 12) if not any(2.8 < t / n < 3.8 for t in turns)), 7)
+        bmesh.ops.bevel(bm, geom=edges, offset=by, segments=steps, profile=0.5, affect="EDGES", clamp_overlap=True)
     me = bpy.data.meshes.new(name)
     bm.to_mesh(me)
     bm.free()
@@ -56,7 +59,8 @@ def across(z0, z1, top, turn=1.6):
     if z1 <= 0:
         return [(-z, y) for z, y in reversed(across(-z1, -z0, top, turn))]
     knots = max(4, math.ceil((z1 - z0) / 0.07))
-    at = [z0 + (z1 - z0) * i / knots for i in range(knots + 1)]
+    # From the other side of the middle, if it starts there, so that it's level over it.
+    at = [z0 + (z1 - z0) * i / knots for i in range(-3 if z0 < 1e-6 else 0, knots + 1)]
     smooth = spline(at, [roof_height(z, top) for z in at])
     fine = [z0 + (z1 - z0) * i / 600 for i in range(601)]
     up = [smooth(z) for z in fine]
