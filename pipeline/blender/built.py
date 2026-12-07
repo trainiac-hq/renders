@@ -42,14 +42,14 @@ class Built:
         fat.whole = bpy.data.objects.new("fat", _fattened(WHOLE[obj.name].copy())) if obj.name in WHOLE else fat.obj
         self.bodies.append((own, fat))
 
-    def meets(self, shape, leave=()):
-        """Those that a part goes into."""
+    def meets(self, shape, leave=(), any_=False):
+        """Those that a part goes into, or so much as touches if `any_`."""
         out = []
         for other in self.shapes:
             if other.obj in leave or not shape.near(other):
                 continue
             if shape.tree.overlap(other.tree):
-                if shared(shape.obj, other.obj) > ROUNDING:
+                if any_ or shared(shape.obj, other.obj) > ROUNDING:
                     out.append(other)
             elif other.holds(shape.v[shape.f[0]].mean(0)) or shape.holds(other.v[other.f[0]].mean(0)):
                 out.append(other)
@@ -58,7 +58,7 @@ class Built:
     def put(self, obj, leave=(), clear=0.0, whole=None, small=False):
         """Puts a part in place, without what of it is inside others, or not so far `clear` of them: `whole` is what's cut from those that come after, if that isn't what it is; `small` if it's a bracket, and what's left of it may be too. Gives it back, or nothing if that's all of it."""
         shape = Shape(obj)
-        hit = self.meets(shape, leave)
+        hit = self.meets(shape, leave, small)
         body = [fat for _, fat in self.bodies if shape.near(fat) and (shape.tree.overlap(fat.tree) or fat.holds(shape.v[shape.f[0]].mean(0)))]
         if hit:
             obj = swept(fit(obj, *(h.whole for h in hit), clear=clear), small)
@@ -75,7 +75,7 @@ class Built:
         """Cuts a part to end at the body: a little further off it, or off what it was before anything was cut out of it, where that doesn't come out clean."""
         name, best, least = obj.name.split(".")[0], None, None
         own = [o for o, fat in self.bodies if fat in body]
-        for clear in (0.0, 0.0012, 0.003, 0.006):
+        for clear in (0.0, 0.0012, 0.003, 0.006) if not small else (0.0, 0.0012):
             for kind in ("obj", "whole"):
                 made = swept(fit(link(obj.copy()), *(getattr(fat, kind) for fat in body), clear=clear), small)
                 # One that's all inside it when it was whole is in what's been cut out of it: that's where it goes.
@@ -166,7 +166,9 @@ class Built:
         """Gives a bracket to each part that nothing holds, all the way to the body or one of `root`; with `half`, only on the near side of the middle (y from 0 up), where the far one's a copy of it; `only` those that some of these are among. Gives back the brackets."""
         web, out = Web(self, root), []
         # On the near side, and the same on the far one; then what's left.
-        for near in (True, True, True) if half else (True, True, True, False, False, False):
+        # Once or twice is enough for what's small.
+        rounds = 1 if only is not None else 3
+        for near in (True,) * rounds if half else (True,) * rounds + (False,) * rounds:
             for lot in web.loose():
                 if only is not None and not any(n[0].obj in only for n in lot):
                     continue
@@ -192,7 +194,7 @@ class Built:
         for make in kinds:
             obj = make()
             obj = obj and self.put(obj, clear=clear)
-            if not obj or not ragged(self.shapes[-1]):
+            if not obj or faults(obj.data) == (0, 0) and not ragged(self.shapes[-1]):
                 return obj
             self.shapes.pop()
             bpy.data.objects.remove(obj, do_unlink=True)
@@ -212,7 +214,8 @@ class Built:
 
     def _brace(self, name, a, b, node, other, material):
         """Puts a stay between two parts: thinner, or a little way along, where it would come out ragged."""
-        for thin, along in ((1, 0), (0.75, 0), (1, 0.012), (1, -0.012), (0.6, 0.02), (0.6, -0.02), (0.5, 0.0)):
+        ways = ((1, 0), (0.75, 0), (1, 0.012), (1, -0.012), (0.6, 0.02), (0.6, -0.02), (0.5, 0.0))
+        for thin, along in (ways if name == "bracket" else (ways[0], ways[-1])):
             made = self.put(_bracket(name, a, b, node, other, material, thin, along), small=True)
             if made and not ragged(self.shapes[-1]) and not self.flush(self.shapes[-1]) or along == 0 and thin == 0.5:
                 return made

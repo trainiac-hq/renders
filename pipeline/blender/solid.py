@@ -256,6 +256,15 @@ def fit(obj, *against, clear=0.0):
     """Cuts away what of a part is inside others, so that it ends where it meets them, or so far `clear` of them. Gives back nothing where all of it was."""
     name = obj.name.split(".")[0]
     me = _combined(name, obj, against, "DIFFERENCE", False, clear)
+    if len(against) > 1 and len(me.polygons) and faults(me) != (0, 0):
+        # One at a time, if it comes out better that way.
+        each = bpy.data.objects.new(name, baked(obj))
+        for other in against:
+            if len(each.data.polygons):
+                each.data = _combined(name, each, [other], "DIFFERENCE", False, clear)
+        if len(each.data.polygons) and faults(each.data) < faults(me):
+            me = each.data
+        bpy.data.objects.remove(each, do_unlink=True)
     if not len(me.polygons):
         bpy.data.objects.remove(obj, do_unlink=True)
         return None

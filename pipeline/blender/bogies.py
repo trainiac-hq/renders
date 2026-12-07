@@ -211,7 +211,7 @@ class Making:
         discs = [(0.45, self.r * 0.72)] if not self.inside else [] if mounted else [(0.2, self.r * 0.66)]
         for x in self.axles:
             # Its end goes into the axlebox.
-            end = 0 if self.inside else outer + min(0.03, (self.a1 - self.a0) / 2)
+            end = 0 if self.inside else outer + min(0.03, (self.a1 - self.a0) * 0.4, (self.z1 - self.z0) * 0.4)
             self.b.add(wheelset(p, x, self.gauge, end, discs, mounted, d and self.own(d.get("hub"), p.wheel), cover))
             if d:
                 # The ring of bolts that holds a disc to its wheel.
@@ -397,7 +397,11 @@ class Making:
         if self.deck - self.seat > 0.006:
             parts.append(box("bolster", -x, x, -wide, wide, self.seat, self.deck - 0.0004, p.under, bevel=0))
         if parts:
-            self.b.put(weld("bolster", parts))
+            # All of it, or as much of it as comes out clean.
+            made = lambda some: weld("bolster", [link(q.copy()) for q in some]) if some else None
+            self.b.try_([lambda k=k: made(parts[: len(parts) - k]) for k in range(len(parts))]) or self.b.put(made(parts))
+            for q in parts:
+                bpy.data.objects.remove(q, do_unlink=True)
 
     # --- What's hung on it ---
 

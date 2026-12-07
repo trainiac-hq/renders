@@ -120,7 +120,9 @@ def bellows(p):
                 parts += [box("bar coupler", x - 0.1, x + 0.1, -0.11, 0.11, z - 0.085, deck, p.under, bevel=0) for x in (a - 0.34, b + 0.34)]
             b_.put(weld("bar coupler", parts))
             for y in (-0.32, -0.2, 0.2, 0.32):
-                b_.put(hose("inter-car hose", ((a - 0.12, y, deck), (b + 0.12, y, deck)), max(0.2, min(0.4, deck - z)), 0.022, p.rubber))
+                # From each car's own floor, which isn't always as high as its sides go down to.
+                ends = [(x, y, (b_.floor(x, y) or H["bottom"]) - 0.003) for x in (a - 0.12, b + 0.12)]
+                b_.put(hose("inter-car hose", ends, max(0.2, min(0.4, deck - z)), 0.022, p.rubber))
         elif own:
             section_bellows(a, b, own, p)
         elif closure and closure["kind"] != "bellows":
@@ -129,11 +131,12 @@ def bellows(p):
             folds = p.rubbery(closure["color"]) if closure else p.corridor
             half = SCENE["width"] / 2 * (closure["half"] if closure else 0.72)
             lo, hi = closure["span"] if closure and closure["span"] else (H["bottom"] + 0.3, H["cantrail"] - 0.02)
-            # Behind a locomotive they are the coach's own, and stop short of it.
-            a0 = a + closure["clear"] if closure and closure["clear"] else a - 0.1
             outline = lambda inset: rounded_rect(-half - 0.03 + inset, lo - 0.03 + inset, half + 0.03 - inset, hi + 0.03 - inset, 0.1 - inset * 0.5)
-            n = max(3, int((b + 0.1 - a0) / 0.085))
-            b_.put(concertina(outline, a0 - (0.0 if a0 > a else 0.1), b + 0.2, a0, b + 0.1, n, 0.08, folds))
+            # Behind a locomotive they are the coach's own, and stop short of it. Else they're from one car's end to the other's, where that's flat all round them, or some way into it.
+            clear = closure["clear"] if closure else 0
+            x0, x1 = (a + clear, a + clear) if clear else (a + 0.0006, a + 0.0006) if _flat(a, b, outline(0.08)) else (a - 0.2, a - 0.1)
+            x3, x2 = (b - 0.0006, b - 0.0006) if _flat(b, a, outline(0.08)) else (b + 0.2, b + 0.1)
+            b_.put(concertina(outline, x0, x3, x1, x2, max(3, int((x2 - x1) / 0.085)), 0.08, folds))
             # Under them, or beside them where they're as low as the floor.
             z = min(H["bottom"] + 0.2, lo - 0.09)
             beside = z < H["bottom"] + 0.05
@@ -141,6 +144,17 @@ def bellows(p):
                 for k, drop in enumerate((0.16, 0.1)):
                     y = half + 0.09 + 0.07 * k if beside else half - 0.1 - 0.12 * k
                     b_.put(hose("jumper", ((a - 0.12, side * y, H["bottom"] + 0.2 if beside else z), (b + 0.12, side * y, H["bottom"] + 0.2 if beside else z)), drop * 1.6, 0.022, p.rubber))
+
+
+def _flat(end, other, outline):
+    """Whether a car's end is flat where a line goes round it, seen from the car that's next to it."""
+    way = Vector((1.0 if end > other else -1.0, 0.0, 0.0))
+    for y, z in outline[:: max(1, len(outline) // 24)]:
+        start = Vector(((end + other) / 2, y, z))
+        hits = [h[0].x for h in (own.tree.ray_cast(start, way, abs(end - other) / 2 + 0.4) for own, _ in train().bodies) if h[0] is not None]
+        if not hits or abs((min(hits) if way.x > 0 else max(hits)) - end) > 0.01:
+            return False
+    return True
 
 
 def section_bellows(a, b, own, p):

@@ -427,7 +427,10 @@ class Under:
             foot = max(top - 0.13, 0.12)
             if DECK - foot < 0.02:
                 continue
-            back, wide, up = max(front + 0.1, car["x0"] + car["length"] - 0.35), HALF - 0.16, DECK - 0.0004
+            back, up = max(front + 0.1, car["x0"] + car["length"] - 0.35), DECK - 0.0004
+            # As far out as the floor's flat: some are ribbed along their sides, and it'd be cut like a saw.
+            spots = [front + (back - front) * k / 5 for k in range(1, 5)]
+            wide = next((y for y in (HALF - 0.16 - 0.01 * k for k in range(40)) if sum(self.even(x, y) for x in spots) > 2), HALF - 0.16)
             # Right across between the bogies, and over each only along the sides, but for where its air springs are.
             wells = sorted((max(a, front), min(b, back), y) for a, b, y in self.wells if a < back and b > front)
             at = front
@@ -443,6 +446,11 @@ class Under:
                             self.behind("underframe", here, p, *sorted((side * y, side * wide)), foot, up, self.p.under)
                     here = max(here, q)
                 at = max(at, b)
+
+    def even(self, x, y):
+        """Whether the floor's flat for a little way along at a distance out from the middle."""
+        heights = [self.b.floor(x + d, y) for d in (0.004 * k for k in range(60))]
+        return max(heights) - min(heights) < 0.002
 
     def middle(self):
         """What lies along the middle of the leading car, behind what's been measured: beams and the other side's cases, all in its shadow."""
