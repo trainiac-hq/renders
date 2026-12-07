@@ -78,6 +78,9 @@ class Built:
         for clear in (0.0, 0.0012, 0.003, 0.006):
             for kind in ("obj", "whole"):
                 made = swept(fit(link(obj.copy()), *(getattr(fat, kind) for fat in body), clear=clear), small)
+                # One that's all inside it when it was whole is in what's been cut out of it: that's where it goes.
+                if made is None and kind == "whole" and best:
+                    continue
                 s = made and Shape(made)
                 wrong = (faults(made.data), sum(len(s.tree.overlap(o.tree)) for o in own), ragged(s)) if made else ((0, 0), 0, False)
                 if least is None or wrong < least:

@@ -81,6 +81,8 @@ export type ModelSpec = {
     panel?: number[][];
     lights?: number[][][];
     glazingOnNose?: boolean;
+    /** Where the coupler is (`Nose.coupler`), where it shows. */
+    coupler?: { x: number; y: number };
   };
   face?: FaceSpec;
   form: Form;
@@ -158,6 +160,7 @@ function artOf(m: ModelSpec, family: ClassArt['family']): ClassArt {
       ...(m.nose.lines ? { lines: m.nose.lines.map((l) => l.map(pt)) } : {}),
       ...(m.nose.glazing ? { glazing: m.nose.glazing.flatMap(metres) } : {}),
       ...(m.nose.windscreen ? { windscreen: m.nose.windscreen.map(pt) } : {}),
+      ...(m.nose.coupler ? { coupler: m.nose.coupler } : {}),
       ...(m.nose.surround ? { surround: m.nose.surround.map(pt) } : {}),
       ...(m.nose.panel ? { panel: m.nose.panel.map(pt) } : {}),
       ...(m.nose.lights ? { lights: m.nose.lights.map((l) => l.map(pt)) } : {}),
