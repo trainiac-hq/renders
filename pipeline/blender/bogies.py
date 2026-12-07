@@ -569,12 +569,11 @@ def measured(p, shape, shoes=False, collects=False, leads=0):
 # --- Those that aren't measured (model/gear.ts BOGIES) ------------------------------------------
 
 
-def outside_frame():
+def outside_frame(r, wb):
     """The bogie most multiple units and coaches run on: side frames outside
     the wheels, arching up over the axleboxes and dropping between them, a
     pair of coil springs at each axlebox, an air spring in the middle and a
     yaw damper back to the body."""
-    r, wb = SCENE["wheel"] / 2, SCENE["wheelbase"] / 2
     up = lambda z: r + z
     return {
         "wheel": 2 * r, "wheelbase": 2 * wb, "plain": True, "frameZ": (0.93, 1.06),
@@ -587,12 +586,11 @@ def outside_frame():
     }
 
 
-def inside_frame():
+def inside_frame(r, wb):
     """Inside-frame bogie (model/gear.ts): the side frames and axleboxes run
     between the wheels, so the side shows the wheels' outer faces with
     their wheel-mounted brake discs and axle-end covers, and behind them
     the frame, its rubber primary springs and the air springs."""
-    r, wb = SCENE["wheel"] / 2, SCENE["wheelbase"] / 2
     up = lambda z: r + z
     return {
         "wheel": 2 * r, "wheelbase": 2 * wb, "plain": True, "frameZ": (0.42, 0.58),
@@ -605,11 +603,10 @@ def inside_frame():
     }
 
 
-def underground():
+def underground(r, wb):
     """A London Underground bogie (model/gear.ts): outside frames of steel
     plate over the wheels, an opening at each axlebox with rubber springs
     leaning in to it."""
-    r, wb = SCENE["wheel"] / 2, SCENE["wheelbase"] / 2
     # The frame's foot and top follow the wheel, the top no higher than the floor; its ends run half a metre past the axles.
     lo, top, end = r - 0.11, min(r + 0.27, H["bottom"] - 0.03 if H["bottom"] > r + 0.3 else r + 0.27), wb + 0.49
     return {
@@ -621,11 +618,10 @@ def underground():
     }
 
 
-def three_axle():
+def three_axle(r, wb):
     """A locomotive's bogie with three axles: a long straight outside frame
     dipping to each axlebox, a pair of coil springs at every one, and the brake
     rigging hung below."""
-    r, wb = SCENE["wheel"] / 2, SCENE["wheelbase"] / 2
     up = lambda z: r + z
     return {
         "wheel": 2 * r, "wheelbase": 2 * wb, "plain": True, "frameZ": (0.93, 1.07), "axles": (-wb, 0, wb),
@@ -637,6 +633,11 @@ def three_axle():
 
 
 BOGIES = {"generic": outside_frame, "inside-frame": inside_frame, "underground": underground, "three-axle": three_axle}
+
+
+def shape_of(kind):
+    """What a set of bogies is like: as it's been measured, or as most of its kind are. Nothing of wheels without one."""
+    return kind.get("shape") or (BOGIES[kind["bogie"]](kind["wheel"] / 2, kind["wheelbase"] / 2) if kind["wheelbase"] > 0.1 else None)
 
 
 def four_wheeler(p):
@@ -680,10 +681,10 @@ def build(p):
         leads = not gear.get("unguarded") and bool(here([first]))
         # One that's turned round leads by its other end.
         ahead = -1 if any(abs(first - t) < 0.01 for t in away) else 1
-        shape = kind.get("shape")
-        if not shape and kind["wheelbase"] < 0.1:
+        shape = shape_of(kind)
+        if not shape:
             repeat(lambda: four_wheeler(p), kind["centres"])
             continue
-        repeat(lambda: measured(p, shape or BOGIES[kind["bogie"]](), bool(gear.get("shoes")), bool(here(collecting)), ahead if leads else 0),
+        repeat(lambda: measured(p, shape, bool(gear.get("shoes")), bool(here(collecting)), ahead if leads else 0),
                kind["centres"], away, {"collector": here(collecting), "lifeguard": here([first])})
     SCENE["wheel"], SCENE["wheelbase"] = own

@@ -6,7 +6,7 @@ import math
 
 import bpy
 
-from bogies import GAUGE, toned
+from bogies import GAUGE, shape_of, toned
 from body import box, lofted
 from built import swept
 from common import H, HALF, SCENE, side_z
@@ -53,13 +53,13 @@ class Under:
         self.p, self.b, self.wells, self.bags = p, built, [], []
         for kind in SCENE["bogieSets"]:
             # As far as a bogie's frames or its wheels go, out and along.
-            shape = kind.get("shape") or {}
+            shape = shape_of(kind) or {}
             out = max((shape.get("frameZ") or (0.93, 1.06))[1], GAUGE + 0.14) + 0.05
-            end = max(abs(x) for x, _ in shape["frame"]) * kind["wheelbase"] / shape["wheelbase"] if shape else kind["wheelbase"] / 2 + 0.46
+            end = max(abs(x) for x, _ in shape["frame"]) * kind["wheelbase"] / shape["wheelbase"] if shape else 0.0
             reach = max(end + 0.02, kind["wheelbase"] / 2 + kind["wheel"] / 2 + 0.04)
             self.wells += [(c - reach, c + reach, out) for c in kind["centres"]]
             # And its air springs.
-            bag = max((q["r"] for q in shape.get("springs") or [] if q["kind"] == "air"), default=0.0) if shape else 0.27
+            bag = max((q["r"] for q in shape.get("springs") or [] if q["kind"] == "air"), default=0.0)
             self.bags += [(c - bag - 0.025, c + bag + 0.025) for c in kind["centres"] if bag]
 
     def among(self, x0, x1):
