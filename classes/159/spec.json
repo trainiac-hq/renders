@@ -16,6 +16,38 @@
   "wheelbase": 2.561,
   "cab": {
    "length": 23.04,
+   "cutaways": [
+    {
+     "outline": [
+      [
+       1.6,
+       0.1
+      ],
+      [
+       1.6,
+       0.943
+      ],
+      [
+       1.165,
+       0.943
+      ],
+      [
+       0.86,
+       0.21
+      ],
+      [
+       0.815,
+       0.1
+      ]
+     ],
+     "along": [
+      -0.3,
+      0.8
+     ],
+     "color": "body",
+     "what": "either side of the skirt under the cab, which is narrower than the body"
+    }
+   ],
    "doors": [
     {
      "x": 2.2,
@@ -1155,6 +1187,31 @@
     "to": 0.7,
     "ramp": 0.5
    },
+   "foot": {
+    "in": [
+     [
+      0.944,
+      0.19
+     ],
+     [
+      1.033,
+      0.15
+     ],
+     [
+      1.146,
+      0.09
+     ],
+     [
+      1.26,
+      0.045
+     ],
+     [
+      1.42,
+      0
+     ]
+    ],
+    "to": 0.4
+   },
    "frame": {
     "color": "#9CA1A4",
     "width": 0.03
@@ -1245,19 +1302,27 @@
      "what": "screen recess, one black outline from destination pane to lamp box (inner edge hidden by the gangway frame)"
     },
     {
-     "m": [
-      0.565,
-      1.23
-     ],
-     "y": [
-      1.079,
-      1.356
-     ],
-     "r": [
-      0.05,
-      0.05,
-      0.08,
-      0.08
+     "pts": [
+      [
+       0.565,
+       1.079
+      ],
+      [
+       1.09,
+       1.079
+      ],
+      [
+       1.235,
+       1.27
+      ],
+      [
+       1.235,
+       1.356
+      ],
+      [
+       0.565,
+       1.356
+      ]
      ],
      "mirror": true,
      "what": "lower slot"
@@ -2422,6 +2487,7 @@
   }
  },
  "trace": {
+  "form.foot, cab.cutaways": "p159012 (Exeter, 5 August 2025), head-on, 167 px/m across and 176 px/m up, against the face's 2.70 m and the yellow's foot at 1.43 m: the body's lower corners come in to 1.12 m either side of the middle at their foot (0.948 m), and the skirt under them runs from 1.17 m at its top to 0.85 m at its foot",
   "model.cab": "the 158 cab car unchanged (classes/158/spec.json trace cab.*): 159s are 158s rebuilt for SWR, the cab car's doors, windows and face as measured on the 158",
   "model.next": "the middle car (MSL) from the 159 diagram (dia, from px 1760): a small window at the inner end 0.98-1.35, double-leaf plug doors centred 2.22 and 20.48 (1.078 wide, as the 158's), nine windows as the 158's middle car, a second small window 21.35-21.71, length 22.68, bogies 3.23/19.47, underframe 5.09-17.61",
   "liveries.SW.body": "w-white: p002 white bodyside median #E1DDCD (the neutral itself)",

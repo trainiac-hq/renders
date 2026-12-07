@@ -109,7 +109,7 @@ export type Features = {
   /** Sides carried lower between the bogies (Car.sills), along the train. */
   sills: { x0: number; x1: number; foot: number; color: string }[];
   /** What's cut away of the cars (Car.cutaways), along the train. */
-  cutaways: { car: number; outline: [number, number][]; radius: number; within: number | null; color: string }[];
+  cutaways: { car: number; outline: [number, number][]; radius: number; within: number | null; along: [number, number] | null; color: string }[];
   doors: DoorPlace[];
   /** Lamps and buttons on the sides (pipeline/fittings.ts). */
   fittings: Fitting[];
@@ -317,7 +317,14 @@ function features(art: ClassArt, form: Form, livery: Livery): Features {
     handrails: cars.flatMap(([car, x0]) => (car.handrails ?? []).map((r) => ({ ...r, x: x0 + r.x, color: `paint:${colourOf(livery, r.color)}` }))),
     sills: cars.flatMap(([car, x0]) => (car.sills ?? []).map((l) => ({ x0: x0 + l.from, x1: x0 + l.to, foot: l.foot, color: `paint:${colourOf(livery, l.color)}` }))),
     cutaways: cars.flatMap(([car, x0], i) =>
-      (car.cutaways ?? []).map((c) => ({ car: i, outline: c.outline.map(([x, y]) => [x0 + x, y] as [number, number]), radius: c.radius ?? 0.01, within: c.within ?? null, color: `paint:${colourOf(livery, c.color ?? 'under')}` })),
+      (car.cutaways ?? []).map((c) => ({
+        car: i,
+        outline: c.outline.map(([x, y]) => [c.along ? x : x0 + x, y] as [number, number]),
+        radius: c.radius ?? 0.01,
+        within: c.within ?? null,
+        along: c.along ? [x0 + c.along[0], x0 + c.along[1]] as [number, number] : null,
+        color: c.color === 'body' ? 'body' : `paint:${colourOf(livery, c.color ?? 'under')}`,
+      })),
     ),
     doors: layout.doors,
     fittings: fittings(livery, cars, layout),
