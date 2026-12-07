@@ -755,9 +755,12 @@ export function shell(art: ClassArt, form: Form, car: ShellCar, firstWheel: numb
   const flat = !!art.nose.face;
   const chinEnd = form.chin?.to ?? Math.max(lowerFront + 0.3, Math.min(lowerFront + (flat ? 0.8 : 1.5), firstWheel));
   // A long nose's valance ends under the nose itself, ahead of the lower front's corners, and so does a face's whose corners are deep.
-  const deep = flat && !!car.nose && !!form.chin && form.chin.to < lowerFront + 0.2;
-  const chinX = (flat && !deep) || !form.chin ? lowerFront : 0;
+  const corners = flat && !!form.chin && form.chin.to < lowerFront + 0.2;
+  const chinX = (flat && !corners) || !form.chin ? lowerFront : 0;
   const chinStart = Math.max(chinX, chinEnd - (form.chin?.ramp ?? (flat ? 0.3 : Infinity)));
+  // Or one whose underside is all but level as far as that.
+  const level = !flat && !!form.chin && n.P(n.lowest) > chinStart - 0.01 && n.P(n.lowest) - n.P(n.lowest + 0.1) > 0.6;
+  const deep = !!car.nose && (corners || level);
   // A mask comes down to its own foot, and ends there.
   const maskEnd = mask && car.nose ? Math.max(mask.to, ...cap.outline.map(([y, z]) => front(y, z))) + 1e-3 : null;
   const bottomAt = (x: number) => {
@@ -772,7 +775,7 @@ export function shell(art: ClassArt, form: Form, car: ShellCar, firstWheel: numb
   // all at one place along, and widen with the nose on from there: a grid
   // that shears up the edge and never folds. Above them the rows ease back
   // to leaving it where the nose ends.
-  const swept = !!car.nose && !flat && !!form.chin;
+  const swept = !!car.nose && !flat && !!form.chin && !deep;
   const lifted = (y: number) => (swept ? Math.max(0, Math.min(1, (h.bottom + 0.75 - y) / 0.35)) : 0);
   /** How much of its width the nose has come to at x, on the row that starts at this height. */
   const come = (x: number, y: number) => {
