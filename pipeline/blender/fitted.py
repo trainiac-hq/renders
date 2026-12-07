@@ -17,7 +17,7 @@ from solid import evened
 # How far apart two fitted parts are: too little to see, and more than rounding moves them. The others are for trying again.
 GAP, *GAPS = 0.0004, 0.0006, 0.0009, 0.0013, 0.0018
 # How far a part is moved that only just goes into the body.
-NUDGES = 0.0008, 0.0014, 0.002
+NUDGES = 0.0008, 0.0014, 0.002, 0.003, 0.004
 # What's left of a part that's smaller than this (cubic metres) goes, and what's finer than this of what's left.
 CRUMB, FINE = 3e-8, 0.00002
 

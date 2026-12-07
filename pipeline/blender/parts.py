@@ -4,16 +4,22 @@ cab's face."""
 
 import functools
 import math
+import os
 
 import bpy
+import numpy as np
 from mathutils import Vector
+from mathutils.kdtree import KDTree
 
 import fitted
-from body import WHOLE, cut_out, link, mesh_from, on_skin, rows_of
+import forms
+from forms import mirrored
+from body import WHOLE, box, cut_out, link, mesh_from, on_skin, rows_of
+from built import ragged, train
 from common import FEATURES, H, SCENE, nose_x_clamped, report
 from materials import emissive
-from shapes import CLEAR, bar, bent, block, carried, lofted, plate, ring, rounded as rounded_line, rounded_bar, stretched
-from solid import weld
+from shapes import CLEAR, CORNER, bar, bent, block, carried, lofted, plate, ring, rounded as rounded_line, rounded_bar, stretched
+from solid import Shape, evened, faults, fit, shared, weld
 
 
 def material(p, colour):
@@ -35,7 +41,141 @@ def prism(name, pts, axis, a, b, mat, radius=0.0, ease=0.0):
     """An outline carried along one axis (model/types.ts Part, `prism`), its axes the class data's own: x, y up, z across."""
     line = rounded_line(pts, radius) if radius else [tuple(q) for q in pts]
     at = {"x": lambda q, t: (t, q[0], q[1]), "y": lambda q, t: (q[0], q[1], t), "z": lambda q, t: (q[0], t, q[1])}[axis]
-    return carried(name, [[at(q, t) for q in line] for t in (a, b)], mat, ease)
+    make = lambda by: carried(name, [[at(q, t) for q in line] for t in (a, b)], mat, by)
+    return tidy(ease, lambda: make(ease), lambda: forms.plate(name, line, a, b, mat, radius=ease, bevel=ease, axis={"x": "x", "y": "z", "z": "y"}[axis]), lambda: make(0.0))
+
+
+# Other ways of making a part, for when it comes out wrong where it's cut to the rest of the train.
+AGAIN = {}
+
+
+def tidy(ease, *ways):
+    """The first of some ways of making a part that doesn't come out ragged where its edges are eased, or the first of them if they all do."""
+    made, rest = ways[0](), ways[1:]
+    if ease >= 0.004 and ragged(Shape(made)):
+        for k, way in enumerate(rest):
+            other = way()
+            if not ragged(Shape(other)):
+                bpy.data.objects.remove(made, do_unlink=True)
+                made, rest = other, rest[k + 1 :]
+                break
+            bpy.data.objects.remove(other, do_unlink=True)
+    AGAIN[made] = rest
+    return made
+
+
+class Others:
+    """The rest of a train, to find what's in a part's way."""
+
+    def __init__(self, objects):
+        self.shapes = [Shape(o) for o in objects if o.type == "MESH" and not o.hide_render]
+        self.lo, self.hi = (np.array([getattr(s, k) for s in self.shapes]) for k in ("lo", "hi"))
+
+    def near(self, shape, leave):
+        """What a part goes into, or is inside."""
+        among = np.nonzero(((shape.lo <= self.hi) & (self.lo <= shape.hi)).all(1))[0]
+        return [s for s in (self.shapes[k] for k in among.tolist()) if s.obj not in leave and (shape.tree.overlap(s.tree) or s.holds(shape.v[0]) or shape.holds(s.v[0]))]
+
+    def swap(self, old, new):
+        """Puts a part where another was."""
+        self.__init__([new if s.obj is old else s.obj for s in self.shapes])
+
+
+def wrong(objects, others):
+    """What's wrong with some parts: how many of their edges are torn, how many of their faces go through each other, how many other things they go into, and whether any's ragged."""
+    torn = through = into = 0
+    rough = False
+    for obj in objects:
+        edges, faces = faults(obj.data)
+        shape = Shape(obj)
+        torn, through, rough = torn + edges, through + faces, rough or ragged(shape)
+        into += sum(shared(obj, s.obj) > 0.25 for s in others.near(shape, set(objects)))
+    return torn, through, into, rough
+
+
+RIGHT = (0, 0, 0, False)
+
+
+def repaired(made, there, before):
+    """Parts, with those that came out wrong fitted again to the rest another way, if that's better: as they were made (`before`), or as they could have been. One on each side is made the same way as the other."""
+    lots, out = {}, []
+    for obj in made:
+        lots.setdefault(obj.name.split(".")[0], []).append(obj)
+    others = Others([*there, *made])
+    for name, lot in lots.items():
+        least = wrong(lot, others) if name.startswith("part") else RIGHT
+        best = lot
+        for ways in zip(*([_as_was(o, before[o]), *AGAIN.get(o, ())] for o in lot)) if least != RIGHT else ():
+            some = []
+            for obj, way in zip(lot, ways):
+                other = way()
+                other.location += obj.location
+                near = [q.obj for q in others.near(Shape(other), set(lot))]
+                some.append(fit(other, *near) if near else other)
+            now = wrong(some, others) if all(some) else None
+            if now and now < least:
+                for o in best if best is not lot else ():
+                    bpy.data.objects.remove(o, do_unlink=True)
+                best, least = some, now
+            else:
+                for o in some:
+                    if o:
+                        bpy.data.objects.remove(o, do_unlink=True)
+            if least == RIGHT:
+                break
+        if best is not lot:
+            for old, new in zip(lot, best):
+                for key in old.keys():
+                    new[key] = old[key]
+                name = old.name
+                others.swap(old, new)
+                bpy.data.objects.remove(old, do_unlink=True)
+                new.name = name
+        out += best
+    return out
+
+
+def alike(made):
+    """Parts, where one on each side came out differently made the same: as the near one is, the side that's seen, unless only the other one's right."""
+    lots, out = {}, []
+    for obj in made:
+        lots.setdefault(obj.name.split(".")[0], []).append(obj)
+    for lot in lots.values():
+        if len(lot) != 2 or any(o.get("one side") for o in lot):
+            out += lot
+            continue
+        near, far = sorted(lot, key=lambda o: Shape(o).v[:, 1].mean())
+        a, b = Shape(near), Shape(far)
+        if a.v[:, 1].mean() * b.v[:, 1].mean() >= 0 or _mirrors(a.v, b.v) and _mirrors(b.v, a.v):
+            out += lot
+            continue
+        keep, gone = (near, far) if faults(near.data) <= faults(far.data) else (far, near)
+        name = gone.name
+        other = mirrored(keep)
+        bpy.data.objects.remove(gone, do_unlink=True)
+        other.name = name
+        out += [keep, other]
+    return out
+
+
+def _mirrors(some, others):
+    """Whether nearly all of a part's corners have one of another's where they'd be on the other side."""
+    tree = KDTree(len(others))
+    for k, q in enumerate(others):
+        tree.insert(q, k)
+    tree.balance()
+    far = sum(tree.find((q[0], -q[1], q[2]))[2] > 0.01 for q in some)
+    return far < 0.1 * len(some)
+
+
+def _as_was(obj, me):
+    """What makes a part again as it was before it was fitted to the rest."""
+    def way():
+        other = link(bpy.data.objects.new(obj.name, me.copy()))
+        for key in obj.keys():
+            other[key] = obj[key]
+        return evened(other, CORNER)
+    return way
 
 
 def sheet(name, pts, side, out, mat, radius=0.0, columns=14):
@@ -45,9 +185,10 @@ def sheet(name, pts, side, out, mat, radius=0.0, columns=14):
     return plate(name, lambda _: rows, on_skin(side), -out, -CLEAR, mat)
 
 
-def looped(name, path, radius, mat, sides=16):
+def looped(name, path, radius, mat, sides=20):
     """A rod that comes round to where it started, as a gasket round a window does."""
-    pts = [Vector(q) for q in path[:-1]]
+    # Twice as many places as it's given by, or its corners show.
+    pts = smoothed([tuple(q) for q in path[:-1]], set(), 2)
     faces = sum((a.cross(b) for a, b in zip(pts, pts[1:] + pts[:1])), Vector()).normalized()
     loops = []
     for before, at, after in zip(pts[-1:] + pts[:-1], pts, pts[1:] + pts[:1]):
@@ -62,24 +203,43 @@ def smoothed(line, corners, n):
     """A closed outline through the places of another, with as many between each two, curved but for its corners."""
     out = []
     for k, (a, b) in enumerate(zip(line, line[1:] + line[:1])):
-        before = a if k in corners else line[k - 1]
-        after = b if (k + 1) % len(line) in corners else line[(k + 2) % len(line)]
-        p0, p1, p2, p3 = (Vector(q) for q in (before, a, b, after))
-        out += [0.5 * (2 * p1 + (p2 - p0) * t + (2 * p0 - 5 * p1 + 4 * p2 - p3) * t * t + (3 * p1 - p0 - 3 * p2 + p3) * t**3) for t in (j / n for j in range(n))]
+        p1, p2 = Vector(a), Vector(b)
+        # Straight on from a corner.
+        p0 = 2 * p1 - p2 if k in corners else Vector(line[k - 1])
+        p3 = 2 * p2 - p1 if (k + 1) % len(line) in corners else Vector(line[(k + 2) % len(line)])
+        out += _between(p0, p1, p2, p3, n)
+    return out
+
+
+def _between(p0, p1, p2, p3, n):
+    """Places between two of a smooth line's (a centripetal Catmull-Rom spline, which doesn't loop where they're unevenly apart), from the first."""
+    t0, t1 = 0.0, max(1e-6, (p1 - p0).length ** 0.5)
+    t2 = t1 + max(1e-6, (p2 - p1).length ** 0.5)
+    t3 = t2 + max(1e-6, (p3 - p2).length ** 0.5)
+    out = []
+    for j in range(n):
+        t = t1 + (t2 - t1) * j / n
+        a1 = p0 * (t1 - t) / (t1 - t0) + p1 * (t - t0) / (t1 - t0)
+        a2 = p1 * (t2 - t) / (t2 - t1) + p2 * (t - t1) / (t2 - t1)
+        a3 = p2 * (t3 - t) / (t3 - t2) + p3 * (t - t2) / (t3 - t2)
+        b1 = a1 * (t2 - t) / (t2 - t0) + a2 * (t - t0) / (t2 - t0)
+        b2 = a2 * (t3 - t) / (t3 - t1) + a3 * (t - t1) / (t3 - t1)
+        out.append(b1 * (t2 - t) / (t2 - t1) + b2 * (t - t1) / (t2 - t1))
     return out
 
 
 def stepped(name, run, g, mat):
     """Thin prisms one beside the next, each a little narrower than the last, as the rounded edge that they're drawn as steps of."""
     run = run if run[0]["from"] < run[1]["from"] else run[::-1]
-    outlines = [[(g * a, b) for a, b in q["prism"]] for q in run]
+    outlines = []
+    for q in run:
+        # Out along it and back inside, whichever way round it was drawn.
+        n, line = len(q["prism"]) // 2, [(g * a, b) for a, b in q["prism"]]
+        out, inner = line[:n], line[:-n - 1:-1]
+        size = lambda some: sum(math.hypot(y, z - H["bottom"]) for y, z in some)
+        outlines.append(out + inner[::-1] if size(out) > size(inner) else inner + out[::-1])
     xs = [run[0]["from"], *((q["from"] + q["to"]) / 2 for q in run), run[-1]["to"]]
-    corners = set()
-    for line in outlines:
-        for k in range(len(line)):
-            a, c, b = Vector(line[k - 1]), Vector(line[k]), Vector(line[(k + 1) % len(line)])
-            if (c - a).length > 1e-6 and (b - c).length > 1e-6 and (c - a).angle(b - c) > math.radians(30):
-                corners.add(k)
+    corners = {0, n - 1, n, 2 * n - 1}
     lines = [smoothed(q, corners, 4) for q in [outlines[0], *outlines, outlines[-1]]]
     return lofted(name, [[(x, y, z) for y, z in line] for x, line in zip(xs, lines)], mat)
 
@@ -104,45 +264,50 @@ def fittings(p):
     for k, part in enumerate(parts):
         if k < done:
             continue
-        mat, name = material(p, part["color"]), f"part{k}"
-        want = part.get("sides", "both")
         n = stairs(parts, k)
         if n > 1:
-            # Steps of something round: drawn as that.
-            for s in {"both": (-1, 1), "near": (-1,), "far": (1,), "across": (0,)}[want]:
-                obj = stepped(name, parts[k : k + n], s or 1, mat)
-                obj["one side"] = want in ("near", "far")
-                made.append(obj)
             done = k + n
-            continue
+        want = part.get("sides", "both")
         # The near side, the one the hero view sees, is negative across.
         for s in {"both": (-1, 1), "near": (-1,), "far": (1,), "across": (0,)}[want]:
-            g = s or 1
-            if "box" in part:
-                x0, x1, y0, y1, z0, z1 = part["box"]
-                obj = block(name, x0, x1, *((-z1, z1) if s == 0 else (s * z0, s * z1)), y0, y1, mat, part.get("bevel", 0.012))
-            elif "hull" in part:
-                obj = stretched(name, [(x, g * z, y) for x, y, z in part["hull"]], mat, part.get("bevel", 0.0))
-            elif "prism" in part:
-                # Mirrored across where it's on the far side: in its outline, or in its ends when it runs across.
-                axis, lo, hi = part["axis"], part["from"], part["to"]
-                flat = {"x": lambda q: (g * q[0], q[1]), "y": lambda q: (q[0], g * q[1]), "z": lambda q: (q[0], q[1])}[axis]
-                ends = (lo, hi) if axis != "z" else (g * lo, g * hi)
-                obj = prism(name, [flat(q) for q in part["prism"]], axis, *ends, mat, part.get("radius", 0.0), part.get("bevel", 0.008))
-            elif "sheet" in part:
-                obj = sheet(name, part["sheet"], s, part["out"], mat, part.get("radius", 0.0))
-            elif "rod" in part:
-                r, path = part["r"], [(x, g * z, y) for x, y, z in part["rod"]]
-                obj = looped(name, path, r, mat) if len(path) > 3 and math.dist(path[0], path[-1]) < 1e-3 else bar(name, bent(path, 2.5 * r), r, mat, sides=20)
-            else:
-                x, y, z = part["disc"]
-                at, deep, r = Vector((x, g * z, y)), part["depth"], part["r"]
-                to = at + (Vector((-deep, 0, 0)) if part["faces"] == "front" else Vector((0, math.copysign(deep, g * z), 0)))
-                obj = rounded_bar(name, at, to, r, mat, min(0.25 * r, 0.012, 0.3 * abs(deep)))
+            # Steps of something round are drawn as that.
+            obj = stepped(f"part{k}", parts[k:done], s or 1, material(p, part["color"])) if n > 1 else fitting(p, f"part{k}", part, s)
             if want in ("near", "far"):
                 obj["one side"] = True
             made.append(obj)
     return made
+
+
+def fitting(p, name, part, s):
+    """One of a class's own fittings, on a side or (s of 0) across."""
+    mat, g = material(p, part["color"]), s or 1
+    if "box" in part:
+        x0, x1, y0, y1, z0, z1 = part["box"]
+        across, by = (-z1, z1) if s == 0 else (s * z0, s * z1), part.get("bevel", 0.012)
+        return tidy(by, lambda: block(name, x0, x1, *across, y0, y1, mat, by), lambda: box(name, x0, x1, *sorted(across), y0, y1, mat, bevel=by), lambda: block(name, x0, x1, *across, y0, y1, mat, 0.0))
+    if "hull" in part:
+        return stretched(name, [(x, g * z, y) for x, y, z in part["hull"]], mat, part.get("bevel", 0.0))
+    if "prism" in part:
+        # Mirrored across where it's on the far side: in its outline, or in its ends when it runs across.
+        axis, lo, hi = part["axis"], part["from"], part["to"]
+        flat = {"x": lambda q: (g * q[0], q[1]), "y": lambda q: (q[0], g * q[1]), "z": lambda q: (q[0], q[1])}[axis]
+        ends = (lo, hi) if axis != "z" else (g * lo, g * hi)
+        return prism(name, [flat(q) for q in part["prism"]], axis, *ends, mat, part.get("radius", 0.0), part.get("bevel", 0.008))
+    if "sheet" in part:
+        return sheet(name, part["sheet"], s, part["out"], mat, part.get("radius", 0.0))
+    if "rod" in part:
+        r, path = part["r"], [(x, g * z, y) for x, y, z in part["rod"]]
+        # One that comes back to where it started, or goes on past it, is a ring.
+        round_ = next((m for m in range(1, 4) if len(path) > m + 3 and all(math.dist(path[i], path[i - m]) < 1e-3 for i in range(m))), 0)
+        loop = path[: len(path) - round_ + 1] if round_ else None
+        rod = (lambda q: looped(name, loop, q, mat)) if loop else (lambda q: bar(name, bent(path, 2.5 * q), q, mat, sides=20))
+        obj = rod(r)
+        AGAIN[obj] = [lambda: rod(r * 1.02), lambda: rod(r * 0.97)]
+        return obj
+    x, y, z = part["disc"]
+    at, deep, r = Vector((x, g * z, y)), part["depth"], part["r"]
+    to = at + (Vector((-deep, 0, 0)) if part["faces"] == "front" else Vector((0, math.copysign(deep, g * z), 0)))
+    return rounded_bar(name, at, to, r, mat, min(0.25 * r, 0.012, 0.3 * abs(deep)))
 
 
 def even(points, n):
@@ -249,10 +414,19 @@ def _at(y):
 def build(p):
     """Builds the fittings, each fitted to the rest of the train. Returns those that hang below the floor, for the lights (studio.lights)."""
     shells = [bpy.data.objects[car["mesh"]] for car in SCENE["cars"]]
-    there = [o for o in bpy.data.objects if o not in shells]
+    there = [o for o in bpy.data.objects if o not in shells and o.name in bpy.context.scene.objects]
     made, bodies = valance(p) + fittings(p), fitted.solids(shells)
     fitted.nudged(made, bodies)
-    made = fitted.fit(made, there)
+    # A beam that keeps daylight out from under the train gives way to a part that's where it is.
+    mine = [Shape(o) for o in made]
+    for beam in [o for o in there if o.name.startswith("cross member") and o in train()]:
+        b = Shape(beam)
+        hit = [s.obj for s in mine if b.near(s) and (b.tree.overlap(s.tree) or s.holds(b.v[0]))]
+        if hit:
+            there.remove(beam)
+            there += [q for q in [train().recut(beam, *hit)] if q]
+    before = {obj: obj.data.copy() for obj in made}
+    made = alike(repaired(fitted.fit(made, there), there, before))
     # The body makes room for what's let into it, cut again from when it was whole: once cut, it isn't always closed, and a second cut can then leave hardly anything of it.
     for k, (shell, body) in enumerate(zip(shells, bodies)):
         let_in = [s.swollen(f"let in {s.obj.name}", material=p.rubber) for s in fitted.solids(made) if s.closed and s.meets(body)]
@@ -263,4 +437,14 @@ def build(p):
             shell.data = WHOLE[shell.name]
             cut_out(shell, cuts, p.body)
     bpy.context.view_layer.update()
+    # And what nothing holds is given a bracket, to what else there is.
+    built, seen = train(), {s.obj for s in train().shapes}
+    for obj in [o for o in there if o.name in bpy.context.scene.objects and o.type == "MESH" and not o.hide_render and o not in seen] + made:
+        built.add(obj)
+    stays = built.hold((), p.under, name="part bracket", only=set(made))
+    # One that only one side needs is on one side.
+    boxes = [(Shape(o).lo, Shape(o).hi) for o in stays]
+    for obj, (lo, hi) in zip(stays, boxes):
+        obj["one side"] = not any(abs(lo[0] - a[0]) + abs(lo[1] + b[1]) + abs(hi[1] + a[1]) + abs(lo[2] - a[2]) < 0.012 for a, b in boxes)
+    made += stays
     return [o for o in made if max((o.matrix_world @ Vector(c)).z for c in o.bound_box) < H["bottom"] + 0.12]
