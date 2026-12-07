@@ -990,8 +990,9 @@ def shading_from(whole, cut, skin):
         points = [Vector(cut.points[cut.corner[c]]) for c in corners]
         middle = sum(points, Vector()) / len(points)
         facing = (points[1] - points[0]).cross(points[2] - points[0])
-        _, normal, _, far = skin.find_nearest(middle)
-        if far > 0.03 and facing.dot(normal) < 0.5 * facing.length:
+        _, normal, *_ = skin.find_nearest(middle)
+        # By its furthest corner, so that all of a wall's the same.
+        if facing.dot(normal) < 0.5 * facing.length and max(skin.find_nearest(q)[3] for q in points) > 0.0475:
             deep[f] = corners, np.array(facing)
             continue
         for c, point in zip(corners, points):
