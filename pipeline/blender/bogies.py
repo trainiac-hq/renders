@@ -31,17 +31,24 @@ def well(top):
 
 
 def wells():
-    """Cuts a well in the body over each bogie whose wheels would come up through its floor (body.py `cutaway`)."""
+    """Cuts a well in the body over each bogie whose wheels would come up through its floor, or that the body comes down over with an opening in its side that's narrower than the bogie (body.py `cutaway`)."""
+    cuts = FEATURES.get("cutaways") or []
     for kind in SCENE["bogieSets"]:
         top = floor_over(kind["wheel"])
-        if top <= FLOOR:
-            continue
         reach = kind["wheelbase"] / 2 + max(0.6, kind["wheel"] / 2 + 0.09) if kind["wheelbase"] > 0.1 else kind["wheel"] / 2 + 0.09
         for c in kind["centres"]:
             for i, car in enumerate(SCENE["cars"]):
-                if car["x0"] < c + reach and car["x0"] + car["length"] > c - reach:
-                    line = [[c - reach, H["bottom"] - 0.3], [c - reach, top], [c + reach, top], [c + reach, H["bottom"] - 0.3]]
-                    FEATURES.setdefault("cutaways", []).append({"car": i, "outline": line, "radius": 0.03, "within": well(top), "color": "paint:under"})
+                if not (car["x0"] < c + reach and car["x0"] + car["length"] > c - reach):
+                    continue
+                up = top
+                if top <= FLOOR:
+                    lo, hi = c - (kind["wheelbase"] + kind["wheel"]) / 2, c + (kind["wheelbase"] + kind["wheel"]) / 2
+                    over = [cut["outline"] for cut in cuts if cut["car"] == i and min(q[0] for q in cut["outline"]) < hi and max(q[0] for q in cut["outline"]) > lo]
+                    if not car.get("bare") or not over or (min(q[0] for line in over for q in line) <= lo + 0.02 and max(q[0] for line in over for q in line) >= hi - 0.02):
+                        continue
+                    up = min(max(q[1] for q in line) for line in over) - 0.004
+                line = [[c - reach, H["bottom"] - 0.3], [c - reach, up], [c + reach, up], [c + reach, H["bottom"] - 0.3]]
+                FEATURES.setdefault("cutaways", []).append({"car": i, "outline": line, "radius": 0.03, "within": well(up), "color": "paint:under"})
 
 
 wells()
@@ -134,8 +141,11 @@ def cushion(x, y, foot, lo, hi, R, bag, seat):
     return turned("airspring", (x, y, foot), (x, y, hi), line, [bag, seat], lambda d, _: 0 if lo - foot + 1e-4 < d < hi - 0.014 - foot - 1e-4 else 1, sides=48)
 
 
-def chevron(x, y0, y1, z0, z1, lean, rubber, plates):
-    """A spring of rubber with steel plates bonded into it, standing on edge and leaning along the train."""
+def chevron(x, y0, y1, z0, z1, lean, rubber, plates, step=0.006):
+    """A spring of rubber with steel plates bonded into it, standing on edge and leaning along the train: the rubber stands `step` in from the plates."""
+    shift = math.tan(lean) * (z1 - z0) / 2
+    if plates is rubber:
+        return plate("chevron", [(x - 0.066 - shift, z0), (x + 0.066 - shift, z0), (x + 0.066 + shift, z1), (x - 0.066 + shift, z1)], y0, y1, rubber, radius=0.0, bevel=0.0)
     layers = []
     n, each = 5, 0.026
     for m in range(n):
@@ -143,7 +153,7 @@ def chevron(x, y0, y1, z0, z1, lean, rubber, plates):
         shift = math.tan(lean) * (z1 - z0) / 2
         # Each goes a hair into the next, so that they're one.
         a, b = at - each / 2 - 0.0005, at + each / 2 + 0.0005
-        inset = 0.006 if m % 2 == 0 else 0.0
+        inset = step if m % 2 == 0 else 0.0
         layers.append(plate("chevron", [(a - shift, z0 + inset), (b - shift, z0 + inset), (b + shift, z1 - inset), (a + shift, z1 - inset)], y0 + inset, y1 - inset, plates if m % 2 else rubber, radius=0.0, bevel=0.0))
     return weld("chevron", layers)
 
@@ -210,9 +220,7 @@ class Making:
             cover = (self.box["cover"], self.box.get("coverZ") or self.gauge + 0.16)
         discs = [(0.45, self.r * 0.72)] if not self.inside else [] if mounted else [(0.2, self.r * 0.66)]
         for x in self.axles:
-            # Its end goes into the axlebox.
-            end = 0 if self.inside else outer + min(0.03, (self.a1 - self.a0) / 2)
-            self.b.add(wheelset(p, x, self.gauge, end, discs, mounted, d and self.own(d.get("hub"), p.wheel), cover))
+            self.b.add(wheelset(p, x, self.gauge, 0 if self.inside else outer, discs, mounted, d and self.own(d.get("hub"), p.wheel), cover))
             if d:
                 # The ring of bolts that holds a disc to its wheel.
                 face, out = self.gauge + 0.1, (d["inner"] + min(d["outer"], self.r - 0.085)) / 2
@@ -241,6 +249,10 @@ class Making:
                 line = softened([(0, c), (deep, c), (deep, c * 0.55), (deep + 0.01, c * 0.55)], 0.006)
                 lid = turned("axlebox cover", (x, z1 - 0.012, self.r), (x, out, self.r), line, [metal, p.metal], lambda d, _: 1 if d > deep + 0.0005 else 0)
                 obj = weld("axlebox", [obj, lid])
+            if not self.inside:
+                # Round the end of the axle, where it goes into it.
+                axle = min(0.08, self.r * 0.2) * 0.9
+                obj = weld("axlebox", [obj, turned("axlebox", (x, z0 - 0.02, self.r), (x, z0 + 0.02, self.r), [(0, axle + 0.012), (0.04, axle + 0.012)], metal)])
             self.boxes.append(self.b.put(obj))
 
     def frame(self):
@@ -295,7 +307,10 @@ class Making:
                 if s["kind"] == "chevron":
                     # Leaning in to its axle at the foot.
                     axle = min(self.axles, key=lambda a: abs(a - x))
-                    self.b.put(chevron(x, y - 0.0585, y + 0.0572, lo, hi, math.copysign(0.3, x - axle), p.rubber, p.metal))
+                    lean = math.copysign(0.3, x - axle)
+                    # With its plates, or with them flush, or all rubber: whichever comes out clean where it's cut.
+                    ends = y - 0.0585, y + 0.0572
+                    self.b.try_([lambda: chevron(x, *ends, lo, hi, lean, p.rubber, p.metal), lambda: chevron(x, *ends, lo, hi, lean, p.rubber, p.metal, 0.0), lambda: chevron(x, *ends, lo, hi, lean, p.rubber, p.rubber, 0.0)]) or self.b.put(chevron(x, *ends, lo, hi, lean, p.rubber, p.rubber, 0.0))
                 else:
                     self.spring(s, x, y, lo, hi)
 
@@ -333,7 +348,10 @@ class Making:
         seat = min(0.012, (b - a) / 8)
         for z0, z1 in ((a - 0.03 if under is None else min(a, under) - 0.001, a + seat), (b - seat, b + 0.03 if over is None else max(b, over) + 0.001)):
             z1 = min(z1, self.deck)
-            self.b.put(turned("spring seat", (x, y, z0), (x, y, z1), softened([(0, R + 0.006), (z1 - z0, R + 0.006)], 0.003), self.paint))
+            # Round, or square where a round one doesn't come out clean.
+            round_ = lambda z0=z0, z1=z1: turned("spring seat", (x, y, z0), (x, y, z1), softened([(0, R + 0.006), (z1 - z0, R + 0.006)], 0.003), self.paint)
+            square = lambda z0=z0, z1=z1: box("spring seat", x - R * 0.95, x + R * 0.95, y - R * 0.95, y + R * 0.95, z0, z1, self.paint, bevel=0)
+            self.b.try_([round_, square]) or self.b.put(square())
         a, b = a + seat, b - seat
         if s["kind"] == "coil":
             self.b.add(coil("spring", x, y, a, b, R, min(0.019, R * 0.16, (b - a) / 8), self.own(s.get("color"), p.spring)))
@@ -397,7 +415,11 @@ class Making:
         if self.deck - self.seat > 0.006:
             parts.append(box("bolster", -x, x, -wide, wide, self.seat, self.deck - 0.0004, p.under, bevel=0))
         if parts:
-            self.b.put(weld("bolster", parts))
+            # All of it, or as much of it as comes out clean.
+            made = lambda some: weld("bolster", [link(q.copy()) for q in some]) if some else None
+            self.b.try_([lambda k=k: made(parts[: len(parts) - k]) for k in range(len(parts))]) or self.b.put(made(parts))
+            for q in parts:
+                bpy.data.objects.remove(q, do_unlink=True)
 
     # --- What's hung on it ---
 
@@ -460,7 +482,14 @@ class Making:
                 face = self.face(x0, x1, lo, hi, y0, y1)
                 if face and face < y1 - 0.02:
                     y0 = face
-                self.b.put(box("bogie box", x0 + hair, x1 - hair * 0.8, y0, y1, lo, hi, self.own(b.get("color"), self.paint), bevel=0.012))
+                colour = self.own(b.get("color"), self.paint)
+                for out in (0.0, 0.0009, -0.0009, 0.0017):
+                    made = self.b.put(box("bogie box", x0 + hair, x1 - hair * 0.8, y0 - out, y1 + out, lo, hi, colour, bevel=0.012))
+                    # Not with a face where another part has one.
+                    if not made or not self.b.flush(self.b.shapes[-1]) or out == 0.0017:
+                        break
+                    self.b.shapes.pop()
+                    bpy.data.objects.remove(made, do_unlink=True)
         for d in self.shape.get("spots") or []:
             for m in (1, -1):
                 x, z = m * d["x"] * self.kx, self.up(d["y"])
@@ -505,7 +534,8 @@ class Making:
     def guards(self, way):
         """The bars hung ahead of the leading wheels to push things off the rail: the bogie's end that leads is `way` along."""
         p, r = self.p, self.r
-        x, end = min(self.axles) - r - 0.32, min(q for q, _ in self.outline)
+        # Where the frame's end really is.
+        x, end = min(self.axles) - r - 0.32, min([s.lo[0] for s in self.b.shapes if s.obj.name.startswith("frame")] or [min(q for q, _ in self.outline)])
         lo, hi = span(self.outline, end + 0.1)
         z = (lo + hi) / 2
         # Where the wheel's front is, at the frame's height.
@@ -514,11 +544,12 @@ class Making:
         across = lambda a, b: (way * a, way * b)
         turn = lambda pts: [(way * q, w) for q, w in pts]
         if end - x < 0.75 and x < at:
-            # Bolted to the frame's side, ahead of the wheel, and hung from there over the rail.
-            near, far = (self.z1 + 0.0006, self.z1 + 0.03) if self.inside else (self.z0 - 0.03, self.z0 - 0.0006)
-            self.b.put(box("lifeguard", *across(at, end + 0.22), near, far, z - 0.05, z + 0.05, p.frame, bevel=0))
-            self.b.put(box("lifeguard", *across(at, at + 0.08), *((far + 0.0005, 0.76) if self.inside else (0.7, near - 0.0005)), z - 0.048, z + 0.048, p.frame, bevel=0))
-            self.b.put(plate("lifeguard", turn([(x - 0.05, 0.1), (x + 0.03, 0.1), (at + 0.079, z - 0.0485), (at + 0.001, z - 0.0485)]), 0.7, 0.76, p.frame, radius=0.0, bevel=0))
+            # Bolted to the frame's side, ahead of the wheel, and hung from there over the rail: one piece, its bits' sizes a hair different so that none of their faces are in the same place.
+            near, far = (self.z1 + 0.0006, self.z1 + 0.0293) if self.inside else (self.z0 - 0.0293, self.z0 - 0.0006)
+            arm = box("lifeguard", *across(at, end + 0.22), near, far, z - 0.05, z + 0.05, p.frame, bevel=0)
+            cross = box("lifeguard", *across(at + 0.001, at + 0.079), *((far - 0.01, 0.76) if self.inside else (0.7, near + 0.01)), z - 0.048, z + 0.048, p.frame, bevel=0)
+            post = plate("lifeguard", turn([(x - 0.05, 0.1), (x + 0.03, 0.1), (at + 0.077, z - 0.02), (at + 0.003, z - 0.02)]), 0.702, 0.758, p.frame, radius=0.0, bevel=0)
+            self.b.put(weld("lifeguard", [arm, cross, post]))
         else:
             top = FLOOR - JOINT
             self.b.put(plate("lifeguard", turn([(x - 0.05, 0.1), (x + 0.03, 0.1), (x + 0.14, r + 0.1), (x + 0.2, top), (x + 0.04, top), (x + 0.02, r + 0.12)]), 0.7, 0.76, p.under, radius=0.02, bevel=0))
@@ -645,10 +676,37 @@ def shape_of(kind):
 def four_wheeler(p):
     """One axle of a vehicle that has no bogies: nothing shows of it under the skirts but the wheels' feet."""
     b, r = Built(), SCENE["wheel"] / 2
-    b.add(wheelset(p, 0, GAUGE, 0.88))
-    b.put(plate("axlebox", [(-0.1, r - 0.1), (0.1, r - 0.1), (0.1, floor_over(2 * r) - JOINT), (-0.1, floor_over(2 * r) - JOINT)], 0.88, 0.96, p.frame, radius=0.03, bevel=0.006))
+    top = floor_over(2 * r)
+    # Inside the well there is for it in a body whose sides come down outside it.
+    out = min(0.96, well(top) - 0.012) if top > FLOOR else 0.96
+    b.add(wheelset(p, 0, GAUGE, out - 0.08))
+    b.put(plate("axlebox", [(-0.1, r - 0.1), (0.1, r - 0.1), (0.1, top - JOINT), (-0.1, top - JOINT)], out - 0.08, out, p.frame, radius=0.03, bevel=0.006))
     for s in [s for s in b.shapes if s.lo[1] > 0]:
         mirrored(s.obj)
+    return {}
+
+
+def buried(kind, c):
+    """Whether a bogie's all inside a body that comes down over it, with nothing cut out of that for it."""
+    if floor_over(kind["wheel"]) > FLOOR:
+        return False
+    reach = kind["wheelbase"] / 2 + kind["wheel"] / 2
+    for i, car in enumerate(SCENE["cars"]):
+        if car["x0"] - 0.1 <= c <= car["x0"] + car["length"] + 0.1:
+            xs = [[q[0] for q in cut["outline"]] for cut in FEATURES.get("cutaways") or [] if cut["car"] == i]
+            return bool(car.get("bare")) and not any(min(x) < c + reach and max(x) > c - reach for x in xs)
+    return False
+
+
+def only_wheels(p, shape):
+    """What shows of a bogie that's all inside the body: the feet of its wheels."""
+    m = Making(p, shape)
+    for x in m.axles:
+        # Plain ones: they're cut off at the body's foot, where what shows of them is only their edge.
+        parts = [pin("wheelset", (x, side * (m.gauge - 0.07), m.r), (x, side * (m.gauge + 0.06), m.r), m.r, p.wheel) for side in (-1, 1)]
+        m.b.add(weld("wheelset", [*parts, pin("wheelset", (x, -m.gauge, m.r), (x, m.gauge, m.r), 0.07, p.frame)]))
+    if m.over:
+        bpy.data.objects.remove(m.over, do_unlink=True)
     return {}
 
 
@@ -684,6 +742,12 @@ def build(p):
         # One that's turned round leads by its other end.
         ahead = -1 if any(abs(first - t) < 0.01 for t in away) else 1
         shape = shape_of(kind)
+        hidden = [c for c in kind["centres"] if shape and buried(kind, c)]
+        if hidden:
+            repeat(lambda: only_wheels(p, shape), hidden)
+            kind = {**kind, "centres": [c for c in kind["centres"] if c not in hidden]}
+            if not kind["centres"]:
+                continue
         if not shape:
             repeat(lambda: four_wheeler(p), kind["centres"])
             continue

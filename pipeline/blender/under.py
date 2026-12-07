@@ -147,6 +147,12 @@ class Under:
                 x1 = a - 0.005
             if x0 < b < x1 and b - x0 < 0.35 * w:
                 x0 = b + 0.005
+        # No higher than the floor is anywhere over it, or its top would be cut to that.
+        half, z0, z1, *rest = shape
+        low = min((self.b.floor(x0 + (x1 - x0) * k / 6, y) or 9.0) for k in range(7) for y in (0.0, half * 0.5, half * 0.9, half - 0.02))
+        if z0 + 0.05 < low - 0.0006 < z1:
+            z1 = low - 0.0006
+        shape = (half, z0, z1, *rest)
         obj = tub("case", x0, x1, *shape)
         if self.among(x0, x1) or self.b.meets(Shape(obj)):
             bpy.data.objects.remove(obj, do_unlink=True)
@@ -225,6 +231,8 @@ class Under:
         elif kind in ("rail", "panel"):
             self.strip(f"hung {kind}", x0, x1, half - (0.07 if kind == "rail" else 0.04), half, z0, z1, main if kind == "rail" else lid)
         elif kind in ("tank", "silencer"):
+            # Not up against the floor, or what's round it would be cut along the top of it.
+            z1 = min(z1, DECK - 0.03)
             r, shell = (z1 - z0) / 2, own or (p.dust if kind == "silencer" else p.under)
             w = x1 - x0
             for side in (-1, 1):
@@ -372,8 +380,8 @@ class Under:
         """The edge of the floor, where that comes down below the body's sides."""
         p, top = self.p, H["bottom"]
         for sill in SCENE["features"]["sills"]:
-            # Along the body's side, as far in as that is where it comes round to the nose, and up to what's over it.
-            n = max(2, math.ceil((sill["x1"] - sill["x0"]) / 0.06))
+            # Along the body's side, as far in as that is where it comes round to the nose, and up to what's over it. Close enough together to look like a curve there.
+            n = max(2, math.ceil((sill["x1"] - sill["x0"]) / 0.02))
             line = []
             for x in (sill["x0"] + (sill["x1"] - sill["x0"]) * k / n for k in range(n + 1)):
                 y = side_z(x, top + 0.02) - 0.012
@@ -427,7 +435,10 @@ class Under:
             foot = max(top - 0.13, 0.12)
             if DECK - foot < 0.02:
                 continue
-            back, wide, up = max(front + 0.1, car["x0"] + car["length"] - 0.35), HALF - 0.16, DECK - 0.0004
+            back, up = max(front + 0.1, car["x0"] + car["length"] - 0.35), DECK - 0.0004
+            # As far out as nothing of the floor hangs down to it: some are ribbed along their sides, and it'd be cut like a saw.
+            spots = [front + (back - front) * k / 5 for k in range(1, 5)]
+            wide = next((y for y in (HALF - 0.16 - 0.01 * k for k in range(40)) if sum(self.clear_of(x, y, up) for x in spots) > 2), HALF - 0.16)
             # Right across between the bogies, and over each only along the sides, but for where its air springs are.
             wells = sorted((max(a, front), min(b, back), y) for a, b, y in self.wells if a < back and b > front)
             at = front
@@ -444,6 +455,10 @@ class Under:
                     here = max(here, q)
                 at = max(at, b)
 
+    def clear_of(self, x, y, up):
+        """Whether the floor stays over a height for a little way along, at a distance out from the middle."""
+        return all(self.b.floor(x + d, y) > up + 0.0003 for d in (0.004 * k for k in range(60)))
+
     def middle(self):
         """What lies along the middle of the leading car, behind what's been measured: beams and the other side's cases, all in its shadow."""
         top = H["bottom"]
@@ -452,7 +467,8 @@ class Under:
         n = 0 if SCENE["features"]["sills"] or SCENE["cars"][0].get("bare") or SCENE["cars"][0].get("open") else max(1, round((b - a - 2 * reach) / 1.3))
         for k in range(n):
             x0, x1 = (a + reach + (b - a - 2 * reach) * (k + t) / n for t in (0, 1))
-            self.behind("core", x0, x1 - 0.004, -0.62, 0.62, top - deep[k % len(deep)], top - 0.134, self.p.frame)
+            # A hair off what else may end at the same places.
+            self.behind("core", x0 + 0.0013, x1 - 0.0053, -0.6187, 0.6187, top - deep[k % len(deep)] + 0.0009, top - 0.134, self.p.frame)
         return (a + reach, b - reach, HALF - 0.4) if n else None
 
     def pipes(self, a, b, y):

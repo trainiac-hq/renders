@@ -8,7 +8,7 @@ import bogies
 import daylight
 import roofs
 import under
-from built import train
+from built import Web, train
 from common import H
 
 
@@ -44,5 +44,9 @@ def build(p):
     daylight.shut_out(p, built, 0.08)
     roofs.build(p, built)
     built.hold((), p.under)
+    # A lifeguard behind a skirt has nothing left to hang from, and wouldn't be seen.
+    for obj in {n[0].obj for lot in Web(built, ()).loose() for n in lot if n[0].obj.name.startswith("lifeguard")}:
+        built.shapes = [q for q in built.shapes if q.obj is not obj]
+        bpy.data.objects.remove(obj, do_unlink=True)
     low = {s.obj for s in built.shapes if s.hi[2] < H["bottom"] + 0.12}
     return [o for o in bpy.data.objects if o not in before and o in low]

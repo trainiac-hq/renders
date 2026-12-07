@@ -18,7 +18,7 @@ from solid import weld
 
 
 def concertina(outline, x0, x1, a, b, n, deep, material):
-    """Bellows from x0 to x1, with n folds between a and b: `outline` gives their section drawn in by so much, and they're `deep`."""
+    """Bellows from x0 to x1, with n folds between a and b: `outline` gives their section drawn in by so much, and they're `deep`. Either end may be at a place of its own for each point of it."""
     pitch = (b - a) / n
     thick = min(0.026, pitch * 0.36)
     loops = [(x0, deep)]
@@ -28,7 +28,8 @@ def concertina(outline, x0, x1, a, b, n, deep, material):
         over = [(thick * math.sin(t), thick * (1 - math.cos(t))) for t in (math.radians(18 * k) for k in range(-5, 6))]
         loops += [(x - thick - 0.0015, deep), *((x + dx, inset) for dx, inset in over), (x + thick + 0.0015, deep)]
     loops.append((x1, deep))
-    return lofted("bellows", [[(x, y, z) for y, z in outline(inset)] for x, inset in loops], [material])
+    at = lambda x, k: x[k] if isinstance(x, list) else x
+    return lofted("bellows", [[(at(x, k), y, z) for k, (y, z) in enumerate(outline(inset))] for x, inset in loops], [material])
 
 
 def hose(name, ends, sag, radius, material):
@@ -120,7 +121,9 @@ def bellows(p):
                 parts += [box("bar coupler", x - 0.1, x + 0.1, -0.11, 0.11, z - 0.085, deck, p.under, bevel=0) for x in (a - 0.34, b + 0.34)]
             b_.put(weld("bar coupler", parts))
             for y in (-0.32, -0.2, 0.2, 0.32):
-                b_.put(hose("inter-car hose", ((a - 0.12, y, deck), (b + 0.12, y, deck)), max(0.2, min(0.4, deck - z)), 0.022, p.rubber))
+                # From each car's own floor, which isn't always as high as its sides go down to.
+                ends = [(x, y, (b_.floor(x, y) or H["bottom"]) - 0.003) for x in (a - 0.12, b + 0.12)]
+                b_.put(hose("inter-car hose", ends, max(0.2, min(0.4, deck - z)), 0.022, p.rubber))
         elif own:
             section_bellows(a, b, own, p)
         elif closure and closure["kind"] != "bellows":
@@ -129,11 +132,13 @@ def bellows(p):
             folds = p.rubbery(closure["color"]) if closure else p.corridor
             half = SCENE["width"] / 2 * (closure["half"] if closure else 0.72)
             lo, hi = closure["span"] if closure and closure["span"] else (H["bottom"] + 0.3, H["cantrail"] - 0.02)
-            # Behind a locomotive they are the coach's own, and stop short of it.
-            a0 = a + closure["clear"] if closure and closure["clear"] else a - 0.1
             outline = lambda inset: rounded_rect(-half - 0.03 + inset, lo - 0.03 + inset, half + 0.03 - inset, hi + 0.03 - inset, 0.1 - inset * 0.5)
-            n = max(3, int((b + 0.1 - a0) / 0.085))
-            b_.put(concertina(outline, a0 - (0.0 if a0 > a else 0.1), b + 0.2, a0, b + 0.1, n, 0.08, folds))
+            # Behind a locomotive they are the coach's own, and stop short of it. Else they're from one car's end to the other's, each point of them as far as that's there.
+            clear = closure["clear"] if closure else 0
+            x0 = a + clear if clear else _up_to(a, b, outline(0.08))
+            x3 = _up_to(b, a, outline(0.08))
+            x1, x2 = max(a + clear, a + 0.0006), b - 0.0006
+            b_.put(concertina(outline, x0, x3, x1, x2, max(3, int((x2 - x1) / 0.085)), 0.08, folds))
             # Under them, or beside them where they're as low as the floor.
             z = min(H["bottom"] + 0.2, lo - 0.09)
             beside = z < H["bottom"] + 0.05
@@ -143,10 +148,29 @@ def bellows(p):
                     b_.put(hose("jumper", ((a - 0.12, side * y, H["bottom"] + 0.2 if beside else z), (b + 0.12, side * y, H["bottom"] + 0.2 if beside else z)), drop * 1.6, 0.022, p.rubber))
 
 
+def _up_to(end, other, outline):
+    """How far each point of a line reaches to a car's end from the one next to it, just off it: it may be let into it, as far as a hand's breadth."""
+    way = Vector((1.0 if end > other else -1.0, 0.0, 0.0))
+    out = []
+    for y, z in outline:
+        start = Vector(((end + other) / 2, y, z))
+        hits = [h[0].x for h in (own.tree.ray_cast(start, way, abs(end - other) / 2 + 0.25) for own, _ in train().bodies) if h[0] is not None]
+        x = (min(hits) if way.x > 0 else max(hits)) if hits else end
+        # Between two places the end may bulge a little.
+        out.append(x - way.x * 0.003 if abs(x - end) < 0.25 else end - way.x * 0.003)
+    return out
+
+
 def section_bellows(a, b, own, p):
     """Bellows as wide as the cars, their folds the body's own section set in."""
     mat = p.rubbery(own["color"]) if own.get("color") else p.rubber
     lo, hi, shoulder = own["lo"], own["hi"], own["shoulder"]
+    # Over a bogie that's under them they're an arch, or no lower than the top of it.
+    under = SCENE["wheel"] / 2 + 0.5 if any(a - 1.3 < x < b + 1.3 for x in SCENE["bogies"]) else None
+    if under and lo > under - 0.25:
+        lo, under = max(lo, under), None
+    inside = lambda y: max(0.3, half_width(y) - own["inset"] - 0.18)
+    arch = [(-inside(y), y) for y in (lo + (under - lo) * k / 8 for k in range(9))] + [(inside(y), y) for y in (under - (under - lo) * k / 8 for k in range(9))] if under else []
 
     def outline(inset):
         # Up its side, and round its shoulder, closer together where that turns.
@@ -156,7 +180,7 @@ def section_bellows(a, b, own, p):
         for t in (math.pi / 2 * k / 60 for k in range(1, 61)):
             y = shoulder + tall * math.sin(t) ** (2 / 3)
             side.append((min(half_width(y) - own["inset"] - inset, wide) * max(0.0, math.cos(t)) ** (2 / 3), y))
-        return side + [(-z, y) for z, y in reversed(side)]
+        return side + [(-z, y) for z, y in reversed(side)] + arch
 
     # From one car's end to the other's, just off each.
     a, b = a + 0.0006, b - 0.0006
@@ -166,9 +190,9 @@ def section_bellows(a, b, own, p):
 # --- Under the nose ------------------------------------------------------------------------------
 
 
-def hung_from(x, z):
+def hung_from(x, z, y=0.0):
     """How high the body is over a place under it, or None inside it or clear of it."""
-    at = Vector((x, 0.0, z))
+    at = Vector((x, y, z))
     for own, _ in train().bodies:
         if own.holds(at):
             return None
@@ -201,7 +225,10 @@ def shank(p, x, back, front, z, r):
     parts = [pin("coupler", (x + back, 0, z), (front, 0, z), r, p.under)]
     over = hung_from(x + back - 0.06, z)
     if over is not None:
-        parts.append(box("coupler", x + back - 0.16, x + back + 0.02, -0.12, 0.12, z - r - 0.03, over + 0.02, p.under, bevel=0))
+        # Up into the body where that's level over it, and otherwise only up to the lowest of it: cut to a step in it, its top would come out ragged.
+        around = [over, *(t for t in (hung_from(q, z, w) for q in (x + back - 0.155, x + back - 0.07, x + back + 0.015) for w in (-0.115, 0.0, 0.115)) if t is not None)]
+        top = over + 0.02 if max(around) - min(around) < 0.002 or min(around) < z + r + 0.02 else min(around) - 0.0006
+        parts.append(box("coupler", x + back - 0.16, x + back + 0.02, -0.12, 0.12, z - r - 0.03, top, p.under, bevel=0))
     return parts
 
 

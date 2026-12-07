@@ -8,6 +8,7 @@ import bpy
 import numpy as np
 
 from body import box, link, lofted, sphere
+from built import ragged
 from common import H, HALF, SCENE, half_width
 from forms import joined, pin, plate, softened, turned
 from solid import Shape, baked, evened, faults, fit, weld
@@ -83,9 +84,9 @@ def raised(line, by):
     return out
 
 
-def on_roof(name, x0, x1, z0, z1, top, over, material):
+def on_roof(name, x0, x1, z0, z1, top, over, material, least=0.0075):
     """A slab that follows the roof's curve across it from z0 to z1, its top `over` the roof."""
-    line, over = across(z0, z1, top), max(over, 0.0075)
+    line, over = across(z0, z1, top), max(over, least)
     return plate(name, raised(line, -0.02) + raised(line, over)[::-1], x0, x1, material, radius=0.0, bevel=0.0, axis="x")
 
 
@@ -151,6 +152,15 @@ class Roof:
             if obj:
                 obj.name = name
         return obj and self.b.put(obj, whole=whole)
+
+    def attempt(self, makes, single=False):
+        """Puts the first of some ways of making something on the roof that doesn't come out ragged, or the first of them if they all do."""
+        for k, make in enumerate([*makes, makes[0]]):
+            made = self.put(make(), single)
+            if not made or k == len(makes) or faults(made.data) == (0, 0) and not ragged(self.b.shapes[-1]):
+                return made
+            self.b.shapes.pop()
+            bpy.data.objects.remove(made, do_unlink=True)
 
     def free(self, x0, x1, y0, y1, up):
         """From where to where something as high as `up` stands clear of the roof: its ends aren't in the back of the nose."""
@@ -262,7 +272,9 @@ class Roof:
         for lo, hi in spans:
             single = bool(item.get("near")) and bool(a)
             if item["kind"] == "plate":
-                self.put(on_roof("roof plate", x0, x1, lo, hi, top, item["h"], paint), single)
+                # Lower, where it would come out ragged: one that crosses a higher one right at the roof's edge, where the roof turns down most, can come out just over it.
+                over = max(item["h"], 0.0075)
+                self.attempt([lambda d=d: on_roof("roof plate", x0, x1, lo, hi, top, over - d, paint, 0.0045) for d in (0.0, 0.0015, 0.003)], single)
             else:
                 foot = min(roof_height(lo, top), roof_height(hi, top)) - 0.04
                 a, b = self.free(x0, x1, lo, hi, top + item["h"])
