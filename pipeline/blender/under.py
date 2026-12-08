@@ -7,8 +7,8 @@ import math
 import bpy
 
 from bogies import GAUGE, shape_of, toned
-from body import box, lofted
-from built import swept
+from body import box, link, lofted
+from built import ragged, squared, swept
 from common import H, HALF, SCENE, side_z
 from forms import joined, pin, plate, turned
 from solid import Shape, fit, weld
@@ -48,20 +48,27 @@ def barrel(name, a, b, r, dome, material, straps=(), strap=None, both=True):
     return turned(name, a, b, line, [material, strap or material], lambda _, q: 1 if q > r + 0.001 else 0, sides=40)
 
 
+def wells():
+    """Where each bogie is: from where to where along the train, and how far out it goes."""
+    out = []
+    for kind in SCENE["bogieSets"]:
+        # As far as its frames or its wheels go.
+        shape = shape_of(kind) or {}
+        y = max((shape.get("frameZ") or (0.93, 1.06))[1], GAUGE + 0.14) + 0.05
+        # Its dampers can stick out past its frames.
+        ends = [abs(x) for x, _ in shape["frame"]] + [abs(q[k][0]) + q.get("r", 0.04) for q in shape.get("dampers") or [] for k in ("from", "to")] if shape else [0.0]
+        end = max(ends) * kind["wheelbase"] / shape["wheelbase"] if shape else 0.0
+        reach = max(end + 0.02, kind["wheelbase"] / 2 + kind["wheel"] / 2 + 0.04)
+        out += [(c - reach, c + reach, y) for c in kind["centres"]]
+    return out
+
+
 class Under:
     def __init__(self, p, built):
-        self.p, self.b, self.wells, self.bags = p, built, [], []
+        self.p, self.b, self.wells, self.bags = p, built, wells(), []
         for kind in SCENE["bogieSets"]:
-            # As far as a bogie's frames or its wheels go, out and along.
-            shape = shape_of(kind) or {}
-            out = max((shape.get("frameZ") or (0.93, 1.06))[1], GAUGE + 0.14) + 0.05
-            # Its dampers can stick out past its frames.
-            ends = [abs(x) for x, _ in shape["frame"]] + [abs(q[k][0]) + q.get("r", 0.04) for q in shape.get("dampers") or [] for k in ("from", "to")] if shape else [0.0]
-            end = max(ends) * kind["wheelbase"] / shape["wheelbase"] if shape else 0.0
-            reach = max(end + 0.02, kind["wheelbase"] / 2 + kind["wheel"] / 2 + 0.04)
-            self.wells += [(c - reach, c + reach, out) for c in kind["centres"]]
-            # And its air springs.
-            bag = max((q["r"] for q in shape.get("springs") or [] if q["kind"] == "air"), default=0.0)
+            # And where its air springs are.
+            bag = max((q["r"] for q in (shape_of(kind) or {}).get("springs") or [] if q["kind"] == "air"), default=0.0)
             self.bags += [(c - bag - 0.025, c + bag + 0.025) for c in kind["centres"] if bag]
 
     def among(self, x0, x1):
@@ -109,8 +116,21 @@ class Under:
             obj = swept(fit(obj, *cuts)) if cuts else obj
             for c in cuts:
                 bpy.data.objects.remove(c, do_unlink=True)
-            if obj:
-                self.b.put(obj)
+            if not obj:
+                continue
+            was = link(obj.copy())
+            made = self.b.put(obj)
+            if made and ragged(self.b.shapes[-1]):
+                # Square to what's round too, if that's cleaner.
+                other = squared(was, [h.obj for h in self.b.meets(Shape(was), leave=[made])])
+                if other and not ragged(Shape(other)):
+                    self.b.shapes.pop()
+                    bpy.data.objects.remove(made, do_unlink=True)
+                    self.b.put(other)
+                elif other:
+                    bpy.data.objects.remove(other, do_unlink=True)
+            else:
+                bpy.data.objects.remove(was, do_unlink=True)
 
     # --- Cases ---
 

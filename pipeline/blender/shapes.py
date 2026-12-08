@@ -8,7 +8,7 @@ import bpy
 import numpy as np
 from mathutils import Vector
 from mathutils.bvhtree import BVHTree
-from mathutils.geometry import tessellate_polygon
+from mathutils.geometry import delaunay_2d_cdt
 
 from solid import evened
 
@@ -337,13 +337,16 @@ def block(name, x0, x1, y0, y1, z0, z1, material, ease=0.012):
     return _eased(name, bm, min(ease, (x1 - x0) / 2.1, (y1 - y0) / 2.1, (z1 - z0) / 2.1), material)
 
 
-def _eased(name, bm, by, material, least=35):
-    """An object of a closed mesh with its edges rounded that turn by at `least` so many degrees, if it's by enough to see: in steps small enough to be round. It keeps what it was before that, for cutting others with (fitted.py)."""
-    edges = [e for e in bm.edges if e.is_manifold and e.calc_face_angle() > math.radians(least)]
+def _eased(name, bm, by, material, over=35):
+    """An object of a closed mesh with its edges rounded that turn by `over` so many degrees, if it's by enough to see: in steps small enough to be round. It keeps what it was before that, for cutting others with (fitted.py)."""
+    edges = [e for e in bm.edges if e.is_manifold and e.calc_face_angle() > math.radians(over)]
     plain = bpy.data.meshes.new(f"{name} plain")
     bm.to_mesh(plain)
     if by >= 0.004 and edges:
-        steps = max(7, math.ceil(max(e.calc_face_angle() for e in edges) / math.radians(13)))
+        turns = [math.degrees(e.calc_face_angle()) for e in edges]
+        # Steps of about three degrees would be taken for flats (kit/check.py).
+        least = max(7, math.ceil(max(turns) / 13))
+        steps = next((n for n in range(least, least + 12) if not any(2.9 < t / n < 3.7 for t in turns)), least)
         bmesh.ops.bevel(bm, geom=edges, offset=by, offset_type="OFFSET", segments=steps, profile=0.5, affect="EDGES", clamp_overlap=True)
         bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=2e-5)
     me = bpy.data.meshes.new(name)
@@ -371,7 +374,15 @@ def framed(name, near, far, material, ease=0.0):
         for i in range(len(a)):
             j = (i + 1) % len(a)
             bm.faces.new((a[i], a[j], b[j], b[i]))
-    three = tessellate_polygon([[Vector(v) for v in loop] for loop in near])
+    # In triangles that are between the two.
+    places = np.array([v for loop in near for v in loop], float)
+    places = np.delete(places, np.ptp(places, axis=0).argmin(), axis=1)
+    rims = np.split(places, [len(near[0])])
+    sides = [(k + i, k + (i + 1) % len(rim)) for k, rim in zip((0, len(rims[0])), rims) for i in range(len(rim))]
+    _, _, three, was, *_ = delaunay_2d_cdt([Vector(q) for q in places], sides, [], 0, 1e-9)
+    three = np.array([[was[i][0] for i in t] for t in three])
+    middles = places[three].mean(1)
+    three = three[within(middles, rims[0]) & ~within(middles, rims[1])].tolist()
     for end in ends:
         flat = [v for loop in end for v in loop]
         for t in three:

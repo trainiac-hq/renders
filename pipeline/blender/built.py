@@ -210,17 +210,8 @@ class Built:
             bpy.data.objects.remove(obj, do_unlink=True)
 
     def flush(self, s):
-        """Whether a part has a face where another one has, facing the same way: neither's in front."""
-        n = np.cross(s.v[s.f[:, 1]] - s.v[s.f[:, 0]], s.v[s.f[:, 2]] - s.v[s.f[:, 0]])
-        size = np.linalg.norm(n, axis=1) / 2
-        n /= np.maximum(2 * size, 1e-15)[:, None]
-        at = s.v[s.f].mean(1)
-        for other in self.shapes:
-            if other is not s and s.near(other, 0.0005):
-                hits = (other.tree.find_nearest(Vector(q), 3e-4) for q in at)
-                if sum(a for h, m, a in zip(hits, n, size) if h[0] is not None and h[1].dot(Vector(m)) > 0.97) > 5e-5:
-                    return True
-        return False
+        """Whether a part has a face where another one has."""
+        return flush(s, self.shapes)
 
     def _brace(self, name, a, b, node, other, material):
         """Puts a stay between two parts: thinner, or a little way along, where it would come out ragged or going through itself, whichever's least wrong."""
@@ -330,6 +321,20 @@ class Web:
             if best:
                 out.append(best[1:])
         return out
+
+
+def flush(s, others):
+    """Whether a part has a face where another one has, facing the same way: neither's in front."""
+    n = np.cross(s.v[s.f[:, 1]] - s.v[s.f[:, 0]], s.v[s.f[:, 2]] - s.v[s.f[:, 0]])
+    size = np.linalg.norm(n, axis=1) / 2
+    n /= np.maximum(2 * size, 1e-15)[:, None]
+    at = s.v[s.f].mean(1)
+    for other in others:
+        if other is not s and s.near(other, 0.0005):
+            hits = (other.tree.find_nearest(Vector(q), 3e-4) for q in at)
+            if sum(a for h, m, a in zip(hits, n, size) if h[0] is not None and h[1].dot(Vector(m)) > 0.97) > 5e-5:
+                return True
+    return False
 
 
 def ragged(s):

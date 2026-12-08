@@ -287,7 +287,8 @@ class Making:
     def frame(self):
         """Two sides and what joins them across the middle, welded, with the motors or the brakes bolted to that."""
         p, r, wb = self.p, self.r, self.wb
-        side = plate("frame", self.outline, self.z0, self.z1, self.paint, radius=0.05, bevel=0 if self.inside else 0.012)
+        # Its edges are square if it'll be cut to a floor that's lower than its top.
+        side = plate("frame", self.outline, self.z0, self.z1, self.paint, radius=0.05, bevel=0 if self.inside or H["bottom"] < 0.5 else 0.012)
         # It's open round each axlebox.
         side = fit(side, *self.boxes) or side
         middles = [0.0] if len(self.axles) == 2 else [(a + b) / 2 for a, b in zip(self.axles, self.axles[1:])]
@@ -433,6 +434,9 @@ class Making:
     def bolster(self):
         """What the body stands on the bogie by: a beam across it over the air springs, and the pivot in the middle that it turns about."""
         p, wide = self.p, min(HALF - 0.22, well(self.floor) - 0.03 if self.over else 9)
+        # Not level with the outside of a coil, or what's beside that would be cut to a sliver.
+        if any(abs((s.get("z") or 1.0) + s["r"] - wide) < 0.01 for s in self.shape.get("springs") or [] if s["kind"] == "coil"):
+            wide -= 0.03
         parts = []
         if self.seat - self.base > 0.02:
             post = max(0.12, self.wide - 0.03)

@@ -9,7 +9,7 @@ import os
 import bmesh
 import bpy
 import numpy as np
-from mathutils import Vector
+from mathutils import Matrix, Vector
 from mathutils.geometry import convex_hull_2d
 from mathutils.kdtree import KDTree
 
@@ -17,11 +17,12 @@ import fitted
 import forms
 from forms import mirrored
 from body import WHOLE, box, cut_out, link, mesh_from, on_skin, rows_of
-from built import ragged, squared, train
+from built import flush, ragged, squared, train
 from common import FEATURES, H, SCENE, nose_x_clamped, report
 from materials import emissive
 from shapes import CLEAR, CORNER, bar, bent, block, carried, framed, lofted, plate, ring, rounded as rounded_line, rounded_bar, stretched
 from solid import Shape, evened, faults, fit, shared, volume, weld
+from under import wells
 
 
 def material(p, colour):
@@ -77,9 +78,41 @@ def arcs(line, deep=0.0):
             out += [tuple(centre + r * np.array([math.cos(q), math.sin(q)])) for q in (first + sweep * i / steps for i in range(1, steps))]
             at = m + 1
         k = m + 1
-    out = alike_sides(plain, out + [tuple(P[j % n]) for j in range(at, start + n)] if out else plain)
+    out = alike_sides(plain, bowed(out + [tuple(P[j % n]) for j in range(at, start + n)] if out else plain))
     eased = blunted(out, deep)
     return eased if simple(eased) else out if simple(out) else plain
+
+
+def bowed(line):
+    """A closed outline with a curve in place of sides that would look like a round thing's corners: through where they meet, and on from what's straight."""
+    P = np.array(line, float)
+    n, way = len(P), np.roll(P, -1, 0) - P
+    long, angle = np.hypot(*way.T), np.arctan2(way[:, 1], way[:, 0])
+    if n < 5 or long.min() < 1e-7:
+        return line
+    # How much it turns at each place, from the side before it to the side after.
+    turn = (angle - np.roll(angle, 1) + math.pi) % math.tau - math.pi
+    ends = [(turn[k], turn[(k + 1) % n]) for k in range(n)]
+    corner = [a * b > 0 and 0.11 < min(abs(a), abs(b)) and max(abs(a), abs(b)) < min(0.6, 2.1 * min(abs(a), abs(b))) and q * abs(a + b) / 16 > 0.0023 for (a, b), q in zip(ends, long)]
+    straight = [q > 2.5 * max(long[k - 1], long[(k + 1) % n]) for k, q in enumerate(long)]
+    bend = [abs(turn[k]) < 0.6 and (corner[k - 1] or corner[k]) for k in range(n)]
+    out = []
+    for k in range(n):
+        out.append(tuple(P[k]))
+        j = (k + 1) % n
+        if straight[k] or not (bend[k] or bend[j]) or not (corner[k] or corner[k - 1] or corner[j]):
+            continue
+        # Which way it goes where it starts and where it stops: at each, between the two sides that meet there.
+        there = []
+        for at, a, b in ((k, (k - 1) % n, k), (j, k, j)):
+            share = 1.0 if straight[b] else 0.0 if straight[a] else long[a] / (long[a] + long[b])
+            there.append(angle[k] if not bend[at] else angle[a] + turn[at] * share)
+        first, last = ((q - angle[k] + math.pi) % math.tau - math.pi for q in there)
+        steps = math.ceil((abs(first) + abs(last)) / math.radians(2.2))
+        u, v = (long[k] * np.array([math.cos(q), math.sin(q)]) for q in there)
+        for t in (i / steps for i in range(1, steps)):
+            out.append(tuple((2 * t**3 - 3 * t**2 + 1) * P[k] + (t**3 - 2 * t**2 + t) * u + (3 * t**2 - 2 * t**3) * P[j] + (t**3 - t**2) * v))
+    return out
 
 
 def alike_sides(line, drawn):
@@ -198,6 +231,8 @@ def wrong(objects, others, instead=()):
         shape = Shape(obj)
         torn, through, rough = torn + edges, through + faces, rough or ragged(shape)
         into += sum(shared(obj, s.obj) > 0.25 for s in others.near(shape, {*objects, *instead}))
+        # One that's made again mustn't have a face where another has.
+        rough = rough or bool(instead) and flush(shape, [s for s in others.shapes if s.obj not in instead])
     return torn, through, into, rough
 
 
@@ -225,6 +260,10 @@ def repaired(made, there, before):
             for obj, make in zip(lot, way):
                 other = make()
                 other.location += obj.location
+                # Where it stands is in its mesh from here on, and what it was before its edges were rounded is there too.
+                for me in {other.data, other.get("plain") or other.data}:
+                    me.transform(other.matrix_basis)
+                other.matrix_basis = Matrix()
                 near = [q.obj for q in others.near(Shape(other), set(lot))]
                 some.append((squared(other, near) if square else fit(other, *near)) if near else other)
             now = wrong(some, others, lot) if all(some) and (not square or size(some) > 0.6 * size(lot)) else None
@@ -243,7 +282,8 @@ def repaired(made, there, before):
         if best is not lot:
             for old, new in zip(lot, best):
                 for key in old.keys():
-                    new[key] = old[key]
+                    if key not in new:
+                        new[key] = old[key]
                 name = old.name
                 others.swap(old, new)
                 bpy.data.objects.remove(old, do_unlink=True)
@@ -501,7 +541,9 @@ def fitting(p, name, part, s):
     if "box" in part:
         x0, x1, y0, y1, z0, z1 = part["box"]
         across, by = (-z1, z1) if s == 0 else (s * z0, s * z1), part.get("bevel", 0.012)
-        return tidy(by, lambda: block(name, x0, x1, *across, y0, y1, mat, by), lambda: box(name, x0, x1, *sorted(across), y0, y1, mat, bevel=by if by >= 0.004 else 0), lambda: block(name, x0, x1, *across, y0, y1, mat, 0.0))
+        over = [(a, b) for a, b, _ in wells() if a < x1 and b > x0] if s == 0 and y0 < H["bottom"] else []
+        hood = [lambda: hooded(name, (x0, x1, y0, y1, z1), over, mat, by)] if over else []
+        return tidy(by, lambda: block(name, x0, x1, *across, y0, y1, mat, by), lambda: box(name, x0, x1, *sorted(across), y0, y1, mat, bevel=by if by >= 0.004 else 0), lambda: block(name, x0, x1, *across, y0, y1, mat, 0.0), *hood)
     if "hull" in part:
         return stretched(name, [(x, g * z, y) for x, y, z in rounder(part["hull"])], mat, part.get("bevel", 0.0))
     if "prism" in part:
@@ -525,6 +567,18 @@ def fitting(p, name, part, s):
     at, deep, r = Vector((x, g * z, y)), part["depth"], part["r"]
     to = at + (Vector((-deep, 0, 0)) if part["faces"] == "front" else Vector((0, math.copysign(deep, g * z), 0)))
     return rounded_bar(name, at, to, r, mat, min(0.25 * r, 0.012, 0.3 * abs(deep)))
+
+
+def hooded(name, size, over, mat, ease):
+    """A box right across under the floor as a hood over each of the bogies that it's `over`, which have room in it."""
+    x0, x1, y0, y1, half = size
+    wall, lid = 0.025, min(0.03, (y1 - y0) / 3)
+    rooms = [box("room", a if a > x0 + wall else x0 - 0.05, b if b < x1 - wall else x1 + 0.05, wall - half, half - wall, y0 - 0.05, y1 - lid, mat, bevel=0) for a, b in over]
+    bpy.context.view_layer.update()
+    made = fit(block(name, x0, x1, -half, half, y0, y1, mat, ease), *rooms)
+    for q in rooms:
+        bpy.data.objects.remove(q, do_unlink=True)
+    return made
 
 
 def rounder(places):
@@ -657,10 +711,10 @@ def _at(y):
     return [nose["z0"] + i * nose["step"] for i, x in enumerate(row) if x is not None]
 
 
-def cutter(s, was, material, beside=False):
-    """What the body makes room for a part with: the part a little swollen, or, where that goes through itself or it's `beside` another, as it was before its edges were rounded or before it was cut to the rest. Between two rounded edges there'd be a sliver left of the body."""
+def cutter(s, was, material):
+    """What the body makes room for a part with: the part a little swollen, or, where that goes through itself, as it was before its edges were rounded or before it was cut to the rest."""
     obj = s.swollen(f"let in {s.obj.name}", material=material)
-    if fitted.sound(obj.data) and not (beside and s.plain is not s):
+    if fitted.sound(obj.data):
         return obj
     for other in ([s.plain] if s.plain is not s else []) + ([fitted.Solid(s.obj, was)] if was else []):
         new = other.swollen(obj.name, material=material)
@@ -701,9 +755,7 @@ def build(p):
     # The body makes room for what's let into it, cut again from when it was whole: once cut, it isn't always closed, and a second cut can then leave hardly anything of it.
     built, again = train(), set()
     for k, (shell, body) in enumerate(zip(shells, bodies)):
-        into = [s for s in fitted.solids(made) if s.closed and s.meets(body)]
-        beside = [any(t is not s and (s.lo - 0.0015 < t.hi).all() and (t.lo - 0.0015 < s.hi).all() for t in into) for s in into]
-        let_in = [cutter(s, before.get(s.obj), p.rubber, b) for s, b in zip(into, beside)]
+        let_in = [cutter(s, before.get(s.obj), p.rubber) for s in fitted.solids(made) if s.closed and s.meets(body)]
         if let_in:
             again.add(shell)
             cuts = bpy.data.collections[f"cuts{k}"]
