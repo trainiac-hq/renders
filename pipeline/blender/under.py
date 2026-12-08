@@ -203,7 +203,9 @@ class Under:
         # Each a hair smaller than the next: two faces in the same place can't be cut from each other.
         hair = 0.0007 + 0.0003 * (k % 5)
         p, kind, x0, x1 = self.p, item["kind"], item["x"] + hair, item["x"] + item["w"] - hair * 0.9
-        z0, z1, half = item["foot"] + hair, min(item["top"] - hair, DECK), HALF - item.get("in", 0.15) - hair
+        # Between sills there's a floor under the car's own.
+        deck = min([DECK, *(s["foot"] + 0.0094 for s in SCENE["features"]["sills"] if s["x0"] + 0.02 < x0 and x1 < s["x1"] - 0.02)])
+        z0, z1, half = item["foot"] + hair, min(item["top"] - hair, deck), HALF - item.get("in", 0.15) - hair
         own = item["color"] and p.cased(item["color"])
         main, lid = own or p.under, own or p.lid
         # What's on the body's side, not under it, may go on up it.
@@ -242,7 +244,9 @@ class Under:
                 y, z = side * (half - r), z0 + r
                 self.b.put(barrel("tank", (x0, y, z), (x1, y, z), r, min(0.35 * r, 0.1), shell, (w * 0.2, w * 0.78) if kind == "tank" and w > 0.5 else (), p.metal))
         elif kind == "drum":
-            r, x, z = (x1 - x0) / 2, (x0 + x1) / 2, (z0 + z1) / 2
+            # Nor is that.
+            x, z = (x0 + x1) / 2, (z0 + z1) / 2
+            r = min((x1 - x0) / 2, DECK - 0.03 - z)
             for side in (-1, 1):
                 self.put(barrel("drum", (x, side * (half - 0.7), z), (x, side * (half + 0.04), z), r, 0.045, main, both=False))
         elif x1 - x0 < 0.16 or outside:

@@ -309,7 +309,8 @@ def typed(p, kind, x, y, back):
         # A block of dull metal under a plate, on its face a hook and, beside it, the hole that another's goes into.
         dull = p.named("matte:#5E5F5C")
         parts.append(box("coupler", x - 0.345, x - 0.12, -h * 0.9, h * 0.9, y - h * 0.8, y + h * 0.72, dull, bevel=0.018))
-        parts.append(box("coupler", x - 0.365, x - 0.18, -h * 1.08, h * 1.08, y + h * 0.72 - 0.002, y + h * 0.95, p.coupler, bevel=0.01))
+        # It's under the rounding of the block's top.
+        parts.append(box("coupler", x - 0.365, x - 0.18, -h * 1.08, h * 1.08, y + h * 0.72 - 0.02, y + h * 0.95, p.coupler, bevel=0.01))
         parts.append(box("coupler", x - 0.445, x - 0.34, h * 0.28, h * 0.68, y - 0.055, y + 0.055, p.coupler, bevel=0.016))
         parts.append(pin("coupler", (x - 0.347, -h * 0.42, y - 0.005), (x - 0.33, -h * 0.42, y - 0.005), 0.065, p.black))
         parts.append(pin("coupler", (x - 0.35, -h * 0.42, y - 0.005), (x - 0.34, -h * 0.42, y - 0.005), 0.028, dull))

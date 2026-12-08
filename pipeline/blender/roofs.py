@@ -319,10 +319,14 @@ def build(p, built):
     # The highest first: what's lower is cut to it, and not it to that.
     # And what's on one side only last of all, or that side of the rest would be another shape.
     single = lambda q: bool(q.get("near")) and isinstance(q.get("z"), list) and q["z"][0] > 0 or bool(q.get("near") and q.get("y")) or q["kind"] == "drum" and bool(q.get("z"))
+    heights = []
     for k, item in sorted(enumerate(SCENE["roof"]), key=lambda q: (single(q[1]), -q[1].get("top", H["roof"]) - q[1].get("h", 0.17))):
-        # Each stands a hair higher than the last: two faces in the same place can't be cut from each other.
+        # Each stands a hair higher than the last: two faces in the same place can't be cut from each other. But not than what's on it.
         if "h" in item:
-            item = {**item, "h": item["h"] + 0.0007 * (k % 6)}
+            on = [h for a, b, at, was, h in heights if a < item["x"] + item.get("w", 0) and b > item["x"] and at == item.get("top") and was > item["h"]]
+            h = min([item["h"] + 0.0007 * (k % 6), *(h - 0.0008 for h in on if h - 0.0008 > item["h"] - 0.002)])
+            heights.append((item["x"], item["x"] + item.get("w", 0), item.get("top"), item["h"], h))
+            item = {**item, "h": h}
         if item.get("w", 0) > 0.02:
             item = {**item, "x": item["x"] + 0.0004 * (k % 7), "w": item["w"] - 0.0009 * (k % 7)}
         top, x0, x1 = item.get("top", H["roof"]), item["x"], item["x"] + item.get("w", 0)

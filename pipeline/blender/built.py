@@ -191,11 +191,11 @@ class Built:
 
 
     def try_(self, kinds, clear=0.0):
-        """Puts the first of several in place that doesn't come out ragged, or none of them."""
+        """Puts the first of several in place that doesn't come out ragged, or with a face where another thing's is, or none of them."""
         for make in kinds:
             obj = make()
             obj = obj and self.put(obj, clear=clear)
-            if not obj or faults(obj.data) == (0, 0) and not ragged(self.shapes[-1]):
+            if not obj or faults(obj.data) == (0, 0) and not ragged(self.shapes[-1]) and not self.flush(self.shapes[-1]):
                 return obj
             self.shapes.pop()
             bpy.data.objects.remove(obj, do_unlink=True)
