@@ -482,7 +482,7 @@ def fitting(p, name, part, s):
     if "box" in part:
         x0, x1, y0, y1, z0, z1 = part["box"]
         across, by = (-z1, z1) if s == 0 else (s * z0, s * z1), part.get("bevel", 0.012)
-        return tidy(by, lambda: block(name, x0, x1, *across, y0, y1, mat, by), lambda: box(name, x0, x1, *sorted(across), y0, y1, mat, bevel=by), lambda: block(name, x0, x1, *across, y0, y1, mat, 0.0))
+        return tidy(by, lambda: block(name, x0, x1, *across, y0, y1, mat, by), lambda: box(name, x0, x1, *sorted(across), y0, y1, mat, bevel=by if by >= 0.004 else 0), lambda: block(name, x0, x1, *across, y0, y1, mat, 0.0))
     if "hull" in part:
         return stretched(name, [(x, g * z, y) for x, y, z in part["hull"]], mat, part.get("bevel", 0.0))
     if "prism" in part:
