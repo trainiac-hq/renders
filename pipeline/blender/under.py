@@ -65,7 +65,7 @@ def wells():
 
 class Under:
     def __init__(self, p, built):
-        self.p, self.b, self.wells, self.bags = p, built, wells(), []
+        self.p, self.b, self.wells, self.bags, self.floors = p, built, wells(), [], []
         for kind in SCENE["bogieSets"]:
             # And where its air springs are.
             bag = max((q["r"] for q in (shape_of(kind) or {}).get("springs") or [] if q["kind"] == "air"), default=0.0)
@@ -163,7 +163,7 @@ class Under:
                     self.b.put(joined("latches", [slab("latch", q - 0.03, q + 0.03, lo + 0.035, lo + 0.065, at, 0.026, side, p.metal, foot=0.014) for q in (x + lw * 0.22, x + lw * 0.78)]))
 
     def tub(self, x0, x1, *shape):
-        """Puts up a case, shorter if its end would be among a bogie's wheels. One that's cut to what's there already has square edges."""
+        """Puts up a case, shorter if its end would be among a bogie's wheels. One that's cut to what's there already has square edges, and so has one that's little more than a plate under a floor."""
         w = x1 - x0
         for a, b, _ in self.wells:
             if x0 < a < x1 and x1 - a < 0.35 * w:
@@ -173,12 +173,12 @@ class Under:
         # No higher than the floor is anywhere over it, or its top would be cut to that. Between sills there's one under the car's own.
         half, z0, z1, *rest = shape
         low = min((self.b.floor(x0 + (x1 - x0) * k / 6, y) or 9.0) for k in range(7) for y in (0.0, half * 0.5, half * 0.9, half - 0.02))
-        low = min([low, *(s["foot"] + 0.01 for s in SCENE["features"]["sills"] if s["x0"] + 0.02 < x0 and x1 < s["x1"] - 0.02)])
+        low = min([low, *(z for a, b, z in self.floors if a < x0 and x1 < b)])
         if z0 + 0.05 < low - 0.0006 < z1:
             z1 = low - 0.0006
         shape = (half, z0, z1, *rest)
         obj = tub("case", x0, x1, *shape)
-        if self.among(x0, x1) or self.b.meets(Shape(obj)):
+        if self.among(x0, x1) or self.b.meets(Shape(obj)) or z1 == low - 0.0006 and z1 - z0 < 0.15:
             bpy.data.objects.remove(obj, do_unlink=True)
             obj = tub("case", x0, x1, *shape, eased=False)
         return self.put(obj)
@@ -428,7 +428,8 @@ class Under:
             y = min(q for _, q, _ in line) - 0.06
             if line[-1][0] - line[0][0] > 0.15:
                 floor = lambda wide: lambda: self.clear(box("sill floor", line[0][0] + 0.02, line[-1][0] - 0.02, -wide, wide, sill["foot"] + 0.01, sill["foot"] + 0.05, p.under, bevel=0))
-                self.b.try_([floor(y * k) for k in (1.0, 0.93, 0.85, 0.7, 0.5)])
+                if self.b.try_([floor(y * k) for k in (1.0, 0.93, 0.85, 0.7, 0.5)]):
+                    self.floors.append((line[0][0] + 0.02, line[-1][0] - 0.02, sill["foot"] + 0.01))
 
     def runs(self):
         """Between the bogies, the equipment for the kind of train it is."""
