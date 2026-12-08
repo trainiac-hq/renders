@@ -75,9 +75,20 @@ def arcs(line, deep=0.0):
             out += [tuple(centre + r * np.array([math.cos(q), math.sin(q)])) for q in (first + sweep * i / steps for i in range(1, steps))]
             at = m + 1
         k = m + 1
-    out = out + [tuple(P[j % n]) for j in range(at, start + n)] if out else plain
+    out = alike_sides(plain, out + [tuple(P[j % n]) for j in range(at, start + n)] if out else plain)
     eased = blunted(out, deep)
     return eased if simple(eased) else out if simple(out) else plain
+
+
+def alike_sides(line, drawn):
+    """A closed outline as it's `drawn`, the same on both sides of the middle if its own line is."""
+    for k, flip in ((0, lambda q: (-q[0], q[1])), (1, lambda q: (q[0], -q[1]))):
+        n, over = len(drawn), [q[k] > -1e-9 for q in drawn]
+        starts = [i for i in range(n) if over[i] and not over[i - 1]]
+        if len(starts) == 1 and all(min(math.dist(flip(p), q[:2]) for q in line) < 1e-4 for p in line):
+            half = [drawn[i % n] for i in range(starts[0], starts[0] + sum(over))]
+            return half + [flip(q) for q in reversed(half) if q[k] > 1e-9]
+    return drawn
 
 
 def blunted(line, deep):
@@ -250,7 +261,7 @@ def alike(made):
             continue
         near, far = sorted(lot, key=lambda o: Shape(o).v[:, 1].mean())
         a, b = Shape(near), Shape(far)
-        if a.v[:, 1].mean() * b.v[:, 1].mean() >= 0 or _mirrors(a.v, b.v) and _mirrors(b.v, a.v):
+        if a.v[:, 1].mean() * b.v[:, 1].mean() >= 0 or faults(near.data) == faults(far.data) and _mirrors(a.v, b.v) and _mirrors(b.v, a.v):
             out += lot
             continue
         keep, gone = (near, far) if faults(near.data) <= faults(far.data) else (far, near)
@@ -656,11 +667,14 @@ def build(p):
             plain = [bpy.data.objects.new("plain", o["plain"]) if "plain" in o else o for o in hit]
             for o, q in zip(hit, plain):
                 q.matrix_world = o.matrix_world
+            # On both sides of it alike.
+            plain += [mirrored(q) for o, q in zip(hit, plain) if o.get("one side")]
             # And a little clear of them, or it'd come out ragged where one ends just short of the next.
             there += [q for q in [train().recut(beam, *plain, clear=0.003)] if q]
             for q in plain:
                 if q not in hit:
                     bpy.data.objects.remove(q, do_unlink=True)
+    fitted.drawn_in(made, there)
     before = {obj: obj.data.copy() for obj in made}
     made = alike(repaired(fitted.fit(made, there), there, before))
     # The body makes room for what's let into it, cut again from when it was whole: once cut, it isn't always closed, and a second cut can then leave hardly anything of it.

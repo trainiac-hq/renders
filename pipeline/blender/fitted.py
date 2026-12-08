@@ -18,6 +18,8 @@ from solid import distinct, evened, straightened, pieces
 GAP, *GAPS = 0.0004, 0.0006, 0.0009, 0.0013, 0.0018
 # How far a part is moved that only just goes into the body.
 NUDGES = 0.0008, 0.0014, 0.002, 0.003, 0.004
+# One that goes no further than this into another is made that much shorter instead of being cut.
+SLIGHT = 0.0025
 # What's left of a part that's smaller than this (cubic metres) goes, and what's finer than this of what's left.
 CRUMB, FINE = 3e-8, 0.00002
 
@@ -138,6 +140,35 @@ def nudged(parts, bodies):
                 if by:
                     s.obj.location += Vector(way) * by
                     break
+
+
+def drawn_in(parts, others):
+    """Makes each part that only just goes into another a little shorter: if it were cut to that, its rounded edges would be too, all along."""
+    bpy.context.view_layer.update()
+    mine = sorted(solids(parts), key=lambda s: -s.volume)
+    if not mine:
+        return
+    lo, hi = np.min([s.lo for s in mine], axis=0), np.max([s.hi for s in mine], axis=0)
+    there = solids(o for o in others if _reaches(o, lo, hi))
+    for k, s in enumerate(mine):
+        for t in (*there, *mine[:k]):
+            both = np.minimum(s.hi, t.hi) - np.maximum(s.lo, t.lo)
+            axis = int(both.argmin())
+            by, long = both[axis] + GAP + 0.0001, s.hi[axis] - s.lo[axis]
+            if -GAP < both[axis] < SLIGHT and long > 3 * by and s.meets(t):
+                fixed = s.lo[axis] if s.hi[axis] < t.hi[axis] else s.hi[axis]
+                less = lambda q: fixed + (q - fixed) * (1 - by / long)
+                turn = s.obj.matrix_world
+                for me in {s.obj.data, s.obj.get("plain") or s.obj.data}:
+                    for v in me.vertices:
+                        at = turn @ v.co
+                        at[axis] = less(at[axis])
+                        v.co = turn.inverted() @ at
+                    me.update()
+                s.v[:, axis] = less(s.v[:, axis])
+                s.lo, s.hi = s.v.min(0), s.v.max(0)
+                for key in ("tree", "volume", "closed", "plain", "spots"):
+                    s.__dict__.pop(key, None)
 
 
 def fit(parts, others):

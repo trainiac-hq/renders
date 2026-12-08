@@ -40,7 +40,7 @@ def build(p):
     for s in ends:
         hit = built.meets(s, leave=[q.obj for q in ends])
         if hit:
-            built.recut(s.obj, *(h.obj for h in hit))
+            built.recut(s.obj, *(h.obj for h in hit), clear=0.004)
     under.build(p, built)
     daylight.shut_out(p, built, 0.08)
     roofs.build(p, built)
