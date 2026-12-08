@@ -19,7 +19,7 @@ from mathutils.bvhtree import BVHTree
 from mathutils.geometry import delaunay_2d_cdt, interpolate_bezier
 
 from body import out_at
-from common import SCENE, SRC, half_width, leant, report
+from common import FEATURES, SCENE, SRC, half_width, leant, report
 from materials import paint
 from common import srgb
 from shapes import CORNER, apart, caster, first_x, made, within
@@ -34,6 +34,8 @@ RESOLUTION = 24
 # bends to the curve in its own facets. And how much of that the film is.
 STACK = {"side": 0.001, "front": 0.0006, "flank": 0.0015}
 FILM = 0.5
+# How far round a lamp's lens there's none.
+LAMP_ROOM = 0.016
 
 
 def artwork(path):
@@ -99,8 +101,8 @@ def drawn_in(line, finest):
     return some(0, far) + some(far, len(line)) if far else []
 
 
-def meshed(shapes, finest, longest):
-    """Shapes as one flat mesh, centred and 1 unit high: its points, its triangles and each one's colour, how wide it is, each point's layer: its shape's place over the earlier ones it may overlap; how many pieces there are in the shapes, and how many of them in it; and which of its points are corners of the drawing that a straight line runs to."""
+def meshed(shapes, finest, longest, around=()):
+    """Shapes as one flat mesh, centred and 1 unit high, with nothing of them in the rectangles that they go `around`: its points, its triangles and each one's colour, how wide it is, each point's layer: its shape's place over the earlier ones it may overlap; how many pieces there are in the shapes, and how many of them in it; and which of its points are corners of the drawing that a straight line runs to."""
     every = [q for lines, *_ in shapes for line in lines for q in line]
     x0, x1, y0, y1 = (f(q[i] for q in every) for i in (0, 1) for f in (min, max))
     middle, k = Vector((x0 + x1, y0 + y1)) / 2, 1 / (y1 - y0)
@@ -113,14 +115,20 @@ def meshed(shapes, finest, longest):
             at = len(points)
             points += line
             loops.append(list(range(at, len(points))))
-        got, tris = [], []
+        got, tris, edges = [], [], []
+        for a, b, c, d in around if loops else ():
+            edges += [(len(points) + i, len(points) + (i + 1) % 4) for i in range(4)]
+            points += [Vector(q) for q in ((a, b), (c, b), (c, d), (a, d))]
         if loops:
-            got, _, tris, *_ = delaunay_2d_cdt(points, [], loops, 0, 1e-7, False)
+            got, _, tris, *_ = delaunay_2d_cdt(points, edges, loops, 0, 1e-7, False)
             # Filled where an odd number of its lines goes round, whatever the SVG says.
             at = np.array(got)
             tris = np.array(tris)[inside_odd(at[np.array(tris)].mean(1), lines)].tolist()
         three = np.array([[got[v][:] for v in f] for f in tris]).reshape(-1, 3, 2)
         pieces = [a + b for a, b in zip(pieces, counted(whole, three, finest))]
+        for rect in around:
+            out = ((three.mean(1) < rect[:2]) | (three.mean(1) > rect[2:])).any(1)
+            tris, three = [f for f, keep in zip(tris, out) if keep], three[out]
         if not tris:
             continue
         layer = laid.over(three, finest, tuple(fill))
@@ -277,7 +285,10 @@ def build():
             ys = np.linspace(b["at"][1] - h / 2, b["at"][1] + h / 2, 40)
             off = max(abs(half_width(y) - (half_width(y - edge / 2) + half_width(y + edge / 2)) / 2) for y in ys)
             edge *= max(0.25, min(1.0, math.sqrt(0.0003 / max(off, 1e-9))))
-        flat, faces, colours, width, layers, (pieces, built), corners = meshed(shapes, FINEST / h, min(MAX_EDGE, edge / h))
+        size = FINEST / h, min(MAX_EDGE, edge / h)
+        made = meshed(shapes, *size)
+        around = lamps_in(b, made[3]) if on == "side" and len(b["sides"]) == 1 else []
+        flat, faces, colours, width, layers, (pieces, built), corners = meshed(shapes, *size, around) if around else made
         mats, index = materials_for(colours, b["color"])
         # Stretched across where the measured width differs from the artwork's proportions.
         sx = b["width"] / (width * h) if b.get("width") else 1.0
@@ -316,6 +327,19 @@ def build():
         report("branding", f"{b['file'] or b['text']}", built == pieces, f"{built} of its {pieces} pieces on the {' and '.join(b['sides'])} side, {width * h * sx:.3f} x {h:.3f} m")
     if laid:
         showing(laid)
+
+
+def lamps_in(b, width):
+    """Where lamps stand on a side in a mark that's on it, as rectangles in the mark."""
+    (cx, cy), h = b["at"], b["height"]
+    long = b["width"] / width if b.get("width") else h
+    sign = -1 if b["sides"] == ["far"] and b["far"] == "reads" else 1
+    out = []
+    for f in FEATURES["fittings"] if not b["rotate"] else ():
+        x, y, across, up = sign * (f["x"] - cx) / long, (f["y"] - cy) / h, (f["w"] / 2 + LAMP_ROOM) / long, (f["h"] / 2 + LAMP_ROOM) / h
+        if f["kind"] == "lamp" and abs(x) < width / 2 + across and abs(y) < 0.5 + up:
+            out.append((x - across, y - up, x + across, y + up))
+    return out
 
 
 def rested(points, faces, sgn):

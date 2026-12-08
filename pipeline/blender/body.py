@@ -806,6 +806,8 @@ def side_fittings(p):
         pane = next((bounds(q) for q in FEATURES["panes"] if holds(q, [(f["x"], f["y"])])), None)
         if pane:
             xs, ys = (max(xs[0], pane[0] + 0.001), min(xs[1], pane[1] - 0.001)), (max(ys[0], pane[2] + 0.001), min(ys[1], pane[3] - 0.001))
+        else:
+            xs, ys = clear_of_windows(xs, ys)
         lies = dict(cut=True) if pane else dict(inset=f["inset"])
         if f["kind"] == "lamp":
             # As much of its surround shows as there's room for before the next one's.
@@ -817,6 +819,19 @@ def side_fittings(p):
             lying.append((*wide, top))
             continue
         lying.append((xs, ys, max(side_plate(f"{f['kind']}{k}", xs, ys, side, THICK[f["kind"]], p.named(f"paint:{f['color']}"), on=on, **lies) for side in (-1, 1))))
+
+
+def clear_of_windows(xs, ys):
+    """Where a thing on the side is, less what of it would be under a window's frame or its rubber."""
+    for k, pane in enumerate(FEATURES["panes"]):
+        edge = CLEAR + (FEATURES["frame"]["width"] / 2 if FEATURES["frame"] and FEATURES["framed"][k] else 0.011 if GASKET else 0.0)
+        x0, x1, y0, y1 = bounds(pane)
+        x0, x1, y0, y1 = x0 - edge, x1 + edge, y0 - edge, y1 + edge
+        if xs[0] < x1 and xs[1] > x0 and ys[0] < y1 and ys[1] > y0:
+            # The way that it loses least, if that leaves any of it.
+            ways = [(a, b) for a, b in (((xs[0], x0), ys), ((x1, xs[1]), ys), (xs, (ys[0], y0)), (xs, (y1, ys[1]))) if min(a[1] - a[0], b[1] - b[0]) > 0.005]
+            xs, ys = max(ways, key=lambda q: (q[0][1] - q[0][0]) * (q[1][1] - q[1][0]), default=(xs, ys))
+    return xs, ys
 
 
 # Each car's shell as it was before anything was cut out of it, for laying things on.
@@ -1643,7 +1658,7 @@ RIB_PITCH, RIB_THICK = 0.045, 0.027
 def gangway_box(door, frame, p):
     """A gangway standing out ahead of the face: bellows from the face forward to a dark frame, and the door set in that."""
     # Their points are near enough that each side's answer to the other's.
-    outline, door = (spaced(line, 0.02, 0.00005, 0.003) for line in (frame["outline"], door))
+    outline, door = spaced(frame["outline"], 0.02), spaced(door, 0.02)
     z0, z1, y0, y1 = bounds(door)
     rake, foot = frame.get("rake") or 0.0, min(y for _, y in outline)
     # Upright, or leaning back with a raked face.
@@ -1664,13 +1679,13 @@ def gangway_box(door, frame, p):
     doorway = loft("doorway", [flat(moved(door, DOOR_GAP), x) for x in (front - 0.05, floor)], p.rubber)
     block = fit(block, doorway)
     block.name = "gangway frame"
-    fitted.divided(block.data, 0.0).set_sharp_from_angle(angle=CORNER)
+    fitted.divided(in_lengths(block.data), 0.0).set_sharp_from_angle(angle=CORNER)
 
     # The door, with the joints between its panels cut in it.
     joints = [z0 + (z1 - z0) * f for f in frame["seams"]]
     joints = [loft("joint", [flat([(z - 0.004, y0 + 0.04), (z + 0.004, y0 + 0.04), (z + 0.004, y1 - 0.04), (z - 0.004, y1 - 0.04)], x) for x in (leaf - 0.02, leaf + DOOR_JOINT)], p.seam) for z in joints]
     panel = fit(loft("gangway door", [flat(door, leaf), flat(door, floor - CLEAR)], p.gangway_door), *joints)
-    fitted.divided(panel.data, 0.0).set_sharp_from_angle(angle=CORNER)
+    fitted.divided(in_lengths(panel.data), 0.0).set_sharp_from_angle(angle=CORNER)
     if frame.get("lower"):
         painted_below(panel.data, frame["lower"]["to"], p.gangway_door, p.named(f"paint:{frame['lower']['color']}"))
     for obj in (doorway, *joints):
@@ -1701,6 +1716,17 @@ def gangway_box(door, frame, p):
         room = [min(face_x(s * z, y) - rake * (y - foot) for z, y in round_it for s in (-1, 1)) - CLEAR for round_it in zip(*lines)]
         for k in range(int((back - start) / RIB_PITCH)):
             gangway_rib(f"gangway rib{k}", lines, flat, start + RIB_PITCH * (k + 1) - RIB_THICK, room, material)
+
+
+def in_lengths(me, most=0.04):
+    """A mesh with corners along its long edges, no further apart than that: a straight side isn't a piece of the curve that it runs into."""
+    bm = bmesh.new()
+    bm.from_mesh(me)
+    for edge in [e for e in bm.edges if e.calc_length() > most and e.calc_face_angle(0.0) > CORNER]:
+        bmesh.ops.subdivide_edges(bm, edges=[edge], cuts=int(edge.calc_length() / most))
+    bm.to_mesh(me)
+    bm.free()
+    return me
 
 
 def gangway_rib(name, lines, flat, x, room, material):
