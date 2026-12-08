@@ -108,7 +108,7 @@ def bowed(line):
             share = 1.0 if straight[b] else 0.0 if straight[a] else long[a] / (long[a] + long[b])
             there.append(angle[k] if not bend[at] else angle[a] + turn[at] * share)
         first, last = ((q - angle[k] + math.pi) % math.tau - math.pi for q in there)
-        steps = math.ceil((abs(first) + abs(last)) / math.radians(2.2))
+        steps = math.ceil((abs(first) + abs(last)) / math.radians(1.7))
         u, v = (long[k] * np.array([math.cos(q), math.sin(q)]) for q in there)
         for t in (i / steps for i in range(1, steps)):
             out.append(tuple((2 * t**3 - 3 * t**2 + 1) * P[k] + (t**3 - 2 * t**2 + t) * u + (3 * t**2 - 2 * t**3) * P[j] + (t**3 - t**2) * v))
@@ -541,7 +541,7 @@ def fitting(p, name, part, s):
     if "box" in part:
         x0, x1, y0, y1, z0, z1 = part["box"]
         across, by = (-z1, z1) if s == 0 else (s * z0, s * z1), part.get("bevel", 0.012)
-        over = [(a, b) for a, b, _ in wells() if a < x1 and b > x0] if s == 0 and y0 < H["bottom"] else []
+        over = [(a, b) for a, b, _ in wells() if a < x1 and b > x0] if s == 0 and y0 < max(H["bottom"], 1.0) else []
         hood = [lambda: hooded(name, (x0, x1, y0, y1, z1), over, mat, by)] if over else []
         return tidy(by, lambda: block(name, x0, x1, *across, y0, y1, mat, by), lambda: box(name, x0, x1, *sorted(across), y0, y1, mat, bevel=by if by >= 0.004 else 0), lambda: block(name, x0, x1, *across, y0, y1, mat, 0.0), *hood)
     if "hull" in part:
@@ -585,12 +585,14 @@ def rounder(places):
     """What a solid's stretched round, with more places along the curves of its ends where they're drawn in too few steps."""
     P = np.array(places, float)
     out = [tuple(q) for q in P]
-    for axis in range(3):
-        for at in np.unique(np.round(P[:, axis], 5)):
-            flat = np.delete(P[np.abs(P[:, axis] - at) < 1e-5], axis, 1)
-            if len(flat) > 4:
-                line = [tuple(flat[i]) for i in convex_hull_2d([tuple(q) for q in flat])]
-                out += [tuple(np.insert(q, axis, at)) for q in arcs(line, 1.0)]
+    # Across the way that it's drawn in the fewest slices.
+    slices = [np.unique(np.round(P[:, axis], 5)) for axis in range(3)]
+    axis = int(np.argmin([len(q) for q in slices]))
+    for at in slices[axis]:
+        flat = np.delete(P[np.abs(P[:, axis] - at) < 1e-5], axis, 1)
+        if len(flat) > 4:
+            line = [tuple(flat[i]) for i in convex_hull_2d([tuple(q) for q in flat])]
+            out += [tuple(np.insert(q, axis, at)) for q in arcs(line, 1.0)]
     return out
 
 
