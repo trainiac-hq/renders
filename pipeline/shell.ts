@@ -47,7 +47,7 @@ const FOOT_BAND = 0.4;
 /** How far back the rows behind a nose go each time, at the least. */
 const CREEP = 0.001;
 /** How far the floor behind a chin turns from one row to the next, in radians. */
-const RISE = 0.17;
+const RISE = 0.05;
 /** How far in a side and the facet at its end are within of each other where the edge between them is eased. */
 const FACET = 0.012;
 /** How close together two corners are when they're one. */
