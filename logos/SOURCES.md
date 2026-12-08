@@ -50,6 +50,7 @@ originality there, which does not affect their trademark status.
 | IL | [IslandLineFirst.svg](https://en.wikipedia.org/wiki/File:IslandLineFirst.svg) | English Wikipedia | PD |
 | GN | [GreatNorthernLogo.svg](https://en.wikipedia.org/wiki/File:GreatNorthernLogo.svg), tidied (ids and Illustrator markup dropped) | English Wikipedia | PD (textlogo) |
 | CT | [Caltrain logo.svg](https://commons.wikimedia.org/wiki/File:Caltrain_logo.svg), recoloured to the photos: the cab's red circle, near-black "Cal" | Commons | Public domain (text logo); Caltrain's trademark |
+| SMART | [Sonoma-Marin Area Rail Transit logo.svg](https://commons.wikimedia.org/wiki/File:Sonoma-Marin_Area_Rail_Transit_logo.svg), in the colours of its trains | Commons | Public domain |
 
 ## Made of those files before `liveries/marks.ts`
 

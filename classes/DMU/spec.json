@@ -7017,6 +7017,15 @@
   ],
   "marks": [
    {
+    "logo": "SMART",
+    "on": "front",
+    "at": [
+     0.5,
+     1.65
+    ],
+    "height": 0.455
+   },
+   {
     "logo": "SMART-111",
     "on": "front",
     "at": [
