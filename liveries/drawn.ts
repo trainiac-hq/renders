@@ -16,16 +16,19 @@ export type DrawnSpec = {
   };
 };
 
-/** A shape's points, with those of an arc where there's one between two sharp ones: it's the middle of a round corner. */
+/** A shape's points, with those of an arc where there's one between two sharp ones that's the middle of a round corner. */
 function rounded(points: number[][]): number[][] {
   return points.flatMap((p, i) => {
-    const [a, b] = [points.at(i - 1)!, points[(i + 1) % points.length]];
+    const [before, a, b, after] = [-2, -1, 1, 2].map((k) => points[(i + k + points.length) % points.length]);
     const [ax, ay, bx, by] = [a[0] - p[0], a[1] - p[1], b[0] - p[0], b[1] - p[1]];
     const twice = 2 * (ax * by - ay * bx);
     if (p[2] === 1 || a[2] !== 1 || b[2] !== 1 || Math.abs(twice) < 1e-5) return [p];
     // The middle of the circle through all three.
     const [aa, bb] = [ax * ax + ay * ay, bx * bx + by * by];
     const [x, y] = [p[0] + (by * aa - ay * bb) / twice, p[1] + (ax * bb - bx * aa) / twice];
+    // Its sides run on from it.
+    const square = (q: number[], end: number[]) => Math.abs((q[0] - end[0]) * (end[0] - x) + (q[1] - end[1]) * (end[1] - y)) < 0.1 * Math.hypot(q[0] - end[0], q[1] - end[1]) * Math.hypot(end[0] - x, end[1] - y);
+    if (!square(before, a) || !square(after, b)) return [p];
     const [from, via, to] = [a, p, b].map((q) => Math.atan2(q[1] - y, q[0] - x));
     const on = (angle: number) => (angle - from + 4 * Math.PI) % (2 * Math.PI);
     const turn = on(via) < on(to) ? on(to) : on(to) - 2 * Math.PI;
