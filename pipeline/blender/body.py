@@ -788,7 +788,7 @@ def doors(p, cuts):
 
 
 # How far from a car's end its side is flat.
-END_CORNER = 0.065
+END_CORNER = 0.09
 # How thick a label on the side is, and a button; and a lamp's surround, how far that shows round its lens, and the lens.
 THICK = {"label": 0.0015, "button": 0.009}
 LAMP_SURROUND, LAMP_EDGE, LAMP_LENS = 0.006, 0.012, 0.005
