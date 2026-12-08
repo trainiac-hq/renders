@@ -157,9 +157,9 @@
     {
      "kind": "label",
      "x": 6.197,
-     "y": 1.085,
+     "y": 1.0895,
      "w": 1.62,
-     "h": 0.05,
+     "h": 0.041,
      "color": "#9A958A",
      "what": "edge of the step under door 1"
     },
