@@ -1562,8 +1562,7 @@
       5.79,
       2.365
      ],
-     "height": 0.56,
-     "width": 1.26
+     "height": 0.56
     },
     {
      "logo": "GC-bodyside",
@@ -1571,8 +1570,7 @@
       20.72,
       2.365
      ],
-     "height": 0.56,
-     "width": 1.26
+     "height": 0.56
     },
     {
      "logo": "GC-bodyside",
@@ -1581,7 +1579,6 @@
       2.365
      ],
      "height": 0.56,
-     "width": 1.26,
      "car": "next"
     }
    ],

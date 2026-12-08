@@ -1720,10 +1720,10 @@
      "svg": "gwr-logo",
      "car": "cab",
      "side": "both",
-     "x0": 3.05,
-     "x1": 3.89,
-     "y0": 1.316,
-     "y1": 1.618,
+     "x0": 3.03,
+     "x1": 3.85,
+     "y0": 1.338,
+     "y1": 1.793,
      "colour": "#B9BEC0",
      "mirrored": false,
      "note": "reads normally on both sides (G at the front on the left side, at the rear on the right); letters 1.30-1.49, V tips 1.25-1.58. The bodyside line (lineY) is broken for it: it stops about 0.15 m either side"
@@ -1735,7 +1735,7 @@
      "side": "left",
      "x0": 6.75,
      "x1": 7.56,
-     "y0": 1.517,
+     "y0": 1.5,
      "y1": 1.572,
      "colour": "#B9BEC0",
      "mirrored": false,
@@ -1748,8 +1748,8 @@
      "side": "left",
      "x0": 17.63,
      "x1": 18.47,
-     "y0": 1.316,
-     "y1": 1.618,
+     "y0": 1.338,
+     "y1": 1.793,
      "colour": "#B9BEC0",
      "mirrored": false,
      "note": "behind door 2 under the pillar between windows 7 and 8 (p151, +-0.25 m); width and heights taken from the front logo; right side not seen"
@@ -1761,8 +1761,8 @@
      "side": "left",
      "x0": 2.18,
      "x1": 3.0,
-     "y0": 1.316,
-     "y1": 1.618,
+     "y0": 1.338,
+     "y1": 1.793,
      "colour": "#B9BEC0",
      "mirrored": false,
      "note": "ahead of the second car's door 1, under its second window (p151, rms 0.3 m); a second one behind its door 2 at about 18.1-18.9. Right side not seen"
@@ -1837,8 +1837,8 @@
      "side": "left",
      "x0": 10.3,
      "x1": 11.52,
-     "y0": 1.306,
-     "y1": 1.756,
+     "y0": 1.319,
+     "y1": 1.744,
      "colour": "#4C4164",
      "colours": {
       "box": "#4C4164",
@@ -1870,8 +1870,8 @@
      "side": "left",
      "x0": 9.99,
      "x1": 11.21,
-     "y0": 1.306,
-     "y1": 1.756,
+     "y0": 1.319,
+     "y1": 1.744,
      "colour": "#4C4164",
      "mirrored": false,
      "note": "pkgx, foreshortened (fit on window fronts, rms 0.2 m): 10.07-11.0, width taken as the cab car's 1.22 centred 10.6; heights the cab car's"
@@ -2208,16 +2208,16 @@
      "colour": "#F0F0F0",
      "parts": {
       "gx": {
-       "x0": 11.16,
-       "x1": 12.25,
-       "y0": 1.398,
-       "y1": 1.774
+       "x0": 11.32,
+       "x1": 12.09,
+       "y0": 1.385,
+       "y1": 1.787
       },
       "text": {
        "x0": 8.54,
        "x1": 11.31,
-       "y0": 1.481,
-       "y1": 1.618
+       "y0": 1.475,
+       "y1": 1.625
       }
      },
      "mirrored": "reads normally, so GX is the rear end and the text runs forward",
@@ -2241,8 +2241,8 @@
       "text": {
        "x0": 6.74,
        "x1": 9.37,
-       "y0": 1.462,
-       "y1": 1.6
+       "y0": 1.456,
+       "y1": 1.606
       }
      },
      "mirrored": "reads normally, so G is the rear end and the text runs forward",
@@ -2783,8 +2783,8 @@
      "side": "right",
      "x0": 16.88,
      "x1": 18.52,
-     "y0": 1.224,
-     "y1": 1.6,
+     "y0": 1.24,
+     "y1": 1.585,
      "colour": "#373937",
      "mirrored": false,
      "note": "behind door 2; extrapolated past the fitted door edges, +-0.2 m"
@@ -2858,10 +2858,10 @@
      "svg": "c2c-wordmark",
      "car": "cab",
      "side": "left",
-     "x0": 9.7,
-     "x1": 10.39,
-     "y0": 1.444,
-     "y1": 1.692,
+     "x0": 9.645,
+     "x1": 10.445,
+     "y0": 1.35,
+     "y1": 1.72,
      "colour": "#94526F",
      "mirrored": false,
      "note": "under window 5 between the doors; thin strokes on an overcast photo, the paint is the c2c magenta (357 measured #CA348C)"
@@ -2873,8 +2873,8 @@
      "side": "right",
      "x0": 9.95,
      "x1": 10.75,
-     "y0": 1.444,
-     "y1": 1.692,
+     "y0": 1.35,
+     "y1": 1.72,
      "colour": "#94526F",
      "mirrored": false,
      "note": "p302 (doors only, rms 0.003 m); heights from the left side (night shot overexposed)"
@@ -3288,16 +3288,16 @@
      "colour": "#F0F0F0",
      "parts": {
       "gx": {
-       "x0": 11.16,
-       "x1": 12.25,
-       "y0": 1.398,
-       "y1": 1.774
+       "x0": 11.32,
+       "x1": 12.09,
+       "y0": 1.385,
+       "y1": 1.787
       },
       "text": {
        "x0": 8.54,
        "x1": 11.31,
-       "y0": 1.481,
-       "y1": 1.618
+       "y0": 1.475,
+       "y1": 1.625
       }
      },
      "mirrored": "reads normally, so GX is the rear end and the text runs forward",
@@ -3321,8 +3321,8 @@
       "text": {
        "x0": 6.74,
        "x1": 9.37,
-       "y0": 1.462,
-       "y1": 1.6
+       "y0": 1.456,
+       "y1": 1.606
       }
      },
      "mirrored": "reads normally, so G is the rear end and the text runs forward",

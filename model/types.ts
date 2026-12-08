@@ -796,13 +796,8 @@ export type Branding = {
    * in metres; on the front, [u across the face 0..1, y up].
    */
   at: readonly [number, number];
-  /** Its height in metres, upright as the artwork is drawn (before `rotate`). */
+  /** Its height in metres, upright as the artwork is drawn (before `rotate`). Its width follows: nobody's logo is stretched. */
   height: number;
-  /**
-   * Its width in metres where the train's vinyl is measured wider or narrower
-   * than the artwork's own proportions; by default the artwork's at `height`.
-   */
-  width?: number;
   /** Turned this many degrees anticlockwise as seen: 90 for lettering reading upwards. */
   rotate?: number;
   /** Every filled shape in this one colour; otherwise the artwork's own colours. */

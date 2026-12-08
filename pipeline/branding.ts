@@ -1,7 +1,7 @@
 import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { mark } from '../liveries/marks';
+import { forBlender, mark } from '../liveries/marks';
 import type { Branding, ClassArt, Form, Lettering, Livery } from '../model/types';
 import { flatStart, sideFeatures } from './bodyside';
 import { bodyside, carIndex, carsOf } from './layout';
@@ -27,8 +27,6 @@ export type BrandingPlace = {
   /** Its centre: [x along the train, y up] on a side; [z across, y up] on the front. */
   at: [number, number];
   height: number;
-  /** Its measured width, when the branding gives one; otherwise the artwork keeps its proportions. */
-  width: number | null;
   rotate: number;
   color: string | null;
   sides: ('near' | 'far')[];
@@ -67,8 +65,8 @@ function artworkOf(item: Branding | Lettering, k: number, dir: string): { name: 
   const svg = mark(item.logo);
   if (svg === null) return null;
   const file = `logo-${k}-${item.logo}.svg`;
-  writeFileSync(join(dir, file), svg);
-  return { name: `${item.logo} (${k})`, w: item.width ?? item.height * aspect(svg), what: { file } };
+  writeFileSync(join(dir, file), forBlender(svg));
+  return { name: `${item.logo} (${k})`, w: item.height * aspect(svg), what: { file } };
 }
 
 /**
@@ -105,7 +103,7 @@ export function placeBranding(art: ClassArt, form: Form, livery: Livery, dir: st
       if (carIndex(b.car) !== 0) bad.push(`${name}: a flank logo goes on the leading car`);
       if (Math.min(...ys) < h.bottom - 0.3 || Math.max(...ys) > h.cantrail) bad.push(`${name} runs off the nose's flank`);
       const sides = b.sides === 'near' ? ['near'] : b.sides === 'far' ? ['far'] : ['near', 'far'];
-      out.push({ ...what, on, at: [cx, cy], height: b.height, width: b.width ?? null, rotate, color: b.color ?? null, sides: sides as ('near' | 'far')[], far: b.far ?? 'reads' });
+      out.push({ ...what, on, at: [cx, cy], height: b.height, rotate, color: b.color ?? null, sides: sides as ('near' | 'far')[], far: b.far ?? 'reads' });
     } else if (on === 'door') {
       // On a passenger door: inside one leaf, clear of its window, as far in as the leaf stands.
       const [, x0] = cars[carIndex(b.car)];
@@ -118,11 +116,11 @@ export function placeBranding(art: ClassArt, form: Form, livery: Livery, dir: st
         if (f.name.startsWith('window') && f.x0 < bx1 && f.x1 > bx0 && f.y0 < by1 && f.y1 > by0) bad.push(`${name} overlaps the ${f.name}`);
       }
       const sides = b.sides === 'near' ? ['near'] : b.sides === 'far' ? ['far'] : ['near', 'far'];
-      out.push({ ...what, on: 'side', inset: door?.recess ?? 0, at: [x0 + b.at[0], b.at[1]], height: b.height, width: b.width ?? null, rotate, color: b.color ?? null, sides: sides as ('near' | 'far')[], far: b.far ?? 'reads' });
+      out.push({ ...what, on: 'side', inset: door?.recess ?? 0, at: [x0 + b.at[0], b.at[1]], height: b.height, rotate, color: b.color ?? null, sides: sides as ('near' | 'far')[], far: b.far ?? 'reads' });
     } else if (on === 'side' && b.sign !== undefined) {
       const [, x0] = cars[carIndex(b.car)];
       const sides = b.sides === 'near' ? ['near'] : b.sides === 'far' ? ['far'] : ['near', 'far'];
-      out.push({ ...what, on, sign: b.sign, at: [x0 + b.at[0], b.at[1]], height: b.height, width: b.width ?? null, rotate, color: b.color ?? null, sides: sides as ('near' | 'far')[], far: b.far ?? 'reads' });
+      out.push({ ...what, on, sign: b.sign, at: [x0 + b.at[0], b.at[1]], height: b.height, rotate, color: b.color ?? null, sides: sides as ('near' | 'far')[], far: b.far ?? 'reads' });
     } else if (on === 'side') {
       const lead = carIndex(b.car) === 0;
       const [{ length }, x0] = cars[carIndex(b.car)];
@@ -145,14 +143,14 @@ export function placeBranding(art: ClassArt, form: Form, livery: Livery, dir: st
         if (f.x0 < bx1 && f.x1 > bx0 && f.y0 < by1 && f.y1 > by0) bad.push(`${name} overlaps the ${f.name}`);
       }
       const sides = b.sides === 'near' ? ['near'] : b.sides === 'far' ? ['far'] : ['near', 'far'];
-      out.push({ ...what, on, at: [cx, cy], height: b.height, width: b.width ?? null, rotate, color: b.color ?? null, sides: sides as ('near' | 'far')[], far: b.far ?? 'reads', ...('glass' in b && b.glass !== undefined ? { sink: b.glass } : {}) });
+      out.push({ ...what, on, at: [cx, cy], height: b.height, rotate, color: b.color ?? null, sides: sides as ('near' | 'far')[], far: b.far ?? 'reads', ...('glass' in b && b.glass !== undefined ? { sink: b.glass } : {}) });
     } else {
       const [u, y] = b.at;
       const hw = halfWidth(Math.min(y, h.cantrail));
       const z = (u - 0.5) * 2 * hw;
       const box = corners(z, y, w, b.height, rotate);
       if (box.some(([zz, yy]) => Math.abs(zz) > halfWidth(Math.min(yy, h.cantrail)) - 0.02)) bad.push(`${name} runs off the front's edge`);
-      out.push({ ...what, on, at: [z, y], height: b.height, width: b.width ?? null, rotate, color: b.color ?? null, sides: ['near'], far: 'reads' });
+      out.push({ ...what, on, at: [z, y], height: b.height, rotate, color: b.color ?? null, sides: ['near'], far: 'reads' });
     }
   });
   findings.push({

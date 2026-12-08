@@ -112,7 +112,7 @@ const ART: Record<string, Art | Record<string, Art | Art[] | null> | null> = {
   'wheelchair-sign': null,
 };
 
-/** A livery's measured logos as Branding: filling the measured box. */
+/** A livery's measured logos as Branding: as high as the measured box, in the middle of it. */
 export function electrostarBranding(logos: SpecLogo[] | undefined): Branding[] {
   const out: Branding[] = [];
   for (const g of logos ?? []) {
@@ -147,9 +147,6 @@ export function electrostarBranding(logos: SpecLogo[] | undefined): Branding[] {
         ...(a.door ? { on: 'door' as const } : {}),
         at: [(x0 + x1) / 2, (y0 + y1) / 2],
         height: y1 - y0,
-        // The measured width: several vinyls are drawn narrower or wider than the operator's file
-        // (Southeastern's 23% narrower on both 375 and 376, GWR's 40% wider on the 387).
-        width: x1 - x0,
         ...(g.car === 'next' ? { car: 'next' as const } : {}),
         ...(color ? { color } : {}),
         // Looking forward from the cab, the left side is the near one. What's on the doors is on both sides' alike.

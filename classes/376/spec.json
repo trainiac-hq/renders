@@ -1383,8 +1383,8 @@
      "side": "both",
      "x0": 10.04,
      "x1": 11.36,
-     "y0": 1.435,
-     "y1": 1.618,
+     "y0": 1.451,
+     "y1": 1.602,
      "colour": "#B0D2EA",
      "colours": {
       "south": "#F0F0F0",
@@ -1400,8 +1400,8 @@
      "side": "both",
      "x0": 9.63,
      "x1": 10.94,
-     "y0": 1.435,
-     "y1": 1.618,
+     "y0": 1.451,
+     "y1": 1.602,
      "colour": "#B0D2EA",
      "mirrored": false,
      "note": "mid-bodyside between the two doors; measured on the left side (p010), seen but too small to measure on the right (p016)"

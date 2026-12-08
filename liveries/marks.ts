@@ -43,9 +43,11 @@ const MADE: Record<string, Made> = {
   'CH-C': { from: 'CH', view: '0.8 4.1 24 31.6', pieces: recoloured(...chilternC) },
   'CH-white': { from: 'CH', view: '0 0 300 44', pieces: recoloured(...chilternC, '#22A9D4', '#F2F4F6', ...times(4, '#22A9D4'), '#F2F4F6') },
   'CS-stag': { from: 'CS', view: '129.1 0 134.8 252.1', pieces: [{ outlines: run(0, 9), fill: '#f2e9d8' }] },
+  // White with its shadow, as on the 222's cab.
+  'EM-white': { from: 'EM', view: '0 0 159 38', pieces: recoloured('#947A8A', '#F0F0F0', '#947A8A', '#F0F0F0', '#947A8A') },
   // The four letters, white, as on the Azuma.
-  'GR-letters': { from: 'GR', view: '0 0 461.3 182.2', pieces: [{ path: 0, fill: '#F2F3F3', rule: 'evenodd' }] },
-  'HT-side': { from: 'HT', view: '0 0 144 44', pieces: recoloured('#F2F4F6', '#e50071', '#e50071') },
+  'GR-letters': { from: 'GR', view: '0 0 461.3 182.2', pieces: [{ outlines: run(0, 4), fill: '#F2F3F3' }] },
+  'HT-side': { from: 'HT', view: '0 8 144 28.3', pieces: recoloured('#F2F4F6', '#e50071', '#e50071') },
   // The diamonds alone, and the diamonds and the name on one line, as the 730/0's side carries them.
   'LM-mark': { from: 'LM', view: '0 0 285.4 284.4', pieces: [{ outlines: run(0, 6), fill: '#F2F2F2' }] },
   'LM-oneline': {
@@ -236,6 +238,23 @@ function outlinesOf(d: string): Step[][] {
   return out;
 }
 
+/** An outline with every curve of it a cubic. */
+function cubics(outline: Step[]): Step[] {
+  let [x, y, handleX, handleY, last] = [0, 0, 0, 0, ''];
+  return outline.map(([kind, args]): Step => {
+    // A smooth curve's first handle: the last one's, turned about where they meet.
+    const turned = (kind === 'S' ? 'CS' : 'QT').split('').includes(last) ? [2 * x - handleX, 2 * y - handleY] : [x, y];
+    const given = kind === 'S' || kind === 'T' ? [...turned, ...args] : args;
+    const [fromX, fromY] = [x, y];
+    if (args.length) [x, y] = args.slice(-2);
+    if (given.length > 2) [handleX, handleY] = given.slice(-4);
+    last = kind;
+    if (given.length !== 4) return [given.length === 6 ? 'C' : kind, given];
+    const towards = (px: number, py: number) => [px + ((handleX - px) * 2) / 3, py + ((handleY - py) * 2) / 3];
+    return ['C', [...towards(fromX, fromY), ...towards(x, y), x, y]];
+  });
+}
+
 const short = (v: number) => String(Math.round(v * 1000) / 1000);
 const written = (steps: Step[], scale: number, [dx, dy]: [number, number]) => steps.map(([c, a]) => c + a.map((v, k) => short(v * scale + (k % 2 ? dy : dx))).join(' ')).join('');
 
@@ -255,6 +274,23 @@ export function mark(name: string): string | null {
     return `<path fill="${p.fill}" fill-rule="evenodd" d="${p.outlines.map((k) => written(outlines[k], p.scale ?? 1, p.at ?? [0, 0])).join('')}"/>`;
   });
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${made.view}">${drawn.join('')}</svg>\n`;
+}
+
+/**
+ * A mark's SVG as Blender can read it: it draws what a file hides and what one
+ * clips away, so those are left out, and it misreads any curve that isn't a cubic.
+ */
+export function forBlender(svg: string): string {
+  const [x, y, w, h] = (svg.match(/viewBox="([^"]+)"/)?.[1] ?? '').split(/[\s,]+/).map(Number);
+  const inView = (outline: Step[]) => outline.some(([, a]) => a.some((v, k) => k % 2 === 0 && v >= x && v <= x + w && a[k + 1] >= y && a[k + 1] <= y + h));
+  const clipped = svg.includes('<clipPath');
+  return svg
+    .replace(/<clipPath[\s\S]*?<\/clipPath>/g, '')
+    .replace(/<path\b[^>]*\bvisibility="hidden"[^>]*>/g, '')
+    .replace(/(<path\b[^>]*?\sd=")([^"]+)/g, (_, tag: string, d: string) => {
+      const outlines = outlinesOf(d).filter((o) => !clipped || inView(o));
+      return tag + outlines.map((o) => written(cubics(o), 1, [0, 0])).join('');
+    });
 }
 
 /** Every mark made here, and the file in logos/ it is made of. */

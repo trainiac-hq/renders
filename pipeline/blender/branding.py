@@ -58,8 +58,6 @@ def lettering(text, slant):
     curve = bpy.data.curves.new("lettering", "FONT")
     curve.body = text
     curve.shear = slant
-    # A touch heavier than the typeface's regular: vinyl figures are.
-    curve.offset = 0.008
     path = os.path.join(bpy.utils.resource_path("LOCAL"), "datafiles", "fonts", "Inter.woff2")
     if os.path.exists(path):
         curve.font = bpy.data.fonts.load(path, check_existing=True)
@@ -70,7 +68,70 @@ def lettering(text, slant):
     lines, ends = outlines(drawn.to_curve(depsgraph), drawn.matrix_world)
     drawn.to_curve_clear()
     bpy.data.objects.remove(obj, do_unlink=True)
-    return [(lines, ends, (1, 1, 1, 1))]
+    # Its 1 stands on a foot, as no train's does. And a touch heavier than the typeface's regular: vinyl figures are.
+    lines, ends = heavier([line for line in lines if not _foot(line)], ends, 0.008)
+    lines, crossings = united(lines)
+    return [(lines, ends + crossings, (1, 1, 1, 1))]
+
+
+def _foot(line):
+    (x0, x1), (y0, y1) = ((min(c), max(c)) for c in zip(*line))
+    return x1 - x0 > 0.2 and y1 - y0 < 0.08 and abs(y0) < 0.005
+
+
+def united(lines):
+    """The closed lines round everything that some closed lines go round, which a typeface's can cross each other and themselves to do; and where they cross."""
+    points, loops = [q for line in lines for q in line], []
+    for line in lines:
+        loops.append(list(range(sum(map(len, loops)), sum(map(len, loops)) + len(line))))
+    got, _, three, was, *_ = delaunay_2d_cdt(points, [], loops, 0, 1e-7, True)
+    at = np.array([q[:] for q in got])
+    x, y = at[np.array(three)].mean(1).T[..., None]
+    turns = np.zeros(len(three), int)
+    for line in lines:
+        a = np.array([q[:] for q in line])
+        b = np.roll(a, -1, 0)
+        left = (b[:, 0] - a[:, 0]) * (y - a[:, 1]) > (x - a[:, 0]) * (b[:, 1] - a[:, 1])
+        turns += ((a[:, 1] <= y) & (b[:, 1] > y) & left).sum(1) - ((b[:, 1] <= y) & (a[:, 1] > y) & ~left).sum(1)
+    sides = {(f[i - 1], f[i]) for f, n in zip(three, turns) if n for i in range(3)}
+    after = collections.defaultdict(list)
+    for a, b in sides:
+        if (b, a) not in sides:
+            after[a].append(b)
+    out = []
+    while after:
+        line = [next(iter(after))]
+        while line[-1] in after:
+            line.append(after[line[-1]].pop())
+            if not after[line[-2]]:
+                del after[line[-2]]
+        out.append([got[k] for k in line[:-1]])
+    # Without the specks that are left where one turns back on itself.
+    big = [line for line in out if abs(sum(a.cross(b) for a, b in zip(line, line[1:] + line[:1]))) > 0.001]
+    return big, [q for q, of in zip(got, was) if not of]
+
+
+def heavier(lines, ends, by):
+    """Closed lines, and the ends of their straight parts, all moved out by so much."""
+    way = math.copysign(by, sum(a.cross(b) for line in lines for a, b in zip(line, line[1:] + line[:1])))
+    out, moved = [], {}
+    for line in lines:
+        # What's so far into a corner that its two sides meet before it isn't there any more.
+        gone = set()
+        for i, b in enumerate(line):
+            u, v = (b - line[i - 1]).normalized(), (line[(i + 1) % len(line)] - b).normalized()
+            if u.cross(v) * way < 0 and u.dot(v) < 0.97:
+                for step in (-1, 1):
+                    k, left = i + step, by * min(6.0, math.tan(math.acos(max(-1.0, u.dot(v))) / 2))
+                    while (left := left - (line[k % len(line)] - line[(k - step) % len(line)]).length) > 0:
+                        gone.add(k % len(line))
+                        k += step
+        line = [q for k, q in enumerate(line) if k not in gone]
+        for a, b, c in zip(line[-1:] + line[:-1], line, line[1:] + line[:1]):
+            m, n = (Vector((q.y - p.y, p.x - q.x)).normalized() for p, q in ((a, b), (b, c)))
+            moved[tuple(b)] = b + (m + n) / max(0.5, 1 + m.dot(n)) * way
+        out.append([moved[tuple(q)] for q in line])
+    return out, [moved[min(moved, key=lambda p: math.dist(p, q))] for q in ends]
 
 
 def outlines(curve, matrix):
@@ -288,7 +349,7 @@ def build():
         size = FINEST / h, min(MAX_EDGE, edge / h)
         made = meshed(shapes, *size)
         # And where a car's end starts to lean in: there it's all in smaller triangles, and further apart where one shape's on another.
-        bent = on == "side" and leans(b["at"][0], b.get("width") or made[3] * h)
+        bent = on == "side" and leans(b["at"][0], made[3] * h)
         stack = STACK[on] * (3 if bent else 1)
         if bent:
             size = FINEST / h, min(size[1], (0.01 if made[3] * h < 0.6 else 0.02) / h)
@@ -296,9 +357,6 @@ def build():
         around = joints_in(b) if on == "front" else lamps_in(b, made[3]) if on == "side" and len(b["sides"]) == 1 else []
         flat, faces, colours, width, layers, (pieces, built), corners = meshed(shapes, *size, around) if around else made
         mats, index = materials_for(colours, b["color"])
-        # Stretched across where the measured width differs from the artwork's proportions.
-        sx = b["width"] / (width * h) if b.get("width") else 1.0
-        flat = [(x * sx, y) for x, y in flat]
         t = math.radians(b["rotate"])
         c, s = math.cos(t), math.sin(t)
         cx, cy = b["at"]
@@ -330,7 +388,7 @@ def build():
                 obj["one side"] = True
             if on == "side":
                 laid.append((f"{b['file'] or b['text']} on the {side} side", -1 if side == "near" else 1, [at + way * LIFT for at, way in points]))
-        report("branding", f"{b['file'] or b['text']}", built == pieces, f"{built} of its {pieces} pieces on the {' and '.join(b['sides'])} side, {width * h * sx:.3f} x {h:.3f} m")
+        report("branding", f"{b['file'] or b['text']}", built == pieces, f"{built} of its {pieces} pieces on the {' and '.join(b['sides'])} side, {width * h:.3f} x {h:.3f} m")
     if laid:
         showing(laid)
 
@@ -344,11 +402,10 @@ def leans(x, wide):
 def lamps_in(b, width):
     """Where lamps stand on a side in a mark that's on it, as rectangles in the mark."""
     (cx, cy), h = b["at"], b["height"]
-    long = b["width"] / width if b.get("width") else h
     sign = -1 if b["sides"] == ["far"] and b["far"] == "reads" else 1
     out = []
     for f in FEATURES["fittings"] if not b["rotate"] else ():
-        x, y, across, up = sign * (f["x"] - cx) / long, (f["y"] - cy) / h, (f["w"] / 2 + LAMP_ROOM) / long, (f["h"] / 2 + LAMP_ROOM) / h
+        x, y, across, up = sign * (f["x"] - cx) / h, (f["y"] - cy) / h, (f["w"] / 2 + LAMP_ROOM) / h, (f["h"] / 2 + LAMP_ROOM) / h
         if f["kind"] == "lamp" and abs(x) < width / 2 + across and abs(y) < 0.5 + up:
             out.append((x - across, y - up, x + across, y + up))
     return out
@@ -452,11 +509,9 @@ def front_at(b, side, points):
     centre, n = hit
     if n.x > 0:
         n = -n
-    across = Vector((0.0, -1.0, 0.0))
-    across = (across - n * n.dot(across)).normalized()
+    # Level, whichever way the face turns there.
+    across = Vector((0.0, 0.0, 1.0)).cross(n).normalized()
     up = n.cross(across)
-    if up.z < 0:
-        up = -up
     out, missed = [], 0
     for x, y in points:
         # In metres from the centre, turned as placed.

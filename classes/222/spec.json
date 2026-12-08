@@ -2011,14 +2011,12 @@
    },
    "branding": [
     {
-     "logo": "EM-letters",
+     "logo": "EM-white",
      "at": [
-      5.13,
-      2.03
+      5.27,
+      1.995
      ],
-     "height": 0.35,
-     "width": 1.53,
-     "color": "#F0F0F0"
+     "height": 0.37
     },
     {
      "logo": "EM-intercity",
@@ -2821,7 +2819,7 @@
   "liveries.EM": "EMR as carried 2025 (pmh 222006, p003 222003): purple cab car (purple-003 balanced on the white door leaf #4B333C), white door leaves, the yellow lower face (yellow-003 raw #F8CA6B: the balanced value clips), a silver sweep (silver-003 #848082) from door 1's rear foot rising to the window line by 11 m and on to the car end; car 2 silver. The 'EMR' lettering and the purple-on-silver detail of car 2 are not drawn yet.",
   "liveries.LD": "Lumo from May 2026 (ppr 222605, pcw): blue (blue-pr, no neutral: raw #2E67C0), grey door leaves (#6E7986), yellow lower face (#E89F35 raw); its lighter blue stripes are not drawn yet.",
   "model.form.side": "The pod as seen from the side (pe0: x 0.10-0.71, y 1.29-1.86) is not drawn as a flank lamp: the pipeline projects flank lamps onto the face and this one degenerates there; the head-on pods cover it.",
-  "liveries.EM.branding": "The spaced white capitals 'E M R' between the cab door and door 1 (p003, 222003, 2025): a 1D projective fit along the side on the cab door, door 1 and the first two windows (rms 11 px) puts them at 4.56-6.39 m; heights against door 1's leaf (2.0 m tall, 190 px/m locally): 1.66-2.00 m. logos/EM-letters.svg drawn (bold sans, wide spacing). The 'EMR INTERCITY' lettering on the silver is not drawn yet.",
+  "liveries.EM.branding": "EMR's own logo, white with a mauve shadow, between the cab door and door 1 (222002 and 222003, both at Leicester). Fitted along the side on the cab door, door 1 and the first two windows, it's at 4.50 to 6.05 m on both; its letters are 1.85 to 2.17 m up.",
   "model.form.front.panelFoot": "The yellow runs down to the lamps' feet (sy 500 on pe15a, 1.34 m), its bottom edge on the coupler recess: the first render had it stop at the lamp centres (1.57), a thin strip against the EMR photos (p003, pmh) where the yellow fills the face between the pods.",
   "model.form.front.pockets": "The coupler recess (pe15a) cut 0.3 m back, not painted black.",
   "model.form.front.number": "Black unit number on the yellow, centred under the screen (pe15a: digits 0.12 m tall at 1.92 m); pmh 222006.",

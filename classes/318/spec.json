@@ -1129,8 +1129,7 @@
       1.54
      ],
      "height": 0.78,
-     "color": "#ECECE8",
-     "width": 2.29
+     "color": "#ECECE8"
     },
     {
      "logo": "SR",
@@ -1138,10 +1137,9 @@
       9.96,
       1.56
      ],
-     "height": 0.74,
+     "height": 0.77,
      "color": "#ECECE8",
-     "car": "next",
-     "width": 2.29
+     "car": "next"
     }
    ],
    "chin": "#2B2A28"

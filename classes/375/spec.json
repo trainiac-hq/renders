@@ -1850,8 +1850,8 @@
      "side": "both",
      "x0": 9.66,
      "x1": 11.08,
-     "y0": 1.618,
-     "y1": 1.811,
+     "y0": 1.566,
+     "y1": 1.734,
      "colour": "#449DC7",
      "colours": {
       "south": "#F0F0F0",
@@ -1867,8 +1867,8 @@
      "side": "both",
      "x0": 9.24,
      "x1": 10.66,
-     "y0": 1.618,
-     "y1": 1.811,
+     "y0": 1.566,
+     "y1": 1.734,
      "colour": "#449DC7",
      "mirrored": false,
      "note": "same place relative to door 1 as on the cab car (centre 4.6 m behind door 1's centre); measured on the left side (m809, p622), seen on the right only as a blur (p821)"

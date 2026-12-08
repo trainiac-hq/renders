@@ -87,7 +87,6 @@ London's are left off by `TFL_MARKS` in `liveries/tfl.ts`.
 | DL-dest-*.svg | the DLR's destinations in dots, likewise | drawn by us |
 | EM-connect.svg, EM-east.svg, EM-front.svg, EM-luton.svg | EMR CONNECT, EAST MIDLANDS RAILWAY, EMR and LUTON AIRPORT EXPRESS as the 360 carries them | Inter outlines |
 | EM-intercity.svg, EM-railway-line.svg, EM-regional.svg | EMR INTERCITY, EAST MIDLANDS RAILWAY and EMR REGIONAL as the 222, 810, 158 and 170 carry them | Inter outlines |
-| EM-letters.svg | 'E M R' in spaced bold capitals as on the 222's cab car | Inter outlines |
 | first-class.svg | "First Class" in a white box with a black frame (379018) | Inter outlines |
 | GC-bodyside.svg | Grand Central's winged disc and the name under it, as the 180s and 221s carry it (221142) | drawn by us |
 | GN-label.svg | the 717's bodyside label: "Great Northern" in a dark purple box with a two-blue pennant (717023) | Inter outlines |
@@ -98,7 +97,7 @@ London's are left off by `TFL_MARKS` in `liveries/tfl.ts`.
 | HT-paragon.svg, HT-plate.svg | the Paragon badge and 802303's plate, "Land of Green Ginger", as the 802's side and nose carry them, their frames drawn by us | Inter outlines |
 | HX-roundel.svg | the Heathrow Express roundel: a ring and an hourglass X | drawn by us |
 | HX-door.svg, HX-logo.svg | the same roundel with "Heathrow Express" | Inter outlines |
-| IL-front.svg, IL-line.svg | Island Line's name and arrow, in two lines on the 484's front and on one line on its side | drawn by us |
+| IL-front.svg, IL-line.svg | Island Line's name and arrow, in two lines on the 484's front and on one line on its side | Inter outlines, made heavier; the arrow drawn by us |
 | LD.svg | lumo as on the 803 and 222 | drawn by us |
 | LD-222605.svg | "222 605" as 222605 carries it on its skirt | Inter outlines |
 | LIRR-*.svg, MNR-*.svg | the car numbers of the Long Island Rail Road and Metro-North | Inter outlines |

@@ -292,8 +292,9 @@ source in `trace` (the 800 is the worked example: `classes/800/spec.json`
 - Measuring: pick the logo's extremes and the doors beside it on two
   photos; read them on the bodyside plane through a solved match camera,
   or, where the camera was solved far from the cab, as proportions between
-  door edges whose model positions are known. Height is safest against a
-  door's height on the same photo.
+  door edges whose model positions are known. Go by its width: no train's
+  logo is stretched, so `height` is that over the artwork's proportions. A
+  height read off a photo misses a letter's thin tips.
 - A mark made of an operator's own file (its shapes in the colours a train
   wears, some of them alone, or set on one line) goes into
   `liveries/marks.ts`, which makes it as a train is built: no copy of it in
