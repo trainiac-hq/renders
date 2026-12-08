@@ -719,10 +719,10 @@ def _at(y):
     return [nose["z0"] + i * nose["step"] for i, x in enumerate(row) if x is not None]
 
 
-def cutter(s, was, material):
-    """What the body makes room for a part with: the part a little swollen, or, where that goes through itself, as it was before its edges were rounded or before it was cut to the rest."""
+def cutter(s, was, material, square=False):
+    """What the body makes room for a part with: the part a little swollen, or, where that goes through itself or it's to be `square`, as it was before its edges were rounded or before it was cut to the rest."""
     obj = s.swollen(f"let in {s.obj.name}", material=material)
-    if fitted.sound(obj.data):
+    if fitted.sound(obj.data) and not (square and s.plain is not s):
         return obj
     for other in ([s.plain] if s.plain is not s else []) + ([fitted.Solid(s.obj, was)] if was else []):
         new = other.swollen(obj.name, material=material)
@@ -774,14 +774,28 @@ def build(p):
     # The body makes room for what's let into it, cut again from when it was whole: once cut, it isn't always closed, and a second cut can then leave hardly anything of it.
     built, again = train(), set()
     for k, (shell, body) in enumerate(zip(shells, bodies)):
-        let_in = [cutter(s, before.get(s.obj), p.rubber) for s in fitted.solids(made) if s.closed and s.meets(body)]
-        if let_in:
-            again.add(shell)
-            cuts = bpy.data.collections[f"cuts{k}"]
+        into = [s for s in fitted.solids(made) if s.closed and s.meets(body)]
+        if not into:
+            continue
+        again.add(shell)
+        cuts, best, least = bpy.data.collections[f"cuts{k}"], None, None
+        # Or else by what they were before their edges were rounded: between two that are side by side, there can be a sliver of it left.
+        for square in (False, True):
+            let_in = [cutter(s, before.get(s.obj), p.rubber, square) for s in into]
             for obj in let_in:
                 cuts.objects.link(obj)
             shell.data = WHOLE[shell.name]
             cut_out(shell, cuts, p.body)
+            bpy.context.view_layer.update()
+            now = Shape(shell)
+            bad = sum(bool(s.tree.overlap(now.tree)) for s in into), ragged(now)
+            if least is None or bad < least:
+                best, least = shell.data, bad
+            for obj in let_in:
+                bpy.data.objects.remove(obj, do_unlink=True)
+            if least == (0, False):
+                break
+        shell.data = best
     bpy.context.view_layer.update()
     # What's let into it is held by it as it is now, not as it was: otherwise what's in it is given a bracket, which sticks out of its side.
     for i, (own, fat) in enumerate(built.bodies):
