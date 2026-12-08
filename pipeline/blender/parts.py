@@ -387,6 +387,27 @@ def layered(name, run, g, mat):
     return lofted(name, [[(a, g * u, v), (b, g * u, v), (b, g * w, z), (a, g * w, z)] for a, b, u, v, w, z in zip(x0, x1, oy, oz, iy, iz)], mat)
 
 
+def piled(parts, k):
+    """How many of a class's fittings from this one on are slices of one thing, each laid on the last."""
+    first, n = parts[k], 1
+    flat = lambda q: "prism" in q and q["axis"] == "y" and not q.get("bevel") and not q.get("radius") and q["to"] - q["from"] < 0.02 and q["color"] == first["color"] and q.get("sides") == first.get("sides") and len(q["prism"]) == len(first["prism"])
+    if not flat(first):
+        return 1
+    while k + n < len(parts) and flat(parts[k + n]):
+        a, b = parts[k + n - 1], parts[k + n]
+        if not a["from"] < b["from"] <= a["to"] + 0.0005 or max(max(abs(p[0] - q[0]), abs(p[1] - q[1])) for p, q in zip(a["prism"], b["prism"])) > 0.05:
+            break
+        n += 1
+    return n if n > 3 else 1
+
+
+def stacked(name, run, g, mat):
+    """Thin slices of something, one on another, as the rounded thing that they're slices of."""
+    heights = [run[0]["from"], *((q["from"] + q["to"]) / 2 for q in run), run[-1]["to"]]
+    outlines = [run[0]["prism"], *(q["prism"] for q in run), run[-1]["prism"]]
+    return lofted(name, [[(x, g * across, h) for x, across in line] for h, line in zip(heights, outlines)], mat)
+
+
 def fittings(p):
     """The fittings of a class's own. Gives them back."""
     made, parts, done = [], SCENE.get("parts") or [], 0
@@ -394,15 +415,20 @@ def fittings(p):
         if k < done:
             continue
         n = stairs(parts, k)
-        # A window's trim drawn as strips along it.
+        # A window's trim drawn as strips along it, or something round as slices on each other.
         strips = layers(parts, k) if n < 2 else 1
-        if max(n, strips) > 1:
-            done = k + max(n, strips)
+        slices = piled(parts, k) if max(n, strips) < 2 else 1
+        if max(n, strips, slices) > 1:
+            done = k + max(n, strips, slices)
         want = part.get("sides", "both")
         # The near side, the one the hero view sees, is negative across.
         for s in {"both": (-1, 1), "near": (-1,), "far": (1,), "across": (0,)}[want]:
             # Steps of something round are drawn as that.
-            obj = stepped(f"part{k}", parts[k:done], s or 1, material(p, part["color"])) if n > 1 else layered(f"part{k}", parts[k:done], s or 1, material(p, part["color"])) if strips > 1 else fitting(p, f"part{k}", part, s)
+            if max(n, strips, slices) > 1:
+                draw = stepped if n > 1 else layered if strips > 1 else stacked
+                obj = draw(f"part{k}", parts[k:done], s or 1, material(p, part["color"]))
+            else:
+                obj = fitting(p, f"part{k}", part, s)
             if want in ("near", "far"):
                 obj["one side"] = True
             made.append(obj)
@@ -562,14 +588,22 @@ def build(p):
     there = [o for o in bpy.data.objects if o not in shells and o.name in bpy.context.scene.objects]
     made, bodies = valance(p) + fittings(p), fitted.solids(shells)
     fitted.nudged(made, bodies)
-    # A beam that keeps daylight out from under the train gives way to a part that's where it is.
+    # A beam that keeps daylight out from under the train gives way to a part that's where it is, and so does the underframe: they're behind everything, and what a class has drawn of its own is what's seen.
     mine = [Shape(o) for o in made]
-    for beam in [o for o in there if o.name.startswith("cross member") and o in train()]:
+    for beam in [o for o in there if o.name.startswith(("cross member", "underframe", "core")) and o in train()]:
         b = Shape(beam)
         hit = [s.obj for s in mine if b.near(s) and (b.tree.overlap(s.tree) or s.holds(b.v[0]))]
         if hit:
             there.remove(beam)
-            there += [q for q in [train().recut(beam, *hit)] if q]
+            # By what each was before its edges were rounded, or where they're round would come out ragged.
+            plain = [bpy.data.objects.new("plain", o["plain"]) if "plain" in o else o for o in hit]
+            for o, q in zip(hit, plain):
+                q.matrix_world = o.matrix_world
+            # And a little clear of them, or it'd come out ragged where one ends just short of the next.
+            there += [q for q in [train().recut(beam, *plain, clear=0.003)] if q]
+            for q in plain:
+                if q not in hit:
+                    bpy.data.objects.remove(q, do_unlink=True)
     before = {obj: obj.data.copy() for obj in made}
     made = alike(repaired(fitted.fit(made, there), there, before))
     # The body makes room for what's let into it, cut again from when it was whole: once cut, it isn't always closed, and a second cut can then leave hardly anything of it.

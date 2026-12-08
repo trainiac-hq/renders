@@ -154,10 +154,10 @@ class Roof:
         return obj and self.b.put(obj, whole=whole)
 
     def attempt(self, makes, single=False):
-        """Puts the first of some ways of making something on the roof that doesn't come out ragged, or the first of them if they all do."""
+        """Puts the first of some ways of making something on the roof that doesn't come out ragged, or with a face where another thing's is, or the first of them if they all do."""
         for k, make in enumerate([*makes, makes[0]]):
             made = self.put(make(), single)
-            if not made or k == len(makes) or faults(made.data) == (0, 0) and not ragged(self.b.shapes[-1]):
+            if not made or k == len(makes) or faults(made.data) == (0, 0) and not ragged(self.b.shapes[-1]) and not self.b.flush(self.b.shapes[-1]):
                 return made
             self.b.shapes.pop()
             bpy.data.objects.remove(made, do_unlink=True)

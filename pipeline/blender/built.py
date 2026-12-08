@@ -108,10 +108,10 @@ class Built:
             self.shapes.append(shape)
         return obj
 
-    def recut(self, obj, *against):
-        """Cuts a part that's already in place. Gives it back as it is now, or nothing if there's nothing left of it."""
+    def recut(self, obj, *against, clear=0.0):
+        """Cuts a part that's already in place, so far `clear` of what cuts it. Gives it back as it is now, or nothing if there's nothing left of it."""
         k = next(i for i, s in enumerate(self.shapes) if s.obj is obj)
-        obj = swept(fit(obj, *against))
+        obj = swept(fit(obj, *against, clear=clear))
         self.shapes[k : k + 1] = [Shape(obj)] if obj else []
         return obj
 
