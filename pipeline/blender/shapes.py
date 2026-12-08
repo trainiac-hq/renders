@@ -344,9 +344,8 @@ def _eased(name, bm, by, material, over=35):
     bm.to_mesh(plain)
     if by >= 0.004 and edges:
         turns = [(math.degrees(e.calc_face_angle()), e.calc_length()) for e in edges]
-        # Steps of about three degrees would be taken for flats (kit/check.py).
-        least = max(7, math.ceil(max(turns)[0] / 16))
-        steps = min(range(least, least + 12), key=lambda n: sum(q for t, q in turns if 2.9 < t / n < 3.7))
+        # Steps of about three degrees would be taken for flats, and of twenty for edges (kit/check.py).
+        steps = min(range(5, 17), key=lambda n: (sum(q for t, q in turns if 2.5 < t / n < 4.4 or t / n > 16.8), abs(n - 7)))
         bmesh.ops.bevel(bm, geom=edges, offset=by, offset_type="OFFSET", segments=steps, profile=0.5, affect="EDGES", clamp_overlap=True)
         bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=2e-5)
     me = bpy.data.meshes.new(name)

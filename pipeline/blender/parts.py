@@ -107,11 +107,15 @@ def bowed(line):
         for at, a, b in ((k, (k - 1) % n, k), (j, k, j)):
             share = 1.0 if straight[b] else 0.0 if straight[a] else long[a] / (long[a] + long[b])
             there.append(angle[k] if not bend[at] else angle[a] + turn[at] * share)
-        first, last = ((q - angle[k] + math.pi) % math.tau - math.pi for q in there)
-        steps = math.ceil((abs(first) + abs(last)) / math.radians(1.7))
         u, v = (long[k] * np.array([math.cos(q), math.sin(q)]) for q in there)
-        for t in (i / steps for i in range(1, steps)):
-            out.append(tuple((2 * t**3 - 3 * t**2 + 1) * P[k] + (t**3 - 2 * t**2 + t) * u + (3 * t**2 - 2 * t**3) * P[j] + (t**3 - t**2) * v))
+        fine = [(2 * t**3 - 3 * t**2 + 1) * P[k] + (t**3 - 2 * t**2 + t) * u + (3 * t**2 - 2 * t**3) * P[j] + (t**3 - t**2) * v for t in np.linspace(0, 1, 81)]
+        # A place on it each time that it's turned by two degrees.
+        ways = [math.atan2(*(b - a)[::-1]) for a, b in zip(fine, fine[1:])]
+        last = ways[0]
+        for at, way in zip(fine[1:-1], ways[1:]):
+            if abs((way - last + math.pi) % math.tau - math.pi) > math.radians(2):
+                out.append(tuple(at))
+                last = way
     return out
 
 
