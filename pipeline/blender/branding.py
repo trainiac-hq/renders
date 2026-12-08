@@ -432,7 +432,7 @@ def front_at(b, side, points):
     """Where artwork's points are on the front: its plane is the face's tangent plane where
     its centre lands (seen head-on, the near side, negative Y, is on the
     right), and each point is dropped onto the surface along that normal."""
-    cast = caster(lambda o: first_x(o) < 6.0)
+    cast = caster(lambda o: first_x(o) < 6.0, past=0.05)
     cz, cy = b["at"]
     hit = cast(Vector((-5.0, cz, cy)), Vector((1.0, 0.0, 0.0)))
     if not hit:

@@ -451,6 +451,9 @@ class Under:
             # As far out as nothing of the floor hangs down to it: some are ribbed along their sides, and it'd be cut like a saw.
             spots = [front + (back - front) * k / 5 for k in range(1, 5)]
             wide = next((y for y in (HALF - 0.16 - 0.01 * k for k in range(40)) if sum(self.clear_of(x, y, up) for x in spots) > 2), HALF - 0.16) - 0.0009
+            # Nor any further than a sole bar that a class has of its own.
+            bars = [q["box"][4] for q in SCENE.get("parts") or [] if "box" in q and q["box"][1] - q["box"][0] > 0.6 * car["length"] and q["box"][0] < back and q["box"][1] > front and q["box"][2] < up and q["box"][3] > foot]
+            wide = min([wide, *(y - 0.004 for y in bars if y > 0.7)])
             # Right across between the bogies, and over each only along the sides, but for where its air springs are.
             wells = sorted((max(a, front), min(b, back), y) for a, b, y in self.wells if a < back and b > front)
             at = front

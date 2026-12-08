@@ -4,6 +4,7 @@ cab's face."""
 
 import functools
 import math
+import os
 
 import bpy
 import numpy as np
@@ -14,11 +15,11 @@ import fitted
 import forms
 from forms import mirrored
 from body import WHOLE, box, cut_out, link, mesh_from, on_skin, rows_of
-from built import ragged, train
+from built import ragged, squared, train
 from common import FEATURES, H, SCENE, nose_x_clamped, report
 from materials import emissive
-from shapes import CLEAR, CORNER, bar, bent, block, carried, lofted, plate, ring, rounded as rounded_line, rounded_bar, stretched
-from solid import Shape, evened, faults, fit, shared, weld
+from shapes import CLEAR, CORNER, bar, bent, block, carried, framed, lofted, plate, ring, rounded as rounded_line, rounded_bar, stretched
+from solid import Shape, evened, faults, fit, shared, volume, weld
 
 
 def material(p, colour):
@@ -37,7 +38,7 @@ def lit():
 
 
 def arcs(line, deep=0.0):
-    """A closed outline whose curves are drawn in too few steps, with more of them, where they'd look like corners or (on something `deep`) like flats: three or more sides in a row that are about as long as each other and turn about as much are taken for an arc."""
+    """A closed outline whose curves are drawn in too few steps, with more of them, where they'd look like corners or (on something `deep`) like flats: three or more sides in a row that are about as long as each other and turn about as much are taken for an arc, or two that round off a corner."""
     P = np.array([q[:2] for q in line], float)
     n, plain = len(P), [tuple(q) for q in line]
     way = np.roll(P, -1, 0) - P
@@ -61,7 +62,9 @@ def arcs(line, deep=0.0):
         pts = P[[j % n for j in range(k, m + 2)]]
         sharp = any(corner[j % n] for j in range(k - 1, m + 2))
         flat = deep * max(long[j % n] for j in range(k, m + 1)) > 0.001
-        centre, r, off = circle(pts) if m - k >= 2 and (sharp or flat) else (None, 0, 1)
+        # Two sides are an arc if they turn half as much from what's before them, and to what's after, as from one to the other.
+        bend = m == k + 1 and all(0.35 < turn[j % n] / turn[(k + 1) % n] < 0.65 for j in (k, k + 2))
+        centre, r, off = circle(pts) if (m - k >= 2 or bend) and (sharp or flat) else (None, 0, 1)
         if off < 0.02 * r + 0.0003 and r < 12:
             out += [tuple(P[j % n]) for j in range(at, k)] + [tuple(pts[0])]
             first, last = (math.atan2(*(q - centre)[::-1]) for q in (pts[0], pts[-1]))
@@ -116,10 +119,22 @@ def circle(pts):
     return centre, r, np.abs(np.hypot(*(pts - centre).T) - r).max()
 
 
+def holed(line):
+    """The outline and the hole of something that's drawn as one line, which goes in along a slit, round the hole and out again; or nothing."""
+    n, same = len(line), lambda i, j: math.dist(line[i % n], line[j % n]) < 1e-6
+    for i in range(n):
+        for j in range(i + 3, n - 3):
+            if same(i, j) and same(j + 1, i - 1):
+                return [[tuple(line[k % n]) for k in some] for some in (range(i, j), range(j + 1, i + n - 1))]
+
+
 def prism(name, pts, axis, a, b, mat, radius=0.0, ease=0.0):
     """An outline carried along one axis (model/types.ts Part, `prism`), its axes the class data's own: x, y up, z across."""
-    line = rounded_line(pts, radius) if radius else arcs(pts, abs(b - a))
     at = {"x": lambda q, t: (t, q[0], q[1]), "y": lambda q, t: (q[0], q[1], t), "z": lambda q, t: (q[0], t, q[1])}[axis]
+    if rims := holed(pts):
+        loops = [arcs(rim, abs(b - a)) for rim in rims]
+        return framed(name, *([[[at(q, t) for q in rim] for rim in loops] for t in (a, b)]), mat, ease)
+    line = rounded_line(pts, radius) if radius else arcs(pts, abs(b - a))
     make = lambda by: carried(name, [[at(q, t) for q in line] for t in (a, b)], mat, by)
     return tidy(ease, lambda: make(ease), lambda: forms.plate(name, line, a, b, mat, radius=ease, bevel=ease, axis={"x": "x", "y": "z", "z": "y"}[axis]), lambda: make(0.0))
 
@@ -161,16 +176,21 @@ class Others:
         self.shapes[k], self.lo[k], self.hi[k] = s, s.lo, s.hi
 
 
-def wrong(objects, others):
-    """What's wrong with some parts: how many of their edges are torn, how many of their faces go through each other, how many other things they go into, and whether any's ragged."""
+def wrong(objects, others, instead=()):
+    """What's wrong with some parts: how many of their edges are torn, how many of their faces go through each other, how many other things they go into but those that they're `instead` of, and whether any's ragged."""
     torn = through = into = 0
     rough = False
     for obj in objects:
         edges, faces = faults(obj.data)
         shape = Shape(obj)
         torn, through, rough = torn + edges, through + faces, rough or ragged(shape)
-        into += sum(shared(obj, s.obj) > 0.25 for s in others.near(shape, set(objects)))
+        into += sum(shared(obj, s.obj) > 0.25 for s in others.near(shape, {*objects, *instead}))
     return torn, through, into, rough
+
+
+def size(objects):
+    """How big some parts are together."""
+    return sum(abs(volume(s.v, s.f)) for s in map(Shape, objects))
 
 
 RIGHT = (0, 0, 0, False)
@@ -185,14 +205,18 @@ def repaired(made, there, before):
     for name, lot in lots.items():
         least = wrong(lot, others) if name.startswith("part") else RIGHT
         best = lot
-        for ways in zip(*([_as_was(o, before[o]), *AGAIN.get(o, ())] for o in lot)) if least != RIGHT else ():
+        ways = list(zip(*([_as_was(o, before[o]), *AGAIN.get(o, ())] for o in lot))) if least != RIGHT else []
+        # In the end with square room made for the rest, if most of it's left.
+        for square, way in [(k, way) for k in (False, True) for way in ways]:
             some = []
-            for obj, way in zip(lot, ways):
-                other = way()
+            for obj, make in zip(lot, way):
+                other = make()
                 other.location += obj.location
                 near = [q.obj for q in others.near(Shape(other), set(lot))]
-                some.append(fit(other, *near) if near else other)
-            now = wrong(some, others) if all(some) else None
+                some.append((squared(other, near) if square else fit(other, *near)) if near else other)
+            now = wrong(some, others, lot) if all(some) and (not square or size(some) > 0.6 * size(lot)) else None
+            if os.environ.get("TRAIN_SOLIDS"):
+                print("REPAIR", name, "was", least, "square" if square else "way", ways.index(way), "now", now, [round(size([o]) / size([q]), 3) if o else None for o, q in zip(some, lot)])
             if now and now < least:
                 for o in best if best is not lot else ():
                     bpy.data.objects.remove(o, do_unlink=True)
@@ -407,7 +431,7 @@ def layered(name, run, g, mat):
 def piled(parts, k):
     """How many of a class's fittings from this one on are slices of one thing, each laid on the last."""
     first, n = parts[k], 1
-    flat = lambda q: "prism" in q and q["axis"] == "y" and not q.get("bevel") and not q.get("radius") and q["to"] - q["from"] < 0.02 and q["color"] == first["color"] and q.get("sides") == first.get("sides") and len(q["prism"]) == len(first["prism"])
+    flat = lambda q: "prism" in q and q["axis"] == "y" and not q.get("bevel") and not q.get("radius") and q["to"] - q["from"] < 0.1 and q["color"] == first["color"] and q.get("sides") == first.get("sides") and len(q["prism"]) == len(first["prism"])
     if not flat(first):
         return 1
     while k + n < len(parts) and flat(parts[k + n]):

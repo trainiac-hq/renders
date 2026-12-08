@@ -326,12 +326,17 @@ def fit(obj, *against, clear=0.0):
     return straightened(evened(_instead(name, me, obj, [obj])))
 
 
-def shared(a, b):
-    """How much of two solids is in the same place, in cubic centimetres."""
+def common(a, b):
+    """What of two solids is in the same place: its corners and triangles."""
     me = _combined("both", a, [b], "INTERSECT", False)
     v, f = triangles(me)
     bpy.data.meshes.remove(me)
-    return abs(volume(v, f)) * 1e6
+    return v, f
+
+
+def shared(a, b):
+    """How much of two solids is in the same place, in cubic centimetres."""
+    return abs(volume(*common(a, b))) * 1e6
 
 
 def thick(obj, by, out=1.0):

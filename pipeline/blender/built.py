@@ -8,10 +8,10 @@ import bpy
 import numpy as np
 from mathutils import Vector
 
-from body import WHOLE, link
+from body import WHOLE, box, link
 from common import SCENE
 from forms import mirrored, pin
-from solid import Shape, baked, corners, faults, fit, pieces, shared, triangles, volume
+from solid import Shape, baked, common, corners, faults, fit, pieces, shared, triangles, volume
 
 # Two parts touch that are nearer than this, and this much of one may be in another (cubic centimetres): what rounding makes of it.
 TOUCH, ROUNDING = 0.005, 0.1
@@ -109,9 +109,18 @@ class Built:
         return obj
 
     def recut(self, obj, *against, clear=0.0):
-        """Cuts a part that's already in place, so far `clear` of what cuts it. Gives it back as it is now, or nothing if there's nothing left of it."""
-        k = next(i for i, s in enumerate(self.shapes) if s.obj is obj)
+        """Cuts a part that's already in place, so far `clear` of what cuts it, or square round that where it would come out ragged. Gives it back as it is now, or nothing if there's nothing left of it."""
+        k, was = next(i for i, s in enumerate(self.shapes) if s.obj is obj), link(obj.copy())
         obj = swept(fit(obj, *against, clear=clear))
+        for reach in (0.06, 0.2) if obj and ragged(Shape(obj)) else ():
+            other = squared(link(was.copy()), against, reach)
+            if other and not ragged(Shape(other)):
+                bpy.data.objects.remove(obj, do_unlink=True)
+                obj = other
+                break
+            if other:
+                bpy.data.objects.remove(other, do_unlink=True)
+        bpy.data.objects.remove(was, do_unlink=True)
         self.shapes[k : k + 1] = [Shape(obj)] if obj else []
         return obj
 
@@ -363,6 +372,29 @@ def ragged(s):
             at.setdefault(w, set()).add(e)
     # A step is one tooth, and a saw has three together.
     return len(corners) > 2 or any(len(es) > 2 or len(es) > 1 and any(len(at[w] - es) for e in es for w in e) for es in at.values())
+
+
+def squared(obj, others, reach=0.06, gap=0.005):
+    """A part with room made for others, with square sides: a box round each place where one goes into it, or round those that are close together. One that only just touches it takes no more than that."""
+    rooms, touches = [], []
+    for other in others:
+        v, f = common(obj, other)
+        of = pieces(len(v), f)[f[:, 0]] if len(f) else np.zeros(0)
+        for k in np.unique(of):
+            lo, hi = v[f[of == k]].min((0, 1)), v[f[of == k]].max((0, 1))
+            thin = (hi - lo).min() < 0.003
+            by = 0.0006 if thin else gap
+            (touches if thin else rooms).append((lo - by, hi + by))
+    near = lambda a, b: (a[0] - reach <= b[1]).all() and (b[0] - reach <= a[1]).all()
+    while pair := next(((i, j) for j in range(len(rooms)) for i in range(j) if near(rooms[i], rooms[j])), None):
+        b, a = rooms.pop(pair[1]), rooms.pop(pair[0])
+        rooms.append((np.minimum(a[0], b[0]), np.maximum(a[1], b[1])))
+    boxes = [box("room", lo[0], hi[0], lo[1], hi[1], lo[2], hi[2], obj.data.materials[0], bevel=0) for lo, hi in rooms + touches]
+    bpy.context.view_layer.update()
+    made = swept(fit(obj, *boxes)) if boxes else obj
+    for q in boxes:
+        bpy.data.objects.remove(q, do_unlink=True)
+    return made
 
 
 def _bracket(name, a, b, node, other, material, thin=1.0, along=0.0):

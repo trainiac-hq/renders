@@ -8,6 +8,7 @@ import bpy
 import numpy as np
 from mathutils import Vector
 from mathutils.bvhtree import BVHTree
+from mathutils.geometry import tessellate_polygon
 
 from solid import evened
 
@@ -40,10 +41,10 @@ def _of(name, bm, me):
     return evened(obj, CORNER)
 
 
-def caster(near):
+def caster(near, past=0.0):
     """A function that says what's first met from a place, going one way: where, and how that faces. It looks in search trees
     built once, of the meshes that are `near`: scene.ray_cast builds its own on every call, which took half an hour for
-    a front logo of a thousand points."""
+    a front logo of a thousand points. It goes past what's narrower than `past` and stands clear of what's behind it, as a wiper does."""
     depsgraph = bpy.context.evaluated_depsgraph_get()
     trees = []
     for o in bpy.context.scene.objects:
@@ -52,15 +53,36 @@ def caster(near):
             inverse = o.matrix_world.inverted()
             trees.append((BVHTree.FromObject(o, depsgraph), o.matrix_world, inverse, inverse.to_3x3(), inverse.transposed().to_3x3()))
 
-    def cast(start, way):
+    def met(start, way, among):
         best = None
-        for tree, matrix, inverse, turned, normals in trees:
+        for of in among:
+            tree, matrix, inverse, turned, normals = of
             at, normal, _, _ = tree.ray_cast(inverse @ start, turned @ way, 10.0)
             if at is not None:
                 at = matrix @ at
                 if best is None or (at - start).length < (best[0] - start).length:
-                    best = at, (normals @ normal).normalized()
+                    best = at, (normals @ normal).normalized(), of
         return best
+
+    def narrow(middle, way, of):
+        a = way.orthogonal().normalized()
+        b = way.cross(a)
+        for t in (math.pi * k / 6 for k in range(6)):
+            q = a * math.cos(t) + b * math.sin(t)
+            ends = [met(middle, to, [of]) for to in (q, -q)]
+            if all(ends) and sum((e[0] - middle).length for e in ends) < past:
+                return True
+        return False
+
+    def cast(start, way):
+        got = met(start, way, trees)
+        while past and got:
+            back = met(got[0] + way * 1e-4, way, [got[2]])
+            behind = back and met(back[0] + way * 1e-4, way, trees)
+            if not behind or (behind[0] - back[0]).length < 0.003 or not narrow((got[0] + back[0]) / 2, way, got[2]):
+                break
+            got = behind
+        return got and got[:2]
 
     return cast
 
@@ -336,6 +358,23 @@ def carried(name, loops, material, ease=0.0):
     near, far = ([bm.verts.new(v) for v in loop] for loop in loops)
     for f in (near[::-1], far, *((near[i], near[(i + 1) % n], far[(i + 1) % n], far[i]) for i in range(n))):
         bm.faces.new(f)
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    return _eased(name, bm, ease, material)
+
+
+def framed(name, near, far, material, ease=0.0):
+    """As `carried` makes, with a hole through it: each end is its outline and the hole's."""
+    bm = bmesh.new()
+    ends = [[[bm.verts.new(v) for v in loop] for loop in end] for end in (near, far)]
+    for a, b in zip(*ends):
+        for i in range(len(a)):
+            j = (i + 1) % len(a)
+            bm.faces.new((a[i], a[j], b[j], b[i]))
+    three = tessellate_polygon([[Vector(v) for v in loop] for loop in near])
+    for end in ends:
+        flat = [v for loop in end for v in loop]
+        for t in three:
+            bm.faces.new([flat[i] for i in t])
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
     return _eased(name, bm, ease, material)
 
