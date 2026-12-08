@@ -184,7 +184,7 @@ def meshed(shapes, finest, longest, around=()):
             got, _, tris, *_ = delaunay_2d_cdt(points, edges, loops, 0, 1e-7, False)
             # Filled where an odd number of its lines goes round, whatever the SVG says.
             at = np.array(got)
-            tris = np.array(tris)[inside_odd(at[np.array(tris)].mean(1), lines)].tolist()
+            tris = turned_over(at, np.array(tris)[inside_odd(at[np.array(tris)].mean(1), lines)].tolist(), finest / 10)
         three = np.array([[got[v][:] for v in f] for f in tris]).reshape(-1, 3, 2)
         pieces = [a + b for a, b in zip(pieces, counted(whole, three, finest))]
         for rect in around:
@@ -255,6 +255,28 @@ def _overlap(a, b):
 def inside_odd(points, lines):
     """Which of some places are inside an odd number of some closed lines."""
     return np.logical_xor.reduce([within(points, line) for line in lines])
+
+
+def turned_over(at, tris, flat):
+    """Triangles without those that have no height, which would stand on edge on something curved: what's across the longest side of one goes to its point instead."""
+    tris = [tuple(t) for t in tris]
+    by = {(t[i - 1], t[i]): k for k, t in enumerate(tris) for i in range(3)}
+    for k in range(len(tris)):
+        t = tris[k]
+        i = max(range(3), key=lambda i: math.dist(at[t[i - 1]], at[t[i]]))
+        a, b, p = t[i - 1], t[i], t[(i + 1) % 3]
+        other = by.get((b, a))
+        (ux, uy), (vx, vy) = at[b] - at[a], at[p] - at[a]
+        if other is None or abs(ux * vy - uy * vx) > flat * math.hypot(ux, uy):
+            continue
+        x = next(v for v in tris[other] if v not in (a, b))
+        for side in ((b, a), (a, b)):
+            del by[side]
+        # It and what's across from it, split the other way.
+        tris[k], tris[other] = (b, p, x), (p, a, x)
+        for n in (k, other):
+            by.update({(tris[n][i - 1], tris[n][i]): n for i in range(3)})
+    return tris
 
 
 def counted(lines, faces, finest):
