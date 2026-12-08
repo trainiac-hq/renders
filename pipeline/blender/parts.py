@@ -6,9 +6,11 @@ import functools
 import math
 import os
 
+import bmesh
 import bpy
 import numpy as np
 from mathutils import Vector
+from mathutils.geometry import convex_hull_2d
 from mathutils.kdtree import KDTree
 
 import fitted
@@ -266,6 +268,12 @@ def alike(made):
             continue
         keep, gone = (near, far) if faults(near.data) <= faults(far.data) else (far, near)
         name = gone.name
+        # In the same triangles, or the other way round they might go through each other.
+        bm = bmesh.new()
+        bm.from_mesh(keep.data)
+        bmesh.ops.triangulate(bm, faces=bm.faces)
+        bm.to_mesh(keep.data)
+        bm.free()
         other = mirrored(keep)
         bpy.data.objects.remove(gone, do_unlink=True)
         other.name = name
@@ -495,7 +503,7 @@ def fitting(p, name, part, s):
         across, by = (-z1, z1) if s == 0 else (s * z0, s * z1), part.get("bevel", 0.012)
         return tidy(by, lambda: block(name, x0, x1, *across, y0, y1, mat, by), lambda: box(name, x0, x1, *sorted(across), y0, y1, mat, bevel=by if by >= 0.004 else 0), lambda: block(name, x0, x1, *across, y0, y1, mat, 0.0))
     if "hull" in part:
-        return stretched(name, [(x, g * z, y) for x, y, z in part["hull"]], mat, part.get("bevel", 0.0))
+        return stretched(name, [(x, g * z, y) for x, y, z in rounder(part["hull"])], mat, part.get("bevel", 0.0))
     if "prism" in part:
         # Mirrored across where it's on the far side: in its outline, or in its ends when it runs across.
         axis, lo, hi = part["axis"], part["from"], part["to"]
@@ -517,6 +525,19 @@ def fitting(p, name, part, s):
     at, deep, r = Vector((x, g * z, y)), part["depth"], part["r"]
     to = at + (Vector((-deep, 0, 0)) if part["faces"] == "front" else Vector((0, math.copysign(deep, g * z), 0)))
     return rounded_bar(name, at, to, r, mat, min(0.25 * r, 0.012, 0.3 * abs(deep)))
+
+
+def rounder(places):
+    """What a solid's stretched round, with more places along the curves of its ends where they're drawn in too few steps."""
+    P = np.array(places, float)
+    out = [tuple(q) for q in P]
+    for axis in range(3):
+        for at in np.unique(np.round(P[:, axis], 5)):
+            flat = np.delete(P[np.abs(P[:, axis] - at) < 1e-5], axis, 1)
+            if len(flat) > 4:
+                line = [tuple(flat[i]) for i in convex_hull_2d([tuple(q) for q in flat])]
+                out += [tuple(np.insert(q, axis, at)) for q in arcs(line, 1.0)]
+    return out
 
 
 def roomy(path, r):
@@ -636,10 +657,10 @@ def _at(y):
     return [nose["z0"] + i * nose["step"] for i, x in enumerate(row) if x is not None]
 
 
-def cutter(s, was, material):
-    """What the body makes room for a part with: the part a little swollen, or, where that goes through itself, as it was before its edges were rounded or before it was cut to the rest."""
+def cutter(s, was, material, beside=False):
+    """What the body makes room for a part with: the part a little swollen, or, where that goes through itself or it's `beside` another, as it was before its edges were rounded or before it was cut to the rest. Between two rounded edges there'd be a sliver left of the body."""
     obj = s.swollen(f"let in {s.obj.name}", material=material)
-    if fitted.sound(obj.data):
+    if fitted.sound(obj.data) and not (beside and s.plain is not s):
         return obj
     for other in ([s.plain] if s.plain is not s else []) + ([fitted.Solid(s.obj, was)] if was else []):
         new = other.swollen(obj.name, material=material)
@@ -680,7 +701,9 @@ def build(p):
     # The body makes room for what's let into it, cut again from when it was whole: once cut, it isn't always closed, and a second cut can then leave hardly anything of it.
     built, again = train(), set()
     for k, (shell, body) in enumerate(zip(shells, bodies)):
-        let_in = [cutter(s, before.get(s.obj), p.rubber) for s in fitted.solids(made) if s.closed and s.meets(body)]
+        into = [s for s in fitted.solids(made) if s.closed and s.meets(body)]
+        beside = [any(t is not s and (s.lo - 0.0015 < t.hi).all() and (t.lo - 0.0015 < s.hi).all() for t in into) for s in into]
+        let_in = [cutter(s, before.get(s.obj), p.rubber, b) for s, b in zip(into, beside)]
         if let_in:
             again.add(shell)
             cuts = bpy.data.collections[f"cuts{k}"]

@@ -337,13 +337,14 @@ def block(name, x0, x1, y0, y1, z0, z1, material, ease=0.012):
     return _eased(name, bm, min(ease, (x1 - x0) / 2.1, (y1 - y0) / 2.1, (z1 - z0) / 2.1), material)
 
 
-def _eased(name, bm, by, material):
-    """An object of a closed mesh with its edges rounded, if it's by enough to see: in steps small enough to be round. It keeps what it was before that, for cutting others with (fitted.py)."""
-    edges = [e for e in bm.edges if e.is_manifold and e.calc_face_angle() > math.radians(35)]
+def _eased(name, bm, by, material, least=35):
+    """An object of a closed mesh with its edges rounded that turn by at `least` so many degrees, if it's by enough to see: in steps small enough to be round. It keeps what it was before that, for cutting others with (fitted.py)."""
+    edges = [e for e in bm.edges if e.is_manifold and e.calc_face_angle() > math.radians(least)]
     plain = bpy.data.meshes.new(f"{name} plain")
     bm.to_mesh(plain)
     if by >= 0.004 and edges:
-        bmesh.ops.bevel(bm, geom=edges, offset=by, offset_type="OFFSET", segments=7, profile=0.5, affect="EDGES", clamp_overlap=True)
+        steps = max(7, math.ceil(max(e.calc_face_angle() for e in edges) / math.radians(13)))
+        bmesh.ops.bevel(bm, geom=edges, offset=by, offset_type="OFFSET", segments=steps, profile=0.5, affect="EDGES", clamp_overlap=True)
         bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=2e-5)
     me = bpy.data.meshes.new(name)
     me.materials.append(material)
@@ -386,9 +387,11 @@ def stretched(name, points, material, ease=0.0):
         bm.verts.new(q)
     got = bmesh.ops.convex_hull(bm, input=bm.verts)
     bmesh.ops.delete(bm, geom=[v for v in got["geom_interior"] if isinstance(v, bmesh.types.BMVert)], context="VERTS")
-    bmesh.ops.dissolve_limit(bm, angle_limit=math.radians(0.5), verts=bm.verts, edges=bm.edges)
+    if ease:
+        bmesh.ops.dissolve_limit(bm, angle_limit=math.radians(0.5), verts=bm.verts, edges=bm.edges)
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
-    return _eased(name, bm, ease, material)
+    # All the edges of something with few of them: it's made of flats, and isn't something round.
+    return _eased(name, bm, ease, material, 2.5 if len(points) <= 24 else 35)
 
 
 def rounded_bar(name, start, end, radius, material, ease=0.0, sides=48):
