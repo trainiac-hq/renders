@@ -73,7 +73,24 @@ def arcs(line, deep=0.0):
             at = m + 1
         k = m + 1
     out = out + [tuple(P[j % n]) for j in range(at, start + n)] if out else plain
-    return out if simple(out) else plain
+    eased = blunted(out, deep)
+    return eased if simple(eased) else out if simple(out) else plain
+
+
+def blunted(line, deep):
+    """A closed outline carried `deep`, with the corner taken off wherever two of its sides turn just enough to have an edge between them and too little to look like one: each would look flat, and the two like a curve that isn't round."""
+    P, n, out = np.array(line, float), len(line), []
+    for k in range(n):
+        a, c, b = P[k - 1], P[k], P[(k + 1) % n]
+        into, on = c - a, b - c
+        li, lo = np.hypot(*into), np.hypot(*on)
+        turn = abs(math.degrees(math.atan2(into[0] * on[1] - into[1] * on[0], into @ on))) if min(li, lo) > 1e-9 else 0.0
+        if 20 < turn < 32 and min(li, lo) * deep > 0.0008:
+            by = min(0.004, 0.4 * li), min(0.004, 0.4 * lo)
+            out += [tuple(c - into / li * by[0]), tuple(c + on / lo * by[1])]
+        else:
+            out.append(tuple(c))
+    return out
 
 
 def simple(line):
