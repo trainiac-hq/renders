@@ -212,10 +212,11 @@ export function paint(art: ClassArt, form: Form, livery: Livery): Textures {
       for (const [a, b] of bays(car)) albedo.push({ d: rect(x0 + a, lo - margin, x0 + b, hi + margin, 'ribbon', radius), color: lv.ribbon });
     }
     if (car.seal) albedo.push({ d: rect(x0 + car.seal[0], h.bottom, x0 + car.seal[1], h.cantrail, 'seal', 0.005), color: SEAL });
-    // The roof colour starts where the nose meets the roof.
+    // The roof colour starts where the nose meets the roof, or where that drops into a well just behind it.
     const roofFrom = lead ? art.nose.profile[art.nose.profile.length - 1][0] : from;
     albedo.push({ d: rect(roofFrom, h.cantrail, to, h.roof + 0.2, 'roof'), color: lv.roof });
-    if (lead && lv.dome) albedo.push({ d: rect(from, h.cantrail, roofFrom + 0.05, h.roof + 0.2, 'dome', 0.005), color: lv.dome });
+    const domeTo = car.wells?.find(([a]) => a > roofFrom && a < roofFrom + 0.6)?.[0] ?? roofFrom + 0.05;
+    if (lead && lv.dome) albedo.push({ d: rect(from, h.cantrail, domeTo, h.roof + 0.2, 'dome', 0.005), color: lv.dome });
     bands('roof');
     // Logos and wordmarks, over the paint and the doors' colour.
     const marks = () => {
