@@ -474,7 +474,7 @@ def fitting(p, name, part, s):
         # One that comes back to where it started, or goes on past it, is a ring.
         round_ = next((m for m in range(1, 4) if len(path) > m + 3 and all(math.dist(path[i], path[i - m]) < 1e-3 for i in range(m))), 0)
         loop = path[: len(path) - round_ + 1] if round_ else None
-        rod = (lambda q: looped(name, loop, q, mat)) if loop else (lambda q: bar(name, bent(path, 2.5 * q), q, mat, sides=20))
+        rod = (lambda q: looped(name, loop, q, mat)) if loop else (lambda q: bar(name, bent(path, 2.5 * q) if roomy(path, q) else curved_by(path), q, mat, sides=20))
         obj = rod(r)
         AGAIN[obj] = [lambda: rod(r * 1.02), lambda: rod(r * 0.97)]
         return obj
@@ -482,6 +482,22 @@ def fitting(p, name, part, s):
     at, deep, r = Vector((x, g * z, y)), part["depth"], part["r"]
     to = at + (Vector((-deep, 0, 0)) if part["faces"] == "front" else Vector((0, math.copysign(deep, g * z), 0)))
     return rounded_bar(name, at, to, r, mat, min(0.25 * r, 0.012, 0.3 * abs(deep)))
+
+
+def roomy(path, r):
+    """Whether a rod so thick can be bent round each of a line's corners without going through itself."""
+    pts = [Vector(q) for q in path]
+    for a, c, b in zip(pts, pts[1:], pts[2:]):
+        turn = (c - a).angle(b - c, 0.0)
+        if turn > 0.05 and 0.49 * min((c - a).length, (b - c).length) / math.tan(turn / 2) < 1.15 * r:
+            return False
+    return True
+
+
+def curved_by(path, n=24):
+    """A smooth line from the start of some places to their end, drawn towards those between (a Bezier curve)."""
+    pts, d = [Vector(q) for q in path], len(path) - 1
+    return [sum((math.comb(d, k) * (1 - t) ** (d - k) * t**k * p for k, p in enumerate(pts)), Vector((0, 0, 0))) for t in (i / n for i in range(n + 1))]
 
 
 def even(points, n):
