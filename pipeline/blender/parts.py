@@ -265,8 +265,10 @@ def repaired(made, there, before):
                 other = make()
                 other.location += obj.location
                 # Where it stands is in its mesh from here on, and what it was before its edges were rounded is there too.
-                for me in {other.data, other.get("plain") or other.data}:
-                    me.transform(other.matrix_basis)
+                other.data.transform(other.matrix_basis)
+                if "plain" in other:
+                    other["plain"] = other["plain"].copy()
+                    other["plain"].transform(other.matrix_basis)
                 other.matrix_basis = Matrix()
                 near = [q.obj for q in others.near(Shape(other), set(lot))]
                 some.append((squared(other, near) if square else fit(other, *near)) if near else other)
