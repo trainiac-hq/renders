@@ -436,8 +436,8 @@ class Under:
             # A long nose's floor starts just ahead of its first wheels.
             wheels = SCENE["bogies"][0] - SCENE["wheelbase"] / 2 - SCENE["wheel"] / 2 - 0.15
             front = car["x0"] + (max(0.4, min(SCENE["noseLength"] - 0.6, wheels)) if car["nose"] else 0.35)
-            # And where the body's own is as high as that.
-            for x in (front + 0.05 * k for k in range(80)):
+            # And where the body's own is as high as that, all the way back from there: under a nose, it slopes up to it.
+            for x in [front + 0.02 * k for k in range(200)]:
                 if x < car["x0"] + 6 and not all(self.b.floor(x, y) > top - 0.0006 for y in (0, 0.3, 0.6, 0.9, HALF - 0.25, HALF - 0.2, HALF - 0.16)):
                     front = x + 0.06
             # A low floor's clears the rails all the same. A hair in from where a class's own parts of it, measured from the same drawings, have their faces.

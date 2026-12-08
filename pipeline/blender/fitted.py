@@ -12,7 +12,7 @@ from mathutils import Vector
 from mathutils.bvhtree import BVHTree
 
 from shapes import CORNER
-from solid import distinct, evened, straightened
+from solid import distinct, evened, straightened, pieces
 
 # How far apart two fitted parts are: too little to see, and more than rounding moves them. The others are for trying again.
 GAP, *GAPS = 0.0004, 0.0006, 0.0009, 0.0013, 0.0018
@@ -60,6 +60,7 @@ class Solid:
         """It so far one way."""
         other = copy.copy(self)
         other.__dict__.pop("tree", None)
+        other.__dict__.pop("spots", None)
         other.v = self.v + np.array(way) * by
         other.lo, other.hi = other.v.min(0), other.v.max(0)
         return other
@@ -74,9 +75,18 @@ class Solid:
             crossed, at = crossed + 1, hit + way * 1e-5
         return crossed % 2 == 1
 
+    @functools.cached_property
+    def spots(self):
+        """A corner of each of its pieces, or one of all of it if it's as big as a car."""
+        if len(self.t) > 20000:
+            return self.v[:1]
+        lab = pieces(len(self.v), self.t)
+        first = np.unique(lab[self.t[:, 0]], return_index=True)[1] if len(self.t) else []
+        return self.v[self.t[first, 0]] if len(first) else self.v[:1]
+
     def meets(self, other):
-        """Whether the two go into each other."""
-        return self.near(other) and bool(self.tree.overlap(other.tree) or other.holds(self.v[0]) or self.holds(other.v[0]))
+        """Whether the two go into each other: where they cross, or where any piece of one is all inside the other."""
+        return self.near(other) and bool(self.tree.overlap(other.tree) or any(other.holds(q) for q in self.spots) or any(self.holds(q) for q in other.spots))
 
     def swollen(self, name, gap=GAP, material=None):
         """An object to cut others with: this, and a little more all round. What it cuts is of its material, or another."""
@@ -182,7 +192,7 @@ def carver(t, gap):
     bm.to_mesh(me)
     bm.free()
     room = copy.copy(t)
-    for key in ("tree", "volume", "closed", "plain"):
+    for key in ("tree", "volume", "closed", "plain", "spots"):
         room.__dict__.pop(key, None)
     me.calc_loop_triangles()
     v, f = np.zeros(len(me.vertices) * 3), np.zeros(len(me.loop_triangles) * 3, np.int64)
