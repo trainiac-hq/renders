@@ -16,11 +16,32 @@ export type DrawnSpec = {
   };
 };
 
+/** A shape's points, with those of an arc where there's one between two sharp ones: it's the middle of a round corner. */
+function rounded(points: number[][]): number[][] {
+  return points.flatMap((p, i) => {
+    const [a, b] = [points.at(i - 1)!, points[(i + 1) % points.length]];
+    const [ax, ay, bx, by] = [a[0] - p[0], a[1] - p[1], b[0] - p[0], b[1] - p[1]];
+    const twice = 2 * (ax * by - ay * bx);
+    if (p[2] === 1 || a[2] !== 1 || b[2] !== 1 || Math.abs(twice) < 1e-5) return [p];
+    // The middle of the circle through all three.
+    const [aa, bb] = [ax * ax + ay * ay, bx * bx + by * by];
+    const [x, y] = [p[0] + (by * aa - ay * bb) / twice, p[1] + (ax * bb - bx * aa) / twice];
+    const [from, via, to] = [a, p, b].map((q) => Math.atan2(q[1] - y, q[0] - x));
+    const on = (angle: number) => (angle - from + 4 * Math.PI) % (2 * Math.PI);
+    const turn = on(via) < on(to) ? on(to) : on(to) - 2 * Math.PI;
+    const [n, r] = [Math.ceil(Math.abs(turn) / ARC_STEP), Math.hypot(p[0] - x, p[1] - y)];
+    return Array.from({ length: n - 1 }, (_, k) => [x + r * Math.cos(from + (turn * (k + 1)) / n), y + r * Math.sin(from + (turn * (k + 1)) / n)]);
+  });
+}
+
+/** How far an arc turns from one of its points to the next. */
+const ARC_STEP = Math.PI / 24;
+
 /** A livery drawn shape by shape (its class's spec.json), in metres along each car and up from the rail. */
 export function drawn({ model: m, livery: l }: DrawnSpec): Livery {
   const f = fracOf(m.heights.bottom, m.heights.cantrail);
   const shape = ({ points, color, car, layer, radius = 0.006 }: Shape): Swoosh => ({
-    points: points.map(([x, y, sharp]): Pt => (sharp === 1 ? [x, f(y), 1] : [x, f(y)])),
+    points: rounded(points).map(([x, y, sharp]): Pt => (sharp === 1 ? [x, f(y), 1] : [x, f(y)])),
     color,
     radius,
     ...(car !== undefined ? { car } : {}),

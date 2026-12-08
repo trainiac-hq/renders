@@ -269,6 +269,8 @@ type CityModel = typeof spec700.model & {
     lower: { depth?: number };
     door?: { half: number; lo: number; hi: number; window?: number[] };
     number: { color?: string; weight?: 'regular' | 'light' };
+    /** One on each side of a door, instead of `wiper`. */
+    wipers?: { pivot: number[]; tip: number[]; blade?: number[][] }[];
     /** The lamp pod as measured, right half ([m, y], third element 1 = sharp): a slanted quadrilateral with a rounded outer end. */
     podOutline?: number[][];
     /** Lamps under the pod's smoked glass (Face.lampStyle 'glazed'): an LED tail cluster, a chrome headlamp. */
@@ -332,7 +334,6 @@ export function desiroCity(spec: { model: unknown }, family: ClassArt['family'] 
     { kind: 'tail' as const, ...f.lamps.tail },
     { kind: 'head' as const, ...f.lamps.head },
   ];
-  const w = f.wiper;
   const face: Face = {
     depth: 1.6,
     bottom: f.bottom,
@@ -391,7 +392,7 @@ export function desiroCity(spec: { model: unknown }, family: ClassArt['family'] 
       ...(lv.dome ? [{ pts: u(rrect(-1.5, f.topLine.hi, 1.5, m.heights.roof + 0.1, [0, 0, 0, 0])), color: lv.dome }] : []),
       { pts: u(rrect(-1.5, f.topLine.lo, 1.5, f.topLine.hi, [0, 0, 0, 0])), color: lv.orange },
     ],
-    wipers: [{ pivot: at(w.pivot[0], w.pivot[1]), tip: at(w.tip[0], w.tip[1]) }],
+    wipers: (f.wipers ?? [f.wiper]).map((w: NonNullable<CityModel['face']['wipers']>[number]) => ({ pivot: at(w.pivot[0], w.pivot[1]), tip: at(w.tip[0], w.tip[1]), ...(w.blade ? { blade: [at(w.blade[0][0], w.blade[0][1]), at(w.blade[1][0], w.blade[1][1])] as const } : {}) })),
     number: { text: f.number.text, at: at(f.number.m, f.number.y), height: f.number.height, color: f.number.color ?? '#1A1A1A', ...(f.number.weight ? { weight: f.number.weight } : {}) },
     lampRim: 'black',
     ...(f.lampStyle ? { lampStyle: f.lampStyle } : {}),

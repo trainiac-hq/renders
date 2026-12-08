@@ -905,7 +905,7 @@ def without_specks(points, three, of, kind):
     # Which are on no edge.
     plain = np.ones(len(points), bool)
     plain[three[sure][(way[three[sure]] * facing[sure][:, None]).sum(2) < math.cos(math.radians(10))]] = False
-    least, most = np.full(len(points), kind.max()), np.zeros(len(points), kind.dtype)
+    least, most = np.full(len(points), kind.max(initial=0)), np.zeros(len(points), kind.dtype)
     np.minimum.at(least, three, kind[:, None])
     np.maximum.at(most, three, kind[:, None])
     plain &= least == most
@@ -1670,6 +1670,7 @@ def gangway_box(door, frame, p):
     joints = [z0 + (z1 - z0) * f for f in frame["seams"]]
     joints = [loft("joint", [flat([(z - 0.004, y0 + 0.04), (z + 0.004, y0 + 0.04), (z + 0.004, y1 - 0.04), (z - 0.004, y1 - 0.04)], x) for x in (leaf - 0.02, leaf + DOOR_JOINT)], p.seam) for z in joints]
     panel = fit(loft("gangway door", [flat(door, leaf), flat(door, floor - CLEAR)], p.gangway_door), *joints)
+    fitted.divided(panel.data, 0.0).set_sharp_from_angle(angle=CORNER)
     if frame.get("lower"):
         painted_below(panel.data, frame["lower"]["to"], p.gangway_door, p.named(f"paint:{frame['lower']['color']}"))
     for obj in (doorway, *joints):
