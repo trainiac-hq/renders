@@ -287,6 +287,12 @@ def build():
             edge *= max(0.25, min(1.0, math.sqrt(0.0003 / max(off, 1e-9))))
         size = FINEST / h, min(MAX_EDGE, edge / h)
         made = meshed(shapes, *size)
+        # And where a car's end starts to lean in: there it's all in smaller triangles, and further apart where one shape's on another.
+        bent = on == "side" and leans(b["at"][0], b.get("width") or made[3] * h)
+        stack = STACK[on] * (3 if bent else 1)
+        if bent:
+            size = FINEST / h, min(size[1], (0.01 if made[3] * h < 0.6 else 0.02) / h)
+            made = meshed(shapes, *size)
         around = joints_in(b) if on == "front" else lamps_in(b, made[3]) if on == "side" and len(b["sides"]) == 1 else []
         flat, faces, colours, width, layers, (pieces, built), corners = meshed(shapes, *size, around) if around else made
         mats, index = materials_for(colours, b["color"])
@@ -317,7 +323,7 @@ def build():
             points = lay(b, side, placed)
             if on == "side" and not any(k in b and b[k] for k in ("sign", "sink", "inset")):
                 points = rested(points, faces, -1 if side == "near" else 1)
-            obj = film(f"branding {k} {on if on == 'front' else side}", points, [over + layer for layer in layers], STACK[on], faces, mats, index)
+            obj = film(f"branding {k} {on if on == 'front' else side}", points, [over + layer for layer in layers], stack, faces, mats, index)
             obj["drawn"] = [c for v in corners for c in obj.data.vertices[v].co]
             # What reads from left to right on one side isn't what's on the other.
             if len(b["sides"]) == 1 and (on != "front" or abs(cx) > 0.003) or b["far"] == "reads" and not even(flat):
@@ -327,6 +333,12 @@ def build():
         report("branding", f"{b['file'] or b['text']}", built == pieces, f"{built} of its {pieces} pieces on the {' and '.join(b['sides'])} side, {width * h * sx:.3f} x {h:.3f} m")
     if laid:
         showing(laid)
+
+
+def leans(x, wide):
+    """Whether any of a mark so wide is where a car's end starts to lean in."""
+    ends = SCENE.get("ends")
+    return bool(ends) and any(abs(x - at - way * ends["from"]) < wide / 2 for at, way in ends["at"])
 
 
 def lamps_in(b, width):
