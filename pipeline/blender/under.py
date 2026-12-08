@@ -150,9 +150,10 @@ class Under:
                 x1 = a - 0.005
             if x0 < b < x1 and b - x0 < 0.35 * w:
                 x0 = b + 0.005
-        # No higher than the floor is anywhere over it, or its top would be cut to that.
+        # No higher than the floor is anywhere over it, or its top would be cut to that. Between sills there's one under the car's own.
         half, z0, z1, *rest = shape
         low = min((self.b.floor(x0 + (x1 - x0) * k / 6, y) or 9.0) for k in range(7) for y in (0.0, half * 0.5, half * 0.9, half - 0.02))
+        low = min([low, *(s["foot"] + 0.01 for s in SCENE["features"]["sills"] if s["x0"] + 0.02 < x0 and x1 < s["x1"] - 0.02)])
         if z0 + 0.05 < low - 0.0006 < z1:
             z1 = low - 0.0006
         shape = (half, z0, z1, *rest)
@@ -203,9 +204,7 @@ class Under:
         # Each a hair smaller than the next: two faces in the same place can't be cut from each other.
         hair = 0.0007 + 0.0003 * (k % 5)
         p, kind, x0, x1 = self.p, item["kind"], item["x"] + hair, item["x"] + item["w"] - hair * 0.9
-        # Between sills there's a floor under the car's own.
-        deck = min([DECK, *(s["foot"] + 0.0094 for s in SCENE["features"]["sills"] if s["x0"] + 0.02 < x0 and x1 < s["x1"] - 0.02)])
-        z0, z1, half = item["foot"] + hair, min(item["top"] - hair, deck), HALF - item.get("in", 0.15) - hair
+        z0, z1, half = item["foot"] + hair, min(item["top"] - hair, DECK), HALF - item.get("in", 0.15) - hair
         own = item["color"] and p.cased(item["color"])
         main, lid = own or p.under, own or p.lid
         # What's on the body's side, not under it, may go on up it.
