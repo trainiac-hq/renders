@@ -337,8 +337,10 @@ def flush(s, others):
     return False
 
 
-def ragged(s):
-    """Whether a part that's been cut came out ragged: with an edge that goes in and out, and in and out again, or a curve that's all corners."""
+def ragged(s, near_it=True):
+    """Whether a part that's been cut came out ragged, or near it: with an edge that goes in and out, and in and out again, or a curve that's all corners."""
+    # What counts is what the checker counts (kit/check.py `_jagged`).
+    flat, least, tooth, turned, deep, (slight, most, ratio, off) = (0.88, 0.0015, 0.085, 0.38, 0.002, (0.11, 0.87, 2.1, 0.0023)) if near_it else (0.9, 0.002, 0.08, 0.42, 0.0025, (0.12, 0.85, 2.0, 0.0025))
     v, f = s.v, s.f
     n = np.cross(v[f[:, 1]] - v[f[:, 0]], v[f[:, 2]] - v[f[:, 0]])
     n /= np.maximum(np.linalg.norm(n, axis=1), 1e-15)[:, None]
@@ -354,7 +356,7 @@ def ragged(s):
     for a, b in sharp:
         y = v[b] - v[a]
         long = np.linalg.norm(y)
-        if long < 0.0015 or len(near[a]) > 5 or len(near[b]) > 5:
+        if long < least or len(near[a]) > 5 or len(near[b]) > 5:
             continue
         for p in near[a]:
             for q in near[b]:
@@ -364,12 +366,12 @@ def ragged(s):
                 c, d = np.cross(x, y), np.cross(y, z)
                 lx, lz, lc, ld = (np.linalg.norm(w) for w in (x, z, c, d))
                 # The way on, in the same plane.
-                if min(lx, lz) < 1e-6 or min(lc, ld) < 1e-12 or abs(c @ d) < 0.88 * lc * ld:
+                if min(lx, lz) < 1e-6 or min(lc, ld) < 1e-12 or abs(c @ d) < flat * lc * ld:
                     continue
                 tx, tz = np.arctan2(lc, x @ y), np.arctan2(ld, z @ y)
-                if c @ d < 0 and long < 0.085 and min(tx, tz) > 0.38 and min(lc / lx, ld / lz) > 0.002:
+                if c @ d < 0 and long < tooth and min(tx, tz) > turned and min(lc / lx, ld / lz) > deep:
                     teeth.add((a, b))
-                if c @ d > 0 and 0.11 < min(tx, tz) and max(tx, tz) < 0.87 and 0.48 < tx / tz < 2.1 and long * (tx + tz) / 16 > 0.0023:
+                if c @ d > 0 and slight < min(tx, tz) and max(tx, tz) < most and 1 / ratio < tx / tz < ratio and long * (tx + tz) / 16 > off:
                     corners.add((a, b))
     at = {}
     for e in teeth:

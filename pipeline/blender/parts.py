@@ -778,7 +778,7 @@ def build(p):
         if not into:
             continue
         again.add(shell)
-        cuts, best, least = bpy.data.collections[f"cuts{k}"], None, None
+        cuts, own, best, least = bpy.data.collections[f"cuts{k}"], [Shape(s.obj) for s in into], None, None
         # Or else by what they were before their edges were rounded: between two that are side by side, there can be a sliver of it left.
         for square in (False, True):
             let_in = [cutter(s, before.get(s.obj), p.rubber, square) for s in into]
@@ -788,12 +788,12 @@ def build(p):
             cut_out(shell, cuts, p.body)
             bpy.context.view_layer.update()
             now = Shape(shell)
-            bad = sum(bool(s.tree.overlap(now.tree)) for s in into), ragged(now)
+            bad = sum(bool(s.tree.overlap(now.tree)) or flush(s, [now]) for s in own) + ragged(now, False)
             if least is None or bad < least:
                 best, least = shell.data, bad
             for obj in let_in:
                 bpy.data.objects.remove(obj, do_unlink=True)
-            if least == (0, False):
+            if not least:
                 break
         shell.data = best
     bpy.context.view_layer.update()
