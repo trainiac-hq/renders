@@ -434,14 +434,14 @@ class Under:
             for x in (front + 0.05 * k for k in range(80)):
                 if x < car["x0"] + 6 and not all(self.b.floor(x, y) > top - 0.0006 for y in (0, 0.3, 0.6, 0.9, HALF - 0.25, HALF - 0.2, HALF - 0.16)):
                     front = x + 0.06
-            # A low floor's clears the rails all the same.
-            foot = max(top - 0.13, 0.12)
+            # A low floor's clears the rails all the same. A hair in from where a class's own parts of it, measured from the same drawings, have their faces.
+            foot = max(top - 0.13, 0.12) + 0.0009
             if DECK - foot < 0.02:
                 continue
             back, up = max(front + 0.1, car["x0"] + car["length"] - 0.35), DECK - 0.0004
             # As far out as nothing of the floor hangs down to it: some are ribbed along their sides, and it'd be cut like a saw.
             spots = [front + (back - front) * k / 5 for k in range(1, 5)]
-            wide = next((y for y in (HALF - 0.16 - 0.01 * k for k in range(40)) if sum(self.clear_of(x, y, up) for x in spots) > 2), HALF - 0.16)
+            wide = next((y for y in (HALF - 0.16 - 0.01 * k for k in range(40)) if sum(self.clear_of(x, y, up) for x in spots) > 2), HALF - 0.16) - 0.0009
             # Right across between the bogies, and over each only along the sides, but for where its air springs are.
             wells = sorted((max(a, front), min(b, back), y) for a, b, y in self.wells if a < back and b > front)
             at = front
