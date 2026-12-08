@@ -733,33 +733,44 @@ def cutter(s, was, material):
     return obj
 
 
+def _plain(obj):
+    """An object of a part as it was before its edges were rounded, or nothing if that's not what's left of it."""
+    if "plain" not in obj:
+        return None
+    other = bpy.data.objects.new("plain", obj["plain"])
+    other.matrix_world = obj.matrix_world
+    if size([obj]) > 0.97 * size([other]):
+        return other
+    bpy.data.objects.remove(other, do_unlink=True)
+
+
 def build(p):
     """Builds the fittings, each fitted to the rest of the train. Returns those that hang below the floor, for the lights (studio.lights)."""
     shells = [bpy.data.objects[car["mesh"]] for car in SCENE["cars"]]
     there = [o for o in bpy.data.objects if o not in shells and o.name in bpy.context.scene.objects]
     made, bodies = valance(p) + fittings(p), fitted.solids(shells)
     fitted.nudged(made, bodies)
-    # A beam that keeps daylight out from under the train gives way to a part that's where it is, and so does the underframe: they're behind everything, and what a class has drawn of its own is what's seen.
-    mine = [Shape(o) for o in made]
-    for beam in [o for o in there if o.name.startswith(("cross member", "underframe", "core")) and o in train()]:
-        b = Shape(beam)
-        hit = [s.obj for s in mine if b.near(s) and (b.tree.overlap(s.tree) or s.holds(b.v[0]))]
-        if hit:
-            there.remove(beam)
-            # By what each was before its edges were rounded, or where they're round would come out ragged.
-            plain = [bpy.data.objects.new("plain", o["plain"]) if "plain" in o else o for o in hit]
-            for o, q in zip(hit, plain):
-                q.matrix_world = o.matrix_world
-            # On both sides of it alike.
-            plain += [mirrored(q) for o, q in zip(hit, plain) if o.get("one side")]
-            # And a little clear of them, or it'd come out ragged where one ends just short of the next.
-            there += [q for q in [train().recut(beam, *plain, clear=0.003)] if q]
-            for q in plain:
-                if q not in hit:
-                    bpy.data.objects.remove(q, do_unlink=True)
+    # What keeps daylight out from under the train gives way to a part that's where it is, as that is in the end, and so does the underframe: they're behind everything, and what a class has drawn of its own is what's seen.
+    beams = [o for o in there if o.name.startswith(("cross member", "underframe", "core")) and o in train()]
+    there = [o for o in there if o not in beams]
     fitted.drawn_in(made, there)
     before = {obj: obj.data.copy() for obj in made}
     made = alike(repaired(fitted.fit(made, there), there, before))
+    mine = [Shape(o) for o in made]
+    for beam in beams:
+        b = Shape(beam)
+        hit = [s.obj for s in mine if b.near(s) and (b.tree.overlap(s.tree) or s.holds(b.v[0]))]
+        if hit:
+            # By what each was before its edges were rounded, if it's all there still, or where they're round would come out ragged.
+            plain = [_plain(o) or o for o in hit]
+            # On both sides of it alike.
+            plain += [mirrored(q) for o, q in zip(hit, plain) if o.get("one side")]
+            # And a little clear of them, or it'd come out ragged where one ends just short of the next.
+            beam = train().recut(beam, *plain, clear=0.003)
+            for q in plain:
+                if q not in hit:
+                    bpy.data.objects.remove(q, do_unlink=True)
+        there += [beam] if beam else []
     # The body makes room for what's let into it, cut again from when it was whole: once cut, it isn't always closed, and a second cut can then leave hardly anything of it.
     built, again = train(), set()
     for k, (shell, body) in enumerate(zip(shells, bodies)):

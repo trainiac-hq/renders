@@ -155,7 +155,9 @@ def drawn_in(parts, others):
             both = np.minimum(s.hi, t.hi) - np.maximum(s.lo, t.lo)
             axis = int(both.argmin())
             by, long = both[axis] + GAP + 0.0001, s.hi[axis] - s.lo[axis]
-            if -GAP < both[axis] < SLIGHT and long > 3 * by and s.meets(t):
+            # At its end, and not where something thin goes through it.
+            at_end = t.hi[axis] >= s.hi[axis] or t.lo[axis] <= s.lo[axis]
+            if -GAP < both[axis] < SLIGHT and at_end and long > 3 * by and s.meets(t):
                 fixed = s.lo[axis] if s.hi[axis] < t.hi[axis] else s.hi[axis]
                 less = lambda q: fixed + (q - fixed) * (1 - by / long)
                 turn = s.obj.matrix_world
