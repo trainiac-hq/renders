@@ -1643,7 +1643,7 @@ RIB_PITCH, RIB_THICK = 0.045, 0.027
 def gangway_box(door, frame, p):
     """A gangway standing out ahead of the face: bellows from the face forward to a dark frame, and the door set in that."""
     # Their points are near enough that each side's answer to the other's.
-    outline, door = spaced(frame["outline"], 0.02), spaced(door, 0.02)
+    outline, door = (spaced(line, 0.02, 0.00005, 0.003) for line in (frame["outline"], door))
     z0, z1, y0, y1 = bounds(door)
     rake, foot = frame.get("rake") or 0.0, min(y for _, y in outline)
     # Upright, or leaning back with a raked face.
