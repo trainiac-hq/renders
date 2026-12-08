@@ -294,6 +294,12 @@ class Under:
                         for j in lot:
                             if 0 < abs(of[k][e] - of[j][e]) < 0.035:
                                 of[k][e] = of[j][e] = (min if e in (0, 2) else max)(of[k][e], of[j][e])
+            # And what stops just short of another goes into it: they're one.
+            for near, far in ((0, 1), (2, 3)):
+                for k in lot:
+                    for j in lot:
+                        if k != j and 0 <= of[j][near] - of[k][far] < 0.02 and of[k][2 - near] < of[j][3 - near] + 0.02 and of[j][2 - near] < of[k][3 - near] + 0.02:
+                            of[k][far] = of[j][near] + 0.006
             for side in (-1, 1):
                 parts = []
                 for n, k in enumerate(sorted(lot, key=lambda k: items[k]["kind"] != "rail")):

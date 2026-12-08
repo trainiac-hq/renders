@@ -143,7 +143,7 @@ def fit(parts, others):
     todo = {s: against for k, s in enumerate(mine) if s.closed and (against := [t for t in (*there, *mine[:k]) if t.closed and s.meets(t)])}
     gone = []
     for gap in (GAP, *GAPS):
-        cutters = {t: t.plain.swollen("fitted", gap) for t in {t for against in todo.values() for t in against}}
+        cutters = {t: carver(t, gap) for t in {t for against in todo.values() for t in against}}
         for obj in cutters.values():
             bpy.context.scene.collection.objects.link(obj)
         cuts = {s: [s.obj.modifiers.new("fitted", "BOOLEAN") for _ in against] for s, against in todo.items()}
@@ -165,6 +165,40 @@ def fit(parts, others):
     for obj in gone:
         bpy.data.objects.remove(obj, do_unlink=True)
     return kept
+
+
+def carver(t, gap):
+    """What others are cut back from a part by: it, a little bigger all round; or, where that would go through itself, all the room it takes up."""
+    obj = t.plain.swollen("fitted", gap)
+    if sound(obj.data):
+        return obj
+    bm = bmesh.new()
+    for q in t.v:
+        bm.verts.new(q)
+    bmesh.ops.convex_hull(bm, input=bm.verts, use_existing_faces=False)
+    bmesh.ops.delete(bm, geom=[v for v in bm.verts if not v.link_faces], context="VERTS")
+    bmesh.ops.triangulate(bm, faces=bm.faces)
+    me = bpy.data.meshes.new("room")
+    bm.to_mesh(me)
+    bm.free()
+    room = copy.copy(t)
+    for key in ("tree", "volume", "closed", "plain"):
+        room.__dict__.pop(key, None)
+    me.calc_loop_triangles()
+    v, f = np.zeros(len(me.vertices) * 3), np.zeros(len(me.loop_triangles) * 3, np.int64)
+    me.vertices.foreach_get("co", v)
+    me.loop_triangles.foreach_get("vertices", f)
+    room.v, room.t = v.reshape(-1, 3), f.reshape(-1, 3)
+    bpy.data.meshes.remove(me)
+    # Not for what's hollow or bent, which takes up much less room than that.
+    if not 0 < room.volume < 1.35 * t.volume:
+        return obj
+    other = room.swollen("fitted", gap)
+    if not sound(other.data):
+        bpy.data.objects.remove(other, do_unlink=True)
+        return obj
+    bpy.data.objects.remove(obj, do_unlink=True)
+    return other
 
 
 def _reaches(obj, lo, hi):
