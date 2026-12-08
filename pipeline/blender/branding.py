@@ -34,8 +34,8 @@ RESOLUTION = 24
 # bends to the curve in its own facets. And how much of that the film is.
 STACK = {"side": 0.001, "front": 0.0006, "flank": 0.0015}
 FILM = 0.5
-# How far round a lamp's lens there's none.
-LAMP_ROOM = 0.016
+# How far round a lamp's lens there's none, and either side of the middle of a joint.
+LAMP_ROOM, JOINT_ROOM = 0.016, 0.006
 
 
 def artwork(path):
@@ -287,7 +287,7 @@ def build():
             edge *= max(0.25, min(1.0, math.sqrt(0.0003 / max(off, 1e-9))))
         size = FINEST / h, min(MAX_EDGE, edge / h)
         made = meshed(shapes, *size)
-        around = lamps_in(b, made[3]) if on == "side" and len(b["sides"]) == 1 else []
+        around = joints_in(b) if on == "front" else lamps_in(b, made[3]) if on == "side" and len(b["sides"]) == 1 else []
         flat, faces, colours, width, layers, (pieces, built), corners = meshed(shapes, *size, around) if around else made
         mats, index = materials_for(colours, b["color"])
         # Stretched across where the measured width differs from the artwork's proportions.
@@ -340,6 +340,16 @@ def lamps_in(b, width):
         if f["kind"] == "lamp" and abs(x) < width / 2 + across and abs(y) < 0.5 + up:
             out.append((x - across, y - up, x + across, y + up))
     return out
+
+
+def joints_in(b):
+    """Where the joints of a gangway's door are in a mark that's on it, as rectangles in the mark."""
+    face = FEATURES["face"]
+    if not (face and face.get("gangway") and face.get("gangwayFrame")) or b["rotate"]:
+        return []
+    (cz, cy), h, across, up = b["at"], b["height"], *zip(*face["gangway"])
+    middles = (min(across) + (max(across) - min(across)) * f for f in face["gangwayFrame"]["seams"])
+    return [((cz - z - JOINT_ROOM) / h, (min(up) - cy) / h, (cz - z + JOINT_ROOM) / h, (max(up) - cy) / h) for z in middles if min(across) < cz < max(across)]
 
 
 def rested(points, faces, sgn):
