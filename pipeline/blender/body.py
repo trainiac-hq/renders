@@ -1648,6 +1648,7 @@ def gangway_box(door, frame, p):
     joints = [z0 + (z1 - z0) * f for f in frame["seams"]]
     joints = [lofted("joint", [flat([(z - 0.004, y0 + 0.04), (z + 0.004, y0 + 0.04), (z + 0.004, y1 - 0.04), (z - 0.004, y1 - 0.04)], x) for x in (leaf - 0.02, leaf + DOOR_JOINT)], p.seam) for z in joints]
     panel = fit(lofted("gangway door", [flat(door, leaf), flat(door, floor - CLEAR)], p.gangway_door), *joints)
+    fitted.divided(panel.data, 0.0).set_sharp_from_angle(angle=CORNER)
     if frame.get("lower"):
         painted_below(panel.data, frame["lower"]["to"], p.gangway_door, p.named(f"paint:{frame['lower']['color']}"))
     for obj in (doorway, *joints):
