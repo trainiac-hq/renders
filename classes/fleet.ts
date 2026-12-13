@@ -88,6 +88,7 @@ export const fleet: Record<string, ClassArt> = {
   '395': runs(emu.class395, ['SE']),
   '397': runs(electric.class397, ['TP']),
   '398': runs(emu.class398, ['AW']),
+  '399': runs(emu.class399, ['SJ']),
   '444': runs(desiro.class444, ['SW']),
   '450': runs(desiro.class450, ['SW']),
   '455': runs(bremu.class455, [], { SW: '2026-03-20' }),

@@ -7,6 +7,7 @@ import spec334 from './334/spec.json';
 import spec385 from './385/spec.json';
 import spec395 from './395/spec.json';
 import spec398 from './398/spec.json';
+import spec399 from './399/spec.json';
 import spec458 from './458/spec.json';
 import spec484 from './484/spec.json';
 import spec777 from './777/spec.json';
@@ -42,6 +43,11 @@ export const class777: ClassArt = { ...artFromSpec(spec777 as unknown as DmuSpec
 const tramTrain = artFromSpec(spec398 as unknown as DmuSpec, 'flirt', 'AW');
 /** 398: Transport for Wales's Stadler tram-trains, from Stadler's own drawing. Its cars are short: two of them don't fill a picture. */
 export const class398: ClassArt = { ...tramTrain, more: [tramTrain.next] };
+const supertram = artFromSpec(spec399 as unknown as DmuSpec, 'flirt', 'SJ');
+/** The 399's far end car as far as it shows behind the middle one: the near end car's side turned round, its cab left off. */
+const farEnd = artFromSpec({ ...spec399, model: { ...spec399.model, next: spec399.model.farEnd } } as unknown as DmuSpec, 'flirt', 'SJ').next;
+/** 399: Sheffield's Citylink tram-trains, measured off photographs. Its cars are short, so the far end car shows too. */
+export const class399: ClassArt = { ...supertram, more: [farEnd] };
 
 /** 230: the District line's D78 bodies rebuilt, Transport for Wales's with two doors a side and Great Western's with four. */
 export const class230: ClassArt = artFromSpec(spec230 as unknown as DmuSpec, 'other', 'AW');

@@ -3,12 +3,12 @@
  "base": "https://traini.ac/trains/",
  "views": {
   "hero": {
-   "width": 370,
-   "height": 80
+   "width": 518,
+   "height": 112
   },
   "plate": {
-   "width": 160,
-   "height": 90
+   "width": 224,
+   "height": 126
   }
  },
  "renders": {
@@ -850,6 +850,16 @@
    "plate": {
     "2x": "398-AW.plate@2x.71c3ffd00f.webp",
     "3x": "398-AW.plate@3x.6af5c59d14.webp"
+   }
+  },
+  "399-SJ": {
+   "hero": {
+    "2x": "399-SJ.hero@2x.a407ab35b2.webp",
+    "3x": "399-SJ.hero@3x.f323c01027.webp"
+   },
+   "plate": {
+    "2x": "399-SJ.plate@2x.a71dfa44fe.webp",
+    "3x": "399-SJ.plate@3x.659b0d6b2d.webp"
    }
   },
   "444-SW": {
@@ -1748,6 +1758,7 @@
   "395": "395-SE",
   "397": "397-TP",
   "398": "398-AW",
+  "399": "399-SJ",
   "444": "444-SW",
   "450": "450-SW",
   "455": "455-SW",
