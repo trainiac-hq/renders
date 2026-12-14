@@ -2534,6 +2534,21 @@
   },
   "faded": false
  },
+ "399-SJ-plate": {
+  "before": {
+   "top": 0,
+   "bottom": 0,
+   "left": 0,
+   "right": 0
+  },
+  "after": {
+   "top": 0,
+   "bottom": 0,
+   "left": 0,
+   "right": 0
+  },
+  "faded": false
+ },
  "444-SW-hero": {
   "before": {
    "top": 0,
@@ -4634,6 +4649,21 @@
   },
   "faded": false
  },
+ "C3-LIRR-hero": {
+  "before": {
+   "top": 0,
+   "bottom": 0,
+   "left": 0,
+   "right": 0
+  },
+  "after": {
+   "top": 0,
+   "bottom": 0,
+   "left": 0,
+   "right": 0
+  },
+  "faded": false
+ },
  "0700-MBTA-hero": {
   "before": {
    "top": 0,
@@ -6074,7 +6104,7 @@
   },
   "faded": false
  },
- "399-SJ-plate": {
+ "C3-LIRR-plate": {
   "before": {
    "top": 0,
    "bottom": 0,

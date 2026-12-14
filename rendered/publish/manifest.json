@@ -1562,6 +1562,16 @@
     "3x": "M9-LIRR.plate@3x.6bc63134b4.webp"
    }
   },
+  "C3-LIRR": {
+   "hero": {
+    "2x": "C3-LIRR.hero@2x.2b51f35094.webp",
+    "3x": "C3-LIRR.hero@3x.69cdae5987.webp"
+   },
+   "plate": {
+    "2x": "C3-LIRR.plate@2x.db80eb2ff2.webp",
+    "3x": "C3-LIRR.plate@3x.7cf47dfe12.webp"
+   }
+  },
   "0700-MBTA": {
    "hero": {
     "2x": "0700-MBTA.hero@2x.1fafa1dcca.webp",
@@ -2163,6 +2173,7 @@
   "M7A": "M7A-MNR",
   "M8": "M8-MNR",
   "M9": "M9-LIRR",
+  "C3": "C3-LIRR",
   "0700": "0700-MBTA",
   "CTC4": "CTC4-MBTA",
   "CTC5": "CTC5-MBTA",

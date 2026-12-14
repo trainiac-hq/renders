@@ -7,6 +7,7 @@ import spec1900 from '../classes/1900/spec.json';
 import spec900 from '../classes/900/spec.json';
 import specCalCar from '../classes/CALCAR/spec.json';
 import specCalifornia from '../classes/CALIFORNIA/spec.json';
+import specC3 from '../classes/C3/spec.json';
 import specCTC4 from '../classes/CTC4/spec.json';
 import specCTC5 from '../classes/CTC5/spec.json';
 import specDMU from '../classes/DMU/spec.json';
@@ -70,4 +71,4 @@ export const MBTA: Record<string, Livery> = { '0700': worn(spec0700), 1400: worn
 export const MNR: Record<string, Livery> = { M7A: worn(specM7A), M8: worn(specM8) };
 
 /** The Long Island Rail Road. */
-export const LIRR: Record<string, Livery> = { M7: worn(specM7), M9: worn(specM9) };
+export const LIRR: Record<string, Livery> = { M7: worn(specM7), M9: worn(specM9), C3: worn(specC3) };

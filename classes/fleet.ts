@@ -152,6 +152,7 @@ export const fleet: Record<string, ClassArt> = {
   M7A: runs(america.classM7A, ['MNR']),
   M8: runs(america.classM8, ['MNR']),
   M9: runs(america.classM9, ['LIRR']),
+  C3: runs(america.classC3, ['LIRR']),
   // Boston's.
   '0700': runs(america.class0700, ['MBTA']),
   1400: runs(america.class1400, ['MBTA']),
