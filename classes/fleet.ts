@@ -136,10 +136,13 @@ export const fleet: Record<string, ClassArt> = {
   // The New York subway's.
   R62: runs(america.classR62, ['NYCT']),
   R62A: runs(america.classR62A, ['NYCT']),
+  R46: runs(america.classR46, ['NYCT']),
   R68: runs(america.classR68, ['NYCT']),
   R142: runs(america.classR142, ['NYCT']),
   R142A: runs(america.classR142A, ['NYCT']),
+  R143: runs(america.classR143, ['NYCT']),
   R160: runs(america.classR160, ['NYCT']),
+  R179: runs(america.classR179, ['NYCT']),
   R188: runs(america.classR188, ['NYCT']),
   R211: runs(america.classR211, ['NYCT']),
   R211S: runs(america.classR211S, ['NYCT']),

@@ -1,5 +1,5 @@
 {
- "classes": ["R160", "R211", "R211S", "1400", "1700", "1800", "1900", "0700", "M7", "M7A", "M8", "M9", "DMU", "CTC4", "CTC5"],
+ "classes": ["R143", "R160", "R179", "R211", "R211S", "1400", "1700", "1800", "1900", "0700", "M7", "M7A", "M8", "M9", "DMU", "CTC4", "CTC5"],
  "trace": "New York City Transit's data sheet of the R160 (https://www.nycsubway.org/img/cars/sheet-r160.jpg): its truck, 6 ft 10 in between axles, 34 in wheels",
  "wheelbase": 2.083,
  "wheel": 0.864,
