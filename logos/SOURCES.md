@@ -133,3 +133,4 @@ London's are left off by `TFL_MARKS` in `liveries/tfl.ts`.
 | VT-1.svg | the 1 in its ring by Avanti's first class windows | drawn by us |
 | VTA-*.svg | the car numbers of VTA's light rail | Inter outlines |
 | XC-web.svg | crosscountrytrains.co.uk | Inter outlines |
+| SJ.svg | SUPERTRAM as the 399s carry it under the number and low on the middle car: block letters of our own, drawn on a grid with the photographs beside us | drawn by us |

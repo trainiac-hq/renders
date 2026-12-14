@@ -2519,6 +2519,21 @@
   },
   "faded": false
  },
+ "399-SJ-hero": {
+  "before": {
+   "top": 0,
+   "bottom": 0,
+   "left": 0,
+   "right": 0
+  },
+  "after": {
+   "top": 0,
+   "bottom": 0,
+   "left": 0,
+   "right": 0
+  },
+  "faded": false
+ },
  "444-SW-hero": {
   "before": {
    "top": 0,
@@ -3584,7 +3599,37 @@
   },
   "faded": false
  },
+ "900-VTA-plate": {
+  "before": {
+   "top": 0,
+   "bottom": 0,
+   "left": 0,
+   "right": 0
+  },
+  "after": {
+   "top": 0,
+   "bottom": 0,
+   "left": 0,
+   "right": 0
+  },
+  "faded": false
+ },
  "1400-MBTA-hero": {
+  "before": {
+   "top": 0,
+   "bottom": 0,
+   "left": 0,
+   "right": 0
+  },
+  "after": {
+   "top": 0,
+   "bottom": 0,
+   "left": 0,
+   "right": 0
+  },
+  "faded": false
+ },
+ "1400-MBTA-plate": {
   "before": {
    "top": 0,
    "bottom": 0,
@@ -3614,6 +3659,21 @@
   },
   "faded": false
  },
+ "1700-MBTA-plate": {
+  "before": {
+   "top": 0,
+   "bottom": 0,
+   "left": 0,
+   "right": 0
+  },
+  "after": {
+   "top": 0,
+   "bottom": 0,
+   "left": 0,
+   "right": 0
+  },
+  "faded": false
+ },
  "1800-MBTA-hero": {
   "before": {
    "top": 0,
@@ -3629,7 +3689,37 @@
   },
   "faded": false
  },
+ "1800-MBTA-plate": {
+  "before": {
+   "top": 0,
+   "bottom": 0,
+   "left": 0,
+   "right": 0
+  },
+  "after": {
+   "top": 0,
+   "bottom": 0,
+   "left": 0,
+   "right": 0
+  },
+  "faded": false
+ },
  "1900-MBTA-hero": {
+  "before": {
+   "top": 0,
+   "bottom": 0,
+   "left": 0,
+   "right": 0
+  },
+  "after": {
+   "top": 0,
+   "bottom": 0,
+   "left": 0,
+   "right": 0
+  },
+  "faded": false
+ },
+ "1900-MBTA-plate": {
   "before": {
    "top": 0,
    "bottom": 0,
@@ -3899,51 +3989,6 @@
   },
   "faded": false
  },
- "CALIFORNIA-MUNI-hero": {
-  "before": {
-   "top": 0,
-   "bottom": 0,
-   "left": 0,
-   "right": 0
-  },
-  "after": {
-   "top": 0,
-   "bottom": 0,
-   "left": 0,
-   "right": 0
-  },
-  "faded": false
- },
- "POWELLHYDE-MUNI-hero": {
-  "before": {
-   "top": 0,
-   "bottom": 0,
-   "left": 0,
-   "right": 0
-  },
-  "after": {
-   "top": 0,
-   "bottom": 0,
-   "left": 0,
-   "right": 0
-  },
-  "faded": false
- },
- "900-VTA-plate": {
-  "before": {
-   "top": 0,
-   "bottom": 0,
-   "left": 0,
-   "right": 0
-  },
-  "after": {
-   "top": 0,
-   "bottom": 0,
-   "left": 0,
-   "right": 0
-  },
-  "faded": false
- },
  "LRV4-MUNI-plate": {
   "before": {
    "top": 0,
@@ -3959,52 +4004,7 @@
   },
   "faded": false
  },
- "1400-MBTA-plate": {
-  "before": {
-   "top": 0,
-   "bottom": 0,
-   "left": 0,
-   "right": 0
-  },
-  "after": {
-   "top": 0,
-   "bottom": 0,
-   "left": 0,
-   "right": 0
-  },
-  "faded": false
- },
- "1700-MBTA-plate": {
-  "before": {
-   "top": 0,
-   "bottom": 0,
-   "left": 0,
-   "right": 0
-  },
-  "after": {
-   "top": 0,
-   "bottom": 0,
-   "left": 0,
-   "right": 0
-  },
-  "faded": false
- },
- "1900-MBTA-plate": {
-  "before": {
-   "top": 0,
-   "bottom": 0,
-   "left": 0,
-   "right": 0
-  },
-  "after": {
-   "top": 0,
-   "bottom": 0,
-   "left": 0,
-   "right": 0
-  },
-  "faded": false
- },
- "1800-MBTA-plate": {
+ "CALIFORNIA-MUNI-hero": {
   "before": {
    "top": 0,
    "bottom": 0,
@@ -4020,6 +4020,21 @@
   "faded": false
  },
  "CALIFORNIA-MUNI-plate": {
+  "before": {
+   "top": 0,
+   "bottom": 0,
+   "left": 0,
+   "right": 0
+  },
+  "after": {
+   "top": 0,
+   "bottom": 0,
+   "left": 0,
+   "right": 0
+  },
+  "faded": false
+ },
+ "POWELLHYDE-MUNI-hero": {
   "before": {
    "top": 0,
    "bottom": 0,
@@ -4064,111 +4079,6 @@
   },
   "faded": false
  },
- "DMU-SMART-hero": {
-  "before": {
-   "top": 0,
-   "bottom": 0,
-   "left": 0,
-   "right": 0
-  },
-  "after": {
-   "top": 0,
-   "bottom": 0,
-   "left": 0,
-   "right": 0
-  },
-  "faded": false
- },
- "CALCAR-CCJPA-hero": {
-  "before": {
-   "top": 0,
-   "bottom": 0,
-   "left": 0,
-   "right": 0
-  },
-  "after": {
-   "top": 0,
-   "bottom": 0,
-   "left": 0,
-   "right": 0
-  },
-  "faded": false
- },
- "R62-NYCT-hero": {
-  "before": {
-   "top": 0,
-   "bottom": 0,
-   "left": 0,
-   "right": 0
-  },
-  "after": {
-   "top": 0,
-   "bottom": 0,
-   "left": 0,
-   "right": 0
-  },
-  "faded": false
- },
- "R62A-NYCT-hero": {
-  "before": {
-   "top": 0,
-   "bottom": 0,
-   "left": 0,
-   "right": 0
-  },
-  "after": {
-   "top": 0,
-   "bottom": 0,
-   "left": 0,
-   "right": 0
-  },
-  "faded": false
- },
- "R46-NYCT-hero": {
-  "before": {
-   "top": 0,
-   "bottom": 0,
-   "left": 0,
-   "right": 0
-  },
-  "after": {
-   "top": 0,
-   "bottom": 0,
-   "left": 0,
-   "right": 0
-  },
-  "faded": false
- },
- "R68-NYCT-hero": {
-  "before": {
-   "top": 0,
-   "bottom": 0,
-   "left": 0,
-   "right": 0
-  },
-  "after": {
-   "top": 0,
-   "bottom": 0,
-   "left": 0,
-   "right": 0
-  },
-  "faded": false
- },
- "R142-NYCT-hero": {
-  "before": {
-   "top": 0,
-   "bottom": 0,
-   "left": 0,
-   "right": 0
-  },
-  "after": {
-   "top": 0,
-   "bottom": 0,
-   "left": 0,
-   "right": 0
-  },
-  "faded": false
- },
  "POWELLMASON-MUNI-plate": {
   "before": {
    "top": 0,
@@ -4184,22 +4094,7 @@
   },
   "faded": false
  },
- "CALCAR-CCJPA-plate": {
-  "before": {
-   "top": 0,
-   "bottom": 0,
-   "left": 0,
-   "right": 1
-  },
-  "after": {
-   "top": 0,
-   "bottom": 0,
-   "left": 0,
-   "right": 1
-  },
-  "faded": false
- },
- "R62-NYCT-plate": {
+ "DMU-SMART-hero": {
   "before": {
    "top": 0,
    "bottom": 0,
@@ -4229,7 +4124,97 @@
   },
   "faded": false
  },
+ "CALCAR-CCJPA-hero": {
+  "before": {
+   "top": 0,
+   "bottom": 0,
+   "left": 0,
+   "right": 0
+  },
+  "after": {
+   "top": 0,
+   "bottom": 0,
+   "left": 0,
+   "right": 0
+  },
+  "faded": false
+ },
+ "CALCAR-CCJPA-plate": {
+  "before": {
+   "top": 0,
+   "bottom": 0,
+   "left": 0,
+   "right": 1
+  },
+  "after": {
+   "top": 0,
+   "bottom": 0,
+   "left": 0,
+   "right": 1
+  },
+  "faded": false
+ },
+ "R62-NYCT-hero": {
+  "before": {
+   "top": 0,
+   "bottom": 0,
+   "left": 0,
+   "right": 0
+  },
+  "after": {
+   "top": 0,
+   "bottom": 0,
+   "left": 0,
+   "right": 0
+  },
+  "faded": false
+ },
+ "R62-NYCT-plate": {
+  "before": {
+   "top": 0,
+   "bottom": 0,
+   "left": 0,
+   "right": 0
+  },
+  "after": {
+   "top": 0,
+   "bottom": 0,
+   "left": 0,
+   "right": 0
+  },
+  "faded": false
+ },
+ "R62A-NYCT-hero": {
+  "before": {
+   "top": 0,
+   "bottom": 0,
+   "left": 0,
+   "right": 0
+  },
+  "after": {
+   "top": 0,
+   "bottom": 0,
+   "left": 0,
+   "right": 0
+  },
+  "faded": false
+ },
  "R62A-NYCT-plate": {
+  "before": {
+   "top": 0,
+   "bottom": 0,
+   "left": 0,
+   "right": 0
+  },
+  "after": {
+   "top": 0,
+   "bottom": 0,
+   "left": 0,
+   "right": 0
+  },
+  "faded": false
+ },
+ "R46-NYCT-hero": {
   "before": {
    "top": 0,
    "bottom": 0,
@@ -4259,7 +4244,7 @@
   },
   "faded": false
  },
- "R142-NYCT-plate": {
+ "R68-NYCT-hero": {
   "before": {
    "top": 0,
    "bottom": 0,
@@ -4289,112 +4274,37 @@
   },
   "faded": false
  },
+ "R142-NYCT-hero": {
+  "before": {
+   "top": 0,
+   "bottom": 0,
+   "left": 0,
+   "right": 0
+  },
+  "after": {
+   "top": 0,
+   "bottom": 0,
+   "left": 0,
+   "right": 0
+  },
+  "faded": false
+ },
+ "R142-NYCT-plate": {
+  "before": {
+   "top": 0,
+   "bottom": 0,
+   "left": 0,
+   "right": 0
+  },
+  "after": {
+   "top": 0,
+   "bottom": 0,
+   "left": 0,
+   "right": 0
+  },
+  "faded": false
+ },
  "R142A-NYCT-hero": {
-  "before": {
-   "top": 0,
-   "bottom": 0,
-   "left": 0,
-   "right": 0
-  },
-  "after": {
-   "top": 0,
-   "bottom": 0,
-   "left": 0,
-   "right": 0
-  },
-  "faded": false
- },
- "R143-NYCT-hero": {
-  "before": {
-   "top": 0,
-   "bottom": 0,
-   "left": 0,
-   "right": 0
-  },
-  "after": {
-   "top": 0,
-   "bottom": 0,
-   "left": 0,
-   "right": 0
-  },
-  "faded": false
- },
- "R160-NYCT-hero": {
-  "before": {
-   "top": 0,
-   "bottom": 0,
-   "left": 0,
-   "right": 0
-  },
-  "after": {
-   "top": 0,
-   "bottom": 0,
-   "left": 0,
-   "right": 0
-  },
-  "faded": false
- },
- "R179-NYCT-hero": {
-  "before": {
-   "top": 0,
-   "bottom": 0,
-   "left": 0,
-   "right": 0
-  },
-  "after": {
-   "top": 0,
-   "bottom": 0,
-   "left": 0,
-   "right": 0
-  },
-  "faded": false
- },
- "R188-NYCT-hero": {
-  "before": {
-   "top": 0,
-   "bottom": 0,
-   "left": 0,
-   "right": 0
-  },
-  "after": {
-   "top": 0,
-   "bottom": 0,
-   "left": 0,
-   "right": 0
-  },
-  "faded": false
- },
- "R211-NYCT-hero": {
-  "before": {
-   "top": 0,
-   "bottom": 0,
-   "left": 0,
-   "right": 0
-  },
-  "after": {
-   "top": 0,
-   "bottom": 0,
-   "left": 0,
-   "right": 0
-  },
-  "faded": false
- },
- "R211S-NYCT-hero": {
-  "before": {
-   "top": 0,
-   "bottom": 0,
-   "left": 0,
-   "right": 0
-  },
-  "after": {
-   "top": 0,
-   "bottom": 0,
-   "left": 0,
-   "right": 0
-  },
-  "faded": false
- },
- "M7-LIRR-hero": {
   "before": {
    "top": 0,
    "bottom": 0,
@@ -4424,6 +4334,21 @@
   },
   "faded": false
  },
+ "R143-NYCT-hero": {
+  "before": {
+   "top": 0,
+   "bottom": 0,
+   "left": 0,
+   "right": 0
+  },
+  "after": {
+   "top": 0,
+   "bottom": 0,
+   "left": 0,
+   "right": 0
+  },
+  "faded": false
+ },
  "R143-NYCT-plate": {
   "before": {
    "top": 0,
@@ -4439,22 +4364,7 @@
   },
   "faded": false
  },
- "R188-NYCT-plate": {
-  "before": {
-   "top": 0,
-   "bottom": 0,
-   "left": 0,
-   "right": 0
-  },
-  "after": {
-   "top": 0,
-   "bottom": 0,
-   "left": 0,
-   "right": 0
-  },
-  "faded": false
- },
- "R179-NYCT-plate": {
+ "R160-NYCT-hero": {
   "before": {
    "top": 0,
    "bottom": 0,
@@ -4484,6 +4394,81 @@
   },
   "faded": false
  },
+ "R179-NYCT-hero": {
+  "before": {
+   "top": 0,
+   "bottom": 0,
+   "left": 0,
+   "right": 0
+  },
+  "after": {
+   "top": 0,
+   "bottom": 0,
+   "left": 0,
+   "right": 0
+  },
+  "faded": false
+ },
+ "R179-NYCT-plate": {
+  "before": {
+   "top": 0,
+   "bottom": 0,
+   "left": 0,
+   "right": 0
+  },
+  "after": {
+   "top": 0,
+   "bottom": 0,
+   "left": 0,
+   "right": 0
+  },
+  "faded": false
+ },
+ "R188-NYCT-hero": {
+  "before": {
+   "top": 0,
+   "bottom": 0,
+   "left": 0,
+   "right": 0
+  },
+  "after": {
+   "top": 0,
+   "bottom": 0,
+   "left": 0,
+   "right": 0
+  },
+  "faded": false
+ },
+ "R188-NYCT-plate": {
+  "before": {
+   "top": 0,
+   "bottom": 0,
+   "left": 0,
+   "right": 0
+  },
+  "after": {
+   "top": 0,
+   "bottom": 0,
+   "left": 0,
+   "right": 0
+  },
+  "faded": false
+ },
+ "R211-NYCT-hero": {
+  "before": {
+   "top": 0,
+   "bottom": 0,
+   "left": 0,
+   "right": 0
+  },
+  "after": {
+   "top": 0,
+   "bottom": 0,
+   "left": 0,
+   "right": 0
+  },
+  "faded": false
+ },
  "R211-NYCT-plate": {
   "before": {
    "top": 0,
@@ -4499,7 +4484,37 @@
   },
   "faded": false
  },
+ "R211S-NYCT-hero": {
+  "before": {
+   "top": 0,
+   "bottom": 0,
+   "left": 0,
+   "right": 0
+  },
+  "after": {
+   "top": 0,
+   "bottom": 0,
+   "left": 0,
+   "right": 0
+  },
+  "faded": false
+ },
  "R211S-NYCT-plate": {
+  "before": {
+   "top": 0,
+   "bottom": 0,
+   "left": 0,
+   "right": 0
+  },
+  "after": {
+   "top": 0,
+   "bottom": 0,
+   "left": 0,
+   "right": 0
+  },
+  "faded": false
+ },
+ "M7-LIRR-hero": {
   "before": {
    "top": 0,
    "bottom": 0,
@@ -4544,111 +4559,6 @@
   },
   "faded": false
  },
- "M8-MNR-hero": {
-  "before": {
-   "top": 0,
-   "bottom": 0,
-   "left": 0,
-   "right": 0
-  },
-  "after": {
-   "top": 0,
-   "bottom": 0,
-   "left": 0,
-   "right": 0
-  },
-  "faded": false
- },
- "M9-LIRR-hero": {
-  "before": {
-   "top": 0,
-   "bottom": 0,
-   "left": 0,
-   "right": 0
-  },
-  "after": {
-   "top": 0,
-   "bottom": 0,
-   "left": 0,
-   "right": 0
-  },
-  "faded": false
- },
- "0700-MBTA-hero": {
-  "before": {
-   "top": 0,
-   "bottom": 0,
-   "left": 0,
-   "right": 0
-  },
-  "after": {
-   "top": 0,
-   "bottom": 0,
-   "left": 0,
-   "right": 0
-  },
-  "faded": false
- },
- "CTC4-MBTA-hero": {
-  "before": {
-   "top": 0,
-   "bottom": 0,
-   "left": 0,
-   "right": 0
-  },
-  "after": {
-   "top": 0,
-   "bottom": 0,
-   "left": 0,
-   "right": 0
-  },
-  "faded": false
- },
- "CTC5-MBTA-hero": {
-  "before": {
-   "top": 0,
-   "bottom": 0,
-   "left": 0,
-   "right": 0
-  },
-  "after": {
-   "top": 0,
-   "bottom": 0,
-   "left": 0,
-   "right": 0
-  },
-  "faded": false
- },
- "PCC-MBTA-hero": {
-  "before": {
-   "top": 0,
-   "bottom": 0,
-   "left": 0,
-   "right": 0
-  },
-  "after": {
-   "top": 0,
-   "bottom": 0,
-   "left": 0,
-   "right": 0
-  },
-  "faded": false
- },
- "TYPE7-MBTA-hero": {
-  "before": {
-   "top": 0,
-   "bottom": 0,
-   "left": 0,
-   "right": 0
-  },
-  "after": {
-   "top": 0,
-   "bottom": 0,
-   "left": 0,
-   "right": 0
-  },
-  "faded": false
- },
  "M7A-MNR-plate": {
   "before": {
    "top": 0,
@@ -4664,7 +4574,7 @@
   },
   "faded": false
  },
- "CTC4-MBTA-plate": {
+ "M8-MNR-hero": {
   "before": {
    "top": 0,
    "bottom": 0,
@@ -4694,7 +4604,7 @@
   },
   "faded": false
  },
- "CTC5-MBTA-plate": {
+ "M9-LIRR-hero": {
   "before": {
    "top": 0,
    "bottom": 0,
@@ -4724,7 +4634,97 @@
   },
   "faded": false
  },
+ "0700-MBTA-hero": {
+  "before": {
+   "top": 0,
+   "bottom": 0,
+   "left": 0,
+   "right": 0
+  },
+  "after": {
+   "top": 0,
+   "bottom": 0,
+   "left": 0,
+   "right": 0
+  },
+  "faded": false
+ },
  "0700-MBTA-plate": {
+  "before": {
+   "top": 0,
+   "bottom": 0,
+   "left": 0,
+   "right": 0
+  },
+  "after": {
+   "top": 0,
+   "bottom": 0,
+   "left": 0,
+   "right": 0
+  },
+  "faded": false
+ },
+ "CTC4-MBTA-hero": {
+  "before": {
+   "top": 0,
+   "bottom": 0,
+   "left": 0,
+   "right": 0
+  },
+  "after": {
+   "top": 0,
+   "bottom": 0,
+   "left": 0,
+   "right": 0
+  },
+  "faded": false
+ },
+ "CTC4-MBTA-plate": {
+  "before": {
+   "top": 0,
+   "bottom": 0,
+   "left": 0,
+   "right": 0
+  },
+  "after": {
+   "top": 0,
+   "bottom": 0,
+   "left": 0,
+   "right": 0
+  },
+  "faded": false
+ },
+ "CTC5-MBTA-hero": {
+  "before": {
+   "top": 0,
+   "bottom": 0,
+   "left": 0,
+   "right": 0
+  },
+  "after": {
+   "top": 0,
+   "bottom": 0,
+   "left": 0,
+   "right": 0
+  },
+  "faded": false
+ },
+ "CTC5-MBTA-plate": {
+  "before": {
+   "top": 0,
+   "bottom": 0,
+   "left": 0,
+   "right": 0
+  },
+  "after": {
+   "top": 0,
+   "bottom": 0,
+   "left": 0,
+   "right": 0
+  },
+  "faded": false
+ },
+ "PCC-MBTA-hero": {
   "before": {
    "top": 0,
    "bottom": 0,
@@ -4751,6 +4751,21 @@
    "bottom": 0,
    "left": 0,
    "right": 1
+  },
+  "faded": false
+ },
+ "TYPE7-MBTA-hero": {
+  "before": {
+   "top": 0,
+   "bottom": 0,
+   "left": 0,
+   "right": 0
+  },
+  "after": {
+   "top": 0,
+   "bottom": 0,
+   "left": 0,
+   "right": 0
   },
   "faded": false
  },
@@ -4784,7 +4799,37 @@
   },
   "faded": false
  },
+ "TYPE8-MBTA-plate": {
+  "before": {
+   "top": 0,
+   "bottom": 0,
+   "left": 0,
+   "right": 0
+  },
+  "after": {
+   "top": 0,
+   "bottom": 0,
+   "left": 0,
+   "right": 0
+  },
+  "faded": false
+ },
  "TYPE9-MBTA-hero": {
+  "before": {
+   "top": 0,
+   "bottom": 0,
+   "left": 0,
+   "right": 0
+  },
+  "after": {
+   "top": 0,
+   "bottom": 0,
+   "left": 0,
+   "right": 0
+  },
+  "faded": false
+ },
+ "TYPE9-MBTA-plate": {
   "before": {
    "top": 0,
    "bottom": 0,
@@ -6029,22 +6074,7 @@
   },
   "faded": false
  },
- "TYPE8-MBTA-plate": {
-  "before": {
-   "top": 0,
-   "bottom": 0,
-   "left": 0,
-   "right": 0
-  },
-  "after": {
-   "top": 0,
-   "bottom": 0,
-   "left": 0,
-   "right": 0
-  },
-  "faded": false
- },
- "TYPE9-MBTA-plate": {
+ "399-SJ-plate": {
   "before": {
    "top": 0,
    "bottom": 0,
