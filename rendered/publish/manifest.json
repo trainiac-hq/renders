@@ -3,12 +3,12 @@
  "base": "https://traini.ac/trains/",
  "views": {
   "hero": {
-   "width": 370,
-   "height": 80
+   "width": 518,
+   "height": 112
   },
   "plate": {
-   "width": 160,
-   "height": 90
+   "width": 224,
+   "height": 126
   }
  },
  "renders": {
@@ -852,6 +852,16 @@
     "3x": "398-AW.plate@3x.6af5c59d14.webp"
    }
   },
+  "399-SJ": {
+   "hero": {
+    "2x": "399-SJ.hero@2x.a407ab35b2.webp",
+    "3x": "399-SJ.hero@3x.f323c01027.webp"
+   },
+   "plate": {
+    "2x": "399-SJ.plate@2x.a71dfa44fe.webp",
+    "3x": "399-SJ.plate@3x.659b0d6b2d.webp"
+   }
+  },
   "444-SW": {
    "hero": {
     "2x": "444-SW.hero@2x.c7a1972e89.webp",
@@ -1202,6 +1212,56 @@
     "3x": "810-EM.plate@3x.0316f0b628.webp"
    }
   },
+  "900-VTA": {
+   "hero": {
+    "2x": "900-VTA.hero@2x.cc7bf39ba6.webp",
+    "3x": "900-VTA.hero@3x.8b31641009.webp"
+   },
+   "plate": {
+    "2x": "900-VTA.plate@2x.bd89d3337a.webp",
+    "3x": "900-VTA.plate@3x.0812c0d84d.webp"
+   }
+  },
+  "1400-MBTA": {
+   "hero": {
+    "2x": "1400-MBTA.hero@2x.d94b5f24af.webp",
+    "3x": "1400-MBTA.hero@3x.92964896d4.webp"
+   },
+   "plate": {
+    "2x": "1400-MBTA.plate@2x.1356a3be31.webp",
+    "3x": "1400-MBTA.plate@3x.52898335a8.webp"
+   }
+  },
+  "1700-MBTA": {
+   "hero": {
+    "2x": "1700-MBTA.hero@2x.958eda7aee.webp",
+    "3x": "1700-MBTA.hero@3x.89a98243e3.webp"
+   },
+   "plate": {
+    "2x": "1700-MBTA.plate@2x.efc751ca6e.webp",
+    "3x": "1700-MBTA.plate@3x.d6d4b6f4dd.webp"
+   }
+  },
+  "1800-MBTA": {
+   "hero": {
+    "2x": "1800-MBTA.hero@2x.c57b71ca71.webp",
+    "3x": "1800-MBTA.hero@3x.1fc93f3317.webp"
+   },
+   "plate": {
+    "2x": "1800-MBTA.plate@2x.39196b9b07.webp",
+    "3x": "1800-MBTA.plate@3x.4d34ccbabf.webp"
+   }
+  },
+  "1900-MBTA": {
+   "hero": {
+    "2x": "1900-MBTA.hero@2x.00f82ffbc2.webp",
+    "3x": "1900-MBTA.hero@3x.cff204c017.webp"
+   },
+   "plate": {
+    "2x": "1900-MBTA.plate@2x.4e71c27489.webp",
+    "3x": "1900-MBTA.plate@3x.acd7c5879d.webp"
+   }
+  },
   "1972-LT": {
    "hero": {
     "2x": "1972-LT.hero@2x.d2e5aa676a.webp",
@@ -1280,6 +1340,306 @@
    "plate": {
     "2x": "KISS-CT.plate@2x.59e3b22de6.webp",
     "3x": "KISS-CT.plate@3x.b0aefc3576.webp"
+   }
+  },
+  "LRV4-MUNI": {
+   "hero": {
+    "2x": "LRV4-MUNI.hero@2x.7de6b36a49.webp",
+    "3x": "LRV4-MUNI.hero@3x.6b0dcc09fd.webp"
+   },
+   "plate": {
+    "2x": "LRV4-MUNI.plate@2x.1b78d13729.webp",
+    "3x": "LRV4-MUNI.plate@3x.4121a4c878.webp"
+   }
+  },
+  "CALIFORNIA-MUNI": {
+   "hero": {
+    "2x": "CALIFORNIA-MUNI.hero@2x.d29b3a1c68.webp",
+    "3x": "CALIFORNIA-MUNI.hero@3x.f029defb26.webp"
+   },
+   "plate": {
+    "2x": "CALIFORNIA-MUNI.plate@2x.c96c53694f.webp",
+    "3x": "CALIFORNIA-MUNI.plate@3x.b3486dd858.webp"
+   }
+  },
+  "POWELLHYDE-MUNI": {
+   "hero": {
+    "2x": "POWELLHYDE-MUNI.hero@2x.5a2be6d816.webp",
+    "3x": "POWELLHYDE-MUNI.hero@3x.4b4cc662ac.webp"
+   },
+   "plate": {
+    "2x": "POWELLHYDE-MUNI.plate@2x.573c71b7f5.webp",
+    "3x": "POWELLHYDE-MUNI.plate@3x.883c377dca.webp"
+   }
+  },
+  "POWELLMASON-MUNI": {
+   "hero": {
+    "2x": "POWELLMASON-MUNI.hero@2x.edfd3a8324.webp",
+    "3x": "POWELLMASON-MUNI.hero@3x.23c8ba53ae.webp"
+   },
+   "plate": {
+    "2x": "POWELLMASON-MUNI.plate@2x.cf0d22e6bb.webp",
+    "3x": "POWELLMASON-MUNI.plate@3x.f86f827117.webp"
+   }
+  },
+  "DMU-SMART": {
+   "hero": {
+    "2x": "DMU-SMART.hero@2x.97beff7515.webp",
+    "3x": "DMU-SMART.hero@3x.91b7c87f82.webp"
+   },
+   "plate": {
+    "2x": "DMU-SMART.plate@2x.3aa2dd4695.webp",
+    "3x": "DMU-SMART.plate@3x.d1f221ca01.webp"
+   }
+  },
+  "CALCAR-CCJPA": {
+   "hero": {
+    "2x": "CALCAR-CCJPA.hero@2x.8f5c81fe7e.webp",
+    "3x": "CALCAR-CCJPA.hero@3x.6be74f65d9.webp"
+   },
+   "plate": {
+    "2x": "CALCAR-CCJPA.plate@2x.f953cba16c.webp",
+    "3x": "CALCAR-CCJPA.plate@3x.435dfd77de.webp"
+   }
+  },
+  "R62-NYCT": {
+   "hero": {
+    "2x": "R62-NYCT.hero@2x.9792316946.webp",
+    "3x": "R62-NYCT.hero@3x.dc3caf84d0.webp"
+   },
+   "plate": {
+    "2x": "R62-NYCT.plate@2x.c75519e034.webp",
+    "3x": "R62-NYCT.plate@3x.0820300c04.webp"
+   }
+  },
+  "R62A-NYCT": {
+   "hero": {
+    "2x": "R62A-NYCT.hero@2x.fccff97c48.webp",
+    "3x": "R62A-NYCT.hero@3x.b77f16e86f.webp"
+   },
+   "plate": {
+    "2x": "R62A-NYCT.plate@2x.3c338d04a8.webp",
+    "3x": "R62A-NYCT.plate@3x.0cc5b85e9c.webp"
+   }
+  },
+  "R46-NYCT": {
+   "hero": {
+    "2x": "R46-NYCT.hero@2x.444fb76bef.webp",
+    "3x": "R46-NYCT.hero@3x.855109a957.webp"
+   },
+   "plate": {
+    "2x": "R46-NYCT.plate@2x.eaad8af31f.webp",
+    "3x": "R46-NYCT.plate@3x.aa8e2765c3.webp"
+   }
+  },
+  "R68-NYCT": {
+   "hero": {
+    "2x": "R68-NYCT.hero@2x.e2c4c7f99e.webp",
+    "3x": "R68-NYCT.hero@3x.fc09595582.webp"
+   },
+   "plate": {
+    "2x": "R68-NYCT.plate@2x.809fe41496.webp",
+    "3x": "R68-NYCT.plate@3x.f955856d73.webp"
+   }
+  },
+  "R142-NYCT": {
+   "hero": {
+    "2x": "R142-NYCT.hero@2x.464a0dde8d.webp",
+    "3x": "R142-NYCT.hero@3x.a518869518.webp"
+   },
+   "plate": {
+    "2x": "R142-NYCT.plate@2x.9a43d7afd5.webp",
+    "3x": "R142-NYCT.plate@3x.ae1754c7bb.webp"
+   }
+  },
+  "R142A-NYCT": {
+   "hero": {
+    "2x": "R142A-NYCT.hero@2x.d45cf91367.webp",
+    "3x": "R142A-NYCT.hero@3x.622c655968.webp"
+   },
+   "plate": {
+    "2x": "R142A-NYCT.plate@2x.290643fd85.webp",
+    "3x": "R142A-NYCT.plate@3x.f1c3ad221a.webp"
+   }
+  },
+  "R143-NYCT": {
+   "hero": {
+    "2x": "R143-NYCT.hero@2x.a5aa754bbf.webp",
+    "3x": "R143-NYCT.hero@3x.d3602250f5.webp"
+   },
+   "plate": {
+    "2x": "R143-NYCT.plate@2x.611ea0dfe1.webp",
+    "3x": "R143-NYCT.plate@3x.27af48840c.webp"
+   }
+  },
+  "R160-NYCT": {
+   "hero": {
+    "2x": "R160-NYCT.hero@2x.f7456a68ce.webp",
+    "3x": "R160-NYCT.hero@3x.02093f2716.webp"
+   },
+   "plate": {
+    "2x": "R160-NYCT.plate@2x.6ad9320608.webp",
+    "3x": "R160-NYCT.plate@3x.bd1f16d645.webp"
+   }
+  },
+  "R179-NYCT": {
+   "hero": {
+    "2x": "R179-NYCT.hero@2x.4cfa8920f6.webp",
+    "3x": "R179-NYCT.hero@3x.995804efe9.webp"
+   },
+   "plate": {
+    "2x": "R179-NYCT.plate@2x.789c5deda1.webp",
+    "3x": "R179-NYCT.plate@3x.a7bbb54e02.webp"
+   }
+  },
+  "R188-NYCT": {
+   "hero": {
+    "2x": "R188-NYCT.hero@2x.26d23e8833.webp",
+    "3x": "R188-NYCT.hero@3x.e5af35d889.webp"
+   },
+   "plate": {
+    "2x": "R188-NYCT.plate@2x.60fc21af0e.webp",
+    "3x": "R188-NYCT.plate@3x.39a9979554.webp"
+   }
+  },
+  "R211-NYCT": {
+   "hero": {
+    "2x": "R211-NYCT.hero@2x.3157a15c13.webp",
+    "3x": "R211-NYCT.hero@3x.a37fb0bfac.webp"
+   },
+   "plate": {
+    "2x": "R211-NYCT.plate@2x.e272c84263.webp",
+    "3x": "R211-NYCT.plate@3x.802433f0b2.webp"
+   }
+  },
+  "R211S-NYCT": {
+   "hero": {
+    "2x": "R211S-NYCT.hero@2x.553c3b6429.webp",
+    "3x": "R211S-NYCT.hero@3x.53e950aed5.webp"
+   },
+   "plate": {
+    "2x": "R211S-NYCT.plate@2x.d6400a7f12.webp",
+    "3x": "R211S-NYCT.plate@3x.5fe24501ca.webp"
+   }
+  },
+  "M7-LIRR": {
+   "hero": {
+    "2x": "M7-LIRR.hero@2x.2f16212d70.webp",
+    "3x": "M7-LIRR.hero@3x.289fd782f0.webp"
+   },
+   "plate": {
+    "2x": "M7-LIRR.plate@2x.b60bfc3e5b.webp",
+    "3x": "M7-LIRR.plate@3x.7075a3d47d.webp"
+   }
+  },
+  "M7A-MNR": {
+   "hero": {
+    "2x": "M7A-MNR.hero@2x.8eace69346.webp",
+    "3x": "M7A-MNR.hero@3x.11882136a8.webp"
+   },
+   "plate": {
+    "2x": "M7A-MNR.plate@2x.49af710e50.webp",
+    "3x": "M7A-MNR.plate@3x.9a268134b4.webp"
+   }
+  },
+  "M8-MNR": {
+   "hero": {
+    "2x": "M8-MNR.hero@2x.1741dc41dd.webp",
+    "3x": "M8-MNR.hero@3x.d84667053c.webp"
+   },
+   "plate": {
+    "2x": "M8-MNR.plate@2x.6f9ff98f89.webp",
+    "3x": "M8-MNR.plate@3x.ec82bb4da7.webp"
+   }
+  },
+  "M9-LIRR": {
+   "hero": {
+    "2x": "M9-LIRR.hero@2x.102624ae3a.webp",
+    "3x": "M9-LIRR.hero@3x.e99d4ed5fb.webp"
+   },
+   "plate": {
+    "2x": "M9-LIRR.plate@2x.e2831003b4.webp",
+    "3x": "M9-LIRR.plate@3x.6bc63134b4.webp"
+   }
+  },
+  "C3-LIRR": {
+   "hero": {
+    "2x": "C3-LIRR.hero@2x.2b51f35094.webp",
+    "3x": "C3-LIRR.hero@3x.69cdae5987.webp"
+   },
+   "plate": {
+    "2x": "C3-LIRR.plate@2x.db80eb2ff2.webp",
+    "3x": "C3-LIRR.plate@3x.7cf47dfe12.webp"
+   }
+  },
+  "0700-MBTA": {
+   "hero": {
+    "2x": "0700-MBTA.hero@2x.1fafa1dcca.webp",
+    "3x": "0700-MBTA.hero@3x.1636cc2eb8.webp"
+   },
+   "plate": {
+    "2x": "0700-MBTA.plate@2x.f139739bab.webp",
+    "3x": "0700-MBTA.plate@3x.639bacb606.webp"
+   }
+  },
+  "CTC4-MBTA": {
+   "hero": {
+    "2x": "CTC4-MBTA.hero@2x.93b7fa9d74.webp",
+    "3x": "CTC4-MBTA.hero@3x.2cb15fcd6e.webp"
+   },
+   "plate": {
+    "2x": "CTC4-MBTA.plate@2x.7b7cbf98f3.webp",
+    "3x": "CTC4-MBTA.plate@3x.84a94b0981.webp"
+   }
+  },
+  "CTC5-MBTA": {
+   "hero": {
+    "2x": "CTC5-MBTA.hero@2x.14fa19b2ab.webp",
+    "3x": "CTC5-MBTA.hero@3x.d3ee8635b5.webp"
+   },
+   "plate": {
+    "2x": "CTC5-MBTA.plate@2x.b8a0f69133.webp",
+    "3x": "CTC5-MBTA.plate@3x.d9862ab63e.webp"
+   }
+  },
+  "PCC-MBTA": {
+   "hero": {
+    "2x": "PCC-MBTA.hero@2x.dff36a3953.webp",
+    "3x": "PCC-MBTA.hero@3x.f2343113f4.webp"
+   },
+   "plate": {
+    "2x": "PCC-MBTA.plate@2x.d7d8c28093.webp",
+    "3x": "PCC-MBTA.plate@3x.2f73bd9e7d.webp"
+   }
+  },
+  "TYPE7-MBTA": {
+   "hero": {
+    "2x": "TYPE7-MBTA.hero@2x.d6e9293ae6.webp",
+    "3x": "TYPE7-MBTA.hero@3x.8327ab323f.webp"
+   },
+   "plate": {
+    "2x": "TYPE7-MBTA.plate@2x.add150f5f0.webp",
+    "3x": "TYPE7-MBTA.plate@3x.cbf7eac620.webp"
+   }
+  },
+  "TYPE8-MBTA": {
+   "hero": {
+    "2x": "TYPE8-MBTA.hero@2x.a682ac48a0.webp",
+    "3x": "TYPE8-MBTA.hero@3x.520d66476b.webp"
+   },
+   "plate": {
+    "2x": "TYPE8-MBTA.plate@2x.1e4a209784.webp",
+    "3x": "TYPE8-MBTA.plate@3x.9ec4cb3564.webp"
+   }
+  },
+  "TYPE9-MBTA": {
+   "hero": {
+    "2x": "TYPE9-MBTA.hero@2x.c053de2e2e.webp",
+    "3x": "TYPE9-MBTA.hero@3x.66c7472cce.webp"
+   },
+   "plate": {
+    "2x": "TYPE9-MBTA.plate@2x.ef149d2bfa.webp",
+    "3x": "TYPE9-MBTA.plate@3x.51096acc78.webp"
    }
   },
   "1992WC-LT": {
@@ -1748,6 +2108,7 @@
   "395": "395-SE",
   "397": "397-TP",
   "398": "398-AW",
+  "399": "399-SJ",
   "444": "444-SW",
   "450": "450-SW",
   "455": "455-SW",
@@ -1777,6 +2138,11 @@
   "805": "805-VT",
   "807": "807-VT",
   "810": "810-EM",
+  "900": "900-VTA",
+  "1400": "1400-MBTA",
+  "1700": "1700-MBTA",
+  "1800": "1800-MBTA",
+  "1900": "1900-MBTA",
   "1972": "1972-LT",
   "1973": "1973-LT",
   "1992": "1992-LT",
@@ -1785,6 +2151,36 @@
   "2009": "2009-LT",
   "2024": "2024-LT",
   "KISS": "KISS-CT",
+  "LRV4": "LRV4-MUNI",
+  "CALIFORNIA": "CALIFORNIA-MUNI",
+  "POWELLHYDE": "POWELLHYDE-MUNI",
+  "POWELLMASON": "POWELLMASON-MUNI",
+  "DMU": "DMU-SMART",
+  "CALCAR": "CALCAR-CCJPA",
+  "R62": "R62-NYCT",
+  "R62A": "R62A-NYCT",
+  "R46": "R46-NYCT",
+  "R68": "R68-NYCT",
+  "R142": "R142-NYCT",
+  "R142A": "R142A-NYCT",
+  "R143": "R143-NYCT",
+  "R160": "R160-NYCT",
+  "R179": "R179-NYCT",
+  "R188": "R188-NYCT",
+  "R211": "R211-NYCT",
+  "R211S": "R211S-NYCT",
+  "M7": "M7-LIRR",
+  "M7A": "M7A-MNR",
+  "M8": "M8-MNR",
+  "M9": "M9-LIRR",
+  "C3": "C3-LIRR",
+  "0700": "0700-MBTA",
+  "CTC4": "CTC4-MBTA",
+  "CTC5": "CTC5-MBTA",
+  "PCC": "PCC-MBTA",
+  "TYPE7": "TYPE7-MBTA",
+  "TYPE8": "TYPE8-MBTA",
+  "TYPE9": "TYPE9-MBTA",
   "1992WC": "1992WC-LT",
   "S7": "S7-LT",
   "S8": "S8-LT",

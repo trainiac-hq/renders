@@ -1,5 +1,5 @@
 {
- "classes": ["R62", "R62A", "R68"],
+ "classes": ["R46", "R62", "R62A", "R68"],
  "trace": "New York City Transit's data sheet of the R62A (https://www.nycsubway.org/img/cars/sheet-r62a.jpg) for its wheels, 34 in, and wheelbase, 6 ft 10 in; its frame by eye from a photograph (https://commons.wikimedia.org/wiki/File:R62A_(1)_train_at_Dyckman_St.jpg)",
  "wheelbase": 2.083,
  "wheel": 0.864,
