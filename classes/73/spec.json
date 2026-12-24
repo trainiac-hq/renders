@@ -1115,7 +1115,7 @@
       ],
       [
        0.12,
-       1.86
+       1.83
       ]
      ]
     }
@@ -5708,7 +5708,8 @@
   "unsure": "the stag's place 0.1 m; the roof's hatches",
   "cab.hung": "73966 at Fort William (the same side from its other end). Sure to 0.25 m along",
   "cab.roof": "73967 on the bridge at Crianlarich, left, cab at the left, solved at 1.8 px of 54 a metre (73967-Caledonian-Sleeper-for-Fort-William*); 73966 at Fort William, right. Sure to 0.15 m along, 0.03 m up",
-  "liveries.CS (louvres)": "73967, solved at 1.8 px and laid flat: brown with dirt, the third with round corners. Sure to 0.03 m"
+  "liveries.CS (louvres)": "73967, solved at 1.8 px and laid flat: brown with dirt, the third with round corners. Sure to 0.03 m",
+  "face.lines": "The one line is the jumper cable that hangs in a loop between the socket under the right-hand lamp's box and the socket below the middle one. On the night of 24 December 2026 its lower end was put on the foot of that socket, where it goes in: it had stopped 3 cm inside the socket's face. It ought to be a cable that stands off the face, not a line drawn on it; no close photo of 73 9xx's front is kept to model it from."
  },
  "views": {},
  "pairs": []

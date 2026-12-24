@@ -1835,12 +1835,8 @@
     {
      "pts": [
       [
-       -1.03,
-       1.778
-      ],
-      [
-       -0.62,
-       1.7
+       -0.496,
+       1.672
       ],
       [
        -0.464,
@@ -1851,12 +1847,8 @@
        1.677
       ],
       [
-       0.62,
-       1.7
-      ],
-      [
-       1.03,
-       1.778
+       0.496,
+       1.672
       ]
      ]
     },
@@ -2505,7 +2497,8 @@
   "colours": "C1, C2 balanced on the white figures; the teal and the mid blue are dimmer in C1 (indoors).",
   "unsure": "roof detail, the coach's bands, plough and buffer beam.",
   "cab.hung": "68005's bogie; 68022 and 68023 at Banbury; 68022 at Banbury, right side (CR-68-023-Mk5a.jpg): its cases come out at 6.6 to 8.45, 8.6 to 12.14, 12.36 to 13.4. Sure to 0.1 m at the cab's steps, 0.4 m along between the bogies",
-  "cab.roof": "68022 at Banbury, right (CR-68-023-Mk5a.jpg); 68022 and 68012 at Marylebone, left. Sure to 0.2 m along, 0.05 m up"
+  "cab.roof": "68022 at Banbury, right (CR-68-023-Mk5a.jpg); 68022 and 68012 at Marylebone, left. Sure to 0.2 m along, 0.05 m up",
+  "face.lines": "The seam across the yellow runs just under the number, from the inner point of one lamp housing to the inner point of the other, and goes no further: outside the housings, the edge seen is the housings' own top (68012 at Marylebone, close crop). On the night of 24 December 2026 its outer parts, which ran on through both housings to the face's edge, were taken away."
  },
  "views": {},
  "pairs": []

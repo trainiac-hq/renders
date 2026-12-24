@@ -10,7 +10,7 @@ import { type BrandingPlace, placeBranding } from './branding';
 import type { BogieShape } from '../model/bogies';
 import { BOGIES, type BogieType, type CouplerType, type UnderType } from '../model/gear';
 import { checkBodyside } from './bodyside';
-import { checkFrontFeatures, checkFrontLines } from './frontface';
+import { checkFrontFeatures, checkFrontLines, checkSeams } from './frontface';
 import { carsOf, nextStartOf, otherCabs } from './layout';
 import { colourOf } from './colour';
 import { type Fitting, fittings } from './fittings';
@@ -196,7 +196,7 @@ function wipers(view: Face | undefined, halfWidth: (y: number) => number): Featu
   return out;
 }
 
-function features(art: ClassArt, form: Form, livery: Livery): Features {
+export function features(art: ClassArt, form: Form, livery: Livery): Features {
   const h = art.heights;
   const sec = section(art, form);
   const layout = bodyside(art);
@@ -451,6 +451,7 @@ export function prepare(art: ClassArt, livery: Livery, dir: string): SceneFile {
     const screens = feats.face.screens.length ? feats.face.screens : (form.front?.screens ?? []).map(across);
     checkFrontFeatures({ ...feats.face, screens });
     checkFrontLines(art, form, across);
+    checkSeams(form.front ?? art.nose.face, { ...feats.face, screens }, across, (y) => hw(Math.min(y, art.heights.cantrail)), art.heights.roof, !form.front);
   }
   const nose = decals(art, form, livery);
   if (nose) writeFileSync(join(dir, 'decals.bin'), nose.at);

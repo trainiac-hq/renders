@@ -1906,6 +1906,10 @@
     {
      "pts": [
       [
+       -1.325,
+       1.035
+      ],
+      [
        -1.02,
        1.03
       ],
@@ -1924,6 +1928,10 @@
       [
        1.02,
        1.03
+      ],
+      [
+       1.325,
+       1.035
       ]
      ]
     }
@@ -2592,7 +2600,8 @@
   "model.heights": "Skirt's foot 0.29, its top 0.785, doors 0.969-3.132, windows 1.56-2.785, the side's top 3.297, chamfer to 3.384, shoulder's top 3.53, roof 3.714, roof boxes to 4.06.",
   "model.face": "Front drawing (164.4 px to the metre); the three lamps a side, the black V and the red band's lower edge from 398024, 398028 and 398027, because the trains have three lamps where the drawing has two.",
   "liveries.AW": "398024 (Cardiff Bay, left side, 18 mm, solved on the drawing's points), 398028 (right side, sun), 398027 (April 2025, on test, with a yellow coupler cover, which the trains in service no longer have). Band 1.50-2.98, orange line 3.384-3.41, red above it, dark grey skirt with a curved front edge. Colours as the 231's and 756's; the skirt #696B66 raw in sun on a side that leans in.",
-  "cab.hung": "the maker's drawing for the sizes; 398 at Cardiff Bay (Class-398-tram-train-at-Cardiff-Bay-station-geograph.org.uk-8349268.jpg). Sure to 0.05 m (the bulge over the bogie 0.2)"
+  "cab.hung": "the maker's drawing for the sizes; 398 at Cardiff Bay (Class-398-tram-train-at-Cardiff-Bay-station-geograph.org.uk-8349268.jpg). Sure to 0.05 m (the bulge over the bogie 0.2)",
+  "face.lines": "The joint under the red lamp band runs right across the front, from one edge to the other, and on round each corner into the side (398024 at Cardiff Bay, 1 July 2026). On the night of 24 December 2026 it was carried out to the face's edges: it had stopped 30 cm short of each."
  },
  "views": {},
  "pairs": []
