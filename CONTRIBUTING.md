@@ -230,12 +230,18 @@ version, so run `--baseline` again.
 
 ### What it can and can't see
 
-Tried by taking CR4000 apart, and on no other train yet:
+Tried by taking CR4000 apart, and on no other train yet. For DETAIL, each
+figure is how far the missing edges moved over the nudge: the median of nine
+runs (nudges of 2, 3 and 4 cm, three edge thresholds) on full-size renders.
+It depends on the size of the nudge, so one run's ratio can be far off it.
 
-- Missing lamps are caught easily by DETAIL.
-- A missing sign too: its missing edges go from 19.7 to 89.4, 20 times the
-  nudge at full size and 8 times with `--quick`.
-- A missing door is only just caught (2.1 times the nudge).
+| Removed | Times the nudge |
+|---------|-----------------|
+| destination sign | 13.0 |
+| cab door | 3.4 |
+| head lamps | 2.3: caught, but not by much |
+| head lamps, on the held-out photo | 1.2 (0.8 to 3.5): not reliably |
+
 - A missing pantograph shows clearly in WHOLE on one full photo, weakly on
   the other.
 - Black lines drawn where real gaps belong are not caught at all.
