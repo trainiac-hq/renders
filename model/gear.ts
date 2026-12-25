@@ -116,9 +116,9 @@ export type Gear = {
   caseColour?: string;
 };
 
-// Voyagers and Meridians carry their electrical box on top, under a yellow cover: 222015 and 222104 (classes/222/refs), 220023, 221142.
 // A silver electrical box over the head, as on 331003 and 385018.
 const boxOnTop: Gear = { electricalAbove: true, head: { ribbed: true } };
+// Voyagers and Meridians carry theirs on top under a yellow cover: 222015 and 222104 (classes/222/refs), 220023, 221142.
 const voyager: Gear = { coupler: 'dellner', electricalAbove: true, head: { box: { width: 0.4, height: 0.12, colour: '#D9A21C', base: '#B98A18' } } };
 
 const each = (codes: string, gear: Gear): Record<string, Gear> => Object.fromEntries(codes.split(' ').map((code) => [code, gear]));

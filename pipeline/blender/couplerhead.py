@@ -45,7 +45,7 @@ def rubbed(name, clean, grease, mouths):
 
 
 def cast_metal(name, clean, weathered, mouths=(), top=None):
-    """Worn painted casting: weathered in broad patches, scuffed pale round the mouths where the other plate bears, rusty under `top`."""
+    """Worn painted casting: weathered in broad patches, scuffed pale round the mouths where the other plate bears, stained brown under `top`."""
     m = bpy.data.materials.get(name)
     if m:
         return m
@@ -149,18 +149,16 @@ def build(p, head, front, back, y, colour):
     # Rooted behind its seat's floor: a cone that only stands in the seat floats, and gets braced.
     rooted = [(0.0, rc)] + [(d + 0.012, r) for d, r in cone_line(head)]
     cone = turned("coupler", (front + 0.024, s, y), (front - 1, s, y), rooted, cone_metal, sides=56)
-    slot = box("hole", front - ahead - 0.02, front - 0.008, s - rc - 0.02, s + 0.014, y - 0.019, y + 0.019, bore, bevel=0.005)
     stepped = head.get("stepped")
-    at = front - ahead * 0.55
+    at = front - ahead * (0.55 if stepped else 0.62)
     across = s - rc * (0.38 if stepped else 0.3)
-    if not stepped:
-        at = front - ahead * 0.62
-    slots = [slot, box("hole", front - ahead - 0.03, front - 0.008, across - 0.026, across + 0.022, y - 0.034, y + 0.034, bore, bevel=0.003)]
+    near, deep = front - 0.008, front - ahead - 0.02
     if stepped:
-        bpy.data.objects.remove(slots.pop(), do_unlink=True)
-        slots = [box("hole", front - ahead - 0.02, front - 0.008, s - rc - 0.02, s + 0.04, y - 0.012, y + 0.012, bore, bevel=0.003),
-                 box("hole", front - ahead - 0.02, front - 0.008, across - 0.022, across + 0.022, y - 0.034, y + 0.034, bore, bevel=0.003)]
-        bpy.data.objects.remove(slot, do_unlink=True)
+        slots = [box("hole", deep, near, s - rc - 0.02, s + 0.04, y - 0.012, y + 0.012, bore, bevel=0.003),
+                 box("hole", deep, near, across - 0.022, across + 0.022, y - 0.034, y + 0.034, bore, bevel=0.003)]
+    else:
+        slots = [box("hole", deep, near, s - rc - 0.02, s + 0.014, y - 0.019, y + 0.019, bore, bevel=0.005),
+                 box("hole", deep - 0.01, near, across - 0.026, across + 0.022, y - 0.034, y + 0.034, bore, bevel=0.003)]
     parts.append(fit(cone, *slots))
     for cutter in slots:
         bpy.data.objects.remove(cutter, do_unlink=True)
@@ -211,7 +209,6 @@ def build(p, head, front, back, y, colour):
     w = head["width"] / 2
     # What carries the head, behind it.
     parts.append(box("coupler", front + depth + 0.04, back, -w + 0.06, w - 0.06, y - head["height"] / 2 + 0.05, y + head["height"] / 2 - 0.05, p.under, bevel=0.03))
-    # The hook's pivot on the far side, and its lever.
     if head.get("cables"):
         # Down the side from behind the box into the head's back.
         for k, reach in enumerate((0.0, 0.022)):
@@ -220,6 +217,7 @@ def build(p, head, front, back, y, colour):
                     (front + depth + 0.07, -w + 0.09, y - 0.06)]
             parts.append(tube("coupler", lead, 0.009 - 0.002 * k, p.rubber))
     if head.get("lever"):
+        # The hook's pivot on the far side, and its lever.
         parts.append(pin("coupler", (front + 0.08, -w - 0.022, y - 0.07), (front + 0.08, -w - 0.022, y + 0.07), 0.028, p.under))
         parts.append(box("coupler", front + 0.05, front + 0.2, -w - 0.035, -w + 0.02, y - 0.028, y + 0.036, p.under, bevel=0.01))
         parts.append(box("coupler", front - 0.012, front + 0.065, -w - 0.06, -w - 0.028, y - 0.02, y + 0.02, lip, bevel=0.008))
