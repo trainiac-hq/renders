@@ -1370,12 +1370,22 @@
     "wipers": [
      {
       "pivot": [
-       0.258,
-       2.08
+       0.284,
+       1.995
       ],
       "tip": [
-       0.73,
-       2.36
+       0.725,
+       2.435
+      ],
+      "blade": [
+       [
+        0.45,
+        2.25
+       ],
+       [
+        0.725,
+        2.435
+       ]
       ]
      },
      {
@@ -2120,7 +2130,8 @@
   "form.front (2026-12-25)": "Every part of the face back-projected from 390141 (refs, p111) onto the nose through the matched camera, read on the far half (towards the camera) and mirrored: the black mask's lower edge (1.49 m in the middle, 0.83 of the width out at 2.2 m), the lamp pods (teardrops from 1.405 to 1.895 m, 0.73 to 0.89 of the width, nearer the middle than before), the headlamp's middle (0.81, 1.605 m) and the lamp cluster outboard of it (0.86, 1.66 m), the grilles, the glass (2.18 to 2.915 m, out to 0.79), the yellow line along the top of the glass (2.85 m at its ends, 2.94 m in the middle, 2.5 cm deep), the orange line (3.02 m in the middle), the coupler cover's seams (sides at 0.775, top 1.34 m in the middle, foot 0.60 m), the latch slot (0.52 to 0.57, 0.60 to 0.745 m, on the far side) and its handle, the keyhole (0.33, 1.40 to 1.47 m) and four fasteners, the yellow down to 0.535 m with the black skirt under it, and the second wiper (pivot 0.70, 2.08 m; tip 0.77, 2.72 m). The nose top above the orange line is dark blue, not grey (390008, refs, head on, shows it too), and the pods' insides are smoked dark grey.",
   "form.antenna (2026-12-25)": "The marker lamp on the dome: 390141 (p111) back-projected through the matched camera puts its middle on the centre line 2.2 m back from the nose tip, 3.145 m up (was 2.95 m); 390008 head on shows it's a lamp, a white cluster.",
   "liveries.VT.body (2026-12-25)": "390141 in sun (p111): the lit bodyside is #234572 in the photo, a dark blue, where our #2A4F65 rendered greener (#153F59) in the same light. The yellow reads #DBBB2C against our render's #BA9502, so it's lighter too.",
-  "cab.hung catches (2026-12-25)": "390141 in sun (p111) shows the far side's skirt: its catches are dark handles in dark pockets, and only one, near the first door, is brass. Kept brass at 9.1 m, the rest dark (#2C2A27)."
+  "cab.hung catches (2026-12-25)": "390141 in sun (p111) shows the far side's skirt: its catches are dark handles in dark pockets, and only one, near the first door, is brass. Kept brass at 9.1 m, the rest dark (#2C2A27).",
+  "form.front.wipers (2026-12-25)": "390141 (p111) back-projected: the first wiper turns on a pivot under the glass at 0.284 of the width, 1.995 m up, and its blade lies from about 0.45, 2.25 m to 0.725, 2.435 m, rising across the screen; the second turns at 0.70, 2.08 m and lies up the screen's side to 0.77, 2.72 m."
  },
  "views": {
   "match-p111": {
