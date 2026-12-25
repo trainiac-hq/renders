@@ -9499,6 +9499,82 @@
   "cab.roof": "831018 square on (GWR-802018-831018-bogie-and-door-detail-.JPG; the roof about 200 px a metre at the middle); 802303 at Doncaster, left, solved. Sure to 0.15 m along in the well, 0.05 m up",
   "model.form.front.wipers": "One long wiper: an arm from a pivot under the screen's foot, a little right of the middle (seen from ahead), out to an elbow low on the screen, the blade from there on a slant up to near the top of its left half ([u, y]; 805009 at Watford Junction, the most square on, 148 px a metre up on the screen's height; 800004 at Paddington agrees). It was one straight stick to u 0.72, y 2.73. Sure to 4 cm"
  },
- "views": {},
+ "views": {
+  "match-p311": {
+   "matrix": [
+    [
+     0.17755311649657987,
+     -0.007210876424140637,
+     -0.9840848002502363,
+     -36.49295049808703
+    ],
+    [
+     -0.9841090575349568,
+     0.0007947108522973247,
+     -0.1775633163474934,
+     -9.255988917283199
+    ],
+    [
+     0.0020624500019820052,
+     0.999973685501702,
+     -0.006955185413223001,
+     1.3795580137995054
+    ],
+    [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "lens": 124.40625,
+   "shift": [
+    0.0,
+    0.0
+   ],
+   "size": [
+    2400,
+    1600
+   ]
+  },
+  "match-p311-flat": {
+   "matrix": [
+    [
+     0.17755311649657987,
+     -0.007210876424140637,
+     -0.9840848002502363,
+     -36.49295049808703
+    ],
+    [
+     -0.9841090575349568,
+     0.0007947108522973247,
+     -0.1775633163474934,
+     -9.255988917283199
+    ],
+    [
+     0.0020624500019820052,
+     0.999973685501702,
+     -0.006955185413223001,
+     1.3795580137995054
+    ],
+    [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "lens": 124.40625,
+   "shift": [
+    0.0,
+    0.0
+   ],
+   "size": [
+    2400,
+    1600
+   ],
+   "flat": true
+  }
+ },
  "pairs": []
 }
