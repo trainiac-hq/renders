@@ -1458,7 +1458,8 @@
   "model.next": "ref n02 through the four corners of its passenger door (a plane fit), the car taken as symmetric about the door.",
   "model.face": "camera match photos and the near head-on of SA 8150 (old livery, same body) for proportions across the face. The face is not scored by either camera match: unsure to about 0.1 m.",
   "liveries.DSB": "the repainting DSB finished by 2025 (TV 2 Kosmopol), as photographed in May 2026 at Ishoj, Koge and Dybbolsbro: deep red, black window band, pale grey doors, DSB and DOT by the door. Some units on line F still looked as before in 2026 (Flintholm station 2026 1.jpg).",
-  "colours": "samples.json: medians from ref n02 in sun. There is no white paint in the same light, so they are not white balanced."
+  "colours": "samples.json: medians from ref n02 in sun. There is no white paint in the same light, so they are not white balanced.",
+  "views.match-nordhavn.light (2026-12-25)": "From the photo's light as evidence.json notes it ('overcast; old livery, shape only'): overcast or under a roof."
  },
  "views": {
   "match-n04": {
@@ -1646,7 +1647,10 @@
    "size": [
     1600,
     1200
-   ]
+   ],
+   "light": {
+    "sky": "overcast"
+   }
   },
   "match-nordhavn-flat": {
    "matrix": [

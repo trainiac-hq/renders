@@ -969,11 +969,10 @@ class Palette:
         return self._face_grilles[hexed]
 
     def cased(self, colour):
-        """A case under the floor in a colour of its own. It's its paint's colour: the train's shade over it comes from the
-        light (it was darkened by 0.55 here before, as if the shade were in the paint, and came out dark grey in sun)."""
+        """A case under the floor in a colour of its own, which is as it looks in the open: it hangs in the train's shade."""
         name = f"case {colour}"
         if name not in self._paints:
-            self._paints[name] = plain(name, srgb(colour), roughness=0.7, specular=0.3, grime=0.25, saturation=kept(colour))
+            self._paints[name] = plain(name, tuple(v * 0.55 for v in srgb(colour)[:3]) + (1,), roughness=0.7, specular=0.3, grime=0.25, saturation=kept(colour))
         return self._paints[name]
 
     def lump(self, colour):

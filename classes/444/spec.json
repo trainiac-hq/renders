@@ -1374,7 +1374,8 @@
   "livery (2026-11-29)": "450028, 450044, 450031 and 444016, 444003, 444001 (Commons, 2025-26): near-black glass, door windows straight-sided with tight corners from the side windows' foot to 0.2 m above their tops, flush roof hatches, the light blue line right across each door's top (and on the 450 a flag of it down the second doors' rear edge); on the 444 the roundel clear of the first door's yellow edge, and a navy one at the front of the second car.",
   "cab.hung": "-GBR-London-South-Western-Railway-Class-444-444010-Vauxhall-2025-06-16.jpg. Sure to 0.2 m along for the whole row, 0.04 between the things, 0.03 m up (one photograph, strongly oblique; the depths are the 350’s)",
   "cab.roof": "450028 at Fratton (the cab’s unit side on; far behind it a 444 side on); 450031 at Clapham Junction; 350123 leaving Crewe; 444010 at Vauxhall. Sure to 0.1 m along, 0.02 m up",
-  "model.face.roofLamp": "As the 450's, the same body: a round marker lamp on the dome above the gangway (night3's audit of the 444: a marker lamp in the cluster there)"
+  "model.face.roofLamp": "As the 450's, the same body: a round marker lamp on the dome above the gangway (night3's audit of the 444: a marker lamp in the cluster there)",
+  "views.match-p012.light (2026-12-25)": "From the photo's light as evidence.json notes it ('dull'): overcast or under a roof."
  },
  "views": {
   "match-p031side": {
@@ -1787,7 +1788,10 @@
    "size": [
     1600,
     1067
-   ]
+   ],
+   "light": {
+    "sky": "overcast"
+   }
   },
   "match-p012-flat": {
    "matrix": [

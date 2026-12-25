@@ -2472,7 +2472,9 @@
   "liveries.AW.shapes.wrapSmooth": "The red wrap's edge through fewer points (0.475,3.55 dropped: 5 cm from its neighbour it bent the curve the other way, a 2.1 mm wobble); corners at its ends sharp.",
   "elevation.cantrailLine": "The orange cantrail line (3.49-3.515, 2.5 cm) is 2 px in the elevation render and reads blended with the body at any row: checked by eye on the pairs instead of by elevation.py.",
   "face.gangwayMount": "The gangway door is flush in the yellow face, only its seam showing (p366, p386w, gangway pair): no raised surround.",
-  "face.number.side": "m sign flipped: the render put the number under the left screen as seen; p366 and p386w have it under the right."
+  "face.number.side": "m sign flipped: the render put the number under the left screen as seen; p366 and p386w have it under the right.",
+  "views.match-p006.light (2026-12-25)": "From the photo's light as evidence.json notes it ('sun, high'): a high sun; its bearing not noted.",
+  "views.match-p434w.light (2026-12-25)": "From the photo's light as evidence.json notes it ('overcast'): overcast or under a roof."
  },
  "views": {
   "match-p006": {
@@ -2510,7 +2512,11 @@
    "size": [
     1600,
     1067
-   ]
+   ],
+   "light": {
+    "sky": "sun",
+    "sunUp": 65
+   }
   },
   "match-p006-flat": {
    "matrix": [
@@ -2585,7 +2591,10 @@
    "size": [
     1600,
     1067
-   ]
+   ],
+   "light": {
+    "sky": "overcast"
+   }
   },
   "match-p434w-flat": {
    "matrix": [

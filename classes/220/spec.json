@@ -1755,7 +1755,8 @@
   "liveries.XC choice (2026-11-29)": "By the rule (most units today, the newer on a near tie): 220003, 016, 021, 023, 025, 027, 028 and 033 seen in red by 31 October 2026 at about one set a week since April, and no maroon 220 dated after 18 August in the Commons categories, so red leads or nearly does; 24 of the class ran on 26 November. The maroon is kept as XC-maroon. Shapes: 220023 (Edinburgh, 1 September 2026), 220028 (Bristol, Derby); coaches dark grey.",
   "cab.hung": "220025 at Oake, left (Oake-CrossCountry-220025-down-train.JPG); 220028 at Bristol (). Sure to 0.15 m along, 0.03 m up",
   "cab.roof": "220025 at Oake, a true side elevation, solved on five windows and the wheels at 3 px of 89 a metre (Oake-CrossCountry-220025-down-train.JPG); 220008 at Tilehurst East from above. Sure to 0.1 m along, 0.02 m up",
-  "form.chin": "220025 at Oake, a true side elevation, solved; 222003, solved: where the skirt under the nose ends. Sure to 0.06 m"
+  "form.chin": "220025 at Oake, a true side elevation, solved; 222003, solved: where the skirt under the nose ends. Sure to 0.06 m",
+  "views.match-ped.light (2026-12-25)": "From the photo's light as evidence.json notes it ('station roof, diffuse'): overcast or under a roof."
  },
  "views": {
   "match-ped": {
@@ -1793,7 +1794,10 @@
    "size": [
     1600,
     1076
-   ]
+   ],
+   "light": {
+    "sky": "overcast"
+   }
   },
   "match-ped-flat": {
    "matrix": [

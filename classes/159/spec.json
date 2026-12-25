@@ -2509,7 +2509,8 @@
   "fittings": "158787 at Redcar (the side's plane fitted on 18 window and door corners, 9 cm) and 158861 side-on on the Wansbeck viaduct.",
   "cab.hung": "158866 at Boston (Boston-EMR-158866-Skegness-service.jpg); 158798 (GWR-Class-158-54407697725-.jpg). Sure to 0.1 m along, 0.04 m up, 0.1 m in",
   "cab.roof": "158866 (EMR) and 158798 (GWR), both cameras solved at 1.5 px; 158861 on the viaduct, side on against the sky (158-861-crosses-Wansbeck-viaduct.jpg); 158730, 158725, 158711, 158758, 158771 for what they are. Sure to 0.1 m along, 0.02 m up for the bumps, 0.04 m for the crown",
-  "form.setback": "side elevations and solved cameras (the 156 and 153 on a viaduct, 153362 square on at Cardiff, 150256 and 150216, 158s at two stations): the front is flat nearly out to its corner. Sure to 0.04 m"
+  "form.setback": "side elevations and solved cameras (the 156 and 153 on a viaduct, 153362 square on at Cardiff, 150256 and 150216, 158s at two stations): the front is flat nearly out to its corner. Sure to 0.04 m",
+  "views.match-p002.light (2026-12-25)": "From the photo's light as evidence.json notes it ('low evening sun'): a low evening sun; its bearing not noted."
  },
  "views": {
   "match-p002": {
@@ -2547,7 +2548,11 @@
    "size": [
     1600,
     900
-   ]
+   ],
+   "light": {
+    "sky": "sun",
+    "sunUp": 12
+   }
   },
   "match-p002-flat": {
    "matrix": [

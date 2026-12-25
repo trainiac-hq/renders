@@ -1360,7 +1360,9 @@
   "desiro_x": "cab car moved along by review/desiro_x.py (three photographs; the drawing and the first joint fit had door 1 0.55 m and door 2 1.0 m too far back)",
   "cab.hung": "350123-departing-Crewe-2022.jpg (camera from its two bogies). Sure to 0.1 m along (0.04 between the things), 0.03 m up; how far in from this photograph and 450031 together",
   "cab.roof": "450028 at Fratton (the cab’s unit side on; far behind it a 444 side on); 450031 at Clapham Junction; 350123 leaving Crewe; 444010 at Vauxhall. Sure to taken from the 350 (the same car and the same unit)",
-  "plough": "360105 and 360115: the black blade right across under the coupler, the 350's size"
+  "plough": "360105 and 360115: the black blade right across under the coupler, the 350's size",
+  "views.match-p105.light (2026-12-25)": "From the photo's light as evidence.json notes it ('overcast'): overcast or under a roof.",
+  "views.match-p115.light (2026-12-25)": "From the photo's light as evidence.json notes it ('bright overcast'): overcast or under a roof."
  },
  "views": {
   "match-p105": {
@@ -1398,7 +1400,10 @@
    "size": [
     1280,
     853
-   ]
+   ],
+   "light": {
+    "sky": "overcast"
+   }
   },
   "match-p105-flat": {
    "matrix": [
@@ -1473,7 +1478,10 @@
    "size": [
     1600,
     1066
-   ]
+   ],
+   "light": {
+    "sky": "overcast"
+   }
   },
   "match-p115-flat": {
    "matrix": [
