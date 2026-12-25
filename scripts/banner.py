@@ -28,8 +28,8 @@ MOST_BYTES = 600_000
 # Rendered at twice the size and scaled down, as train.py does: edges come out crisp where the denoiser alone would soften them.
 SUPERSAMPLE = int(os.environ.get("BANNER_SUPERSAMPLE", "2"))
 
-# Track centres, a little wider than a station's tracks without platforms between them, so each train's face stands clear.
-SPACING = float(os.environ.get("BANNER_SPACING", "4.4"))
+# Track centres, as close as tracks side by side without platforms between them are laid.
+SPACING = float(os.environ.get("BANNER_SPACING", "3.6"))
 # The camera: how far it's turned from looking straight up the tracks (degrees, to the left), how far it is from the
 # middle of the row of noses, how high above the rails, and how much room is left round the row (a share of the width).
 AZIMUTH = float(os.environ.get("BANNER_AZIMUTH", "28"))
