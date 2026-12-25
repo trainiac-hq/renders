@@ -439,8 +439,6 @@ def typed(p, kind, x, y, back):
             parts.append(box("coupler", x - 0.375, x - 0.371, side * 0.1 - 0.01, side * 0.1 + 0.01, y - h - 0.115, y - h - 0.065, p.black, bevel=0))
     elif electrical and sized and sized.get("box"):
         parts += couplerhead.top_box(p, sized, x - 0.385, y)
-    elif electrical and sized and sized.get("ribbed"):
-        parts += couplerhead.under_box(p, x - 0.385, y + sized["height"] / 2 + 0.165, over=True)
     elif electrical and SCENE["gear"].get("electricalAbove") and sized:
         # The electrical head rides over the mechanical one on a bracket, as a Desiro City's does (700121, 700142):
         # a dull grey box as wide as the face plate, a cover over its front with two warning signs and a label.

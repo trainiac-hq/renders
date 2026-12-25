@@ -116,15 +116,8 @@ export type Gear = {
   caseColour?: string;
 };
 
-// A silver electrical box over the head, as on 331003 and 385018.
-const boxOnTop: Gear = { electricalAbove: true, head: { ribbed: true } };
-// Voyagers and Meridians carry theirs on top under a yellow cover: 222015 and 222104 (classes/222/refs), 220023, 221142.
-// 222015's mouth is round and its cone grey, unlike other Dellners'.
-const voyager: Gear = {
-  coupler: 'dellner',
-  electricalAbove: true,
-  head: { squareCup: false, coneColour: '#5A5E64', coneRoughness: 0.4, box: { width: 0.4, height: 0.12, colour: '#D9A21C', base: '#B98A18' } },
-};
+// Voyagers and Meridians: 222015's (classes/222/refs) mouth is round and its cone grey, unlike other Dellners'.
+const voyager: Gear = { coupler: 'dellner', head: { squareCup: false, coneColour: '#5A5E64', coneRoughness: 0.4 } };
 
 const each = (codes: string, gear: Gear): Record<string, Gear> => Object.fromEntries(codes.split(' ').map((code) => [code, gear]));
 
@@ -149,8 +142,8 @@ const TYPES: Record<string, Gear> = {
   ...each('MQ', { coupler: 'scharfenberg', couplerColour: '#2E2F31', under: 'diesel' }),
   ...each('172', { bogie: 'inside-frame', coupler: 'bsi', under: 'diesel' }),
   ...each('175 180 185 196 197', { coupler: 'scharfenberg', under: 'diesel' }),
-  // Dellner's rounded-square mouth, as 195001 has, with the box on top as on 195016.
-  ...each('195', { coupler: 'dellner', under: 'diesel', ...boxOnTop }),
+  // Dellner's rounded-square mouth, as 195001 has.
+  ...each('195', { coupler: 'dellner', under: 'diesel' }),
   ...each('220 222', { ...voyager, bogie: 'inside-frame', under: 'diesel', skirts: true }),
   ...each('221', { ...voyager, under: 'diesel', skirts: true }),
   ...each('800 801 802 803 805 807 810', { skirts: true }),
@@ -164,14 +157,13 @@ const TYPES: Record<string, Gear> = {
   ...each('323', { coupler: 'tightlock' }),
   ...each('333', { coupler: 'scharfenberg', skirts: true }),
   ...each('334', { coupler: 'scharfenberg' }),
-  ...each('350 360 379 380', { coupler: 'dellner' }),
-  ...each('385', { coupler: 'dellner', ...boxOnTop }),
+  ...each('350 360 379 380 385', { coupler: 'dellner' }),
   // A knuckle, not the Electrostars' cone and cup: 357012 at Barking and 357024 at Fenchurch Street (classes/357/refs).
   ...each('357', { coupler: 'tightlock' }),
   ...each('375 376 377 378 387', { coupler: 'dellner', shoes: true }),
   ...each('444 450 458', { coupler: 'dellner', shoes: true }),
   // 331003's electrical box carries Dellner's mark.
-  ...each('331', { coupler: 'dellner', ...boxOnTop }),
+  ...each('331', { coupler: 'dellner' }),
   ...each('397', { coupler: 'scharfenberg' }),
   // The 345's photos (345041, 345042, 345049) show no electrical head under the coupler.
   ...each('345', { bogie: 'inside-frame', coupler: 'dellner', electrical: false }),

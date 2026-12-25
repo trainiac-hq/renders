@@ -271,9 +271,8 @@ def top_box(p, head, front, y):
     return parts
 
 
-def under_box(p, front, y, over=False):
-    """The mainline's electrical box, as on 701042: ribbed aluminium, a warning label at each end of its face. From `y`
-    down, under the head; or `over` it."""
+def under_box(p, front, y):
+    """The mainline's electrical box, as on 701042: ribbed aluminium, a warning label at each end of its face. From `y` down."""
     silver = worn("coupler box silver", "#C3C6C7", "#85857F", roughness=0.35, metallic=0.6)
     yellow, ink = p.named("paint:#E8C02E"), p.named("matte:#141414")
     x0, w, tall = front + 0.01, 0.175, 0.14
@@ -288,6 +287,5 @@ def under_box(p, front, y, over=False):
         parts.append(plate("coupler", [(c - 0.02, z0 + 0.049), (c + 0.02, z0 + 0.049), (c, z0 + 0.085)], x0 - 0.0035, x0 - 0.0028, yellow, radius=0.003, bevel=0, axis="x"))
         parts.append(plate("coupler", [(c + 0.004, z0 + 0.078), (c - 0.008, z0 + 0.062), (c, z0 + 0.064), (c - 0.005, z0 + 0.051), (c + 0.009, z0 + 0.068), (c + 0.001, z0 + 0.067)], x0 - 0.0042, x0 - 0.0035, ink, radius=0.001, bevel=0, axis="x"))
     # What it hangs by.
-    hang = (z0 - 0.06, z0 + 0.01) if over else (y - 0.01, y + 0.07)
-    parts.append(box("coupler", front + 0.09, front + 0.21, -0.06, 0.06, *hang, p.under, bevel=0))
+    parts.append(box("coupler", front + 0.09, front + 0.21, -0.06, 0.06, y - 0.01, y + 0.07, p.under, bevel=0))
     return parts

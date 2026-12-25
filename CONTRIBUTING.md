@@ -328,6 +328,15 @@ To do: check connectors against each class's own photographs.
   180 and 397 are typed for it but draw none yet.
 - B07's plate grey, the rust at its edges and its air port's brass.
 - 717's plate is brown where its photograph's is grey with rust.
+- 195: the box belongs on top, as photographed, but the nose's lower edge is
+  in its way.
+- 331: the box belongs on top, as photographed, but the nose's lower edge is
+  in its way.
+- 385: the box belongs on top, as photographed, but the nose's lower edge is
+  in its way.
+- 220, 221, 222: the box belongs on top, as photographed; not yet checked
+  against the nose, since they don't build in Blender (`pocket_gear` in
+  `pipeline/blender/ends.py` finds no recess).
 - Then the plain block: 139 230 398 399 484 `generic`.
 
 A bogie whose side has been measured is a file of its own,
