@@ -49,10 +49,10 @@ function electrostar377(): ClassArt {
     screens: both(glass),
     lights: both(bezel),
     shapes: [{ pts: u(rrect(-1.36, f.capLine.lo, 1.36, f.capLine.hi, [0, 0, 0, 0])), color: spec377.model.livery.orange }],
-    wipers: [
-      { pivot: u([[w.pivot[0], w.pivot[1]]])[0] as [number, number], tip: u([[w.tip[0], w.tip[1]]])[0] as [number, number] },
-      { pivot: u([[-w.pivot[0], w.pivot[1]]])[0] as [number, number], tip: u([[-w.tip[0], w.tip[1]]])[0] as [number, number] },
-    ],
+    wipers: [1, -1].map((s) => {
+      const at = (q: readonly number[]) => u([[s * q[0], q[1]]])[0] as [number, number];
+      return { pivot: at(w.pivot), tip: at(w.tip), ...(w.blade ? { blade: [at(w.blade[0]), at(w.blade[1])] as const } : {}), ...(w.pantograph ? { pantograph: true } : {}) };
+    }),
     number: { text: f.number.text, at: u([[f.number.m, f.number.y]])[0] as [number, number], height: f.number.height, color: '#1A1A1A', both: true },
     lampRim: 'black',
     tailLens: 'clear',

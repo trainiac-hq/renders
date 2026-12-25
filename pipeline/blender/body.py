@@ -1400,7 +1400,7 @@ def front_fittings(face, p):
     if face["wipers"]:
         met = caster(lambda o: abs(first_x(o) - NOSE_AT[0]) < 3)
         for k, w in enumerate(face["wipers"]):
-            parts = wiper(k, w["pivot"], w["tip"], w.get("blade"), face["screens"], met, p, elbow=w.get("elbow"))
+            parts = wiper(k, w["pivot"], w["tip"], w.get("blade"), face["screens"], met, p, elbow=w.get("elbow"), pantograph=w.get("pantograph", False))
             mirrored = lambda v: all(abs(a[0] + b[0]) < 0.003 and abs(a[1] - b[1]) < 0.003 for a, b in ((v["pivot"], w["pivot"]), (v["tip"], w["tip"])))
             if not any(mirrored(v) for v in face["wipers"]):
                 for obj in parts:
@@ -1913,7 +1913,7 @@ BLADE = ((-0.001, 0.0), (0.001, 0.0), (0.0015, 0.005), (0.005, 0.007), (0.005, 0
 PANTOGRAPH = 0.035  # How far apart a pantograph wiper's two rods are (m): 345042 close up.
 
 
-def wiper(k, pivot, tip, blade, screens, met, p, steps=24, elbow=None):
+def wiper(k, pivot, tip, blade, screens, met, p, steps=24, elbow=None, pantograph=False):
     """A parked wiper: the boss that it turns on, an arm from that over whatever's
     in the way, bent at its `elbow` where it has one, and a blade on the glass,
     along the arm unless it's given. `met` says what's first met on the way to the front."""
@@ -1969,12 +1969,13 @@ def wiper(k, pivot, tip, blade, screens, met, p, steps=24, elbow=None):
     arm = bar("arm", [on_front_normal(q, -float(t)) for q, t in zip(way, out)], ARM, p.metal, sides=20)
     boss = bar("boss", [on_front_normal(pivot, -foot), on_front_normal(pivot, -(float(out[0]) + ARM + 0.003))], BOSS, p.metal, sides=32)
     parts = [arm, boss]
-    if elbow:
-        # A bent arm is a pantograph's: a second rod beside the first, on its own pivot, to the blade's carrier.
-        along = (Vector(elbow) - pivot).normalized()
+    if pantograph:
+        # A second rod beside the first, on its own pivot, that meets it at the blade's carrier.
+        bent_at = first if elbow else 0
+        along = ((Vector(elbow) if elbow else line[end]) - pivot).normalized()
         aside = Vector((-along.y, along.x)) * PANTOGRAPH
         aside = aside if (pivot + aside - line[end]).length > (pivot - aside - line[end]).length else -aside
-        twin = [q + aside * (1 - max(0.0, i - first) / (steps - first)) for i, q in enumerate(way)]
+        twin = [q + aside * (1 - max(0.0, i - bent_at) / (steps - bent_at)) for i, q in enumerate(way)]
         parts.append(bar("arm", [on_front_normal(q, -float(t)) for q, t in zip(twin, out)], ARM, p.metal, sides=20))
         parts.append(bar("boss", [on_front_normal(twin[0], -foot), on_front_normal(twin[0], -(float(out[0]) + ARM + 0.003))], BOSS * 0.8, p.metal, sides=32))
     return [fitted.tidied(rubber), fitted.tidied(weld(f"wiper arm{k}", parts))]

@@ -1272,7 +1272,8 @@
      "elbow": [
       0.549,
       2.209
-     ]
+     ],
+     "pantograph": true
     }
    ],
    "podPaths": [

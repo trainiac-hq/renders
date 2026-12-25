@@ -1330,14 +1330,25 @@
    },
    "wiper": {
     "pivot": [
-     0.85,
-     1.99
+     0.82,
+     1.93
     ],
     "tip": [
-     0.55,
-     2.6
+     0.7,
+     2.27
     ],
-    "mirrored": true
+    "blade": [
+     [
+      0.79,
+      2.08
+     ],
+     [
+      0.58,
+      2.51
+     ]
+    ],
+    "mirrored": true,
+    "pantograph": true
    }
   },
   "livery": {
@@ -1648,7 +1659,8 @@
   "livery.windowBandColour": "black frame round flush glazing; kept a step lighter (#24282B) than the near-black glass (#0F1414) so that the elevation check can still find each pane: with both near-black the panes merge into the band (third render)",
   "livery (2026-11-29)": "377-side-on.jpg (152 px/m along from the cab door 1.377 m to door 1 5.582 m, 145 px/m up): First class centred 3.23 m, capitals 1.38-1.67 m, a white disc with a 1 at 6.66 m, 3.08 m up, one white side with a seam at 1.2 m. 377317 (the side the render shows): the Southern leaf at about 11.2 m, 1.5 m up, 0.31 m high; a green camera housing under the cantrail line ahead of the cab door, and the cab's side pane 2.33-2.95 m up. Green: 377317 in sun (#55B987 with the white at #EBE8E1) and 377302 in cloud.",
   "cab.hung": "377317-Portsmouth-Southsea-June-2nd-2026.jpg; 476.-Class-377-377148-at-Hive-Station.jpg-; 375-308-at-Faversham-Kent-21-February-2026.jpg; 377302-Lewes-May-15th-2026.jpg; 377-side-on.jpg (the other side, for the small box and the depths). Sure to 0.05 m along and 0.03 m up (three cameras solved; the depths from where they agree)",
-  "cab.roof": "377-side-on.jpg (, the other side, 0.02 m); 377317 at Portsmouth & Southsea from above, this side; 377208-roof-5Y63-Blackfriars-to-Grove-Park-CSD (six, from straight above and side on). Sure to 0.05 m along on the 377; the others by their doors"
+  "cab.roof": "377-side-on.jpg (, the other side, 0.02 m); 377317 at Portsmouth & Southsea from above, this side; 377208-roof-5Y63-Blackfriars-to-Grove-Park-CSD (six, from straight above and side on). Sure to 0.05 m along on the 377; the others by their doors",
+  "model.face.wiper": "A pantograph wiper on each screen, two rods side by side from a pivot under the screen's foot near its middle, up and in to the blade's carrier; the blade parked on a slant towards the gangway (377302 at Lewes, near screen, ~530 px a metre across, ~465 up, on the screen's drawn edges). Sure to 4 cm"
  },
  "views": {
   "ref-419": {

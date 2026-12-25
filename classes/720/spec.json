@@ -1226,7 +1226,8 @@
      "elbow": [
       0.591,
       2.144
-     ]
+     ],
+     "pantograph": true
     }
    ],
    "shapes": [
