@@ -26,6 +26,16 @@ KEY = float(os.environ.get("TRAIN_KEY", "8800"))
 FILL = float(os.environ.get("TRAIN_FILL", "3500"))
 RIM = float(os.environ.get("TRAIN_RIM", "2000"))
 OVERHEAD = float(os.environ.get("TRAIN_OVERHEAD", "3800"))
+# What the paint and glass mirror: a photograph all round (Poly Haven's, CC0), or "studio", the drawn one. How it's
+# turned (degrees, its open side to the near side), and how bright it is just over the horizon.
+SKY = os.environ.get("TRAIN_SKY", "studio")
+if SKY not in ("studio",) and not os.path.isabs(SKY):
+    SKY = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "sky", SKY)
+SKY_TURN = float(os.environ.get("TRAIN_SKY_TURN", "90"))
+SKY_LEVEL = float(os.environ.get("TRAIN_SKY_LEVEL", "0.30"))
+# "studio": soft lamps light the train and the sky is only mirrored; "sky": the sky alone lights it, at SKY_LIGHT.
+LIGHT = os.environ.get("TRAIN_LIGHT", "studio")
+SKY_LIGHT = float(os.environ.get("TRAIN_SKY_LIGHT", "0.8"))
 
 
 def area(name, location, target, size, power, colour=(1, 1, 1)):
@@ -75,23 +85,24 @@ def lights(gear):
     nose, end = SCENE["extent"]
     mid = (nose + end) / 2
     by = exposure()
-    # The key stands by the nose, so the train is brightest there and dims as it goes away.
-    key = area("key", (nose - 13, -25, 16), (nose + 7, 0, 1.6), (20, 14), KEY * by, (1.0, 0.975, 0.94))
-    fill = area("fill", (mid, -40, 3), (mid, 0, 2), (60, 10), FILL * by, (0.94, 0.97, 1.0))
-    rim = area("rim", (mid + 10, 25, 12), (mid, 0, 2), (60, 10), RIM * by)
-    over = area("overhead", (mid, 0, 12), (mid, 0, 0), (60, 10), OVERHEAD * by)
-    low = sun("low", (-0.62, -0.76, 0.16), GEAR_LIGHT, 24)
     train = [o for o in bpy.context.scene.objects if o.type in {"MESH", "CURVE"} and not o.is_shadow_catcher]
     lit, under = collect("lit", train), collect("under", gear)
-    for light in (key, fill, rim, over):
-        light.light_linking.receiver_collection = lit
+    if LIGHT == "studio":
+        # The key stands by the nose, so the train is brightest there and dims as it goes away.
+        key = area("key", (nose - 13, -25, 16), (nose + 7, 0, 1.6), (20, 14), KEY * by, (1.0, 0.975, 0.94))
+        fill = area("fill", (mid, -40, 3), (mid, 0, 2), (60, 10), FILL * by, (0.94, 0.97, 1.0))
+        rim = area("rim", (mid + 10, 25, 12), (mid, 0, 2), (60, 10), RIM * by)
+        over = area("overhead", (mid, 0, 12), (mid, 0, 0), (60, 10), OVERHEAD * by)
+        for light in (key, fill, rim, over):
+            light.light_linking.receiver_collection = lit
+    low = sun("low", (-0.62, -0.76, 0.16), GEAR_LIGHT, 24)
     low.light_linking.receiver_collection = under
     # The floor has a sky of its own, wide and high, so the shadow gathers
     # under the train and thins out evenly, with no edge of a lamp in it.
     sky = area("floor sky", (mid, 0, 30), (mid, 0, 0), (110, 80), FLOOR_SKY)
     sky.light_linking.receiver_collection = collect("floor", [o for o in bpy.context.scene.objects if o.is_shadow_catcher])
     sky.light_linking.blocker_collection = collect("blockers", train)
-    world()
+    world(by)
 
 
 def light_up(objects):
@@ -101,7 +112,29 @@ def light_up(objects):
             bpy.data.collections["lit"].objects.link(obj)
 
 
-def world():
+def photographed(g, path, level):
+    """What's really round a station, photographed all round: the paint and the glass mirror that and nothing drawn.
+    Its open side, the track and the houses beyond it, is turned to face the train's near side. It's as bright
+    just over the horizon as SKY_LEVEL says, which is the one number that sets how much of it is mirrored."""
+    img = bpy.data.images.load(path)
+    img.colorspace_settings.name = "Linear Rec.709"
+    w, h = img.size
+    px = np.array(img.pixels[:], dtype=np.float32).reshape(h, w, 4)
+    lat = -90 + (np.arange(h) + 0.5) / h * 180
+    light = px[..., :3] @ np.array([0.2126, 0.7152, 0.0722], np.float32)
+    horizon = float(light[(lat > 2) & (lat < 10)].mean())
+    tex = g.node("ShaderNodeTexEnvironment", image=img, interpolation="Cubic")
+    turn = g.node("ShaderNodeMapping")
+    turn.inputs["Rotation"].default_value = (0, 0, math.radians(SKY_TURN))
+    g.link(g.node("ShaderNodeTexCoord").outputs["Generated"], turn.inputs["Vector"])
+    g.link(turn.outputs[0], tex.inputs["Vector"])
+    bg = g.node("ShaderNodeBackground")
+    g.link(tex.outputs["Color"], bg.inputs["Color"])
+    bg.inputs["Strength"].default_value = level / horizon
+    return bg.outputs[0]
+
+
+def world(by=1.0):
     """What lights and reflects from all round. For light, an overcast sky
     over pale ground, the same at every point of the compass, so shadows
     gather evenly. For reflections, a studio: a dark floor up to a crisp
@@ -138,6 +171,11 @@ def world():
         """0 up to a, 1 from b to c, 0 from d."""
         return g.math("MULTIPLY", g.smoothstep(value, a, b), g.math("SUBTRACT", 1.0, g.smoothstep(value, c, d)))
 
+    if LIGHT == "sky":
+        # One sky: what lights the train is what it mirrors, as bright as a photographer would expose it for its paint.
+        sky_only = photographed(g, SKY, SKY_LIGHT * by)
+        g.link(sky_only, g.node("ShaderNodeOutputWorld").inputs[0])
+        return
     ambient = background(sky([(-1.0, 0.30), (0.0, 0.55), (0.25, (0.8, 0.82, 0.85)), (1.0, 1.0)]), AMBIENT)
     # The camera looks down a little, so an upright side mirrors what's just under the level: the horizon is there.
     low = -math.sin(math.radians(VIEW["hero"]["elevation"]))
@@ -151,12 +189,15 @@ def world():
     g.link(g.node("ShaderNodeTexCoord").outputs["Generated"], toward.inputs[0])
     toward.inputs[1].default_value = Vector((-0.5, -0.5, 0.7)).normalized()
     bulb = background((1.0, 0.98, 0.95, 1), g.math("MULTIPLY", g.smoothstep(toward.outputs["Value"], math.cos(math.radians(7)), math.cos(math.radians(3.5))), SPARKLE))
-    mirrored = haze
-    for lamp in (strip, wall, bulb):
-        add = g.node("ShaderNodeAddShader")
-        g.link(mirrored, add.inputs[0])
-        g.link(lamp, add.inputs[1])
-        mirrored = add.outputs[0]
+    if SKY == "studio":
+        mirrored = haze
+        for lamp in (strip, wall, bulb):
+            add = g.node("ShaderNodeAddShader")
+            g.link(mirrored, add.inputs[0])
+            g.link(lamp, add.inputs[1])
+            mirrored = add.outputs[0]
+    else:
+        mirrored = photographed(g, SKY, SKY_LEVEL)
     pick = g.node("ShaderNodeMixShader")
     g.link(g.node("ShaderNodeLightPath").outputs["Is Glossy Ray"], pick.inputs[0])
     g.link(ambient, pick.inputs[1])

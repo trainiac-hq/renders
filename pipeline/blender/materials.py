@@ -235,17 +235,76 @@ def matte(name, colour):
     return m
 
 
+def sheets(g):
+    """How far a side stands off flat, in metres: nothing on a train is. Each sheet between two frames and two seams
+    is dished its own way and by its own amount, and leans a little, so what's mirrored wanders and jumps from one to
+    the next; over that, waves as long as an arm and ripples as long as a hand, stronger in some places than others.
+    The nose is moulded, so it has only the long waves. (From the train cards' measurements of a real side: sheets
+    lean by 2 to 4 thousandths, waves 1, ripples 0.3 to 0.5.)"""
+    pos = g.position()
+    x, z = pos["X"], pos["Z"]
+    along, up = g.math("DIVIDE", x, SHEET[0]), g.math("DIVIDE", z, SHEET[1])
+    fx, fz = g.math("FRACT", along), g.math("FRACT", up)
+    cell = g.node("ShaderNodeCombineXYZ")
+    g.link(g.math("FLOOR", along), cell.inputs[0])
+    g.link(g.math("FLOOR", up), cell.inputs[1])
+    g.set(cell.inputs[2], g.math("GREATER_THAN", pos["Y"], 0.0))
+    rnd = g.node("ShaderNodeTexWhiteNoise", noise_dimensions="3D")
+    g.link(cell.outputs[0], rnd.inputs["Vector"])
+    r = g.node("ShaderNodeSeparateColor")
+    g.link(rnd.outputs["Color"], r.inputs[0])
+    # 0 at a sheet's edges and 1 in its middle, so nothing jumps where two meet but what's mirrored.
+    dish = g.math("MULTIPLY", g.math("MULTIPLY", g.math("MULTIPLY", fx, g.math("SUBTRACT", 1.0, fx)), g.math("MULTIPLY", fz, g.math("SUBTRACT", 1.0, fz))), 16.0)
+    deep = g.math("MULTIPLY", g.math("SUBTRACT", r.outputs[0], 0.35), 2 * SHEET[2])
+    lean = g.math("MULTIPLY", g.math("MULTIPLY", g.math("SUBTRACT", r.outputs[1], 0.5), g.math("SUBTRACT", fx, 0.5)), 2 * SHEET[3] * SHEET[0])
+    h = g.math("ADD", g.math("MULTIPLY", dish, deep), g.math("MULTIPLY", lean, g.math("SINE", g.math("MULTIPLY", fx, math.pi))))
+    body_side = g.smoothstep(x, SCENE["noseLength"] - 0.3, SCENE["noseLength"] + 0.6)
+    h = g.math("MULTIPLY", h, body_side)
+    waves = g.math("MULTIPLY", g.math("SUBTRACT", g.noise(1.1, stretch=(1.8, 1.0, 1.0), detail=1.0), 0.5), SHEET[4])
+    # How rippled it is changes slowly along the train: no constant amount of random.
+    much = g.math("ADD", 0.3, g.math("MULTIPLY", g.smoothstep(g.noise(0.25, detail=0.5), 0.35, 0.7), 1.4))
+    ripples = g.math("MULTIPLY", g.math("MULTIPLY", g.math("SUBTRACT", g.noise(9.0, stretch=(1.0, 1.0, 2.2), detail=1.0), 0.5), SHEET[5]), much)
+    h = g.math("ADD", h, g.math("ADD", waves, g.math("MULTIPLY", ripples, body_side)))
+    bump = g.node("ShaderNodeBump")
+    bump.inputs["Strength"].default_value = 1.0
+    bump.inputs["Distance"].default_value = 1.0
+    g.link(h, bump.inputs["Height"])
+    return bump.outputs["Normal"]
+
+
+# A sheet's length and height, how deep it's dished and how far it leans (m, m, m, slope), and how high the long
+# waves and the ripples are (m). TRAIN_SHEETS=0 for the old ripple alone.
+SHEET = (1.25, 0.85, 0.0011, 0.003, 0.0012, 0.00006)
+SHEETS = os.environ.get("TRAIN_SHEETS", "0") == "1"
+COAT_IOR = float(os.environ.get("TRAIN_COAT_IOR", "1.65"))
+COAT_ROUGH = float(os.environ.get("TRAIN_COAT_ROUGH", "0.03"))
+# How much duller the coat is on the roof, 0 to 1.
+ROOF_DULL = float(os.environ.get("TRAIN_ROOF_DULL", "0"))
+
+
 def lacquer(g, dirt):
     """The clear coat over a train's paint: it mirrors the studio
     (studio.world), the more so at a glance, dulls where it's dirty, and
     ripples a little, as a side of welded plates does."""
     dull = g.math("MULTIPLY", dirt, 0.5)
-    ripple = g.node("ShaderNodeBump")
-    ripple.inputs["Strength"].default_value = 1.0
-    ripple.inputs["Distance"].default_value = RIPPLE
-    g.link(g.noise(0.9, stretch=(1.6, 1.0, 0.7), detail=1.5), ripple.inputs["Height"])
-    return {"Coat Weight": g.math("SUBTRACT", COAT, dull, clamp=True), "Coat Roughness": g.math("ADD", 0.03, g.math("MULTIPLY", dull, 0.4)), "Coat IOR": 1.65,
-            "Coat Normal": ripple.outputs["Normal"]}
+    if SHEETS:
+        normal = sheets(g)
+        # Never one shine all over: a little rougher here, smoother there, and finer than that too.
+        rough = g.math("MULTIPLY", COAT_ROUGH, g.math("ADD", 0.7, g.math("MULTIPLY", g.noise(1.3, detail=5, roughness=0.6), 0.6)))
+        rough = g.math("ADD", rough, g.math("MULTIPLY", g.noise(60.0, detail=3), 0.006))
+        if ROOF_DULL:
+            # A roof isn't washed or polished, and the sky it faces would make a mirror of it: its coat is worn and dull.
+            roof = g.math("MULTIPLY", g.smoothstep(g.position()["Z"], H["cantrail"] + 0.08, H["cantrail"] + 0.4), ROOF_DULL)
+            dull = g.math("ADD", dull, g.math("MULTIPLY", roof, 0.6))
+            rough = g.math("ADD", rough, g.math("MULTIPLY", roof, 0.2))
+    else:
+        ripple = g.node("ShaderNodeBump")
+        ripple.inputs["Strength"].default_value = 1.0
+        ripple.inputs["Distance"].default_value = RIPPLE
+        g.link(g.noise(0.9, stretch=(1.6, 1.0, 0.7), detail=1.5), ripple.inputs["Height"])
+        normal, rough = ripple.outputs["Normal"], COAT_ROUGH
+    return {"Coat Weight": g.math("SUBTRACT", COAT, dull, clamp=True), "Coat Roughness": g.math("ADD", rough, g.math("MULTIPLY", dull, 0.4)), "Coat IOR": COAT_IOR,
+            "Coat Normal": normal}
 
 
 def glass_shader(g, normal=None, colour=None):
