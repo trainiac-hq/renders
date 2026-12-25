@@ -2106,6 +2106,8 @@ def number(spec, p):
             curve.font = bpy.data.fonts.load(path, check_existing=True)
     curve.materials.append(p.named(f"paint:{spec['color']}") if spec.get("color") else p.white)
     obj = bpy.data.objects.new("number", curve)
+    # Stuck on as a film, it casts no shadow: standing clear of the skin as it does, a low sun would throw one.
+    obj.visible_shadow = False
     z, y = spec["at"]
     own = FEATURES["face"].get("pillar")
     if own and holds(own["outline"], [(z, y)]):

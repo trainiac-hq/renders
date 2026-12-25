@@ -540,7 +540,7 @@
      "top": 0.95,
      "in": 0.2,
      "color": "#8C8C88",
-     "what": "the cab\u2019s steps: an open pale-grey frame with two treads (0.42 and 0.75) under the cab door"
+     "what": "the cab’s steps: an open pale-grey frame with two treads (0.42 and 0.75) under the cab door"
     },
     {
      "kind": "drum",
@@ -550,7 +550,7 @@
      "top": 0.93,
      "in": 0.4,
      "color": "#5C6066",
-     "what": "a round tank\u2019s end"
+     "what": "a round tank’s end"
     },
     {
      "kind": "case",
@@ -646,6 +646,23 @@
       1.42
      ],
      "bevel": 0.02
+    },
+    {
+     "color": "metal",
+     "sides": "near",
+     "rod": [
+      [
+       0.04,
+       0.95,
+       0.15
+      ],
+      [
+       -0.05,
+       0.74,
+       0.4
+      ]
+     ],
+     "r": 0.012
     }
    ]
   },
@@ -1025,16 +1042,15 @@
     ]
    ],
    "lampStyle": "glazed",
-   "glazedTail": "red",
    "roofLamp": {
     "m": 0.0,
     "y": 3.58,
-    "r": 0.07,
+    "r": 0.075,
     "housing": [
-     0.21,
-     0.19
+     0.26,
+     0.22
     ],
-    "color": "#232427"
+    "color": "#A9ADB0"
    },
    "topLinePath": [
     [
