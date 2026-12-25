@@ -49,6 +49,8 @@ type FaceSpec = {
   lampRim?: Face['lampRim'];
   lampStyle?: Face['lampStyle'];
   glazedTail?: 'red';
+  /** Each glazed lamp behind a frosted lens of its own, all alike. */
+  glazedLens?: 'frosted';
   /** Measured lamps, right half (mirrored): kind, [m, y], radius. */
   lampUnits?: { kind: 'head' | 'tail'; m: number; y: number; r: number }[];
   tailLens?: Face['tailLens'];
@@ -148,6 +150,7 @@ export function aventraFace(f: FaceSpec): Face {
     ...(f.lampRim ? { lampRim: f.lampRim } : {}),
     ...(f.lampStyle ? { lampStyle: f.lampStyle } : {}),
     ...(f.glazedTail ? { glazedTail: f.glazedTail } : {}),
+    ...(f.glazedLens ? { glazedLens: f.glazedLens } : {}),
     ...(f.lampUnits ? { lampUnits: f.lampUnits.flatMap((l) => [{ kind: l.kind, at: pt(l.m, l.y), r: l.r }, { kind: l.kind, at: pt(-l.m, l.y), r: l.r }]) } : {}),
     ...(f.tailLens ? { tailLens: f.tailLens } : {}),
   };

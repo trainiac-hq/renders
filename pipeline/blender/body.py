@@ -1403,7 +1403,14 @@ def front_details(face, p, collection):
         raised(k, r, face, p)
     # Recesses cut back into the face (the coupler's, between the skirts).
     for k, r in enumerate(face.get("recesses") or []):
-        cutter(f"recess{k}", r["outline"], on_face, r["depth"], p.black, p.black, collection)
+        # A plain dark grey inside, untinted, as the castings and the recess's own primer are, not the paint's black.
+        cutter(f"recess{k}", r["outline"], on_face, r["depth"], p.corridor, p.corridor, collection)
+        if r["depth"] > 0.25:
+            # A recess deep enough to stand in has a rounded lip round its mouth, and a ledge along its floor.
+            rim(f"recess lip{k}", r["outline"], 0.03, 0.012, p.black)
+            z0, z1, y0, _ = bounds(r["outline"])
+            ledge = [(z0 + 0.06, y0 - 0.02), (z1 - 0.06, y0 - 0.02), (z1 - 0.06, y0 + 0.035), (z0 + 0.06, y0 + 0.035)]
+            let_in(cover(f"recess ledge{k}", spaced(ledge, 0.03), on_face, -0.02, r["depth"] * 0.8, p.black), collection)
     # Lamp clusters: a housing cut straight back into the body, for what `lamp` puts in it.
     for k in range(len(face["lamps"])):
         lamp_cut(face, k, p, collection)
@@ -1623,6 +1630,15 @@ def lamp_housing(face, k):
     return [(side * z, y) for z, y in line]
 
 
+def rim(name, outline, width, rise, material):
+    """A rounded lip standing `rise` proud of the face round an opening's mouth, `width` wide, from its edge out."""
+    turns = [math.radians(15 * a) for a in range(7)]
+    profile = [(CLEAR, -CLEAR), *((CLEAR + rise * (1 - math.cos(a)), -rise * math.sin(a)) for a in turns[1:]),
+               *((width - rise * (1 - math.cos(a)), -rise * math.sin(a)) for a in turns[:0:-1]), (width, -CLEAR)]
+    line = followed(outline, on_face)
+    return ring(name, [[square_to_face(q, t) for q in spread(line, d)] for d, t in profile], material)
+
+
 def spread(line, d):
     """A closed line on the front moved out by `d`, as far as it is over the skin and not as it's seen from ahead."""
     out = []
@@ -1716,7 +1732,11 @@ def lamp(face, k, p):
     style, housing = face.get("lampStyle") or "recessed", lamp_housing(face, k)
     for i, (kind, rim, r, back) in enumerate(lamp_plan(face, k)[1]):
         n, c, x = f"{k}{i}", rim.yz, rim.x
-        if kind == "head":
+        if style == "glazed" and face.get("glazedLens") == "frosted":
+            # Behind a frosted lens of its own, each alike when they're off: nothing inside shows through (345042).
+            disc(f"lamp lens{n}", c, r, x, x + LENS, p.diffuser)
+            body, material, x = "lamp body", p.black, x + LENS
+        elif kind == "head":
             head_lamp(n, c, r * 0.86 if style == "glazed" else r, x, p)
             body, material, x = "lamp body", p.black if style == "glazed" else lamp_materials(face, p)[0], x + r * DISH_DEPTH + DISH_THICK
         elif style == "glazed":

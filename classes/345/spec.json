@@ -1165,17 +1165,21 @@
   "nose": {
    "profile": [
     [
-     0.32,
-     0.5,
+     0.2,
+     0.44,
      1
     ],
     [
-     0.15,
-     0.59
+     0.05,
+     0.455
     ],
     [
-     0.03,
-     0.71
+     0.005,
+     0.5
+    ],
+    [
+     0.0,
+     0.56
     ],
     [
      0.0,
@@ -1362,7 +1366,6 @@
    "headlamps": "below",
    "lampRim": "black",
    "lampStyle": "glazed",
-   "glazedTail": "red",
    "lampUnits": [
     {
      "kind": "tail",
@@ -1585,7 +1588,8 @@
      "r": 0.03,
      "depth": 0.008
     }
-   ]
+   ],
+   "glazedLens": "frosted"
   },
   "livery": {
    "white": "#E8E8E8",
@@ -1778,7 +1782,9 @@
   "face.pockets.sockets": "345042, 345041: a round socket either side of the coupler's recess in the bumper, about 0.08 across, its middle 0.84 out and 0.84 up",
   "face.lampUnits": "345041 square on: two big round lamps stacked in each pod at m 0.65, the tail (its red LEDs smaller, in a round housing nearly as big as the head lamp's) at y 1.74, r 0.095; the head lamp at y 1.53, r 0.108",
   "face.screws": "345041: a screw head either side of the grille at m ±0.38, y 1.385, and one either side of the wiper tray, just out from its top corners",
-  "face.raised": "345041 and 345042: the black middle panel stands a little proud of the face, the wiper tray and the grille set in it, screws round it; its edges at m ±0.47, from just under the screen's foot (1.965) to the bumper's top (1.32); 0.46 here, so it stops short of the pods' lips"
+  "face.raised": "345041 and 345042: the black middle panel stands a little proud of the face, the wiper tray and the grille set in it, screws round it; its edges at m ±0.47, from just under the screen's foot (1.965) to the bumper's top (1.32); 0.46 here, so it stops short of the pods' lips",
+  "nose.profile.bumper": "345049 low angle (250 px a metre at the coupler, from the white strip's foot at 1.32 to the coupler's middle at 0.84): the black bumper's front stands upright down to about 0.5, then turns under in a short tight curve to its foot at 0.44. It had been a long rounded chin from 0.71 down",
+  "face.glazedLens": "345042, 345041, 345049: with the lamps off, both lenses in each pod are alike, pale grey-white frosted glass set in black; the tail's red shows only when lit"
  },
  "views": {
   "match-p042": {
