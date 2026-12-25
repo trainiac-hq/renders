@@ -187,7 +187,19 @@ def body(head_on=False):
     g.link(peel.outputs["Normal"], bump.inputs["Normal"])
     normal_out = bump.outputs["Normal"]
 
-    paint = principled(g, **{"Base Color": as_paint(g, colour), "Roughness": rough, "Specular IOR Level": 0.2, "Normal": normal_out, **lacquer(g, dirt)})
+    coat = lacquer(g, dirt)
+    if BLACK_GLASS:
+        # What's black on a nose is mostly black glass, or as glossy as glass (the train cards' crossrail.glass_black): no
+        # light comes back out of it, and it mirrors with hard edges.
+        split = g.node("ShaderNodeSeparateColor")
+        g.link(colour, split.inputs[0])
+        most = g.math("MAXIMUM", split.outputs[0], g.math("MAXIMUM", split.outputs[1], split.outputs[2]))
+        black = g.math("MULTIPLY", g.math("SUBTRACT", 1.0, g.smoothstep(most, 0.05, 0.09)), on_nose)
+        colour = g.mix(colour, (0.006, 0.006, 0.007, 1), black)
+        rough = g.mixf(rough, 0.2, black)
+        coat["Coat Weight"] = g.math("MAXIMUM", coat["Coat Weight"], black)
+        coat["Coat Roughness"] = g.mixf(coat["Coat Roughness"], 0.012, black)
+    paint = principled(g, **{"Base Color": as_paint(g, colour), "Roughness": rough, "Specular IOR Level": 0.2, "Normal": normal_out, **coat})
     if SCENE.get("steel"):
         # Where the body's colour is its steel's, there's no paint on it.
         ss = image(g, "side-steel.png", side_uv)
@@ -343,6 +355,8 @@ def glass_shader(g, normal=None, colour=None):
     return principled(g, **values)
 
 
+# Whether what's black on a nose is black glass (TRAIN_BLACK_GLASS=0 for the old satin paint).
+BLACK_GLASS = os.environ.get("TRAIN_BLACK_GLASS", "1") == "1"
 # "clear": a windscreen is thin clear glass with the cab behind it (the train cards' glass); "dark": the old opaque dark glass.
 GLASS = os.environ.get("TRAIN_GLASS", "clear")
 
