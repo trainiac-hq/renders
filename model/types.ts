@@ -226,6 +226,8 @@ export type Face = {
    * By default it's a bare chrome bowl with its bulb.
    */
   headLens?: 'frosted' | 'clear';
+  /** The cab's walls and ceiling seen through the windscreen: pale grey (#B4B4B0) unless this says otherwise. */
+  cabLining?: string;
   /**
    * Which way a cluster puts its headlamp: towards the corner (the default)
    * or the centre line; in an upright housing, on top (the default) or,
