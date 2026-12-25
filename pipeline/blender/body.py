@@ -761,13 +761,15 @@ def glazing(p, cuts):
         # A window in a door that stands in from the side stands in with it.
         inset = max((d["recess"] for d in FEATURES["doors"] if abs(centre - d["x"]) < d["w"] / 2 and d["lo"] < y < d["hi"]), default=0.0)
         framed = FEATURES["frame"] and FEATURES["framed"][k]
+        # A cab's side window in front of its door is as clear as its windscreen, so its light gets into the cab.
+        material = p.glass if materials.GLASS == "clear" and car == 0 and max(q[0] for q in pane) < cab_door_front() else p.pane
         for side in (-1, 1):
             place = on_side(side, inset)
             cut = cutter_rows if FEATURES["drawn"] else cutter
             # One on a nose's flank is let into that.
             if not inset and max(abs(on_skin(side)(q, 0.0).y - place(q, 0.0).y) for q in pane[:: max(1, len(pane) // 40)]) > 0.01:
                 place, cut = on_skin(side), cutter_grid
-            cut(f"pane{k}", pane, place, depth, p.pane, p.rubber if GASKET else p.black, cuts[car])
+            cut(f"pane{k}", pane, place, depth, material, p.rubber if GASKET else p.black, cuts[car])
             lies = place if inset else on_skin(side)
             if framed:
                 edges[k] = FEATURES["frame"]["width"] / 2
@@ -776,6 +778,11 @@ def glazing(p, cuts):
                 edges[k] = 0.011
                 gasket(f"gasket{k}", pane, lies, p.rubber, edges[k])
     window_bars(edges, frame)
+
+
+def cab_door_front():
+    """Where the front cab's door begins, or the cab's usual length where it has none."""
+    return min([d["x"] - d["w"] / 2 for d in FEATURES["doors"] if d.get("cab") and d["x"] < SCENE["extent"][0] + 6], default=SCENE["extent"][0] + 1.9)
 
 
 # How far a window's metal frame stands off the side, and the bars across it: how thick they are, and how far off it they stand at the most.
