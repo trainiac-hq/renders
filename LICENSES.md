@@ -8,7 +8,7 @@ licensed as below.
 | Code: `pipeline/`, `validate/`, `scripts/`, `model/`, `resolve.ts` | [PolyForm Noncommercial 1.0.0](LICENSE.md) |
 | Data: `classes/` (apart from `refs/` and `crops/`), `liveries/` | [CC BY-NC 4.0](LICENSE-CC-BY-NC-4.0.txt) |
 | Renders: `rendered/`, `out/`, and traini.ac/trains/ | [CC BY-NC 4.0](LICENSE-CC-BY-NC-4.0.txt) |
-| Docs: the Markdown files and `docs/` | [CC BY-NC 4.0](LICENSE-CC-BY-NC-4.0.txt) |
+| Docs: the Markdown files and `docs/` (apart from pictures listed below) | [CC BY-NC 4.0](LICENSE-CC-BY-NC-4.0.txt) |
 | Logos and wordmarks: `logos/` | Third-party, not covered (below) |
 | Reference photos: `classes/<code>/refs/` | Each photo's own licence (below) |
 | Crops of them: `classes/<code>/crops/` | The licence of the photo each was cut from |
@@ -53,6 +53,14 @@ and CC BY-SA need the attribution those files give, and CC BY-SA photos
 can't be relicensed. Others are listed by URL only. The crops in
 `classes/<code>/crops/` are cut from these photos and keep their licences
 and attribution in the same way.
+
+## Pictures in docs
+
+These are made from someone's photo and keep its licence.
+
+| Picture | Photo | Author | Licence |
+|---------|-------|--------|---------|
+| `docs/drawing-lines.jpg` | [2555_to_Elmers_End.jpg](https://commons.wikimedia.org/wiki/File:2555_to_Elmers_End.jpg), cropped, lines added, beside renders | train_photos | the picture is [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0) |
 
 ## Sources consulted
 

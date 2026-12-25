@@ -13,7 +13,7 @@
 - `bun scripts/render-all.ts --only 390-VT` renders one train, and `bun scripts/render-all.ts` renders every train that isn't rendered yet.
 - A train's name is its class and operator, like `390-VT` or `R160-NYCT`. A train whose class we don't know is `generic-<operator>`.
 - `--views hero,plate` picks the views. `hero` and `plate` are the ones the app shows, and `close`, `corner`, `side`, `face` and `top` are for checking.
-- `--threads N` or `BLENDER_THREADS` caps Blender's CPU threads, and `--track` stands the train on track.
+- `--threads N` or `BLENDER_THREADS` caps Blender's CPU threads, `--track` stands the train on track, and `--grey` renders its shape in one grey to `out/grey/`.
 - `TRAIN_SAMPLES` (64 by default) and `TRAIN_SUPERSAMPLE` (2 by default) set the quality, and `TRAIN_QUICK=1` skips the slower checks.
 - `bun scripts/publish.ts` turns `out/renders/*.png` into WebP files in `out/publish/`.
 - `bun scripts/contact-sheet.ts` puts every hero on one page in `out/contact-sheet-hero.png`.
