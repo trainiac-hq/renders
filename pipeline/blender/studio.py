@@ -849,7 +849,8 @@ def around(view):
         out = bpy.data.collections.new(f"in shade {view}")
         for o in shaded:
             out.objects.link(o)
-            out.collection_objects[o.name].light_linking.link_state = "EXCLUDE"
+        for entry in out.collection_objects:
+            entry.light_linking.link_state = "EXCLUDE"
         sun.light_linking.receiver_collection = out
     elif sun is not None:
         sun.light_linking.receiver_collection = None
