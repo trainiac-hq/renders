@@ -503,8 +503,8 @@ class Under:
         n = 0 if SCENE["features"]["sills"] or SCENE["cars"][0].get("bare") or SCENE["cars"][0].get("open") else max(1, round((b - a - 2 * reach) / 1.3))
         for k in range(n):
             x0, x1 = (a + reach + (b - a - 2 * reach) * (k + t) / n for t in (0, 1))
-            # A hair off what else may end at the same places.
-            self.behind("core", x0 + 0.0013, x1 - 0.0053, -0.6187, 0.6187, top - deep[k % len(deep)] + 0.0009, top - 0.134, self.p.frame)
+            # A hair off what else may end at the same places, and up to the floor that holds it: it had hung 13 cm under it, held by nothing.
+            self.behind("core", x0 + 0.0013, x1 - 0.0053, -0.6187, 0.6187, top - deep[k % len(deep)] + 0.0009, DECK, self.p.frame)
         return (a + reach, b - reach, HALF - 0.4) if n else None
 
     def pipes(self, a, b, y):

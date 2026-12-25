@@ -63,10 +63,27 @@ if view:
     clay.use_nodes = True
     clay.node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value = (0.3, 0.3, 0.3, 1)
     clay.node_tree.nodes["Principled BSDF"].inputs["Roughness"].default_value = 0.55
+    # Glass stays clear, or a lamp's cover would hide the hollow it closes and the lamps in it.
+    glass = bpy.data.materials.new("clear")
+    glass.use_nodes = True
+    glass.node_tree.nodes["Principled BSDF"].inputs["Transmission Weight"].default_value = 1.0
+    glass.node_tree.nodes["Principled BSDF"].inputs["Roughness"].default_value = 0.0
+
+    def see_through(m):
+        if m is None or not m.use_nodes:
+            return False
+        for n in m.node_tree.nodes:
+            if n.type == "BSDF_PRINCIPLED" and (n.inputs["Transmission Weight"].default_value > 0.5 or n.inputs["Alpha"].default_value < 0.5):
+                return True
+            if n.type in ("BSDF_GLASS", "BSDF_TRANSPARENT", "BSDF_REFRACTION"):
+                return True
+        return False
+
     for o in bpy.data.objects:
         for slot in o.material_slots:
+            clear = see_through(slot.material)
             slot.link = "OBJECT"
-            slot.material = clay
+            slot.material = glass if clear else clay
     for sort, places in marks.items():
         assembly.balls(places, name=f"marks {sort}")
     studio.ground()
