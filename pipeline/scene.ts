@@ -123,7 +123,7 @@ export type Features = {
     grilleBoss: number;
     gangwayFrame: { outline: [number, number][]; depth: number; seams: number[]; color: string | null; lower?: { to: number; color: string }; bellows?: string; rake?: number; door?: number } | null;
     /** A unit number on the front: its text, where its middle is ([z, y]), its height. */
-    number: { text: string; at: [number, number]; height: number; color?: string; both?: boolean; weight?: 'regular' | 'light' } | null;
+    number: { text: string; at: [number, number]; height: number; color?: string; both?: boolean; weight?: 'regular' | 'light' | 'bold' } | null;
     /** The lamps in each housing, fitted inside it. */
     lampUnits: LampUnit[][];
     /** Wipers as parked, pivot to tip, [z, y]. */

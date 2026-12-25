@@ -187,7 +187,19 @@ def body(head_on=False):
     g.link(peel.outputs["Normal"], bump.inputs["Normal"])
     normal_out = bump.outputs["Normal"]
 
-    paint = principled(g, **{"Base Color": colour, "Roughness": rough, "Specular IOR Level": 0.2, "Normal": normal_out, **lacquer(g, dirt)})
+    coat = lacquer(g, dirt)
+    if BLACK_GLASS:
+        # What's black on a nose is mostly black glass, or as glossy as glass (the train cards' crossrail.glass_black): no
+        # light comes back out of it, and it mirrors with hard edges.
+        split = g.node("ShaderNodeSeparateColor")
+        g.link(colour, split.inputs[0])
+        most = g.math("MAXIMUM", split.outputs[0], g.math("MAXIMUM", split.outputs[1], split.outputs[2]))
+        black = g.math("MULTIPLY", g.math("SUBTRACT", 1.0, g.smoothstep(most, 0.05, 0.09)), on_nose)
+        colour = g.mix(colour, (0.006, 0.006, 0.007, 1), black)
+        rough = g.mixf(rough, 0.2, black)
+        coat["Coat Weight"] = g.math("MAXIMUM", coat["Coat Weight"], black)
+        coat["Coat Roughness"] = g.mixf(coat["Coat Roughness"], 0.012, black)
+    paint = principled(g, **{"Base Color": as_paint(g, colour), "Roughness": rough, "Specular IOR Level": 0.2, "Normal": normal_out, **coat})
     if SCENE.get("steel"):
         # Where the body's colour is its steel's, there's no paint on it.
         ss = image(g, "side-steel.png", side_uv)
@@ -209,8 +221,34 @@ def body(head_on=False):
     g.link(glazed, s.inputs[0])
     g.link(paint.outputs[0], s.inputs[1])
     g.link(glass.outputs[0], s.inputs[2])
-    output(g, s.outputs[0])
+    out = s.outputs[0]
+    if GLASS == "clear":
+        # Its inside, which is seen through a clear windscreen, is a cab's grey lining, not paint.
+        lining = principled(g, **{"Base Color": srgb("#3A3C3E"), "Roughness": 0.8, "Specular IOR Level": 0.3})
+        inner = g.node("ShaderNodeMixShader")
+        g.link(g.node("ShaderNodeNewGeometry").outputs["Backfacing"], inner.inputs[0])
+        g.link(out, inner.inputs[1])
+        g.link(lining.outputs[0], inner.inputs[2])
+        out = inner.outputs[0]
+    output(g, out)
     return m
+
+
+# The most of the light that falls on it any paint sends back: white paint, about 70% (the train cards' measurements).
+WHITE = float(os.environ.get("TRAIN_WHITE", "0.70"))
+
+
+def as_paint(g, colour):
+    """A colour as paint can be: no channel of it sends back more than WHITE, and its hue is kept."""
+    if not WHITE:
+        return colour
+    split = g.node("ShaderNodeSeparateColor", mode="HSV")
+    g.set(split.inputs[0], colour)
+    join = g.node("ShaderNodeCombineColor", mode="HSV")
+    g.link(split.outputs[0], join.inputs[0])
+    g.link(split.outputs[1], join.inputs[1])
+    g.link(g.math("MINIMUM", split.outputs[2], WHITE), join.inputs[2])
+    return join.outputs[0]
 
 
 def paint(name, colour):
@@ -221,7 +259,7 @@ def paint(name, colour):
     base, dirt = weathered(g, colour, pos["Z"])
     rough = g.math("ADD", 0.56, g.math("MULTIPLY", g.math("SUBTRACT", g.noise(0.8, detail=2), 0.5), 0.1))
     rough = g.math("ADD", rough, g.math("MULTIPLY", dirt, 0.25), clamp=True)
-    output(g, principled(g, **{"Base Color": base, "Roughness": rough, "Specular IOR Level": 0.2, **lacquer(g, dirt)}).outputs[0])
+    output(g, principled(g, **{"Base Color": as_paint(g, base), "Roughness": rough, "Specular IOR Level": 0.2, **lacquer(g, dirt)}).outputs[0])
     return m
 
 
@@ -231,7 +269,7 @@ def matte(name, colour):
     pos = g.position()
     albedo_of(g, colour)
     base, _ = weathered(g, colour, pos["Z"])
-    output(g, principled(g, **{"Base Color": base, "Roughness": 0.75, "Specular IOR Level": 0.15}).outputs[0])
+    output(g, principled(g, **{"Base Color": as_paint(g, base), "Roughness": 0.75, "Specular IOR Level": 0.15}).outputs[0])
     return m
 
 
@@ -276,7 +314,8 @@ def sheets(g):
 # waves and the ripples are (m). TRAIN_SHEETS=0 for the old ripple alone.
 SHEET = (1.25, 0.85, 0.0011, 0.003, 0.0012, 0.00006)
 SHEETS = os.environ.get("TRAIN_SHEETS", "1") == "1"
-COAT_IOR = float(os.environ.get("TRAIN_COAT_IOR", "1.65"))
+# Under the one sky, the train cards' lacquer (kit/lacquer.py: 1.47); 1.65 made up for the studio's dim reflections.
+COAT_IOR = float(os.environ.get("TRAIN_COAT_IOR", "1.47" if os.environ.get("TRAIN_LIGHT", "sky") == "sky" else "1.65"))
 COAT_ROUGH = float(os.environ.get("TRAIN_COAT_ROUGH", "0.03"))
 # How much duller the coat is on the roof, 0 to 1.
 ROOF_DULL = float(os.environ.get("TRAIN_ROOF_DULL", "1"))
@@ -316,9 +355,64 @@ def glass_shader(g, normal=None, colour=None):
     return principled(g, **values)
 
 
+# Whether what's black on a nose is black glass (TRAIN_BLACK_GLASS=0 for the old satin paint).
+BLACK_GLASS = os.environ.get("TRAIN_BLACK_GLASS", "1") == "1"
+# "clear": a windscreen is thin clear glass with the cab behind it (the train cards' glass); "dark": the old opaque dark glass.
+GLASS = os.environ.get("TRAIN_GLASS", "clear")
+
+
+def mirrors(g, normal):
+    """How much of what's in front of it a pane mirrors. It has two faces, so it mirrors more than one face would,
+    and it's as clear from inside as from outside: Blender would take its back for the top of a block of glass, which
+    lets hardly any light through, and the cab would be dark."""
+    f = g.node("ShaderNodeFresnel")
+    g.link(g.mixf(1.52, 1 / 1.52, g.node("ShaderNodeNewGeometry").outputs["Backfacing"]), f.inputs["IOR"])
+    if normal is not None:
+        g.link(normal, f.inputs["Normal"])
+    f = f.outputs[0]
+    return g.math("DIVIDE", g.math("MULTIPLY", f, 2.0), g.math("ADD", f, 1.0), clamp=True)
+
+
+def clear_screen(name="glass", tint=(0.80, 0.86, 0.83)):
+    """A windscreen as the train cards have it: thin clear glass, a little green, that mirrors with hard edges over what's
+    behind it. It isn't quite flat, so what it mirrors swims a little, and there's a thin film of dirt on it in clouds."""
+    m, g = new_material(name)
+    through = g.node("ShaderNodeBsdfTransparent")
+    through.inputs["Color"].default_value = (*tint, 1)
+    wave = g.node("ShaderNodeBump")
+    wave.inputs["Strength"].default_value = 1.0
+    wave.inputs["Distance"].default_value = 0.0012
+    g.link(g.math("ADD", g.noise(1.0, detail=0.4), g.math("MULTIPLY", g.noise(2.6, detail=0.0), 0.14)), wave.inputs["Height"])
+    shine = g.node("ShaderNodeBsdfGlossy")
+    shine.inputs["Roughness"].default_value = 0.0
+    g.link(wave.outputs["Normal"], shine.inputs["Normal"])
+    mix = g.node("ShaderNodeMixShader")
+    g.link(mirrors(g, wave.outputs["Normal"]), mix.inputs[0])
+    g.link(through.outputs[0], mix.inputs[1])
+    g.link(shine.outputs[0], mix.inputs[2])
+    cloud = g.smoothstep(g.noise(3.2, detail=7, roughness=0.7), 0.30, 0.80)
+    film = g.node("ShaderNodeBsdfDiffuse")
+    film.inputs["Color"].default_value = srgb("#B7AE9F")
+    last = g.node("ShaderNodeMixShader")
+    g.link(g.math("MULTIPLY", g.math("ADD", 0.35, cloud), 0.03), last.inputs[0])
+    g.link(mix.outputs[0], last.inputs[1])
+    g.link(film.outputs[0], last.inputs[2])
+    output(g, last.outputs[0])
+    return m
+
+
 def glass():
+    if GLASS == "clear":
+        return clear_screen()
     m, g = new_material("glass")
     output(g, glass_shader(g).outputs[0])
+    return m
+
+
+def cab_material(name, colour, roughness):
+    """What's in a cab, seen through its windscreen: plain, as dull as a cab's things are."""
+    m, g = new_material(name)
+    output(g, principled(g, **{"Base Color": as_paint(g, srgb(colour)), "Roughness": roughness, "Specular IOR Level": 0.3}).outputs[0])
     return m
 
 
@@ -445,7 +539,8 @@ def pane():
     glazed = glass_shader(g, colour=(0.002, 0.002, 0.003, 1))
     glazed.inputs["IOR"].default_value = 1.5
     g.link(saloon(g), glazed.inputs["Emission Color"])
-    glazed.inputs["Emission Strength"].default_value = 1.0
+    # What's drawn behind it is seen from outside only: from inside the train, through a clear windscreen, it's dark.
+    g.link(g.math("SUBTRACT", 1.0, g.node("ShaderNodeNewGeometry").outputs["Backfacing"]), glazed.inputs["Emission Strength"])
     output(g, glazed.outputs[0])
     return m
 

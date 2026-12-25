@@ -951,7 +951,8 @@
     "text": "700142",
     "m": 0.0,
     "y": 1.91,
-    "height": 0.115
+    "height": 0.115,
+    "weight": "bold"
    },
    "wiper": {
     "pivot": [
@@ -1294,6 +1295,15 @@
       1.818
      ],
      "height": 0.204
+    },
+    {
+     "logo": "TL-dest",
+     "on": "front",
+     "at": [
+      0.5,
+      3.26
+     ],
+     "height": 0.15
     }
    ],
    "firstLine": [
@@ -1336,7 +1346,9 @@
   "livery (2026-11-29)": "700121 (Harpenden) and 700040 (Cambridge South): light grey body against a white cab, the roof's shoulders pale with black wells let into its top, a black dome from the orange line over the screen back about 0.8 m, the orange line along the cantrail of every car, the first-class line from 3.55 to 12.9 m (Class-700-Thameslink-Diagram.png, 83.9 px/m). Door blue from 700121 with the cab's white as the reference, and the published pastel blue.",
   "cab.hung": "700121-Harpenden-September-18th-2025.jpg. Sure to 0.2 m along, 0.05 m up (the underframe is dark in it)",
   "cab.roof": "700155 south of Balcombe from above; 707020 at London Bridge; 700121 at Harpenden. Sure to 0.1 m along, 0.03 m up",
-  "model.face.wiper": "One wiper: a short arm from a pivot just under the glass's foot, left of the middle, up to the blade, which is long and leans out, reaching near the top of the glass (700142 in the core, night3's audit photo; 247 px a metre across on the glass's foot, 227 up between it and the number). It was drawn as a short upright stick. Sure to 4 cm"
+  "model.face.wiper": "One wiper: a short arm from a pivot just under the glass's foot, left of the middle, up to the blade, which is long and leans out, reaching near the top of the glass (700142 in the core, night3's audit photo; 247 px a metre across on the glass's foot, 227 up between it and the number). It was drawn as a short upright stick. Sure to 4 cm",
+  "model.livery.branding.TL-dest (2026-12-25)": "700142 at City Thameslink (refs): an orange dot-matrix display in a dark grey box in the black band above the screen, about half the screen's width (0.87 m by 0.15 m), its middle 0.44 of the way down from the orange line to the screen (3.26 m). It reads 'Brighton', a common destination; the photo's was half drawn.",
+  "face.number.weight (2026-12-25)": "700142 at City Thameslink (refs): the figures are a heavy plain sans in black, their strokes about a sixth of their height; ours were Blender's regular face, thin beside it."
  },
  "views": {
   "match-p142": {
