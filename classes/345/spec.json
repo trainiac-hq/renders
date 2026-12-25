@@ -1504,7 +1504,8 @@
        0,
        3.515
       ]
-     ]
+     ],
+     "over": true
     }
    ],
    "wipers": [
@@ -1702,7 +1703,8 @@
   "livery.rearPurple": "dia rows 130/145: purple 22.26-23.25 m at 1.28 m, 22.50-23.49 at 1.72 m",
   "livery.branding": "XR (the Elizabeth line roundel) white on the grille, centred (345041: 25 px tall at 230 px/m, centre at the grille's middle, 1.56 m); XR-345-number: '345 042' in white on the black side skirt behind the bumper's wrap (345042, Elizabeth-Line-Class-345-EMU): figures about 0.08 m tall at 1.035 m, starting about 2.75 m back",
   "livery (2026-11-29)": "345049 (low three-quarter) and 345041 (Seven Kings, October 2025): the unit number white on the black skirt ahead of the cab door; the orange line goes on over the dark dome; hazard zigzags black on yellow at the doors' joint; cab side window a quarter circle whose foot slopes down to the rear; roof hatches all but flush.",
-  "cab.hung": "Westbourne-Park-MTR-345065-and-345038-in-the-turnback-sidings.JPG. Sure to 0.08 m along, 0.03 m up (one photograph, 30 degrees off square; what hangs in deeper may be 0.1 further back)"
+  "cab.hung": "Westbourne-Park-MTR-345065-and-345038-in-the-turnback-sidings.JPG. Sure to 0.08 m along, 0.03 m up (one photograph, 30 degrees off square; what hangs in deeper may be 0.1 further back)",
+  "face.shapes (2026-12-25)": "The orange line along the top of the screen frame was drawn but the black mask covered it, so only its ends showed (night3/close0/345-XR-close.png against 345041 and 345049, both with the line over the dark dome): it is now marked to lie over the mask."
  },
  "views": {
   "match-p042": {
