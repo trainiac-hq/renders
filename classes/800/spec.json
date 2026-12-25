@@ -1208,23 +1208,23 @@
       1.0
      ],
      [
-      0.684,
+      0.672,
       0.9
      ],
      [
-      0.678,
+      0.66,
       0.77
      ],
      [
-      0.664,
+      0.645,
       0.65
      ],
      [
-      0.644,
+      0.625,
       0.59
      ],
      [
-      0.608,
+      0.595,
       0.566
      ],
      [
@@ -1232,23 +1232,23 @@
       0.556
      ],
      [
-      0.392,
+      0.405,
       0.566
      ],
      [
-      0.356,
+      0.375,
       0.59
      ],
      [
-      0.336,
+      0.355,
       0.65
      ],
      [
-      0.322,
+      0.34,
       0.77
      ],
      [
-      0.316,
+      0.328,
       0.9
      ],
      [
@@ -9885,6 +9885,18 @@
      "color": "#55524B",
      "shaded": true,
      "what": "the platform under its canopy: its paving is the same, but the canopy keeps most of the sky off it, which these boxes can't do as they cast no shadow"
+    },
+    {
+     "box": [
+      -80,
+      160,
+      -16,
+      -14,
+      0,
+      3.4
+     ],
+     "color": "#4E4640",
+     "what": "the low buildings behind the near platform, under the canopy: what the photo's side mirrors dark, with the sky's streaks above them"
     },
     {
      "box": [
