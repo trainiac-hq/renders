@@ -648,6 +648,8 @@ export type Form = {
   setback: (readonly [number, number])[];
   /** The plan between centre line and sides: 2 is round, more is a flatter front with tighter corners. One for the whole nose, or by height as [y, squareness]: a flat face under a round dome. */
   squareness: number | (readonly [number, number])[];
+  /** How far out from the centre line a pointed plan (squareness under 2) is rounded off, as a fraction of the half-width: without it the front has a crease down its middle. */
+  centre?: number;
   /**
    * The plan drawn, where it isn't `squareness`'s curve (a front of flat
    * panels): how much of `setback` the front stands back, 0 to 1, at each
@@ -668,6 +670,8 @@ export type Form = {
    * or bonded flush with a black border, as on most built since the 1990s.
    */
   glazing?: 'gasket' | 'bonded';
+  /** Its sides are long aluminium extrusions running the car's length, not sheets on frames: what they mirror runs straight along them, with only long gentle waves. */
+  extruded?: boolean;
   /** Windows set in metal frames (aluminium, say) instead of rubber: the frame's colour and how wide it shows (metres). */
   frame?: { color: string; width: number };
   /**
@@ -800,6 +804,10 @@ export type Livery = {
   steel?: readonly string[];
   /** How rough its clear coat is, where that isn't the usual 0.03: a fleet that is washed and polished often mirrors more sharply. */
   coat?: number;
+  /** The colour of the brake dust over its running gear, where it isn't the usual grey brown: rust brown on a fleet whose discs shed it. */
+  brakeDust?: string;
+  /** How many pale spots dried rain has left on its nose, 0 to 1, as a photo shows them. */
+  spots?: number;
   bands?: Band[];
   swooshes?: Swoosh[];
   /** A dark band around the bodyside windows, whatever their height on the class. */

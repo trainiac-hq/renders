@@ -17,7 +17,7 @@ import numpy as np
 
 GROUND = 0.12
 # How much of a clear sky is cloud, 0 to 1.
-CLOUD = float(__import__("os").environ.get("CLOUD", "0.7"))
+CLOUD = float(__import__("os").environ.get("CLOUD", "0.45"))
 W, H = 2048, 1024
 
 
@@ -161,12 +161,16 @@ def tunnel():
     lum = np.full((H, W), 0.012, np.float32)
     lum[(a > 8) & (a < 62)] = 0.10  # the near platform's ceiling, bright metal panels
     lum[(a > 125) & (a < 172)] = 0.06  # the far platform's
-    # Strip lamps 16 cm wide, 2.1 m over the cab's middle, every 1.25 m out from it; the far side's lower and fewer.
+    # Lamps 2.1 m over the cab's middle, every 1.25 m out from it; the far side's lower and fewer. They're behind
+    # diffusers 30 cm wide, brightest down their middle, so paint mirrors them as soft bands, not hard lines.
+    def lamp(centre, half, peak):
+        off = np.abs(a - centre) / half
+        np.maximum(lum, np.where(off < 1, peak * (0.5 + 0.5 * np.cos(math.pi * off)), 0), out=lum)
     for d in np.arange(2.4, 14, 1.25):
-        lum[np.abs(a - math.degrees(math.atan2(2.1, d))) < math.degrees(0.08 / math.hypot(2.1, d))] = 14.0
+        lamp(math.degrees(math.atan2(2.1, d)), math.degrees(0.3 / math.hypot(2.1, d)), 7.5)
     for d in np.arange(4.0, 12, 1.4):
-        lum[np.abs(a - 180 + math.degrees(math.atan2(1.6, d))) < math.degrees(0.07 / math.hypot(1.6, d))] = 6.0
-    lum[(a < 0) & (a > -24)] = 0.30  # the near platform's tiled floor, far off
+        lamp(180 - math.degrees(math.atan2(1.6, d)), math.degrees(0.4 / math.hypot(1.6, d)), 2.1)
+    lum[(a < 0) & (a > -24)] = 0.12  # the near platform's grey floor, far off
     lum[(a <= -24) & (a > -150)] = 0.025  # its edge and the track bed
     lum[(a <= -150) | (a > 172)] = 0.04  # across the tracks, the far platform's face
     weight = np.cos(up) * (math.pi / H) * (2 * math.pi / W)

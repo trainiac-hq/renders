@@ -687,6 +687,7 @@ def build(p):
         front_fittings(view, p)
         if materials.GLASS == "clear":
             cab_inside(view)
+            cab_seen(view, shells[car])
     NOSE_AT[:] = 0.0, 0
     return shells
 
@@ -1545,6 +1546,12 @@ def near_outline(q, line, by):
     return bool((np.hypot(*(aq - ab * t[:, None]).T) < by).any())
 
 
+def spread_over(f, n=6):
+    """Places all over a triangle of a bmesh: its corners and a grid between them."""
+    a, b, c = (v.co for v in f.verts[:3])
+    return [a + (b - a) * (i / n) + (c - a) * (j / n) for i in range(n + 1) for j in range(n + 1 - i)]
+
+
 def cab_hollow(face, p, collection):
     """The cab is a room in the car, cut out of it: the car's own section all the way back from the glass to the back
     wall, CAB_WALL in from its skin, over the desk's top under the glass and over the floor behind the desk. What's cut
@@ -1610,8 +1617,11 @@ def cab_hollow(face, p, collection):
     verts = [v for ring in rings for v in ring]
     faces = [tuple(range(n))[::-1], tuple(range((len(rings) - 1) * n, len(rings) * n))]
     faces += [(k * n + i, k * n + (i + 1) % n, (k + 1) * n + (i + 1) % n, (k + 1) * n + i) for k in range(len(rings) - 1) for i in range(n)]
-    lining = materials.cab_material(f"cab lining {face['cabLining']}", face["cabLining"], 0.7)
-    kinds = [materials.cab_material("cab desk", "#2C3133", 0.6), materials.cab_material("cab floor", "#4A4C4E", 0.8), lining, materials.glass_back()]
+    lining_colour = os.environ.get("TRAIN_CAB_LINING") or face["cabLining"]
+    lining = materials.cab_material(f"cab lining {lining_colour}", lining_colour, 0.7)
+    # The desk and the back wall are pale, as in photos: through the glass they're what shows the cab is there.
+    kinds = [materials.cab_material("cab desk", "#6A6F72", 0.6), materials.cab_material("cab floor", "#3A3C3E", 0.8), lining, materials.glass_back(),
+             materials.cab_material("cab back wall", "#8E908C", 0.8)]
     clear_panes = [pane for pane in FEATURES["panes"] if max(q[0] for q in pane) < cab_door_front()]
     obj = mesh_from("cab hollow", verts, faces, kinds, [2] * len(faces), smooth=False)
     bm = bmesh.new()
@@ -1628,13 +1638,66 @@ def cab_hollow(face, p, collection):
         # near the windscreen or a clear side window, so no edge of it shows.
         elif c.x < face_x(c.y, c.z) + 2.5 * CAB_WALL and any(near_outline((c.y, c.z), line, 0.15) for line in face["screens"]):
             f.material_index = 3
+        elif f.normal.x < -0.5 and any(near_outline((q.y, q.z), line, 0.15) for q in spread_over(f) for line in face["screens"]):
+            # The room's front, however far back it is: where it faces the glass, the glass is all that's there. A flat
+            # front's is one wide cap, whose middle can be far from its corners, so it's looked at all over.
+            f.material_index = 3
         elif any(near_outline((c.x, c.z), pane, 0.15) for pane in clear_panes) and abs(f.normal.y) > 0.5:
             f.material_index = 3
+        elif c.x > desk_end + 0.5 and abs(f.normal.x) > 0.7:
+            f.material_index = 4
     bm.to_mesh(obj.data)
     bm.free()
     obj.hide_render = True
     obj.display_type = "WIRE"
     return link(obj, collection)
+
+
+def cab_seen(face, shell):
+    """Checks that the cab is what's seen through every part of each windscreen. Looking straight in, the first of the
+    car behind the glass must be the glass's back, and past that the cab's room: anything else is the skin left uncut
+    behind the glass, or the room's wall up against it, which show as ragged patches where the cab is missing."""
+    if not face.get("screens"):
+        return
+    ev = shell.evaluated_get(bpy.context.evaluated_depsgraph_get())
+    me = ev.to_mesh()
+    tree = BVHTree.FromPolygons([ev.matrix_world @ v.co for v in me.vertices], [f.vertices[:] for f in me.polygons])
+    names = [m.name if m else "" for m in me.materials]
+    kind = [names[f.material_index] if f.material_index < len(names) else "" for f in me.polygons]
+    ev.to_mesh_clear()
+    looked, wrong, first = 0, collections.Counter(), {}
+    for line in face["screens"]:
+        inner = moved(line, -0.04)
+        zs, ys = [q[0] for q in inner], [q[1] for q in inner]
+        for i in range(24):
+            for j in range(24):
+                q = (min(zs) + (max(zs) - min(zs)) * (i + 0.5) / 24, min(ys) + (max(ys) - min(ys)) * (j + 0.5) / 24)
+                if not inside_outline(q, inner):
+                    continue
+                looked += 1
+                skin_x = face_x(*q)
+                at, seen, depth = Vector((skin_x - 0.2, *q)), [], 0.0
+                for _ in range(6):
+                    hit, _n, k, _d = tree.ray_cast(at, Vector((1, 0, 0)), 4.0)
+                    if hit is None:
+                        break
+                    seen.append(kind[k])
+                    depth = hit.x - skin_x
+                    if not kind[k].startswith("glass"):
+                        break
+                    at = hit + Vector((1e-4, 0, 0))
+                last, why = (seen[-1] if seen else "nothing"), None
+                if not any(k.startswith("glass back") for k in seen):
+                    # Well back from the glass, the room's own wall or ceiling is simply what's seen of the cab.
+                    why = ("the room's wall up against the glass" if depth < 2.5 * CAB_WALL else None) if last.startswith("cab") else last
+                elif not last.startswith("cab"):
+                    why = last
+                why = "the skin left behind it" if why and why.startswith("glass") else why
+                if why:
+                    wrong[why] += 1
+                    first.setdefault(why, tuple(round(c, 2) for c in q))
+    detail = ", ".join(f"{n} at {first[w]} (across, up) shows through {w}" for w, n in wrong.most_common()) or f"the cab, at all {looked} places looked at"
+    report("cab", "the cab is what's seen through the windscreen", not wrong, detail)
 
 
 def cab_inside(face):
