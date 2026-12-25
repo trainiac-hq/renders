@@ -1009,3 +1009,8 @@ Confidence: high
 Confidence: medium (door colour reading uncertain in the photo; TfL brand purple used)
 
 - https://commons.wikimedia.org/wiki/File:345022_at_Stratford.jpg
+
+## Skies
+
+- `pipeline/sky/alte_veste_station_2k.exr`: "Alte Veste Station" by Elvis Posa, Poly Haven, CC0
+  (https://polyhaven.com/a/alte_veste_station). What the paint and glass mirror when `TRAIN_SKY` names it.
