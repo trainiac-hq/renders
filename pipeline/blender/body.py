@@ -1472,7 +1472,7 @@ def cab_plan(face):
     where it ends, how high the floor is and where the back wall is."""
     pts = [on_face(q, PANE_DEPTH) for line in face["screens"] for q in line]
     # A desk's top is well under the glass, as a driver's is, so what's outside it doesn't throw sharp shadows on it.
-    top = min(v.z for v in pts) - 0.15
+    top = min(v.z for v in pts) - 0.25
     front = max(face_x(y, z) for y in np.linspace(-(HALF - 0.2), HALF - 0.2, 13) for z in (top - 0.35, top)) + 0.06
     back = max(max(v.x for v in pts) + 1.2, front + 2.0)
     return top, front, front + 0.8, max(H["bottom"] + 0.12, top - 1.05), back
