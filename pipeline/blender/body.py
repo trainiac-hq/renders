@@ -28,7 +28,7 @@ from mathutils.kdtree import KDTree
 import cladding
 import materials
 import fitted
-from common import FEATURES, H, HALF, NOSE_AT, SCENE, SRC, half_width, leaf_width, leant, nose_x, nose_x_clamped, report, side_z
+from common import FEATURES, H, HALF, NOSE_AT, SCENE, SRC, half_width, leaf_width, leant, nose_x, nose_x_clamped, report, side_z, srgb
 from shapes import CLEAR, CORNER, bar, bent, block, carried, caster, first_x, lofted as loft, loosened, made, moved, oblong, plate, ring, shrunk, spaced, tightest, width_at, within
 from solid import evened, fit, weld
 
@@ -1510,6 +1510,12 @@ def cab_inside(face):
     box("cab seat", x - 0.25, x + 0.25, y - 0.25, y + 0.25, top - 0.45 + gap, top - 0.32, cloth, bevel=0.04)
     box("cab seat back", x + 0.25 + gap, x + 0.37, y - 0.24, y + 0.24, top - 0.45 + gap, top + 0.30, cloth, bevel=0.04)
     box("cab seat head", x + 0.27, x + 0.36, y - 0.14, y + 0.14, top + 0.30 + gap, top + 0.52, cloth, bevel=0.03)
+    # A class's own things. A fitting can't stand here: it would be cut away as inside the body.
+    for k, thing in enumerate(face.get("cabin") or []):
+        x0, x1, z0, z1, y0, y1 = thing["box"]
+        kind, colour, *strength = ["", thing["color"]] if thing["color"].startswith("#") else thing["color"].split(":")
+        shade = materials.emissive(f"cab glow{k}", srgb(colour), float(strength[0])) if kind == "glow" else materials.cab_material(f"cab thing{k}", colour, 0.8)
+        box(f"cab thing{k}", x0, x1, y0, y1, z0, z1, shade, bevel=thing.get("bevel", 0.0))
     # The back wall: the car's own cross-section there, found by looking out from its middle every 5 degrees.
     mid = (floor + H["cantrail"]) / 2
     ring = []
