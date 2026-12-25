@@ -109,12 +109,28 @@ def colour(photo, render, where):
     return {"medianDeltaE": round(float(np.median(d)), 1) if d.size else None, "pixels": int(d.size)}
 
 
-def main():
-    args = sys.argv[1:]
-    opt = lambda name, default: args[args.index(name) + 1] if name in args else default
-    code, photo, render_path, outdir = args[:4]
-    train = opt("--train", None)
-    slack = int(opt("--slack", "2"))
+def fresh_scene(code, train):
+    """The train's scene as the checkout now builds it, rebuilt when anything it's built from
+    (the class's folder, model/, pipeline/'s TypeScript) is newer than it: a scene left from
+    before a change to the windscreens would mask the old glass."""
+    workdir = os.path.join(ROOT, "out", "match", train)
+    built = os.path.join(workdir, "scene.json")
+    if os.path.exists(built):
+        when = os.path.getmtime(built)
+        sources = [os.path.join(class_dir(code), "spec.json")]
+        for folder in ("model", "pipeline", "classes"):
+            for name in os.listdir(os.path.join(ROOT, folder)):
+                if name.endswith(".ts"):
+                    sources.append(os.path.join(ROOT, folder, name))
+        if any(os.path.getmtime(f) > when for f in sources if os.path.exists(f)):
+            os.remove(built)
+    return scene_for(train, workdir)
+
+
+def prepare(code, photo, render_path, train=None):
+    """What both edgematch and crops.py need: the photo at the render's size, the render, its
+    outline and camera, the region where edges count, the screens' mask, both images' edges,
+    the face's box, and the solid paint where colour is compared."""
     rgba = Image.open(render_path).convert("RGBA")
     size = rgba.size
     render = np.asarray(rgba)[:, :, :3]
@@ -126,7 +142,7 @@ def main():
     screens = np.zeros(alpha.shape, np.uint8)
     face_box = None
     if train:
-        sc = Scene(scene_for(train, os.path.join(ROOT, "out", "match", train)))
+        sc = Scene(fresh_scene(code, train))
         face = sc.f["face"]
         for scr in face["screens"]:
             pts = on_face(sc, scr)
@@ -142,25 +158,43 @@ def main():
         x1, y1 = np.minimum(uv.max(axis=0), [size[0] - 1, size[1] - 1]).astype(int)
         face_box = (x0, y0, x1, y1)
     keep = region & (screens == 0)
-
     ep, er = canny(ph), canny(render)
-    green, pink, orange, shape = scores(ep, er, keep, slack)
     solid = cv2.erode(alpha.astype(np.uint8), np.ones((5, 5), np.uint8)) > 0
     edgy = cv2.dilate((ep | er).astype(np.uint8), np.ones((5, 5), np.uint8)) > 0
     paint = solid & (screens == 0) & ~edgy
+    return {"photo": ph, "render": render, "alpha": alpha, "cam": cam, "keep": keep, "screens": screens,
+            "ep": ep, "er": er, "face_box": face_box, "paint": paint}
+
+
+def overlay(ph, screens, marks):
+    """The photo dimmed, with each (mask, colour) drawn over it."""
+    out = (ph * 0.3).astype(np.uint8)
+    out[screens > 0] = (out[screens > 0] * 0.5).astype(np.uint8)
+    k = np.ones((2, 2), np.uint8)
+    for mask, c in marks:
+        out[cv2.dilate(mask.astype(np.uint8), k) > 0] = c
+    return out
+
+
+def main():
+    args = sys.argv[1:]
+    opt = lambda name, default: args[args.index(name) + 1] if name in args else default
+    code, photo, render_path, outdir = args[:4]
+    train = opt("--train", None)
+    slack = int(opt("--slack", "2"))
+    d = prepare(code, photo, render_path, train)
+    ph, render, face_box, keep, paint = d["photo"], d["render"], d["face_box"], d["keep"], d["paint"]
+    ep, er = d["ep"], d["er"]
+    green, pink, orange, shape = scores(ep, er, keep, slack)
     result = {"code": code, "photo": photo, "render": os.path.abspath(render_path), "slack": slack,
               "train": {"shape": shape, "colour": colour(ph, render, paint)}}
     if face_box:
         x0, y0, x1, y1 = face_box
-        box = np.zeros(alpha.shape, bool)
+        box = np.zeros(keep.shape, bool)
         box[y0:y1 + 1, x0:x1 + 1] = True
         result["face"] = {"box": [int(v) for v in face_box], "shape": scores(ep, er, keep & box, slack)[3], "colour": colour(ph, render, paint & box)}
 
-    out = (ph * 0.3).astype(np.uint8)
-    out[screens > 0] = (out[screens > 0] * 0.5).astype(np.uint8)
-    k = np.ones((2, 2), np.uint8)
-    for mask, c in ((green, GREEN), (pink, PINK), (orange, ORANGE)):
-        out[cv2.dilate(mask.astype(np.uint8), k) > 0] = c
+    out = overlay(ph, d["screens"], ((green, GREEN), (pink, PINK), (orange, ORANGE)))
     if face_box:
         cv2.rectangle(out, face_box[:2], face_box[2:], (120, 120, 120), 1)
     os.makedirs(outdir, exist_ok=True)

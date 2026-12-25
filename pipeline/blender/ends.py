@@ -344,11 +344,20 @@ def pocket_gear(p, x, y):
         line += [0.5 * (2 * p1 + (p2 - p0) * t + (2 * p0 - 5 * p1 + 4 * p2 - p3) * t * t + (3 * p1 - p0 - 3 * p2 + p3) * t**3) for t in (j / 10 for j in range(10))]
     put(tube("cable", [*line, pts[-1]], 0.018, p.rubber))
     if SCENE["gear"].get("coil"):
-        # A coiled spring across the viewer's left, from the recess's wall to the head's side, at the head's height:
-        # what holds the head straight when it's not coupled (700121, 700142).
-        a, b, r, turns = half - 0.02, 0.24, 0.042, 9
+        # A coiled spring across one side, from the recess's wall to the head's side, at the head's height: what holds
+        # the head straight when it's not coupled (on the left on 700121 and 700142, the right on 717023).
+        sign = 1 if SCENE["gear"]["coil"] == "left" else -1
+        r, turns = 0.042, 9
+        if SCENE["gear"].get("coilUpright"):
+            # From high on the recess's side wall down and in to the head's side (717023).
+            a, b = Vector((front + 0.2, sign * (half - 0.07), hi - 0.06)), Vector((front + 0.2, sign * 0.26, y - 0.05))
+        else:
+            a, b = Vector((front + 0.2, sign * (half - 0.02), y)), Vector((front + 0.2, sign * 0.24, y))
+        along = (b - a).normalized()
+        u = Vector((1, 0, 0))
+        v = along.cross(u).normalized()
         steps = turns * 16
-        helix = [Vector((front + 0.2 + r * math.cos(t * math.tau / 16), a + (b - a) * t / steps, y + r * math.sin(t * math.tau / 16))) for t in range(steps + 1)]
+        helix = [a + (b - a) * (t / steps) + u * (r * math.cos(t * math.tau / 16)) + v * (r * math.sin(t * math.tau / 16)) for t in range(steps + 1)]
         put(tube("coil", helix, 0.007, p.metal))
     # A rod from the bar behind the head back across to the recess's far wall.
     put(pin("support rod", (x - 0.06, -0.03, y - 0.02), (wall + 0.03, far + 0.05, y - 0.06), 0.018, p.under))
@@ -372,9 +381,9 @@ def typed(p, kind, x, y, back):
     # The coupler's bare metal, or its own colour where it has one.
     metal = p.named(f"matte:{colour}") if colour else p.coupler
     parts = shank(p, x, back, x - 0.14, y, 0.075)
-    head = SCENE["gear"].get("head")
-    if head:
-        parts += couplerhead.build(p, head, x - 0.385, x - 0.12, y, colour)
+    sized = SCENE["gear"].get("head")
+    if sized:
+        parts += couplerhead.build(p, sized, x - 0.385, x - 0.12, y, colour)
     elif kind == "tomlinson":
         # A pale head, its face square with rounded corners: on one side a round disc with a notch across it, on the
         # other a deep opening, nearly square, that another's disc goes into, an air port between them low down, and
@@ -428,21 +437,21 @@ def typed(p, kind, x, y, back):
         for side in (-1, 1):
             parts.append(box("coupler", x - 0.373, x - 0.369, side * 0.1 - 0.035, side * 0.1 + 0.035, y - h - 0.13, y - h - 0.05, p.named("paint:#E8C62E"), bevel=0))
             parts.append(box("coupler", x - 0.375, x - 0.371, side * 0.1 - 0.01, side * 0.1 + 0.01, y - h - 0.115, y - h - 0.065, p.black, bevel=0))
-    elif electrical and head and head.get("box"):
-        parts += couplerhead.top_box(p, head, x - 0.385, y)
-    elif electrical and SCENE["gear"].get("electricalAbove") and head:
+    elif electrical and sized and sized.get("box"):
+        parts += couplerhead.top_box(p, sized, x - 0.385, y)
+    elif electrical and SCENE["gear"].get("electricalAbove") and sized:
         # The electrical head rides over the mechanical one on a bracket, as a Desiro City's does (700121, 700142):
         # a dull grey box as wide as the face plate, a cover over its front with two warning signs and a label.
-        lo = y + head["height"] / 2 + 0.02
+        lo = y + sized["height"] / 2 + 0.02
         hi = lo + 0.13
-        case = p.named("matte:#5A5853")
+        case = p.named(f"matte:{SCENE['gear'].get('caseColour') or '#505254'}")
         parts.append(box("coupler", x - 0.3, x - 0.16, -0.06, 0.06, y + 0.1, lo + 0.01, p.under, bevel=0.006))
         parts.append(box("coupler", x - 0.355, x - 0.1, -0.21, 0.21, lo, hi, case, bevel=0.012))
         parts.append(box("coupler", x - 0.37, x - 0.35, -0.195, 0.195, lo + 0.012, hi - 0.012, case, bevel=0.005))
         for z in (-0.12, 0.12):
             parts.append(box("coupler", x - 0.3715, x - 0.368, z - 0.03, z + 0.03, (lo + hi) / 2 - 0.028, (lo + hi) / 2 + 0.028, p.named("paint:#E3B52C"), bevel=0))
         parts.append(box("coupler", x - 0.3715, x - 0.368, -0.035, 0.035, (lo + hi) / 2 - 0.015, (lo + hi) / 2 + 0.015, p.named("paint:#E6E6E2"), bevel=0))
-    elif electrical and head:
+    elif electrical and sized:
         parts += couplerhead.under_box(p, x - 0.385, y - h - 0.03)
     elif electrical:
         # The electrical head on its slide below.
