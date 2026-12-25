@@ -339,7 +339,9 @@ def sheets(g):
     lean by 2 to 4 thousandths, waves 1, ripples 0.3 to 0.5.)"""
     pos = g.position()
     x, z = pos["X"], pos["Z"]
-    along, up = g.math("DIVIDE", x, SHEET[0]), g.math("DIVIDE", z, SHEET[1])
+    # Sides of long extrusions have no sheets along them: each strip runs the car's length, and its waves are long.
+    extruded = SCENE.get("extruded")
+    along, up = g.math("DIVIDE", x, 30.0 if extruded else SHEET[0]), g.math("DIVIDE", z, SHEET[1])
     fx, fz = g.math("FRACT", along), g.math("FRACT", up)
     cell = g.node("ShaderNodeCombineXYZ")
     g.link(g.math("FLOOR", along), cell.inputs[0])
@@ -356,7 +358,7 @@ def sheets(g):
     h = g.math("ADD", g.math("MULTIPLY", dish, deep), g.math("MULTIPLY", lean, g.math("SINE", g.math("MULTIPLY", fx, math.pi))))
     body_side = g.smoothstep(x, SCENE["noseLength"] - 0.3, SCENE["noseLength"] + 0.6)
     h = g.math("MULTIPLY", h, body_side)
-    waves = g.math("MULTIPLY", g.math("SUBTRACT", g.noise(1.1, stretch=(1.8, 1.0, 1.0), detail=1.0), 0.5), SHEET[4])
+    waves = g.math("MULTIPLY", g.math("SUBTRACT", g.noise(1.1, stretch=(6.0 if extruded else 1.8, 1.0, 1.0), detail=1.0), 0.5), SHEET[4])
     # How rippled it is changes slowly along the train: no constant amount of random.
     much = g.math("ADD", 0.3, g.math("MULTIPLY", g.smoothstep(g.noise(0.25, detail=0.5), 0.35, 0.7), 1.4))
     ripples = g.math("MULTIPLY", g.math("MULTIPLY", g.math("SUBTRACT", g.noise(9.0, stretch=(1.0, 1.0, 2.2), detail=1.0), 0.5), SHEET[5]), much)
