@@ -57,6 +57,7 @@ export type SceneFile = {
   gangways: [number, number][];
   /** What shows in them, where a class says (model/types.ts `between`). */
   between: NonNullable<ClassArt['between']> | null;
+  roadSpecks?: number;
   /** How far back from the nose the hero view frames, where a class says. */
   heroReach: number | null;
   /** Coupler at the nose: the height of its centre, where the nose face is, and how far its shank runs behind it. */
@@ -629,6 +630,7 @@ export function prepare(art: ClassArt, livery: Livery, dir: string): SceneFile {
     // None between two trams, coupled cab to cab.
     gangways: behind.flatMap(([car, x0], i) => (car.cabAt === 'front' ? [] : [[all[i][1] + all[i][0].length, x0] as [number, number]])),
     between: art.between ?? null,
+    ...(art.roadSpecks !== undefined ? { roadSpecks: art.roadSpecks } : {}),
     heroReach: art.heroReach ?? null,
     closure: art.closure
       ? {
