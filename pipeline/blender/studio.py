@@ -182,7 +182,13 @@ class view_light:
                 BANK_AT[:] = bank
 
             self.undo.append(back)
-        floor = [o for o in scene.objects if o.is_shadow_catcher]
+        # A lamp can be a shadow catcher too.
+        floor = [o for o in scene.objects if o.type == "MESH" and o.is_shadow_catcher]
+        bpy.context.view_layer.update()
+        if floor and not floor[0].hide_render and scene.camera.matrix_world.translation.z < floor[0].matrix_world.translation.z:
+            # Taken from below the rails (off a viaduct), and would otherwise be looking through the floor.
+            floor[0].hide_render = True
+            self.undo.append(lambda: setattr(floor[0], "hide_render", False))
         if self.ground and floor:
             colour = next(n for n in floor[0].data.materials[0].node_tree.nodes if n.type == "BSDF_DIFFUSE").inputs["Color"]
             was, seen = tuple(colour.default_value), floor[0].visible_glossy
