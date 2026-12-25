@@ -2059,13 +2059,13 @@
      "color": "#E6E8E8"
     },
     {
-     "logo": "VT-side",
+     "logo": "VT-front",
      "on": "front",
      "at": [
-      0.5,
-      1.795
+      0.54,
+      1.75
      ],
-     "height": 0.21,
+     "height": 0.22,
      "color": "#DADCDE"
     },
     {
@@ -2149,7 +2149,8 @@
   "cab.hung catches (2026-12-25)": "390141 in sun (p111) shows the far side's skirt: its catches are dark handles in dark pockets, and only one, near the first door, is brass. Kept brass at 9.1 m, the rest dark (#2C2A27).",
   "form.front.wipers (2026-12-25)": "390141 (p111) back-projected: the first wiper turns on a pivot under the glass at 0.284 of the width, 1.995 m up, and its blade lies from about 0.45, 2.25 m to 0.725, 2.435 m, rising across the screen; the second turns at 0.70, 2.08 m and lies up the screen's side to 0.77, 2.72 m.",
   "form.front.panel (2026-12-25)": "The yellow's outer edge, back-projected from 390141 (p111): it runs up at 0.80 to 0.82 of the width from the foot (0.535 m) to the lamp pod, and past the pod's top up the mask's edge to a point at 0.84 and 2.25 m. Before it reached 0.92 of the width, so yellow showed outside the pods where the photo is blue.",
-  "nose.glazing (2026-12-25)": "The cab side window, back-projected onto the nose from 390141 (p111): a leaning teardrop from 2.22 to 2.88 m back and 2.265 to 2.935 m up, its top at the rear. Before it reached 2.06 m forward and was fuller at its foot."
+  "nose.glazing (2026-12-25)": "The cab side window, back-projected onto the nose from 390141 (p111): a leaning teardrop from 2.22 to 2.88 m back and 2.265 to 2.935 m up, its top at the rear. Before it reached 2.06 m forward and was fuller at its foot.",
+  "liveries.VT.branding front (2026-12-25)": "The mark on the nose, back-projected from 390141 (p111): the wordmark with its triangle spans 0.53 m across, from 0.375 m on the far side to 0.155 m on the near, and 1.64 to 1.86 m up, so its middle is 0.11 m to the far side of the centre line (0.54 of the width) at 1.75 m. Its triangle is as tall as the two lines of words and raised by about half of that, at their right (VT-front). Before, the side's mark was used, whose big triangle left the words a third of their size."
  },
  "views": {
   "match-p111": {
