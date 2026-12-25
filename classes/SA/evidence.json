@@ -1,0 +1,312 @@
+{
+ "class": "SA",
+ "subject": "DSB S-tog class SA (Alstom LHB and Siemens, 8 cars), in the deep red livery with the black window band repainted from 2019",
+ "refs": {
+  "n01": {
+   "file": "refs/DSB-SA-32-in-new-design-01.jpg",
+   "commons": "https://commons.wikimedia.org/wiki/File:DSB_SA_32_in_new_design_01.jpg",
+   "author": "Leif Jorgensen",
+   "licence": "CC BY-SA 4.0",
+   "date": "2019-08-22",
+   "kind": "photo",
+   "unit": "SA 8132, new livery",
+   "view": "three-quarter of the leading car, nose left, 2560x1920",
+   "light": "sun"
+  },
+  "n02": {
+   "file": "refs/DSB-SA-32-in-new-design-02.jpg",
+   "commons": "https://commons.wikimedia.org/wiki/File:DSB_SA_32_in_new_design_02.jpg",
+   "author": "Leif Jorgensen",
+   "licence": "CC BY-SA 4.0",
+   "date": "2019-08-22",
+   "kind": "photo",
+   "unit": "SC 8632, new livery",
+   "view": "side of an inner car, near square on, 2560x1920",
+   "light": "sun"
+  },
+  "n03": {
+   "file": "refs/DSB-SA-32-in-new-design-03.jpg",
+   "commons": "https://commons.wikimedia.org/wiki/File:DSB_SA_32_in_new_design_03.jpg",
+   "author": "Leif Jorgensen",
+   "licence": "CC BY-SA 4.0",
+   "date": "2019-08-22",
+   "kind": "photo",
+   "unit": "SB 9332 (with the pantograph) and SC 9632, new livery",
+   "view": "side of an inner car with the pantograph, 2560x1920",
+   "light": "sun"
+  },
+  "n04": {
+   "file": "refs/DSB-SA-32-in-new-design-04.jpg",
+   "commons": "https://commons.wikimedia.org/wiki/File:DSB_SA_32_in_new_design_04.jpg",
+   "author": "Leif Jorgensen",
+   "licence": "CC BY-SA 4.0",
+   "date": "2019-08-22",
+   "kind": "photo",
+   "unit": "SA 9132, new livery",
+   "view": "three-quarter of the leading car, nose right, 2560x1920",
+   "light": "sun"
+  },
+  "koge": {
+   "file": "refs/K-ge-station-2026-4.jpg",
+   "commons": "https://commons.wikimedia.org/wiki/File:K%C3%B8ge_station_2026_4.jpg",
+   "author": "Smiley.toerist",
+   "licence": "CC BY-SA 4.0",
+   "date": "2026-05-18",
+   "kind": "photo",
+   "unit": "two SA units, new livery",
+   "view": "two cab ends, one three-quarter",
+   "light": "sun"
+  },
+  "ishoj": {
+   "file": "refs/Ish-j-station-2026-1.jpg",
+   "commons": "https://commons.wikimedia.org/wiki/File:Ish%C3%B8j_station_2026_1.jpg",
+   "author": "Smiley.toerist",
+   "licence": "CC BY-SA 4.0",
+   "date": "2026",
+   "kind": "photo",
+   "unit": "SA on line A",
+   "view": "whole train from the platform",
+   "light": "overcast"
+  },
+  "nordhavn": {
+   "file": "refs/Copenhagen-S-Tog-Litra-SA-8150-at-Nordhavn.jpg",
+   "commons": "https://commons.wikimedia.org/wiki/File:Copenhagen_S-Tog_Litra_SA_8150_at_Nordhavn.jpg",
+   "author": "davwheat",
+   "licence": "CC BY-SA 2.0",
+   "date": "2021-08-06",
+   "kind": "photo",
+   "unit": "SA 8150, old livery",
+   "view": "near head-on, 3840x2880",
+   "light": "overcast; old livery, shape only"
+  },
+  "koebh": {
+   "file": "refs/20210902-Kobenhavn-S-tog-Hovedbanegarden-43-51452874908-.jpg",
+   "commons": "https://commons.wikimedia.org/wiki/File:20210902_Kobenhavn_S-tog_Hovedbanegarden_43_(51452874908).jpg",
+   "author": "Johan Wessman / News Oresund",
+   "licence": "CC BY 2.0",
+   "date": "2021-09-02",
+   "kind": "photo",
+   "unit": "SA, old livery",
+   "view": "side of a cab end at a platform",
+   "light": "station roof; old livery"
+  },
+  "valby": {
+   "file": "refs/20210902-S-tog-Valby-Langgade-Kobenhavn-01-1-51452877183-.jpg",
+   "commons": "https://commons.wikimedia.org/wiki/File:20210902_S-tog_Valby_Langgade_Kobenhavn_01_(1)_(51452877183).jpg",
+   "author": "Johan Wessman / News Oresund",
+   "licence": "CC BY 2.0",
+   "date": "2021-09-02",
+   "kind": "photo",
+   "unit": "SA 9143, old livery",
+   "view": "near head-on",
+   "light": "backlit; old livery, shape only"
+  },
+  "sa9186": {
+   "file": "refs/DSB-SA9186.jpg",
+   "commons": "https://commons.wikimedia.org/wiki/File:DSB_SA9186.JPG",
+   "author": "Alf van Beem",
+   "licence": "CC0",
+   "date": "2013-06-18",
+   "kind": "photo",
+   "unit": "SA 9186, old livery",
+   "view": "three-quarter of the cab end, 3840x2880",
+   "light": "sun; old livery, shape only"
+  }
+ },
+ "crops": [
+  {
+   "id": "face",
+   "ref": "n04",
+   "box": [
+    1805,
+    830,
+    2190,
+    1310
+   ],
+   "feature": "front",
+   "reading": "one dark glazed mask from the roof to below the lamps, nearly straight-sided, red pillars either side, unit number on the red below it, coupler in a dark pocket"
+  },
+  {
+   "id": "screen",
+   "ref": "n04",
+   "box": [
+    1830,
+    860,
+    2160,
+    1180
+   ],
+   "feature": "windscreen",
+   "reading": "one wide screen; above it in the same glass the line letter box, a centre lamp and the \"S\" box; one wiper pivoting at the foot"
+  },
+  {
+   "id": "lamps",
+   "ref": "n04",
+   "box": [
+    1900,
+    1140,
+    2160,
+    1230
+   ],
+   "feature": "lamps",
+   "reading": "at each lower corner of the mask a white lamp outboard of a red one, with the red DSB hexagon between"
+  },
+  {
+   "id": "cabdoor",
+   "ref": "n04",
+   "box": [
+    1610,
+    940,
+    1705,
+    1290
+   ],
+   "feature": "cab door",
+   "reading": "a narrow red door with rounded corners, a small window high up and a rain strip over it; no handrails"
+  },
+  {
+   "id": "door",
+   "ref": "n02",
+   "box": [
+    1150,
+    885,
+    1455,
+    1370
+   ],
+   "feature": "passenger door",
+   "reading": "two pale grey leaves, tall rounded windows, a pram or bicycle sign on the glass, a step below"
+  },
+  {
+   "id": "windows",
+   "ref": "n04",
+   "box": [
+    1340,
+    1015,
+    1575,
+    1185
+   ],
+   "feature": "window pair",
+   "reading": "two windows with rounded corners in a black band; the band stops at the cab door"
+  },
+  {
+   "id": "logo",
+   "ref": "n04",
+   "box": [
+    1390,
+    1170,
+    1490,
+    1250
+   ],
+   "feature": "logo",
+   "reading": "a white-ringed DSB hexagon then \"DOT\", below the window, beside the door"
+  },
+  {
+   "id": "sign",
+   "ref": "n04",
+   "box": [
+    1250,
+    950,
+    1360,
+    995
+   ],
+   "feature": "destination sign",
+   "reading": "a dark sign in a raised red housing above the door, line colour box then the destination"
+  },
+  {
+   "id": "joint",
+   "ref": "n02",
+   "box": [
+    105,
+    830,
+    290,
+    1670
+   ],
+   "feature": "articulation",
+   "reading": "black bellows the full height of the side between two cars"
+  },
+  {
+   "id": "skirt",
+   "ref": "n02",
+   "box": [
+    320,
+    1350,
+    900,
+    1650
+   ],
+   "feature": "skirt",
+   "reading": "dark grey panels to near rail height, the car number in white on the black strip above"
+  },
+  {
+   "id": "corner-door",
+   "ref": "n04",
+   "box": [
+    1600,
+    830,
+    1900,
+    1320
+   ],
+   "feature": "cab corner and first door",
+   "reading": "the cab door sits wholly behind the corner of the nose, not wrapped round it"
+  }
+ ],
+ "samples": [
+  {
+   "id": "door-grey",
+   "ref": "n02",
+   "box": [
+    1190,
+    1245,
+    1275,
+    1315
+   ],
+   "what": "the pale door, lower half, in sun",
+   "neutralIs": 214
+  },
+  {
+   "id": "body-red",
+   "ref": "n02",
+   "box": [
+    680,
+    1262,
+    1050,
+    1325
+   ],
+   "what": "red below the windows, in sun",
+   "neutral": "door-grey"
+  },
+  {
+   "id": "roof-red",
+   "ref": "n02",
+   "box": [
+    560,
+    845,
+    830,
+    875
+   ],
+   "what": "red above the windows",
+   "neutral": "door-grey"
+  },
+  {
+   "id": "band-black",
+   "ref": "n02",
+   "box": [
+    780,
+    1070,
+    810,
+    1140
+   ],
+   "what": "the pillar between two windows",
+   "neutral": "door-grey"
+  },
+  {
+   "id": "skirt-grey",
+   "ref": "n02",
+   "box": [
+    480,
+    1570,
+    600,
+    1620
+   ],
+   "what": "the skirt panel",
+   "neutral": "door-grey"
+  }
+ ]
+}

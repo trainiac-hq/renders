@@ -496,7 +496,8 @@ export function paint(art: ClassArt, form: Form, livery: Livery): Textures {
     const wrap = face ? 0.05 : 0;
     for (let j = 0; j < noseDomain.height; j++) {
       const y = noseDomain.y1 - (j + 0.5) / NOSE_PPM;
-      const edge = (nose.P(y) + nose.Q(y) + wrap - noseDomain.x0) * NOSE_PPM;
+      // A painted hollow's floor is that much further back, and is still the front.
+      const edge = (nose.P(y) + nose.Q(y) + (form.hollow?.painted ? nose.hollow(y, 0) : 0) + wrap - noseDomain.x0) * NOSE_PPM;
       for (let i = 0; i < noseDomain.width; i++) {
         const cover = Math.max(0, Math.min(1, edge - i));
         out[j * noseDomain.width + i] = Math.round(cover * 255);

@@ -19,6 +19,8 @@ DARK_GLASS, FAR_WINDOW = (0.028, 0.032, 0.038, 1), (0.045, 0.050, 0.056, 1)
 FAR_SEAT, NEAR_SEAT = (0.024, 0.027, 0.033, 1), (0.019, 0.022, 0.028, 1)
 POLES = {"yellow": (0.070, 0.054, 0.024, 1), "steel": (0.060, 0.063, 0.066, 1)}
 WARM, SKY, GLINT = (0.030, 0.021, 0.011, 1), (0.064, 0.079, 0.097, 1), (0.012, 0.015, 0.019, 1)
+# What a window mirrors where a livery asks for it (Livery.mirror).
+MIRROR_SKY, MIRROR_GROUND = (0.22, 0.28, 0.36, 1), (0.028, 0.036, 0.026, 1)
 # How much of what's inside shows.
 INSIDE = float(os.environ.get("TRAIN_INSIDE", "1.0"))
 # How brightly the head lamps shine.
@@ -239,6 +241,11 @@ def body(head_on=False):
         rough = g.mixf(rough, 0.2, black)
         coat["Coat Weight"] = g.math("MAXIMUM", coat["Coat Weight"], black)
         coat["Coat Roughness"] = g.mixf(coat["Coat Roughness"], 0.012, black)
+    if SCENE["features"].get("moulding"):
+        # A rubber moulding over the cab end (Form.moulding): no lacquer, and satin.
+        rubbery = g.math("SUBTRACT", 1.0, g.smoothstep(pos["X"], SCENE["features"]["moulding"] - 0.004, SCENE["features"]["moulding"] + 0.004))
+        coat["Coat Weight"] = g.math("MULTIPLY", coat["Coat Weight"], g.math("SUBTRACT", 1.0, rubbery))
+        rough = g.mixf(rough, 0.7, rubbery)
     colour = dust(g, colour, pos["Z"])
     paint = principled(g, **{"Base Color": as_paint(g, colour), "Roughness": rough, "Specular IOR Level": 0.2, "Normal": normal_out, **coat})
     if SCENE.get("steel"):
@@ -255,7 +262,8 @@ def body(head_on=False):
         paint = both
     # Painted-on glass, for flush glazing the model doesn't cut: on a long
     # nose's windscreen, say.
-    glass = glass_shader(g, normal_out)
+    screen_colour = SCENE["features"]["face"].get("screenColour")
+    glass = glass_shader(g, normal_out, g.mix(srgb(c["glass"]), srgb(screen_colour), screen) if screen_colour else None)
     glazed = g.math("MAXIMUM", glass_s, screen)
     albedo_of(g, g.mix(unweathered, srgb(SCENE["colours"]["glass"]), glazed))
     s = g.node("ShaderNodeMixShader")
@@ -585,7 +593,19 @@ def saloon(g):
     wander = g.math("MULTIPLY", g.noise(0.35, detail=0), 1.6)
     slant = g.math("FRACT", g.math("ADD", g.math("DIVIDE", g.math("ADD", pos.outputs["X"], g.math("MULTIPLY", pos.outputs["Z"], 0.55)), 4.3), wander))
     streak = g.math("MULTIPLY", g.smoothstep(slant, 0.30, 0.36), g.math("SUBTRACT", 1.0, g.smoothstep(slant, 0.50, 0.66)))
-    return g.mix(colour, GLINT, streak, blend="ADD")
+    colour = g.mix(colour, GLINT, streak, blend="ADD")
+    mirror = FEATURES.get("mirror")
+    return mirrored_day(g, colour, pos, up, lo, mirror) if mirror else colour
+
+
+def mirrored_day(g, colour, pos, up, lo, strength):
+    """A window's colour with the day in it: ground low down, sky above a soft, uneven skyline."""
+    skyline = g.math("ADD", up, g.math("MULTIPLY", g.math("SUBTRACT", g.noise(0.9, detail=2), 0.5), 0.5))
+    sky = g.smoothstep(skyline, 0.3, 0.85)
+    # The upper deck's windows lean back with the roof, so they take in far more of the sky.
+    upper = g.smoothstep(lo, 2.8, 3.3)
+    colour = g.mix(colour, MIRROR_GROUND, g.math("MULTIPLY", g.math("SUBTRACT", 1.0, sky), strength), blend="ADD")
+    return g.mix(colour, MIRROR_SKY, g.math("MULTIPLY", sky, g.math("MULTIPLY", g.math("ADD", 0.35, g.math("MULTIPLY", upper, 0.65)), strength)), blend="ADD")
 
 
 def pane():
@@ -596,7 +616,7 @@ def pane():
     glazed.inputs["IOR"].default_value = 1.5
     g.link(saloon(g), glazed.inputs["Emission Color"])
     # What's drawn behind it is seen from outside only: from inside the train, through a clear windscreen, it's dark.
-    g.link(g.math("SUBTRACT", 1.0, g.node("ShaderNodeNewGeometry").outputs["Backfacing"]), glazed.inputs["Emission Strength"])
+    g.link(g.math("MULTIPLY", g.math("SUBTRACT", 1.0, g.node("ShaderNodeNewGeometry").outputs["Backfacing"]), SCENE["features"].get("saloon", 1.0)), glazed.inputs["Emission Strength"])
     output(g, glazed.outputs[0])
     return m
 
@@ -836,6 +856,7 @@ class Palette:
         self.kit = plain("roof kit", srgb(c["kit"]), roughness=0.6, grime=0.0) if c.get("kit", c["roof"]) != c["roof"] else self.roof
         self.insulator = plain("insulator", srgb("#C8BBA0"), roughness=0.3)
         self.bulb = emissive("lamp", (1.0, 0.96, 0.9, 1), 6.0)
+        self._lit = {}
         self.lit = emissive("lit lamp", (1.0, 0.98, 0.94, 1), LAMPS)
         self.tail = plain("tail lamp", srgb("#5A0A0A"), roughness=0.15)
         self.cover = clear_glass("lamp glass")
@@ -911,6 +932,14 @@ class Palette:
         if name not in self._paints:
             self._paints[name] = side_lens(name, srgb(colour))
         return self._paints[name]
+
+    def lit_in(self, colour):
+        """A lit lamp, white unless the class gives its colour."""
+        if not colour:
+            return self.lit
+        if colour not in self._lit:
+            self._lit[colour] = emissive(f"lit lamp {colour}", srgb(colour), LAMPS)
+        return self._lit[colour]
 
     @property
     def front(self):

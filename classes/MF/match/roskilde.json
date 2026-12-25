@@ -1,0 +1,83 @@
+{
+ "ref": "roskilde",
+ "side": "near",
+ "points": {
+  "number": [
+   1201.3,
+   1164.9
+  ],
+  "logo": [
+   1173.3,
+   1112.6
+  ],
+  "lamp1-head": [
+   1092.5,
+   1135.4
+  ],
+  "lamp0-head": [
+   1263.0,
+   1138.5
+  ],
+  "lamp1-tail": [
+   1093.5,
+   1102.2
+  ],
+  "lamp0-tail": [
+   1263.5,
+   1103.8
+  ],
+  "screen0-bottom-far": [
+   1084.2,
+   1044.7
+  ],
+  "screen0-bottom-near": [
+   1273.4,
+   1046.2
+  ],
+  "screen0-top-far": [
+   1088.3,
+   878.8
+  ],
+  "screen0-top-near": [
+   1277.5,
+   878.8
+  ],
+  "top-lamp": [
+   1182.7,
+   900.1
+  ]
+ },
+ "holdout": [
+  "logo",
+  "lamp1-head",
+  "screen0-top-near"
+ ],
+ "modelFace": {
+  "logo": [
+   0.0,
+   1.915
+  ],
+  "number": [
+   -0.165,
+   1.615
+  ],
+  "top-lamp": [
+   0.0,
+   3.21
+  ]
+ },
+ "focalPx": 1806,
+ "readings": {
+  "number": "read off an enlarged crop",
+  "logo": "read off an enlarged crop",
+  "lamp1-head": "read off an enlarged crop",
+  "lamp0-head": "read off an enlarged crop",
+  "lamp1-tail": "read off an enlarged crop",
+  "lamp0-tail": "read off an enlarged crop",
+  "screen0-bottom-far": "read off an enlarged crop",
+  "screen0-bottom-near": "read off an enlarged crop",
+  "screen0-top-far": "read off an enlarged crop",
+  "screen0-top-near": "read off an enlarged crop",
+  "top-lamp": "read off an enlarged crop"
+ }
+}
