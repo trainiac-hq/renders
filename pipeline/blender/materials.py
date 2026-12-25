@@ -211,7 +211,10 @@ def body(head_on=False):
         split = g.node("ShaderNodeSeparateColor")
         g.link(colour, split.inputs[0])
         most = g.math("MAXIMUM", split.outputs[0], g.math("MAXIMUM", split.outputs[1], split.outputs[2]))
-        black = g.math("MULTIPLY", g.math("SUBTRACT", 1.0, g.smoothstep(most, 0.05, 0.09)), on_nose)
+        least = g.math("MINIMUM", split.outputs[0], g.math("MINIMUM", split.outputs[1], split.outputs[2]))
+        # Black is dark and grey: a dark green or a navy is paint, however dark.
+        grey = g.math("SUBTRACT", 1.0, g.smoothstep(g.math("DIVIDE", g.math("SUBTRACT", most, least), g.math("MAXIMUM", most, 0.001)), 0.25, 0.45))
+        black = g.math("MULTIPLY", g.math("MULTIPLY", g.math("SUBTRACT", 1.0, g.smoothstep(most, 0.03, 0.06)), grey), on_nose)
         colour = g.mix(colour, (0.006, 0.006, 0.007, 1), black)
         rough = g.mixf(rough, 0.2, black)
         coat["Coat Weight"] = g.math("MAXIMUM", coat["Coat Weight"], black)
