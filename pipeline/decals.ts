@@ -291,10 +291,13 @@ export function decals(art: ClassArt, form: Form, paints: Livery): Decals | null
   // Grilles: perforated metal in a black frame, each inside the dark panel that holds it.
   for (const g of front.grilles ?? []) {
     const grille = fitting(g, a.fromFront, RADIUS.fitting, 'grille');
-    const frame = offset(grille, 0.012);
-    const parent = darks.find((d) => inside(d, centroid(grille)));
-    if (!parent) throw new Error('grille: not inside any dark panel');
-    contain(frame, parent, MARGIN.grille, 'grille');
+    const inPaint = front.grillesInPaint;
+    const frame = offset(grille, inPaint ?? 0.012);
+    if (inPaint === undefined) {
+      const parent = darks.find((d) => inside(d, centroid(grille)));
+      if (!parent) throw new Error('grille: not inside any dark panel');
+      contain(frame, parent, MARGIN.grille, 'grille');
+    }
     addBand(frame, grille, ORDER.grille, 'black');
     const holes = front.grilleHoles;
     addFill(grille, ORDER.grille, holes ? `grille:${holes.pitch}:${colourOf(paints, holes.bars)}` : 'grille');
