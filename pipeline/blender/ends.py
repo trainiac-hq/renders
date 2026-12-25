@@ -322,18 +322,19 @@ def pocket_gear(p, x, y):
             pin("air cock", (front + 0.085, side, tall + 0.03), (front + 0.085, side - 0.1, tall + 0.09), 0.009, p.under),
             pin("air cock", (front + 0.06, side, tall), (front + 0.11, side, tall), 0.026, p.under)]
     put(weld("air cock", cock))
-    # The brackets hung from the recess's roof that the pipes are held by.
+    # The brackets hung from the recess's roof that the pipes are held by. They only meet the roof: going up into it,
+    # they'd come out through a face that leans back over the recess, as the 700's yellow does.
     # Over a coupler whose electrical head rides on top, there's no room for what would hang over the middle.
     above = SCENE["gear"].get("electricalAbove")
     for k, z in enumerate((side - 0.12, 0.06, -0.3)):
         if above and abs(z) < 0.26:
             continue
-        put(box(f"pipe bracket{k}", wall - 0.25 + 0.08 * k, wall - 0.21 + 0.08 * k, z - 0.04, z + 0.04, hi - 0.16, hi + 0.04, p.metal, bevel=0.004), small=True)
+        put(box(f"pipe bracket{k}", wall - 0.25 + 0.08 * k, wall - 0.21 + 0.08 * k, z - 0.04, z + 0.04, hi - 0.16, hi + 0.002, p.metal, bevel=0.004), small=True)
     # A cable in a loop on the viewer's right, near the front where it shows: down from the roof, round the
     # recess's corner and along its floor to the head's side.
     far = -(half - 0.12)
     mid = (hi + lo) / 2
-    pts = [Vector((front + 0.24, far + 0.2, hi + 0.04)), Vector((front + 0.2, far + 0.05, hi - 0.1)), Vector((front + 0.17, far, mid)),
+    pts = [Vector((front + 0.24, far + 0.2, hi - 0.01)), Vector((front + 0.2, far + 0.05, hi - 0.1)), Vector((front + 0.17, far, mid)),
            Vector((front + 0.17, far + 0.06, lo + 0.1)), Vector((front + 0.17, far + 0.22, lo + 0.07)), Vector((front + 0.15, -0.3, y - 0.1)), Vector((front + 0.12, -0.19, y - 0.06))]
     line = []
     for k in range(len(pts) - 1):
@@ -349,7 +350,7 @@ def pocket_gear(p, x, y):
     for k, z in enumerate((0.22, -0.05)):
         if above:
             continue
-        put(box(f"roof plate{k}", front + 0.1, front + 0.14, z - 0.05, z + 0.05, hi - 0.17, hi + 0.04, p.metal, bevel=0.004), small=True)
+        put(box(f"roof plate{k}", front + 0.1, front + 0.14, z - 0.05, z + 0.05, hi - 0.17, hi + 0.002, p.metal, bevel=0.004), small=True)
 
 
 def typed(p, kind, x, y, back):
