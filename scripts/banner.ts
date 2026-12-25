@@ -13,8 +13,9 @@ import { join, resolve } from 'node:path';
 import { combinations } from '../resolve';
 import { prepareIsolated } from '../pipeline/isolated';
 
-// Left to right. Picked so that each railway is there and no two look alike, from those whose renders look best.
-const TRAINS = ['43-GW', '345-XR', 'R211-NYCT', '390-VT', '710-LO', 'KISS-CT', '395-SE', '1973-LT', '800-GW', 'M8-MNR', '802-TP', '700-TL', '800-GR', '195-NT'];
+// Left to right. Picked so that each railway is there and no two look alike, from those whose renders look best. The
+// first is seen nearly end on, so its side mirrors the sky: a silver one looks right there.
+const TRAINS = ['M8-MNR', '345-XR', '43-GW', 'R211-NYCT', '390-VT', '710-LO', 'KISS-CT', '395-SE', '1973-LT', '800-GW', '802-TP', '700-TL', '800-GR', '195-NT'];
 
 const BLENDER = process.env.BLENDER ?? '/Applications/Blender.app/Contents/MacOS/Blender';
 
