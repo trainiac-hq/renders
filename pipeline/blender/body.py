@@ -1668,7 +1668,8 @@ def roof_lamp(k, l, p):
         from forms import bar as flat_bar  # forms is built on this module
 
         # An oblong lens, upright, its face a little proud of the housing's.
-        lens = flat_bar(f"roof lamp lens{k}", centre(nose + 0.006), centre(nose - 0.003), lens_h, lens_w, p.led, bevel=0.004)
+        # Its lens is an LED cluster's, or frosted glass over the lamp (`glass`, a material's name: "lens").
+        lens = flat_bar(f"roof lamp lens{k}", centre(nose + 0.006), centre(nose - 0.003), lens_h, lens_w, p.named(l["glass"]) if l.get("glass") else p.led, bevel=0.004)
     else:
         lens = bar(f"roof lamp lens{k}", [centre(nose + 0.006), centre(nose - 0.004)], r, p.led, sides=40, domed=True)
     obj = weld(f"roof lamp{k}", [body, lens])
