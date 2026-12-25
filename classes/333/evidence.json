@@ -1,0 +1,26 @@
+{
+ "refs": {
+  "p008": {
+   "file": "refs/333008-Kirkstall-Forge-September-25th-2022.jpg",
+   "commons": "https://commons.wikimedia.org/wiki/File:333008,_Kirkstall_Forge,_September_25th_2022.jpg",
+   "author": "Southsea_Matt",
+   "licence": "CC BY-SA 4.0",
+   "date": "2022-09-25",
+   "kind": "photo",
+   "unit": "333008",
+   "view": "front, a little to the near side, bodyside to the right",
+   "light": "overcast"
+  },
+  "p014": {
+   "file": "refs/333014-Leeds-December-14th-2024.jpg",
+   "commons": "https://commons.wikimedia.org/wiki/File:333014,_Leeds,_December_14th_2024.jpg",
+   "author": "Southsea_Matt",
+   "licence": "CC BY-SA 4.0",
+   "date": "2024-12-14",
+   "kind": "photo",
+   "unit": "333014",
+   "view": "three-quarter front, nose left, bodyside to the right",
+   "light": "overcast"
+  }
+ }
+}
