@@ -869,6 +869,39 @@ def run_off(cam, data, pts, w, h):
     data.shift_y += (y - middle) / w
 
 
+def around(view):
+    """What stood round the train in a matched photo, as a view gives it (`around`: boxes [x0, x1, y0, y1, z0, z1] in a
+    colour): a platform, its canopy, the wall behind. The photo shows them, so they aren't drawn in the render, but they're
+    there for the train to mirror and be shaded by, in the same light as it. Returns them, to be taken away after."""
+    made = []
+    sun = bpy.data.objects.get("sun")
+    if sun is not None:
+        # Where the sun was when the photo was taken, [degrees round from +X towards +Y, degrees up], or SUN_AT and SUN_UP.
+        at, up = (math.radians(v) for v in VIEW.get(view, {}).get("sun") or (SUN_AT, SUN_UP))
+        sun.rotation_quaternion = (-Vector((math.cos(up) * math.cos(at), math.cos(up) * math.sin(at), math.sin(up)))).to_track_quat("-Z", "Y")
+    for k, part in enumerate(VIEW.get(view, {}).get("around") or []):
+        x0, x1, y0, y1, z0, z1 = part["box"]
+        m, g = new_material(f"around{k}")
+        output(g, principled(g, **{"Base Color": srgb(part["color"]), "Roughness": part.get("roughness", 0.85)}).outputs[0])
+        obj = box(f"around{k}", x0, x1, y0, y1, z0, z1, m, bevel=0.0)
+        # They cast no shadow: the floor, which keeps the train's shadow to lay over the photo, would keep theirs too.
+        obj.visible_camera = obj.visible_shadow = False
+        made.append(obj)
+    # So what lies in the shadow of something over it in the photo (a platform under its canopy, `shaded`) is kept out
+    # of the sun's light, as that would do; the sky still lights it.
+    shaded = [o for o, part in zip(made, VIEW.get(view, {}).get("around") or []) if part.get("shaded")]
+    if sun is not None and shaded:
+        out = bpy.data.collections.new(f"in shade {view}")
+        for o in shaded:
+            out.objects.link(o)
+        for entry in out.collection_objects:
+            entry.light_linking.link_state = "EXCLUDE"
+        sun.light_linking.receiver_collection = out
+    elif sun is not None:
+        sun.light_linking.receiver_collection = None
+    return made
+
+
 def camera(view):
     if view == "elevation":
         return elevation_camera()
