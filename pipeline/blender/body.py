@@ -26,8 +26,8 @@ from mathutils.interpolate import poly_3d_calc
 from mathutils.kdtree import KDTree
 
 import cladding
-import materials
 import fitted
+import materials
 from common import FEATURES, H, HALF, NOSE_AT, SCENE, SRC, half_width, leaf_width, leant, nose_x, nose_x_clamped, report, side_z
 from shapes import CLEAR, CORNER, bar, bent, block, carried, caster, first_x, lofted as loft, loosened, made, moved, oblong, plate, ring, shrunk, spaced, tightest, width_at, within
 from solid import evened, fit, weld
@@ -1408,10 +1408,12 @@ def front_details(face, p, collection):
 
     # Windscreens and the gangway door's window, set in gaskets, with wipers.
     round_it = face.get("bowed") or any(bowed(q, on_face) for q in face["screens"])
+    rough = face["screenRoughness"]
+    pane = materials.glass("windscreen", rough) if rough else p.glass
     for k, screen in enumerate(face["screens"]):
         place, cuts = target(screen)
         cut = cutter_grid if round_it and place is on_face else cutter
-        cut(f"screen{k}", screen, place, PANE_DEPTH, p.glass, p.rubber if GASKET else p.black, cuts)
+        cut(f"screen{k}", screen, place, PANE_DEPTH, pane, p.rubber if GASKET else p.black, cuts)
         if GASKET:
             lone(gasket(f"screen gasket{k}", screen, place, p.rubber, radius=0.013), screen, face["screens"])
     for k, g in enumerate(face.get("grooves") or []):
@@ -1460,11 +1462,19 @@ def front_details(face, p, collection):
     for k, b in enumerate(face.get("blocks") or []):
         line, n = spaced(b["outline"], 0.02), b.get("ribs") or 0
         front, (z0, z1, y0, y1) = min(face_x(*q) for q in line), bounds(line)
-        pieces = [carried("block", [[(x, *q) for q in line] for x in (front - b["depth"], front + 0.15)], p.black, 0.012)]
+        # `follow`: every point of the outline stands the same depth off the face behind it, so the block wraps round the corner.
+        foot = (lambda q: face_x(*q)) if b.get("follow") else (lambda q: front)
+        paint = p.named(f"matte:{b['color']}") if b.get("color") else p.black
+
+        def slab(name, outline, ahead, behind, bevel):
+            return carried(name, [[(foot(q) + d, *q) for q in outline] for d in (ahead, behind)], paint, bevel)
+
+        pieces = [slab("block", line, -b["depth"], 0.15, 0.012)]
         for i in range(n):
             # Each rib a bar across the block's front, a little proud of it.
             y, high = y0 + (y1 - y0) * (i + 0.5) / n, (y1 - y0) / n * 0.28
-            pieces.append(block("rib", front - b["depth"] - 0.018, front - b["depth"] + 0.02, z0 + 0.012, z1 - 0.012, y - high, y + high, p.black, 0.006))
+            rib = spaced([(z0 + 0.012, y - high), (z1 - 0.012, y - high), (z1 - 0.012, y + high), (z0 + 0.012, y + high)], 0.02)
+            pieces.append(slab("rib", rib, -b["depth"] - 0.018, -b["depth"] + 0.02, 0.006))
         obj = weld(f"block{k}", pieces)
         fitted.divided(obj.data, 0.0).set_sharp_from_angle(angle=CORNER)
         let_in(obj, collection)
@@ -1663,7 +1673,7 @@ def front_fittings(face, p):
     if face["wipers"]:
         met = caster(lambda o: abs(first_x(o) - NOSE_AT[0]) < 3)
         for k, w in enumerate(face["wipers"]):
-            parts = wiper(k, w["pivot"], w["tip"], w.get("blade"), face["screens"], met, p, elbow=w.get("elbow"), pantograph=w.get("pantograph", False), washer=w.get("washer"))
+            parts = wiper(k, w["pivot"], w["tip"], w.get("blade"), face["screens"], met, p, elbow=w.get("elbow"), pantograph=w.get("pantograph", False), heavy=w.get("heavy", 1.0), washer=w.get("washer"))
             mirrored = lambda v: all(abs(a[0] + b[0]) < 0.003 and abs(a[1] - b[1]) < 0.003 for a, b in ((v["pivot"], w["pivot"]), (v["tip"], w["tip"])))
             if not any(mirrored(v) for v in face["wipers"]):
                 for obj in parts:
@@ -1899,7 +1909,7 @@ def lamp(face, k, p):
             body, material, x = "led ring", p.chrome, board + 0.004
         else:
             # A round LED cluster or a small white marker, unlit, or a tail lamp's lens.
-            front = p.led if style == "flush" or kind == "marker" else p.diffuser if face.get("tailLens") == "clear" else p.tail
+            front = p.led_red if kind == "tail" and face.get("tailLens") == "led" else p.led if style == "flush" or kind == "marker" else p.diffuser if face.get("tailLens") == "clear" else p.tail
             disc(f"{'led cluster' if front is p.led else 'tail lamp'}{n}", c, r, x, x + LENS, front)
             body, material, x = "lamp body", lamp_materials(face, p)[0], x + LENS
         disc(f"{body}{n}", c, r, x + CLEAR, back - CLEAR, material)
@@ -1929,9 +1939,13 @@ def head_lamp(n, c, r, rim, p, frosted=False):
         # Off, as most photos have them: the bulb is only a pale thing at the middle of the chrome.
         disc(f"bulb{n}", c, r * BEAM, max(rim, seat - 0.003), seat, p.led)
         return
-    disc(f"beam{n}", c, r * BEAM, max(rim, seat - 0.003), seat, p.lit)
+    dim = SCENE["features"]["face"]["lampDim"]
+    disc(f"beam{n}", c, r * BEAM, max(rim, seat - 0.003), seat, p.lit_low if dim else p.lit_in(SCENE["features"]["face"].get("lampColour")))
+    if dim:
+        return
     glass, inside = on_front_normal(c, 0.0), on_front_normal(c, 0.05)
-    HEADS.append((Vector((rim, *c)), glass, (glass - inside).normalized(), r))
+    # The glow is drawn in lamp radii (studio.glows), so a dimmer lamp is given a smaller one.
+    HEADS.append((Vector((rim, *c)), glass, (glass - inside).normalized(), r * SCENE["features"]["face"]["lampGlow"]))
 
 
 def lathe(name, c, profile, materials, which=None, segments=48):
@@ -2263,10 +2277,12 @@ WASHER = (0.17, 0.03, 0.022)
 PANTOGRAPH = 0.035  # How far apart a pantograph wiper's two rods are (m): 345042 close up.
 
 
-def wiper(k, pivot, tip, blade, screens, met, p, steps=24, elbow=None, pantograph=False, washer=None):
+def wiper(k, pivot, tip, blade, screens, met, p, steps=24, elbow=None, pantograph=False, heavy=1.0, washer=None):
     """A parked wiper: the boss that it turns on, an arm from that over whatever's
     in the way, bent at its `elbow` where it has one, and a blade on the glass,
     along the arm unless it's given. `met` says what's first met on the way to the front."""
+    arm_r, boss_r, boss_high = ARM * heavy, BOSS * heavy, BOSS_HIGH * heavy
+    section = [(a * heavy, b * heavy) for a, b in BLADE]
     pivot, tip = Vector(pivot), Vector(tip)
     lo, hi = (Vector(q) for q in blade) if blade else (pivot.lerp(tip, 0.12 / (tip - pivot).length), tip)
 
@@ -2301,7 +2317,7 @@ def wiper(k, pivot, tip, blade, screens, met, p, steps=24, elbow=None, pantograp
             taut.append(max(range(i + 1, steps + 1), key=lambda j: ((glass[j] - glass[i]) / (j - i), j)))
         glass = [float(g) for g in np.interp(range(steps + 1), taut, [glass[i] for i in taut])]
     line, glass = line[a : b + 1], [g + CLEAR for g in glass[a : b + 1]]
-    rubber = swept(f"wiper blade{k}", [on_front_normal(q, -g) for q, g in zip(line, glass)], [on_front_normal(q, -1) - on_front_normal(q, 0) for q in line], BLADE, p.rubber)
+    rubber = swept(f"wiper blade{k}", [on_front_normal(q, -g) for q, g in zip(line, glass)], [on_front_normal(q, -1) - on_front_normal(q, 0) for q in line], section, p.rubber)
 
     # The arm, to the blade's middle, or where it's given.
     end = min(range(len(line)), key=lambda i: (line[i] - (tip if blade else line[len(line) // 2])).length)
@@ -2316,18 +2332,18 @@ def wiper(k, pivot, tip, blade, screens, met, p, steps=24, elbow=None, pantograp
     highest = []
     for q in way:
         near = min(range(len(line)), key=lambda i: (line[i] - q).length)
-        on = glass[near] + BLADE[4][1] if (line[near] - q).length < 0.02 else -1.0
-        highest.append(max(over(q, ARM + 0.002), on) + ARM + 0.001)
-    foot = over(pivot, BOSS) + CLEAR
-    highest[0] = max(highest[0], foot + BOSS_HIGH)
+        on = glass[near] + section[4][1] if (line[near] - q).length < 0.02 else -1.0
+        highest.append(max(over(q, arm_r + 0.002), on) + arm_r + 0.001)
+    foot = over(pivot, boss_r) + CLEAR
+    highest[0] = max(highest[0], foot + boss_high)
     # Straight from the top of one thing to the top of the next.
     taut = [0]
     while taut[-1] < steps:
         i = taut[-1]
         taut.append(max(range(i + 1, steps + 1), key=lambda j: ((highest[j] - highest[i]) / (j - i), j)))
     out = np.interp(range(steps + 1), taut, [highest[i] for i in taut])
-    arm = bar("arm", [on_front_normal(q, -float(t)) for q, t in zip(way, out)], ARM, p.metal, sides=20)
-    boss = bar("boss", [on_front_normal(pivot, -foot), on_front_normal(pivot, -(float(out[0]) + ARM + 0.003))], BOSS, p.metal, sides=32)
+    arm = bar("arm", [on_front_normal(q, -float(t)) for q, t in zip(way, out)], arm_r, p.metal, sides=20)
+    boss = bar("boss", [on_front_normal(pivot, -foot), on_front_normal(pivot, -(float(out[0]) + arm_r + 0.003))], boss_r, p.metal, sides=32)
     parts = [arm, boss]
     if pantograph:
         # A second rod beside the first, on its own pivot, that meets it at the blade's carrier.
@@ -2336,14 +2352,14 @@ def wiper(k, pivot, tip, blade, screens, met, p, steps=24, elbow=None, pantograp
         aside = Vector((-along.y, along.x)) * PANTOGRAPH
         aside = aside if (pivot + aside - line[end]).length > (pivot - aside - line[end]).length else -aside
         twin = [q + aside * (1 - max(0.0, i - bent_at) / (steps - bent_at)) for i, q in enumerate(way)]
-        parts.append(bar("arm", [on_front_normal(q, -float(t)) for q, t in zip(twin, out)], ARM, p.metal, sides=20))
-        parts.append(bar("boss", [on_front_normal(twin[0], -foot), on_front_normal(twin[0], -(float(out[0]) + ARM + 0.003))], BOSS * 0.8, p.metal, sides=32))
+        parts.append(bar("arm", [on_front_normal(q, -float(t)) for q, t in zip(twin, out)], arm_r, p.metal, sides=20))
+        parts.append(bar("boss", [on_front_normal(twin[0], -foot), on_front_normal(twin[0], -(float(out[0]) + arm_r + 0.003))], boss_r * 0.8, p.metal, sides=32))
     if washer is not None:
         # The washer's box on the blade's carrier, `washer` of the way along it: WASHER long, standing on the blade.
         i = round(washer * (len(line) - 1))
         reach = max(1, round(WASHER[0] / 2 / ((line[-1] - line[0]).length / max(1, len(line) - 1))))
         span = range(max(0, i - reach), min(len(line), i + reach + 1))
-        top = max(glass[j] for j in span) + BLADE[4][1]
+        top = max(glass[j] for j in span) + section[4][1]
         box = ((-WASHER[1] / 2, 0.0), (WASHER[1] / 2, 0.0), (WASHER[1] / 2, WASHER[2]), (-WASHER[1] / 2, WASHER[2]))
         parts.append(swept("washer", [on_front_normal(line[j], -top) for j in span], [on_front_normal(line[j], -1) - on_front_normal(line[j], 0) for j in span], box, p.black))
     return [fitted.tidied(rubber), fitted.tidied(weld(f"wiper arm{k}", parts))]
@@ -2371,6 +2387,7 @@ def swept(name, path, ups, section, material):
 COUPLER_TYPES = {
     "dellner": (0.3, True),
     "scharfenberg": (0.34, True),
+    "gf": (0.34, False),
     "bsi": (0.32, True),
     "tightlock": (0.28, False),
     "wedgelock": (0.56, False),
