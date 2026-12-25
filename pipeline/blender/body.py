@@ -1425,14 +1425,15 @@ def front_details(face, p, collection):
         raised(k, r, face, p)
     for k, t in enumerate(face.get("trims") or []):
         # A strip of bright metal laid on the skin, following it.
-        cover(f"trim{k}", spaced(t["outline"], 0.03), on_face, -t["proud"], -CLEAR, p.steel_bright)
+        # Let in, so it stands its own height proud wherever the skin there isn't quite the face's surface.
+        let_in(cover(f"trim{k}", spaced(t["outline"], 0.03), on_face, -t["proud"], 0.006, p.steel_bright), collection)
     # Recesses cut back into the face (the coupler's, between the skirts).
     for k, r in enumerate(face.get("recesses") or []):
         # A plain dark grey inside, untinted, as the castings and the recess's own primer are, not the paint's black.
         cutter(f"recess{k}", r["outline"], on_face, r["depth"], p.cave, p.cave, collection)
         if r["depth"] > 0.25:
             # A recess deep enough to stand in has a rounded lip round its mouth.
-            rim(f"recess lip{k}", r["outline"], 0.03, 0.012, p.black)
+            rim(f"recess lip{k}", r["outline"], 0.016, 0.006, p.black)
     # Lamp clusters: a housing cut straight back into the body, for what `lamp` puts in it.
     for k in range(len(face["lamps"])):
         lamp_cut(face, k, p, collection)
@@ -1864,12 +1865,12 @@ def lamp(face, k, p):
     glass = p.lamp_glass if style == "glazed" else p.cover
     cover(f"lamp cover{k}", moved(housing, -GLASS_EDGE), into_lamp(face, k), GLASS_IN, GLASS_IN + GLASS_THICK, glass, p.unseen)
     if style == "glazed":
-        # A thin raised lip of the body's colour round it.
+        # A thin raised lip round it, of the body's colour, or black where its rim is (it's in a black mask).
         turns = [math.radians(15 * a) for a in range(7)]
         profile = [(CLEAR, -CLEAR), *((CLEAR + LIP_RISE * (1 - math.cos(a)), -LIP_RISE * math.sin(a)) for a in turns[1:]),
                    *((LIP_WIDTH - LIP_RISE * (1 - math.cos(a)), -LIP_RISE * math.sin(a)) for a in turns[:0:-1]), (LIP_WIDTH, -CLEAR)]
         line = followed(housing, on_face)
-        ring(f"lamp surround{k}", [[square_to_face(q, t) for q in spread(line, d)] for d, t in profile], p.body)
+        ring(f"lamp surround{k}", [[square_to_face(q, t) for q in spread(line, d)] for d, t in profile], p.black if face.get("lampRim") == "black" else p.body)
 
 
 def head_lamp(n, c, r, rim, p):
