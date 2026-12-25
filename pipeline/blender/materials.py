@@ -597,6 +597,13 @@ def pane():
     return m
 
 
+def lens_off(name):
+    """Frosted glass over an unlit lamp: neutral pale grey, with a smooth glossy face over the frosting."""
+    m, g = new_material(name)
+    output(g, principled(g, **{"Base Color": srgb("#BDBFC0"), "Roughness": 0.45, "Specular IOR Level": 0.5, "Coat Weight": 1.0, "Coat Roughness": 0.06, "Coat IOR": 1.5}).outputs[0])
+    return m
+
+
 def plain(name, colour, roughness=0.6, metallic=0.0, specular=0.5, grime=0.0, saturation=0.5):
     """A plain material, dirtied towards the rails by `grime`, which leaves it `saturation` of its colour."""
     m, g = new_material(name)
@@ -842,6 +849,10 @@ class Palette:
         self.seam = plain("seam", srgb("#1C1A17"), roughness=0.8)
         # An unlit LED tail lamp behind its frosted cover: pale, faintly pink.
         self.diffuser = plain("led diffuser", srgb("#D6C3BB"), roughness=0.35, specular=0.6)
+        # An unlit lamp behind a frosted glass lens of its own: neutral pale grey, glossy over its frosting (345042).
+        self.lens_off = lens_off("lamp lens off")
+        # Inside a coupler's cave: castings and primer, a rough dark grey with no tint.
+        self.cave = plain("coupler cave", srgb("#26282A"), roughness=0.85, specular=0.3)
         self.led = led_cluster("led cluster")
         # A glazed lamp's parts (body.glazed_lamp).
         self.recess = plain("lamp recess", srgb("#3C444C"), roughness=0.5)

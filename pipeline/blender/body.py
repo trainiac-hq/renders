@@ -1421,7 +1421,7 @@ def front_details(face, p, collection):
     # Recesses cut back into the face (the coupler's, between the skirts).
     for k, r in enumerate(face.get("recesses") or []):
         # A plain dark grey inside, untinted, as the castings and the recess's own primer are, not the paint's black.
-        cutter(f"recess{k}", r["outline"], on_face, r["depth"], p.corridor, p.corridor, collection)
+        cutter(f"recess{k}", r["outline"], on_face, r["depth"], p.cave, p.cave, collection)
         if r["depth"] > 0.25:
             # A recess deep enough to stand in has a rounded lip round its mouth, and a ledge along its floor.
             rim(f"recess lip{k}", r["outline"], 0.03, 0.012, p.black)
@@ -1744,6 +1744,10 @@ def lamp_cut(face, k, p, collection):
         front_groove(f"lamp joint{k}", spread(housing, LIP_WIDTH + 0.004), 0.004, 0.006, p.seam, collection)
 
 
+# How wide a frosted lamp lens is, of the bowl it's in.
+LENS_OF_BOWL = 0.84
+
+
 def lamp(face, k, p):
     """What's in a lamp cluster's housing, every lamp of it looking straight ahead, and the glass over it, which follows the front."""
     style, housing = face.get("lampStyle") or "recessed", lamp_housing(face, k)
@@ -1751,7 +1755,8 @@ def lamp(face, k, p):
         n, c, x = f"{k}{i}", rim.yz, rim.x
         if style == "glazed" and face.get("glazedLens") == "frosted":
             # Behind a frosted lens of its own, each alike when they're off: nothing inside shows through (345042).
-            disc(f"lamp lens{n}", c, r, x, x + LENS, p.diffuser)
+            # The lens is a little smaller than its bowl, so the bowl's black shows round it as a dark ring.
+            disc(f"lamp lens{n}", c, r * LENS_OF_BOWL, x, x + LENS, p.lens_off)
             body, material, x = "lamp body", p.black, x + LENS
         elif kind == "head":
             head_lamp(n, c, r * 0.86 if style == "glazed" else r, x, p)
