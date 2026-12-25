@@ -2166,6 +2166,7 @@
       "lampStyle": "glazed",
       "lampBack": "#BFC3C6",
       "tailLens": "led",
+      "tailLit": true,
       "wipers": [
         {
           "pivot": [

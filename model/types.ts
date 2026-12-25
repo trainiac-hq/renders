@@ -231,6 +231,8 @@ export type Face = {
   tailLens?: 'red' | 'clear' | 'led';
   /** Head lamps lit low, with no glow round them, where photos show them dim. */
   lampDim?: boolean;
+  /** The tail lamps lit red on the leading cab too, as BART's are in every photo of one coming in. */
+  tailLit?: boolean;
   /** How rough the windscreen is, so what it reflects is spread soft; left out, a mirror. */
   screenRoughness?: number;
   /** The headlamp behind a lens of its own that reads pale and even when it's off, not a bare chrome bowl with its bulb: a Pendolino's (the frosted lenses' look, materials.lens_off). */

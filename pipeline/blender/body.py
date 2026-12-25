@@ -1904,7 +1904,8 @@ def lamp(face, k, p):
             # A round board of LEDs in a bright ring, behind a red lens of its own where it has one.
             red, board = face.get("glazedTail") == "red", x + r * LED_SIZE + 0.004
             # A tail lamp of red LEDs ('led') shows them red through a clear cover.
-            leds(f"leds{n}", c, r, board - CLEAR, p.tail if red else p.led_red if kind == "tail" and face.get("tailLens") == "led" else p.led_dot)
+            lit = kind == "tail" and face.get("tailLit")
+            leds(f"leds{n}", c, r, board - CLEAR, p.lit_red if lit else p.tail if red else p.led_red if kind == "tail" and face.get("tailLens") == "led" else p.led_dot)
             disc(f"led board{n}", c, r * 0.93, board, board + 0.004, p.led_board)
             if red:
                 disc(f"tail lens{n}", c, r, x, x + 0.003, p.red_lens, p.unseen)

@@ -390,11 +390,13 @@ def typed(p, kind, x, y, back):
         front, wide, high = x - 0.385, 0.21, 0.165
         square = lambda z0, y0, z1, y1: [(z0, y0), (z1, y0), (z1, y1), (z0, y1)]
         head = plate("coupler", square(-wide, y - high, wide, y + high), front, x - 0.14, metal, radius=0.045, bevel=0.012, axis="x")
-        funnel = plate("hole", square(-0.195, y - 0.1, -0.005, y + 0.11), front - 0.01, front + 0.16, metal, radius=0.04, bevel=0, axis="x")
+        funnel = plate("hole", square(-0.195, y - 0.1, -0.005, y + 0.11), front - 0.01, front + 0.12, metal, radius=0.04, bevel=0, axis="x")
         parts.append(fit(head, funnel))
         bpy.data.objects.remove(funnel, do_unlink=True)
-        parts.append(plate("coupler", square(-0.185, y - 0.09, -0.015, y + 0.1), front + 0.15, front + 0.17, p.black, radius=0.035, bevel=0, axis="x"))
-        parts.append(pin("coupler", (front + 0.01, 0.1, y + 0.005), (front - 0.012, 0.1, y + 0.005), 0.088, metal))
+        # Deep in the opening, dark.
+        parts.append(plate("coupler", square(-0.19, y - 0.095, -0.01, y + 0.105), front + 0.1, front + 0.125, p.black, radius=0.035, bevel=0, axis="x"))
+        parts.append(pin("coupler", (front + 0.01, 0.1, y + 0.005), (front - 0.004, 0.1, y + 0.005), 0.094, p.under))
+        parts.append(pin("coupler", (front + 0.01, 0.1, y + 0.005), (front - 0.012, 0.1, y + 0.005), 0.086, metal))
         parts.append(box("coupler", front - 0.016, front - 0.008, 0.1, 0.19, y - 0.012, y + 0.012, p.under, bevel=0.003))
         parts.append(pin("coupler", (front + 0.004, 0.0, y - high + 0.04), (front - 0.006, 0.0, y - high + 0.04), 0.022, p.black))
         for k in range(6):

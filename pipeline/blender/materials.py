@@ -873,6 +873,7 @@ class Palette:
         self._lit = {}
         self.lit = emissive("lit lamp", (1.0, 0.98, 0.94, 1), LAMPS)
         self.lit_low = emissive("low lit lamp", (1.0, 0.98, 0.94, 1), 0.7)
+        self.lit_red = emissive("lit red lamp", srgb("#FF2418"), 3.0)
         self.tail = plain("tail lamp", srgb("#5A0A0A"), roughness=0.15)
         self.cover = clear_glass("lamp glass")
         self.unseen = unseen("glass back")
