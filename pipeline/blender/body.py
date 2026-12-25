@@ -687,6 +687,7 @@ def build(p):
         front_fittings(view, p)
         if materials.GLASS == "clear":
             cab_inside(view)
+            cab_seen(view, shells[car])
     NOSE_AT[:] = 0.0, 0
     return shells
 
@@ -1621,6 +1622,49 @@ def cab_hollow(face, p, collection):
     obj.hide_render = True
     obj.display_type = "WIRE"
     return link(obj, collection)
+
+
+def cab_seen(face, shell):
+    """Checks that the cab is what's seen through every part of each windscreen. Looking straight in, the first of the
+    car behind the glass must be the glass's back, and past that the cab's room: anything else is the skin left uncut
+    behind the glass, or the room's wall up against it, which show as ragged patches where the cab is missing."""
+    if not face.get("screens"):
+        return
+    ev = shell.evaluated_get(bpy.context.evaluated_depsgraph_get())
+    me = ev.to_mesh()
+    tree = BVHTree.FromPolygons([ev.matrix_world @ v.co for v in me.vertices], [f.vertices[:] for f in me.polygons])
+    names = [m.name if m else "" for m in me.materials]
+    kind = [names[f.material_index] if f.material_index < len(names) else "" for f in me.polygons]
+    ev.to_mesh_clear()
+    looked, wrong, first = 0, collections.Counter(), {}
+    for line in face["screens"]:
+        inner = moved(line, -0.04)
+        zs, ys = [q[0] for q in inner], [q[1] for q in inner]
+        for i in range(24):
+            for j in range(24):
+                q = (min(zs) + (max(zs) - min(zs)) * (i + 0.5) / 24, min(ys) + (max(ys) - min(ys)) * (j + 0.5) / 24)
+                if not inside_outline(q, inner):
+                    continue
+                looked += 1
+                at, seen = Vector((face_x(*q) - 0.2, *q)), []
+                for _ in range(6):
+                    hit, _n, k, _d = tree.ray_cast(at, Vector((1, 0, 0)), 4.0)
+                    if hit is None:
+                        break
+                    seen.append(kind[k])
+                    if not kind[k].startswith("glass"):
+                        break
+                    at = hit + Vector((1e-4, 0, 0))
+                last, why = (seen[-1] if seen else "nothing"), None
+                if not any(k.startswith("glass back") for k in seen):
+                    why = "the room's wall up against the glass" if last.startswith("cab") else last
+                elif not last.startswith("cab"):
+                    why = last
+                if why:
+                    wrong[why] += 1
+                    first.setdefault(why, tuple(round(c, 2) for c in q))
+    detail = ", ".join(f"{n} at {first[w]} (across, up) shows through {w}" for w, n in wrong.most_common()) or f"the cab, at all {looked} places looked at"
+    report("cab", "the cab is what's seen through the windscreen", not wrong, detail)
 
 
 def cab_inside(face):
