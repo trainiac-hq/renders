@@ -94,7 +94,7 @@ const lightRail: CouplerHead = {
   box: { width: 0.48, height: 0.155, colour: '#D2A01C', base: '#474C55' },
   tab: 0.035,
   handle: true,
-  cast: { colour: '#85847C', grime: '#55524A' },
+  cast: { colour: '#98968C', grime: '#6E6A60' },
   stepped: true,
 };
 
