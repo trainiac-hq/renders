@@ -27,7 +27,7 @@ INSIDE = float(os.environ.get("TRAIN_INSIDE", "1.0"))
 LAMPS = float(os.environ.get("TRAIN_LAMPS", "2.5"))
 GRIME = srgb("#3A3228")
 # What running gear is the colour of, whatever it was painted: brake dust.
-BRAKE_DUST = srgb("#403D39")
+BRAKE_DUST = srgb(SCENE.get("brakeDust") or "#403D39")
 
 
 def weathered(g, colour, z, amount=1.0, dusty=True):
@@ -55,6 +55,11 @@ def weathered(g, colour, z, amount=1.0, dusty=True):
     roof = g.smoothstep(z, H["cantrail"] - 0.05, H["cantrail"] + 0.2)
     stain = g.math("MULTIPLY", roof, g.math("MULTIPLY", g.noise(1.2, stretch=(4.0, 1.0, 1.0), detail=5), 0.35 * amount))
     colour = g.mix(colour, GRIME, stain, blend="DARKEN")
+    if SPOTS:
+        # Pale spots where rain has dried on the nose (Livery.spots): over dark paint only, as yellow hides them.
+        spots = g.smoothstep(g.noise(55.0, detail=1), 0.7, 0.74)
+        nose = g.math("SUBTRACT", 1.0, g.smoothstep(g.position()["X"], 1.0, 4.0))
+        colour = g.mix(colour, srgb("#8C918C"), g.math("MULTIPLY", g.math("MULTIPLY", spots, nose), SPOTS * amount), blend="LIGHTEN")
     if dusty:
         colour = dust(g, colour, z, amount)
     if WEAR:
@@ -87,6 +92,10 @@ def dust(g, colour, z, amount=1.0):
 # How much brake and track dust a train carries, 0 to 1, and its colour.
 DUST = float(os.environ.get("TRAIN_DUST", "0"))
 DUST_COLOUR = srgb("#7A736A")
+
+
+# How many pale spots dried rain leaves on a nose, 0 to 1 (Livery.spots).
+SPOTS = float(SCENE.get("spots") or 0)
 
 
 # How much of the train cards' paint wear (blotches, streaks, a film of dust) a train has, 0 to 1.
@@ -334,7 +343,9 @@ def sheets(g):
     lean by 2 to 4 thousandths, waves 1, ripples 0.3 to 0.5.)"""
     pos = g.position()
     x, z = pos["X"], pos["Z"]
-    along, up = g.math("DIVIDE", x, SHEET[0]), g.math("DIVIDE", z, SHEET[1])
+    # Sides of long extrusions have no sheets along them: each strip runs the car's length, and its waves are long.
+    extruded = SCENE.get("extruded")
+    along, up = g.math("DIVIDE", x, 30.0 if extruded else SHEET[0]), g.math("DIVIDE", z, SHEET[1])
     fx, fz = g.math("FRACT", along), g.math("FRACT", up)
     cell = g.node("ShaderNodeCombineXYZ")
     g.link(g.math("FLOOR", along), cell.inputs[0])
@@ -351,7 +362,7 @@ def sheets(g):
     h = g.math("ADD", g.math("MULTIPLY", dish, deep), g.math("MULTIPLY", lean, g.math("SINE", g.math("MULTIPLY", fx, math.pi))))
     body_side = g.smoothstep(x, SCENE["noseLength"] - 0.3, SCENE["noseLength"] + 0.6)
     h = g.math("MULTIPLY", h, body_side)
-    waves = g.math("MULTIPLY", g.math("SUBTRACT", g.noise(1.1, stretch=(1.8, 1.0, 1.0), detail=1.0), 0.5), SHEET[4])
+    waves = g.math("MULTIPLY", g.math("SUBTRACT", g.noise(1.1, stretch=(6.0 if extruded else 1.8, 1.0, 1.0), detail=1.0), 0.5), SHEET[4])
     # How rippled it is changes slowly along the train: no constant amount of random.
     much = g.math("ADD", 0.3, g.math("MULTIPLY", g.smoothstep(g.noise(0.25, detail=0.5), 0.35, 0.7), 1.4))
     ripples = g.math("MULTIPLY", g.math("MULTIPLY", g.math("SUBTRACT", g.noise(9.0, stretch=(1.0, 1.0, 2.2), detail=1.0), 0.5), SHEET[5]), much)
