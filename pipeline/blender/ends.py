@@ -324,11 +324,12 @@ def pocket_gear(p, x, y):
     # The brackets hung from the recess's roof that the pipes are held by.
     for k, z in enumerate((side - 0.12, 0.06, -0.3)):
         put(box(f"pipe bracket{k}", wall - 0.25 + 0.08 * k, wall - 0.21 + 0.08 * k, z - 0.04, z + 0.04, hi - 0.16, hi + 0.04, p.metal, bevel=0.004), small=True)
-    # A cable in a loop on the viewer's right: down from the roof near the back, round the recess's corner and
-    # forward along its floor to the head's side.
+    # A cable in a loop on the viewer's right, near the front where it shows: down from the roof, round the
+    # recess's corner and along its floor to the head's side.
     far = -(half - 0.12)
-    pts = [Vector((wall - 0.12, far + 0.12, hi + 0.04)), Vector((wall - 0.14, far + 0.04, hi - 0.12)), Vector((wall - 0.16, far, (hi + lo) / 2)),
-           Vector((wall - 0.19, far + 0.05, lo + 0.1)), Vector((wall - 0.24, far + 0.2, lo + 0.07)), Vector((front + 0.2, -0.3, y - 0.1)), Vector((front + 0.12, -0.19, y - 0.06))]
+    mid = (hi + lo) / 2
+    pts = [Vector((front + 0.24, far + 0.2, hi + 0.04)), Vector((front + 0.2, far + 0.05, hi - 0.1)), Vector((front + 0.17, far, mid)),
+           Vector((front + 0.17, far + 0.06, lo + 0.1)), Vector((front + 0.17, far + 0.22, lo + 0.07)), Vector((front + 0.15, -0.3, y - 0.1)), Vector((front + 0.12, -0.19, y - 0.06))]
     line = []
     for k in range(len(pts) - 1):
         p0, p1, p2, p3 = pts[max(0, k - 1)], pts[k], pts[k + 1], pts[min(len(pts) - 1, k + 2)]
