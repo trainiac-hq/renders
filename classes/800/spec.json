@@ -3775,24 +3775,24 @@
        {
         "pts": [
          [
-          0.122,
-          3.02
+          0.128,
+          3.04
          ],
          [
           0.152,
-          3.02
+          3.04
          ],
          [
           0.152,
           3.1
          ],
          [
-          0.122,
+          0.128,
           3.1
          ]
         ],
         "color": "#E8C21A",
-        "radius": 0.004,
+        "radius": 0.002,
         "over": true,
         "what": "the yellow warning sticker beside the windscreen's top corner (800-311 at Basingstoke)"
        }
@@ -4236,7 +4236,8 @@
     }
    ],
    "coat": 0.012,
-   "brakeDust": "#6A5644"
+   "brakeDust": "#6A5644",
+   "spots": 0.8
   },
   "GR": {
    "body": "#DCDEE0",

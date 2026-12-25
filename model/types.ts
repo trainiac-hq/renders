@@ -757,6 +757,8 @@ export type Livery = {
   coat?: number;
   /** The colour of the brake dust over its running gear, where it isn't the usual grey brown: rust brown on a fleet whose discs shed it. */
   brakeDust?: string;
+  /** How many pale spots dried rain has left on its nose, 0 to 1, as a photo shows them. */
+  spots?: number;
   bands?: Band[];
   swooshes?: Swoosh[];
   /** A dark band around the bodyside windows, whatever their height on the class. */

@@ -53,6 +53,11 @@ def weathered(g, colour, z, amount=1.0, dusty=True):
     roof = g.smoothstep(z, H["cantrail"] - 0.05, H["cantrail"] + 0.2)
     stain = g.math("MULTIPLY", roof, g.math("MULTIPLY", g.noise(1.2, stretch=(4.0, 1.0, 1.0), detail=5), 0.35 * amount))
     colour = g.mix(colour, GRIME, stain, blend="DARKEN")
+    if SPOTS:
+        # Pale spots where rain has dried on the nose (Livery.spots): over dark paint only, as yellow hides them.
+        spots = g.smoothstep(g.noise(55.0, detail=1), 0.7, 0.74)
+        nose = g.math("SUBTRACT", 1.0, g.smoothstep(g.position()["X"], 1.0, 4.0))
+        colour = g.mix(colour, srgb("#8C918C"), g.math("MULTIPLY", g.math("MULTIPLY", spots, nose), SPOTS * amount), blend="LIGHTEN")
     if dusty:
         colour = dust(g, colour, z, amount)
     if WEAR:
@@ -85,6 +90,10 @@ def dust(g, colour, z, amount=1.0):
 # How much brake and track dust a train carries, 0 to 1, and its colour.
 DUST = float(os.environ.get("TRAIN_DUST", "0"))
 DUST_COLOUR = srgb("#7A736A")
+
+
+# How many pale spots dried rain leaves on a nose, 0 to 1 (Livery.spots).
+SPOTS = float(SCENE.get("spots") or 0)
 
 
 # How much of the train cards' paint wear (blotches, streaks, a film of dust) a train has, 0 to 1.
