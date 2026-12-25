@@ -746,7 +746,9 @@ def raised(k, r, face, p):
     holes = [moved(o["outline"], 0.004) for o in face.get("pockets") or [] if inside(o["outline"])]
     holes += [moved(o, 0.004) for o in face.get("grilles") or [] if inside(o)]
     holes += [circle(tuple(s["at"]), s["r"] + 0.003, 16) for s in face.get("screws") or [] if inside([tuple(s["at"])])]
-    holes += [moved(lamp_housing(face, i), 0.002) for i, o in enumerate(face["lamps"]) if inside(o)]
+    # Only a panel with its own paint or lift: another class's black one laps its lamps' housings as it was built.
+    if r.get("color") or lift:
+        holes += [moved(lamp_housing(face, i), 0.002) for i, o in enumerate(face["lamps"]) if inside(o)]
     if holes:
         from forms import joined  # forms is built on this module
 

@@ -20,7 +20,7 @@ from mathutils.geometry import delaunay_2d_cdt, interpolate_bezier
 
 from body import out_at
 from common import FEATURES, SCENE, SRC, half_width, leant, per_view, report
-from materials import emissive, paint
+from materials import paint
 from common import srgb
 from shapes import CORNER, apart, caster, first_x, made, within
 
@@ -343,16 +343,15 @@ def split(flat, faces, colours, layers, longest=MAX_EDGE):
     return out_f, out_c
 
 
-def materials_for(colours, override, glow=None):
-    """One satin paint per fill colour, or the one the placement gives; with `glow`, a light fill shines at that strength."""
+def materials_for(colours, override):
+    """One satin paint per fill colour, or the one the placement gives."""
     out, index = [], []
     by = {}
     for c in colours:
         key = override or "#%02X%02X%02X" % tuple(round(max(0.0, min(1.0, v)) ** (1 / 2.2) * 255) for v in c[:3])
         if key not in by:
             by[key] = len(out)
-            lit = glow and max(int(key[i:i + 2], 16) for i in (1, 3, 5)) > 128
-            out.append(emissive(f"branding glow {key}", srgb(key), glow) if lit else paint(f"branding {key}", srgb(key)))
+            out.append(paint(f"branding {key}", srgb(key)))
         index.append(by[key])
     return out, index
 
@@ -379,7 +378,7 @@ def build():
             made = meshed(shapes, *size)
         around = joints_in(b) if on == "front" else lamps_in(b, made[3]) if on == "side" and len(b["sides"]) == 1 else []
         flat, faces, colours, width, layers, (pieces, built), corners = meshed(shapes, *size, around) if around else made
-        mats, index = materials_for(colours, b["color"], b.get("glow"))
+        mats, index = materials_for(colours, b["color"])
         t = math.radians(b["rotate"])
         c, s = math.cos(t), math.sin(t)
         cx, cy = b["at"]

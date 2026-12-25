@@ -961,6 +961,4 @@ export type Branding = PerView & {
   sign?: number;
   /** On the front, how far behind what's there it stands: a destination display in the cab, behind the windscreen's glass. */
   behind?: number;
-  /** On the front, its light fills (any channel over half) shine at this strength: a lit display. */
-  glow?: number;
 };
