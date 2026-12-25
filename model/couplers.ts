@@ -103,8 +103,8 @@ const scharfenberg: CouplerHead = { ...mainline, corner: 0.022, coneColour: '#77
  * drawing's octagon. The cone's length, the cup's depth and the box's width are judged
  * from those photographs.
  *
- * The metal is judged from the same three, balanced to their whites: blue-grey
- * paint, weathered warmer on the plate and rusty under the box.
+ * The metal is judged from the same three, balanced to their whites: a mid
+ * grey plate, faintly stained brown under the box, over blue-grey paint.
  */
 const lightRail: CouplerHead = {
   width: 0.48,
@@ -116,13 +116,13 @@ const lightRail: CouplerHead = {
   coneTip: 0,
   cup: 0.2,
   cupDepth: 0.12,
-  coneColour: '#8797A3',
+  coneColour: '#7D878E',
   pinColour: '#A88B30',
   above: 0.657,
   box: { width: 0.48, height: 0.155, colour: '#D2A01C', base: '#474C55' },
   tab: 0.035,
   handle: true,
-  cast: { colour: '#8595A1', grime: '#8C877B' },
+  cast: { colour: '#6E7071', grime: '#64625B' },
   cables: true,
   stepped: true,
 };

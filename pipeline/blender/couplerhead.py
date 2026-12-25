@@ -58,11 +58,11 @@ def cast_metal(name, clean, weathered, mouths=(), top=None):
         near = g.math("MAXIMUM", near, g.math("SUBTRACT", 1.0, g.smoothstep(out, 0.0, 0.028)))
     base = g.mix(srgb(clean), srgb(weathered), g.smoothstep(g.noise(8.0, detail=4, roughness=0.6), 0.4, 0.66))
     scuffed = g.math("MULTIPLY", near, g.smoothstep(g.noise(24.0, detail=4), 0.35, 0.65), clamp=True)
-    base = g.mix(base, srgb("#B4B6B0"), scuffed)
+    base = g.mix(base, srgb("#8E908B"), scuffed)
     if top is not None:
         high = g.smoothstep(at["Z"], top - 0.06, top)
-        streaks = g.smoothstep(g.noise(22.0, detail=6, roughness=0.7, stretch=(1, 1, 2.5)), 0.42, 0.62)
-        base = g.mix(base, srgb("#6E4A33"), g.math("MULTIPLY", high, streaks, clamp=True))
+        stained = g.smoothstep(g.noise(20.0, detail=6, roughness=0.7), 0.4, 0.66)
+        base = g.mix(base, srgb("#6B5A49"), g.math("MULTIPLY", high, g.math("MULTIPLY", stained, 0.55), clamp=True))
     output(g, principled(g, **{"Base Color": base, "Roughness": 0.6, "Metallic": 0.3}).outputs[0])
     return m
 
@@ -115,8 +115,8 @@ def build(p, head, front, back, y, colour):
         face = rubbed(f"coupler plate {s:.3f} {rc:.3f} {y:.3f}", "#999DA1", "#34322D", mouths)
     if cast:
         # Painted, so the cone and the cup are one even tone, not patchy metal.
-        cone_metal = own or cast_metal(f"coupler cast cone {head['coneColour']}", head["coneColour"], "#6F7B83")
-        bore = cast_metal("coupler cast bore", "#8E9DA8", "#707B82")
+        cone_metal = own or cast_metal(f"coupler cast cone {head['coneColour']}", head["coneColour"], "#6A7277")
+        bore = cast_metal("coupler cast bore", "#828B91", "#686F74")
     else:
         rough = head.get("coneRoughness", 0.5)
         cone_metal = own or worn(f"coupler cone {head['coneColour']}", head["coneColour"], "#3A3834", roughness=rough, metallic=0.45, scale=14.0)
@@ -154,7 +154,7 @@ def build(p, head, front, back, y, colour):
     at = front - ahead * 0.55
     across = s - rc * (0.38 if stepped else 0.3)
     if not stepped:
-        at = front - ahead * 0.78
+        at = front - ahead * 0.62
     slots = [slot, box("hole", front - ahead - 0.03, front - 0.008, across - 0.026, across + 0.022, y - 0.034, y + 0.034, bore, bevel=0.003)]
     if stepped:
         bpy.data.objects.remove(slots.pop(), do_unlink=True)
@@ -166,18 +166,17 @@ def build(p, head, front, back, y, colour):
         bpy.data.objects.remove(cutter, do_unlink=True)
     parts.append(pin("coupler", (at, across, y - 0.036), (at, across, y + 0.036), 0.018 if stepped else 0.02, hook))
     if stepped:
-        # The latch: a casting from the wall by the cone, tapering to a hooked eye past the cup's middle, lighter than the cup behind it.
-        steel = cast_metal("coupler cast latch", "#94A1AA", "#767F86")
+        # The latch: a casting of the cup's own metal from the wall by the cone, tapering to a hooked eye past the cup's middle.
         wall, eye = -s + rp + 0.014, -s - rp * 0.36
         arm = [(wall, y - 0.028), (wall, y + 0.022), (-s + rp * 0.3, y + 0.017), (eye, y + 0.017), (eye, y - 0.013), (-s, y - 0.016), (-s + rp * 0.42, y - 0.036)]
-        parts.append(plate("coupler", arm, front + 0.036, front + 0.062, steel, radius=0.008, bevel=0.005, axis="x"))
-        parts.append(pin("coupler", (front + 0.028, eye, y), (front + 0.07, eye, y), 0.024, steel))
+        parts.append(plate("coupler", arm, front + 0.085, front + 0.11, bore, radius=0.008, bevel=0.005, axis="x"))
+        parts.append(pin("coupler", (front + 0.079, eye, y), (front + 0.116, eye, y), 0.024, bore))
         claw = [(eye - 0.022, y - 0.004), (eye + 0.004, y - 0.004), (eye + 0.026, y - 0.046), (eye + 0.008, y - 0.05)]
-        parts.append(plate("coupler", claw, front + 0.038, front + 0.058, steel, radius=0.006, bevel=0.004, axis="x"))
-        parts.append(pin("coupler", (front + 0.02, eye, y), (front + 0.03, eye, y), 0.01, p.under))
+        parts.append(plate("coupler", claw, front + 0.087, front + 0.106, bore, radius=0.006, bevel=0.004, axis="x"))
+        parts.append(pin("coupler", (front + 0.073, eye, y), (front + 0.081, eye, y), 0.01, p.under))
     else:
-        # The latch: a bar from the roller across into the cup, and the eye it meets there, barely lit.
-        parts.append(box("coupler", at - 0.006, at + 0.012, -s + rp * 0.55, across, y - 0.008, y + 0.008, hook, bevel=0.003))
+        # The latch: a short bar from the roller to the cone's edge, and the eye it meets deep in the cup.
+        parts.append(box("coupler", at - 0.004, at + 0.012, s - rc - 0.006, across, y - 0.008, y + 0.008, hook, bevel=0.003))
         parts.append(box("coupler", front + 0.045, front + 0.07, -s + rp * 0.1, -s + rp * 1.3, y - 0.01, y + 0.01, p.under, bevel=0.003))
     if head.get("fitting"):
         white = p.named("matte:#C9CBC7")
@@ -193,7 +192,7 @@ def build(p, head, front, back, y, colour):
     # The air port between them, low down, a bolt either side of it.
     low = y - head["height"] / 2 + 0.033
     boss = [(0.0, 0.026), (0.012, 0.024), (0.012, 0.014), (0.004, 0.012)]
-    brass = worn("coupler brass", "#B8904E", "#6E5530", roughness=0.35, metallic=0.85, scale=40.0) if cast else lip
+    brass = worn("coupler brass", "#83694A", "#4A3B2A", roughness=0.5, metallic=0.7, scale=40.0) if cast else lip
     parts.append(turned("coupler", (front + 0.004, 0.0, low), (front - 1, 0.0, low), boss, brass, sides=32))
     parts.append(pin("coupler", (front, 0.0, low), (front - 0.006, 0.0, low), 0.0125, p.rubber))
     for z in (0.045, -0.045):
