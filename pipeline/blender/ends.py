@@ -306,7 +306,7 @@ def typed(p, kind, x, y, back):
         parts.append(box("coupler", x - 0.35, x - 0.12, -0.012, h - 0.02, y - h + 0.03, y + h - 0.03, p.under, bevel=0))
         parts.append(box("coupler", deep, x - 0.12, -h + 0.02, -0.006, y - h + 0.03, y + h - 0.03, p.under, bevel=0))
         parts.append(box("coupler", front, back, -0.012, h, y - h, y + h, p.coupler, bevel=0.012))
-        for a, b, c, d in ((-h + 0.0015, 0.0, y + h - lip, y + h - 0.0015), (-h + 0.0015, 0.0, y - h + 0.0015, y - h + lip), (-h + 0.0015, -h + lip, y - h + lip - 0.007, y + h - lip + 0.007)):
+        for a, b, c, d in ((-h + 0.0015, 0.0, y + h - lip, y + h - 0.0015), (-h + 0.0015, 0.0, y - h + 0.0015, y - h + lip), (-h + 0.0008, -h + lip, y - h + lip - 0.007, y + h - lip + 0.007)):
             parts.append(box("coupler", front + 0.0015, deep + 0.006, a, b, c, d, p.coupler, bevel=0.006))
         line = softened([(0, 0.072), (0.025, 0.072), (0.09, 0.034), (0.11, 0.014), (0.115, 0.0)], 0.01)
         parts.append(turned("coupler", (front + 0.004, h * 0.5, y + h * 0.08), (front - 0.111, h * 0.5, y + h * 0.08), line, p.under))
