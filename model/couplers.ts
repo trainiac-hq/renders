@@ -31,6 +31,8 @@ export type CouplerHead = {
   tab?: number;
   /** The hook's pivot and lever, on the far side from the cone. */
   lever?: boolean;
+  /** Cables looping down the side from behind the box. */
+  cables?: boolean;
   /** A handle angled down from a cast lug under the plate. */
   handle?: boolean;
   /** Square tabs standing out of the plate's sides at its upper corners. */
@@ -77,6 +79,9 @@ const mainline: CouplerHead = {
  * the lip). They also have a plate that's all but square cornered, not the
  * drawing's octagon. The cone's length, the cup's depth and the box's width are judged
  * from those photographs.
+ *
+ * The metal is judged from the same three, balanced to their whites: blue-grey
+ * paint, weathered warmer on the plate and rusty under the box.
  */
 const lightRail: CouplerHead = {
   width: 0.48,
@@ -88,13 +93,14 @@ const lightRail: CouplerHead = {
   coneTip: 0,
   cup: 0.2,
   cupDepth: 0.12,
-  coneColour: '#8F979E',
+  coneColour: '#8797A3',
   pinColour: '#A88B30',
   above: 0.657,
   box: { width: 0.48, height: 0.155, colour: '#D2A01C', base: '#474C55' },
   tab: 0.035,
   handle: true,
-  cast: { colour: '#98968C', grime: '#6E6A60' },
+  cast: { colour: '#8595A1', grime: '#8C877B' },
+  cables: true,
   stepped: true,
 };
 
