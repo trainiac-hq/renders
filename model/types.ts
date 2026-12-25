@@ -227,7 +227,7 @@ export type Face = {
   lampColour?: string;
   /** The windscreen's glass where it isn't the side windows'. */
   screenColour?: string;
-  /** The colour of the cab's back wall, seen through the windscreen: pale grey if not said; a dark grey cab's reads dark (700142). */
+  /** The colour of the cab's lining (its walls and roof), seen through the windscreen: pale grey if not said; a dark grey cab's reads dark (700142). */
   cabWall?: string;
   /** The tail lamp unlit: a red lens (the default), a clear diffuser over LEDs, or a cluster of red LEDs ('led'). */
   tailLens?: 'red' | 'clear' | 'led';
