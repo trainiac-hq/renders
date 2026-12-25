@@ -24,6 +24,26 @@ def worn(name, clean, dirty, roughness=0.5, metallic=0.3, scale=8.0):
     return m
 
 
+def rubbed(name, clean, grease, mouths):
+    """The face's metal, greasy and scuffed round the two mouths, where the other coupler's plate bears on it."""
+    m = bpy.data.materials.get(name)
+    if m:
+        return m
+    m, g = new_material(name)
+    at = g.position()
+    near = 0.0
+    for y, z, r in mouths:
+        dy, dz = g.math("SUBTRACT", at["Y"], y), g.math("SUBTRACT", at["Z"], z)
+        out = g.math("SUBTRACT", g.math("SQRT", g.math("ADD", g.math("MULTIPLY", dy, dy), g.math("MULTIPLY", dz, dz))), r)
+        near = g.math("MAXIMUM", near, g.math("SUBTRACT", 1.0, g.smoothstep(out, 0.0, 0.02)))
+    streaked = g.math("MULTIPLY", near, g.math("MULTIPLY", g.smoothstep(g.noise(16.0, detail=4), 0.3, 0.7), 0.75), clamp=True)
+    scuffed = g.smoothstep(g.noise(7.0, detail=8, roughness=0.75), 0.5, 0.8)
+    base = g.mix(g.mix(srgb(clean), srgb("#7F807C"), scuffed), srgb(grease), streaked)
+    rough = g.math("SUBTRACT", 0.55, g.math("MULTIPLY", streaked, 0.25))
+    output(g, principled(g, **{"Base Color": base, "Roughness": rough, "Metallic": 0.3}).outputs[0])
+    return m
+
+
 def outline(head, y, inset=0.0):
     w, h = head["width"] / 2 - inset, head["height"] / 2 - inset
     if not head.get("clipped"):
@@ -49,14 +69,14 @@ def cone_line(head):
 def build(p, head, front, back, y, colour):
     """`back` is where its shank takes over, `colour` paints its metal where it isn't bare."""
     own = p.named(f"matte:{colour}") if colour else None
-    face = own or worn("coupler plate", "#A3A5A4", "#7E7971")
-    cone_metal = own or worn(f"coupler cone {head['coneColour']}", head["coneColour"], "#46453F", roughness=0.42, metallic=0.35)
-    lip = own or worn("coupler lip", "#A0A3A5", "#6A665E", roughness=0.4, metallic=0.4)
-    bore = worn("coupler bore", "#8A8D8E", "#55524C", roughness=0.5, metallic=0.1)
-    hook = worn(f"coupler hook {head['pinColour']}", head["pinColour"], "#4A453C", roughness=0.4, metallic=0.7, scale=30.0)
-
     s = head["spacing"] / 2
     rc, rp = head["cone"] / 2, head["cup"] / 2
+    face = own or rubbed(f"coupler plate {s:.3f} {rc:.3f} {y:.3f}", "#999DA1", "#34322D", ((s, y, rc + 0.006), (-s, y, rp + 0.006)))
+    cone_metal = own or worn(f"coupler cone {head['coneColour']}", head["coneColour"], "#46453F", roughness=0.42, metallic=0.35)
+    lip = own or worn("coupler lip", "#A0A3A5", "#6A665E", roughness=0.4, metallic=0.4)
+    bore = worn("coupler bore", "#B0B3B4", "#6E6A62", roughness=0.45, metallic=0.1)
+    hook = worn(f"coupler hook {head['pinColour']}", head["pinColour"], "#4A453C", roughness=0.4, metallic=0.7, scale=30.0)
+
     depth = head["cupDepth"]
     corner = 0.012 if head.get("clipped") else head["corner"]
 
@@ -79,8 +99,7 @@ def build(p, head, front, back, y, colour):
     bpy.data.objects.remove(slot, do_unlink=True)
     at = front - ahead * 0.55
     across = s - rc * 0.22
-    parts.append(pin("coupler", (at, across, y - 0.03), (at, across, y + 0.03), 0.013, hook))
-    parts.append(box("coupler", at - 0.009, at + 0.009, s - rc - 0.006, across, y - 0.007, y + 0.007, hook, bevel=0.002))
+    parts.append(pin("coupler", (at, across, y - 0.032), (at, across, y + 0.032), 0.015, hook))
     # The hook's plate reaching into the cup from the side by the cone.
     parts.append(box("coupler", front + 0.038, front + 0.072, -s + rp * 0.08, -s + rp + 0.004, y - 0.008, y + 0.008, hook, bevel=0.003))
     parts.append(pin("coupler", (front + 0.052, -s + rp * 0.12, y - 0.018), (front + 0.052, -s + rp * 0.12, y + 0.018), 0.012, hook))
@@ -90,9 +109,15 @@ def build(p, head, front, back, y, colour):
     boss = [(0.0, 0.026), (0.012, 0.024), (0.012, 0.014), (0.004, 0.012)]
     parts.append(turned("coupler", (front + 0.004, 0.0, low), (front - 1, 0.0, low), boss, lip, sides=32))
     parts.append(pin("coupler", (front, 0.0, low), (front - 0.006, 0.0, low), 0.0125, p.rubber))
-    for z, c, r in ((0.045, low, 0.008), (-0.045, low, 0.008), (0.0, y + head["height"] / 2 - 0.024, 0.013)):
-        parts.append(pin("coupler", (front + 0.003, z, c), (front - 0.007, z, c), r, cone_metal))
-        parts.append(pin("coupler", (front, z, c), (front - 0.008, z, c), r * 0.45, p.under))
+    for z in (0.045, -0.045):
+        parts.append(pin("coupler", (front + 0.003, z, low), (front - 0.006, z, low), 0.008, lip))
+        parts.append(pin("coupler", (front, z, low), (front - 0.007, z, low), 0.0035, p.under))
+    if head.get("tab"):
+        foot, drop = y - head["height"] / 2, head["tab"]
+        lug = [(-0.065, foot + 0.012), (-0.022, foot - drop), (0.022, foot - drop), (0.065, foot + 0.012)]
+        parts.append(plate("coupler", lug, front + 0.001, front + 0.022, face, radius=0.014, bevel=0.004, axis="x"))
+        parts.append(pin("coupler", (front + 0.004, 0.0, foot - drop * 0.45), (front - 0.006, 0.0, foot - drop * 0.45), 0.012, lip))
+        parts.append(pin("coupler", (front, 0.0, foot - drop * 0.45), (front - 0.007, 0.0, foot - drop * 0.45), 0.005, p.under))
 
     w = head["width"] / 2
     # What carries the head, behind it.
@@ -117,7 +142,7 @@ def top_box(p, head, front, y):
     mid = z0 + size["height"] * 0.55
     x0, x1 = front - 0.02, front + 0.15
     paint = worn(f"coupler box {size['colour']}", size["colour"], "#5A4A26", roughness=0.45, metallic=0.0, scale=9.0)
-    dark = worn("coupler box base", "#4B4640", "#2A2825", roughness=0.6, metallic=0.2)
+    dark = worn(f"coupler box base {size.get('base')}", size.get("base", "#4B4640"), "#2A2825", roughness=0.6, metallic=0.2)
     parts = [plate("coupler", [(x0, z0), (x1, z0), (x1, mid), (x0, mid)], -w + 0.025, w - 0.025, dark, radius=0.006, bevel=0.004),
              plate("coupler", [(x0, mid), (x1, mid), (x1, z1), (x0 + 0.06, z1), (x0, mid + 0.028)], -w + 0.025, w - 0.025, paint, radius=0.008, bevel=0.004)]
     end = [(x0 + 0.004, z0 + 0.022), (x0 + 0.03, z0 + 0.004), (x1 - 0.004, z0 + 0.004), (x1 - 0.004, z1 - 0.004), (x0 + 0.062, z1 - 0.004), (x0 + 0.004, mid + 0.026)]
@@ -132,4 +157,24 @@ def top_box(p, head, front, y):
         for side in (-1, 1):
             at = side * (w - 0.085)
             parts.append(box("coupler", x0 - 0.003, x0 + 0.002, at - 0.04, at + 0.04, z0 + 0.012, mid + 0.012, p.named("paint:#E2A93A"), bevel=0))
+    return parts
+
+
+def under_box(p, front, y):
+    """The electrical box slung under the head, as on 701042: ribbed aluminium, a warning label at each end of its face. From `y` down."""
+    silver = worn("coupler box silver", "#C3C6C7", "#85857F", roughness=0.35, metallic=0.6)
+    yellow, ink = p.named("paint:#E8C02E"), p.named("matte:#141414")
+    x0, w, tall = front + 0.01, 0.175, 0.14
+    z0 = y - tall
+    parts = [box("coupler", x0, front + 0.27, -w, w, z0, y, silver, bevel=0.012)]
+    for k in (0.012, tall - 0.026):
+        parts.append(box("coupler", x0 - 0.008, x0 + 0.01, -w - 0.006, w + 0.006, z0 + k, z0 + k + 0.014, silver, bevel=0.004))
+    for side in (-1, 1):
+        c = side * 0.112
+        parts.append(box("coupler", x0 - 0.002, x0 + 0.004, c - 0.042, c + 0.042, z0 + 0.032, z0 + 0.108, yellow, bevel=0))
+        parts.append(plate("coupler", [(c - 0.03, z0 + 0.043), (c + 0.03, z0 + 0.043), (c, z0 + 0.097)], x0 - 0.0028, x0 - 0.0018, ink, radius=0.004, bevel=0, axis="x"))
+        parts.append(plate("coupler", [(c - 0.02, z0 + 0.049), (c + 0.02, z0 + 0.049), (c, z0 + 0.085)], x0 - 0.0035, x0 - 0.0028, yellow, radius=0.003, bevel=0, axis="x"))
+        parts.append(plate("coupler", [(c + 0.004, z0 + 0.078), (c - 0.008, z0 + 0.062), (c, z0 + 0.064), (c - 0.005, z0 + 0.051), (c + 0.009, z0 + 0.068), (c + 0.001, z0 + 0.067)], x0 - 0.0042, x0 - 0.0035, ink, radius=0.001, bevel=0, axis="x"))
+    # What it hangs by.
+    parts.append(box("coupler", front + 0.09, front + 0.21, -0.06, 0.06, y - 0.01, y + 0.07, p.under, bevel=0))
     return parts

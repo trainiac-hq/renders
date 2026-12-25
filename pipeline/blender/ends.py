@@ -442,6 +442,8 @@ def typed(p, kind, x, y, back):
         for z in (-0.12, 0.12):
             parts.append(box("coupler", x - 0.3715, x - 0.368, z - 0.03, z + 0.03, (lo + hi) / 2 - 0.028, (lo + hi) / 2 + 0.028, p.named("paint:#E3B52C"), bevel=0))
         parts.append(box("coupler", x - 0.3715, x - 0.368, -0.035, 0.035, (lo + hi) / 2 - 0.015, (lo + hi) / 2 + 0.015, p.named("paint:#E6E6E2"), bevel=0))
+    elif electrical and head:
+        parts += couplerhead.under_box(p, x - 0.385, y - h - 0.03)
     elif electrical:
         # The electrical head on its slide below.
         parts.append(box("coupler", x - 0.36, x - 0.1, -h * 0.9, h * 0.9, y - h - 0.17, y - h - 0.03, p.black, bevel=0.02))

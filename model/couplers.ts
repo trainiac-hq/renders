@@ -24,7 +24,9 @@ export type CouplerHead = {
   /** The centre's height above the rail, for a class that doesn't say where its coupler is. */
   above?: number;
   /** An electrical box carried on top of the plate, `signs` its yellow warning labels. */
-  box?: { width: number; height: number; colour: string; signs?: boolean };
+  box?: { width: number; height: number; colour: string; base?: string; signs?: boolean };
+  /** How far a lug reaches down under the air port. */
+  tab?: number;
   /** A bent handle hanging under the plate. */
   handle?: boolean;
 };
@@ -46,8 +48,9 @@ const mainline: CouplerHead = {
   coneTip: 0.038,
   cup: 0.176,
   cupDepth: 0.14,
-  coneColour: '#6C7073',
-  pinColour: '#8D9092',
+  coneColour: '#74787B',
+  pinColour: '#6E7275',
+  tab: 0.035,
 };
 
 /**

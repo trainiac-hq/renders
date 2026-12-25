@@ -112,6 +112,9 @@ export type Gear = {
   coil?: boolean;
 };
 
+// Voyagers and Meridians carry their electrical box on top, under a yellow cover: 222015 and 222104 (classes/222/refs), 220023, 221142.
+const voyager: Gear = { coupler: 'dellner', electricalAbove: true, head: { box: { width: 0.4, height: 0.12, colour: '#D9A21C', base: '#B98A18' } } };
+
 const each = (codes: string, gear: Gear): Record<string, Gear> => Object.fromEntries(codes.split(' ').map((code) => [code, gear]));
 
 /**
@@ -135,8 +138,8 @@ const TYPES: Record<string, Gear> = {
   ...each('MQ', { coupler: 'scharfenberg', couplerColour: '#2E2F31', under: 'diesel' }),
   ...each('172', { bogie: 'inside-frame', coupler: 'bsi', under: 'diesel' }),
   ...each('175 180 185 195 196 197', { coupler: 'scharfenberg', under: 'diesel' }),
-  ...each('220 222', { bogie: 'inside-frame', coupler: 'dellner', under: 'diesel', skirts: true }),
-  ...each('221', { coupler: 'dellner', under: 'diesel', skirts: true }),
+  ...each('220 222', { ...voyager, bogie: 'inside-frame', under: 'diesel', skirts: true }),
+  ...each('221', { ...voyager, under: 'diesel', skirts: true }),
   ...each('800 801 802 803 805 807 810', { skirts: true }),
   ...each('390', { skirts: true }),
   ...each('43 67 68 73', { under: 'diesel' }),
