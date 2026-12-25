@@ -1519,8 +1519,22 @@
       1.87
      ],
      "tip": [
-      0.65,
-      3.03
+      0.573,
+      2.66
+     ],
+     "blade": [
+      [
+       0.47,
+       2.18
+      ],
+      [
+       0.66,
+       3.05
+      ]
+     ],
+     "elbow": [
+      0.56,
+      2.25
      ]
     }
    ]
@@ -1699,7 +1713,7 @@
   "face.lineBoxes": "f-grille-041: stepped wiper housing under the screen",
   "face.lines": "f-cheek-042/049 (reader 2): crease from the pod panel's top edge outward, a rounded corner, then down to the white strip; its ends put on what it runs between (night 24 Dec 2026, p042 close up): it starts at the black mask's edge, by the pod panel's top, and runs down onto the top of the black bumper, where it had stopped 10 cm short and 5 cm inside the mask",
   "face.shapes": "f-screen-041: orange line along the top of the screen frame, highest at the centre, dropping ~0.2 m to the sides where it carries on as the cantrail line",
-  "face.wipers": "p041/p042: one wiper, parked up the train's right half of the screen",
+  "face.wipers": "p041 (345041, nearly square on) and p042 (345042, close): a pantograph arm, two rods from the pivot out and up to an elbow just over the screen's foot, then up to the blade's carrier about halfway up the blade; the blade beside it from just under the elbow to near the top of the glass. Measured on p041 at ~277 px a metre across and ~224 up, on the old pivot and tip; sure to 3 cm",
   "livery": "samples.json: white-042 neutral; blue-042 #6875A0, purple-042 #734CBD balanced; orange-019; roof-019 #E4E8F2; mask = roofcap-019 #1A2138 (front colour, no neutral in the same light); black-042",
   "livery.doors": "s-door1-042 (reader 2): leaves white all the way down; yellow and black hazard strip at the leaves' meeting edges, ~0.09 m wide in all; the old purple doors were wrong",
   "livery.purple": "dia d-cab purple front 1.39 m at 1.17 m to 1.82 m at 1.88 m; s-purple-042 (reader 2): front edge a concave curve sweeping down and forward, top ~0.085 m below the blue's top; on the cab door's lower part; blue starts at the cab door's rear edge",

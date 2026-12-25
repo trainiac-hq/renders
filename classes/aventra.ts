@@ -59,7 +59,8 @@ type FaceSpec = {
   lineBoxes?: Box[];
   /** Painted areas: full outlines in metres, or a right half mirrored into one shape. */
   shapes?: { pts: Pt[]; color: string; half?: boolean; wraps?: boolean; over?: boolean }[];
-  wipers?: { pivot: [number, number]; tip: [number, number] }[];
+  /** Pivot to where the arm holds the blade; the blade's two ends, and the bend in the arm, where they're measured. */
+  wipers?: { pivot: [number, number]; tip: [number, number]; blade?: [[number, number], [number, number]]; elbow?: [number, number] }[];
   number?: { text: string; m: number; y: number; height: number; color?: string; both?: boolean };
   gangwayDoor?: Box;
   gangwayFrame?: { box: Box; depth: number; seams?: number[]; color?: string };
@@ -124,7 +125,9 @@ export function aventraFace(f: FaceSpec): Face {
       }),
     ],
     shapes: (f.shapes ?? []).map((s) => ({ pts: u(s.half ? symmetric(s.pts) : s.pts), color: s.color, ...(s.wraps ? { wraps: true } : {}), ...(s.over ? { over: true } : {}) })),
-    ...(f.wipers ? { wipers: f.wipers.map((w) => ({ pivot: pt(...w.pivot), tip: pt(...w.tip) })) } : {}),
+    ...(f.wipers
+      ? { wipers: f.wipers.map((w) => ({ pivot: pt(...w.pivot), tip: pt(...w.tip), ...(w.blade ? { blade: [pt(...w.blade[0]), pt(...w.blade[1])] as const } : {}), ...(w.elbow ? { elbow: pt(...w.elbow) } : {}) })) }
+      : {}),
     ...(f.number
       ? { number: { text: f.number.text, at: pt(f.number.m, f.number.y), height: f.number.height, ...(f.number.color ? { color: f.number.color } : {}), ...(f.number.both ? { both: true } : {}) } }
       : {}),

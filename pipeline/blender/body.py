@@ -1400,7 +1400,7 @@ def front_fittings(face, p):
     if face["wipers"]:
         met = caster(lambda o: abs(first_x(o) - NOSE_AT[0]) < 3)
         for k, w in enumerate(face["wipers"]):
-            parts = wiper(k, w["pivot"], w["tip"], w.get("blade"), face["screens"], met, p)
+            parts = wiper(k, w["pivot"], w["tip"], w.get("blade"), face["screens"], met, p, elbow=w.get("elbow"))
             mirrored = lambda v: all(abs(a[0] + b[0]) < 0.003 and abs(a[1] - b[1]) < 0.003 for a, b in ((v["pivot"], w["pivot"]), (v["tip"], w["tip"])))
             if not any(mirrored(v) for v in face["wipers"]):
                 for obj in parts:
@@ -1910,10 +1910,10 @@ ARM, BOSS, BOSS_HIGH = 0.008, 0.02, 0.018
 BLADE = ((-0.001, 0.0), (0.001, 0.0), (0.0015, 0.005), (0.005, 0.007), (0.005, 0.012), (-0.005, 0.012), (-0.005, 0.007), (-0.0015, 0.005))
 
 
-def wiper(k, pivot, tip, blade, screens, met, p, steps=24):
+def wiper(k, pivot, tip, blade, screens, met, p, steps=24, elbow=None):
     """A parked wiper: the boss that it turns on, an arm from that over whatever's
-    in the way, and a blade on the glass, along the arm unless it's given. `met`
-    says what's first met on the way to the front."""
+    in the way, bent at its `elbow` where it has one, and a blade on the glass,
+    along the arm unless it's given. `met` says what's first met on the way to the front."""
     pivot, tip = Vector(pivot), Vector(tip)
     lo, hi = (Vector(q) for q in blade) if blade else (pivot.lerp(tip, 0.12 / (tip - pivot).length), tip)
 
@@ -1939,7 +1939,14 @@ def wiper(k, pivot, tip, blade, screens, met, p, steps=24):
 
     # The arm, to the blade's middle, or where it's given.
     end = min(range(len(line)), key=lambda i: (line[i] - (tip if blade else line[len(line) // 2])).length)
-    way = [pivot.lerp(line[end], i / steps) for i in range(steps + 1)]
+    if elbow:
+        # As many points on each of its two lengths as they are long, the elbow one of them.
+        bend = Vector(elbow)
+        first = round(steps * (bend - pivot).length / ((bend - pivot).length + (line[end] - bend).length))
+        first = min(max(first, 2), steps - 2)
+        way = [pivot.lerp(bend, i / first) for i in range(first)] + [bend.lerp(line[end], i / (steps - first)) for i in range(steps - first + 1)]
+    else:
+        way = [pivot.lerp(line[end], i / steps) for i in range(steps + 1)]
     highest = []
     for q in way:
         near = min(range(len(line)), key=lambda i: (line[i] - q).length)
