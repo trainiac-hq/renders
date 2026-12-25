@@ -1674,7 +1674,8 @@
   "cab.hung": "377317-Portsmouth-Southsea-June-2nd-2026.jpg; 476.-Class-377-377148-at-Hive-Station.jpg-; 375-308-at-Faversham-Kent-21-February-2026.jpg; 377302-Lewes-May-15th-2026.jpg; 377-side-on.jpg (the other side, for the small box and the depths). Sure to 0.05 m along and 0.03 m up (three cameras solved; the depths from where they agree)",
   "cab.roof": "377-side-on.jpg (, the other side, 0.02 m); 377317 at Portsmouth & Southsea from above, this side; 377208-roof-5Y63-Blackfriars-to-Grove-Park-CSD (six, from straight above and side on). Sure to 0.05 m along on the 377; the others by their doors",
   "model.face.wiper": "A pantograph wiper on each screen, two rods side by side from a pivot under the screen's foot near its middle, up and in to the blade's carrier; the blade parked on a slant towards the gangway (377302 at Lewes, near screen, ~530 px a metre across, ~465 up, on the screen's drawn edges). Sure to 4 cm",
-  "model.face.roofLamp": "The marker lamp on the dome above the gangway: an oblong grey lens, 0.135 by 0.08, in a low housing of the cab's green, 0.33 wide and 0.13 high, its middle 0.10 m over the gangway frame's top (377302 at Lewes, 173 px a metre on the 1.01 m frame). Sure to 3 cm"
+  "model.face.roofLamp": "The marker lamp on the dome above the gangway: an oblong grey lens, 0.135 by 0.08, in a low housing of the cab's green, 0.33 wide and 0.13 high, its middle 0.10 m over the gangway frame's top (377302 at Lewes, 173 px a metre on the 1.01 m frame). Sure to 3 cm",
+  "views.match-p419.light (2026-12-25)": "From the photo's light as evidence.json notes it ('bright sun from the left, face partly lit'): sun from the camera's left."
  },
  "views": {
   "ref-419": {
@@ -1742,7 +1743,12 @@
    "size": [
     1600,
     1200
-   ]
+   ],
+   "light": {
+    "sky": "sun",
+    "sunAt": 133.2,
+    "sunUp": 35
+   }
   },
   "match-p419-flat": {
    "matrix": [

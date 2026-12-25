@@ -1472,7 +1472,9 @@
   "face.gangwayMount": "The gangway door is flush in the yellow face, only its seam showing (p366, p386w, gangway pair): no raised surround.",
   "face.number.side": "m sign flipped: the render put the number under the left screen as seen; p366 and p386w have it under the right.",
   "cab.hung": "Stockport-Arriva-319368-Hazel-Grove-service.jpg. Sure to 0.15 m along, 0.04 m up",
-  "cab.roof": "319368 at Stockport. Sure to 0.2 m along"
+  "cab.roof": "319368 at Stockport. Sure to 0.2 m along",
+  "views.match-p366.light (2026-12-25)": "From the photo's light as evidence.json notes it ('overcast'): overcast or under a roof.",
+  "views.match-p386w.light (2026-12-25)": "From the photo's light as evidence.json notes it ('overcast'): overcast or under a roof."
  },
  "views": {
   "match-p366": {
@@ -1510,7 +1512,10 @@
    "size": [
     1600,
     1067
-   ]
+   ],
+   "light": {
+    "sky": "overcast"
+   }
   },
   "match-p366-flat": {
    "matrix": [
@@ -1585,7 +1590,10 @@
    "size": [
     1600,
     901
-   ]
+   ],
+   "light": {
+    "sky": "overcast"
+   }
   },
   "match-p386w-flat": {
    "matrix": [

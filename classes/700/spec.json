@@ -1638,7 +1638,9 @@
   "cab.roof": "700155 south of Balcombe from above; 707020 at London Bridge; 700121 at Harpenden. Sure to 0.1 m along, 0.03 m up",
   "model.face.wiper": "One wiper: a short arm from a pivot just under the glass's foot, left of the middle, up to the blade, which is long and leans out, reaching near the top of the glass (700142 in the core, night3's audit photo; 247 px a metre across on the glass's foot, 227 up between it and the number). It was drawn as a short upright stick. Sure to 4 cm",
   "model.livery.branding.TL-dest (2026-12-25)": "700142 at City Thameslink (refs): an orange dot-matrix display in a dark grey box in the black band above the screen, about half the screen's width (0.87 m by 0.15 m), its middle 0.44 of the way down from the orange line to the screen (3.26 m). It reads 'Brighton', a common destination; the photo's was half drawn.",
-  "face.number.weight (2026-12-25)": "700142 at City Thameslink (refs): the figures are a heavy plain sans in black, their strokes about a sixth of their height; ours were Blender's regular face, thin beside it."
+  "face.number.weight (2026-12-25)": "700142 at City Thameslink (refs): the figures are a heavy plain sans in black, their strokes about a sixth of their height; ours were Blender's regular face, thin beside it.",
+  "views.match-p142.light (2026-12-25)": "From the photo's light as evidence.json notes it ('station lighting'): overcast or under a roof.",
+  "views.match-p129.light (2026-12-25)": "From the photo's light as evidence.json notes it ('station lighting'): overcast or under a roof."
  },
  "views": {
   "match-p142": {
@@ -1676,7 +1678,10 @@
    "size": [
     1600,
     1067
-   ]
+   ],
+   "light": {
+    "sky": "overcast"
+   }
   },
   "match-p142-flat": {
    "matrix": [
@@ -1751,7 +1756,10 @@
    "size": [
     1600,
     1067
-   ]
+   ],
+   "light": {
+    "sky": "overcast"
+   }
   },
   "match-p129-flat": {
    "matrix": [

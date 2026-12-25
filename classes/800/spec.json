@@ -10044,7 +10044,8 @@
   "fittings": "802303 at Doncaster, the plane of the side fitted on twelve windows' corners (residuals 0 to 7 cm).",
   "cab.hung": "802303 at Doncaster, left, solved on six windows and four wheels (802303-at-Doncaster.jpg, 2.6 px). Sure to 0.15 m along, 0.03 m up",
   "cab.roof": "831018 square on (GWR-802018-831018-bogie-and-door-detail-.JPG; the roof about 200 px a metre at the middle); 802303 at Doncaster, left, solved. Sure to 0.15 m along in the well, 0.05 m up",
-  "model.form.front.wipers": "One long wiper on a pantograph arm, read on 800311 at Basingstoke (p311, solved camera) and checked on 800002 at Slough: the pivot under the screen's foot a little to the far side of the middle (u 0.55), the arms up to the blade's middle, the blade near the far edge of the screen, leaning a little less than the edge, from just over its foot to 15% under its top."
+  "model.form.front.wipers": "One long wiper on a pantograph arm, read on 800311 at Basingstoke (p311, solved camera) and checked on 800002 at Slough: the pivot under the screen's foot a little to the far side of the middle (u 0.55), the arms up to the blade's middle, the blade near the far edge of the screen, leaning a little less than the edge, from just over its foot to 15% under its top.",
+  "views.match-p311.light (2026-12-25)": "From the photo's light as evidence.json notes it ('sun, high'): a high sun; its bearing not noted."
  },
  "views": {
   "match-p311": {
@@ -10173,7 +10174,11 @@
    "sun": [
     245,
     50
-   ]
+   ],
+   "light": {
+    "sky": "sun",
+    "sunUp": 65
+   }
   },
   "match-p311-flat": {
    "matrix": [

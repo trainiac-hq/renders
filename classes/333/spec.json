@@ -1323,7 +1323,8 @@
   "face.lamps (2026-12-25)": "333008's ovals are clear glass over a black recess: a bright LED headlamp and a small clear LED tail lamp behind it.",
   "face.p008 edges (2026-12-25)": "From the edge match on 333008 (scripts/accuracy/edgematch.py), each pixel cast back onto the shell along the solved camera: the lamp ovals run 0.655-1.245 across and 1.42-1.69 up, the head lamp at 0.91, the tail at 1.13; the far side stood in too far beside the glass, so the face is squarer there (4 up to 2.4, 3.2 at 3.0).",
   "face.opening (2026-12-25)": "The opening, from the edge match on 333008 cast back along the solved camera: 0.7 either side, from 0.42 (big rounded corners at its foot) up to 1.29, so the band of skirt under it is only 0.2 deep.",
-  "face.recess.p008 (2026-12-25)": "The coupler's opening narrows downwards: on 333008, cast back along the solved camera onto the skirt's front, its rounded corners' 45-degree points are 1.37 apart at 1.17-1.24 and 1.15 apart at 0.51-0.52; with r 0.15 that's sides 0.71 out at the top (1.25) and 0.62 out at the foot (0.47)."
+  "face.recess.p008 (2026-12-25)": "The coupler's opening narrows downwards: on 333008, cast back along the solved camera onto the skirt's front, its rounded corners' 45-degree points are 1.37 apart at 1.17-1.24 and 1.15 apart at 0.51-0.52; with r 0.15 that's sides 0.71 out at the top (1.25) and 0.62 out at the foot (0.47).",
+  "views.match-p008.light (2026-12-25)": "From the photo's light as evidence.json notes it ('overcast'): overcast or under a roof."
  },
  "views": {
   "match-p008": {
@@ -1361,7 +1362,10 @@
    "size": [
     1280,
     854
-   ]
+   ],
+   "light": {
+    "sky": "overcast"
+   }
   },
   "match-p008-flat": {
    "matrix": [
