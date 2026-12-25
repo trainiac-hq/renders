@@ -376,6 +376,7 @@ export function features(art: ClassArt, form: Form, livery: Livery): Features {
       ...((face ?? form.front)?.cabin ? { cabin: (face ?? form.front)?.cabin } : {}),
       ...((face ?? form.front)?.panelGaps ? { panelGaps: true } : {}),
       gangwayMount: face?.gangwayMount ?? 'surround',
+      ...(art.blackParts ? { blackParts: art.blackParts } : {}),
       hollow: form.hollow?.cut ? { rows: hollowRows(form), ease: form.hollow.ease } : null,
       pockets: ((face ?? form.front)?.pockets ?? []).map((k) => ({ outline: frontShape(k.outline, faceWidth, RADIUS.door, 'face pocket'), depth: k.depth, ...(k.color ? { color: k.color } : {}) })),
       blocks: ((face ?? form.front)?.blocks ?? []).map((b) => ({ outline: frontShape(b.outline, faceWidth, RADIUS.door, 'face block'), depth: b.depth, ribs: b.ribs ?? 0 })),

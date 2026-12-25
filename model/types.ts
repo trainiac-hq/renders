@@ -521,6 +521,8 @@ export type ClassArt = {
    * the body by default.
    */
   between?: 'none' | { inset: number; lo: number; hi: number; shoulder: number; color?: string };
+  /** Hex colours for what's otherwise drawn black, where a train's isn't: the seals of its doors, side windows and windscreen, the blocks and recess lips on its front, and a lamp cluster's joint line and housing. */
+  blackParts?: { seal?: string; block?: string; lampJoint?: string; lampHousing?: string };
   /**
    * How much of the train the hero view frames, in metres back from the
    * nose, where that isn't the leading car and five metres more: short

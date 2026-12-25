@@ -91,6 +91,7 @@ export type TubeSpec = {
   gap: number;
   heroReach?: number;
   between: ClassArt['between'];
+  blackParts?: ClassArt['blackParts'];
   /** Its two halves share a bogie at the joint. */
   articulated?: boolean;
   /** Only its leading car is drawn, its rear end like its front. */
@@ -227,6 +228,7 @@ export function tube(m: TubeSpec, family: ClassArt['family']): ClassArt {
     wheelbase: m.wheelbase,
     gap: m.gap,
     between: m.between,
+    ...(m.blackParts ? { blackParts: m.blackParts } : {}),
     ...(m.articulated ? { articulated: true } : {}),
     ...(m.single ? { single: true } : {}),
     ...(m.floor !== undefined ? { floor: m.floor } : {}),

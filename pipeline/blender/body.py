@@ -745,9 +745,23 @@ def lone(obj, line, outlines):
         obj["one side"] = True
 
 
+def recoloured(part, otherwise, material):
+    """`otherwise`, unless the class gives this part of what's drawn black a colour of its own (model/types.ts blackParts)."""
+    colour = ((FEATURES.get("face") or {}).get("blackParts") or {}).get(part)
+    return material(colour) if colour else otherwise
+
+
+def painted(p, part, otherwise):
+    return recoloured(part, otherwise, lambda c: p.named(f"paint:{c}"))
+
+
+def sealed(p, otherwise=None):
+    return recoloured("seal", otherwise or p.rubber, p.rubbery)
+
+
 def glazing(p, cuts):
     """The windows in the sides. A hung door's panes are set in its leaves instead."""
-    frame = p.named(f"paint:{FEATURES['frame']['color']}") if FEATURES["frame"] else p.rubber
+    frame = p.named(f"paint:{FEATURES['frame']['color']}") if FEATURES["frame"] else sealed(p)
     hung = [d for d in FEATURES["doors"] if d.get("hung")]
     let_in = [d for d in FEATURES["doors"] if d.get("set")]
     edges = []
@@ -769,14 +783,14 @@ def glazing(p, cuts):
             # One on a nose's flank is let into that.
             if not inset and max(abs(on_skin(side)(q, 0.0).y - place(q, 0.0).y) for q in pane[:: max(1, len(pane) // 40)]) > 0.01:
                 place, cut = on_skin(side), cutter_grid
-            cut(f"pane{k}", pane, place, depth, material, p.rubber if GASKET else p.black, cuts[car])
+            cut(f"pane{k}", pane, place, depth, material, sealed(p, p.rubber if GASKET else p.black), cuts[car])
             lies = place if inset else on_skin(side)
             if framed:
                 edges[k] = FEATURES["frame"]["width"] / 2
                 gasket(f"frame{k}", pane, lies, frame, edges[k], min(edges[k], FRAME_OUT))
             elif GASKET:
                 edges[k] = 0.011
-                gasket(f"gasket{k}", pane, lies, p.rubber, edges[k])
+                gasket(f"gasket{k}", pane, lies, sealed(p), edges[k])
     window_bars(edges, frame)
 
 
@@ -840,10 +854,10 @@ def doors(p, cuts):
                 # A doorway in the skin, the leaves in their own paint at its foot.
                 cutter_rows(f"doorway{k}", outline, place, door["recess"], p.body, p.body, cuts[car], PITCH)
             else:
-                groove(f"door{k}", outline, place, 0.012, 0.014, p.rubber, cuts[car])
+                groove(f"door{k}", outline, place, 0.012, 0.014, sealed(p), cuts[car])
             if door["leaves"] == 2:
                 split = rounded_rect(door["x"] - 0.005, door["lo"] + 0.01, door["x"] + 0.005, door["hi"] - 0.01, 0.005)
-                cutter_rows(f"split{k}", split, on_side(side, door["recess"]), 0.014, p.rubber, p.rubber, cuts[car], PITCH)
+                cutter_rows(f"split{k}", split, on_side(side, door["recess"]), 0.014, sealed(p), sealed(p), cuts[car], PITCH)
 
 
 # How far from a car's end its side is flat.
@@ -1269,7 +1283,7 @@ def hung_door(k, door, p, cutters):
         place = surface(side)
         square = square_to_leaf(side) if own else place
         # The body's cut once, for all of it, and for what's over its edges.
-        room = let_in(slab("room", door["x"] - half, door["x"] + half, door["lo"], door["hi"], min(r, *edges), stand + 0.03, square, p.rubber, back, 0.0), cutters)
+        room = let_in(slab("room", door["x"] - half, door["x"] + half, door["lo"], door["hi"], min(r, *edges), stand + 0.03, square, sealed(p), back, 0.0), cutters)
         bpy.data.objects.remove(room, do_unlink=True)
         for i, (x0, x1, dirn) in enumerate(spans):
             # Which of the leaf's edges trail (slide away from the opening) and which meet its pair.
@@ -1277,13 +1291,13 @@ def hung_door(k, door, p, cutters):
             leaf = slab(f"leaf{k}{i}", x0 + left, x1 - right, door["lo"], door["hi"], r, stand, square, p.body, back)
             for a, b in ((x0, x0 + left - CLEAR), (x1 - right + CLEAR, x1)):
                 if b > a:
-                    slab(f"leaf rubber{k}{i}", a, b, door["lo"], door["hi"], min(r, (b - a) / 2), stand - 0.003, square, p.rubber, back)
+                    slab(f"leaf rubber{k}{i}", a, b, door["lo"], door["hi"], min(r, (b - a) / 2), stand - 0.003, square, sealed(p), back)
             cuts = bpy.data.collections.new(f"leaf cuts{k}{i}")
             bpy.context.scene.collection.children.link(cuts)
             for j, pane in enumerate(FEATURES["panes"]):
                 c = sum(q[0] for q in pane) / len(pane)
                 if x0 < c < x1:
-                    cut_pane(f"leaf pane{k}{i}{j}", pane, place, PANE_DEPTH - stand, p.pane, p.black, cuts)
+                    cut_pane(f"leaf pane{k}{i}{j}", pane, place, PANE_DEPTH - stand, p.pane, sealed(p, p.black), cuts)
             if cuts.objects:
                 cut = leaf.modifiers.new("cut", "BOOLEAN")
                 cut.operation, cut.operand_type, cut.collection = "DIFFERENCE", "COLLECTION", cuts
@@ -1299,7 +1313,7 @@ def hung_door(k, door, p, cutters):
                 bar(f"door button face{k}{i}", [place(at, -stand - 0.008 - CLEAR), place(at, -stand - 0.011)], b["r"] * 0.62, p.black, sides=32)
         if pair:
             # The rubber the pair closes on, just inside their faces.
-            slab(f"leaf seal{k}", door["x"] - LEAF_GAP / 2 + CLEAR, door["x"] + LEAF_GAP / 2 - CLEAR, door["lo"] + 0.004, door["hi"] - 0.004, 0.002, stand - 0.012, square, p.rubber, back)
+            slab(f"leaf seal{k}", door["x"] - LEAF_GAP / 2 + CLEAR, door["x"] + LEAF_GAP / 2 - CLEAR, door["lo"] + 0.004, door["hi"] - 0.004, 0.002, stand - 0.012, square, sealed(p), back)
     fitted.baked(glazed)
     for leaf in glazed:
         fitted.evened(leaf, LEAF_EDGE)
@@ -1313,9 +1327,9 @@ def set_door(k, door, p, cuts):
     meet = (door.get("rubber") or {}).get("meeting", 0.02)
     for side in (-1, 1):
         place = on_side(side)
-        cut(f"door{k}", rounded_rect(door["x"] - half, door["lo"], door["x"] + half, door["hi"], r), place, deep, p.body, p.rubber, cuts)
+        cut(f"door{k}", rounded_rect(door["x"] - half, door["lo"], door["x"] + half, door["hi"], r), place, deep, p.body, sealed(p), cuts)
         if door["leaves"] == 2:
-            cut(f"split{k}", rounded_rect(door["x"] - meet / 2, door["lo"] + 0.003, door["x"] + meet / 2, door["hi"] - 0.003, 0.004), place, deep + 0.008, p.rubber, p.rubber, cuts)
+            cut(f"split{k}", rounded_rect(door["x"] - meet / 2, door["lo"] + 0.003, door["x"] + meet / 2, door["hi"] - 0.003, 0.004), place, deep + 0.008, sealed(p), sealed(p), cuts)
 
 
 def rounded_rect(x0, y0, x1, y1, r, per=14):
@@ -1398,9 +1412,9 @@ def front_details(face, p, collection):
     for k, screen in enumerate(face["screens"]):
         place, cuts = target(screen)
         cut = cutter_grid if round_it and place is on_face else cutter
-        cut(f"screen{k}", screen, place, PANE_DEPTH, p.glass, p.rubber if GASKET else p.black, cuts)
+        cut(f"screen{k}", screen, place, PANE_DEPTH, p.glass, sealed(p, p.rubber if GASKET else p.black), cuts)
         if GASKET:
-            lone(gasket(f"screen gasket{k}", screen, place, p.rubber, radius=0.013), screen, face["screens"])
+            lone(gasket(f"screen gasket{k}", screen, place, sealed(p), radius=0.013), screen, face["screens"])
     for k, g in enumerate(face.get("grooves") or []):
         place, cuts = target(g)
         # A gap between two panels is painted inside, and the light makes it dark.
@@ -1432,7 +1446,7 @@ def front_details(face, p, collection):
         cutter(f"recess{k}", r["outline"], on_face, r["depth"], p.cave, p.cave, collection)
         if r["depth"] > 0.25:
             # A recess deep enough to stand in has a rounded lip round its mouth.
-            rim(f"recess lip{k}", r["outline"], 0.03, 0.012, p.black)
+            rim(f"recess lip{k}", r["outline"], 0.03, 0.012, painted(p, "block", p.black))
     # Lamp clusters: a housing cut straight back into the body, for what `lamp` puts in it.
     for k in range(len(face["lamps"])):
         lamp_cut(face, k, p, collection)
@@ -1448,11 +1462,11 @@ def front_details(face, p, collection):
     for k, b in enumerate(face.get("blocks") or []):
         line, n = spaced(b["outline"], 0.02), b.get("ribs") or 0
         front, (z0, z1, y0, y1) = min(face_x(*q) for q in line), bounds(line)
-        pieces = [carried("block", [[(x, *q) for q in line] for x in (front - b["depth"], front + 0.15)], p.black, 0.012)]
+        pieces = [carried("block", [[(x, *q) for q in line] for x in (front - b["depth"], front + 0.15)], painted(p, "block", p.black), 0.012)]
         for i in range(n):
             # Each rib a bar across the block's front, a little proud of it.
             y, high = y0 + (y1 - y0) * (i + 0.5) / n, (y1 - y0) / n * 0.28
-            pieces.append(block("rib", front - b["depth"] - 0.018, front - b["depth"] + 0.02, z0 + 0.012, z1 - 0.012, y - high, y + high, p.black, 0.006))
+            pieces.append(block("rib", front - b["depth"] - 0.018, front - b["depth"] + 0.02, z0 + 0.012, z1 - 0.012, y - high, y + high, painted(p, "block", p.black), 0.006))
         obj = weld(f"block{k}", pieces)
         fitted.divided(obj.data, 0.0).set_sharp_from_angle(angle=CORNER)
         let_in(obj, collection)
@@ -1733,6 +1747,9 @@ def _to_segment(p, a, b):
 def lamp_materials(face, p):
     """What a lamp cluster's housing is made of: its floor, with its lamps' bodies, and its walls."""
     style = face.get("lampStyle") or "recessed"
+    own = painted(p, "lampHousing", None)
+    if own:
+        return own, own
     if style == "glazed":
         return p.recess, p.recess
     if style == "flush":
@@ -1752,7 +1769,7 @@ def lamp_cut(face, k, p, collection):
         collection.objects.link(seat)
     if face.get("lampStyle") == "glazed":
         # The joint round the lip, where the lamp's moulding meets the body.
-        front_groove(f"lamp joint{k}", spread(housing, LIP_WIDTH + 0.004), 0.004, 0.006, p.seam, collection)
+        front_groove(f"lamp joint{k}", spread(housing, LIP_WIDTH + 0.004), 0.004, 0.006, painted(p, "lampJoint", p.seam), collection)
 
 
 # How wide a frosted lamp lens is, of the bowl it's in.
@@ -1768,10 +1785,10 @@ def lamp(face, k, p):
             # Behind a frosted lens of its own, each alike when they're off: nothing inside shows through (345042).
             # The lens is a little smaller than its bowl, so the bowl's black shows round it as a dark ring.
             disc(f"lamp lens{n}", c, r * LENS_OF_BOWL, x, x + LENS, p.lens_off)
-            body, material, x = "lamp body", p.black, x + LENS
+            body, material, x = "lamp body", painted(p, "lampHousing", p.black), x + LENS
         elif kind == "head":
             head_lamp(n, c, r * 0.86 if style == "glazed" else r, x, p)
-            body, material, x = "lamp body", p.black if style == "glazed" else lamp_materials(face, p)[0], x + r * DISH_DEPTH + DISH_THICK
+            body, material, x = "lamp body", painted(p, "lampHousing", p.black) if style == "glazed" else lamp_materials(face, p)[0], x + r * DISH_DEPTH + DISH_THICK
         elif style == "glazed":
             # A round board of LEDs in a bright ring, behind a red lens of its own where it has one.
             red, board = face.get("glazedTail") == "red", x + r * LED_SIZE + 0.004
