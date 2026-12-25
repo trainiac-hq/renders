@@ -1,0 +1,121 @@
+{
+ "ref": "p010",
+ "side": "far",
+ "points": {
+  "lamp1-tail": [
+   1474,
+   834
+  ],
+  "lamp1-head": [
+   1478,
+   874
+  ],
+  "lamp0-tail": [
+   1745,
+   831
+  ],
+  "lamp0-head": [
+   1749,
+   870
+  ],
+  "cw-rear-top": [
+   1148,
+   550
+  ],
+  "cw-front-top": [
+   1169,
+   548
+  ],
+  "cw-rear-bottom": [
+   1143,
+   664
+  ],
+  "cw-front-bottom": [
+   1161,
+   664
+  ],
+  "d1-front-top": [
+   1022,
+   559
+  ],
+  "d1-front-bottom": [
+   1011,
+   760
+  ],
+  "d1-rear-top": [
+   982,
+   561
+  ],
+  "d1-rear-bottom": [
+   969,
+   755
+  ]
+ },
+ "holdout": [
+  "lamp0-head",
+  "cw-front-bottom",
+  "d1-rear-bottom"
+ ],
+ "model": {
+  "cw-rear-top": [
+   2.457,
+   3.02
+  ],
+  "cw-front-top": [
+   2.127,
+   3.02
+  ],
+  "cw-rear-bottom": [
+   2.457,
+   2.44
+  ],
+  "cw-front-bottom": [
+   2.127,
+   2.44
+  ],
+  "d1-front-top": [
+   4.39,
+   2.97
+  ],
+  "d1-front-bottom": [
+   4.39,
+   1.94
+  ],
+  "d1-rear-top": [
+   5.132,
+   2.97
+  ],
+  "d1-rear-bottom": [
+   5.132,
+   1.94
+  ]
+ },
+ "readings": {
+  "lamp*": "centre of each lens's outline on the full-size photo (2048 px wide), r=2.5 panels",
+  "screen0-bottom-near": "45-degree point of the glass's rounded corner, r=5 panels; the other corners are lost behind the wipers or seen edge on",
+  "cw-*": "corners of the cab door's window (x 2.127-2.457, y 2.44-3.02, r 0.02 from cab.doors), r=8 panels",
+  "d1-*": "top and bottom of the round-ended window in each leaf of the first door pair (each 0.43 wide with r 0.21, centred 0.371 either side of 4.761), r=6 panels",
+  "centreLine": "the middle of the head-code tray's bottom edge and of the grille's top and bottom edges, r=2.5 panels",
+  "unused": "screen0-bottom-near was picked on the clear glass inside the black band; the model's glass corner is the band's outer edge, about 20 px further out, so it isn't solved with"
+ },
+ "centreLine": [
+  [
+   1612,
+   839
+  ],
+  [
+   1622,
+   852
+  ],
+  [
+   1624,
+   914
+  ]
+ ],
+ "unused": {
+  "screen0-bottom-near": [
+   1712,
+   744
+  ]
+ }
+}

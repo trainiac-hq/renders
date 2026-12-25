@@ -17,7 +17,7 @@ import numpy as np
 
 GROUND = 0.12
 # How much of a clear sky is cloud, 0 to 1.
-CLOUD = float(__import__("os").environ.get("CLOUD", "0.7"))
+CLOUD = float(__import__("os").environ.get("CLOUD", "0.45"))
 W, H = 2048, 1024
 
 

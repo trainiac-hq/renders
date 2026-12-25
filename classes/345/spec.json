@@ -672,7 +672,7 @@
      "kind": "case",
      "x": 6.4,
      "w": 0.5,
-     "foot": 0.25,
+     "foot": 0.5,
      "top": 0.82,
      "in": 0.15,
      "color": "#2E2E30",
@@ -693,7 +693,7 @@
      "kind": "case",
      "x": 8.5,
      "w": 0.9,
-     "foot": 0.36,
+     "foot": 0.5,
      "top": 0.8,
      "in": 0.25,
      "color": "#333335",
@@ -703,7 +703,7 @@
      "kind": "case",
      "x": 9.43,
      "w": 1.37,
-     "foot": 0.3,
+     "foot": 0.5,
      "top": 0.76,
      "in": 0.17,
      "color": "#38383A",
@@ -714,7 +714,7 @@
      "kind": "case",
      "x": 10.8,
      "w": 0.38,
-     "foot": 0.31,
+     "foot": 0.5,
      "top": 0.77,
      "in": 0.15,
      "color": "#A3A7AB",
@@ -725,7 +725,7 @@
      "kind": "case",
      "x": 11.22,
      "w": 1.78,
-     "foot": 0.31,
+     "foot": 0.5,
      "top": 0.77,
      "in": 0.15,
      "color": "#A9ADB1",
@@ -1055,20 +1055,20 @@
    "profile": [
     [
      0.2,
-     0.44,
+     0.52,
      1
     ],
     [
      0.05,
-     0.455
+     0.535
     ],
     [
      0.005,
-     0.5
+     0.58
     ],
     [
      0.0,
-     0.56
+     0.64
     ],
     [
      0.0,
@@ -1128,7 +1128,10 @@
      1
     ]
    ],
-   "couplerHeight": 0.84
+   "coupler": {
+    "x": 0.185,
+    "y": 0.93
+   }
   },
   "form": {
    "width": 2.772,
@@ -1272,8 +1275,8 @@
    "recesses": [
     {
      "half": 0.78,
-     "lo": 0.56,
-     "hi": 1.19,
+     "lo": 0.6,
+     "hi": 1.24,
      "r": [
       0.03,
       0.08,
@@ -1285,15 +1288,15 @@
    ],
    "darkCentre": [],
    "screen": {
-    "half": 0.79,
+    "half": 0.81,
     "halfTop": 0.95,
     "lo": 2.06,
     "hi": 3.4,
     "r": [
-     0.12,
+     0.04,
      0.3,
      0.3,
-     0.12
+     0.04
     ]
    },
    "pods": [
@@ -1919,7 +1922,12 @@
   "form.taper (2026-12-25)": "Over 345042 (match-p042) the far corner stood out past the photo's from the lamps to the roof, the far cheek beside the lamps showed too wide, and the glass didn't wrap as far round: the corners round more going up (squareness 3 at the bumper, 2.6 at the lamps, 2.2 at the roof) and stand further back (setback 0.5 at the lamps to 0.66 at the roof).",
   "cab.glazing (2026-12-25)": "The cab's side window, traced on 345042 (match-p042): each corner's pixel cast back onto the shell along the solved camera's ray. It starts 0.1 further back and its top is 0.1 further back than before; the edge match had shown it orange ahead of the photo's pink.",
   "face.mask (2026-12-25)": "The black mask's near edge traced on 345042 (match-p042), each pixel cast back onto the shell along the solved camera: 0.99 across from 3.3 down to 2.7, narrowing to 0.89 at 1.95 and 0.85 at 1.77. It had stood 0.05-0.1 wider (the edge match showed ours orange outside the photo's pink).",
-  "face.lines (2026-12-25)": "The grey cheek line traced on 345042 (match-p042), cast back onto the shell: from the mask at 1.91 out to 1.27 at 1.77 and down the corner at 1.34-1.375 to the bumper's top. It had stood 0.1 in from the corner."
+  "face.lines (2026-12-25)": "The grey cheek line traced on 345042 (match-p042), cast back onto the shell: from the mask at 1.91 out to 1.27 at 1.77 and down the corner at 1.34-1.375 to the bumper's top. It had stood 0.1 in from the corner.",
+  "nose.profile.bumper (2026-12-25)": "The bumper's foot from the edge match on 345042, cast back along the solved camera: its front edge turns under at about 0.53-0.56, 0.06-0.08 higher than it was, and the coupler's opening ends at 0.6.",
+  "cab.hung.feet (2026-12-25)": "On 345042 (match-p042) the ballast shows under the cases between 6.4 and 12 from about 0.5 up (each case's foot cast back along the solved camera: 0.47-0.57), not from 0.25-0.36 as drawn.",
+  "face.screen.foot (2026-12-25)": "345042 crop at the near windscreen's foot, cast back along match-p042: the glass's side stands at 0.81 out down to 2.13 and turns into its foot (2.04-2.05) in a tight corner, about 0.04 round; the black band beside it is only the mask's 0.1. It had a 0.12 corner from 0.79.",
+  "nose.coupler (2026-12-25)": "The coupler head's plate, triangulated from both matched photos (its centre picked on 345042 and on 345010 and the two solved cameras' rays crossed, 3 cm apart): its face stands 0.2 ahead of the nose's tip, centre 0.93 up, in the middle. It had been drawn flush with the bumper at 0.84. (x is where it's said to meet the face: the head's face is 0.385 ahead of that.)",
+  "face.recesses.hi (2026-12-25)": "Both matched photos (345042, 345010) show the coupler's opening reaching up to just under the white strip, with no black band above it: cast back on 345042 its top is at 1.27 on the bumper's face, so 1.24, just under the bumper's top (1.28). It had been 1.19."
  },
  "views": {
   "match-p042": {
@@ -1929,22 +1937,22 @@
    ],
    "matrix": [
     [
-     0.42725795892278967,
-     -0.06261923557153289,
-     -0.9019586841278092,
-     -9.747352613572003
+     0.4908004581044815,
+     0.03226321578586544,
+     -0.8706744484774922,
+     -7.060732126099562
     ],
     [
-     -0.9039687395868806,
-     -0.0484134867015676,
-     -0.4248489757020766,
-     -7.251555490197892
+     -0.8709083300572257,
+     -0.010703635200822294,
+     -0.49132892529386246,
+     -5.9466357276754325
     ],
     [
-     -0.017063246667572102,
-     0.9968625610593639,
-     -0.07729087896594002,
-     2.384073926146268
+     -0.025171232813773592,
+     0.9994220915612393,
+     0.022844954322397266,
+     2.313859158386672
     ],
     [
      0.0,
@@ -1953,10 +1961,10 @@
      1.0
     ]
    ],
-   "lens": 70.9655588981018,
+   "lens": 56.16339486780444,
    "shift": [
-    -0.10985828621501774,
-    -0.19954566296629517
+    0.0,
+    0.0
    ],
    "size": [
     1600,
@@ -1966,22 +1974,22 @@
   "match-p042-flat": {
    "matrix": [
     [
-     0.42725795892278967,
-     -0.06261923557153289,
-     -0.9019586841278092,
-     -9.747352613572003
+     0.4908004581044815,
+     0.03226321578586544,
+     -0.8706744484774922,
+     -7.060732126099562
     ],
     [
-     -0.9039687395868806,
-     -0.0484134867015676,
-     -0.4248489757020766,
-     -7.251555490197892
+     -0.8709083300572257,
+     -0.010703635200822294,
+     -0.49132892529386246,
+     -5.9466357276754325
     ],
     [
-     -0.017063246667572102,
-     0.9968625610593639,
-     -0.07729087896594002,
-     2.384073926146268
+     -0.025171232813773592,
+     0.9994220915612393,
+     0.022844954322397266,
+     2.313859158386672
     ],
     [
      0.0,
@@ -1990,10 +1998,85 @@
      1.0
     ]
    ],
-   "lens": 70.9655588981018,
+   "lens": 56.16339486780444,
    "shift": [
-    -0.10985828621501774,
-    -0.19954566296629517
+    0.0,
+    0.0
+   ],
+   "size": [
+    1600,
+    1200
+   ],
+   "flat": true
+  },
+  "match-p010": {
+   "matrix": [
+    [
+     -0.3104273363284692,
+     0.031323337933460114,
+     -0.9500809004293886,
+     -17.34157117179451
+    ],
+    [
+     -0.9505902001479256,
+     -0.014040152533879174,
+     0.31013085222136794,
+     8.414616845432985
+    ],
+    [
+     -0.00362494727383209,
+     0.9994106876642512,
+     0.03413410522820643,
+     2.67738421258741
+    ],
+    [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "lens": 77.47147360383582,
+   "shift": [
+    0.0,
+    0.0
+   ],
+   "size": [
+    1600,
+    1200
+   ]
+  },
+  "match-p010-flat": {
+   "matrix": [
+    [
+     -0.3104273363284692,
+     0.031323337933460114,
+     -0.9500809004293886,
+     -17.34157117179451
+    ],
+    [
+     -0.9505902001479256,
+     -0.014040152533879174,
+     0.31013085222136794,
+     8.414616845432985
+    ],
+    [
+     -0.00362494727383209,
+     0.9994106876642512,
+     0.03413410522820643,
+     2.67738421258741
+    ],
+    [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "lens": 77.47147360383582,
+   "shift": [
+    0.0,
+    0.0
    ],
    "size": [
     1600,

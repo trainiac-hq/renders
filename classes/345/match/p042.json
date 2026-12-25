@@ -6,10 +6,6 @@
    2560,
    815
   ],
-  "door1-front-bottom": [
-   2585,
-   1886
-  ],
   "door1-rear-top": [
    2876,
    862
@@ -37,10 +33,6 @@
   "screen0-bottom-near": [
    1366,
    1460
-  ],
-  "axle0": [
-   2227,
-   2315
   ],
   "w1-top-front": [
    3003,
@@ -70,7 +62,8 @@
   "lamp*": "centre of each lens's outline (r=50/80 panels)",
   "screen0-*": "45-degree point of the glass's rounded corner (r=80 panels); far corners left out, lost in reflections",
   "axle0": "centre of the bolted wheel hub, brightened crop",
-  "w1-*": "45-degree point of the first saloon window's rounded glass corner (r 0.1 m), r=70 panels"
+  "w1-*": "45-degree point of the first saloon window's rounded glass corner (r 0.1 m), r=70 panels",
+  "unused": "door1-front-bottom (picked on the step, which stands proud of the door's foot) and axle0 (the bogie's place along the car isn't measured) are kept here but not solved with: with the photo's EXIF focal they're 60 and 48 px off while everything else fits"
  },
  "model": {
   "w1-top-front": [
@@ -88,6 +81,22 @@
   "w1-bottom-rear": [
    7.514,
    2.029
+  ]
+ },
+ "focalPx": "exif",
+ "exif": {
+  "focal35mm": 54,
+  "width": 5184,
+  "height": 3888
+ },
+ "unused": {
+  "door1-front-bottom": [
+   2585,
+   1886
+  ],
+  "axle0": [
+   2227,
+   2315
   ]
  }
 }

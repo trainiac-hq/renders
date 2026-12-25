@@ -69,6 +69,7 @@ export type FaceSpec = {
   lampGlow?: Face['lampGlow'];
   lampColour?: Face['lampColour'];
   screenColour?: Face['screenColour'];
+  cabLining?: Face['cabLining'];
   lampDim?: boolean;
   screenRoughness?: number;
 };
@@ -125,6 +126,10 @@ export type LiverySpec = {
   branding?: Livery['branding'];
   /** The unit's number where the sides carry it. */
   numbers?: Livery['numbers'];
+  /** As `Livery.coat`, `Livery.brakeDust` and `Livery.spots`. */
+  coat?: number;
+  brakeDust?: string;
+  spots?: number;
   /** The unit number where this operator puts it, over the face's (text, place or colour). */
   number?: Partial<NonNullable<FaceSpec['number']>>;
 };
@@ -253,6 +258,7 @@ function faceOf(f: FaceSpec, livery?: LiverySpec): Face {
     ...(f.lampGlow !== undefined ? { lampGlow: f.lampGlow } : {}),
     ...(f.lampColour ? { lampColour: f.lampColour } : {}),
     ...(f.screenColour ? { screenColour: f.screenColour } : {}),
+    ...(f.cabLining ? { cabLining: f.cabLining } : {}),
     ...(f.lampDim ? { lampDim: true } : {}),
     ...(f.screenRoughness ? { screenRoughness: f.screenRoughness } : {}),
   };
@@ -348,7 +354,7 @@ export function liveryFromSpec(spec: DmuSpec, op: string): Livery {
     ...(s.dotFade ? { dotFade: s.dotFade } : {}),
     ...(s.radius !== undefined ? { radius: s.radius } : {}),
   }));
-  const keys = ['roofKit', 'coupler', 'doors', 'windowBand', 'windowBandFrom', 'ribbon', 'panel', 'face', 'gangway', 'surround', 'under', 'dome', 'domeFrom', 'chin', 'sill', 'glass', 'saloon', 'mirror', 'doorStripes', 'branding', 'numbers'] as const;
+  const keys = ['roofKit', 'coupler', 'doors', 'windowBand', 'windowBandFrom', 'ribbon', 'panel', 'face', 'gangway', 'surround', 'under', 'dome', 'domeFrom', 'chin', 'sill', 'glass', 'saloon', 'mirror', 'doorStripes', 'branding', 'numbers', 'coat', 'brakeDust', 'spots'] as const;
   return {
     body: l.body,
     roof: l.roof,

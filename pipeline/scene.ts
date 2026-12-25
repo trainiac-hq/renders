@@ -74,6 +74,12 @@ export type SceneFile = {
   steel: { ribs: number } | null;
   /** How rough its paint's clear coat is (Livery.coat), where that isn't the usual. */
   coat: number | null;
+  /** The colour of the brake dust over its running gear (Livery.brakeDust), where it isn't the usual. */
+  brakeDust: string | null;
+  /** Its sides are long extrusions (Form.extruded). */
+  extruded: boolean;
+  /** How many pale spots dried rain has left on its nose (Livery.spots). */
+  spots: number;
   colours: { face: string; panel: string; dark: string; gangway: string; under: string; roof: string; kit: string; glass: string };
   features: Features;
   /** An aerial on the nose's top, this far back from the tip. */
@@ -397,7 +403,7 @@ export function features(art: ClassArt, form: Form, livery: Livery): Features {
       ...((face ?? form.front)?.glazedLens ? { glazedLens: (face ?? form.front)?.glazedLens } : {}),
       ...((face ?? form.front)?.ledPattern ? { ledPattern: (face ?? form.front)?.ledPattern } : {}),
       ...((face ?? form.front)?.headLens ? { headLens: (face ?? form.front)?.headLens } : {}),
-      cabLining: (face ?? form.front)?.cabLining ?? '#B4B4B0',
+      cabLining: (face ?? form.front)?.cabLining ?? '#5E6163',
       gangwayMount: face?.gangwayMount ?? 'surround',
       hollow: form.hollow?.cut ? { rows: hollowRows(form), ease: form.hollow.ease } : null,
       pockets: ((face ?? form.front)?.pockets ?? []).map((k) => ({ outline: frontShape(k.outline, faceWidth, RADIUS.door, 'face pocket'), depth: k.depth, ...(k.color ? { color: k.color } : {}) })),
@@ -646,6 +652,9 @@ export function prepare(art: ClassArt, livery: Livery, dir: string): SceneFile {
     lightness: textures.lightness,
     steel: livery.steel ? { ribs: Math.max(0, ...(art.flutes ?? []).map((f) => f.depth ?? 0.006)) } : null,
     coat: livery.coat ?? null,
+    brakeDust: livery.brakeDust ?? null,
+    extruded: form?.extruded ?? false,
+    spots: livery.spots ?? 0,
     colours: {
       face: livery.face ?? (fullPanel && panel !== 'none' ? panel : livery.body),
       panel: panel === 'none' ? livery.body : panel,

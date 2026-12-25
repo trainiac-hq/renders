@@ -1,5 +1,7 @@
 # Trainiac renders
 
+![Trains from every railway we render, lined up side by side](docs/banner.jpg)
+
 - These are 3D renders of passenger trains in Great Britain, Denmark, the San Francisco Bay Area, New York and Boston, for the [Trainiac](https://traini.ac) app.
 - Each train is built from data and rendered in Blender, so a new class or livery is new data, not hand modelling.
 - You can use them for noncommercial work only. LICENSES.md has the details.
@@ -15,6 +17,7 @@
 - `TRAIN_SAMPLES` (64 by default) and `TRAIN_SUPERSAMPLE` (2 by default) set the quality, and `TRAIN_QUICK=1` skips the slower checks.
 - `bun scripts/publish.ts` turns `out/renders/*.png` into WebP files in `out/publish/`.
 - `bun scripts/contact-sheet.ts` puts every hero on one page in `out/contact-sheet-hero.png`.
+- `bun scripts/banner.ts` renders the picture at the top of this page, `docs/banner.jpg`, from the trains listed at the top of the script.
 
 ## Check a train
 

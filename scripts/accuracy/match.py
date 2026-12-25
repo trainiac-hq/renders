@@ -16,7 +16,7 @@ Needs OpenCV (`pip install opencv-python-headless`).
      "holdout": ["<landmark>", ...],              # kept out of the solve
      "model": {"<name>": [x, y], ...},           # extra bodyside points (spec numbers)
      "focalPx": 14419 | "exif",                   # optional: focal length fixed (pixels, or from EXIF)
-     "exif": {"focal35mm": 600, "width": 5472, "height": 3648},  # optional: the original's EXIF,
+     "exif": {"focal35mm": 600, "width": 5472, "height": 3648},  # optional: the original's EXIF, over the file's,
                                                   # from its Commons page when the copy has none
      "readings": {"<landmark>": "how it was found"},
      "centreLine": [[u, v], ...]}                 # optional: pixels of things on the nose's centre line
@@ -52,9 +52,12 @@ are reported as "not scored" and the solve asks for off-plane points
 (axlebox covers, bogie frame ends, the far side, the face itself).
 
 EXIF: `"focalPx": "exif"` fixes the focal length from the photo's EXIF
-(the file's own, else the match file's `exif`, copied from the Commons
-page): the 35 mm equivalent over the original's diagonal, scaled to this
-copy. A copy whose proportions differ from the original's is cropped and
+(the file's own, with whatever the match file's `exif` says over it,
+copied from the Commons page): the 35 mm equivalent over the original's
+diagonal, or the focal length over the focal plane resolution, scaled to
+this copy by its width against the original's. A downscaled copy often
+says its own size where the original's was, so give the original's
+`width` and `height` in the match file's `exif`. A copy whose proportions differ from the original's is cropped and
 the EXIF focal can't be used; the solve says so and searches instead.
 
 `overlay` takes the two renders and writes, into the out dir:
@@ -208,9 +211,10 @@ def exif_focal(path, w, h, given=None):
                 "planeRes": sub.get(0xA20E), "planeUnit": sub.get(0xA210)}
     except Exception:
         pass
+    # What the match file says wins: a downscaled copy keeps the original's focal plane resolution, but its own
+    # pixel size is often written over the original's, so only the match file's `exif` knows the original's width.
+    info = {**{k: v for k, v in info.items() if v}, **(given or {})}
     if not info.get("focal35mm") and not (info.get("focalMm") and info.get("planeRes")):
-        info = dict(given or {})
-    if not info:
         return None, "no EXIF in the file or the match file"
     W, H = info.get("width") or w, info.get("height") or h
     if abs(W / H - w / h) > 0.01 * (w / h):
@@ -222,6 +226,11 @@ def exif_focal(path, w, h, given=None):
         mm = {2: 25.4, 3: 10.0, 4: 1.0}.get(int(info.get("planeUnit") or 2), 25.4)
         f = float(info["focalMm"]) * float(info["planeRes"]) / mm
         how = f"{info['focalMm']} mm at {info['planeRes']} px per {mm} mm"
+        if W == w and not (given or {}).get("width"):
+            # The plane resolution is the original's; with no original width it can't be scaled to this copy.
+            sensor = w / float(info["planeRes"]) * mm
+            if sensor < 10.0:
+                return None, f"EXIF {how} makes a {sensor:.1f} mm wide sensor at this copy's {w} px: a downscaled copy; give the original's width in the match file's exif"
     else:
         return None, "EXIF has neither a 35 mm equivalent nor a focal plane resolution"
     return f * w / W, f"EXIF {how}, original {W}x{H}, scaled by {w / W:.4f}"

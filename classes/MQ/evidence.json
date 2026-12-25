@@ -1,0 +1,26 @@
+{
+ "class": "MQ",
+ "subject": "Siemens Desiro Classic, DSB Vores Tog (GoCollective livery)",
+ "refs": {
+  "hurup": {
+   "file": "refs/GoCollective-4089-at-Hurup-Thy-Station.jpg",
+   "author": "Leif Jørgensen",
+   "licence": "CC BY-SA 4.0",
+   "date": "2024-08-07",
+   "kind": "photo",
+   "unit": "AR 4089",
+   "view": "front three-quarter, near side, close"
+  },
+  "struer": {
+   "file": "refs/GoCollective-AR-4085-at-Struer-Station.jpg",
+   "author": "Leif Jørgensen",
+   "licence": "CC BY-SA 4.0",
+   "date": "2024-08-08",
+   "kind": "photo",
+   "unit": "AR 4085",
+   "view": "side, nose left"
+  }
+ },
+ "crops": {},
+ "samples": {}
+}

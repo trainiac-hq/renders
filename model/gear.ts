@@ -123,7 +123,7 @@ const each = (codes: string, gear: Gear): Record<string, Gear> => Object.fromEnt
 const TYPES: Record<string, Gear> = {
   ...each('150 153 155 156 158 159 165 166 168 170', { coupler: 'bsi', under: 'diesel' }),
   ...each('171', { coupler: 'dellner', under: 'diesel' }),
-  ...each('MF', { coupler: 'gf', couplerColour: '#3A3B3D', under: 'diesel', unguarded: true }),
+  ...each('MF IC2', { coupler: 'gf', couplerColour: '#3A3B3D', under: 'diesel', unguarded: true }),
   ...each('EB', {}),
   ...each('ER', { coupler: 'gf', couplerColour: '#3A3B3D', unguarded: true }),
   ...each('X31K', { coupler: 'gf', couplerColour: '#3A3B3D', unguarded: true }),
