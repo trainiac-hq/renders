@@ -38,10 +38,12 @@ SKY_LEVEL = float(os.environ.get("TRAIN_SKY_LEVEL", "0.30"))
 # "studio": soft lamps light the train and the sky is only mirrored; "sky": one overcast sky (sky/overcast.hdr, made
 # by sky/make.py) lights everything and is what everything mirrors. It's scaled so that a white side gives back its
 # paint's albedo; SKY_LIGHT is how much more or less light than that there is.
-LIGHT = os.environ.get("TRAIN_LIGHT", "sky")
+LIGHT = os.environ.get("TRAIN_LIGHT", "sun")
 SKY_LIGHT = float(os.environ.get("TRAIN_SKY_LIGHT", "1.0"))
-# "sun": a clear day, as the train cards' midday.py had it for the 345's photo: a blue sky and the sun, from SUN_AT
-# degrees round from the train's +X towards +Y and SUN_UP over the horizon, SUN times as bright as the sky's scale.
+# "sun", the default: a clear day, as the train cards' midday.py had it for the 345's photo: a blue sky and the sun, from
+# SUN_AT degrees round from the train's +X towards +Y and SUN_UP over the horizon, SUN times as bright as the sky's
+# scale. Under one overcast sky gloss black mirrors that sky and goes grey, and a windscreen goes pale; in the sun
+# they're black and dark, and the cab shows through, as in photos.
 SUN_AT = float(os.environ.get("TRAIN_SUN_AT", "200"))
 SUN_UP = float(os.environ.get("TRAIN_SUN_UP", "50"))
 SUN = float(os.environ.get("TRAIN_SUN", "4.4"))
