@@ -342,6 +342,13 @@ def pocket_gear(p, x, y):
         p0, p1, p2, p3 = pts[max(0, k - 1)], pts[k], pts[k + 1], pts[min(len(pts) - 1, k + 2)]
         line += [0.5 * (2 * p1 + (p2 - p0) * t + (2 * p0 - 5 * p1 + 4 * p2 - p3) * t * t + (3 * p1 - p0 - 3 * p2 + p3) * t**3) for t in (j / 10 for j in range(10))]
     put(tube("cable", [*line, pts[-1]], 0.018, p.rubber))
+    if SCENE["gear"].get("coil"):
+        # A coiled spring across the viewer's left, from the recess's wall to the head's side, at the head's height:
+        # what holds the head straight when it's not coupled (700121, 700142).
+        a, b, r, turns = half - 0.02, 0.24, 0.042, 9
+        steps = turns * 16
+        helix = [Vector((front + 0.2 + r * math.cos(t * math.tau / 16), a + (b - a) * t / steps, y + r * math.sin(t * math.tau / 16))) for t in range(steps + 1)]
+        put(tube("coil", helix, 0.007, p.metal))
     # A rod from the bar behind the head back across to the recess's far wall.
     put(pin("support rod", (x - 0.06, -0.03, y - 0.02), (wall + 0.03, far + 0.05, y - 0.06), 0.018, p.under))
     # Brackets on the floor, where the pipes come up out of it.
