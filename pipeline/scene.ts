@@ -541,7 +541,7 @@ export function prepare(art: ClassArt, livery: Livery, dir: string): SceneFile {
     checkFaces(mesh, name);
     writeMesh(join(dir, name), mesh);
     const { width } = all[i][0];
-    return { ...car, ...(form.facets && (car.nose || car.tail) ? { crisp: true } : {}), squeeze: width ? width / form.width : 1, mesh: name, vertices: mesh.vertices.length / 3, quads: mesh.quads.length / 4, tris: mesh.tris.length / 3 };
+    return { ...car, ...((form.facets && (car.nose || car.tail)) || all[i][0].crisp ? { crisp: true } : {}), squeeze: width ? width / form.width : 1, mesh: name, vertices: mesh.vertices.length / 3, quads: mesh.quads.length / 4, tris: mesh.tris.length / 3 };
   });
 
   checkBodyside(art, form);

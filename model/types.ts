@@ -428,6 +428,8 @@ export type Hung = {
 };
 
 export type Car = {
+  /** Its creases are shaded crisply, as a faceted front's are. */
+  crisp?: boolean;
   length: number;
   /** How wide this car is, where it's narrower than `Form.width`: it's built as wide as the rest, then drawn in across, its bogies aside. */
   width?: number;
