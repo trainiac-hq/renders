@@ -1139,16 +1139,16 @@
      0.24
     ],
     [
-     1.45,
-     0.45
-    ],
-    [
-     2.3,
+     1.4,
      0.5
     ],
     [
+     2.0,
+     0.55
+    ],
+    [
      3.0,
-     0.58
+     0.6
     ],
     [
      3.76,
@@ -1161,11 +1161,11 @@
      3
     ],
     [
-     1.4,
+     1.25,
      3
     ],
     [
-     2.0,
+     1.5,
      2.6
     ],
     [
@@ -1904,7 +1904,7 @@
   "face.mask.lower": "345042, 345041: the black runs out to the white cheeks all the way down the lamps and down to the bright strip at 1.32, under the pods too; the white starts only outside them (m about 0.84 at the strip, 0.9 at the pods' tops)",
   "livery.branding.front": "The front roundel is on the grille's plain disc, in its middle (1.5025, halfway between 1.34 and 1.665), white on black, 0.11 tall (345041: 25 px at 230 px a metre; 345042). It had been put at 1.785, on the wiper tray",
   "face.recesses.half": "345042 close up: the coupler's opening reaches nearly to the round sockets either side, which sit about 0.07 out from its edges; m ±0.78",
-  "form.taper (2026-12-25)": "Over 345042 (match-p042) the far corner stood out past the photo's from the lamps to the roof, and the glass didn't wrap as far round: the corners round more going up (squareness 3 at the lamps to 2.2 at the roof) and stand further back (setback 0.45 to 0.66)."
+  "form.taper (2026-12-25)": "Over 345042 (match-p042) the far corner stood out past the photo's from the lamps to the roof, the far cheek beside the lamps showed too wide, and the glass didn't wrap as far round: the corners round more going up (squareness 3 at the bumper, 2.6 at the lamps, 2.2 at the roof) and stand further back (setback 0.5 at the lamps to 0.66 at the roof)."
  },
  "views": {
   "match-p042": {
