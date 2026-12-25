@@ -112,7 +112,8 @@ def build(p, head, front, back, y, colour):
     elif cast:
         face = cast_metal(f"coupler cast {s:.3f} {y:.3f}", cast["colour"], cast["grime"], mouths, y + head["height"] / 2)
     else:
-        face = rubbed(f"coupler plate {s:.3f} {rc:.3f} {y:.3f}", "#999DA1", "#34322D", mouths)
+        tone = head.get("plate") or "#999DA1"
+        face = rubbed(f"coupler plate {tone} {s:.3f} {rc:.3f} {y:.3f}", tone, "#34322D", mouths)
     if cast:
         # Painted, so the cone and the cup are one even tone, not patchy metal.
         cone_metal = own or cast_metal(f"coupler cast cone {head['coneColour']}", head["coneColour"], "#6A7277")
@@ -220,7 +221,7 @@ def build(p, head, front, back, y, colour):
         # The hook's pivot on the far side, and its lever.
         parts.append(pin("coupler", (front + 0.08, -w - 0.022, y - 0.07), (front + 0.08, -w - 0.022, y + 0.07), 0.028, p.under))
         parts.append(box("coupler", front + 0.05, front + 0.2, -w - 0.035, -w + 0.02, y - 0.028, y + 0.036, p.under, bevel=0.01))
-        parts.append(box("coupler", front - 0.012, front + 0.065, -w - 0.06, -w - 0.028, y - 0.02, y + 0.02, lip, bevel=0.008))
+        parts.append(box("coupler", front - 0.012, front + 0.065, -w - 0.06, -w - 0.028, y - 0.02, y + 0.02, lip if head["lever"] == "bare" else p.under, bevel=0.008))
     if head.get("handle"):
         foot = y - head["height"] / 2
         parts.append(pin("coupler", (front + 0.004, -0.04, foot - 0.032), (front - 0.045, -0.155, foot - 0.13), 0.021, face))

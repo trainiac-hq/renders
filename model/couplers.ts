@@ -23,6 +23,8 @@ export type CouplerHead = {
   coneRoughness?: number;
   /** The mouth a rounded square, not a circle. */
   squareCup?: boolean;
+  /** The face plate's own grey. */
+  plate?: string;
   /** A white fitting standing off the cone's side of the plate. */
   fitting?: boolean;
   /** A bolt at each corner of the plate. */
@@ -39,8 +41,8 @@ export type CouplerHead = {
   ribbed?: boolean;
   /** How far a lug reaches down under the air port. */
   tab?: number;
-  /** The hook's pivot and lever, on the far side from the cone. */
-  lever?: boolean;
+  /** The hook's pivot and arm on the far side from the cone, the arm's end bare metal or dark. */
+  lever?: 'bare' | 'dark';
   /** Cables looping down the side from behind the box. */
   cables?: boolean;
   /** A handle angled down from a cast lug under the plate. */
@@ -72,22 +74,22 @@ const mainline: CouplerHead = {
   cupDepth: 0.14,
   coneColour: '#74787B',
   pinColour: '#BEC2C6',
-  lever: true,
-  tab: 0.035,
+  lever: 'dark',
 };
 
 /**
  * Dellner's face: a rounded-square mouth, black inside, beside a dark glossy
- * cone, and a white fitting on the cone's side. As on 701042, 720535, 710267
- * and 385018 (their refs).
+ * cone. As on 701042, 720535, 710267 and 385018 (their refs). Side fittings
+ * and a lug under the port differ from class to class, so a class adds what
+ * its own photographs show (model/gear.ts).
  */
-const dellner: CouplerHead = { ...mainline, coneColour: '#1E2023', coneRoughness: 0.22, squareCup: true, fitting: true };
+const dellner: CouplerHead = { ...mainline, coneColour: '#1E2023', coneRoughness: 0.22, squareCup: true };
 
 /**
  * Scharfenberg's: a round mouth, a grey cone and a squarer plate bolted at its
  * corners. As on 185121, 334015, 334006 and 175006 (their refs).
  */
-const scharfenberg: CouplerHead = { ...mainline, corner: 0.022, coneColour: '#77818A', coneRoughness: 0.42, bolts: true };
+const scharfenberg: CouplerHead = { ...mainline, corner: 0.022, coneColour: '#77818A', coneRoughness: 0.42, bolts: true, lever: 'bare', tab: 0.035 };
 
 /**
  * Light rail, as the DLR's. The plate (480 x 330 mm), the centres 227 mm

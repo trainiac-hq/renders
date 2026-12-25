@@ -176,7 +176,8 @@ const TYPES: Record<string, Gear> = {
   // The 345's photos (345041, 345042, 345049) show no electrical head under the coupler.
   ...each('345', { bogie: 'inside-frame', coupler: 'dellner', electrical: false }),
   ...each('710 720 730', { bogie: 'inside-frame', coupler: 'dellner' }),
-  ...each('701', { bogie: 'inside-frame', coupler: 'dellner', shoes: true }),
+  // The only class whose photographs (701042) show a Dellner plate's side fittings and lower lug.
+  ...each('701', { bogie: 'inside-frame', coupler: 'dellner', shoes: true, head: { fitting: true, tab: 0.035, lever: 'bare' } }),
   ...each('700', { bogie: 'inside-frame', coupler: 'dellner', shoes: true, electricalAbove: true, coil: 'left', couplerColour: '#3C3C3A' }),
   ...each('707', { bogie: 'inside-frame', coupler: 'dellner', shoes: true }),
   ...each('717', { bogie: 'inside-frame', coupler: 'dellner', shoes: true, electricalAbove: true, coil: 'right', coilUpright: true, caseColour: '#A9ABA6', couplerColour: '#5A5650' }),
