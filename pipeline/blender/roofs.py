@@ -307,22 +307,22 @@ class Roof:
                 self.put(insulator(x + sx, y, roof_height(y, top) - 0.03, top + 0.14, 0.06, p.insulator))
         self.put(box("pan base", x - 0.75, x + 0.75, -0.44, 0.44, top + 0.14, top + 0.22, p.metal, bevel=0.012))
         rise = head - top
-        foot, knee, neck = (x + 0.50, 0.0, top + 0.26), (x - 0.42, 0.0, top + 0.42 * rise), (x + 0.12, head - 0.16)
+        foot, knee, neck = (x + 0.35, 0.0, top + 0.26), (x - 0.42, 0.0, top + 0.42 * rise), (x + 0.55, head - 0.16)
         parts = [pin("pantograph", foot, knee, 0.065, p.black), pin("pantograph", (foot[0] - 0.55, 0, foot[2]), (knee[0] + 0.12, 0, knee[2] - 0.10), 0.022, p.black),
                  pin("pantograph", (knee[0], -0.17, knee[2]), (knee[0], 0.17, knee[2]), 0.05, p.black), pin("pantograph", (foot[0], -0.34, foot[2]), (foot[0], 0.34, foot[2]), 0.05, p.metal),
-                 pin("pantograph", (neck[0], -0.52, neck[1]), (neck[0], 0.52, neck[1]), 0.032, p.black)]
+                 pin("pantograph", (neck[0], -0.47, neck[1]), (neck[0], 0.47, neck[1]), 0.032, p.black)]
         for s in (-1, 1):
-            low, high = (knee[0], s * 0.13, knee[2]), (neck[0], s * 0.50, neck[1])
+            low, high = (knee[0], s * 0.13, knee[2]), (neck[0], s * 0.45, neck[1])
             parts.append(pin("pantograph", low, high, 0.032, p.black))
             # The frame's cross brace, corner to corner.
-            parts.append(pin("pantograph", low, (neck[0], -s * 0.50, neck[1]), 0.011, p.black))
+            parts.append(pin("pantograph", low, (neck[0], -s * 0.45, neck[1]), 0.011, p.black))
             strip = neck[0] + s * 0.17
-            parts.append(box("pantograph", strip - 0.028, strip + 0.028, -0.72, 0.72, head - 0.045, head, p.black, bevel=0.008))
-            for y in (-0.40, 0.40):
+            parts.append(box("pantograph", strip - 0.028, strip + 0.028, -0.58, 0.58, head - 0.045, head, p.black, bevel=0.008))
+            for y in (-0.36, 0.36):
                 parts.append(pin("pantograph", (neck[0], y, neck[1]), (strip, y, head - 0.03), 0.016, p.black))
             # The horns, curving down off each end.
             for side in (-1, 1):
-                bend = [(strip, side * 0.70, head - 0.025), (strip, side * 0.86, head - 0.045), (strip, side * 0.97, head - 0.11), (strip, side * 1.01, head - 0.20)]
+                bend = [(strip, side * 0.56, head - 0.025), (strip, side * 0.74, head - 0.045), (strip, side * 0.87, head - 0.11), (strip, side * 0.92, head - 0.20)]
                 parts += [pin("pantograph", a, b, 0.018, p.black) for a, b in zip(bend, bend[1:])]
         self.put(weld("pantograph", parts))
 
