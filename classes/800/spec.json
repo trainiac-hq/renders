@@ -1606,12 +1606,26 @@
     "wipers": [
      {
       "pivot": [
-       0.509,
+       0.47,
        2.22
       ],
       "tip": [
-       0.72,
-       2.73
+       0.65,
+       2.68
+      ],
+      "blade": [
+       [
+        0.56,
+        2.4
+       ],
+       [
+        0.75,
+        3.0
+       ]
+      ],
+      "elbow": [
+       0.58,
+       2.45
       ]
      }
     ],
@@ -9482,7 +9496,8 @@
   "unsure": "TP grades (navy to pale low on the nose), HT picture band (a photographic print, here its mean colours), GR grey arch (pale in P8, mid grey in P9), all roofs' greys (dirt), the second car everywhere, and Avanti's right side, which is painted differently.",
   "fittings": "802303 at Doncaster, the plane of the side fitted on twelve windows' corners (residuals 0 to 7 cm).",
   "cab.hung": "802303 at Doncaster, left, solved on six windows and four wheels (802303-at-Doncaster.jpg, 2.6 px). Sure to 0.15 m along, 0.03 m up",
-  "cab.roof": "831018 square on (GWR-802018-831018-bogie-and-door-detail-.JPG; the roof about 200 px a metre at the middle); 802303 at Doncaster, left, solved. Sure to 0.15 m along in the well, 0.05 m up"
+  "cab.roof": "831018 square on (GWR-802018-831018-bogie-and-door-detail-.JPG; the roof about 200 px a metre at the middle); 802303 at Doncaster, left, solved. Sure to 0.15 m along in the well, 0.05 m up",
+  "model.form.front.wipers": "One long wiper: an arm from a pivot under the screen's foot, a little right of the middle (seen from ahead), out to an elbow low on the screen, the blade from there on a slant up to near the top of its left half ([u, y]; 805009 at Watford Junction, the most square on, 148 px a metre up on the screen's height; 800004 at Paddington agrees). It was one straight stick to u 0.72, y 2.73. Sure to 4 cm"
  },
  "views": {},
  "pairs": []

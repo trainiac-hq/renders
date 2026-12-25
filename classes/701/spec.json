@@ -1222,9 +1222,24 @@
       1.69
      ],
      "tip": [
-      0.76,
-      2.9
-     ]
+      0.668,
+      2.5
+     ],
+     "blade": [
+      [
+       0.559,
+       2.008
+      ],
+      [
+       0.76,
+       2.9
+      ]
+     ],
+     "elbow": [
+      0.654,
+      2.08
+     ],
+     "pantograph": true
     }
    ]
   },
@@ -1364,7 +1379,8 @@
   "solved (2026-11-29)": "cab door 1.28-2.07, its glass 1.48-1.80; first window from 3.05, doors 4.99-6.71 and 14.21-15.94; bogies 3.6 and 17.4; yellow 1.40 up; lamps z 0.59-0.97, 1.585-2.025; frame 2.046-3.256; display 3.265-3.485; marks and the diagonal from 701042 at Wimbledon.",
   "cab.hung": "Reading-SWR-701008-Waterloo-service.jpg. Sure to 0.12 m along, 0.03 m up (a wide-angle photograph; the far half 0.2)",
   "cab.roof": "701008 at Reading. Sure to 0.3 m along, 0.02 m up",
-  "face.lines": "ends put on what they run between (night 24 Dec 2026, from the Box Hill photo close up): the seam beside the number runs on, unbroken, through the yellow's edge and down the blue to the top of the coupler's pocket, and the one from the yellow's corner runs on down to the face's edge"
+  "face.lines": "ends put on what they run between (night 24 Dec 2026, from the Box Hill photo close up): the seam beside the number runs on, unbroken, through the yellow's edge and down the blue to the top of the coupler's pocket, and the one from the yellow's corner runs on down to the face's edge",
+  "face.wipers": "Bent as the 345's, a pantograph (701042, night3's audit photo: two rods from the pivot out and up to an elbow near the screen's foot, then up to the blade's carrier; the blade long and upright): the 345's points, scaled to this pivot and the blade's top as measured before"
  },
  "views": {}
 }

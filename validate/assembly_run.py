@@ -51,6 +51,10 @@ for spot in filter(None, os.environ.get("ASSEMBLY_PROBE", "").split(";")):
     q = Vector(tuple(float(c) for c in spot.split(",")))
     near = sorted((d, t.name) for t in things for _, _, _, d in [t.bvh().find_nearest(q, 0.2)] if d is not None)
     print(f"assembly: near {spot}: " + ", ".join(f"{n} {d * 1000:.1f} mm" for d, n in near[:6]), flush=True)
+# ASSEMBLY_NAMES="wiper,lamp" prints each part whose name has one of those in it, and its box.
+for t in things:
+    if any(n and n in t.name for n in os.environ.get("ASSEMBLY_NAMES", "").split(",")):
+        print(f"assembly: part {t.name} from {tuple(round(float(c), 3) for c in t.lo)} to {tuple(round(float(c), 3) for c in t.hi)}", flush=True)
 # ASSEMBLY_ONLY=none only builds it, for a grey look.
 bad, marks = ([], {}) if only == ["none"] else assembly.run(things, only)
 print(f"assembly: looked in {time.time() - T0:.0f} s", flush=True)

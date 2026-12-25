@@ -1,6 +1,7 @@
 import type { Band, Car, ClassArt, Door, Face, Family, Form, Livery, Nose, Pt, Swoosh } from '../model/types';
 import { corners, peanut, rounded, rrect } from '../model/shapes';
 import { besides, carOf, faceU, fracOf, mirror, type CarSpec } from '../model/spec';
+import { inside } from '../pipeline/outline';
 import { noseHalfWidth } from '../pipeline/shell';
 
 // The Turbostar and Sprinter families are built from their measured specs
@@ -36,7 +37,7 @@ export type FaceSpec = {
     head?: LampSpec;
     tail?: LampSpec;
     /** Every lamp in the near cluster, where there are more than a head and a tail. */
-    units?: (LampSpec & { kind: 'head' | 'tail' })[];
+    units?: (LampSpec & { kind: 'head' | 'tail' | 'marker' })[];
     order?: string;
     /** The black ring round each lamp, when the cluster is drawn round its lamps. */
     rim?: number;
@@ -170,10 +171,13 @@ function faceOf(f: FaceSpec, livery?: LiverySpec): Face {
           return peanut(a, b, 0.03);
         });
   const centre = (p: Pt[]) => p.reduce((t, q) => t + q[0], 0) / p.length;
+  // Each housing holds the lamps inside it, where the housings are drawn and some are; else all of its side's.
   const lampUnits = units.length
     ? housings.map((h) => {
         const s = Math.sign(centre(h)) || 1;
-        return units.map((l) => ({ kind: l.kind, at: u([[s * l.m, l.y]])[0] as [number, number], r: l.r }));
+        const all = units.map((l) => ({ ...l, m: s * l.m }));
+        const own = all.filter((l) => inside(h as [number, number][], [l.m, l.y]));
+        return (own.length ? own : all).map((l) => ({ kind: l.kind, at: u([[l.m, l.y]])[0] as [number, number], r: l.r }));
       })
     : undefined;
   const closed = (p: Pt[]) => [...p, p[0]];

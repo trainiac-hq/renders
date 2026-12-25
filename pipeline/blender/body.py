@@ -1462,19 +1462,19 @@ def front_fittings(face, p):
     if face["wipers"]:
         met = caster(lambda o: abs(first_x(o) - NOSE_AT[0]) < 3)
         for k, w in enumerate(face["wipers"]):
-            parts = wiper(k, w["pivot"], w["tip"], w.get("blade"), face["screens"], met, p)
+            parts = wiper(k, w["pivot"], w["tip"], w.get("blade"), face["screens"], met, p, elbow=w.get("elbow"), pantograph=w.get("pantograph", False))
             mirrored = lambda v: all(abs(a[0] + b[0]) < 0.003 and abs(a[1] - b[1]) < 0.003 for a, b in ((v["pivot"], w["pivot"]), (v["tip"], w["tip"])))
             if not any(mirrored(v) for v in face["wipers"]):
                 for obj in parts:
                     obj["one side"] = True
     for k, h in enumerate(face.get("handles") or []):
         face_handle(k, h, p)
+    for k, l in enumerate(face.get("roofLamps") or []):
+        roof_lamp(k, l, p)
 
 
-def face_handle(k, h, p):
-    """A grab handle across the face: one round bar bent from the face out and along and back, its feet on the face."""
-    a, b, out, r = tuple(h["from"]), tuple(h["to"]), h["out"], 0.013
-    # On a long nose the front's skin is laid over the body (cladding.py): the feet stand on that.
+def standing_on():
+    """What moves a point back along the train onto the front's skin, or on a long nose the skin laid over it (cladding.py), so that what's fixed there stands on it."""
     laid = bpy.data.objects.get("nose skin")
     laid = laid and BVHTree.FromObject(laid, bpy.context.evaluated_depsgraph_get())
 
@@ -1482,6 +1482,38 @@ def face_handle(k, h, p):
         hit = laid and laid.ray_cast(Vector((NOSE_AT[0] - 3, v.y, v.z)), Vector((1, 0, 0)))[0]
         x = face_x(v.y, v.z) if not hit else min(hit.x, face_x(v.y, v.z))
         return Vector((x - CLEAR, v.y, v.z))
+
+    return foot
+
+
+def roof_lamp(k, l, p):
+    """A marker lamp standing proud of the skin: a short round housing square to it, its front edge eased, and the lens set in it."""
+    at, r, rim, out = tuple(l["at"]), l["r"], l["rim"], l["out"]
+    lens_w, lens_h = l.get("lens") or (2 * r, 2 * r)
+    w, h = l.get("housing") or (lens_w + 2 * rim, lens_h + 2 * rim)
+    shell = p.named(l["color"]) if l.get("color") else p.black
+    # It points ahead, along the train, whatever the skin's slope: its sides go straight back to it, so none of them goes into it.
+    ring = [(at[0] + w / 2 * math.cos(a), at[1] + h / 2 * math.sin(a)) for a in (math.tau * i / 16 for i in range(16))]
+    nose = min(face_x(*q) for q in [at, *ring]) - out
+    centre = lambda x: Vector((x, at[0], at[1]))
+    body = bar(f"roof lamp{k}", [centre(face_x(*at) + 0.01), centre(nose)], (w / 2, h / 2), shell, sides=40, start=standing_on(), across=(0, 1, 0))
+    if l.get("lens"):
+        from forms import bar as flat_bar  # forms is built on this module
+
+        # An oblong lens, upright, its face a little proud of the housing's.
+        lens = flat_bar(f"roof lamp lens{k}", centre(nose + 0.006), centre(nose - 0.003), lens_h, lens_w, p.led, bevel=0.004)
+    else:
+        lens = bar(f"roof lamp lens{k}", [centre(nose + 0.006), centre(nose - 0.004)], r, p.led, sides=40, domed=True)
+    obj = weld(f"roof lamp{k}", [body, lens])
+    if abs(at[0]) > 0.003:
+        obj["one side"] = True
+    return obj
+
+
+def face_handle(k, h, p):
+    """A grab handle across the face: one round bar bent from the face out and along and back, its feet on the face."""
+    a, b, out, r = tuple(h["from"]), tuple(h["to"]), h["out"], 0.013
+    foot = standing_on()
 
     line = bent([square_to_face(a, 0.0), square_to_face(a, -out), square_to_face(b, -out), square_to_face(b, 0.0)], min(2.5 * r, out * 0.8))
     obj = bar(f"face handle{k}", line, r, p.steel_bright, start=foot, end=foot)
@@ -1784,6 +1816,14 @@ def gangway_box(door, frame, p):
         z = max(width_at(door, y + dy)[0] for dy in (-0.06, 0.06)) + 0.005
         hinge = loft("hinge", [flat([(z, y - 0.06), (z + 0.055, y - 0.06), (z + 0.055, y + 0.06), (z, y + 0.06)], x) for x in (leaf - 0.03, leaf - CLEAR)], p.metal)
         hinge["one side"] = True
+    # Two latches halfway up, each side of the middle, a lever hanging from each (385018, 450082).
+    mid, half = (y0 + y1) / 2, (z0 + z1) / 2
+    for zc in (half - 0.17 * (z1 - z0), half + 0.17 * (z1 - z0)):
+        square = lambda a, b, c, d: [(a, c), (b, c), (b, d), (a, d)]
+        block = loft("latch", [flat(square(zc - 0.03, zc + 0.03, mid - 0.04, mid + 0.04), x) for x in (leaf - 0.02, leaf - CLEAR)], p.black)
+        lever = loft("latch", [flat(square(zc - 0.011, zc + 0.011, mid - 0.1, mid + 0.01), x) for x in (leaf - 0.031, leaf - 0.0185)], p.metal)
+        latch = weld("gangway latch", [block, lever])
+        latch["one side"] = True
 
     # Rubber from the frame back to the face, where that is all the way round: it's in folds, or where an upright one's before a raked face it's a tube with ribs round it, as far down as the face lets them come.
     back = max(face_x(*q) for q in outline if q[1] < H["roof"] - 0.3)
@@ -1977,10 +2017,13 @@ ARM, BOSS, BOSS_HIGH = 0.008, 0.02, 0.018
 BLADE = ((-0.001, 0.0), (0.001, 0.0), (0.0015, 0.005), (0.005, 0.007), (0.005, 0.012), (-0.005, 0.012), (-0.005, 0.007), (-0.0015, 0.005))
 
 
-def wiper(k, pivot, tip, blade, screens, met, p, steps=24):
+PANTOGRAPH = 0.035  # How far apart a pantograph wiper's two rods are (m): 345042 close up.
+
+
+def wiper(k, pivot, tip, blade, screens, met, p, steps=24, elbow=None, pantograph=False):
     """A parked wiper: the boss that it turns on, an arm from that over whatever's
-    in the way, and a blade on the glass, along the arm unless it's given. `met`
-    says what's first met on the way to the front."""
+    in the way, bent at its `elbow` where it has one, and a blade on the glass,
+    along the arm unless it's given. `met` says what's first met on the way to the front."""
     pivot, tip = Vector(pivot), Vector(tip)
     lo, hi = (Vector(q) for q in blade) if blade else (pivot.lerp(tip, 0.12 / (tip - pivot).length), tip)
 
@@ -2001,12 +2044,28 @@ def wiper(k, pivot, tip, blade, screens, met, p, steps=24):
         a -= 1
     while b < steps and abs(glass[b + 1] - glass[b]) < 0.008:
         b += 1
+    if blade:
+        # A measured blade is as long as it was measured, over the glass all the way: straight from the top of
+        # one thing it passes to the next, as it's stiff, not down into every dip in the glass's edge.
+        a, b = 0, steps
+        taut = [0]
+        while taut[-1] < steps:
+            i = taut[-1]
+            taut.append(max(range(i + 1, steps + 1), key=lambda j: ((glass[j] - glass[i]) / (j - i), j)))
+        glass = [float(g) for g in np.interp(range(steps + 1), taut, [glass[i] for i in taut])]
     line, glass = line[a : b + 1], [g + CLEAR for g in glass[a : b + 1]]
     rubber = swept(f"wiper blade{k}", [on_front_normal(q, -g) for q, g in zip(line, glass)], [on_front_normal(q, -1) - on_front_normal(q, 0) for q in line], BLADE, p.rubber)
 
     # The arm, to the blade's middle, or where it's given.
     end = min(range(len(line)), key=lambda i: (line[i] - (tip if blade else line[len(line) // 2])).length)
-    way = [pivot.lerp(line[end], i / steps) for i in range(steps + 1)]
+    if elbow:
+        # As many points on each of its two lengths as they are long, the elbow one of them.
+        bend = Vector(elbow)
+        first = round(steps * (bend - pivot).length / ((bend - pivot).length + (line[end] - bend).length))
+        first = min(max(first, 2), steps - 2)
+        way = [pivot.lerp(bend, i / first) for i in range(first)] + [bend.lerp(line[end], i / (steps - first)) for i in range(steps - first + 1)]
+    else:
+        way = [pivot.lerp(line[end], i / steps) for i in range(steps + 1)]
     highest = []
     for q in way:
         near = min(range(len(line)), key=lambda i: (line[i] - q).length)
@@ -2022,7 +2081,17 @@ def wiper(k, pivot, tip, blade, screens, met, p, steps=24):
     out = np.interp(range(steps + 1), taut, [highest[i] for i in taut])
     arm = bar("arm", [on_front_normal(q, -float(t)) for q, t in zip(way, out)], ARM, p.metal, sides=20)
     boss = bar("boss", [on_front_normal(pivot, -foot), on_front_normal(pivot, -(float(out[0]) + ARM + 0.003))], BOSS, p.metal, sides=32)
-    return [fitted.tidied(rubber), fitted.tidied(weld(f"wiper arm{k}", [arm, boss]))]
+    parts = [arm, boss]
+    if pantograph:
+        # A second rod beside the first, on its own pivot, that meets it at the blade's carrier.
+        bent_at = first if elbow else 0
+        along = ((Vector(elbow) if elbow else line[end]) - pivot).normalized()
+        aside = Vector((-along.y, along.x)) * PANTOGRAPH
+        aside = aside if (pivot + aside - line[end]).length > (pivot - aside - line[end]).length else -aside
+        twin = [q + aside * (1 - max(0.0, i - bent_at) / (steps - bent_at)) for i, q in enumerate(way)]
+        parts.append(bar("arm", [on_front_normal(q, -float(t)) for q, t in zip(twin, out)], ARM, p.metal, sides=20))
+        parts.append(bar("boss", [on_front_normal(twin[0], -foot), on_front_normal(twin[0], -(float(out[0]) + ARM + 0.003))], BOSS * 0.8, p.metal, sides=32))
+    return [fitted.tidied(rubber), fitted.tidied(weld(f"wiper arm{k}", parts))]
 
 
 def swept(name, path, ups, section, material):

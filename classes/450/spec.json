@@ -1165,6 +1165,11 @@
      3.022
     ],
     "mirrored": true
+   },
+   "roofLamp": {
+    "m": 0.0,
+    "y": 3.64,
+    "r": 0.045
    }
   },
   "livery": {
@@ -1403,7 +1408,8 @@
   "desiro_x": "cab car moved along by review/desiro_x.py (three photographs; the drawing and the first joint fit had door 1 0.55 m and door 2 1.0 m too far back)",
   "cab.hung": "450031-Clapham-Junction-October-17th-2025.jpg; 350123-departing-Crewe-2022.jpg (the lugs); SWR-450044-bogie-detail-63644-.JPG. Sure to 0.1 m along, 0.04 m up",
   "cab.roof": "450028 at Fratton (the cab’s unit side on; far behind it a 444 side on); 450031 at Clapham Junction; 350123 leaving Crewe; 444010 at Vauxhall. Sure to 0.1 m along, 0.02 m up",
-  "face.number (2026-12-25)": "Read again on 450082 at Cosham (refs, March 2025), zoomed: white figures whose strokes are about an eighth of their height, plain Arial's weight. The thinned Arial rendered a grey hairline (night3/close0/450-SW-close.png), so it is no longer thinned (pipeline/blender/body.py, number)."
+  "face.number (2026-12-25)": "Read again on 450082 at Cosham (refs, March 2025), zoomed: white figures whose strokes are about an eighth of their height, plain Arial's weight. The thinned Arial rendered a grey hairline (night3/close0/450-SW-close.png), so it is no longer thinned (pipeline/blender/body.py, number).",
+  "model.face.roofLamp": "A round marker lamp on the dome above the gangway, in a short black housing: its middle 0.11 m over the frame's top, the housing 0.15 across (450082, night3's audit photo, 221 px a metre on the 1.04 m frame). Sure to 3 cm"
  },
  "views": {
   "match-p031side": {
