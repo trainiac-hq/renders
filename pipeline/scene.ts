@@ -83,7 +83,7 @@ export type SceneFile = {
   /** Logos and wordmarks, their SVGs beside scene.json (branding.ts). */
   branding: BrandingPlace[];
   /** Bogie, coupler and underframe types (model/gear.ts), how far out the bogie's axle-end covers stand, and third-rail shoes. */
-  gear: { bogie: BogieType; coupler: CouplerType; axlebox: number; under: UnderType; shoes: boolean; skirts: boolean; unguarded: boolean; electrical: boolean; couplerColour: string | null };
+  gear: { bogie: BogieType; coupler: CouplerType; axlebox: number; under: UnderType; shoes: boolean; skirts: boolean; unguarded: boolean; electrical: boolean; electricalAbove: boolean; coil: boolean; couplerColour: string | null };
   /** Fittings (model/types.ts Part), x along the train. */
   parts: Part[];
   /** A snowplough (model/types.ts Plough), its x from the nose tip and colour resolved; null for none. */
@@ -135,12 +135,12 @@ export type Features = {
     /** The lamps in each housing, fitted inside it. */
     lampUnits: LampUnit[][];
     /** Wipers as parked, pivot to tip, [z, y]. */
-    wipers: { pivot: [number, number]; tip: [number, number]; blade?: [[number, number], [number, number]]; elbow?: [number, number]; pantograph?: boolean; heavy?: number; washer?: number }[];
+    wipers: { pivot: [number, number]; tip: [number, number]; blade?: [[number, number], [number, number]]; elbow?: [number, number]; pantograph?: boolean; heavy?: number; washer?: number; hose?: [number, number][] }[];
     handles: { from: [number, number]; to: [number, number]; out: number }[];
     screws: { at: [number, number]; r: number }[];
     raised: { outline: [number, number][]; depth: number }[];
     trims: { outline: [number, number][]; proud: number }[];
-    roofLamps: { at: [number, number]; r: number; lens?: readonly [number, number]; rim: number; housing?: readonly [number, number]; out: number; color?: string }[];
+    roofLamps: { at: [number, number]; r: number; lens?: readonly [number, number]; rim: number; housing?: readonly [number, number]; out: number; color?: string; square?: boolean }[];
     /** Whether the glass is laid on the nose (a long nose) rather than set into it. */
     laidOn: boolean;
     /** Whether the front is bowed more at some heights than at others (Form.plans), and its glass with it. */
@@ -153,10 +153,12 @@ export type Features = {
     lampColour?: string;
     screenColour?: string;
     lampDim: boolean;
+    tailLit: boolean;
     screenRoughness: number | null;
     glazedTail?: 'red';
     glazedLens?: 'frosted';
-    headLens?: 'frosted';
+    headLens?: 'frosted' | 'clear';
+    cabLining: string;
     gangwayMount: 'surround' | 'flush';
     /** The front's middle set back between its sides, where that's cut (Form.hollow): half its width and its depth, row by row from its foot. */
     hollow: { rows: { y: number; half: number; depth: number }[]; ease: number } | null;
@@ -191,7 +193,7 @@ const area = (pts: Poly) => Math.abs(pts.reduce((t, p, i) => t + p[0] * pts[(i +
 function wipers(view: Face | undefined, halfWidth: (y: number) => number): Features['face']['wipers'] {
   if (!view) return [];
   const at = ([u, y]: readonly [number, number]): [number, number] => [(u - 0.5) * 2 * halfWidth(y), y];
-  if (view.wipers) return view.wipers.map((w) => ({ pivot: at(w.pivot), tip: at(w.tip), ...(w.blade ? { blade: [at(w.blade[0]), at(w.blade[1])] as [[number, number], [number, number]] } : {}), ...(w.elbow ? { elbow: at(w.elbow) } : {}), ...(w.pantograph ? { pantograph: true } : {}), ...(w.heavy ? { heavy: w.heavy } : {}), ...(w.washer !== undefined ? { washer: w.washer } : {}) }));
+  if (view.wipers) return view.wipers.map((w) => ({ pivot: at(w.pivot), tip: at(w.tip), ...(w.blade ? { blade: [at(w.blade[0]), at(w.blade[1])] as [[number, number], [number, number]] } : {}), ...(w.elbow ? { elbow: at(w.elbow) } : {}), ...(w.pantograph ? { pantograph: true } : {}), ...(w.heavy ? { heavy: w.heavy } : {}), ...(w.washer !== undefined ? { washer: w.washer } : {}), ...(w.hose ? { hose: w.hose.map(at) } : {}) }));
   const out: Features['face']['wipers'] = [];
   for (const screen of view.screens) {
     const us = screen.map((p) => p[0]);
@@ -373,7 +375,7 @@ export function features(art: ClassArt, form: Form, livery: Livery): Features {
       trims: (face?.trims ?? []).map((r) => ({ outline: frontShape(r.outline, faceWidth, RADIUS.fitting, 'trim'), proud: r.proud })),
       raised: (face?.raised ?? []).map((r) => ({ outline: frontShape(r.outline, faceWidth, RADIUS.fitting, 'raised panel'), depth: r.depth })),
       screws: ((face ?? form.front)?.screws ?? []).map((s) => ({ at: [(s.at[0] - 0.5) * 2 * faceWidth(s.at[1]), s.at[1]] as [number, number], r: s.r ?? 0.012 })),
-      roofLamps: ((face ?? form.front)?.roofLamps ?? []).map((l) => ({ at: [(l.at[0] - 0.5) * 2 * faceWidth(l.at[1]), l.at[1]] as [number, number], r: l.r, rim: l.rim ?? 0.03, out: l.out ?? 0.045, ...(l.lens ? { lens: l.lens } : {}), ...(l.housing ? { housing: l.housing } : {}), ...(l.color ? { color: l.color } : {}) })),
+      roofLamps: ((face ?? form.front)?.roofLamps ?? []).map((l) => ({ at: [(l.at[0] - 0.5) * 2 * faceWidth(l.at[1]), l.at[1]] as [number, number], r: l.r, rim: l.rim ?? 0.03, out: l.out ?? 0.045, ...(l.lens ? { lens: l.lens } : {}), ...(l.housing ? { housing: l.housing } : {}), ...(l.color ? { color: l.color } : {}), ...(l.square ? { square: true } : {}) })),
       handles: ((face ?? form.front)?.handles ?? []).map((h) => {
         const at = ([u, y]: readonly [number, number]): [number, number] => [(u - 0.5) * 2 * faceWidth(y), y];
         return { from: at(h.from), to: at(h.to), out: h.out ?? 0.06 };
@@ -388,10 +390,12 @@ export function features(art: ClassArt, form: Form, livery: Livery): Features {
       lampColour: (face ?? form.front)?.lampColour,
       screenColour: (face ?? form.front)?.screenColour,
       lampDim: (face ?? form.front)?.lampDim ?? false,
+      tailLit: (face ?? form.front)?.tailLit ?? false,
       screenRoughness: (face ?? form.front)?.screenRoughness ?? null,
       ...((face ?? form.front)?.glazedTail ? { glazedTail: (face ?? form.front)?.glazedTail } : {}),
       ...((face ?? form.front)?.glazedLens ? { glazedLens: (face ?? form.front)?.glazedLens } : {}),
       ...((face ?? form.front)?.headLens ? { headLens: (face ?? form.front)?.headLens } : {}),
+      cabLining: (face ?? form.front)?.cabLining ?? '#5E6163',
       gangwayMount: face?.gangwayMount ?? 'surround',
       hollow: form.hollow?.cut ? { rows: hollowRows(form), ease: form.hollow.ease } : null,
       pockets: ((face ?? form.front)?.pockets ?? []).map((k) => ({ outline: frontShape(k.outline, faceWidth, RADIUS.door, 'face pocket'), depth: k.depth, ...(k.color ? { color: k.color } : {}) })),
@@ -459,8 +463,8 @@ function inPocket(art: ClassArt, at?: number): { x: number; y: number } | null {
   const { face } = COUPLERS[kind] as { face?: number };
   const electrical = art.gear?.electrical ?? (COUPLERS[kind] as { electrical?: boolean }).electrical;
   const lo = Math.min(...pocket.outline.map((p) => p[1]));
-  // The electrical head hangs 0.17 m under the coupler's head (blender/ends.py typed).
-  const y = at ?? lo + (electrical ? (face ?? 0.3) / 2 + 0.17 : (face ?? 0.3) / 2) + 0.01;
+  // The electrical head hangs 0.17 m under the coupler's head (blender/ends.py typed), unless it rides over it.
+  const y = at ?? lo + (electrical && !art.gear?.electricalAbove ? (face ?? 0.3) / 2 + 0.17 : (face ?? 0.3) / 2) + 0.01;
   // The front at that height, from the side profile's lower part.
   const profile = art.nose.profile;
   let front = profile[0][0];
@@ -676,6 +680,8 @@ export function prepare(art: ClassArt, livery: Livery, dir: string): SceneFile {
       skirts: art.gear?.skirts ?? false,
       unguarded: art.gear?.unguarded ?? false,
       electrical: art.gear?.electrical ?? (COUPLERS[art.gear?.coupler ?? 'generic'] as { electrical?: boolean } | undefined)?.electrical ?? false,
+      electricalAbove: art.gear?.electricalAbove ?? false,
+      coil: art.gear?.coil ?? false,
     },
     antenna: form.antenna === undefined ? null : typeof form.antenna === 'number' ? { at: form.antenna, r: 0.09, lamp: false } : { at: form.antenna.at, r: form.antenna.r ?? 0.09, lamp: !!form.antenna.lamp },
   };

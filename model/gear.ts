@@ -73,6 +73,11 @@ export const COUPLERS = {
    * the other.
    */
   wedgelock: { face: 0.56, electrical: false },
+  /**
+   * BART's on its Fleet of the Future: a pale square head, a round disc on one side and the opening another's goes
+   * into on the other, and an orange electrical head below.
+   */
+  tomlinson: { face: 0.29, electrical: true },
   /** None: a class draws its own as fittings (`Car.parts`). */
   none: { face: 0, electrical: false },
 } as const;
@@ -96,6 +101,10 @@ export type Gear = {
   unguarded?: boolean;
   /** Whether an electrical head rides under its automatic coupler, where it isn't as its type usually has. */
   electrical?: boolean;
+  /** The electrical head rides over the mechanical one, not under it, as on Siemens' Desiro City (700121, 700142). */
+  electricalAbove?: boolean;
+  /** A coiled spring across one side of the recess, from its wall to the coupler's head (a Desiro City's). */
+  coil?: boolean;
 };
 
 const each = (codes: string, gear: Gear): Record<string, Gear> => Object.fromEntries(codes.split(' ').map((code) => [code, gear]));
@@ -118,6 +127,7 @@ const TYPES: Record<string, Gear> = {
   ...each('SA SE', { coupler: 'none', unguarded: true }),
   // The coupler's cover is a darker red than the body's paint.
   ...each('LINT41', { coupler: 'scharfenberg', couplerColour: '#A5121E', under: 'diesel' }),
+  ...each('MQ', { coupler: 'scharfenberg', couplerColour: '#2E2F31', under: 'diesel' }),
   ...each('172', { bogie: 'inside-frame', coupler: 'bsi', under: 'diesel' }),
   ...each('175 180 185 195 196 197', { coupler: 'scharfenberg', under: 'diesel' }),
   ...each('220 222', { bogie: 'inside-frame', coupler: 'dellner', under: 'diesel', skirts: true }),
@@ -141,7 +151,7 @@ const TYPES: Record<string, Gear> = {
   ...each('345', { bogie: 'inside-frame', coupler: 'dellner', electrical: false }),
   ...each('710 720 730', { bogie: 'inside-frame', coupler: 'dellner' }),
   ...each('701', { bogie: 'inside-frame', coupler: 'dellner', shoes: true }),
-  ...each('700', { bogie: 'inside-frame', coupler: 'dellner', shoes: true }),
+  ...each('700', { bogie: 'inside-frame', coupler: 'dellner', shoes: true, electricalAbove: true, coil: true, couplerColour: '#3C3C3A' }),
   ...each('707', { bogie: 'inside-frame', coupler: 'dellner', shoes: true }),
   ...each('717', { bogie: 'inside-frame', coupler: 'dellner', shoes: true }),
   ...each('484', { shoes: true }),

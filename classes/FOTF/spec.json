@@ -23,7 +23,8 @@
       "corner": true
     },
     "gear": {
-      "coupler": "dellner",
+      "coupler": "tomlinson",
+      "couplerColour": "#8E9294",
       "shoes": true,
       "unguarded": true
     },
@@ -217,86 +218,132 @@
         {
           "prism": [
             [
-              0.13,
-              -0.9
+              0.12,
+              -0.85
             ],
             [
-              0.095,
-              -0.75
-            ],
-            [
-              0.08,
-              -0.4
+              0.09,
+              -0.72
             ],
             [
               0.075,
+              -0.4
+            ],
+            [
+              0.07,
               0.0
             ],
             [
-              0.08,
+              0.075,
               0.4
             ],
             [
-              0.095,
-              0.75
+              0.09,
+              0.72
             ],
             [
-              0.13,
-              0.9
-            ],
-            [
-              0.34,
-              0.9
+              0.12,
+              0.85
             ],
             [
               0.34,
-              -0.9
+              0.85
+            ],
+            [
+              0.34,
+              -0.85
             ]
           ],
           "axis": "y",
-          "from": 0.8,
+          "from": 0.79,
           "to": 1.0,
           "color": "#34363A",
-          "bevel": 0.01,
+          "bevel": 0.06,
           "sides": "across"
         },
         {
           "prism": [
             [
-              0.125,
-              -0.9
+              0.11599999999999999,
+              -0.7905
             ],
             [
-              0.09,
-              -0.75
+              0.086,
+              -0.6696
             ],
             [
-              0.075,
-              -0.4
+              0.071,
+              -0.37200000000000005
             ],
             [
-              0.06999999999999999,
+              0.066,
               0.0
             ],
             [
-              0.075,
+              0.071,
+              0.37200000000000005
+            ],
+            [
+              0.086,
+              0.6696
+            ],
+            [
+              0.11599999999999999,
+              0.7905
+            ],
+            [
+              0.336,
+              0.7905
+            ],
+            [
+              0.336,
+              -0.7905
+            ]
+          ],
+          "axis": "y",
+          "from": 0.875,
+          "to": 0.885,
+          "color": "#1E1F22",
+          "bevel": 0.003,
+          "sides": "across"
+        },
+        {
+          "prism": [
+            [
+              0.11499999999999999,
+              -0.85
+            ],
+            [
+              0.08499999999999999,
+              -0.72
+            ],
+            [
+              0.06999999999999999,
+              -0.4
+            ],
+            [
+              0.065,
+              0.0
+            ],
+            [
+              0.06999999999999999,
               0.4
             ],
             [
-              0.09,
-              0.75
+              0.08499999999999999,
+              0.72
             ],
             [
-              0.125,
-              0.9
-            ],
-            [
-              0.335,
-              0.9
+              0.11499999999999999,
+              0.85
             ],
             [
               0.335,
-              -0.9
+              0.85
+            ],
+            [
+              0.335,
+              -0.85
             ]
           ],
           "axis": "y",
@@ -1725,22 +1772,14 @@
         "in": [
           [
             0.62,
-            0.24
+            0.1
           ],
           [
-            0.8,
-            0.16
+            0.75,
+            0.05
           ],
           [
-            1.0,
-            0.08
-          ],
-          [
-            1.3,
-            0.02
-          ],
-          [
-            1.5,
+            0.9,
             0.0
           ]
         ],
@@ -2087,10 +2126,10 @@
       "grooves": [
         {
           "box": [
-            -0.7,
-            1.44,
-            -0.51,
-            1.61,
+            -0.79,
+            1.43,
+            -0.58,
+            1.62,
             0.015
           ]
         }
@@ -2100,14 +2139,14 @@
           "housing": {
             "joined": {
               "a": [
-                1.3,
+                1.41,
                 1.6,
                 0.125
               ],
               "b": [
-                1.17,
-                1.32,
-                0.085
+                1.25,
+                1.3,
+                0.09
               ],
               "waist": 0.0
             }
@@ -2115,14 +2154,14 @@
           "mirror": true,
           "units": [
             {
-              "kind": "head",
-              "m": 1.3,
-              "y": 1.6,
+              "kind": "marker",
+              "m": 1.41,
+              "y": 1.59,
               "r": 0.075
             },
             {
               "kind": "head",
-              "m": 1.2,
+              "m": 1.31,
               "y": 1.38,
               "r": 0.07
             }
@@ -2131,8 +2170,8 @@
         {
           "housing": {
             "circle": [
-              1.17,
-              0.745,
+              1.27,
+              0.79,
               0.065
             ]
           },
@@ -2140,8 +2179,8 @@
           "units": [
             {
               "kind": "tail",
-              "m": 1.17,
-              "y": 0.745,
+              "m": 1.27,
+              "y": 0.79,
               "r": 0.055
             }
           ]
@@ -2149,22 +2188,49 @@
       ],
       "pockets": [
         {
-          "box": [
-            0.98,
-            0.64,
-            1.32,
-            0.85,
-            0.06
+          "poly": [
+            [
+              0.97,
+              0.66,
+              1
+            ],
+            [
+              0.96,
+              0.78,
+              1
+            ],
+            [
+              1.43,
+              0.9,
+              1
+            ],
+            [
+              1.43,
+              0.72,
+              1
+            ]
           ],
           "mirror": true,
           "depth": 0.03,
           "color": "#1B1C1F"
+        },
+        {
+          "box": [
+            -0.86,
+            0.4,
+            0.86,
+            0.8,
+            0.05
+          ],
+          "depth": 0.2,
+          "color": "#151618"
         }
       ],
       "lampRim": "black",
-      "lampStyle": "recessed",
-      "lampBack": "#C4C8CB",
+      "lampStyle": "glazed",
+      "lampBack": "#BFC3C6",
       "tailLens": "led",
+      "tailLit": true,
       "wipers": [
         {
           "pivot": [
@@ -2582,6 +2648,42 @@
           1.72
         ],
         "height": 0.2
+      },
+      {
+        "logo": "BA",
+        "on": "front",
+        "at": [
+          0.523,
+          1.4
+        ],
+        "height": 0.21
+      },
+      {
+        "logo": "BA-tile",
+        "car": "cab",
+        "at": [
+          20.84,
+          2.46
+        ],
+        "height": 0.34
+      },
+      {
+        "logo": "BA-tile",
+        "car": "next",
+        "at": [
+          0.5,
+          2.46
+        ],
+        "height": 0.34
+      },
+      {
+        "logo": "BA-tile",
+        "car": "next",
+        "at": [
+          20.84,
+          2.46
+        ],
+        "height": 0.34
       }
     ],
     "numbers": [
@@ -2621,7 +2723,8 @@
     "doors, windows": "pS, its perspective solved along the car with the middle door at its middle: the two other doors agree to 0.2 m",
     "front": "pF, scaled by the body's width, good to 5 cm across and 10 cm up",
     "assumed": "the width (10.5 ft, the older cars'), the height (3.26 m), the wheels and trucks, what hangs under the floor",
-    "left off": "BART's logo on the front, the sides and the ends, and what the signs say: those places are plain"
+    "logos": "BART's logo drawn from pF close up: on the cab door 0.39 m wide, its middle 1.39 m up; on the ends' tiles 0.51 m wide, 2.46 m up (pE)",
+    "left off": "what the signs say: those places are plain"
   },
   "views": {
     "look": {
@@ -2642,6 +2745,16 @@
       "size": [
         1400,
         1050
+      ]
+    },
+    "head": {
+      "azimuth": 0,
+      "elevation": 6,
+      "lens": 120,
+      "frame": 3.9,
+      "size": [
+        1000,
+        1000
       ]
     }
   }
