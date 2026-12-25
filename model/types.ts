@@ -154,7 +154,7 @@ export type Face = {
   /** A plain disc this wide (radius, metres) in the middle of each grille, with no holes, where a badge is put on it. */
   grilleBoss?: number;
   /**
-   * A long nose's grilles as painted plates, not bare metal: round holes this far apart (metres) in bars of
+   * A long nose's grilles as painted plates, not bare metal: round holes in staggered rows, this far apart (metres), in bars of
    * this colour (a livery part by name, or a colour). By default they're fine bright mesh.
    */
   grilleHoles?: { pitch: number; bars: string };
