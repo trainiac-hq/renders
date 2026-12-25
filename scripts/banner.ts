@@ -14,7 +14,7 @@ import { combinations } from '../resolve';
 import { prepareIsolated } from '../pipeline/isolated';
 
 // Left to right. Picked so that each railway is there and no two look alike, from those whose renders look best.
-const TRAINS = ['43-GW', '345-XR', 'R211-NYCT', '390-VT', '710-LO', 'KISS-CT', '395-SE', '91-GR', '800-GW', 'M8-MNR', '222-EM', '700-TL', '1900-MBTA', '195-NT'];
+const TRAINS = ['43-GW', '345-XR', 'R211-NYCT', '390-VT', '710-LO', 'KISS-CT', '395-SE', '1973-LT', '800-GW', 'M8-MNR', '802-TP', '700-TL', '800-GR', '195-NT'];
 
 const BLENDER = process.env.BLENDER ?? '/Applications/Blender.app/Contents/MacOS/Blender';
 
