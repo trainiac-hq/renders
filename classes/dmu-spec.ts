@@ -60,6 +60,8 @@ export type FaceSpec = {
   lampRim?: Face['lampRim'];
   lampStyle?: Face['lampStyle'];
   tailLens?: Face['tailLens'];
+  /** A solid moulding under the face each side of the coupler, in metres (`Face.valance`). */
+  valance?: Face['valance'];
 };
 
 type CarSpecIn = Omit<CarSpec, 'doors' | 'hoppers'> & {
@@ -229,6 +231,7 @@ function faceOf(f: FaceSpec, livery?: LiverySpec): Face {
     ...(f.lampRim ? { lampRim: f.lampRim } : {}),
     ...(f.lampStyle ? { lampStyle: f.lampStyle } : {}),
     ...(f.tailLens ? { tailLens: f.tailLens } : {}),
+    ...(f.valance ? { valance: f.valance } : {}),
   };
 }
 
