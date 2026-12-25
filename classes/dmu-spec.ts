@@ -52,6 +52,8 @@ export type FaceSpec = {
   shapes?: FaceItem[];
   number?: { text: string; m: number; y: number; height: number; color?: string; both?: boolean };
   wipers?: { pivot: readonly [number, number]; tip: readonly [number, number]; mirror?: boolean }[];
+  /** Grab handles across the face, [m, y] at each end, and the other side's the same mirrored with `mirror`. */
+  handles?: { from: readonly [number, number]; to: readonly [number, number]; mirror?: boolean; out?: number }[];
   lampRim?: Face['lampRim'];
   lampStyle?: Face['lampStyle'];
   tailLens?: Face['tailLens'];
@@ -180,6 +182,10 @@ function faceOf(f: FaceSpec, livery?: LiverySpec): Face {
     const one = (s: number) => ({ pivot: u([[s * w.pivot[0], w.pivot[1]]])[0] as [number, number], tip: u([[s * w.tip[0], w.tip[1]]])[0] as [number, number] });
     return w.mirror ? [one(1), one(-1)] : [one(1)];
   });
+  const handles = (f.handles ?? []).flatMap((h) => {
+    const one = (s: number) => ({ from: u([[s * h.from[0], h.from[1]]])[0] as [number, number], to: u([[s * h.to[0], h.to[1]]])[0] as [number, number], ...(h.out ? { out: h.out } : {}) });
+    return h.mirror ? [one(1), one(-1)] : [one(1)];
+  });
   const shapes = [...(f.shapes ?? []), ...(livery?.faceShapes ?? [])].flatMap((s) => outlines(s).map((p) => ({ pts: u(p), color: colour(s.color ?? 'under') })));
   return {
     depth: f.depth,
@@ -200,6 +206,7 @@ function faceOf(f: FaceSpec, livery?: LiverySpec): Face {
     ...(f.recesses ? { recesses: f.recesses.flatMap((r) => outlines(r).map((p) => ({ outline: u(p), depth: r.depth }))) } : {}),
     ...(shapes.length ? { shapes } : {}),
     ...(wipers.length ? { wipers } : {}),
+    ...(handles.length ? { handles } : {}),
     ...(number ? { number: { text: number.text, at: u([[number.m, number.y]])[0] as [number, number], height: number.height, color: number.color, both: number.both } } : {}),
     ...(f.lampRim ? { lampRim: f.lampRim } : {}),
     ...(f.lampStyle ? { lampStyle: f.lampStyle } : {}),

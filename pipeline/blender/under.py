@@ -539,7 +539,8 @@ class Under:
 
     def hanger(self, x, way_in, y, z, r):
         """A strap from the floor down to just over a pipe's end."""
-        x0, x1 = sorted((x, x + way_in * 0.03))
+        # A little in from the end, which other things may end at too: two faces in one place.
+        x0, x1 = sorted((x + way_in * 0.0023, x + way_in * 0.0317))
         top = self.b.floor(x, y)
         if top > z + r + 0.02:
             self.b.put(box("pipe hanger", x0, x1, y - r * 0.7, y + r * 0.7, z + r + 0.0006, top + 0.03, self.p.metal, bevel=0), small=True)

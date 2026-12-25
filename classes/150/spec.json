@@ -1009,6 +1009,19 @@
      ],
      "mirror": true
     }
+   ],
+   "handles": [
+    {
+     "from": [
+      1.19,
+      2.19
+     ],
+     "to": [
+      0.66,
+      2.19
+     ],
+     "mirror": true
+    }
    ]
   },
   "variants": {
@@ -1453,6 +1466,29 @@
        "mirror": true,
        "color": "#E8782C",
        "what": "orange line over the yellow"
+      }
+     ],
+     "handles": [
+      {
+       "from": [
+        1.245,
+        2.0
+       ],
+       "to": [
+        0.51,
+        2.0
+       ],
+       "mirror": true
+      },
+      {
+       "from": [
+        0.42,
+        1.78
+       ],
+       "to": [
+        0.42,
+        1.43
+       ]
       }
      ]
     },
@@ -2217,6 +2253,29 @@
        "mirror": true,
        "color": "#E8782C",
        "what": "orange line over the yellow"
+      }
+     ],
+     "handles": [
+      {
+       "from": [
+        1.245,
+        2.0
+       ],
+       "to": [
+        0.51,
+        2.0
+       ],
+       "mirror": true
+      },
+      {
+       "from": [
+        0.42,
+        1.78
+       ],
+       "to": [
+        0.42,
+        1.43
+       ]
       }
      ]
     },
@@ -3919,7 +3978,10 @@
      "sides": "near",
      "what": "words"
     }
-   ]
+   ],
+   "number": {
+    "text": "150108"
+   }
   },
   "AW": {
    "body": "#E8E9E8",
@@ -4425,7 +4487,10 @@
      "sides": "near",
      "what": "words"
     }
-   ]
+   ],
+   "number": {
+    "text": "150256"
+   }
   },
   "LM": {
    "body": "#DFE0DF",
@@ -4951,7 +5016,10 @@
   "second pass (29 Nov 2026)": "Heights from 150251 side-on across the Taff at Radyr (rails and roof in view, 147 px to the metre in the enlargement) and a Northern 150 side-on at Attercliffe; the face from 150265 head-on at St Ives; the guard's door, plates, signs, steps and line from 150207 at Exeter. The Unisouth drawing is 20% too tall between the skirt and the cantrail. Bogies as published, 14.17 m apart.",
   "cab.hung": "150256 (Class-150-Sprinter-DMU-Transport-for-Wales-150256.jpg); 150216 at Exeter (150-216-Exeter-170826.jpg); 150111 at Attercliffe, side on (Northern-rail-Class-150-Attercliffe-viaduct-280825.jpg). Sure to 0.1 m along, 0.04 m up",
   "cab.roof": "150216 at Exeter, solved (150-216-Exeter-170826.jpg), its outline laid flat from 0 to 13 m; 150207 out of the shed at Exeter for the ribs; 150256 (TfW), left, solved, its skyline against the hills: the vents are dark and stand at 4.2, 6.5, 9.9 and 16.1 there. Sure to 0.3 m along, 0.02 m up",
-  "form.setback": "side elevations and solved cameras (the 156 and 153 on a viaduct, 153362 square on at Cardiff, 150256 and 150216, 158s at two stations): the front is flat nearly out to its corner. Sure to 0.04 m"
+  "form.setback": "side elevations and solved cameras (the 156 and 153 on a viaduct, 153362 square on at Cardiff, 150256 and 150216, 158s at two stations): the front is flat nearly out to its corner. Sure to 0.04 m",
+  "model.face.handles": "Grab handles under the windscreens, on a post at each end: 150/1 square on (150137 at Bedford, pB137, 2.58 mm a pixel across the face): m 0.51 to 1.245 at y 2.00 each side, and an upright one left of the middle, m 0.42, y 1.43 to 1.78 (also on 150108, p108); 150/2 (150218, p218, at an angle): under each screen, m 0.66 to 1.19 at y 2.19. Sure to 3 cm",
+  "liveries.NT.number": "NT draws a 150/1 (model.variants), so its number is a 150/1's: 150108 (p108). It had 150216, a 150/2's",
+  "liveries.AW.number": "TfW's are 150/2s numbered from 150208: 150256 (p256)"
  },
  "views": {}
 }

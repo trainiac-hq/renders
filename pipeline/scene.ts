@@ -127,6 +127,7 @@ export type Features = {
     lampUnits: LampUnit[][];
     /** Wipers as parked, pivot to tip, [z, y]. */
     wipers: { pivot: [number, number]; tip: [number, number]; blade?: [[number, number], [number, number]] }[];
+    handles: { from: [number, number]; to: [number, number]; out: number }[];
     /** Whether the glass is laid on the nose (a long nose) rather than set into it. */
     laidOn: boolean;
     /** Whether the front is bowed more at some heights than at others (Form.plans), and its glass with it. */
@@ -348,6 +349,10 @@ export function features(art: ClassArt, form: Form, livery: Livery): Features {
         ? { outline: frontShape(face.gangwayFrame.outline, faceWidth, RADIUS.door, 'gangway frame'), depth: face.gangwayFrame.depth, seams: face.gangwayFrame.seams ?? [], color: face.gangwayFrame.color ?? null, ...(face.gangwayFrame.lower ? { lower: face.gangwayFrame.lower } : {}), ...(face.gangwayFrame.bellows ? { bellows: face.gangwayFrame.bellows } : {}), ...(face.gangwayFrame.rake ? { rake: face.gangwayFrame.rake } : {}), ...(face.gangwayFrame.door ? { door: face.gangwayFrame.door } : {}) }
         : null,
       wipers: wipers(face ?? form.front, faceWidth),
+      handles: ((face ?? form.front)?.handles ?? []).map((h) => {
+        const at = ([u, y]: readonly [number, number]): [number, number] => [(u - 0.5) * 2 * faceWidth(y), y];
+        return { from: at(h.from), to: at(h.to), out: h.out ?? 0.06 };
+      }),
       laidOn: !face && !!form.front,
       bowed: !!form.plans,
       lampRim: (face ?? form.front)?.lampRim ?? 'chrome',
