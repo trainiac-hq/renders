@@ -233,6 +233,8 @@ version, so run `--baseline` again.
 Tried by taking CR4000 apart, and on no other train yet:
 
 - Missing lamps are caught easily by DETAIL.
+- A missing sign too: its missing edges go from 19.7 to 89.4, 20 times the
+  nudge at full size and 8 times with `--quick`.
 - A missing door is only just caught (2.1 times the nudge).
 - A missing pantograph shows clearly in WHOLE on one full photo, weakly on
   the other.
