@@ -1561,6 +1561,18 @@
       ]
      ],
      "mirror": true
+    },
+    {
+     "m": [
+      0.28,
+      0.37
+     ],
+     "y": [
+      2.4,
+      2.48
+     ],
+     "r": 0.02,
+     "mirror": true
     }
    ],
    "lamps": {
@@ -1576,6 +1588,12 @@
       "m": 0.745,
       "y": 1.65,
       "r": 0.05
+     },
+     {
+      "kind": "tail",
+      "m": 0.325,
+      "y": 2.44,
+      "r": 0.028
      }
     ]
    },
@@ -1919,8 +1937,8 @@
       2.58
      ],
      "to": [
-      0.36,
-      2.44
+      0.42,
+      2.46
      ],
      "mirror": true
     }
@@ -2512,7 +2530,8 @@
   "cab.hung": "68005's bogie; 68022 and 68023 at Banbury; 68022 at Banbury, right side (CR-68-023-Mk5a.jpg): its cases come out at 6.6 to 8.45, 8.6 to 12.14, 12.36 to 13.4. Sure to 0.1 m at the cab's steps, 0.4 m along between the bogies",
   "cab.roof": "68022 at Banbury, right (CR-68-023-Mk5a.jpg); 68022 and 68012 at Marylebone, left. Sure to 0.2 m along, 0.05 m up",
   "face.lines": "The seam across the yellow runs just under the number, from the inner point of one lamp housing to the inner point of the other, and goes no further: outside the housings, the edge seen is the housings' own top (68012 at Marylebone, close crop). On the night of 24 December 2026 its outer parts, which ran on through both housings to the face's edge, were taken away.",
-  "model.face.handles": "A grab rail under each lower corner of the windscreen, sloping down inwards, on a post at each end: m 0.82 to 0.36, y 2.58 to 2.44, outside the screen's edge and 3 cm under it where they pass (68012 at Marylebone, 68014 at Warwick Parkway, the near side, ~275 px a metre across). Sure to 4 cm"
+  "model.face.handles": "A grab rail under each lower corner of the windscreen, sloping down inwards, on a post at each end: m 0.82 to 0.36, y 2.58 to 2.44, outside the screen's edge and 3 cm under it where they pass (68012 at Marylebone, 68014 at Warwick Parkway, the near side, ~275 px a metre across). Sure to 4 cm",
+  "model.face.markers": "A small black box with a red tail lamp inside the dark area by each grab rail's inner end, just above the dark area's lower edge: m 0.28 to 0.37, y 2.40 to 2.48 (68012 at Marylebone, 68014 at Warwick Parkway, ~275 px a metre on the near side). The rails' inner ends moved out to m 0.42 to clear them. Sure to 3 cm"
  },
  "views": {},
  "pairs": []
