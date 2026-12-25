@@ -233,7 +233,8 @@ export type Face = {
 };
 
 /** A measured lamp on a face: [u, y] head-on, radius r (metres). */
-export type LampSpot = { kind: 'head' | 'tail' | 'marker'; at: readonly [number, number]; r: number };
+/** `lit`: burning as the train is run, whatever TRAIN_HEADLAMPS says. */
+export type LampSpot = { kind: 'head' | 'tail' | 'marker'; at: readonly [number, number]; r: number; lit?: boolean };
 
 export type Door = {
   /** Centre of the opening. */
@@ -640,7 +641,7 @@ export type Form = {
      * at [x, y] in the same side view, of radius r (metres). Otherwise
      * the largest pair that fits is chosen.
      */
-    lampUnits?: { kind: 'head' | 'tail'; at: readonly [number, number]; r: number }[];
+    lampUnits?: { kind: 'head' | 'tail'; at: readonly [number, number]; r: number; lit?: boolean }[];
     /** Panel joints: an access hatch's outline. */
     lines?: Pt[][];
     /** Glazing bars across the nose's own windows. */

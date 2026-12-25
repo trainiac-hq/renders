@@ -40,7 +40,7 @@ type Shape = {
   mirror?: boolean;
 };
 type Painted = Shape & { color: string; radius?: number; wraps?: boolean };
-type Lamp = { kind: 'head' | 'tail' | 'marker'; m: number; y: number; r: number };
+type Lamp = { kind: 'head' | 'tail' | 'marker'; m: number; y: number; r: number; lit?: boolean };
 
 type FaceSpec = {
   /** Black and dark parts: windscreen surrounds, bezels, the destination display. */
@@ -168,7 +168,7 @@ function faceOf(f: FaceSpec, across: ReturnType<typeof acrossFace>): Face {
     for (const s of sides(l.mirror, (side) => side)) {
       const [housing] = outlines({ ...l.housing, mirror: false });
       lights.push(u(s > 0 ? housing : mirror(housing)));
-      lampUnits.push(l.units.map((x) => ({ kind: x.kind, at: at([s * x.m, x.y]), r: x.r })));
+      lampUnits.push(l.units.map((x) => ({ kind: x.kind, at: at([s * x.m, x.y]), r: x.r, ...(x.lit ? { lit: true } : {}) })));
     }
   }
   return {

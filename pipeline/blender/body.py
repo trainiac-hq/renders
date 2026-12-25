@@ -1787,7 +1787,7 @@ def lamp(face, k, p):
             disc(f"lamp lens{n}", c, r * LENS_OF_BOWL, x, x + LENS, p.lens_off)
             body, material, x = "lamp body", painted(p, "lampHousing", p.black), x + LENS
         elif kind == "head":
-            head_lamp(n, c, r * 0.86 if style == "glazed" else r, x, p)
+            head_lamp(n, c, r * 0.86 if style == "glazed" else r, x, p, face["lampUnits"][k][i].get("lit"))
             body, material, x = "lamp body", painted(p, "lampHousing", p.black) if style == "glazed" else lamp_materials(face, p)[0], x + r * DISH_DEPTH + DISH_THICK
         elif style == "glazed":
             # A round board of LEDs in a bright ring, behind a red lens of its own where it has one.
@@ -1814,17 +1814,22 @@ def lamp(face, k, p):
         ring(f"lamp surround{k}", [[square_to_face(q, t) for q in spread(line, d)] for d, t in profile], p.body)
 
 
-def head_lamp(n, c, r, rim, p):
+def head_lamp(n, c, r, rim, p, lit=False):
     """A head lamp: a shallow chrome bowl with the bulb at its middle, lit if HEADLAMPS_ON, and then only the leading cab's."""
     deep = r * DISH_DEPTH
     bowl = [(r * t, rim + deep * (1 - t * t)) for t in (j / 8 for j in range(9))]
     lathe(f"reflector{n}", c, [*bowl, (r, rim + deep + DISH_THICK), (0.0, rim + deep + DISH_THICK)], [p.chrome])
     seat = rim + deep * (1 - BEAM * BEAM) - CLEAR
-    if NOSE_AT[0] or not HEADLAMPS_ON:
+    if NOSE_AT[0] or not (HEADLAMPS_ON or lit):
         # Off, as most photos have them: the bulb is only a pale thing at the middle of the chrome.
         disc(f"bulb{n}", c, r * BEAM, max(rim, seat - 0.003), seat, p.led)
         return
-    disc(f"beam{n}", c, r * BEAM, max(rim, seat - 0.003), seat, p.lit)
+    if lit:
+        # Seen lit by day it's white right out to the rim, not a point in a bowl.
+        seat = rim + deep * (1 - 0.85 * 0.85) - CLEAR
+        disc(f"beam{n}", c, r * 0.85, max(rim, seat - 0.003), seat, p.lit)
+    else:
+        disc(f"beam{n}", c, r * BEAM, max(rim, seat - 0.003), seat, p.lit)
     glass, inside = on_front_normal(c, 0.0), on_front_normal(c, 0.05)
     HEADS.append((Vector((rim, *c)), glass, (glass - inside).normalized(), r))
 
