@@ -1167,7 +1167,8 @@
       2.02
      ],
      "height": 0.12,
-     "color": "#1A1A1A"
+     "color": "#1A1A1A",
+     "weight": "bold"
     },
     "lampStyle": "glazed",
     "shapes": [
@@ -2822,7 +2823,7 @@
   "liveries.EM.branding": "EMR's own logo, white with a mauve shadow, between the cab door and door 1 (222002 and 222003, both at Leicester). Fitted along the side on the cab door, door 1 and the first two windows, it's at 4.50 to 6.05 m on both; its letters are 1.85 to 2.17 m up.",
   "model.form.front.panelFoot": "The yellow runs down to the lamps' feet (sy 500 on pe15a, 1.34 m), its bottom edge on the coupler recess: the first render had it stop at the lamp centres (1.57), a thin strip against the EMR photos (p003, pmh) where the yellow fills the face between the pods.",
   "model.form.front.pockets": "The coupler recess (pe15a) cut 0.3 m back, not painted black.",
-  "model.form.front.number": "Black unit number on the yellow, centred under the screen (pe15a: digits 0.12 m tall at 1.92 m); pmh 222006. The figures now say '222002' (2026-12-25), the unit the side's number and logo were measured on: the face said 222006 while the side said 222002, two units on one train (night3/after5/222-EM-close.png).",
+  "model.form.front.number": "Black unit number on the yellow, centred under the screen (pe15a: digits 0.12 m tall at 1.92 m); pmh 222006. The figures now say '222002' (2026-12-25), the unit the side's number and logo were measured on: the face said 222006 while the side said 222002, two units on one train (night3/after5/222-EM-close.png). Bold (2026-12-25): 222006's figures are a heavy plain sans.",
   "liveries.EM.body": "EMR plum, re-sampled (coordinator, 2026-10-06: the first value read brown): pmh 222006 (Market Harborough, sun), the sunlit cab side #7D314B raw, balanced on the galvanised platform post (#B6B9B2 raw taken as neutral grey) #893454; the same paint in shade below #6C2B33. Drawn #7A2F4D, between the two (the renderer adds its own shading). The first value (#4B333C) was balanced on a door leaf in overcast light at Leicester (p003) and lost the red.",
   "liveries.EM (2026-11-29)": "222003 (Leicester, the hero's own side), 222006, 222101: dark aubergine #4C2038 to a curved edge from 13.3 m at the cantrail to 8.9 m at the foot, off-white over grey below 1.62 m beyond it and on the coaches, a navy round-ended ribbon, the front door off-white and the others aubergine with an upright oval window, a dark grey cap round the screen, skirts with louvres between the bogies.",
   "model.cab (2026-11-29)": "222021 side-on at Etches Park: five windows fit the drawing to 0.2 px; from that fit the cab door is 3.16 to 3.84 (with 222605 at Preston), the first door 6.95 to 8.1, the rear one 22.0 to 23.1, the car 23.85 m.",
