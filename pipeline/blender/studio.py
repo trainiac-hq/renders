@@ -44,7 +44,7 @@ SUN_AT = float(os.environ.get("TRAIN_SUN_AT", "215"))
 SUN_UP = float(os.environ.get("TRAIN_SUN_UP", "45"))
 SUN = float(os.environ.get("TRAIN_SUN", "4.4"))
 SKY_BLUE = float(os.environ.get("TRAIN_SKY_BLUE", "0.5"))
-CLEAR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "sky", "clear.hdr")
+CLEAR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "sky", os.environ.get("TRAIN_CLEAR", "clear.hdr"))
 # Which way round, in degrees, clear.hdr's brightest sky is before it's turned (its sun was there).
 CLEAR_SUN = -39.6
 OVERCAST = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "sky", os.environ.get("TRAIN_OVERCAST", "overcast.hdr"))
