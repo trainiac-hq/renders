@@ -1540,57 +1540,52 @@
      {
       "pts": [
        [
-        0.25,
-        2.9,
+        0.3,
+        2.928,
         1
        ],
        [
         0.3,
-        2.94
+        2.955,
+        1
        ],
        [
         0.4,
-        2.972
+        2.982
        ],
        [
         0.5,
-        2.985
+        2.99
        ],
        [
         0.6,
-        2.972
+        2.982
        ],
        [
         0.7,
-        2.94
-       ],
-       [
-        0.75,
-        2.9,
+        2.955,
         1
        ],
        [
         0.7,
-        2.922
+        2.928,
+        1
        ],
        [
         0.6,
-        2.953
+        2.955
        ],
        [
         0.5,
-        2.965
+        2.962
        ],
        [
         0.4,
-        2.953
-       ],
-       [
-        0.3,
-        2.922
+        2.955
        ]
       ],
-      "color": "yellow"
+      "color": "#F4CB2A",
+      "over": true
      },
      {
       "pts": [
@@ -2292,7 +2287,8 @@
   "liveries.VT.body (2026-12-25, later)": "#0D2131, a dark petrol navy: rendered in p111's light (match-p111, sun) and scaled so the yellow nose matches, 390141's cheeks and side come out at about a third of #173646's brightness, a little bluer. 390047 at Glasgow Central under an even, overcast sky reads more teal (#274250 to #2D4C5E), which the sky's colour accounts for. Before, #284770 rendered far too bright and blue beside p111.",
   "form.front headLens and grilles (2026-12-25, later)": "390001 at Euston, close: the headlamp is clear glass over a bright faceted reflector; the grilles are black plates with round holes in staggered rows (390047 too), not slots.",
   "form.front cabLining (2026-12-25)": "390141 and 390047: through the windscreen the cab is dark, its walls and ceiling dark grey, not the 345's pale lining.",
-  "form.front lampStyle (2026-12-25)": "390141 (p111) and 390001 close: each lamp pod is a clear glossy cover over a dark recess, in a thin black bezel with screws, the headlamp and marker seen through it."
+  "form.front lampStyle (2026-12-25)": "390141 (p111) and 390001 close: each lamp pod is a clear glossy cover over a dark recess, in a thin black bezel with screws, the headlamp and marker seen through it.",
+  "form.front yellow line (2026-12-25)": "390141 (p111): a thin yellow line runs just above the windscreen's black frame, from corner to corner, under the orange line. It's painted over the mask, and named by colour: the face's paints have no 'yellow', so the name fell back to the body's blue."
  },
  "views": {
   "match-p111": {
