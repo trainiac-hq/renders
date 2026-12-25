@@ -1,7 +1,5 @@
 # Trainiac renders
 
-![Trains from every railway we render, lined up side by side](docs/banner.jpg)
-
 - These are 3D renders of passenger trains in Great Britain, the San Francisco Bay Area, New York and Boston, for the [Trainiac](https://traini.ac) app.
 - Each train is built from data and rendered in Blender, so a new class or livery is new data, not hand modelling.
 - You can use them for noncommercial work only. LICENSES.md has the details.
