@@ -829,6 +829,11 @@ def around(view):
     colour): a platform, its canopy, the wall behind. The photo shows them, so they aren't drawn in the render, but they're
     there for the train to mirror and be shaded by, in the same light as it. Returns them, to be taken away after."""
     made = []
+    sun = bpy.data.objects.get("sun")
+    if sun is not None:
+        # Where the sun was when the photo was taken, [degrees round from +X towards +Y, degrees up], or SUN_AT and SUN_UP.
+        at, up = (math.radians(v) for v in VIEW.get(view, {}).get("sun") or (SUN_AT, SUN_UP))
+        sun.rotation_quaternion = (-Vector((math.cos(up) * math.cos(at), math.cos(up) * math.sin(at), math.sin(up)))).to_track_quat("-Z", "Y")
     for k, part in enumerate(VIEW.get(view, {}).get("around") or []):
         x0, x1, y0, y1, z0, z1 = part["box"]
         m, g = new_material(f"around{k}")

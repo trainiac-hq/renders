@@ -9739,6 +9739,10 @@
      "color": "#6E4A3A",
      "what": "the brick building beyond the far platform"
     }
+   ],
+   "sun": [
+    245,
+    40
    ]
   },
   "match-p311-flat": {
