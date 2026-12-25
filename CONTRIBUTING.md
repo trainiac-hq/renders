@@ -174,7 +174,10 @@ python scripts/score.py CR4000-TM --quick
    it (`hidden`), in the photo's pixels, and a `backdrop`. The top of
    `scripts/score.py` says every field. Trace the outline closely: anything
    5 px out counts. `glass` (reflections) and `number` (the photo shows another
-   unit) are left out of the edge and colour numbers.
+   unit) are left out of the edge and colour numbers. A close-up inherits its
+   photo's polygons, `glass` and `number` too, unless it has its own. The script
+   prints how much of each close-up is ignored and warns when that is over half,
+   or few of the photo's edges are counted.
 5. **Close-ups.** `{"of": "<name>", "crop": [x0, y0, x1, y1]}` in its own
    file. The script writes the close-up's view into `spec.json`; commit it.
    `"held": true` keeps an image out of the average, to check the model isn't
@@ -226,7 +229,7 @@ version, so run `--baseline` again.
 
 Tried by taking CR4000 apart, and on no other train yet:
 
-- Missing lamps and a missing sign are caught easily by DETAIL.
+- Missing lamps are caught easily by DETAIL.
 - A missing door is only just caught (2.1 times the nudge).
 - A missing pantograph shows clearly in WHOLE on one full photo, weakly on
   the other.
