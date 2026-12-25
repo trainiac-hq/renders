@@ -1778,7 +1778,7 @@ def lamp(face, k, p):
             red, board = face.get("glazedTail") == "red", x + r * LED_SIZE + 0.004
             lit = TAILLAMPS_ON and not NOSE_AT[0] and kind == "tail"
             leds(f"leds{n}", c, r, board - CLEAR, p.tail_lit if lit else p.tail if red else p.led_dot)
-            disc(f"led board{n}", c, r * 0.93, board, board + 0.004, p.led_board)
+            disc(f"led board{n}", c, r * 0.93, board, board + 0.004, p.tail_glow if lit else p.led_board)
             if red:
                 disc(f"tail lens{n}", c, r, x, x + 0.003, p.red_lens, p.unseen)
             body, material, x = "led ring", p.chrome, board + 0.004
