@@ -19,7 +19,7 @@ from forms import mirrored
 from body import WHOLE, box, cut_out, link, mesh_from, on_skin, rows_of
 from built import flush, ragged, squared, train
 from common import FEATURES, H, SCENE, nose_x_clamped, report
-from materials import emissive
+from materials import emissive, srgb
 from shapes import CLEAR, CORNER, bar, bent, block, carried, framed, lofted, plate, ring, rounded as rounded_line, rounded_bar, stretched
 from solid import Shape, evened, faults, fit, shared, volume, weld
 from under import wells
@@ -31,7 +31,14 @@ def material(p, colour):
         return lit()
     if colour in named:
         return named[colour]
+    if colour.startswith("glow:"):
+        return glow(*colour.split(":")[1:])
     return p.named(colour if colour.startswith("matte:") else f"paint:{colour}")
+
+
+@functools.cache
+def glow(colour, strength):
+    return emissive(f"glow {colour} {strength}", srgb(colour), float(strength))
 
 
 @functools.cache

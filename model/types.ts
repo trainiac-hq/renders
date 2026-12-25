@@ -304,7 +304,7 @@ export type RoofItem =
  * the car's front, y up from the rail, z out from the centre line. On both
  * sides unless `sides` says otherwise; `across` runs a box from one side to
  * the other. Its colour is a hex, one after `matte:` for paint that doesn't
- * shine (a roof's), or a material: 'under', 'black', 'rubber', 'metal',
+ * shine (a roof's), `glow:<hex>:<strength>` for one that's lit, or a material: 'under', 'black', 'rubber', 'metal',
  * 'bright' (polished), 'steel' (stainless), 'glass', 'clear' (glass one sees
  * through), 'body'.
  */
