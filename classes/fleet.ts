@@ -124,6 +124,8 @@ export const fleet: Record<string, ClassArt> = {
   '810': runs(hitachi.aurora, ['EM']),
   // Not a TOPS class: Caltrain's (CT) Stadler double-deckers.
   KISS: runs(electric.kiss, ['CT']),
+  // BART's Fleet of the Future.
+  FOTF: runs(america.classFOTF, ['BA']),
   // San Francisco Muni's light rail.
   LRV4: runs(america.classLRV4, ['MUNI']),
   CALIFORNIA: runs(america.classCalifornia, ['MUNI']),

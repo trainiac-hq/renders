@@ -12,6 +12,7 @@ import specC3 from './C3/spec.json';
 import specCTC4 from './CTC4/spec.json';
 import specCTC5 from './CTC5/spec.json';
 import specDMU from './DMU/spec.json';
+import specFOTF from './FOTF/spec.json';
 import specLRV4 from './LRV4/spec.json';
 import specM7 from './M7/spec.json';
 import specM7A from './M7A/spec.json';
@@ -43,6 +44,9 @@ const from = (spec: { model: unknown }): ClassArt => tube(spec.model as TubeSpec
 
 /** San Francisco Muni's Siemens LRV4. */
 export const classLRV4 = from(specLRV4);
+
+/** BART's Fleet of the Future, its D and E cars (classes/FOTF/spec.json). */
+export const classFOTF = from(specFOTF);
 
 /** San Francisco's cable cars: California Street's, and Powell Street's, signed for either of its lines. */
 export const classCalifornia = from(specCalifornia);
