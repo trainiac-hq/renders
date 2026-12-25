@@ -161,6 +161,8 @@ export type Face = {
    * this colour (a livery part by name, or a colour). By default they're fine bright mesh.
    */
   grilleHoles?: { pitch: number; bars: string };
+  /** Grilles set straight into the paint, not into a dark panel, in a black frame this wide (metres): a small slot low on a nose. */
+  grillesInPaint?: number;
   /** Lines of livery colour this wide (metres) along a path, as round a windscreen's top. */
   /**
    * The path the livery's line at the cantrail takes over a long nose, u
