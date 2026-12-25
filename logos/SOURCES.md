@@ -129,6 +129,7 @@ London's are left off by `TFL_MARKS` in `liveries/tfl.ts`.
 | TM-roundel.svg | the trams' roundel with TRAMS on its bar, as on 2545 and 2552 | drawn by us |
 | TM-no-*.svg | the trams' numbers | drawn by us |
 | TM-dest-*.svg, TM-side-*.svg | the trams' destinations in dots, likewise | drawn by us |
+| TM-card*.svg, TM-warning-*.svg | the running-number cards and warning stickers on the Variobahns' fronts | drawn by us |
 | US-flag.svg | the flag on New York's subway cars | drawn by us |
 | VT-1.svg | the 1 in its ring by Avanti's first class windows | drawn by us |
 | VTA-*.svg | the car numbers of VTA's light rail | Inter outlines |

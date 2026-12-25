@@ -472,8 +472,7 @@ def clear_screen(name="glass", tint=(0.74, 0.81, 0.80), roughness=0.0):
     g.link(smeared.outputs[0], shine.inputs[2])
     mix = g.node("ShaderNodeMixShader")
     # A windscreen coated against the sun mirrors more than plain glass (TRAIN_SCREEN_COAT); plain is the default.
-    mirrored = g.math("ADD", SCREEN_COAT, g.math("MULTIPLY", mirrors(g, wave.outputs["Normal"]), 1 - SCREEN_COAT))
-    g.link(g.math("MULTIPLY", mirrored, FEATURES["face"].get("glassMirror", 1.0), clamp=True), mix.inputs[0])
+    g.link(g.math("ADD", SCREEN_COAT, g.math("MULTIPLY", mirrors(g, wave.outputs["Normal"]), 1 - SCREEN_COAT)), mix.inputs[0])
     g.link(through.outputs[0], mix.inputs[1])
     g.link(shine.outputs[0], mix.inputs[2])
     cloud = g.smoothstep(g.noise(3.2, detail=7, roughness=0.7), 0.30, 0.80)

@@ -6,7 +6,7 @@ Status: `todo`, `partial`, `done`.
 
 | # | Detail | Where and what | Status |
 |---|--------|----------------|--------|
-| 1 | Nose | Round, the windscreen leaning back under a black cap, green pillars, a bumper | done (edges within 2 cm) |
+| 1 | Nose | Flat faces meeting at creases: shield, lamp strip let in, upper panel with a tab, windscreen leaning back under a black cap | partial (measured on three solved photos; a few edges still 3 to 8 cm out) |
 | 2 | Face | Lamps in a dark strip round the number, marker lamps, the lamp in the screen | done (lettering drawn here) |
 | 3 | Cab side | A three-cornered dark window, mirrors, lamps, labels | done |
 | 4 | Doors | A single leaf by the cab, double in the long sections, dark | done |

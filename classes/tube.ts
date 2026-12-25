@@ -62,9 +62,7 @@ type FaceSpec = {
   lampRim?: Face['lampRim'];
   lampBack?: string;
   glassDirt?: number;
-  panelGaps?: boolean;
   cabin?: Face['cabin'];
-  glassMirror?: number;
   tailLens?: Face['tailLens'];
   tailLit?: boolean;
   glazedTail?: Face['glazedTail'];
@@ -94,7 +92,6 @@ export type TubeSpec = {
   gap: number;
   heroReach?: number;
   between: ClassArt['between'];
-  blackParts?: ClassArt['blackParts'];
   roadSpecks?: ClassArt['roadSpecks'];
   /** Its two halves share a bogie at the joint. */
   articulated?: boolean;
@@ -203,8 +200,6 @@ function faceOf(f: FaceSpec, across: ReturnType<typeof acrossFace>): Face {
     ...(f.lampBack ? { lampBack: f.lampBack } : {}),
     ...(f.glassDirt !== undefined ? { glassDirt: f.glassDirt } : {}),
     ...(f.cabin ? { cabin: f.cabin } : {}),
-    ...(f.panelGaps ? { panelGaps: f.panelGaps } : {}),
-    ...(f.glassMirror !== undefined ? { glassMirror: f.glassMirror } : {}),
     ...(f.tailLens ? { tailLens: f.tailLens } : {}),
     ...(f.tailLit ? { tailLit: true } : {}),
     ...(f.glazedTail ? { glazedTail: f.glazedTail } : {}),
@@ -235,7 +230,6 @@ export function tube(m: TubeSpec, family: ClassArt['family']): ClassArt {
     wheelbase: m.wheelbase,
     gap: m.gap,
     between: m.between,
-    ...(m.blackParts ? { blackParts: m.blackParts } : {}),
     ...(m.roadSpecks !== undefined ? { roadSpecks: m.roadSpecks } : {}),
     ...(m.articulated ? { articulated: true } : {}),
     ...(m.single ? { single: true } : {}),

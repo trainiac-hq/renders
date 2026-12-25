@@ -223,12 +223,8 @@ export type Face = {
   glazedTail?: 'red';
   /** How dirty a clear windscreen is, 1 as most are and 0 wiped clean. */
   glassDirt?: number;
-  /** The `grooves` are gaps between panels, not rubber seals: their walls are the paint of the front round them. */
-  panelGaps?: boolean;
   /** What a clear windscreen shows beyond the cab's desk and seat: boxes [x0, x1, y0, y1, z0, z1] placed as a fitting's, z across from one side to the other. */
   cabin?: readonly { box: readonly [number, number, number, number, number, number]; color: string; bevel?: number }[];
-  /** How strongly a clear windscreen mirrors, 1 as bare glass does: a photo's sky is far brighter than its train. */
-  glassMirror?: number;
   /** With the glazed style: the tail lamp's LEDs in two rings round a dark middle on a dark board, lit one by one rather than the whole board glowing (717023), not a honeycomb. */
   ledPattern?: 'rings';
   /** Each glazed lamp behind a frosted lens of its own, all alike when off. */
@@ -575,8 +571,6 @@ export type ClassArt = {
   between?: 'none' | { inset: number; lo: number; hi: number; shoulder: number; color?: string; pitch?: number; depth?: number };
   /** How strong the fine specks of road dirt are on the paint, 1 as on most trains and 0 none. */
   roadSpecks?: number;
-  /** Hex colours for what's otherwise drawn black, where a train's isn't: the seals of its doors, side windows and windscreen, the blocks and recess lips on its front, and a lamp cluster's joint line and housing. */
-  blackParts?: { seal?: string; block?: string; lampJoint?: string; lampHousing?: string };
   /**
    * How much of the train the hero view frames, in metres back from the
    * nose, where that isn't the leading car and five metres more: short
