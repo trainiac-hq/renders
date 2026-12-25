@@ -61,6 +61,8 @@ SUN_COLOUR = (1.0, 0.93, 0.82)
 SKY_BLUE = float(os.environ.get("TRAIN_SKY_BLUE", "0.5"))
 # Which way round clear.hdr's brightest sky is before it's turned (studio.CLEAR_SUN).
 CLEAR_SUN = -39.6
+# How many sprigs of leaves fill each cubic metre of a tree's crown.
+SPRIGS = float(os.environ.get("BANNER_SPRIGS", "10"))
 
 scene = bpy.context.scene
 for obj in list(bpy.data.objects):
@@ -318,15 +320,6 @@ def bark_material():
     return m
 
 
-def leaf_mesh():
-    """One clump of leaves: a bent oval, which the trees scatter by the thousand."""
-    me = bpy.data.meshes.new("leaf")
-    ring = [(0.0, 0.0, 0.0)] + [(0.5 * math.cos(t), 0.28 * math.sin(t), 0.06 * math.cos(t) ** 2) for t in (k * math.tau / 8 for k in range(8))]
-    me.from_pydata(ring, [], [(0, 1 + k, 1 + (k + 1) % 8) for k in range(8)])
-    obj = bpy.data.objects.new("leaf", me)
-    return obj
-
-
 def shape(name, make, mat, collection):
     """An object of a mesh that `make` builds into a bmesh, in a collection of its own."""
     bm = bmesh.new()
@@ -342,53 +335,75 @@ def shape(name, make, mat, collection):
     return obj
 
 
+def clump_mesh(rng, mat):
+    """A sprig: a dozen leaves at all angles within half a metre, which a crown is filled with by the thousand."""
+    verts, faces = [], []
+    for _ in range(12):
+        centre = Vector(rng.normal(0.0, 0.18, 3))
+        turn = Vector(rng.normal(0.0, 1.0, 3)).normalized().to_track_quat("Z", "Y")
+        size = rng.uniform(0.7, 1.3)
+        first = len(verts)
+        verts.append(tuple(centre))
+        for k in range(6):
+            t = k * math.tau / 6
+            verts.append(tuple(centre + turn @ Vector((0.1 * size * math.cos(t), 0.055 * size * math.sin(t), 0.0))))
+        faces += [(first, first + 1 + k, first + 1 + (k + 1) % 6) for k in range(6)]
+    me = bpy.data.meshes.new("sprig")
+    me.from_pydata(verts, [], faces)
+    me.materials.append(mat)
+    return bpy.data.objects.new("sprig", me)
+
+
 def tree_kind(n, rng, bark, bush=False):
-    """A tree (or a bush) of its own shape, in a collection to stand anywhere: a trunk, and a crown of lumps of leaves,
-    each lump knobbly and scattered over with clumps that break up its edge."""
+    """A tree (or a bush) of its own shape, in a collection to stand anywhere: a trunk, and a crown of several lumps,
+    each filled with sprigs of leaves through its whole volume, so its edge is ragged and the sky shows through it
+    in places, round a dark core where the leaves are too thick to see past."""
     c = bpy.data.collections.new(f"tree {n}")
-    height = rng.uniform(2.0, 3.5) if bush else rng.uniform(9.0, 19.0)
-    spread = height * (rng.uniform(0.45, 0.7) if bush else rng.uniform(0.25, 0.42))
-    colour = srgb(rng.choice(["#3C5A1E", "#47652A", "#355018", "#526E2C", "#2F4A1F", "#5A7232"]))
+    height = rng.uniform(2.0, 3.5) if bush else rng.uniform(10.0, 20.0)
+    spread = height * (rng.uniform(0.45, 0.7) if bush else rng.uniform(0.22, 0.38))
+    colour = srgb(rng.choice(["#3A5420", "#44602A", "#33491C", "#4C6629", "#2E4520", "#55692F"]))
     green = leaves_material(f"leaves {n}", colour)
-    leaf = leaf_mesh()
-    leaf.data.materials.append(green)
+    core = leaves_material(f"core {n}", tuple(v * 0.35 for v in colour[:3]) + (1.0,))
+    sprig = clump_mesh(rng, green)
     if not bush:
-        trunk = shape("trunk", lambda bm: bmesh.ops.create_cone(bm, cap_ends=True, segments=10, radius1=height * 0.03, radius2=height * 0.015, depth=height * 0.6), bark, c)
-        trunk.location = (0, 0, height * 0.3)
-    crown_low = 0.0 if bush else 0.25 * height
-    lumps = rng.integers(4, 8) if not bush else rng.integers(2, 4)
-    for k in range(lumps):
+        trunk = shape("trunk", lambda bm: bmesh.ops.create_cone(bm, cap_ends=True, segments=10, radius1=height * 0.03, radius2=height * 0.012, depth=height * 0.75), bark, c)
+        trunk.location = (rng.uniform(-0.3, 0.3), 0, height * 0.375)
+    crown_low = 0.0 if bush else rng.uniform(0.25, 0.4) * height
+    for k in range(int(rng.integers(2, 4) if bush else rng.integers(4, 8))):
         r = spread * rng.uniform(0.45, 0.75)
         at = Vector((rng.uniform(-0.5, 0.5) * spread, rng.uniform(-0.5, 0.5) * spread, crown_low + r + rng.uniform(0.0, 1.0) * max(0.0, height - crown_low - 2 * r)))
-        lump = shape("lump", lambda bm: bmesh.ops.create_icosphere(bm, subdivisions=4, radius=r), green, c)
-        lump.location = at
-        lump.scale = (1.0, rng.uniform(0.85, 1.15), rng.uniform(0.75, 1.0))
+        squash = (1.0, rng.uniform(0.85, 1.15), rng.uniform(0.7, 1.0))
+        inner = shape("core", lambda bm: bmesh.ops.create_icosphere(bm, subdivisions=3, radius=r * 0.6), core, c)
+        inner.location, inner.scale = at, squash
         knobs = bpy.data.textures.new(f"knobs {n} {k}", "CLOUDS")
-        knobs.noise_scale = r * 0.35
-        knobs.noise_depth = 3
-        d = lump.modifiers.new("knobs", "DISPLACE")
-        d.texture, d.strength, d.mid_level = knobs, r * 0.45, 0.5
-        p = lump.modifiers.new("clumps", "PARTICLE_SYSTEM")
+        knobs.noise_scale = r * 0.4
+        d = inner.modifiers.new("knobs", "DISPLACE")
+        d.texture, d.strength = knobs, r * 0.3
+        lump = shape("lump", lambda bm: bmesh.ops.create_icosphere(bm, subdivisions=2, radius=r), green, c)
+        lump.location, lump.scale = at, squash
+        p = lump.modifiers.new("sprigs", "PARTICLE_SYSTEM")
         s = p.particle_system.settings
-        s.type, s.count, s.hair_length = "HAIR", int(4 * math.pi * r * r * 3), 1.0
-        s.use_advanced_hair = True
-        s.emit_from, s.use_emit_random = "FACE", True
-        s.render_type, s.instance_object = "OBJECT", leaf
-        s.particle_size, s.size_random = r * 0.22, 0.6
-        s.use_rotations, s.rotation_mode = True, "NOR"
-        s.rotation_factor_random, s.phase_factor_random = 1.0, 2.0
+        s.type, s.frame_start, s.frame_end, s.lifetime = "EMITTER", 1, 1, 10000
+        s.count = int(SPRIGS * (4 / 3) * math.pi * r ** 3 * squash[1] * squash[2])
+        s.emit_from, s.distribution, s.use_emit_random = "VOLUME", "RAND", True
+        s.physics_type = "NO"
+        s.normal_factor = 0.0
+        s.render_type, s.instance_object = "OBJECT", sprig
+        lump.show_instancer_for_render = False
+        s.particle_size, s.size_random = rng.uniform(0.9, 1.3), 0.5
+        s.use_rotations, s.rotation_mode, s.rotation_factor_random = True, "GLOB_X", 1.0
         p.particle_system.seed = int(rng.integers(0, 10000))
     return c
 
 
 def trees(ys):
-    """Trees and bushes along the back, past the end of the tracks, and down the far side: of several kinds, heights and
-    greens, never in a row, so the trains stand in front of summer woodland."""
+    """Woods along the back, well past the end of the tracks, and down each side beyond a line of bushes: trees of
+    several kinds, heights and greens, never in a row, so the trains stand in front of a summer's day."""
     rng = np.random.default_rng(11)
     bark = bark_material()
     kinds = [tree_kind(n, rng, bark) for n in range(7)]
     bushes = [tree_kind(n + 7, rng, bark, bush=True) for n in range(4)]
-    edge = max(ys) + BED_EDGE + SHOULDER[0] + 3, min(ys) - BED_EDGE - SHOULDER[0] - 3
+    edge = max(ys) + BED_EDGE + SHOULDER[0], min(ys) - BED_EDGE - SHOULDER[0]
 
     def stand(kind, x, y, scale):
         e = bpy.data.objects.new("tree", None)
@@ -398,15 +413,13 @@ def trees(ys):
         e.scale = (scale, scale, scale * rng.uniform(0.85, 1.15))
         link(e)
 
-    # Past the end of the tracks, across the whole width, thick.
-    for _ in range(420):
-        stand(kinds[rng.integers(len(kinds))], rng.uniform(TRACK_TO + 12, TRACK_TO + 130), rng.uniform(-140, 140), rng.uniform(0.7, 1.25))
-    # Down each side, from a little back from the noses, with bushes along the front of them.
+    for _ in range(220):
+        stand(kinds[rng.integers(len(kinds))], rng.uniform(TRACK_TO + 40, TRACK_TO + 180), rng.uniform(-170, 170), rng.uniform(0.75, 1.25))
     for side, near in ((1, edge[0]), (-1, edge[1])):
-        for _ in range(160):
-            stand(kinds[rng.integers(len(kinds))], rng.uniform(5, TRACK_TO + 12), near + side * rng.uniform(4, 45), rng.uniform(0.7, 1.25))
         for _ in range(70):
-            stand(bushes[rng.integers(len(bushes))], rng.uniform(-10, TRACK_TO + 12), near + side * rng.uniform(0, 4), rng.uniform(0.7, 1.4))
+            stand(kinds[rng.integers(len(kinds))], rng.uniform(0, TRACK_TO + 40), near + side * rng.uniform(14, 60), rng.uniform(0.75, 1.25))
+        for _ in range(45):
+            stand(bushes[rng.integers(len(bushes))], rng.uniform(0, TRACK_TO + 40), near + side * rng.uniform(7, 12), rng.uniform(0.7, 1.4))
 
 
 # --- The sky -----------------------------------------------------------------------------------
