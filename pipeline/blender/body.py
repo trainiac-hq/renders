@@ -761,13 +761,15 @@ def glazing(p, cuts):
         # A window in a door that stands in from the side stands in with it.
         inset = max((d["recess"] for d in FEATURES["doors"] if abs(centre - d["x"]) < d["w"] / 2 and d["lo"] < y < d["hi"]), default=0.0)
         framed = FEATURES["frame"] and FEATURES["framed"][k]
+        # A cab's side window in front of its door is as clear as its windscreen, so its light gets into the cab.
+        material = p.glass if materials.GLASS == "clear" and car == 0 and max(q[0] for q in pane) < cab_door_front() else p.pane
         for side in (-1, 1):
             place = on_side(side, inset)
             cut = cutter_rows if FEATURES["drawn"] else cutter
             # One on a nose's flank is let into that.
             if not inset and max(abs(on_skin(side)(q, 0.0).y - place(q, 0.0).y) for q in pane[:: max(1, len(pane) // 40)]) > 0.01:
                 place, cut = on_skin(side), cutter_grid
-            cut(f"pane{k}", pane, place, depth, p.pane, p.rubber if GASKET else p.black, cuts[car])
+            cut(f"pane{k}", pane, place, depth, material, p.rubber if GASKET else p.black, cuts[car])
             lies = place if inset else on_skin(side)
             if framed:
                 edges[k] = FEATURES["frame"]["width"] / 2
@@ -776,6 +778,11 @@ def glazing(p, cuts):
                 edges[k] = 0.011
                 gasket(f"gasket{k}", pane, lies, p.rubber, edges[k])
     window_bars(edges, frame)
+
+
+def cab_door_front():
+    """Where the front cab's door begins, or the cab's usual length where it has none."""
+    return min([d["x"] - d["w"] / 2 for d in FEATURES["doors"] if d.get("cab") and d["x"] < SCENE["extent"][0] + 6], default=SCENE["extent"][0] + 1.9)
 
 
 # How far a window's metal frame stands off the side, and the bars across it: how thick they are, and how far off it they stand at the most.
@@ -876,8 +883,11 @@ def side_fittings(p):
             for side in (-1, 1):
                 place = on_side(side, f["inset"]) if f["inset"] else on_skin(side)
                 at = (x, f["y"])
-                bar(f"button ring{k}", [place(at, -on), place(at, -on - THICK["button"] * 0.6)], r, p.named(f"paint:{f['color']}"), sides=40)
-                bar(f"button face{k}", [place(at, -on - THICK["button"] * 0.6 - CLEAR), place(at, -on - THICK["button"])], r * 0.7, p.black, sides=32)
+                # Its back clear of the side all round, which leans and bows away from where its middle is.
+                rim = [(x + r * math.cos(a), f["y"] + r * math.sin(a)) for a in (math.tau * i / 24 for i in range(24))]
+                lift = on + CLEAR + max(0.0, *(abs(place(q, 0.0).y) - abs(place(at, 0.0).y) for q in rim))
+                bar(f"button ring{k}", [place(at, -lift), place(at, -lift - THICK["button"] * 0.6)], r, p.named(f"paint:{f['color']}"), sides=40)
+                bar(f"button face{k}", [place(at, -lift - THICK["button"] * 0.6 - CLEAR), place(at, -lift - THICK["button"])], r * 0.7, p.black, sides=32)
             lying.append((xs, ys, on + THICK["button"]))
             continue
         lying.append((xs, ys, max(side_plate(f"{f['kind']}{k}", xs, ys, side, THICK[f["kind"]], p.named(f"paint:{f['color']}"), on=on, **lies) for side in (-1, 1))))
@@ -1411,16 +1421,16 @@ def front_details(face, p, collection):
         lone(grille(k, gr, face.get("grilleBoss") or 0.0, bars), gr, face["grilles"])
     for k, r in enumerate(face.get("raised") or []):
         raised(k, r, face, p)
+    for k, t in enumerate(face.get("trims") or []):
+        # A strip of bright metal laid on the skin, following it.
+        cover(f"trim{k}", spaced(t["outline"], 0.03), on_face, -t["proud"], -CLEAR, p.steel_bright)
     # Recesses cut back into the face (the coupler's, between the skirts).
     for k, r in enumerate(face.get("recesses") or []):
         # A plain dark grey inside, untinted, as the castings and the recess's own primer are, not the paint's black.
-        cutter(f"recess{k}", r["outline"], on_face, r["depth"], p.corridor, p.corridor, collection)
+        cutter(f"recess{k}", r["outline"], on_face, r["depth"], p.cave, p.cave, collection)
         if r["depth"] > 0.25:
-            # A recess deep enough to stand in has a rounded lip round its mouth, and a ledge along its floor.
+            # A recess deep enough to stand in has a rounded lip round its mouth.
             rim(f"recess lip{k}", r["outline"], 0.03, 0.012, p.black)
-            z0, z1, y0, _ = bounds(r["outline"])
-            ledge = [(z0 + 0.06, y0 - 0.02), (z1 - 0.06, y0 - 0.02), (z1 - 0.06, y0 + 0.035), (z0 + 0.06, y0 + 0.035)]
-            let_in(cover(f"recess ledge{k}", spaced(ledge, 0.03), on_face, -0.02, r["depth"] * 0.8, p.black), collection)
     # Lamp clusters: a housing cut straight back into the body, for what `lamp` puts in it.
     for k in range(len(face["lamps"])):
         lamp_cut(face, k, p, collection)
@@ -1739,6 +1749,10 @@ def lamp_cut(face, k, p, collection):
         front_groove(f"lamp joint{k}", spread(housing, LIP_WIDTH + 0.004), 0.004, 0.006, p.seam, collection)
 
 
+# How wide a frosted lamp lens is, of the bowl it's in.
+LENS_OF_BOWL = 0.84
+
+
 def lamp(face, k, p):
     """What's in a lamp cluster's housing, every lamp of it looking straight ahead, and the glass over it, which follows the front."""
     style, housing = face.get("lampStyle") or "recessed", lamp_housing(face, k)
@@ -1746,7 +1760,8 @@ def lamp(face, k, p):
         n, c, x = f"{k}{i}", rim.yz, rim.x
         if style == "glazed" and face.get("glazedLens") == "frosted":
             # Behind a frosted lens of its own, each alike when they're off: nothing inside shows through (345042).
-            disc(f"lamp lens{n}", c, r, x, x + LENS, p.diffuser)
+            # The lens is a little smaller than its bowl, so the bowl's black shows round it as a dark ring.
+            disc(f"lamp lens{n}", c, r * LENS_OF_BOWL, x, x + LENS, p.lens_off)
             body, material, x = "lamp body", p.black, x + LENS
         elif kind == "head":
             head_lamp(n, c, r * 0.86 if style == "glazed" else r, x, p)

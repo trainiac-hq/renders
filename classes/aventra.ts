@@ -57,6 +57,8 @@ type FaceSpec = {
   grilles?: Box[];
   /** The plain disc in the middle of each grille that the badge is on. */
   grilleBoss?: number;
+  /** Bright strips laid on the face (`Face.trims`). */
+  trims?: (Box & { proud: number })[];
   /** Panels standing proud of the face (`Face.raised`). */
   raised?: (Box & { depth: number })[];
   /** Screw heads, each on both sides. */
@@ -130,6 +132,7 @@ export function aventraFace(f: FaceSpec): Face {
     lights: [...f.pods.flatMap((b) => both(boxPts(b))), ...(f.podPaths ?? []).flatMap((p) => both(p))],
     grilles: (f.grilles ?? []).map((b) => u(boxPts(b))),
     ...(f.grilleBoss ? { grilleBoss: f.grilleBoss } : {}),
+    ...(f.trims ? { trims: f.trims.map((r) => ({ outline: u(boxPts(r)), proud: r.proud })) } : {}),
     ...(f.raised ? { raised: f.raised.map((r) => ({ outline: u(boxPts(r)), depth: r.depth })) } : {}),
     ...(f.screws ? { screws: f.screws.flatMap((s) => [1, -1].map((side) => ({ at: pt(side * s.m, s.y), ...(s.r ? { r: s.r } : {}) }))) } : {}),
     lines: [
