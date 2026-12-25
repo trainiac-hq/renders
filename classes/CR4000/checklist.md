@@ -15,3 +15,13 @@ Status: `todo`, `partial`, `done`.
 | 7 | Roof | Slopes, boxes, the headlamp over the cab, pantograph | done (boxes by outline, pantograph nominal) |
 | 8 | Livery | Lime green, grey, dark band, green line, blue foot | done |
 | 9 | Marks | Roundel, numbers, destinations | done (drawn here) |
+
+## Known differences: the headlight clusters
+
+Left as they are (2026-12-25), for if they're wanted later. Against `refs/close/lamps.jpg`:
+
+- The panel's outer edge has no dark gap; the photo has a sharp dark line down it.
+- The screw holes' walls show grey where the photo's holes are nearly black.
+- The indicator's middle is flat dark orange where the photo's is a lighter, rough red-brown, and its LEDs are pale where the photo's are yellow-white at the core.
+- The middle lamp is dark with a black pupil where the photo's is bright chrome.
+- The head lamp glows flat white with no reflector shape showing.
