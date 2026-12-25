@@ -311,6 +311,13 @@ shared) or add one, with the Blender builder beside the others
 `pipeline/blender/body.py`). `landmarks.py` reads the axle-end covers'
 offset from the type, so camera matches stay right.
 
+`dellner`, `scharfenberg` and `light-rail` are one cone-and-cup head
+(`pipeline/blender/couplerhead.py`) at the sizes in `model/couplers.ts`,
+sized by contour. A class that has measured its own says so in
+`model.gear.head`: any of the plate, cone, cup and spacing sizes, and the
+electrical `box` if it carries one on top. A spec that sets `gear.head` must
+also set `gear.coupler` to one of those three.
+
 A bogie whose side has been measured is a file of its own,
 `model/bogies/<name>.json`: the outline of its frame, its axleboxes,
 springs, dampers and whatever else shows, in metres from its middle
