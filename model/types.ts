@@ -95,6 +95,12 @@ export type Face = {
     door?: number;
   };
   screens: Pt[][];
+  /**
+   * On a long nose, whose screens are otherwise laid on as dark glass: how
+   * many of the first `screens` are cut through the nose and glazed, so the
+   * cab shows behind them. The rest (a marker lamp's window, say) stay laid on.
+   */
+  clearScreens?: number;
   lights?: Pt[][];
   /** Seams: a gangway door's outline, panel joints. */
   lines?: Pt[][];
