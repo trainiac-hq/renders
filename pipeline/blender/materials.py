@@ -525,7 +525,8 @@ def pane():
     glazed = glass_shader(g, colour=(0.002, 0.002, 0.003, 1))
     glazed.inputs["IOR"].default_value = 1.5
     g.link(saloon(g), glazed.inputs["Emission Color"])
-    glazed.inputs["Emission Strength"].default_value = 1.0
+    # What's drawn behind it is seen from outside only: from inside the train, through a clear windscreen, it's dark.
+    g.link(g.math("SUBTRACT", 1.0, g.node("ShaderNodeNewGeometry").outputs["Backfacing"]), glazed.inputs["Emission Strength"])
     output(g, glazed.outputs[0])
     return m
 
