@@ -4399,7 +4399,7 @@
    "coat": 0.012,
    "brakeDust": "#6A5644",
    "spots": 0.8,
-   "saloon": 1.8
+   "saloon": 0.6
   },
   "GR": {
    "body": "#DCDEE0",
@@ -10117,22 +10117,142 @@
       -16,
       -14,
       0,
-      4.7
+      4.4
      ],
      "color": "#4E4640",
-     "what": "the buildings and canopy posts behind the near platform: what the photo's side mirrors dark, with only a thin streak of sky between them and the canopy"
+     "what": "the buildings and canopy posts behind the near platform, up to the canopy: what the photo's side mirrors dark"
     },
     {
      "box": [
       -80,
       160,
-      -14,
+      -16,
       -4.5,
-      5.0,
-      5.5
+      4.4,
+      4.9
      ],
-     "color": "#77756E",
-     "what": "the near platform's canopy, seen from under it: grey sheeting on yellow girders"
+     "color": "#7A6A3C",
+     "what": "the near platform's canopy, seen from under it: dark boarding between its beams, its edge 3.5 m over the platform and running back over the buildings, as the photo's top right shows"
+    },
+    {
+     "box": [
+      -80,
+      160,
+      -4.85,
+      -4.55,
+      4.1,
+      4.4
+     ],
+     "color": "#7A6A3C",
+     "what": "one of the canopy's ochre beams along the platform, which the saloon windows mirror as stripes"
+    },
+    {
+     "box": [
+      -80,
+      160,
+      -6.05,
+      -5.75,
+      4.1,
+      4.4
+     ],
+     "color": "#7A6A3C",
+     "what": "one of the canopy's ochre beams along the platform, which the saloon windows mirror as stripes"
+    },
+    {
+     "box": [
+      -80,
+      160,
+      -7.25,
+      -6.95,
+      4.1,
+      4.4
+     ],
+     "color": "#7A6A3C",
+     "what": "one of the canopy's ochre beams along the platform, which the saloon windows mirror as stripes"
+    },
+    {
+     "box": [
+      -80,
+      160,
+      -8.45,
+      -8.15,
+      4.1,
+      4.4
+     ],
+     "color": "#7A6A3C",
+     "what": "one of the canopy's ochre beams along the platform, which the saloon windows mirror as stripes"
+    },
+    {
+     "box": [
+      -80,
+      160,
+      -9.65,
+      -9.35,
+      4.1,
+      4.4
+     ],
+     "color": "#7A6A3C",
+     "what": "one of the canopy's ochre beams along the platform, which the saloon windows mirror as stripes"
+    },
+    {
+     "box": [
+      -80,
+      160,
+      -10.85,
+      -10.55,
+      4.1,
+      4.4
+     ],
+     "color": "#7A6A3C",
+     "what": "one of the canopy's ochre beams along the platform, which the saloon windows mirror as stripes"
+    },
+    {
+     "box": [
+      -80,
+      160,
+      -12.05,
+      -11.75,
+      4.1,
+      4.4
+     ],
+     "color": "#7A6A3C",
+     "what": "one of the canopy's ochre beams along the platform, which the saloon windows mirror as stripes"
+    },
+    {
+     "box": [
+      -80,
+      160,
+      -13.25,
+      -12.95,
+      4.1,
+      4.4
+     ],
+     "color": "#7A6A3C",
+     "what": "one of the canopy's ochre beams along the platform, which the saloon windows mirror as stripes"
+    },
+    {
+     "box": [
+      -80,
+      160,
+      -14.45,
+      -14.15,
+      4.1,
+      4.4
+     ],
+     "color": "#7A6A3C",
+     "what": "one of the canopy's ochre beams along the platform, which the saloon windows mirror as stripes"
+    },
+    {
+     "box": [
+      -80,
+      160,
+      -15.65,
+      -15.35,
+      4.1,
+      4.4
+     ],
+     "color": "#7A6A3C",
+     "what": "one of the canopy's ochre beams along the platform, which the saloon windows mirror as stripes"
     },
     {
      "box": [
