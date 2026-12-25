@@ -101,6 +101,8 @@ export type Gear = {
   unguarded?: boolean;
   /** Whether an electrical head rides under its automatic coupler, where it isn't as its type usually has. */
   electrical?: boolean;
+  /** The electrical head rides over the mechanical one, not under it, as on Siemens' Desiro City (700121, 700142). */
+  electricalAbove?: boolean;
 };
 
 const each = (codes: string, gear: Gear): Record<string, Gear> => Object.fromEntries(codes.split(' ').map((code) => [code, gear]));
@@ -147,7 +149,7 @@ const TYPES: Record<string, Gear> = {
   ...each('345', { bogie: 'inside-frame', coupler: 'dellner', electrical: false }),
   ...each('710 720 730', { bogie: 'inside-frame', coupler: 'dellner' }),
   ...each('701', { bogie: 'inside-frame', coupler: 'dellner', shoes: true }),
-  ...each('700', { bogie: 'inside-frame', coupler: 'dellner', shoes: true }),
+  ...each('700', { bogie: 'inside-frame', coupler: 'dellner', shoes: true, electricalAbove: true, couplerColour: '#5E5F5D' }),
   ...each('707', { bogie: 'inside-frame', coupler: 'dellner', shoes: true }),
   ...each('717', { bogie: 'inside-frame', coupler: 'dellner', shoes: true }),
   ...each('484', { shoes: true }),

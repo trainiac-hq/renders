@@ -365,7 +365,7 @@ SHEET = (1.25, 0.85, 0.0011, 0.003, 0.0012, 0.00006)
 SHEETS = os.environ.get("TRAIN_SHEETS", "1") == "1"
 # Under the one sky, the train cards' lacquer (kit/lacquer.py: 1.47); 1.65 made up for the studio's dim reflections.
 COAT_IOR = float(os.environ.get("TRAIN_COAT_IOR", "1.47" if os.environ.get("TRAIN_LIGHT", "sky") != "studio" else "1.65"))
-COAT_ROUGH = float(os.environ.get("TRAIN_COAT_ROUGH", "0.03"))
+COAT_ROUGH = float(os.environ.get("TRAIN_COAT_ROUGH", SCENE.get("coat") or "0.03"))
 # How much duller the coat is on the roof, 0 to 1.
 ROOF_DULL = float(os.environ.get("TRAIN_ROOF_DULL", "1"))
 
@@ -875,6 +875,10 @@ class Palette:
         self.lit_low = emissive("low lit lamp", (1.0, 0.98, 0.94, 1), 0.7)
         self.lit_red = emissive("lit red lamp", srgb("#FF2418"), 3.0)
         self.tail = plain("tail lamp", srgb("#5A0A0A"), roughness=0.15)
+        # Lit, an LED tail lamp is as bright as a head lamp, and a deep red.
+        self.tail_lit = emissive("lit tail lamp", srgb("#FF2216"), LAMPS * 4)
+        # Between its LEDs the board glows red too, from the light they throw about inside the lens.
+        self.tail_glow = emissive("lit tail board", srgb("#C8140E"), LAMPS * 0.6)
         self.cover = clear_glass("lamp glass")
         self.unseen = unseen("glass back")
         self.lens = lens("lamp lens")
@@ -976,6 +980,11 @@ class Palette:
         if name.startswith("matte:"):
             if name not in self._paints:
                 self._paints[name] = matte(name, srgb(name[len("matte:"):]))
+            return self._paints[name]
+        if name.startswith("cab:"):
+            # Something in a cab, seen through its windscreen (a blind, say): plain and dull, with no paint's dirt on it.
+            if name not in self._paints:
+                self._paints[name] = cab_material(name, name[len("cab:"):], 0.9)
             return self._paints[name]
         if name.startswith("grille:"):
             # A painted plate with round holes: grille:<their pitch, metres>:<the bars' colour>.

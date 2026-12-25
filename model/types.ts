@@ -191,14 +191,14 @@ export type Face = {
   trims?: { outline: Pt[]; proud: number }[];
   /** Screw heads on the face, domed, `r` across (default 0.012). */
   screws?: { at: readonly [number, number]; r?: number }[];
-  roofLamps?: { at: readonly [number, number]; r: number; lens?: readonly [number, number]; rim?: number; housing?: readonly [number, number]; out?: number; color?: string }[];
+  roofLamps?: { at: readonly [number, number]; r: number; lens?: readonly [number, number]; rim?: number; housing?: readonly [number, number]; out?: number; color?: string; /** A housing with square sides and rounded corners, not round. */ square?: boolean }[];
   /** Grab handles across the face, from end to end as [u, y], each on a post at its ends standing `out` metres off the face (0.06 if not said). */
   handles?: { from: readonly [number, number]; to: readonly [number, number]; out?: number }[];
   /**
    * A unit number: its text, the middle of it as [u, y], and its height;
    * white unless `color` says otherwise, and on both sides with `both`.
    */
-  number?: { text: string; at: readonly [number, number]; height: number; color?: string; both?: boolean; weight?: 'regular' | 'light' | 'bold' };
+  number?: { text: string; at: readonly [number, number]; height: number; /** A hex, or one after `matte:` for vinyl that doesn't shine. */ color?: string; both?: boolean; weight?: 'regular' | 'light' | 'bold'; /** How far apart its figures stand, as a share of the font's own spacing (1). */ spacing?: number };
   /**
    * The panel stands this proud of the body (metres), a moulding of its
    * own: the nose cone of a Hitachi, say.
@@ -331,8 +331,8 @@ export type RoofItem =
  * A fitting modelled on its own, placed in metres on its car: x back from
  * the car's front, y up from the rail, z out from the centre line. On both
  * sides unless `sides` says otherwise; `across` runs a box from one side to
- * the other. Its colour is a hex, one after `matte:` for paint that doesn't
- * shine (a roof's), or a material: 'under', 'black', 'rubber', 'metal',
+ * the other. Its colour is a hex, one after `matte:` for paint that doesn't shine, one after `cab:` for something dull inside a cab (a blind),
+ * or a material: 'under', 'black', 'rubber', 'metal',
  * 'bright' (polished), 'steel' (stainless), 'glass', 'clear' (glass one sees
  * through), 'body'.
  */
@@ -626,8 +626,8 @@ export type Form = {
    * radius back; a long nose tapers by metres.
    */
   setback: (readonly [number, number])[];
-  /** The plan between centre line and sides: 2 is round, more is a flatter front with tighter corners. */
-  squareness: number;
+  /** The plan between centre line and sides: 2 is round, more is a flatter front with tighter corners. One for the whole nose, or by height as [y, squareness]: a flat face under a round dome. */
+  squareness: number | (readonly [number, number])[];
   /**
    * The plan drawn, where it isn't `squareness`'s curve (a front of flat
    * panels): how much of `setback` the front stands back, 0 to 1, at each
@@ -778,6 +778,8 @@ export type Livery = {
   roof: string;
   /** A car of bare stainless steel: wherever its paint is one of these colours, there's none, and the steel shows, as light or dark as the colour is. */
   steel?: readonly string[];
+  /** How rough its clear coat is, where that isn't the usual 0.03: a fleet that is washed and polished often mirrors more sharply. */
+  coat?: number;
   bands?: Band[];
   swooshes?: Swoosh[];
   /** A dark band around the bodyside windows, whatever their height on the class. */

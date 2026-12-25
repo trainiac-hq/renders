@@ -1714,9 +1714,16 @@ def roof_lamp(k, l, p):
     ring = [(at[0] + w / 2 * math.cos(a), at[1] + h / 2 * math.sin(a)) for a in (math.tau * i / 16 for i in range(16))]
     nose = min(face_x(*q) for q in [at, *ring]) - out
     centre = lambda x: Vector((x, at[0], at[1]))
-    body = bar(f"roof lamp{k}", [centre(face_x(*at) + 0.01), centre(nose)], (w / 2, h / 2), shell, sides=40, start=standing_on(), across=(0, 1, 0))
+    from forms import bar as flat_bar  # forms is built on this module
+
+    if l.get("square"):
+        # A housing with square sides and well-rounded corners (700121's): its back goes in as far as the skin is
+        # anywhere behind it, so that none of it stands off a dome that slopes away above.
+        back = max(face_x(*q) for q in [at, *ring]) + 0.01
+        body = flat_bar(f"roof lamp{k}", centre(back), centre(nose), h, w, shell, bevel=min(w, h) * 0.3)
+    else:
+        body = bar(f"roof lamp{k}", [centre(face_x(*at) + 0.01), centre(nose)], (w / 2, h / 2), shell, sides=40, start=standing_on(), across=(0, 1, 0))
     if l.get("lens"):
-        from forms import bar as flat_bar  # forms is built on this module
 
         # An oblong lens, upright, its face a little proud of the housing's.
         lens = flat_bar(f"roof lamp lens{k}", centre(nose + 0.006), centre(nose - 0.003), lens_h, lens_w, p.led, bevel=0.004)
@@ -1755,6 +1762,8 @@ GLASS_IN, GLASS_THICK, GLASS_EDGE = 0.002, 0.003, 0.001
 # the bowl's middle, and the chrome round it is bright because it mirrors that light (TRAIN_BEAM=0.66 for the old disc).
 # Whether the leading cab's head lamps are lit (TRAIN_HEADLAMPS=on). Off, as most photos of a train standing have them.
 HEADLAMPS_ON = os.environ.get("TRAIN_HEADLAMPS", "off") == "on"
+# Whether the leading cab's tail lamps are lit red (TRAIN_TAILLAMPS=on), as at the back of a train in a photo of it standing.
+TAILLAMPS_ON = os.environ.get("TRAIN_TAILLAMPS", "off") == "on"
 DISH_DEPTH, DISH_THICK, BEAM = 0.22, 0.003, float(os.environ.get("TRAIN_BEAM", "0.3"))
 # How thick a tail lamp's lens is.
 LENS = 0.006
@@ -1903,16 +1912,20 @@ def lamp(face, k, p):
         elif style == "glazed":
             # A round board of LEDs in a bright ring, behind a red lens of its own where it has one.
             red, board = face.get("glazedTail") == "red", x + r * LED_SIZE + 0.004
-            # A tail lamp of red LEDs ('led') shows them red through a clear cover.
-            lit = kind == "tail" and face.get("tailLit")
-            leds(f"leds{n}", c, r, board - CLEAR, p.lit_red if lit else p.tail if red else p.led_red if kind == "tail" and face.get("tailLens") == "led" else p.led_dot)
-            disc(f"led board{n}", c, r * 0.93, board, board + 0.004, p.led_board)
+            # Lit at the rear when the scene says so; a tail lamp of red LEDs ('led') shows them red through a clear
+            # cover, and `tailLit` has them lit at the front too, as BART's are.
+            lit = TAILLAMPS_ON and not NOSE_AT[0] and kind == "tail"
+            front_lit = kind == "tail" and face.get("tailLit")
+            leds(f"leds{n}", c, r, board - CLEAR, p.tail_lit if lit else p.lit_red if front_lit else p.tail if red else p.led_red if kind == "tail" and face.get("tailLens") == "led" else p.led_dot)
+            disc(f"led board{n}", c, r * 0.93, board, board + 0.004, p.tail_glow if lit else p.led_board)
             if red:
                 disc(f"tail lens{n}", c, r, x, x + 0.003, p.red_lens, p.unseen)
             body, material, x = "led ring", p.chrome, board + 0.004
         else:
             # A round LED cluster or a small white marker, unlit, or a tail lamp's lens.
             front = p.led_red if kind == "tail" and face.get("tailLens") == "led" else p.led if style == "flush" or kind == "marker" else p.diffuser if face.get("tailLens") == "clear" else p.tail
+            if kind == "tail" and TAILLAMPS_ON and not NOSE_AT[0]:
+                front = p.tail_lit
             disc(f"{'led cluster' if front is p.led else 'tail lamp'}{n}", c, r, x, x + LENS, front)
             body, material, x = "lamp body", lamp_materials(face, p)[0], x + LENS
         disc(f"{body}{n}", c, r, x + CLEAR, back - CLEAR, material)
@@ -2234,19 +2247,24 @@ def number(spec, p):
     curve.align_x = "CENTER"
     curve.align_y = "CENTER"
     curve.extrude = 0.0008
+    curve.space_character = spec.get("spacing", 1.0)
     if spec.get("weight") == "bold":
         # The heavy plain sans most British fronts carry (700142, 333008, 222006): Arial Bold where the system has it.
-        path = "/System/Library/Fonts/Supplemental/Arial Bold.ttf"
-        if os.path.exists(path):
+        path = next((f for f in ("/System/Library/Fonts/Supplemental/Arial Bold.ttf", "C:/Windows/Fonts/arialbd.ttf") if os.path.exists(f)), None)
+        if path:
             curve.font = bpy.data.fonts.load(path, check_existing=True)
     elif spec.get("weight") == "light":
         # A plain sans lighter than the default face: Arial where the system has it, as drawn.
         # Thinned as well it came out a hairline, where 450082's figures have strokes an eighth of their height.
-        path = "/System/Library/Fonts/Supplemental/Arial.ttf"
-        if os.path.exists(path):
+        path = next((f for f in ("/System/Library/Fonts/Supplemental/Arial.ttf", "C:/Windows/Fonts/arial.ttf") if os.path.exists(f)), None)
+        if path:
             curve.font = bpy.data.fonts.load(path, check_existing=True)
-    curve.materials.append(p.named(f"paint:{spec['color']}") if spec.get("color") else p.white)
+    # A colour after `matte:` is a vinyl that doesn't shine, so it stays dark under a bright lamp.
+    colour = spec.get("color")
+    curve.materials.append((p.named(colour) if colour.startswith("matte:") else p.named(f"paint:{colour}")) if colour else p.white)
     obj = bpy.data.objects.new("number", curve)
+    # Stuck on as a film, it casts no shadow: standing clear of the skin as it does, a low sun would throw one.
+    obj.visible_shadow = False
     z, y = spec["at"]
     own = FEATURES["face"].get("pillar")
     if own and holds(own["outline"], [(z, y)]):
