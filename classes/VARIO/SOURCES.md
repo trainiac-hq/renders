@@ -7,6 +7,7 @@ read and the photographs looked at and measured.
 |------|--------|---------|------|
 | [Variobahn Croydon data sheet](https://foi.tfl.gov.uk/FOI-4043-2324/Stadler%20Website%20Croydon%20Variobahn%20Spec%20Sheet.pdf) | Stadler | published under the FOI Act | lengths, width, height, wheels, floor; a small elevation and plan |
 | [Croydon fleet](https://www.britishtramsonline.co.uk/fleets/croydon.html) | British Trams Online | published | numbers in service |
+| [2556 Croydon Tramlink - Therapia Lane.jpg](https://commons.wikimedia.org/wiki/File:2556_Croydon_Tramlink_-_Therapia_Lane.jpg) | train_photos | CC BY-SA 2.0 | kept in `refs/`: camera solved, the held-out score image |
 | [Stadler Rail Variobahn Tram at Reeves Corner, Croydon (geograph 2916587).jpg](https://commons.wikimedia.org/wiki/File:Stadler_Rail_Variobahn_Tram_at_Reeves_Corner,_Croydon_%28geograph_2916587%29.jpg) | Peter Trimming | CC BY-SA 2.0 | camera solved: the face |
 | [Stadler Variobahn Trams at Sandilands (geograph 3033872).jpg](https://commons.wikimedia.org/wiki/File:Stadler_Variobahn_Trams_at_Sandilands_%28geograph_3033872%29.jpg) | Peter Trimming | CC BY-SA 2.0 | camera solved: the face and the rails under it |
 | [Croydon tram 2563 at Wellesley Road stop.jpg](https://commons.wikimedia.org/wiki/File:Croydon_tram_2563_at_Wellesley_Road_stop.jpg) | srfurley | Public domain | camera solved: the face and the near side, the livery |

@@ -1,0 +1,95 @@
+{
+ "ref": "t",
+ "side": "far",
+ "modelFace": {
+  "plate-near-top": [
+   -0.314,
+   0.974
+  ],
+  "plate-far-top": [
+   0.314,
+   0.974
+  ],
+  "plate-near-bottom": [
+   -0.282,
+   0.807
+  ],
+  "plate-far-bottom": [
+   0.282,
+   0.807
+  ],
+  "strip-near-top": [
+   -0.868,
+   0.984
+  ],
+  "strip-far-top": [
+   0.868,
+   0.984
+  ],
+  "marker-far": [
+   1.022,
+   3.342
+  ]
+ },
+ "model": {
+  "joint0-front": [
+   6.24,
+   0.785
+  ],
+  "joint0-rear": [
+   6.97,
+   0.785
+  ]
+ },
+ "points": {
+  "lamp1-head": [
+   2279,
+   1590
+  ],
+  "lamp0-head": [
+   2646,
+   1595
+  ],
+  "plate-far-top": [
+   2334,
+   1558
+  ],
+  "plate-near-top": [
+   2610,
+   1562
+  ],
+  "plate-far-bottom": [
+   2348,
+   1635
+  ],
+  "plate-near-bottom": [
+   2595,
+   1640
+  ],
+  "strip-far-top": [
+   2064,
+   1545
+  ],
+  "strip-near-top": [
+   2814,
+   1554
+  ],
+  "marker-far": [
+   1931,
+   467
+  ],
+  "joint0-front": [
+   1355,
+   1512
+  ],
+  "joint0-rear": [
+   1311,
+   1500
+  ]
+ },
+ "holdout": [
+  "plate-near-bottom",
+  "strip-far-top",
+  "joint0-front"
+ ]
+}
