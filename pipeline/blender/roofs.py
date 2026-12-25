@@ -74,6 +74,10 @@ def across(z0, z1, top, turn=1.6):
     return [*out, (fine[-1], up[-1])]
 
 
+# How far what stands on the roof is off it: a joint, no more. At 4 mm the whole of a casing stood clear of the roof, held by nothing.
+JOINT = 0.0015
+
+
 def raised(line, by):
     """A line across the roof with every place on it moved out of the roof by so much."""
     out = []
@@ -93,7 +97,7 @@ def on_roof(name, x0, x1, z0, z1, top, over, material, least=0.0075):
 def crown(x0, x1, top, material, turn=1.6):
     """The roof itself under something, as what stands on it is cut to it: a joint's thickness above the body's own, and smooth."""
     edge = half_width(H["cantrail"] + 0.03) - 0.01
-    line = raised(across(-edge, edge, top, turn), 0.0035)
+    line = raised(across(-edge, edge, top, turn), JOINT)
     return plate("crown", [*line, (line[-1][0], H["cantrail"] - 0.6), (line[0][0], H["cantrail"] - 0.6)], x0, x1, material, radius=0.0, bevel=0.0, axis="x")
 
 
@@ -188,7 +192,7 @@ class Roof:
         for _ in range(8):
             pad = np.pad(up, 1, mode="edge")
             up = np.maximum(up, (pad[:-2, 1:-1] + pad[2:, 1:-1] + pad[1:-1, :-2] + pad[1:-1, 2:]) / 4)
-        up = up + 0.004
+        up = up + JOINT
         foot = low - 0.3
         loops = [[(x, y, z) for y, z in zip(ys, row)] + [(x, y1, foot), (x, y0, foot)] for x, row in zip(xs, up)]
         return lofted("ground", loops, [self.p.kit])
@@ -290,7 +294,8 @@ class Roof:
         """A cable along the roof, on insulators."""
         p, y = self.p, -z
         self.put(pin("roof wire", (x0, y, top + up), (x1, y, top + up), 0.02, p.black), abs(y) > 0.003)
-        for x in (x0 + 0.06, x1 - 0.06):
+        # Its insulators at its very ends, as in photos: further in, its ends stood out in the air.
+        for x in (x0 + 0.03, x1 - 0.03):
             self.put(insulator(x, y, roof_height(z, top) - 0.02, top + up - 0.012, 0.045, p.insulator), abs(y) > 0.003)
 
     def pantograph(self, x, top):
