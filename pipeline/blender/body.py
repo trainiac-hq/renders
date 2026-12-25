@@ -1861,7 +1861,8 @@ def lamp_materials(face, p):
     """What a lamp cluster's housing is made of: its floor, with its lamps' bodies, and its walls."""
     style = face.get("lampStyle") or "recessed"
     if style == "glazed":
-        return (p.named(f"paint:{face['lampBack']}") if face.get("lampBack") else p.recess), p.recess
+        back = p.named(f"paint:{face['lampBack']}") if face.get("lampBack") else p.recess
+        return back, back
     if style == "flush":
         return p.black, p.black
     return p.named(f"paint:{face['lampBack']}") if face.get("lampBack") else p.metal, p.black if face.get("lampRim") == "black" else p.chrome
@@ -1902,7 +1903,8 @@ def lamp(face, k, p):
         elif style == "glazed":
             # A round board of LEDs in a bright ring, behind a red lens of its own where it has one.
             red, board = face.get("glazedTail") == "red", x + r * LED_SIZE + 0.004
-            leds(f"leds{n}", c, r, board - CLEAR, p.tail if red else p.led_dot)
+            # A tail lamp of red LEDs ('led') shows them red through a clear cover.
+            leds(f"leds{n}", c, r, board - CLEAR, p.tail if red else p.led_red if kind == "tail" and face.get("tailLens") == "led" else p.led_dot)
             disc(f"led board{n}", c, r * 0.93, board, board + 0.004, p.led_board)
             if red:
                 disc(f"tail lens{n}", c, r, x, x + 0.003, p.red_lens, p.unseen)
