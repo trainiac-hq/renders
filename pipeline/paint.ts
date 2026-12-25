@@ -369,7 +369,8 @@ export function paint(art: ClassArt, form: Form, livery: Livery): Textures {
       }
     }
     for (const f of car.fittings ?? []) {
-      if (f.kind === 'outline') seams.push({ d: rect(x0 + f.x - f.w / 2, f.y - f.h / 2, x0 + f.x + f.w / 2, f.y + f.h / 2, 'plated window', 0.06), stroke: 0.02 * SIDE_PPM, opacity: 0.7 });
+      // A round one is a cover's fine edge; a square one, a window plated over.
+      if (f.kind === 'outline') seams.push({ d: rect(x0 + f.x - f.w / 2, f.y - f.h / 2, x0 + f.x + f.w / 2, f.y + f.h / 2, 'plated window', f.round ? Math.min(f.w, f.h) / 2 : 0.06), stroke: (f.round ? 0.006 : 0.02) * SIDE_PPM, opacity: 0.7 });
     }
     if (art.ribs) {
       const from = x0 ? x0 + 0.1 : art.ribs.from;

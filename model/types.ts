@@ -383,7 +383,7 @@ export type Car = {
    */
   hoppers?: { at: number; windows: (readonly [number, number])[]; split?: boolean };
   /** Small things on its sides, as measured: the amber lamps that light while a door is open, plates and marks bright enough to see, and panels that show only by their outline (a window plated over). `x` from the car's front, all at their centres; `what` names each for whoever reads the spec. */
-  fittings?: { kind: 'lamp' | 'label' | 'outline'; x: number; y: number; w: number; h: number; color?: string; what?: string }[];
+  fittings?: { kind: 'lamp' | 'label' | 'outline'; x: number; y: number; w: number; h: number; color?: string; what?: string; round?: boolean }[];
   /** The buttons by its passenger doors: a row of them, or several rows at different heights. */
   buttons?: Buttons | readonly Buttons[];
   /** Upright hand rails on its sides, as measured: where along, how high each runs, how wide it is and how far out it stands, its colour (a hex or a livery's part by name), and how wide the dark slot is that it's let into, if it is. A cab door's `rails` are then 'none'. */
