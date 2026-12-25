@@ -69,6 +69,7 @@ export type FaceSpec = {
   lampGlow?: Face['lampGlow'];
   lampColour?: Face['lampColour'];
   screenColour?: Face['screenColour'];
+  cabLining?: Face['cabLining'];
   lampDim?: boolean;
   screenRoughness?: number;
 };
@@ -257,6 +258,7 @@ function faceOf(f: FaceSpec, livery?: LiverySpec): Face {
     ...(f.lampGlow !== undefined ? { lampGlow: f.lampGlow } : {}),
     ...(f.lampColour ? { lampColour: f.lampColour } : {}),
     ...(f.screenColour ? { screenColour: f.screenColour } : {}),
+    ...(f.cabLining ? { cabLining: f.cabLining } : {}),
     ...(f.lampDim ? { lampDim: true } : {}),
     ...(f.screenRoughness ? { screenRoughness: f.screenRoughness } : {}),
   };

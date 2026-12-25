@@ -1,0 +1,59 @@
+{
+ "ref": "hurup",
+ "side": "far",
+ "points": {
+  "lamp1-tail": [
+   1585,
+   1059
+  ],
+  "lamp1-head": [
+   1661,
+   1063
+  ],
+  "lamp0-tail": [
+   1891,
+   1055
+  ],
+  "screen0-bottom-far": [
+   1481,
+   903
+  ],
+  "screen0-bottom-near": [
+   1900,
+   906
+  ],
+  "screen1-top-far": [
+   1491,
+   919
+  ],
+  "screen1-top-near": [
+   1905,
+   919
+  ],
+  "axlebox0": [
+   1222,
+   1230
+  ]
+ },
+ "holdout": [
+  "lamp1-head"
+ ],
+ "readings": {
+  "lamps": "centres of the lit LED clusters and the lit headlamp",
+  "screens": "the bar's edges and the lower glass's corners where the black frame meets the glass",
+  "focalPx": "EXIF: 4.3 mm on the DSC-HX60s 6.17 mm wide sensor, the photo at its full 2592 px",
+  "centreLine": "the roof hatch over the cab, and the coupler head",
+  "axlebox0": "the round end cover on the leading bogie, low behind the nose"
+ },
+ "focalPx": 1806,
+ "centreLine": [
+  [
+   1568,
+   669
+  ],
+  [
+   1828,
+   1226
+  ]
+ ]
+}
