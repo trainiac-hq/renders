@@ -468,6 +468,13 @@ def glass():
     return m
 
 
+def glass_back():
+    """The inner face of a cab's glass: the outer face does the mirroring, so this only lets light through."""
+    m, g = new_material("glass back")
+    output(g, g.node("ShaderNodeBsdfTransparent").outputs[0])
+    return m
+
+
 def cab_material(name, colour, roughness):
     """What's in a cab, seen through its windscreen: plain, as dull as a cab's things are."""
     m, g = new_material(name)
