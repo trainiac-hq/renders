@@ -1495,6 +1495,8 @@ def cab_plan(face):
 
 # How thick the cab's walls and glass are, along a line out from its middle.
 CAB_WALL = 0.07
+# The colour of a cab's walls and ceiling, as seen through its windscreen (TRAIN_CAB_LINING to try another).
+CAB_LINING = os.environ.get("TRAIN_CAB_LINING", "#5E6163")
 
 
 def inside_outline(q, line):
@@ -1580,7 +1582,7 @@ def cab_hollow(face, p, collection):
     verts = [v for ring in rings for v in ring]
     faces = [tuple(range(n))[::-1], tuple(range((len(rings) - 1) * n, len(rings) * n))]
     faces += [(k * n + i, k * n + (i + 1) % n, (k + 1) * n + (i + 1) % n, (k + 1) * n + i) for k in range(len(rings) - 1) for i in range(n)]
-    lining = materials.cab_material("cab lining", "#5E6163", 0.7)
+    lining = materials.cab_material("cab lining", CAB_LINING, 0.7)
     kinds = [materials.cab_material("cab desk", "#3E4648", 0.6), materials.cab_material("cab floor", "#3A3C3E", 0.8), lining, materials.glass_back()]
     clear_panes = [pane for pane in FEATURES["panes"] if max(q[0] for q in pane) < cab_door_front()]
     obj = mesh_from("cab hollow", verts, faces, kinds, [2] * len(faces), smooth=False)
