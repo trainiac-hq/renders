@@ -75,7 +75,7 @@ export type SceneFile = {
   colours: { face: string; panel: string; dark: string; gangway: string; under: string; roof: string; kit: string; glass: string };
   features: Features;
   /** An aerial on the nose's top, this far back from the tip. */
-  antenna: number | null;
+  antenna: { at: number; r: number; lamp: boolean } | null;
   /** A long nose's glazing, surrounds and panel, laid over its surface, which is in decals.bin. */
   decals: Omit<Decals, 'at'> | null;
   /** Logos and wordmarks, their SVGs beside scene.json (branding.ts). */
@@ -127,10 +127,11 @@ export type Features = {
     /** The lamps in each housing, fitted inside it. */
     lampUnits: LampUnit[][];
     /** Wipers as parked, pivot to tip, [z, y]. */
-    wipers: { pivot: [number, number]; tip: [number, number]; blade?: [[number, number], [number, number]]; elbow?: [number, number]; pantograph?: boolean }[];
+    wipers: { pivot: [number, number]; tip: [number, number]; blade?: [[number, number], [number, number]]; elbow?: [number, number]; pantograph?: boolean; washer?: number }[];
     handles: { from: [number, number]; to: [number, number]; out: number }[];
     screws: { at: [number, number]; r: number }[];
     raised: { outline: [number, number][]; depth: number }[];
+    trims: { outline: [number, number][]; proud: number }[];
     roofLamps: { at: [number, number]; r: number; lens?: readonly [number, number]; rim: number; housing?: readonly [number, number]; out: number; color?: string }[];
     /** Whether the glass is laid on the nose (a long nose) rather than set into it. */
     laidOn: boolean;
@@ -142,6 +143,7 @@ export type Features = {
     lampBack: string | null;
     glazedTail?: 'red';
     glazedLens?: 'frosted';
+    headLens?: 'frosted';
     gangwayMount: 'surround' | 'flush';
     /** The front's middle set back between its sides, where that's cut (Form.hollow): half its width and its depth, row by row from its foot. */
     hollow: { rows: { y: number; half: number; depth: number }[]; ease: number } | null;
@@ -176,7 +178,7 @@ const area = (pts: Poly) => Math.abs(pts.reduce((t, p, i) => t + p[0] * pts[(i +
 function wipers(view: Face | undefined, halfWidth: (y: number) => number): Features['face']['wipers'] {
   if (!view) return [];
   const at = ([u, y]: readonly [number, number]): [number, number] => [(u - 0.5) * 2 * halfWidth(y), y];
-  if (view.wipers) return view.wipers.map((w) => ({ pivot: at(w.pivot), tip: at(w.tip), ...(w.blade ? { blade: [at(w.blade[0]), at(w.blade[1])] as [[number, number], [number, number]] } : {}), ...(w.elbow ? { elbow: at(w.elbow) } : {}), ...(w.pantograph ? { pantograph: true } : {}) }));
+  if (view.wipers) return view.wipers.map((w) => ({ pivot: at(w.pivot), tip: at(w.tip), ...(w.blade ? { blade: [at(w.blade[0]), at(w.blade[1])] as [[number, number], [number, number]] } : {}), ...(w.elbow ? { elbow: at(w.elbow) } : {}), ...(w.pantograph ? { pantograph: true } : {}), ...(w.washer !== undefined ? { washer: w.washer } : {}) }));
   const out: Features['face']['wipers'] = [];
   for (const screen of view.screens) {
     const us = screen.map((p) => p[0]);
@@ -342,7 +344,7 @@ export function features(art: ClassArt, form: Form, livery: Livery): Features {
     doors: layout.doors,
     fittings: fittings(livery, cars, layout),
     face: {
-      screens: (face?.screens ?? []).map((p) => frontShape(p, faceWidth, RADIUS.window, 'windscreen')),
+      screens: (face?.screens ?? form.front?.screens.slice(0, form.front.clearScreens ?? 0) ?? []).map((p) => frontShape(p, faceWidth, RADIUS.window, 'windscreen')),
       lamps: lampShapes,
       lampUnits,
       number: (face ?? form.front)?.number ? { ...(face ?? form.front)!.number!, ...(livery.frontNumber ? { text: livery.frontNumber } : {}), at: across([[(face ?? form.front)!.number!.at[0], (face ?? form.front)!.number!.at[1]]])[0] } : null,
@@ -355,6 +357,7 @@ export function features(art: ClassArt, form: Form, livery: Livery): Features {
         ? { outline: frontShape(face.gangwayFrame.outline, faceWidth, RADIUS.door, 'gangway frame'), depth: face.gangwayFrame.depth, seams: face.gangwayFrame.seams ?? [], color: face.gangwayFrame.color ?? null, ...(face.gangwayFrame.lower ? { lower: face.gangwayFrame.lower } : {}), ...(face.gangwayFrame.bellows ? { bellows: face.gangwayFrame.bellows } : {}), ...(face.gangwayFrame.rake ? { rake: face.gangwayFrame.rake } : {}), ...(face.gangwayFrame.door ? { door: face.gangwayFrame.door } : {}) }
         : null,
       wipers: wipers(face ?? form.front, faceWidth),
+      trims: (face?.trims ?? []).map((r) => ({ outline: frontShape(r.outline, faceWidth, RADIUS.fitting, 'trim'), proud: r.proud })),
       raised: (face?.raised ?? []).map((r) => ({ outline: frontShape(r.outline, faceWidth, RADIUS.fitting, 'raised panel'), depth: r.depth })),
       screws: ((face ?? form.front)?.screws ?? []).map((s) => ({ at: [(s.at[0] - 0.5) * 2 * faceWidth(s.at[1]), s.at[1]] as [number, number], r: s.r ?? 0.012 })),
       roofLamps: ((face ?? form.front)?.roofLamps ?? []).map((l) => ({ at: [(l.at[0] - 0.5) * 2 * faceWidth(l.at[1]), l.at[1]] as [number, number], r: l.r, rim: l.rim ?? 0.03, out: l.out ?? 0.045, ...(l.lens ? { lens: l.lens } : {}), ...(l.housing ? { housing: l.housing } : {}), ...(l.color ? { color: l.color } : {}) })),
@@ -370,6 +373,7 @@ export function features(art: ClassArt, form: Form, livery: Livery): Features {
       lampBack: (face ?? form.front)?.lampBack ?? null,
       ...((face ?? form.front)?.glazedTail ? { glazedTail: (face ?? form.front)?.glazedTail } : {}),
       ...((face ?? form.front)?.glazedLens ? { glazedLens: (face ?? form.front)?.glazedLens } : {}),
+      ...((face ?? form.front)?.headLens ? { headLens: (face ?? form.front)?.headLens } : {}),
       gangwayMount: face?.gangwayMount ?? 'surround',
       hollow: form.hollow?.cut ? { rows: hollowRows(form), ease: form.hollow.ease } : null,
       pockets: ((face ?? form.front)?.pockets ?? []).map((k) => ({ outline: frontShape(k.outline, faceWidth, RADIUS.door, 'face pocket'), depth: k.depth, ...(k.color ? { color: k.color } : {}) })),
@@ -493,7 +497,7 @@ export function prepare(art: ClassArt, livery: Livery, dir: string): SceneFile {
     const hw = noseHalfWidth(art, form);
     const across = (pts: Pt[]): Poly => pts.map(([u, y]) => [(u - 0.5) * 2 * hw(Math.min(y, art.heights.cantrail)), y] as [number, number]);
     // A long nose's windscreens are laid on, not in the face's features: take them from its drawing.
-    const screens = feats.face.screens.length ? feats.face.screens : (form.front?.screens ?? []).map(across);
+    const screens = feats.face.screens.length && !feats.face.laidOn ? feats.face.screens : (form.front?.screens ?? []).map(across);
     checkFrontFeatures({ ...feats.face, screens });
     checkFrontLines(art, form, across);
     checkSeams(form.front ?? art.nose.face, { ...feats.face, screens }, across, (y) => hw(Math.min(y, art.heights.cantrail)), art.heights.roof, !form.front);
@@ -641,7 +645,7 @@ export function prepare(art: ClassArt, livery: Livery, dir: string): SceneFile {
       unguarded: art.gear?.unguarded ?? false,
       electrical: art.gear?.electrical ?? (COUPLERS[art.gear?.coupler ?? 'generic'] as { electrical?: boolean } | undefined)?.electrical ?? false,
     },
-    antenna: form.antenna ?? null,
+    antenna: form.antenna === undefined ? null : typeof form.antenna === 'number' ? { at: form.antenna, r: 0.09, lamp: false } : { at: form.antenna.at, r: form.antenna.r ?? 0.09, lamp: !!form.antenna.lamp },
   };
   writeFileSync(join(dir, 'scene.json'), JSON.stringify(scene, null, 1));
   // What the geometry checks here found; any failure has already thrown.

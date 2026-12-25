@@ -558,17 +558,17 @@
     },
     {
      "kind": "outline",
-     "x": 1.66,
+     "x": 1.48,
      "y": 1.67,
-     "w": 0.14,
-     "h": 0.14,
+     "w": 0.18,
+     "h": 0.18,
      "round": true,
      "what": "round cover low on the cab side"
     },
     {
      "kind": "label",
-     "x": 1.66,
-     "y": 1.635,
+     "x": 1.48,
+     "y": 1.625,
      "w": 0.022,
      "h": 0.022,
      "color": "#55575A",
@@ -1132,6 +1132,14 @@
    "setback": [
     [
      0,
+     0.24
+    ],
+    [
+     1.2,
+     0.24
+    ],
+    [
+     1.45,
      0.45
     ]
    ],
@@ -1190,35 +1198,35 @@
      1.925
     ],
     [
-     0.905,
+     0.915,
      1.74
     ],
     [
-     0.86,
+     0.895,
      1.575
     ],
     [
-     0.765,
-     1.435
+     0.87,
+     1.43
     ],
     [
-     0.61,
-     1.362
+     0.84,
+     1.34
     ],
     [
-     0.43,
-     1.352,
+     0.8,
+     1.322,
      1
     ],
     [
      0,
-     1.352,
+     1.322,
      1
     ]
    ],
    "recesses": [
     {
-     "half": 0.73,
+     "half": 0.78,
      "lo": 0.56,
      "hi": 1.19,
      "r": [
@@ -1441,8 +1449,8 @@
      "depth": 0.035
     },
     {
-     "inner": 0.8,
-     "outer": 0.88,
+     "inner": 0.81,
+     "outer": 0.89,
      "lo": 0.8,
      "hi": 0.88,
      "r": 0.04,
@@ -1478,7 +1486,16 @@
      "depth": 0.008
     }
    ],
-   "glazedLens": "frosted"
+   "glazedLens": "frosted",
+   "trims": [
+    {
+     "half": 0.85,
+     "lo": 1.298,
+     "hi": 1.316,
+     "r": 0.008,
+     "proud": 0.004
+    }
+   ]
   },
   "livery": {
    "white": "#E8E8E8",
@@ -1537,11 +1554,11 @@
      1.1
     ],
     [
-     1.52,
+     1.56,
      1.47
     ],
     [
-     1.72,
+     1.82,
      1.88
     ]
    ],
@@ -1582,7 +1599,7 @@
      "on": "front",
      "at": [
       0.5,
-      1.785
+      1.5025
      ],
      "height": 0.11,
      "color": "#FFFFFF"
@@ -1838,7 +1855,7 @@
   "face.grilleBoss": "The roundel sits on a plain disc in the grille's middle, the holes round it (345041, 345042): about 0.13 across",
   "nose.couplerHeight": "345042 close up: the coupler's head stands in the lower middle of its recess, its centre 0.44 of the way up it (0.56 to 1.19), so at 0.84; its face about level with the bumper's",
   "face.recesses.depth": "345042: the recess goes back far enough for the coupler's bar, its draw gear at the back and a cable in a loop beside it: about 0.42 deep, not 0.15",
-  "face.pockets.sockets": "345042, 345041: a round socket either side of the coupler's recess in the bumper, about 0.08 across, its middle 0.84 out and 0.84 up",
+  "face.pockets.sockets": "345042, 345041: a round socket either side of the coupler's opening, low in the bumper, 0.08 across, its middle 0.85 out and 0.84 up (345042 close up: a socket with a metal cap and a key's slot, not a lamp)",
   "face.lampUnits": "345041 square on: two big round lamps stacked in each pod at m 0.65, the tail (its red LEDs smaller, in a round housing nearly as big as the head lamp's) at y 1.74, r 0.095; the head lamp at y 1.53, r 0.108",
   "face.screws": "345041: a screw head either side of the grille at m ±0.38, y 1.385, and one either side of the wiper tray, just out from its top corners",
   "face.raised": "345041 and 345042: the black middle panel stands a little proud of the face, the wiper tray and the grille set in it, screws round it; its edges at m ±0.47, from just under the screen's foot (1.965) to the bumper's top (1.32); 0.46 here, so it stops short of the pods' lips",
@@ -1846,8 +1863,14 @@
   "face.glazedLens": "345042, 345041, 345049: with the lamps off, both lenses in each pod are alike, pale grey-white frosted glass set in black; the tail's red shows only when lit",
   "model.cab.buttons, model.next.buttons (2026-12-25)": "345042 (refs, p042), the first double door scaled by its height (1.16 to 3.24 m, 416 px): three round buttons on the rear leaf just clear of the hazard strip: a dark one at 2.75 m just above the warning labels, about 0.06 across, and two about 0.065 across near the foot of the windows, at 2.12 m (dark) and 2.015 m (a light ring round a dark face). They were square plates and one square button.",
   "model.form.frame (2026-12-25)": "345042 (refs, p042), zoomed: each saloon window has a light grey rim with rounded corners round its opening, about 0.015 m showing inside the black band (4 px at 3840 across, the window's 0.91 m being about 240 px).",
-  "model.cab.fittings: round cover (2026-12-25)": "345042 (refs, p042), the cab door scaled by its height (1.13 to 3.20 m): a round flush cover on the white ahead of the cab door, about 0.14 m across, its middle at 1.67 m up and a little ahead of the key plate (x 1.66), a small dark lock just under its middle.",
-  "model.cab/next.fittings: door steps (2026-12-25)": "345042 (refs, p042), zoomed: under each double door a grey metal sill as wide as the door (1.8 m), with a thin yellow line along its edge; it was one pale beige strip 1.85 m wide."
+  "model.cab.fittings: round cover (2026-12-25)": "345042 (refs, p042), the cab door scaled by its height (1.13 to 3.20 m): a round flush cover on the white ahead of the cab door and ahead of the purple, about 0.18 m across, its middle 1.67 m up, a small dark lock just under its middle. Where along it is comes from the side diagram (refs, Crossrail-Class-345.png, the double door's 1.793 m being 57.5 px): its middle 0.41 m ahead of the cab door's front edge, so at x 1.48.",
+  "model.cab/next.fittings: door steps (2026-12-25)": "345042 (refs, p042), zoomed: under each double door a grey metal sill as wide as the door (1.8 m), with a thin yellow line along its edge; it was one pale beige strip 1.85 m wide.",
+  "face.trims": "345041 square on and 345042: a bright metal strip runs across the front along the bumper's top, between the white cheeks, m ±0.85, y 1.30 to 1.32",
+  "form.setback.bumper": "345049 low angle and 345042: the black bumper's corners are tight, its sides turning straight back, where the face above rounds off far more: the sides stand 0.24 behind the centre line up to 1.2, then 0.45 from 1.45 up",
+  "model.livery.cabPurpleFront (2026-12-25)": "The cab purple's front edge, from the side diagram (refs, Crossrail-Class-345.png) and p042: its top corner meets the purple's top (1.88 m) almost at the cab door's front edge, 0.07 m ahead of it (x 1.82, was 1.72), and it runs down and forward to 1.34 at the foot, a little concave; the round cover sits on the white ahead of it.",
+  "face.mask.lower": "345042, 345041: the black runs out to the white cheeks all the way down the lamps and down to the bright strip at 1.32, under the pods too; the white starts only outside them (m about 0.84 at the strip, 0.9 at the pods' tops)",
+  "livery.branding.front": "The front roundel is on the grille's plain disc, in its middle (1.5025, halfway between 1.34 and 1.665), white on black, 0.11 tall (345041: 25 px at 230 px a metre; 345042). It had been put at 1.785, on the wiper tray",
+  "face.recesses.half": "345042 close up: the coupler's opening reaches nearly to the round sockets either side, which sit about 0.07 out from its edges; m ±0.78"
  },
  "views": {
   "match-p042": {
