@@ -36,7 +36,7 @@ SKY_LEVEL = float(os.environ.get("TRAIN_SKY_LEVEL", "0.30"))
 # "studio": soft lamps light the train and the sky is only mirrored; "sky": one overcast sky (sky/overcast.hdr, made
 # by sky/make.py) lights everything and is what everything mirrors. It's scaled so that a white side gives back its
 # paint's albedo; SKY_LIGHT is how much more or less light than that there is.
-LIGHT = os.environ.get("TRAIN_LIGHT", "studio")
+LIGHT = os.environ.get("TRAIN_LIGHT", "sky")
 SKY_LIGHT = float(os.environ.get("TRAIN_SKY_LIGHT", "1.0"))
 OVERCAST = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "sky", os.environ.get("TRAIN_OVERCAST", "overcast.hdr"))
 

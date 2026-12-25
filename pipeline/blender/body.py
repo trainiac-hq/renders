@@ -1467,7 +1467,7 @@ LAMP_BACK = {"recessed": 0.02, "flush": 0.003, "glazed": 0.018}
 GLASS_IN, GLASS_THICK, GLASS_EDGE = 0.002, 0.003, 0.001
 # A lamp's bowl: how deep, how thick, and how wide what's lit in it is, of its radius. A real one's light is small, at
 # the bowl's middle, and the chrome round it is bright because it mirrors that light (TRAIN_BEAM=0.66 for the old disc).
-DISH_DEPTH, DISH_THICK, BEAM = 0.22, 0.003, float(os.environ.get("TRAIN_BEAM", "0.66"))
+DISH_DEPTH, DISH_THICK, BEAM = 0.22, 0.003, float(os.environ.get("TRAIN_BEAM", "0.3"))
 # How thick a tail lamp's lens is.
 LENS = 0.006
 # The lip round a glazed lamp: how wide it is, and how far it stands out.

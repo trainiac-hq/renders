@@ -223,7 +223,7 @@ def body(head_on=False):
 
 
 # The most of the light that falls on it any paint sends back: white paint, about 70% (the train cards' measurements).
-WHITE = float(os.environ.get("TRAIN_WHITE", "0"))
+WHITE = float(os.environ.get("TRAIN_WHITE", "0.70"))
 
 
 def as_paint(g, colour):
@@ -303,7 +303,7 @@ def sheets(g):
 SHEET = (1.25, 0.85, 0.0011, 0.003, 0.0012, 0.00006)
 SHEETS = os.environ.get("TRAIN_SHEETS", "1") == "1"
 # Under the one sky, the train cards' lacquer (kit/lacquer.py: 1.47); 1.65 made up for the studio's dim reflections.
-COAT_IOR = float(os.environ.get("TRAIN_COAT_IOR", "1.47" if os.environ.get("TRAIN_LIGHT") == "sky" else "1.65"))
+COAT_IOR = float(os.environ.get("TRAIN_COAT_IOR", "1.47" if os.environ.get("TRAIN_LIGHT", "sky") == "sky" else "1.65"))
 COAT_ROUGH = float(os.environ.get("TRAIN_COAT_ROUGH", "0.03"))
 # How much duller the coat is on the roof, 0 to 1.
 ROOF_DULL = float(os.environ.get("TRAIN_ROOF_DULL", "1"))
@@ -344,7 +344,7 @@ def glass_shader(g, normal=None, colour=None):
 
 
 # "clear": a windscreen is thin clear glass with the cab behind it (the train cards' glass); "dark": the old opaque dark glass.
-GLASS = os.environ.get("TRAIN_GLASS", "dark")
+GLASS = os.environ.get("TRAIN_GLASS", "clear")
 
 
 def mirrors(g, normal):
