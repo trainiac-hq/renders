@@ -44,6 +44,9 @@ SUN_AT = float(os.environ.get("TRAIN_SUN_AT", "200"))
 SUN_UP = float(os.environ.get("TRAIN_SUN_UP", "50"))
 SUN = float(os.environ.get("TRAIN_SUN", "4.4"))
 SKY_BLUE = float(os.environ.get("TRAIN_SKY_BLUE", "0.5"))
+# How many times brighter clouds are right by the sun than far from it, and over how many degrees that falls off.
+SILVER = float(os.environ.get("TRAIN_SILVER", "1"))
+SILVER_WIDTH = float(os.environ.get("TRAIN_SILVER_WIDTH", "45"))
 CLEAR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "sky", os.environ.get("TRAIN_CLEAR", "clear.hdr"))
 # Which way round, in degrees, clear.hdr's brightest sky is before it's turned (its sun was there).
 CLEAR_SUN = -39.6
@@ -205,7 +208,25 @@ def world(by=1.0):
         turn.inputs["Rotation"].default_value = (0, 0, math.radians(CLEAR_SUN - SUN_AT))
         g.link(g.node("ShaderNodeTexCoord").outputs["Generated"], turn.inputs["Vector"])
         g.link(turn.outputs[0], tex.inputs["Vector"])
-        g.link(background(tex.outputs["Color"], SKY_BLUE), g.node("ShaderNodeOutputWorld").inputs[0])
+        colour = tex.outputs["Color"]
+        if SILVER:
+            # Clouds near the sun are lit through and round their edges, so they're far brighter than those opposite
+            # it: SILVER times brighter towards the sun, falling off over SILVER_WIDTH degrees. The blue isn't.
+            a, e = math.radians(SUN_AT), math.radians(SUN_UP)
+            to_sun = g.node("ShaderNodeVectorMath", operation="DOT_PRODUCT")
+            g.link(g.node("ShaderNodeTexCoord").outputs["Generated"], to_sun.inputs[0])
+            to_sun.inputs[1].default_value = (math.cos(e) * math.cos(a), math.cos(e) * math.sin(a), math.sin(e))
+            off = g.math("DIVIDE", g.math("ARCCOSINE", g.math("MAXIMUM", g.math("MINIMUM", to_sun.outputs["Value"], 1.0), -1.0)), math.radians(SILVER_WIDTH))
+            near = g.math("EXPONENT", g.math("MULTIPLY", g.math("MULTIPLY", off, off), -1.0))
+            rgb = g.node("ShaderNodeSeparateColor")
+            g.link(colour, rgb.inputs[0])
+            blue = g.math("DIVIDE", g.math("SUBTRACT", rgb.outputs[2], rgb.outputs[0]), g.math("MAXIMUM", rgb.outputs[2], 0.001))
+            cloud = g.math("SUBTRACT", 1.0, g.smoothstep(blue, 0.08, 0.3))
+            bright = g.node("ShaderNodeVectorMath", operation="SCALE")
+            g.link(colour, bright.inputs[0])
+            g.link(g.math("ADD", 1.0, g.math("MULTIPLY", g.math("MULTIPLY", near, cloud), SILVER - 1.0)), bright.inputs["Scale"])
+            colour = bright.outputs[0]
+        g.link(background(colour, SKY_BLUE), g.node("ShaderNodeOutputWorld").inputs[0])
         w.cycles.sampling_method = "MANUAL"
         w.cycles.sample_map_resolution = 1024
         return
