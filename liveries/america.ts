@@ -11,6 +11,7 @@ import specC3 from '../classes/C3/spec.json';
 import specCTC4 from '../classes/CTC4/spec.json';
 import specCTC5 from '../classes/CTC5/spec.json';
 import specDMU from '../classes/DMU/spec.json';
+import specFOTF from '../classes/FOTF/spec.json';
 import specLRV4 from '../classes/LRV4/spec.json';
 import specM7 from '../classes/M7/spec.json';
 import specM7A from '../classes/M7A/spec.json';
@@ -51,6 +52,9 @@ const worn = (spec: Spec): Livery => ({
 
 /** San Francisco Muni. */
 export const MUNI: Record<string, Livery> = { CALIFORNIA: worn(specCalifornia), LRV4: worn(specLRV4), POWELLHYDE: worn(specPowellHyde), POWELLMASON: worn(specPowellMason) };
+
+/** Bay Area Rapid Transit. */
+export const BA: Record<string, Livery> = { FOTF: worn(specFOTF) };
 
 /** Sonoma-Marin Area Rail Transit. */
 export const SMART: Record<string, Livery> = { DMU: worn(specDMU) };

@@ -1,0 +1,1922 @@
+{
+ "class": "SA",
+ "subject": "DSB S-tog class SA (Alstom LHB and Siemens, 1996 to 2006): the driving car (SA) and the car behind it (SB). Eight short cars on single axles, 83.78 m.",
+ "method": "Camera matches on two photographs, a plane fit on a third, and published dimensions (see trace).",
+ "model": {
+  "heights": {
+   "bottom": 0.36,
+   "cantrail": 3.45,
+   "roof": 4.15,
+   "window": [
+    1.79,
+    2.95
+   ]
+  },
+  "wheel": 0.84,
+  "wheelbase": 0.0,
+  "windowRadius": 0.17,
+  "endRadius": 0.06,
+  "cab": {
+   "length": 11.9,
+   "doors": [
+    {
+     "x": 1.73,
+     "w": 0.72,
+     "cab": true,
+     "span": [
+      1.16,
+      3.28
+     ],
+     "window": [
+      2.4,
+      3.15
+     ],
+     "panes": [
+      -0.3,
+      0.27
+     ],
+     "paneRadius": 0.07,
+     "rails": "none"
+    },
+    {
+     "x": 7.2,
+     "w": 1.82,
+     "leaves": 2,
+     "span": [
+      0.98,
+      3.31
+     ],
+     "window": [
+      1.78,
+      2.97
+     ],
+     "panes": [
+      0.17,
+      0.77
+     ],
+     "paneRadius": 0.18,
+     "rails": "none",
+     "rubber": {
+      "meeting": 0.07
+     }
+    }
+   ],
+   "windows": [
+    [
+     2.87,
+     4.37
+    ],
+    [
+     4.64,
+     6.17
+    ],
+    [
+     8.47,
+     9.94
+    ],
+    [
+     10.17,
+     11.62
+    ]
+   ],
+   "bogies": [
+    2.62,
+    10.12
+   ],
+   "cutaways": [
+    {
+     "outline": [
+      [
+       1.77,
+       0.0
+      ],
+      [
+       2.02,
+       0.62
+      ],
+      [
+       3.22,
+       0.62
+      ],
+      [
+       3.47,
+       0.0
+      ]
+     ],
+     "radius": 0.1
+    },
+    {
+     "outline": [
+      [
+       9.27,
+       0.0
+      ],
+      [
+       9.52,
+       0.62
+      ],
+      [
+       10.72,
+       0.62
+      ],
+      [
+       10.97,
+       0.0
+      ]
+     ],
+     "radius": 0.1
+    }
+   ],
+   "roof": [
+    {
+     "kind": "plate",
+     "x": 6.39,
+     "w": 1.5,
+     "y": [
+      3.84,
+      3.99
+     ],
+     "h": 0.02,
+     "color": "#8E0F1C"
+    }
+   ],
+   "fittings": [
+    {
+     "kind": "label",
+     "x": 7.2,
+     "y": 0.91,
+     "w": 1.95,
+     "h": 0.07,
+     "color": "#8C8C88",
+     "what": "step under the door"
+    },
+    {
+     "kind": "label",
+     "x": 3.72,
+     "y": 0.62,
+     "w": 0.02,
+     "h": 0.5,
+     "color": "#1C1C1E",
+     "what": "joint in the skirt"
+    },
+    {
+     "kind": "label",
+     "x": 5.42,
+     "y": 0.62,
+     "w": 0.02,
+     "h": 0.5,
+     "color": "#1C1C1E",
+     "what": "joint in the skirt"
+    },
+    {
+     "kind": "label",
+     "x": 8.72,
+     "y": 0.62,
+     "w": 0.02,
+     "h": 0.5,
+     "color": "#1C1C1E",
+     "what": "joint in the skirt"
+    },
+    {
+     "kind": "label",
+     "x": 10.72,
+     "y": 0.62,
+     "w": 0.02,
+     "h": 0.5,
+     "color": "#1C1C1E",
+     "what": "joint in the skirt"
+    },
+    {
+     "kind": "label",
+     "x": 1.73,
+     "y": 3.43,
+     "w": 0.86,
+     "h": 0.05,
+     "color": "#1C1C1E",
+     "what": "rain strip over the cab door"
+    },
+    {
+     "kind": "label",
+     "x": 7.2,
+     "y": 3.7,
+     "w": 1.5,
+     "h": 0.19,
+     "color": "#8E0F1C",
+     "what": "sign's housing"
+    },
+    {
+     "kind": "label",
+     "x": 7.2,
+     "y": 3.7,
+     "w": 1.34,
+     "h": 0.14,
+     "color": "#101113",
+     "what": "destination sign"
+    },
+    {
+     "kind": "label",
+     "x": 6.68,
+     "y": 3.7,
+     "w": 0.15,
+     "h": 0.11,
+     "color": "#F39A1E",
+     "what": "line's square"
+    },
+    {
+     "kind": "label",
+     "x": 7.25,
+     "y": 3.7,
+     "w": 0.7,
+     "h": 0.045,
+     "color": "#E9E9E6",
+     "what": "lettering"
+    }
+   ],
+   "opening": {
+    "at": 2.82,
+    "windows": [
+     [
+      4.64,
+      6.17
+     ],
+     [
+      8.47,
+      9.94
+     ]
+    ]
+   },
+   "under": [
+    [
+     3.72,
+     9.02
+    ]
+   ],
+   "buttons": {
+    "dx": [
+     0.2
+    ],
+    "y": 2.05,
+    "w": 0.09,
+    "h": 0.09,
+    "color": "#B4B7BA",
+    "on": "leaf"
+   }
+  },
+  "next": {
+   "length": 9.52,
+   "doors": [
+    {
+     "x": 4.76,
+     "w": 1.82,
+     "leaves": 2,
+     "span": [
+      0.98,
+      3.31
+     ],
+     "window": [
+      1.78,
+      2.97
+     ],
+     "panes": [
+      0.17,
+      0.77
+     ],
+     "paneRadius": 0.18,
+     "rails": "none",
+     "rubber": {
+      "meeting": 0.07
+     }
+    }
+   ],
+   "windows": [
+    [
+     0.28,
+     1.76
+    ],
+    [
+     2.06,
+     3.54
+    ],
+    [
+     5.98,
+     7.46
+    ],
+    [
+     7.76,
+     9.24
+    ]
+   ],
+   "bogies": [
+    7.67
+   ],
+   "cutaways": [
+    {
+     "outline": [
+      [
+       6.95,
+       0.0
+      ],
+      [
+       7.2,
+       0.62
+      ],
+      [
+       8.4,
+       0.62
+      ],
+      [
+       8.65,
+       0.0
+      ]
+     ],
+     "radius": 0.1
+    }
+   ],
+   "roof": [
+    {
+     "kind": "plate",
+     "x": 4.01,
+     "w": 1.5,
+     "y": [
+      3.84,
+      3.99
+     ],
+     "h": 0.02,
+     "color": "#8E0F1C"
+    },
+    {
+     "kind": "pantograph",
+     "x": 7.3
+    }
+   ],
+   "fittings": [
+    {
+     "kind": "label",
+     "x": 4.76,
+     "y": 0.91,
+     "w": 1.95,
+     "h": 0.07,
+     "color": "#8C8C88",
+     "what": "step under the door"
+    },
+    {
+     "kind": "label",
+     "x": 1.4,
+     "y": 0.62,
+     "w": 0.02,
+     "h": 0.5,
+     "color": "#1C1C1E",
+     "what": "joint in the skirt"
+    },
+    {
+     "kind": "label",
+     "x": 3.1,
+     "y": 0.62,
+     "w": 0.02,
+     "h": 0.5,
+     "color": "#1C1C1E",
+     "what": "joint in the skirt"
+    },
+    {
+     "kind": "label",
+     "x": 6.4,
+     "y": 0.62,
+     "w": 0.02,
+     "h": 0.5,
+     "color": "#1C1C1E",
+     "what": "joint in the skirt"
+    },
+    {
+     "kind": "label",
+     "x": 8.4,
+     "y": 0.62,
+     "w": 0.02,
+     "h": 0.5,
+     "color": "#1C1C1E",
+     "what": "joint in the skirt"
+    },
+    {
+     "kind": "label",
+     "x": 4.76,
+     "y": 3.7,
+     "w": 1.5,
+     "h": 0.19,
+     "color": "#8E0F1C",
+     "what": "sign's housing"
+    },
+    {
+     "kind": "label",
+     "x": 4.76,
+     "y": 3.7,
+     "w": 1.34,
+     "h": 0.14,
+     "color": "#101113",
+     "what": "destination sign"
+    },
+    {
+     "kind": "label",
+     "x": 4.24,
+     "y": 3.7,
+     "w": 0.15,
+     "h": 0.11,
+     "color": "#F39A1E",
+     "what": "line's square"
+    },
+    {
+     "kind": "label",
+     "x": 4.81,
+     "y": 3.7,
+     "w": 0.7,
+     "h": 0.045,
+     "color": "#E9E9E6",
+     "what": "lettering"
+    }
+   ],
+   "opening": {
+    "at": 2.7,
+    "windows": [
+     [
+      2.06,
+      3.54
+     ],
+     [
+      5.98,
+      7.46
+     ]
+    ]
+   },
+   "under": [
+    [
+     0.8,
+     6.7
+    ]
+   ],
+   "buttons": {
+    "dx": [
+     0.2
+    ],
+    "y": 2.05,
+    "w": 0.09,
+    "h": 0.09,
+    "color": "#B4B7BA",
+    "on": "leaf"
+   }
+  },
+  "nose": {
+   "profile": [
+    [
+     1.9,
+     0.3
+    ],
+    [
+     0.55,
+     0.3
+    ],
+    [
+     0.2,
+     0.42
+    ],
+    [
+     0.05,
+     0.65
+    ],
+    [
+     0.0,
+     0.95
+    ],
+    [
+     0.07,
+     1.3
+    ],
+    [
+     0.18,
+     1.8
+    ],
+    [
+     0.51,
+     2.8
+    ],
+    [
+     0.87,
+     3.9
+    ],
+    [
+     0.97,
+     4.08
+    ],
+    [
+     1.11,
+     4.13
+    ],
+    [
+     1.9,
+     4.15,
+     1
+    ]
+   ],
+   "coupler": {
+    "x": 0.05,
+    "y": 0.88
+   }
+  },
+  "form": {
+   "width": 3.52,
+   "tumblehome": 0.12,
+   "section": [
+    [
+     1.5,
+     0.36
+    ],
+    [
+     1.6,
+     0.8
+    ],
+    [
+     1.71,
+     1.15
+    ],
+    [
+     1.76,
+     1.7
+    ],
+    [
+     1.74,
+     2.2
+    ],
+    [
+     1.68,
+     2.8
+    ],
+    [
+     1.6,
+     3.3
+    ],
+    [
+     1.5,
+     3.65
+    ],
+    [
+     1.37,
+     3.9
+    ],
+    [
+     1.2,
+     4.08
+    ],
+    [
+     0.8,
+     4.14
+    ],
+    [
+     0.0,
+     4.15
+    ]
+   ],
+   "setback": [
+    [
+     0.3,
+     0.65
+    ],
+    [
+     0.9,
+     0.95
+    ],
+    [
+     1.6,
+     1.0
+    ],
+    [
+     3.9,
+     0.47
+    ],
+    [
+     4.15,
+     0.25
+    ]
+   ],
+   "squareness": 3,
+   "glazing": "bonded",
+   "frame": {
+    "color": "#3E4043",
+    "width": 0.045
+   }
+  },
+  "face": {
+   "halfWidth": 1.76,
+   "depth": 1.2,
+   "bottom": 0.3,
+   "dark": [
+    {
+     "pts": [
+      [
+       -0.79,
+       1.52,
+       1
+      ],
+      [
+       -0.875,
+       1.531,
+       1
+      ],
+      [
+       -0.955,
+       1.564,
+       1
+      ],
+      [
+       -1.023,
+       1.617,
+       1
+      ],
+      [
+       -1.076,
+       1.685,
+       1
+      ],
+      [
+       -1.109,
+       1.765,
+       1
+      ],
+      [
+       -1.12,
+       1.85,
+       1
+      ],
+      [
+       -0.95,
+       4.07,
+       1
+      ],
+      [
+       -0.86,
+       4.12,
+       1
+      ],
+      [
+       0.86,
+       4.12,
+       1
+      ],
+      [
+       0.95,
+       4.07,
+       1
+      ],
+      [
+       1.12,
+       1.85,
+       1
+      ],
+      [
+       1.109,
+       1.765,
+       1
+      ],
+      [
+       1.076,
+       1.685,
+       1
+      ],
+      [
+       1.023,
+       1.617,
+       1
+      ],
+      [
+       0.955,
+       1.564,
+       1
+      ],
+      [
+       0.875,
+       1.531,
+       1
+      ],
+      [
+       0.79,
+       1.52,
+       1
+      ]
+     ]
+    }
+   ],
+   "screens": [
+    {
+     "m": [
+      -0.99,
+      0.99
+     ],
+     "y": [
+      1.99,
+      3.3
+     ],
+     "r": 0.08
+    }
+   ],
+   "lights": [
+    {
+     "m": [
+      0.52,
+      1.02
+     ],
+     "y": [
+      1.6,
+      1.84
+     ],
+     "r": 0.12,
+     "mirror": true
+    }
+   ],
+   "lamps": {
+    "units": [
+     {
+      "kind": "head",
+      "m": 0.89,
+      "y": 1.72,
+      "r": 0.055
+     },
+     {
+      "kind": "tail",
+      "m": 0.67,
+      "y": 1.72,
+      "r": 0.068
+     }
+    ]
+   },
+   "lampRim": "black",
+   "lampStyle": "recessed",
+   "tailLens": "led",
+   "shapes": [
+    {
+     "m": [
+      -1.76,
+      1.76
+     ],
+     "y": [
+      0.0,
+      0.9
+     ],
+     "r": 0,
+     "color": "#434347"
+    },
+    {
+     "m": [
+      -1.0150000000000001,
+      -0.8450000000000001
+     ],
+     "y": [
+      0.52,
+      0.69
+     ],
+     "r": 0.006,
+     "color": "#F2C41D"
+    },
+    {
+     "m": [
+      -0.9921176470588235,
+      -0.8678823529411765
+     ],
+     "y": [
+      0.545,
+      0.56
+     ],
+     "r": 0,
+     "color": "#141414"
+    },
+    {
+     "m": [
+      -0.9843529411764707,
+      -0.8756470588235294
+     ],
+     "y": [
+      0.56,
+      0.5750000000000001
+     ],
+     "r": 0,
+     "color": "#141414"
+    },
+    {
+     "m": [
+      -0.9765882352941178,
+      -0.8834117647058823
+     ],
+     "y": [
+      0.5750000000000001,
+      0.5900000000000001
+     ],
+     "r": 0,
+     "color": "#141414"
+    },
+    {
+     "m": [
+      -0.9688235294117648,
+      -0.8911764705882353
+     ],
+     "y": [
+      0.5900000000000001,
+      0.605
+     ],
+     "r": 0,
+     "color": "#141414"
+    },
+    {
+     "m": [
+      -0.9610588235294119,
+      -0.8989411764705882
+     ],
+     "y": [
+      0.605,
+      0.62
+     ],
+     "r": 0,
+     "color": "#141414"
+    },
+    {
+     "m": [
+      -0.9532941176470588,
+      -0.9067058823529413
+     ],
+     "y": [
+      0.62,
+      0.635
+     ],
+     "r": 0,
+     "color": "#141414"
+    },
+    {
+     "m": [
+      -0.945529411764706,
+      -0.9144705882352941
+     ],
+     "y": [
+      0.635,
+      0.65
+     ],
+     "r": 0,
+     "color": "#141414"
+    },
+    {
+     "m": [
+      -0.937764705882353,
+      -0.9222352941176472
+     ],
+     "y": [
+      0.65,
+      0.665
+     ],
+     "r": 0,
+     "color": "#141414"
+    },
+    {
+     "m": [
+      0.8450000000000001,
+      1.0150000000000001
+     ],
+     "y": [
+      0.52,
+      0.69
+     ],
+     "r": 0.006,
+     "color": "#F2C41D"
+    },
+    {
+     "m": [
+      0.8678823529411765,
+      0.9921176470588235
+     ],
+     "y": [
+      0.545,
+      0.56
+     ],
+     "r": 0,
+     "color": "#141414"
+    },
+    {
+     "m": [
+      0.8756470588235294,
+      0.9843529411764707
+     ],
+     "y": [
+      0.56,
+      0.5750000000000001
+     ],
+     "r": 0,
+     "color": "#141414"
+    },
+    {
+     "m": [
+      0.8834117647058823,
+      0.9765882352941178
+     ],
+     "y": [
+      0.5750000000000001,
+      0.5900000000000001
+     ],
+     "r": 0,
+     "color": "#141414"
+    },
+    {
+     "m": [
+      0.8911764705882353,
+      0.9688235294117648
+     ],
+     "y": [
+      0.5900000000000001,
+      0.605
+     ],
+     "r": 0,
+     "color": "#141414"
+    },
+    {
+     "m": [
+      0.8989411764705882,
+      0.9610588235294119
+     ],
+     "y": [
+      0.605,
+      0.62
+     ],
+     "r": 0,
+     "color": "#141414"
+    },
+    {
+     "m": [
+      0.9067058823529413,
+      0.9532941176470588
+     ],
+     "y": [
+      0.62,
+      0.635
+     ],
+     "r": 0,
+     "color": "#141414"
+    },
+    {
+     "m": [
+      0.9144705882352941,
+      0.945529411764706
+     ],
+     "y": [
+      0.635,
+      0.65
+     ],
+     "r": 0,
+     "color": "#141414"
+    },
+    {
+     "m": [
+      0.9222352941176472,
+      0.937764705882353
+     ],
+     "y": [
+      0.65,
+      0.665
+     ],
+     "r": 0,
+     "color": "#141414"
+    }
+   ],
+   "recesses": [
+    {
+     "m": [
+      -0.7,
+      0.7
+     ],
+     "y": [
+      0.53,
+      1.17
+     ],
+     "r": 0.08,
+     "depth": 0.3
+    }
+   ],
+   "blocks": [
+    {
+     "m": [
+      0.7,
+      1.22
+     ],
+     "y": [
+      0.68,
+      0.93
+     ],
+     "r": 0.03,
+     "depth": 0.05,
+     "ribs": 3,
+     "mirror": true,
+     "follow": true
+    },
+    {
+     "m": [
+      -0.48,
+      0.48
+     ],
+     "y": [
+      0.82,
+      1.04
+     ],
+     "r": 0.03,
+     "depth": 0.14,
+     "color": "#232322"
+    },
+    {
+     "m": [
+      -0.17,
+      0.17
+     ],
+     "y": [
+      0.85,
+      1.01
+     ],
+     "r": 0.03,
+     "depth": 0.24,
+     "color": "#2D2D2C"
+    },
+    {
+     "m": [
+      -0.07,
+      0.07
+     ],
+     "y": [
+      0.89,
+      0.97
+     ],
+     "r": 0.03,
+     "depth": 0.255,
+     "color": "#0C0C0C"
+    },
+    {
+     "m": [
+      -0.955,
+      0.955
+     ],
+     "y": [
+      3.99,
+      4.115
+     ],
+     "r": 0.02,
+     "depth": 0.004,
+     "follow": true,
+     "color": "#0E0F10"
+    }
+   ],
+   "wipers": [
+    {
+     "pivot": [
+      -0.1,
+      1.5
+     ],
+     "tip": [
+      -1.0,
+      2.45
+     ],
+     "blade": [
+      [
+       -0.98,
+       1.95
+      ],
+      [
+       -0.99,
+       2.95
+      ]
+     ],
+     "heavy": 3.2
+    },
+    {
+     "pivot": [
+      -0.01,
+      1.5
+     ],
+     "tip": [
+      -0.95,
+      2.36
+     ],
+     "heavy": 2.2
+    },
+    {
+     "pivot": [
+      0.2,
+      2.45
+     ],
+     "tip": [
+      0.98,
+      2.45
+     ],
+     "heavy": 3.2
+    },
+    {
+     "pivot": [
+      0.3,
+      2.39
+     ],
+     "tip": [
+      0.92,
+      2.39
+     ],
+     "heavy": 2.2
+    }
+   ],
+   "number": {
+    "text": "SA 8132",
+    "m": 0,
+    "y": 1.3,
+    "height": 0.14,
+    "color": "#F6F6F4",
+    "weight": "bold"
+   },
+   "lampBack": "#565B61",
+   "lampDim": true,
+   "screenRoughness": 0.22
+  },
+  "closure": {
+   "kind": "bellows",
+   "color": "#1C1C1E",
+   "half": 0.87,
+   "span": [
+    0.45,
+    3.7
+   ]
+  }
+ },
+ "liveries": {
+  "DSB": {
+   "body": "#A8101F",
+   "roof": "#9B0D1C",
+   "roofKit": "#8B0C1A",
+   "doors": "#D6D4CE",
+   "under": "#2B2B2D",
+   "glass": "#1B1F24",
+   "surround": "#141416",
+   "chin": "#434347",
+   "bands": [
+    {
+     "y": [
+      1.73,
+      3.07
+     ],
+     "color": "#27272A",
+     "car": "cab",
+     "from": 2.28
+    },
+    {
+     "y": [
+      0.0,
+      0.9
+     ],
+     "color": "#434347",
+     "car": "cab"
+    },
+    {
+     "y": [
+      1.73,
+      3.07
+     ],
+     "color": "#27272A",
+     "car": "next"
+    },
+    {
+     "y": [
+      0.0,
+      0.9
+     ],
+     "color": "#434347",
+     "car": "next"
+    }
+   ],
+   "numbers": [
+    {
+     "text": "SA 8132",
+     "at": [
+      1.95,
+      0.76
+     ],
+     "height": 0.11,
+     "color": "#F2F2F0"
+    }
+   ],
+   "branding": [
+    {
+     "logo": "DSB",
+     "on": "front",
+     "at": [
+      0.5,
+      1.8
+     ],
+     "height": 0.32
+    },
+    {
+     "logo": "DSB-S",
+     "on": "front",
+     "at": [
+      0.338,
+      3.61
+     ],
+     "height": 0.23
+    },
+    {
+     "logo": "DSB-ringed",
+     "car": "cab",
+     "sides": "near",
+     "at": [
+      9.87,
+      1.5
+     ],
+     "height": 0.44
+    },
+    {
+     "logo": "DOT",
+     "car": "cab",
+     "sides": "near",
+     "at": [
+      10.62,
+      1.5
+     ],
+     "height": 0.23,
+     "color": "#F4F4F2"
+    },
+    {
+     "logo": "DSB-ringed",
+     "car": "cab",
+     "sides": "far",
+     "at": [
+      5.12,
+      1.5
+     ],
+     "height": 0.44
+    },
+    {
+     "logo": "DOT",
+     "car": "cab",
+     "sides": "far",
+     "at": [
+      4.37,
+      1.5
+     ],
+     "height": 0.23,
+     "color": "#F4F4F2"
+    },
+    {
+     "logo": "DSB-ringed",
+     "car": "next",
+     "sides": "near",
+     "at": [
+      7.2,
+      1.5
+     ],
+     "height": 0.44
+    },
+    {
+     "logo": "DOT",
+     "car": "next",
+     "sides": "near",
+     "at": [
+      7.95,
+      1.5
+     ],
+     "height": 0.23,
+     "color": "#F4F4F2"
+    },
+    {
+     "logo": "DSB-ringed",
+     "car": "next",
+     "sides": "far",
+     "at": [
+      2.8,
+      1.5
+     ],
+     "height": 0.44
+    },
+    {
+     "logo": "DOT",
+     "car": "next",
+     "sides": "far",
+     "at": [
+      2.05,
+      1.5
+     ],
+     "height": 0.23,
+     "color": "#F4F4F2"
+    },
+    {
+     "logo": "DSB-ringed",
+     "car": 2,
+     "sides": "near",
+     "at": [
+      7.2,
+      1.5
+     ],
+     "height": 0.44
+    },
+    {
+     "logo": "DOT",
+     "car": 2,
+     "sides": "near",
+     "at": [
+      7.95,
+      1.5
+     ],
+     "height": 0.23,
+     "color": "#F4F4F2"
+    },
+    {
+     "logo": "DSB-ringed",
+     "car": 2,
+     "sides": "far",
+     "at": [
+      2.8,
+      1.5
+     ],
+     "height": 0.44
+    },
+    {
+     "logo": "DOT",
+     "car": 2,
+     "sides": "far",
+     "at": [
+      2.05,
+      1.5
+     ],
+     "height": 0.23,
+     "color": "#F4F4F2"
+    },
+    {
+     "logo": "DSB-ringed",
+     "car": 3,
+     "sides": "near",
+     "at": [
+      7.2,
+      1.5
+     ],
+     "height": 0.44
+    },
+    {
+     "logo": "DOT",
+     "car": 3,
+     "sides": "near",
+     "at": [
+      7.95,
+      1.5
+     ],
+     "height": 0.23,
+     "color": "#F4F4F2"
+    },
+    {
+     "logo": "DSB-ringed",
+     "car": 3,
+     "sides": "far",
+     "at": [
+      2.8,
+      1.5
+     ],
+     "height": 0.44
+    },
+    {
+     "logo": "DOT",
+     "car": 3,
+     "sides": "far",
+     "at": [
+      2.05,
+      1.5
+     ],
+     "height": 0.23,
+     "color": "#F4F4F2"
+    },
+    {
+     "logo": "DSB-pram-wheelchair",
+     "at": [
+      9.32,
+      3.27
+     ],
+     "height": 0.3,
+     "sides": "near"
+    },
+    {
+     "logo": "DSB-pram-wheelchair",
+     "at": [
+      8.8,
+      3.27
+     ],
+     "height": 0.3,
+     "sides": "far"
+    },
+    {
+     "logo": "ME-bike",
+     "at": [
+      6.73,
+      2.05
+     ],
+     "height": 0.3,
+     "color": "#F4F4F2",
+     "glass": 0.02
+    },
+    {
+     "logo": "ME-bike",
+     "at": [
+      7.67,
+      2.05
+     ],
+     "height": 0.3,
+     "color": "#F4F4F2",
+     "glass": 0.02
+    },
+    {
+     "logo": "DSB-pram",
+     "at": [
+      4.31,
+      2.06
+     ],
+     "height": 0.27,
+     "glass": 0.02,
+     "car": "next",
+     "color": "#F4F4F2"
+    },
+    {
+     "logo": "DSB-top-lamp",
+     "on": "front",
+     "at": [
+      0.5,
+      3.62
+     ],
+     "height": 0.17
+    },
+    {
+     "logo": "DSB-line-C",
+     "on": "front",
+     "at": [
+      0.668,
+      3.61
+     ],
+     "height": 0.27
+    }
+   ]
+  }
+ },
+ "trace": {
+  "length and axles": "danskejernbaner.dk: 83.78 m over buffers, 3.52 m wide, wheels 0.84 m, 7.5 m between an end car's two axles and then 9.85 m from axle to axle. Car lengths are not published one by one: end cars 11.90 m (11.78 m on jernbanen.dk's side drawing, which the joint fit of five photographs puts 0.12 m short between nose and cab door), inner 9.52 m, 0.4 m between, from jernbanen.dk's side drawing (looked at, not kept: not freely licensed).",
+  "model.cab": "camera matches on refs n04 and n01 (match/): doors, windows, black band and logos read back onto the bodyside; held-out points within 5.6 cm.",
+  "model.next": "ref n02 through the four corners of its passenger door (a plane fit), the car taken as symmetric about the door.",
+  "model.face": "camera match photos and the near head-on of SA 8150 (old livery, same body) for proportions across the face. The face is not scored by either camera match: unsure to about 0.1 m.",
+  "liveries.DSB": "the repainting DSB finished by 2025 (TV 2 Kosmopol), as photographed in May 2026 at Ishoj, Koge and Dybbolsbro: deep red, black window band, pale grey doors, DSB and DOT by the door. Some units on line F still looked as before in 2026 (Flintholm station 2026 1.jpg).",
+  "colours": "samples.json: medians from ref n02 in sun. There is no white paint in the same light, so they are not white balanced."
+ },
+ "views": {
+  "match-n04": {
+   "matrix": [
+    [
+     -0.4322772180893992,
+     -0.09472831316968139,
+     -0.8967513330934707,
+     -8.306059146489691
+    ],
+    [
+     -0.9012777646479476,
+     0.013523696512127323,
+     0.4330306000548302,
+     9.294594737293012
+    ],
+    [
+     -0.0288928654184474,
+     0.9954113000748357,
+     -0.0912225082489889,
+     2.2052546992086888
+    ],
+    [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "lens": 26.001571698057614,
+   "shift": [
+    0.0,
+    0.0
+   ],
+   "size": [
+    1600,
+    1200
+   ]
+  },
+  "match-n04-flat": {
+   "matrix": [
+    [
+     -0.4322772180893992,
+     -0.09472831316968139,
+     -0.8967513330934707,
+     -8.306059146489691
+    ],
+    [
+     -0.9012777646479476,
+     0.013523696512127323,
+     0.4330306000548302,
+     9.294594737293012
+    ],
+    [
+     -0.0288928654184474,
+     0.9954113000748357,
+     -0.0912225082489889,
+     2.2052546992086888
+    ],
+    [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "lens": 26.001571698057614,
+   "shift": [
+    0.0,
+    0.0
+   ],
+   "size": [
+    1600,
+    1200
+   ],
+   "flat": true
+  },
+  "match-n01": {
+   "matrix": [
+    [
+     0.5501771927100998,
+     -0.06307391565139188,
+     -0.8326624392789882,
+     -8.29094167499867
+    ],
+    [
+     -0.8350196641934087,
+     -0.04976060452631636,
+     -0.5479653662846788,
+     -8.825222592837788
+    ],
+    [
+     -0.0068714650519559415,
+     0.9967675573580713,
+     -0.08004510957243481,
+     2.3483082164535363
+    ],
+    [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "lens": 26.001571698057614,
+   "shift": [
+    0.0,
+    0.0
+   ],
+   "size": [
+    1600,
+    1200
+   ]
+  },
+  "match-n01-flat": {
+   "matrix": [
+    [
+     0.5501771927100998,
+     -0.06307391565139188,
+     -0.8326624392789882,
+     -8.29094167499867
+    ],
+    [
+     -0.8350196641934087,
+     -0.04976060452631636,
+     -0.5479653662846788,
+     -8.825222592837788
+    ],
+    [
+     -0.0068714650519559415,
+     0.9967675573580713,
+     -0.08004510957243481,
+     2.3483082164535363
+    ],
+    [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "lens": 26.001571698057614,
+   "shift": [
+    0.0,
+    0.0
+   ],
+   "size": [
+    1600,
+    1200
+   ],
+   "flat": true
+  },
+  "match-nordhavn": {
+   "matrix": [
+    [
+     -0.5335914545891081,
+     -0.14121335560667467,
+     -0.8338698626211302,
+     -8.954748554985184
+    ],
+    [
+     -0.8411599580135127,
+     -0.013886844124861698,
+     0.540608065602944,
+     2.582500978964565
+    ],
+    [
+     -0.08792089981446453,
+     0.9898817827188026,
+     -0.11137311891682071,
+     0.9846564217321813
+    ],
+    [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "lens": 28.081697433902225,
+   "shift": [
+    0.0,
+    0.0
+   ],
+   "size": [
+    1600,
+    1200
+   ]
+  },
+  "match-nordhavn-flat": {
+   "matrix": [
+    [
+     -0.5335914545891081,
+     -0.14121335560667467,
+     -0.8338698626211302,
+     -8.954748554985184
+    ],
+    [
+     -0.8411599580135127,
+     -0.013886844124861698,
+     0.540608065602944,
+     2.582500978964565
+    ],
+    [
+     -0.08792089981446453,
+     0.9898817827188026,
+     -0.11137311891682071,
+     0.9846564217321813
+    ],
+    [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "lens": 28.081697433902225,
+   "shift": [
+    0.0,
+    0.0
+   ],
+   "size": [
+    1600,
+    1200
+   ],
+   "flat": true
+  }
+ },
+ "pairs": [
+  {
+   "id": "face",
+   "crop": "face",
+   "view": "match-n04",
+   "box": [
+    0,
+    1.2,
+    0.3,
+    4.15,
+    -1.7,
+    1.7
+   ]
+  },
+  {
+   "id": "front",
+   "crop": "front",
+   "view": "match-nordhavn",
+   "box": [
+    0,
+    1.0,
+    0.3,
+    4.15,
+    -1.76,
+    1.76
+   ]
+  },
+  {
+   "id": "screen",
+   "crop": "screen",
+   "view": "match-n04",
+   "box": [
+    0,
+    1.0,
+    2.1,
+    4.1,
+    -1.2,
+    1.2
+   ]
+  },
+  {
+   "id": "lamps",
+   "crop": "lamps",
+   "view": "match-n04",
+   "box": [
+    0,
+    0.4,
+    1.5,
+    2.0,
+    -1.1,
+    1.1
+   ]
+  },
+  {
+   "id": "cabdoor",
+   "crop": "cabdoor",
+   "view": "match-n04",
+   "box": [
+    1.27,
+    2.27,
+    1.05,
+    3.55,
+    1.72,
+    1.72
+   ]
+  },
+  {
+   "id": "windows",
+   "crop": "windows",
+   "view": "match-n04",
+   "box": [
+    2.77,
+    6.27,
+    1.7,
+    3.1,
+    1.75,
+    1.75
+   ]
+  },
+  {
+   "id": "logo",
+   "crop": "logo",
+   "view": "match-n04",
+   "box": [
+    4.12,
+    5.52,
+    1.2,
+    1.8,
+    1.75,
+    1.75
+   ]
+  },
+  {
+   "id": "sign",
+   "crop": "sign",
+   "view": "match-n04",
+   "box": [
+    6.22,
+    8.22,
+    3.6,
+    3.95,
+    1.6,
+    1.6
+   ]
+  },
+  {
+   "id": "corner-door",
+   "crop": "corner-door",
+   "view": "match-n04",
+   "box": [
+    0,
+    2.2,
+    0.5,
+    4.15,
+    1.0,
+    1.75
+   ]
+  },
+  {
+   "id": "door",
+   "crop": "door",
+   "view": "elevation",
+   "box": [
+    16.01,
+    18.11,
+    0.85,
+    3.4,
+    -1.75,
+    -1.75
+   ]
+  },
+  {
+   "id": "joint",
+   "crop": "joint",
+   "view": "elevation",
+   "box": [
+    11.6,
+    12.6,
+    0.4,
+    3.9,
+    -1.75,
+    -1.75
+   ]
+  },
+  {
+   "id": "skirt",
+   "crop": "skirt",
+   "view": "elevation",
+   "box": [
+    12.6,
+    15.8,
+    0.0,
+    1.5,
+    -1.75,
+    -1.75
+   ]
+  }
+ ],
+ "calibration": {
+  "ref": "n02",
+  "note": "no freely licensed side diagram of the SA exists: this is a side-on photograph of an inner car, so nothing is laid over the elevation"
+ },
+ "elevation": {
+  "colours": {
+   "door": "#D6D4CE",
+   "glass": "#1B1F24",
+   "band": "#27272A",
+   "skirt": "#434347",
+   "body": "#A8101F"
+  },
+  "colourTol": {
+   "glass": 6,
+   "band": 8,
+   "body": 20,
+   "skirt": 8,
+   "door": 30
+  },
+  "checks": [
+   {
+    "kind": "column",
+    "what": "cab car: black band between the windows",
+    "car": "cab",
+    "x": 4.5,
+    "y": [
+     1.73,
+     3.07
+    ],
+    "colour": "band"
+   },
+   {
+    "kind": "column",
+    "what": "inner car: black band between the windows",
+    "car": "next",
+    "x": 1.9,
+    "y": [
+     1.73,
+     3.07
+    ],
+    "colour": "band"
+   },
+   {
+    "kind": "colour",
+    "what": "red below the band",
+    "car": "next",
+    "at": [
+     1.9,
+     1.3
+    ],
+    "colour": "body"
+   },
+   {
+    "kind": "colour",
+    "what": "red above the band",
+    "car": "next",
+    "at": [
+     1.9,
+     3.3
+    ],
+    "colour": "body"
+   },
+   {
+    "kind": "colour",
+    "what": "dark skirt",
+    "car": "next",
+    "at": [
+     1.9,
+     0.6
+    ],
+    "colour": "skirt"
+   }
+  ]
+ }
+}

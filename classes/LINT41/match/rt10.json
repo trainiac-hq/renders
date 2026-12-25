@@ -1,0 +1,103 @@
+{
+ "ref": "rt10",
+ "side": "far",
+ "points": {
+  "lamp1-head": [
+   1225,
+   727
+  ],
+  "lamp0-head": [
+   1509,
+   717
+  ],
+  "cabwin-rear-top": [
+   918,
+   448
+  ],
+  "cabwin-rear-bottom": [
+   918,
+   668
+  ],
+  "window1-front-top": [
+   873,
+   464
+  ],
+  "window1-front-bottom": [
+   875,
+   655
+  ],
+  "glass-top-far": [
+   1038,
+   388
+  ],
+  "glass-top-near": [
+   1370,
+   395
+  ],
+  "glass-foot-far": [
+   1182,
+   695
+  ],
+  "glass-foot-near": [
+   1510,
+   690
+  ],
+  "front-logo": [
+   1396,
+   747
+  ]
+ },
+ "model": {
+  "cabwin-rear-top": [
+   2.49,
+   3.17
+  ],
+  "cabwin-rear-bottom": [
+   2.49,
+   1.91
+  ],
+  "window1-front-top": [
+   3.29,
+   3.23
+  ],
+  "window1-front-bottom": [
+   3.29,
+   1.85
+  ]
+ },
+ "holdout": [
+  "glass-top-near",
+  "cabwin-rear-bottom"
+ ],
+ "readings": {
+  "all": "picked by eye on the 1920 wide copy; the lamps are the upper one of each pair"
+ },
+ "modelFace": {
+  "glass-top-far": [
+   0.93,
+   3.18
+  ],
+  "glass-top-near": [
+   -0.93,
+   3.18
+  ],
+  "glass-foot-far": [
+   0.9,
+   1.85
+  ],
+  "glass-foot-near": [
+   -0.9,
+   1.85
+  ],
+  "front-logo": [
+   0,
+   1.575
+  ]
+ },
+ "focalPx": "exif",
+ "exif": {
+  "focal35mm": 24,
+  "width": 5472,
+  "height": 3648
+ }
+}

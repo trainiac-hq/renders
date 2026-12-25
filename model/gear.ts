@@ -53,6 +53,8 @@ export const COUPLERS = {
    */
   dellner: { face: 0.3, electrical: true },
   scharfenberg: { face: 0.34, electrical: true },
+  // DSB's on the IC3 and IR4: a wide carrier with a box at each side of the head.
+  gf: { face: 0.34, electrical: false },
   /**
    * BSI (BR Sprinter/Turbostar family): a round head about 0.32 m across
    * with a flat face, the hook and buffer ring proud of it, no separate
@@ -83,6 +85,8 @@ export type Gear = {
   /** Its bogies as measured (model/bogies.ts), for the classes whose have been. */
   shape?: BogieShape;
   coupler?: CouplerType;
+  /** The coupler head's colour, where it isn't bare metal. */
+  couplerColour?: string;
   under?: UnderType;
   /** Third-rail collector shoes, on a beam outside the bogies' wheels. */
   shoes?: boolean;
@@ -106,6 +110,14 @@ const each = (codes: string, gear: Gear): Record<string, Gear> => Object.fromEnt
 const TYPES: Record<string, Gear> = {
   ...each('150 153 155 156 158 159 165 166 168 170', { coupler: 'bsi', under: 'diesel' }),
   ...each('171', { coupler: 'dellner', under: 'diesel' }),
+  ...each('MF', { coupler: 'gf', couplerColour: '#3A3B3D', under: 'diesel', unguarded: true }),
+  ...each('EB', {}),
+  ...each('ER', { coupler: 'gf', couplerColour: '#3A3B3D', unguarded: true }),
+  ...each('X31K', { coupler: 'gf', couplerColour: '#3A3B3D', unguarded: true }),
+  // SA's coupler is flat plates, drawn as face blocks in classes/SA/spec.json.
+  ...each('SA SE', { coupler: 'none', unguarded: true }),
+  // The coupler's cover is a darker red than the body's paint.
+  ...each('LINT41', { coupler: 'scharfenberg', couplerColour: '#A5121E', under: 'diesel' }),
   ...each('172', { bogie: 'inside-frame', coupler: 'bsi', under: 'diesel' }),
   ...each('175 180 185 195 196 197', { coupler: 'scharfenberg', under: 'diesel' }),
   ...each('220 222', { bogie: 'inside-frame', coupler: 'dellner', under: 'diesel', skirts: true }),

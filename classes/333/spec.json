@@ -494,43 +494,19 @@
    "profile": [
     [
      1.5,
+     0.25
+    ],
+    [
+     0.6,
      0.2
     ],
     [
-     0.7,
-     0.13
+     0.32,
+     0.22
     ],
     [
-     0.3,
-     0.13
-    ],
-    [
-     0.02,
-     0.16
-    ],
-    [
-     0.0,
-     0.3
-    ],
-    [
-     0.0,
-     0.92
-    ],
-    [
-     0.01,
-     1.06
-    ],
-    [
-     0.04,
-     1.11
-    ],
-    [
-     0.1,
-     1.126
-    ],
-    [
-     0.25,
-     1.132
+     0.272,
+     0.35
     ],
     [
      0.272,
@@ -597,14 +573,10 @@
    "setback": [
     [
      0.3,
-     0.5
+     0.22
     ],
     [
      1.1,
-     0.5
-    ],
-    [
-     1.17,
      0.22
     ],
     [
@@ -627,14 +599,6 @@
    "squareness": [
     [
      0.2,
-     5
-    ],
-    [
-     1.1,
-     5
-    ],
-    [
-     1.25,
      3.6
     ],
     [
@@ -684,26 +648,21 @@
    "dark": [
     {
      "m": [
-      -1.24,
-      1.24
+      -1.42,
+      1.42
      ],
      "y": [
       1.74,
-      3.255
+      3.345
      ],
-     "r": [
-      0.06,
-      0.22,
-      0.22,
-      0.06
-     ]
+     "r": 0
     }
    ],
    "screens": [
     {
      "m": [
       0.045,
-      1.1
+      1.04
      ],
      "y": [
       1.82,
@@ -794,12 +753,24 @@
    "shapes": [
     {
      "m": [
-      -1.36,
-      1.36
+      -1.42,
+      1.42
      ],
      "y": [
-      3.255,
-      3.28
+      3.37,
+      3.9
+     ],
+     "r": 0,
+     "color": "#141826"
+    },
+    {
+     "m": [
+      -1.42,
+      1.42
+     ],
+     "y": [
+      3.345,
+      3.37
      ],
      "r": 0,
      "color": "#F08A34"
@@ -854,7 +825,111 @@
      "y": 3.46,
      "r": 0.06
     }
-   ]
+   ],
+   "lines": [
+    {
+     "pts": [
+      [
+       0.6,
+       1.74
+      ],
+      [
+       0.6,
+       1.36
+      ]
+     ],
+     "mirror": true
+    },
+    {
+     "pts": [
+      [
+       1.3,
+       1.74
+      ],
+      [
+       1.3,
+       1.36
+      ]
+     ],
+     "mirror": true
+    },
+    {
+     "pts": [
+      [
+       -1.42,
+       1.36
+      ],
+      [
+       1.42,
+       1.36
+      ]
+     ]
+    }
+   ],
+   "valance": {
+    "plan": [
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0.95
+     ],
+     [
+      0.02,
+      1.1
+     ],
+     [
+      0.08,
+      1.19
+     ],
+     [
+      0.18,
+      1.225
+     ],
+     [
+      0.3,
+      1.235
+     ],
+     [
+      0.45,
+      1.235
+     ]
+    ],
+    "lo": 0.2,
+    "lip": 1.12,
+    "hi": 1.135,
+    "tuck": 0.03,
+    "color": "#F3B70F",
+    "outline": [
+     [
+      0,
+      0.2
+     ],
+     [
+      1.3,
+      0.2
+     ],
+     [
+      1.3,
+      1.2
+     ],
+     [
+      0.74,
+      1.2
+     ],
+     [
+      0.74,
+      0.6
+     ],
+     [
+      0,
+      0.6
+     ]
+    ],
+    "radius": 0.06
+   }
   },
   "closure": {
    "kind": "panel",
@@ -1235,7 +1310,9 @@
   "form.setback.dome": "333008, 333014: the black cab is a dome, its corners rounding back more and more above the screen (0.42 behind the centre line at 2.9, 0.62 at 3.3, 0.85 at 3.6), not a box with flat sides",
   "nose.profile.lip": "333008: under the coupler's opening the bumper's foot stands forward as a flat ledge, its top at 0.36, with a small step back of 4 cm above it",
   "face.p008 (2026-12-25)": "From 333008 (p008, front) and 333014 (p014), by proportion of the glass's height, which both agree on: glass 1.82-3.2 under the orange line, a 0.03 yellow strip under the black frame, then the lamp ovals (0.62-1.22 across, 0.3 high) with the head lamp in the middle and the tail outboard; the skirt's top flat at 1.13, 0.27 ahead of the face; the opening 0.53-1.28, cut up into the face above the skirt's top. Squareness by height: the face is flat at the lamps and the dome round. The skirt's corners stand 0.5 back, as far as the face's sides above it, so it reads as a box of its own; the dome rises nearly upright to 3.6 before it turns back, as the photos show it big above the orange line.",
-  "liveries.NT.number.y (2026-12-25)": "On 333008 and 333014 the number is on the face under the near lamp's oval, above the opening's top, not on the skirt."
+  "liveries.NT.number.y (2026-12-25)": "On 333008 and 333014 the number is on the face under the near lamp's oval, above the opening's top, not on the skirt.",
+  "face.p008 dome and frame (2026-12-25)": "On 333008 the black runs out to the face's edges round the glass, the orange line is the bodyside's (3.345) going across the front, and the dome above it is dark navy. The yellow has joints either side of the middle panel (m 0.6) and near the corners, and one along its foot at 1.36.",
+  "face.valance (2026-12-25)": "The skirt is a part of its own (Face.valance), as on 333008: 1.22 either side, narrower than the car, its front 0.27 ahead of the face, its top flat at 1.12-1.135, with the opening across it (0.6 up to its top) and its foot tucked under. The shell's face comes straight down behind it."
  },
  "views": {
   "match-p008": {
