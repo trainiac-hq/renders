@@ -333,9 +333,9 @@
      "foot": 0.85,
      "top": 0.96,
      "in": 0.0,
-     "color": "#B08E3A",
+     "color": "#2C2A27",
      "doors": 0,
-     "what": "brass-coloured catch in a dark pocket, small but bright"
+     "what": "handle in a dark pocket, dark on 390141's far side (p111)"
     },
     {
      "kind": "case",
@@ -344,9 +344,9 @@
      "foot": 0.63,
      "top": 0.74,
      "in": 0.0,
-     "color": "#B08E3A",
+     "color": "#2C2A27",
      "doors": 0,
-     "what": "brass-coloured catch in a dark pocket, small but bright"
+     "what": "handle in a dark pocket, dark on 390141's far side (p111)"
     },
     {
      "kind": "case",
@@ -366,9 +366,9 @@
      "foot": 0.85,
      "top": 0.96,
      "in": 0.0,
-     "color": "#B08E3A",
+     "color": "#2C2A27",
      "doors": 0,
-     "what": "brass-coloured catch in a dark pocket, small but bright"
+     "what": "handle in a dark pocket, dark on 390141's far side (p111)"
     },
     {
      "kind": "case",
@@ -377,9 +377,9 @@
      "foot": 0.85,
      "top": 0.96,
      "in": 0.0,
-     "color": "#B08E3A",
+     "color": "#2C2A27",
      "doors": 0,
-     "what": "brass-coloured catch in a dark pocket, small but bright"
+     "what": "handle in a dark pocket, dark on 390141's far side (p111)"
     },
     {
      "kind": "case",
@@ -388,9 +388,9 @@
      "foot": 0.85,
      "top": 0.96,
      "in": 0.0,
-     "color": "#B08E3A",
+     "color": "#2C2A27",
      "doors": 0,
-     "what": "brass-coloured catch in a dark pocket, small but bright"
+     "what": "handle in a dark pocket, dark on 390141's far side (p111)"
     },
     {
      "kind": "case",
@@ -399,9 +399,9 @@
      "foot": 0.88,
      "top": 0.99,
      "in": 0.0,
-     "color": "#B08E3A",
+     "color": "#2C2A27",
      "doors": 0,
-     "what": "brass-coloured catch in a dark pocket, small but bright"
+     "what": "handle in a dark pocket, dark on 390141's far side (p111)"
     },
     {
      "kind": "case",
@@ -410,9 +410,9 @@
      "foot": 0.85,
      "top": 0.96,
      "in": 0.0,
-     "color": "#B08E3A",
+     "color": "#2C2A27",
      "doors": 0,
-     "what": "brass-coloured catch in a dark pocket, small but bright"
+     "what": "handle in a dark pocket, dark on 390141's far side (p111)"
     },
     {
      "kind": "case",
@@ -421,9 +421,9 @@
      "foot": 0.86,
      "top": 0.97,
      "in": 0.0,
-     "color": "#B08E3A",
+     "color": "#2C2A27",
      "doors": 0,
-     "what": "brass-coloured catch in a dark pocket, small but bright"
+     "what": "handle in a dark pocket, dark on 390141's far side (p111)"
     },
     {
      "kind": "case",
@@ -432,9 +432,9 @@
      "foot": 0.86,
      "top": 0.97,
      "in": 0.0,
-     "color": "#B08E3A",
+     "color": "#2C2A27",
      "doors": 0,
-     "what": "brass-coloured catch in a dark pocket, small but bright"
+     "what": "handle in a dark pocket, dark on 390141's far side (p111)"
     },
     {
      "kind": "case",
@@ -443,9 +443,9 @@
      "foot": 0.86,
      "top": 0.97,
      "in": 0.0,
-     "color": "#B08E3A",
+     "color": "#2C2A27",
      "doors": 0,
-     "what": "brass-coloured catch in a dark pocket, small but bright"
+     "what": "handle in a dark pocket, dark on 390141's far side (p111)"
     },
     {
      "kind": "case",
@@ -454,9 +454,9 @@
      "foot": 0.86,
      "top": 0.97,
      "in": 0.0,
-     "color": "#B08E3A",
+     "color": "#2C2A27",
      "doors": 0,
-     "what": "brass-coloured catch in a dark pocket, small but bright"
+     "what": "handle in a dark pocket, dark on 390141's far side (p111)"
     },
     {
      "kind": "case",
@@ -465,9 +465,9 @@
      "foot": 0.84,
      "top": 0.95,
      "in": 0.0,
-     "color": "#B08E3A",
+     "color": "#2C2A27",
      "doors": 0,
-     "what": "brass-coloured catch in a dark pocket, small but bright"
+     "what": "handle in a dark pocket, dark on 390141's far side (p111)"
     },
     {
      "kind": "case",
@@ -476,9 +476,9 @@
      "foot": 0.84,
      "top": 0.95,
      "in": 0.0,
-     "color": "#B08E3A",
+     "color": "#2C2A27",
      "doors": 0,
-     "what": "brass-coloured catch in a dark pocket, small but bright"
+     "what": "handle in a dark pocket, dark on 390141's far side (p111)"
     },
     {
      "kind": "panel",
@@ -818,52 +818,52 @@
     {
      "poly": [
       [
-       2.12,
-       2.32
+       2.25,
+       2.3
       ],
       [
-       2.06,
-       2.44
-      ],
-      [
-       2.12,
-       2.58
+       2.22,
+       2.36
       ],
       [
        2.27,
-       2.73
+       2.48
       ],
       [
-       2.5,
-       2.84
-      ],
-      [
-       2.72,
-       2.9
-      ],
-      [
-       2.86,
-       2.88
-      ],
-      [
-       2.88,
-       2.75
-      ],
-      [
-       2.79,
-       2.45
-      ],
-      [
-       2.68,
-       2.26
+       2.36,
+       2.6
       ],
       [
        2.55,
-       2.215
+       2.74
       ],
       [
-       2.34,
-       2.215
+       2.72,
+       2.87
+      ],
+      [
+       2.84,
+       2.935
+      ],
+      [
+       2.88,
+       2.82
+      ],
+      [
+       2.8,
+       2.62
+      ],
+      [
+       2.66,
+       2.44
+      ],
+      [
+       2.52,
+       2.29
+      ],
+      [
+       2.36,
+       2.265
       ]
      ]
     }
@@ -876,23 +876,23 @@
    "setback": [
     [
      0.5,
-     1.0
+     1.65
     ],
     [
      1.0,
-     1.25
+     1.9
     ],
     [
      1.6,
-     1.4
+     1.96
     ],
     [
      2.2,
-     1.45
+     2.03
     ],
     [
      2.8,
-     1.15
+     1.61
     ],
     [
      3.1,
@@ -903,85 +903,101 @@
      0.0
     ]
    ],
-   "squareness": 2.0,
+   "squareness": 1.2,
    "glazing": "bonded",
    "front": {
     "depth": 0,
     "panel": [
      [
-      0.19,
-      0.56,
+      0.205,
+      0.535,
       1
      ],
      [
-      0.155,
+      0.19,
+      0.62
+     ],
+     [
+      0.183,
       0.8
      ],
      [
-      0.134,
+      0.18,
       1.0
      ],
      [
-      0.117,
+      0.179,
       1.195
      ],
      [
-      0.106,
+      0.18,
       1.406
      ],
      [
-      0.0955,
+      0.18,
       1.65
      ],
      [
-      0.0865,
+      0.178,
       1.865
      ],
      [
-      0.079,
-      2.12
+      0.17,
+      2.02
      ],
      [
-      0.0758,
-      2.21,
+      0.163,
+      2.15
+     ],
+     [
+      0.16,
+      2.25,
       1
      ],
      [
-      0.9242,
-      2.21,
+      0.84,
+      2.25,
       1
      ],
      [
-      0.921,
-      2.12
+      0.837,
+      2.15
      ],
      [
-      0.9135,
+      0.83,
+      2.02
+     ],
+     [
+      0.822,
       1.865
      ],
      [
-      0.9045,
+      0.82,
       1.65
      ],
      [
-      0.894,
+      0.82,
       1.406
      ],
      [
-      0.883,
+      0.821,
       1.195
      ],
      [
-      0.866,
+      0.82,
       1.0
      ],
      [
-      0.845,
+      0.817,
       0.8
      ],
      [
       0.81,
-      0.56,
+      0.62
+     ],
+     [
+      0.795,
+      0.535,
       1
      ]
     ],
@@ -989,173 +1005,215 @@
      [
       [
        0.5,
-       1.525
+       1.49
       ],
       [
-       0.6,
-       1.545
+       0.5665,
+       1.51
       ],
       [
-       0.687,
-       1.62
+       0.64,
+       1.575
+      ],
+      [
+       0.709,
+       1.675
       ],
       [
        0.762,
-       1.73
+       1.815
       ],
       [
-       0.833,
-       1.87
+       0.803,
+       2.055
       ],
       [
-       0.885,
-       2.013
+       0.827,
+       2.195
       ],
       [
-       0.908,
-       2.11
-      ],
-      [
-       0.922,
-       2.22
-      ],
-      [
-       0.928,
+       0.835,
        2.45
       ],
       [
-       0.925,
+       0.832,
        2.7
       ],
       [
-       0.89,
+       0.8,
        2.88
       ],
       [
-       0.76,
-       2.99
+       0.7,
+       2.985
       ],
       [
        0.5,
-       3.06
+       3.025
       ],
       [
-       0.24,
-       2.99
+       0.3,
+       2.985
       ],
       [
-       0.11,
+       0.2,
        2.88
       ],
       [
-       0.075,
+       0.168,
        2.7
       ],
       [
-       0.072,
+       0.165,
        2.45
       ],
       [
-       0.078,
-       2.22
+       0.173,
+       2.195
       ],
       [
-       0.092,
-       2.11
-      ],
-      [
-       0.115,
-       2.013
-      ],
-      [
-       0.167,
-       1.87
+       0.197,
+       2.055
       ],
       [
        0.238,
-       1.73
+       1.815
       ],
       [
-       0.313,
-       1.62
+       0.291,
+       1.675
       ],
       [
-       0.4,
-       1.545
+       0.36,
+       1.575
+      ],
+      [
+       0.4335,
+       1.51
       ]
      ],
      [
       [
-       0.43,
+       0.532,
        0.6
       ],
       [
-       0.47,
+       0.55,
        0.6
       ],
       [
-       0.47,
-       0.72
+       0.55,
+       0.715
       ],
       [
-       0.43,
-       0.72
+       0.532,
+       0.715
       ]
      ],
      [
       [
-       0.253,
-       1.485
+       0.322,
+       1.4
       ],
       [
-       0.277,
-       1.485
+       0.338,
+       1.4
       ],
       [
-       0.277,
-       1.56
+       0.338,
+       1.47
       ],
       [
-       0.253,
-       1.56
+       0.322,
+       1.47
+      ]
+     ],
+     [
+      [
+       0.557,
+       0.728
+      ],
+      [
+       0.5549,
+       0.739
+      ],
+      [
+       0.549,
+       0.7471
+      ],
+      [
+       0.541,
+       0.75
+      ],
+      [
+       0.533,
+       0.7471
+      ],
+      [
+       0.5271,
+       0.739
+      ],
+      [
+       0.525,
+       0.728
+      ],
+      [
+       0.5271,
+       0.717
+      ],
+      [
+       0.533,
+       0.7089
+      ],
+      [
+       0.541,
+       0.706
+      ],
+      [
+       0.549,
+       0.7089
+      ],
+      [
+       0.5549,
+       0.717
       ]
      ]
     ],
     "grilles": [
      [
       [
-       0.247,
-       1.952
+       0.718,
+       1.97
       ],
       [
-       0.335,
-       1.91
+       0.664,
+       1.935
       ],
       [
-       0.335,
-       1.76
+       0.661,
+       1.755
       ],
       [
-       0.262,
-       1.807
+       0.725,
+       1.83
       ]
      ],
      [
       [
-       0.753,
-       1.952
+       0.282,
+       1.97
       ],
       [
-       0.665,
-       1.91
+       0.336,
+       1.935
       ],
       [
-       0.665,
-       1.76
+       0.339,
+       1.755
       ],
       [
-       0.738,
-       1.807
+       0.275,
+       1.83
       ]
      ]
     ],
@@ -1163,83 +1221,83 @@
      [
       [
        0.5,
-       2.955
+       2.915
       ],
       [
        0.4,
-       2.943
+       2.905
       ],
       [
        0.28,
-       2.9
-      ],
-      [
-       0.21,
        2.865
       ],
       [
-       0.188,
-       2.82
+       0.225,
+       2.83
       ],
       [
-       0.186,
+       0.21,
+       2.78
+      ],
+      [
+       0.208,
        2.6
       ],
       [
-       0.192,
+       0.213,
        2.35
       ],
       [
-       0.198,
+       0.218,
        2.25
       ],
       [
-       0.215,
+       0.235,
        2.2
       ],
       [
-       0.26,
+       0.28,
        2.185
       ],
       [
        0.5,
-       2.175
-      ],
-      [
-       0.74,
-       2.185
-      ],
-      [
-       0.785,
-       2.2
-      ],
-      [
-       0.802,
-       2.25
-      ],
-      [
-       0.808,
-       2.35
-      ],
-      [
-       0.814,
-       2.6
-      ],
-      [
-       0.812,
-       2.82
-      ],
-      [
-       0.79,
-       2.865
+       2.178
       ],
       [
        0.72,
-       2.9
+       2.185
+      ],
+      [
+       0.765,
+       2.2
+      ],
+      [
+       0.782,
+       2.25
+      ],
+      [
+       0.787,
+       2.35
+      ],
+      [
+       0.792,
+       2.6
+      ],
+      [
+       0.79,
+       2.78
+      ],
+      [
+       0.775,
+       2.83
+      ],
+      [
+       0.72,
+       2.865
       ],
       [
        0.6,
-       2.943
+       2.905
       ]
      ]
     ],
@@ -1253,32 +1311,40 @@
       2.82
      ],
      [
-      0.12,
-      2.83
+      0.13,
+      2.84
      ],
      [
-      0.2,
-      2.9
+      0.19,
+      2.93
      ],
      [
-      0.32,
-      3.01
+      0.25,
+      2.98
+     ],
+     [
+      0.35,
+      3.005
      ],
      [
       0.5,
-      3.06
+      3.02
      ],
      [
-      0.68,
-      3.01
+      0.65,
+      3.005
      ],
      [
-      0.8,
-      2.9
+      0.75,
+      2.98
      ],
      [
-      0.88,
-      2.83
+      0.81,
+      2.93
+     ],
+     [
+      0.87,
+      2.84
      ],
      [
       0.94,
@@ -1292,124 +1358,149 @@
     "lights": [
      [
       [
-       0.028,
-       1.65
-      ],
-      [
-       0.028,
-       1.8
-      ],
-      [
-       0.04,
-       1.865
-      ],
-      [
-       0.064,
-       1.872
-      ],
-      [
-       0.114,
-       1.824
-      ],
-      [
-       0.166,
-       1.72
-      ],
-      [
-       0.2245,
-       1.567
-      ],
-      [
-       0.2427,
-       1.459
-      ],
-      [
-       0.21,
-       1.396
-      ],
-      [
-       0.125,
+       0.24,
        1.405
       ],
       [
-       0.052,
-       1.448
+       0.181,
+       1.435
       ],
       [
-       0.032,
-       1.53
+       0.133,
+       1.5
+      ],
+      [
+       0.109,
+       1.62
+      ],
+      [
+       0.109,
+       1.775
+      ],
+      [
+       0.127,
+       1.895
+      ],
+      [
+       0.166,
+       1.89
+      ],
+      [
+       0.2175,
+       1.755
+      ],
+      [
+       0.249,
+       1.625
+      ],
+      [
+       0.269,
+       1.435
       ]
      ],
      [
       [
-       0.972,
-       1.65
+       0.731,
+       1.435
       ],
       [
-       0.972,
-       1.8
+       0.751,
+       1.625
       ],
       [
-       0.96,
-       1.865
-      ],
-      [
-       0.936,
-       1.872
-      ],
-      [
-       0.886,
-       1.824
+       0.7825,
+       1.755
       ],
       [
        0.834,
-       1.72
+       1.89
       ],
       [
-       0.7755,
-       1.567
+       0.873,
+       1.895
       ],
       [
-       0.7573,
-       1.459
+       0.891,
+       1.775
       ],
       [
-       0.79,
-       1.396
+       0.891,
+       1.62
       ],
       [
-       0.875,
+       0.867,
+       1.5
+      ],
+      [
+       0.819,
+       1.435
+      ],
+      [
+       0.76,
        1.405
-      ],
-      [
-       0.948,
-       1.448
-      ],
-      [
-       0.968,
-       1.53
       ]
      ]
     ],
     "wipers": [
      {
       "pivot": [
-       0.258,
-       2.08
+       0.284,
+       1.995
       ],
       "tip": [
-       0.73,
-       2.36
+       0.725,
+       2.435
+      ],
+      "blade": [
+       [
+        0.46,
+        2.275
+       ],
+       [
+        0.725,
+        2.435
+       ]
+      ],
+      "pantograph": true,
+      "washer": 0.69,
+      "hose": [
+       [
+        0.298,
+        1.93
+       ],
+       [
+        0.305,
+        1.8
+       ],
+       [
+        0.32,
+        1.655
+       ]
       ]
      },
      {
       "pivot": [
-       0.735,
-       2.09
+       0.7,
+       2.08
       ],
       "tip": [
-       0.795,
-       2.6
+       0.77,
+       2.72
+      ],
+      "pantograph": true,
+      "hose": [
+       [
+        0.688,
+        1.99
+       ],
+       [
+        0.668,
+        1.86
+       ],
+       [
+        0.661,
+        1.75
+       ]
       ]
      }
     ],
@@ -1428,12 +1519,12 @@
        ],
        [
         0.98,
-        0.6,
+        0.535,
         1
        ],
        [
         0.02,
-        0.6,
+        0.535,
         1
        ]
       ],
@@ -1530,163 +1621,344 @@
         1
        ]
       ],
-      "color": "#56575B"
+      "color": "#23324A"
      },
      {
       "pts": [
        [
-        0.172,
-        2.85,
+        0.24,
+        2.889,
         1
        ],
        [
-        0.21,
-        2.88
-       ],
-       [
         0.3,
-        2.94
+        2.911
        ],
        [
         0.4,
-        2.977
+        2.943
        ],
        [
         0.5,
-        2.99
+        2.953
        ],
        [
         0.6,
-        2.977
+        2.943
        ],
        [
         0.7,
-        2.94
+        2.911
        ],
        [
-        0.79,
-        2.88
-       ],
-       [
-        0.828,
-        2.85,
+        0.76,
+        2.889,
         1
        ],
        [
-        0.78,
-        2.872
+        0.76,
+        2.873,
+        1
        ],
        [
         0.7,
-        2.916
+        2.895
        ],
        [
         0.6,
-        2.953
+        2.927
        ],
        [
         0.5,
-        2.966
+        2.937
        ],
        [
         0.4,
-        2.953
+        2.927
        ],
        [
         0.3,
-        2.916
+        2.895
        ],
        [
-        0.22,
-        2.872
+        0.24,
+        2.873,
+        1
        ]
       ],
-      "color": "#F2C200"
+      "color": "#F4CB2A",
+      "over": true
+     },
+     {
+      "pts": [
+       [
+        0.524,
+        0.733
+       ],
+       [
+        0.53,
+        0.739
+       ],
+       [
+        0.565,
+        0.708
+       ],
+       [
+        0.559,
+        0.702
+       ]
+      ],
+      "color": "#5E6064"
+     },
+     {
+      "pts": [
+       [
+        0.613,
+        1.27,
+        1
+       ],
+       [
+        0.627,
+        1.27,
+        1
+       ],
+       [
+        0.627,
+        1.31,
+        1
+       ],
+       [
+        0.613,
+        1.31,
+        1
+       ]
+      ],
+      "color": "#C9A400"
+     },
+     {
+      "pts": [
+       [
+        0.488,
+        1.2449999999999999,
+        1
+       ],
+       [
+        0.502,
+        1.2449999999999999,
+        1
+       ],
+       [
+        0.502,
+        1.285,
+        1
+       ],
+       [
+        0.488,
+        1.285,
+        1
+       ]
+      ],
+      "color": "#C9A400"
+     },
+     {
+      "pts": [
+       [
+        0.743,
+        0.645,
+        1
+       ],
+       [
+        0.757,
+        0.645,
+        1
+       ],
+       [
+        0.757,
+        0.685,
+        1
+       ],
+       [
+        0.743,
+        0.685,
+        1
+       ]
+      ],
+      "color": "#C9A400"
+     },
+     {
+      "pts": [
+       [
+        0.328,
+        0.645,
+        1
+       ],
+       [
+        0.342,
+        0.645,
+        1
+       ],
+       [
+        0.342,
+        0.685,
+        1
+       ],
+       [
+        0.328,
+        0.685,
+        1
+       ]
+      ],
+      "color": "#C9A400"
+     },
+     {
+      "pts": [
+       [
+        0.45,
+        1.635,
+        1
+       ],
+       [
+        0.625,
+        1.635,
+        1
+       ],
+       [
+        0.625,
+        1.79,
+        1
+       ],
+       [
+        0.45,
+        1.79,
+        1
+       ]
+      ],
+      "color": "#4A4D55",
+      "over": true,
+      "radius": 0.08
      }
     ],
     "lines": [
      [
       [
-       0.195,
-       1.398
+       0.225,
+       1.4
       ],
       [
-       0.195,
+       0.224,
        1.2
       ],
       [
-       0.194,
+       0.222,
        0.9
       ],
       [
-       0.194,
-       0.7
-      ],
-      [
-       0.2,
-       0.63
-      ],
-      [
        0.222,
-       0.605
+       0.72
+      ],
+      [
+       0.228,
+       0.645
+      ],
+      [
+       0.25,
+       0.608
       ],
       [
        0.5,
        0.6
       ],
       [
+       0.75,
+       0.608
+      ],
+      [
+       0.772,
+       0.645
+      ],
+      [
        0.778,
-       0.605
+       0.72
       ],
       [
-       0.8,
-       0.63
-      ],
-      [
-       0.806,
-       0.7
-      ],
-      [
-       0.806,
+       0.778,
        0.9
       ],
       [
-       0.805,
+       0.776,
        1.2
       ],
       [
-       0.805,
-       1.398
+       0.775,
+       1.4
       ]
      ],
      [
       [
-       0.234,
-       1.421
+       0.236,
+       1.402
       ],
       [
-       0.26,
-       1.41
+       0.3,
+       1.39
       ],
       [
-       0.35,
-       1.393
+       0.345,
+       1.38
+      ],
+      [
+       0.421,
+       1.35
       ],
       [
        0.5,
-       1.375
+       1.34
       ],
       [
-       0.65,
-       1.393
+       0.579,
+       1.35
       ],
       [
-       0.74,
-       1.41
+       0.655,
+       1.38
       ],
       [
-       0.766,
-       1.421
+       0.7,
+       1.39
+      ],
+      [
+       0.764,
+       1.402
+      ]
+     ],
+     [
+      [
+       0.2,
+       2.06
+      ],
+      [
+       0.306,
+       2.015
+      ],
+      [
+       0.419,
+       1.96
+      ],
+      [
+       0.5,
+       1.935
+      ],
+      [
+       0.581,
+       1.96
+      ],
+      [
+       0.694,
+       2.015
+      ],
+      [
+       0.8,
+       2.06
       ]
      ]
     ],
@@ -1695,40 +1967,143 @@
       {
        "kind": "head",
        "at": [
-        0.138,
-        1.581
+        0.19,
+        1.605
        ],
-       "r": 0.1
+       "r": 0.095
       },
       {
-       "kind": "tail",
+       "kind": "marker",
        "at": [
-        0.072,
-        1.69
+        0.138,
+        1.66
        ],
-       "r": 0.055
+       "r": 0.045
       }
      ],
      [
       {
        "kind": "head",
        "at": [
-        0.862,
-        1.581
+        0.81,
+        1.605
        ],
-       "r": 0.1
+       "r": 0.095
       },
       {
-       "kind": "tail",
+       "kind": "marker",
        "at": [
-        0.928,
-        1.69
+        0.862,
+        1.66
        ],
-       "r": 0.055
+       "r": 0.045
       }
      ]
     ],
-    "lampBack": "#9EA3AB"
+    "lampBack": "#3E434D",
+    "screws": [
+     {
+      "at": [
+       0.5,
+       1.525
+      ],
+      "r": 0.011
+     },
+     {
+      "at": [
+       0.435,
+       1.545
+      ],
+      "r": 0.011
+     },
+     {
+      "at": [
+       0.565,
+       1.545
+      ],
+      "r": 0.011
+     },
+     {
+      "at": [
+       0.365,
+       1.61
+      ],
+      "r": 0.011
+     },
+     {
+      "at": [
+       0.635,
+       1.61
+      ],
+      "r": 0.011
+     },
+     {
+      "at": [
+       0.302,
+       1.71
+      ],
+      "r": 0.011
+     },
+     {
+      "at": [
+       0.698,
+       1.71
+      ],
+      "r": 0.011
+     },
+     {
+      "at": [
+       0.252,
+       1.845
+      ],
+      "r": 0.011
+     },
+     {
+      "at": [
+       0.748,
+       1.845
+      ],
+      "r": 0.011
+     },
+     {
+      "at": [
+       0.215,
+       2.04
+      ],
+      "r": 0.011
+     },
+     {
+      "at": [
+       0.785,
+       2.04
+      ],
+      "r": 0.011
+     },
+     {
+      "at": [
+       0.195,
+       2.2
+      ],
+      "r": 0.011
+     },
+     {
+      "at": [
+       0.805,
+       2.2
+      ],
+      "r": 0.011
+     }
+    ],
+    "grilleHoles": {
+     "pitch": 0.035,
+     "bars": "#1E1F23"
+    },
+    "tailLens": "clear",
+    "headLens": "clear",
+    "clearScreens": 1,
+    "cabLining": "#2E333B",
+    "lampStyle": "glazed",
+    "lampRim": "black"
    },
    "side": {
     "bars": [
@@ -1744,7 +2119,11 @@
      ]
     ]
    },
-   "antenna": 2.95
+   "antenna": {
+    "at": 2.2,
+    "r": 0.14,
+    "lamp": true
+   }
   },
   "closure": {
    "kind": "bellows",
@@ -1758,14 +2137,14 @@
  },
  "liveries": {
   "VT": {
-   "body": "#2A4F65",
+   "body": "#183549",
    "dark": "#2E3041",
    "white": "#E6E8E8",
    "orange": "#DD4A30",
    "dome": "#56575B",
    "roof": "#616367",
    "ribbon": "#3A3D42",
-   "yellow": "#F2C200",
+   "yellow": "#F4CB2A",
    "line": "#E0562B",
    "lineY": [
     3.01,
@@ -1944,13 +2323,13 @@
      "color": "#E6E8E8"
     },
     {
-     "logo": "VT-side",
+     "logo": "VT-front",
      "on": "front",
      "at": [
-      0.5,
-      1.795
+      0.54,
+      1.75
      ],
-     "height": 0.21,
+     "height": 0.22,
      "color": "#DADCDE"
     },
     {
@@ -1992,8 +2371,8 @@
     {
      "text": "390 156",
      "at": [
-      2.57,
-      1.375
+      2.82,
+      1.42
      ],
      "height": 0.105,
      "color": "#E9EBEB"
@@ -2001,7 +2380,7 @@
     {
      "text": "Pride and Prosperity",
      "at": [
-      3.1,
+      3.2,
       1.755
      ],
      "height": 0.1,
@@ -2010,8 +2389,8 @@
     {
      "text": "a FirstGroup and Trenitalia FS Group company",
      "at": [
-      3.0,
-      1.49
+      3.26,
+      1.525
      ],
      "height": 0.06,
      "color": "#E94B27"
@@ -2025,8 +2404,102 @@
   "liveries.VT": "390156 fitted: dark from (9.1, 3.06) to (12.4, 1.05) and back to (18.58, 3.06), (19.45, 1.85), (17.79, 1.05); a teal triangle above, orange at the foot (17.79-19.27 m), white to the car's end; teal doors; AVANTI WEST COAST 5.65-7.23 m with the triangle to 2.8 m. Teal #2A4F65, dark #2E3041 against its white.",
   "cab.hung": "390156, left, solved on six windows, two doors and four wheels (390-156-Avanti-Pendolino-unit.jpg). Sure to 0.1 m along, 0.03 m up",
   "cab.roof": "390006 at Mill Meece, right, nearly square on (60 px a metre); 390156 (), left, solved. Sure to 0.5 m along, 0.03 m up",
-  "form.front.lines": "The coupler cover's seams stop at the lamp pods' lower edge, as on 390 001 at Euston (night 24 Dec 2026): before, its top seam ran 2 to 3 cm into each pod, and its sides 7 mm into them."
+  "form.front.lines": "The coupler cover's seams stop at the lamp pods' lower edge, as on 390 001 at Euston (night 24 Dec 2026): before, its top seam ran 2 to 3 cm into each pod, and its sides 7 mm into them.",
+  "form.setback (2026-12-25)": "Solved from 390141 (refs, p111) through its matched camera: the nose's outline on the far side, read at nine heights from 1.25 to 2.05 m on the photo, against the model's. With the old setback (1.0 m at 0.5 m up to 1.45 m at 2.2 m) and squareness 2 the model's nose stood about 85 px (some 25 cm) outside the photo's at every height: the front was too wide and too blunt. Setbacks of 1.65, 1.9, 1.96 and 2.03 m at 0.5, 1.0, 1.6 and 2.2 m, with squareness 1.2, bring it within 11 px (rms). The camera is held by the bodyside and the dome's marker lamp on the centre line, so the outline isn't used to place it.",
+  "liveries.VT.numbers (2026-12-25)": "390141 (p111), back-projected onto the bodyside through the matched camera: the red 'a FirstGroup and Trenitalia FS Group company' line runs from 2.61 to 3.92 m at 1.52 m up, so its middle is 3.26 m (was 3.0). The unit number sits under its front end, its middle at 2.82 m and 1.42 m up (was 2.57 m, 1.375 m). The name moves back 0.1 m with them, clear of the deeper nose.",
+  "form.front (2026-12-25)": "Every part of the face back-projected from 390141 (refs, p111) onto the nose through the matched camera, read on the far half (towards the camera) and mirrored: the black mask's lower edge (1.49 m in the middle, 0.83 of the width out at 2.2 m), the lamp pods (teardrops from 1.405 to 1.895 m, 0.73 to 0.89 of the width, nearer the middle than before), the headlamp's middle (0.81, 1.605 m) and the lamp cluster outboard of it (0.86, 1.66 m), the grilles, the glass (2.18 to 2.915 m, out to 0.79), the yellow line along the top of the glass (2.85 m at its ends, 2.94 m in the middle, 2.5 cm deep), the orange line (3.02 m in the middle), the coupler cover's seams (sides at 0.775, top 1.34 m in the middle, foot 0.60 m), the latch slot (0.52 to 0.57, 0.60 to 0.745 m, on the far side) and its handle, the keyhole (0.33, 1.40 to 1.47 m) and four fasteners, the yellow down to 0.535 m with the black skirt under it, and the second wiper (pivot 0.70, 2.08 m; tip 0.77, 2.72 m). The nose top above the orange line is dark blue, not grey (390008, refs, head on, shows it too), and the pods' insides are smoked dark grey.",
+  "form.antenna (2026-12-25)": "The marker lamp on the dome: 390141 (p111) back-projected through the matched camera puts its middle on the centre line 2.2 m back from the nose tip, 3.145 m up (was 2.95 m); 390008 head on shows it's a lamp, a white cluster.",
+  "liveries.VT.body (2026-12-25)": "390141 in sun (p111): the lit bodyside is #234572 in the photo, a dark blue, where our #2A4F65 rendered greener (#153F59) in the same light. The yellow reads #DBBB2C against our render's #BA9502, so it's lighter too.",
+  "cab.hung catches (2026-12-25)": "390141 in sun (p111) shows the far side's skirt: its catches are dark handles in dark pockets, and only one, near the first door, is brass. Kept brass at 9.1 m, the rest dark (#2C2A27).",
+  "form.front.wipers (2026-12-25)": "390141 (p111) back-projected: the first wiper turns on a pivot under the glass at 0.284 of the width, 1.995 m up, and its blade lies from about 0.45, 2.25 m to 0.725, 2.435 m, rising across the screen; the second turns at 0.70, 2.08 m and lies up the screen's side to 0.77, 2.72 m.",
+  "form.front.panel (2026-12-25)": "The yellow's outer edge, back-projected from 390141 (p111): it runs up at 0.80 to 0.82 of the width from the foot (0.535 m) to the lamp pod, and past the pod's top up the mask's edge to a point at 0.84 and 2.25 m. Before it reached 0.92 of the width, so yellow showed outside the pods where the photo is blue.",
+  "nose.glazing (2026-12-25)": "The cab side window, back-projected onto the nose from 390141 (p111): a leaning teardrop from 2.22 to 2.88 m back and 2.265 to 2.935 m up, its top at the rear. Before it reached 2.06 m forward and was fuller at its foot.",
+  "liveries.VT.branding front (2026-12-25)": "The mark on the nose, back-projected from 390141 (p111): the wordmark with its triangle spans 0.53 m across, from 0.375 m on the far side to 0.155 m on the near, and 1.64 to 1.86 m up, so its middle is 0.11 m to the far side of the centre line (0.54 of the width) at 1.75 m. Its triangle is as tall as the two lines of words and raised by about half of that, at their right (VT-front). Before, the side's mark was used, whose big triangle left the words a third of their size.",
+  "form.front details (2026-12-25, later)": "390141 (p111) close up: the words on the nose are on a slightly paler grey plate (0.44 to 0.65 of the width, 1.62 to 1.815 m up), painted over the mask; screw heads run a few centimetres inside the mask's lower edge about 0.2 m apart; the grilles are black plates with round holes about 35 mm apart; the headlamp is a clear lens over its reflector and the lamp beside it a clear cover over LEDs, with no red showing unlit; each wiper has two rods side by side, and the first carries a washer box about two thirds of the way along its blade; the dome's marker lamp is about 0.23 m across with a pale lens in a black rim (390008 shows it lit white).",
+  "liveries.VT.body (2026-12-25, later)": "#183549, a dark petrol teal, between two readings scaled to the yellow nose: 390141 in sun (p111, rendered in its light) about #102440, and 390047 under an even overcast sky at Glasgow Central #204158 on the cab side. #0D2131, p111's reading alone, made the body as dark as the livery's darker panel (#2E3041) in the hero view, so the two no longer read apart. Before, #284770 rendered far too bright.",
+  "form.front headLens and grilles (2026-12-25, later)": "390001 at Euston, close: the headlamp is clear glass over a bright faceted reflector; the grilles are black plates with round holes in staggered rows (390047 too), not slots.",
+  "form.front cabLining (2026-12-25)": "390141 and 390047: through the windscreen the cab is dark, its walls and ceiling dark grey, not the 345's pale lining.",
+  "form.front lampStyle (2026-12-25)": "390141 (p111) and 390001 close: each lamp pod is a clear glossy cover over a dark recess, in a thin black bezel with screws, the headlamp and marker seen through it.",
+  "form.front yellow line (2026-12-25)": "390141 (p111): a thin yellow line runs just above the windscreen's black frame, from corner to corner, under the orange line. It's painted over the mask, and named by colour: the face's paints have no 'yellow', so the name fell back to the body's blue.",
+  "form.front grilles, seam, hoses, slot (2026-12-25)": "Back-projected from 390141 (p111, close): the far grille's corners are at (0.718, 1.97), (0.664, 1.935), (0.661, 1.755) and (0.725, 1.83), a leaning parallelogram, mirrored for the near one (that side is seen too obliquely to read). A panel seam crosses the mask under the glass, 1.935 m up in the middle and 2.06 m at the mask's edges. Each wiper has a washer hose from its boss down over the face: the far one to the grille's inner bottom corner, the near one to 1.655 m. The coupler cover's slot is a keyhole, narrow at the bottom and wider at its top (the 8 December card and 390047).",
+  "form.front cantrailLine and yellow line (2026-12-25, later)": "390141 (p111), zoomed: the orange line comes off the bodyside under the cab window's top, rises steeply where it reaches the mask, and runs high over the windscreen, about 7 cm above the glass in the middle, so it never comes down across the mask's sides. The thin yellow line follows the glass's top about 15 mm above it, from one top corner of the glass to the other."
  },
- "views": {},
+ "views": {
+  "match-p111": {
+   "matrix": [
+    [
+     -0.22277935723951242,
+     -0.02789513315986543,
+     -0.9744697119633546,
+     -17.569420276720127
+    ],
+    [
+     -0.970936610069559,
+     -0.08334187150353456,
+     0.22435737491984037,
+     6.647452734337121
+    ],
+    [
+     -0.08747260836732275,
+     0.9961305105257453,
+     -0.008517557462983478,
+     2.6843301147915564
+    ],
+    [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "lens": 70.0,
+   "shift": [
+    0.0,
+    0.0
+   ],
+   "size": [
+    1600,
+    1067
+   ]
+  },
+  "match-p111-flat": {
+   "matrix": [
+    [
+     -0.22277935723951242,
+     -0.02789513315986543,
+     -0.9744697119633546,
+     -17.569420276720127
+    ],
+    [
+     -0.970936610069559,
+     -0.08334187150353456,
+     0.22435737491984037,
+     6.647452734337121
+    ],
+    [
+     -0.08747260836732275,
+     0.9961305105257453,
+     -0.008517557462983478,
+     2.6843301147915564
+    ],
+    [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "lens": 70.0,
+   "shift": [
+    0.0,
+    0.0
+   ],
+   "size": [
+    1600,
+    1067
+   ],
+   "flat": true
+  }
+ },
  "pairs": []
 }

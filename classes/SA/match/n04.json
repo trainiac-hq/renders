@@ -1,0 +1,109 @@
+{
+ "ref": "n04",
+ "focalPx": "exif",
+ "side": "far",
+ "points": {
+  "door0-front-top": [
+   1702,
+   954
+  ],
+  "door0-front-bottom": [
+   1698,
+   1277
+  ],
+  "door0-rear-top": [
+   1638,
+   964
+  ],
+  "door0-rear-bottom": [
+   1636,
+   1274
+  ],
+  "door1-front-top": [
+   1342,
+   1010
+  ],
+  "door1-front-bottom": [
+   1350,
+   1263
+  ],
+  "door1-rear-top": [
+   1254,
+   1021
+  ],
+  "door1-rear-bottom": [
+   1261,
+   1250
+  ],
+  "lamp1-head": [
+   1917,
+   1193
+  ],
+  "logo": [
+   2031,
+   1172
+  ],
+  "number": [
+   2049,
+   1261
+  ],
+  "toplamp": [
+   1932,
+   892
+  ],
+  "screen0-top-near": [
+   2085,
+   945
+  ],
+  "screen0-top-far": [
+   1845,
+   947
+  ],
+  "opening-near": [
+   2131,
+   1263
+  ],
+  "opening-far": [
+   1966,
+   1284
+  ],
+  "lamp1-tail": [
+   1943,
+   1187
+  ]
+ },
+ "holdout": [
+  "door0-rear-top",
+  "door1-front-bottom",
+  "lamp1-head",
+  "number"
+ ],
+ "readings": {
+  "door0": "the rounded corners of the cab door's seam",
+  "door1": "the corners of the pale passenger door",
+  "lamp": "the centre of each lamp's lens; the near lamp is lost in a reflection, so it isn't used",
+  "face": "the logo, number, third headlamp, screen corners and coupler opening, placed where the joint fit of five photographs put them (SOURCES.md)"
+ },
+ "modelFace": {
+  "logo": [
+   0,
+   1.8
+  ],
+  "number": [
+   0,
+   1.26
+  ],
+  "toplamp": [
+   0,
+   3.73
+  ],
+  "opening-near": [
+   -0.7,
+   1.17
+  ],
+  "opening-far": [
+   0.7,
+   1.17
+  ]
+ }
+}

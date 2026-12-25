@@ -1,0 +1,181 @@
+{
+ "photo": "p111",
+ "size": [
+  3840,
+  2560
+ ],
+ "fit": [
+  "door0-front-top",
+  "door0-front-bottom",
+  "door0-rear-top",
+  "door1-front-top",
+  "door1-front-bottom",
+  "w1-top-front",
+  "w1-top-rear"
+ ],
+ "holdout": [
+  "door0-rear-bottom",
+  "w1-bottom-rear",
+  "lamp0-head",
+  "lamp1-head"
+ ],
+ "rmsFit": 9.57,
+ "outliers": [],
+ "centreLineOff": [
+  4.6
+ ],
+ "focalPx": 7466.7,
+ "principal": [
+  1920.0,
+  1280.0
+ ],
+ "k1": 0.0,
+ "fitErrors": {
+  "door0-front-top": {
+   "px": 4.39,
+   "cm": 1.54,
+   "projected": [
+    1804.0,
+    1275.8
+   ]
+  },
+  "door0-front-bottom": {
+   "px": 7.04,
+   "cm": 2.47,
+   "projected": [
+    1793.0,
+    1803.0
+   ]
+  },
+  "door0-rear-top": {
+   "px": 7.94,
+   "cm": 2.9,
+   "projected": [
+    1742.1,
+    1284.3
+   ]
+  },
+  "door1-front-top": {
+   "px": 10.69,
+   "cm": 5.85,
+   "projected": [
+    1234.0,
+    1353.9
+   ]
+  },
+  "door1-front-bottom": {
+   "px": 12.14,
+   "cm": 6.64,
+   "projected": [
+    1226.1,
+    1692.0
+   ]
+  },
+  "w1-top-front": {
+   "px": 1.66,
+   "cm": 0.62,
+   "projected": [
+    1680.5,
+    1419.6
+   ]
+  },
+  "w1-top-rear": {
+   "px": 15.65,
+   "cm": 6.14,
+   "projected": [
+    1616.1,
+    1422.8
+   ]
+  }
+ },
+ "heldOut": {
+  "door0-rear-bottom": {
+   "px": 13.93,
+   "cm": 5.08,
+   "projected": [
+    1731.4,
+    1791.0
+   ]
+  },
+  "w1-bottom-rear": {
+   "px": 6.44,
+   "cm": 2.52,
+   "projected": [
+    1607.8,
+    1570.1
+   ]
+  },
+  "lamp0-head": {
+   "px": 60.52,
+   "cm": 15.9,
+   "projected": [
+    3163.4,
+    1647.0
+   ]
+  },
+  "lamp1-head": {
+   "px": 2.97,
+   "cm": 0.76,
+   "projected": [
+    2550.2,
+    1709.0
+   ]
+  }
+ },
+ "conditioning": {
+  "flatness": 0.0049,
+  "offPlane": 3,
+  "faceSigmaCm": {
+   "lamp0-head": 9.19,
+   "lamp0-tail": 9.31,
+   "lamp1-head": 5.48,
+   "lamp1-tail": 5.05,
+   "nose-tip": 8.53
+  },
+  "faceScored": false
+ },
+ "notScored": [
+  "lamp0-head",
+  "lamp1-head"
+ ],
+ "worstHeldOutCm": 5.08,
+ "ok": true,
+ "camera": {
+  "matrix": [
+   [
+    -0.22277935723951242,
+    -0.02789513315986543,
+    -0.9744697119633546,
+    -17.569420276720127
+   ],
+   [
+    -0.970936610069559,
+    -0.08334187150353456,
+    0.22435737491984037,
+    6.647452734337121
+   ],
+   [
+    -0.08747260836732275,
+    0.9961305105257453,
+    -0.008517557462983478,
+    2.6843301147915564
+   ],
+   [
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ]
+  ],
+  "lens": 70.0,
+  "shift": [
+   0.0,
+   0.0
+  ],
+  "size": [
+   1600,
+   1067
+  ],
+  "k1": 0.0
+ }
+}

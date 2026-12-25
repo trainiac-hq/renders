@@ -494,82 +494,70 @@
    "profile": [
     [
      1.5,
+     0.25
+    ],
+    [
+     0.6,
      0.2
     ],
     [
-     0.7,
-     0.13
+     0.32,
+     0.22
     ],
     [
-     0.24,
-     0.14
+     0.272,
+     0.35
     ],
     [
-     0.13,
-     0.36
+     0.272,
+     1.16
     ],
     [
-     0.03,
-     0.55
-    ],
-    [
-     0.0,
-     0.72
-    ],
-    [
-     0.06,
-     0.86
-    ],
-    [
-     0.24,
-     0.95
-    ],
-    [
-     0.275,
-     1.1
-    ],
-    [
-     0.26,
-     1.35
-    ],
-    [
-     0.24,
-     1.6
-    ],
-    [
-     0.24,
-     1.8
+     0.272,
+     1.45
     ],
     [
      0.27,
-     2.05
+     1.7
     ],
     [
-     0.33,
-     2.35
+     0.285,
+     1.85
     ],
     [
-     0.41,
+     0.32,
+     2.1
+    ],
+    [
+     0.37,
+     2.4
+    ],
+    [
+     0.44,
      2.75
     ],
     [
      0.53,
-     3.05
+     3.02
     ],
     [
-     0.66,
-     3.35
+     0.6,
+     3.25
     ],
     [
-     0.8,
-     3.53
+     0.69,
+     3.45
     ],
     [
-     1.02,
-     3.65
+     0.81,
+     3.6
     ],
     [
-     1.36,
+     0.98,
+     3.68
+    ],
+    [
+     1.2,
      3.7,
      1
     ]
@@ -585,11 +573,7 @@
    "setback": [
     [
      0.3,
-     0.28
-    ],
-    [
-     0.9,
-     0.35
+     0.22
     ],
     [
      1.1,
@@ -600,11 +584,44 @@
      0.3
     ],
     [
+     2.9,
+     0.42
+    ],
+    [
      3.3,
-     0.35
+     0.62
+    ],
+    [
+     3.6,
+     0.85
     ]
    ],
-   "squareness": 4,
+   "squareness": [
+    [
+     0.2,
+     3.6
+    ],
+    [
+     1.6,
+     4
+    ],
+    [
+     2.4,
+     4
+    ],
+    [
+     3.0,
+     3.2
+    ],
+    [
+     3.4,
+     2.4
+    ],
+    [
+     3.7,
+     2
+    ]
+   ],
    "glazing": "bonded",
    "chin": {
     "to": 1.34,
@@ -623,7 +640,7 @@
      ],
      "y": [
       0.1,
-      1.72
+      1.74
      ],
      "r": 0
     }
@@ -631,30 +648,25 @@
    "dark": [
     {
      "m": [
-      -1.24,
-      1.24
+      -1.42,
+      1.42
      ],
      "y": [
-      1.82,
-      3.26
+      1.74,
+      3.28
      ],
-     "r": [
-      0.06,
-      0.22,
-      0.22,
-      0.06
-     ]
+     "r": 0
     }
    ],
    "screens": [
     {
      "m": [
       0.045,
-      1.1
+      1.04
      ],
      "y": [
-      1.92,
-      3.1
+      1.82,
+      3.2
      ],
      "r": [
       0.05,
@@ -669,36 +681,52 @@
     {
      "pts": [
       [
-       0.52,
-       1.42
+       1.245,
+       1.555
       ],
       [
-       0.66,
-       1.54
+       1.205,
+       1.622
+      ],
+      [
+       1.097,
+       1.672
       ],
       [
        0.95,
-       1.57
+       1.69
       ],
       [
-       1.12,
-       1.5
+       0.802,
+       1.672
       ],
       [
-       1.16,
-       1.38
+       0.695,
+       1.622
       ],
       [
-       1.08,
-       1.28
+       0.655,
+       1.555
       ],
       [
-       0.85,
-       1.24
+       0.695,
+       1.488
       ],
       [
-       0.62,
-       1.29
+       0.802,
+       1.438
+      ],
+      [
+       0.95,
+       1.42
+      ],
+      [
+       1.097,
+       1.438
+      ],
+      [
+       1.205,
+       1.487
       ]
      ],
      "mirror": true
@@ -708,15 +736,15 @@
     "units": [
      {
       "kind": "head",
-      "m": 0.74,
-      "y": 1.4,
+      "m": 0.91,
+      "y": 1.565,
       "r": 0.085
      },
      {
       "kind": "tail",
-      "m": 0.97,
-      "y": 1.4,
-      "r": 0.075
+      "m": 1.13,
+      "y": 1.58,
+      "r": 0.06
      }
     ],
     "order": "head inboard"
@@ -725,12 +753,24 @@
    "shapes": [
     {
      "m": [
-      -1.36,
-      1.36
+      -1.42,
+      1.42
      ],
      "y": [
-      3.345,
-      3.37
+      3.305,
+      3.9
+     ],
+     "r": 0,
+     "color": "#141826"
+    },
+    {
+     "m": [
+      -1.42,
+      1.42
+     ],
+     "y": [
+      3.28,
+      3.305
      ],
      "r": 0,
      "color": "#F08A34"
@@ -739,35 +779,164 @@
    "wipers": [
     {
      "pivot": [
-      0.35,
-      1.86
+      0.44,
+      1.77
      ],
      "tip": [
-      0.12,
-      2.75
+      0.19,
+      2.36
      ],
+     "blade": [
+      [
+       0.2,
+       1.92
+      ],
+      [
+       0.06,
+       2.72
+      ]
+     ],
+     "pantograph": true,
      "mirror": true
     }
    ],
    "recesses": [
     {
-     "m": [
-      -0.62,
-      0.62
+     "pts": [
+      [
+       -0.71,
+       1.25
+      ],
+      [
+       0.71,
+       1.25
+      ],
+      [
+       0.62,
+       0.47
+      ],
+      [
+       -0.62,
+       0.47
+      ]
      ],
-     "y": [
-      0.45,
-      1.15
-     ],
-     "r": [
-      0.1,
-      0.14,
-      0.14,
-      0.1
-     ],
+     "r": 0.15,
      "depth": 0.35
     }
-   ]
+   ],
+   "roofLamps": [
+    {
+     "m": 0,
+     "y": 3.46,
+     "r": 0.06
+    }
+   ],
+   "lines": [
+    {
+     "pts": [
+      [
+       0.6,
+       1.74
+      ],
+      [
+       0.6,
+       1.36
+      ]
+     ],
+     "mirror": true
+    },
+    {
+     "pts": [
+      [
+       1.3,
+       1.74
+      ],
+      [
+       1.3,
+       1.36
+      ]
+     ],
+     "mirror": true
+    },
+    {
+     "pts": [
+      [
+       -1.42,
+       1.36
+      ],
+      [
+       1.42,
+       1.36
+      ]
+     ]
+    }
+   ],
+   "valance": {
+    "plan": [
+     [
+      0.08,
+      0
+     ],
+     [
+      0.08,
+      1.0
+     ],
+     [
+      0.1,
+      1.12
+     ],
+     [
+      0.15,
+      1.21
+     ],
+     [
+      0.23,
+      1.28
+     ],
+     [
+      0.36,
+      1.33
+     ],
+     [
+      0.55,
+      1.355
+     ]
+    ],
+    "lo": 0.2,
+    "lip": 1.12,
+    "hi": 1.135,
+    "tuck": 0.05,
+    "color": "#F3B70F",
+    "outline": [
+     [
+      -0.2,
+      0.2
+     ],
+     [
+      1.45,
+      0.2
+     ],
+     [
+      1.45,
+      1.3
+     ],
+     [
+      0.715,
+      1.3
+     ],
+     [
+      0.62,
+      0.47
+     ],
+     [
+      -0.2,
+      0.47
+     ]
+    ],
+    "radius": 0.15
+   },
+   "lampStyle": "glazed",
+   "tailLens": "clear"
   },
   "closure": {
    "kind": "panel",
@@ -1079,8 +1248,8 @@
    ],
    "number": {
     "text": "333014",
-    "m": -1.0,
-    "y": 1.12,
+    "m": -1.02,
+    "y": 1.31,
     "height": 0.11,
     "color": "#1A1A1A",
     "weight": "bold"
@@ -1142,8 +1311,96 @@
   "cab.hung": "333014-Leeds-December-14th-2024.jpg. Sure to 0.1 m along, 0.03 m up (doors, rail)",
   "cab.roof": "333014 at Leeds. Sure to 0.3 m along, 0.02 m up",
   "liveries.NT.number.weight (2026-12-25)": "333008 and 333014 (refs): the figures are a heavy plain sans in black.",
-  "liveries.NT.number.m (2026-12-25)": "333008 (refs): the figures' middle sits under the right pod's outer half, 0.22 m outboard of its middle (m -1.0); rendered at -0.85 they sat under its inner half (night3/333-number-before-after.png)."
+  "liveries.NT.number.m (2026-12-25)": "333008 (refs): the figures' middle sits under the right pod's outer half, 0.22 m outboard of its middle (m -1.0); rendered at -0.85 they sat under its inner half (night3/333-number-before-after.png).",
+  "form.setback.bumper": "333008 near head-on: the yellow bumper's blocks have square corners all the way up to its top, and the face above rounds off a little more going up. The corners had stood 0.35 back at 0.9 but 0.22 at 1.1, which pinched the bumper in under the lamps and left a dent with a crease in it (helper 3's audit); now 0.22 from the foot to 1.1, then easing back",
+  "face.333008": "333008 near head-on, measured at 240 px a metre on a 1.3x enlargement, from the lamps' middles (1.4 m): the yellow comes up to 1.69 with a crisp line, the glass's black gasket on it; the clear glass from 1.76 to 3.05; the coupler's opening m ±0.72, 0.42 to 1.12, its corners rounded; the wipers two pantograph arms each, from pivots at m ±0.44 just above the yellow to the blade's carrier at m 0.19, 2.3, the blades from m 0.2, 1.86 up to m 0.06, 2.66; a round marker lamp on the dome's middle above the orange line, about 0.12 across",
+  "form.setback.dome": "333008, 333014: the black cab is a dome, its corners rounding back more and more above the screen (0.42 behind the centre line at 2.9, 0.62 at 3.3, 0.85 at 3.6), not a box with flat sides",
+  "nose.profile.lip": "333008: under the coupler's opening the bumper's foot stands forward as a flat ledge, its top at 0.36, with a small step back of 4 cm above it",
+  "face.p008 (2026-12-25)": "From 333008 (p008, front) and 333014 (p014), by proportion of the glass's height, which both agree on: glass 1.82-3.2 under the orange line, a 0.03 yellow strip under the black frame, then the lamp ovals (0.62-1.22 across, 0.3 high) with the head lamp in the middle and the tail outboard; the skirt's top flat at 1.13, 0.27 ahead of the face; the opening 0.53-1.28, cut up into the face above the skirt's top. Squareness by height: the face is flat at the lamps and the dome round. The skirt's corners stand 0.5 back, as far as the face's sides above it, so it reads as a box of its own; the dome rises nearly upright to 3.6 before it turns back, as the photos show it big above the orange line.",
+  "liveries.NT.number.y (2026-12-25)": "On 333008 and 333014 the number is on the face under the near lamp's oval, above the opening's top, not on the skirt.",
+  "face.p008 dome and frame (2026-12-25)": "On 333008 the black runs out to the face's edges round the glass, the orange line is the bodyside's (3.345) going across the front, and the dome above it is dark navy. The yellow has joints either side of the middle panel (m 0.6) and near the corners, and one along its foot at 1.36. The orange line across the front sits at 3.28-3.305: on 333008 it's 12 px under where 3.345 put it, cast back along the solved camera to 3.29 at the centre.",
+  "face.valance (2026-12-25)": "The skirt is a part of its own (Face.valance), as on 333008: one tub, its front 0.19 ahead of the face, its top flat at 1.12-1.135, its corners flat to 1.0 either side, then rounding back to the car's sides, with the opening across it (0.6 up, its sides straight) and its foot tucked under. The shell's face comes straight down behind it.",
+  "face.lamps (2026-12-25)": "333008's ovals are clear glass over a black recess: a bright LED headlamp and a small clear LED tail lamp behind it.",
+  "face.p008 edges (2026-12-25)": "From the edge match on 333008 (scripts/accuracy/edgematch.py), each pixel cast back onto the shell along the solved camera: the lamp ovals run 0.655-1.245 across and 1.42-1.69 up, the head lamp at 0.91, the tail at 1.13; the far side stood in too far beside the glass, so the face is squarer there (4 up to 2.4, 3.2 at 3.0).",
+  "face.opening (2026-12-25)": "The opening, from the edge match on 333008 cast back along the solved camera: 0.7 either side, from 0.42 (big rounded corners at its foot) up to 1.29, so the band of skirt under it is only 0.2 deep.",
+  "face.recess.p008 (2026-12-25)": "The coupler's opening narrows downwards: on 333008, cast back along the solved camera onto the skirt's front, its rounded corners' 45-degree points are 1.37 apart at 1.17-1.24 and 1.15 apart at 0.51-0.52; with r 0.15 that's sides 0.71 out at the top (1.25) and 0.62 out at the foot (0.47)."
  },
- "views": {},
+ "views": {
+  "match-p008": {
+   "matrix": [
+    [
+     0.13982924378845646,
+     0.07189657171315852,
+     -0.9875619806156184,
+     -4.672473128585505
+    ],
+    [
+     -0.9849224286066827,
+     -0.09250063393014993,
+     -0.14618974775966656,
+     -2.01868196743833
+    ],
+    [
+     -0.10186065093579043,
+     0.9931135462264197,
+     0.05787825232781285,
+     1.9971012814487925
+    ],
+    [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "lens": 27.541491778434125,
+   "shift": [
+    0.0,
+    0.0
+   ],
+   "size": [
+    1280,
+    854
+   ]
+  },
+  "match-p008-flat": {
+   "matrix": [
+    [
+     0.13982924378845646,
+     0.07189657171315852,
+     -0.9875619806156184,
+     -4.672473128585505
+    ],
+    [
+     -0.9849224286066827,
+     -0.09250063393014993,
+     -0.14618974775966656,
+     -2.01868196743833
+    ],
+    [
+     -0.10186065093579043,
+     0.9931135462264197,
+     0.05787825232781285,
+     1.9971012814487925
+    ],
+    [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "lens": 27.541491778434125,
+   "shift": [
+    0.0,
+    0.0
+   ],
+   "size": [
+    1280,
+    854
+   ],
+   "flat": true
+  }
+ },
  "pairs": []
 }

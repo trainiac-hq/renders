@@ -118,7 +118,8 @@
     {
      "kind": "pantograph",
      "x": 12.9,
-     "head": 5.5
+     "raised": 2.11,
+     "tram": true
     }
    ],
    "parts": [

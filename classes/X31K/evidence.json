@@ -1,0 +1,46 @@
+{
+ "class": "X31K",
+ "subject": "Öresundståg X31K in its grey, after the 2018 refurbishment",
+ "refs": {
+  "varberg": {
+   "file": "refs/20260412-X31K-4330-Varbergs-station.jpg",
+   "commons": "https://commons.wikimedia.org/wiki/File:20260412_X31K_4330_Varbergs_station.jpg",
+   "licence": "CC BY-SA 4.0",
+   "kind": "photo",
+   "date": "2026-04-12",
+   "unit": "X31K 4330",
+   "view": "near head-on, overcast",
+   "author": "Ragdoll4467"
+  },
+  "side22": {
+   "file": "refs/Sk-netrafiken-X31K-22-at-sterport-Station.jpg",
+   "commons": "https://commons.wikimedia.org/wiki/File:Skånetrafiken_X31K_22_at_Østerport_Station.jpg",
+   "licence": "CC BY-SA 4.0",
+   "kind": "photo",
+   "date": "2026-03-24",
+   "unit": "X31K 4322",
+   "view": "oblique side, whole driving car",
+   "author": "Leif Jørgensen"
+  },
+  "cab22": {
+   "file": "refs/Sk-netrafiken-X31K-22-at-stre-Anl-g-01.jpg",
+   "commons": "https://commons.wikimedia.org/wiki/File:Skånetrafiken_X31K_22_at_Østre_Anlæg_01.jpg",
+   "licence": "CC BY-SA 4.0",
+   "kind": "photo",
+   "date": "2026-03-24",
+   "unit": "X31K 4522",
+   "view": "three-quarter from above",
+   "author": "Leif Jørgensen"
+  },
+  "cab73": {
+   "file": "refs/Sk-netrafiken-X31K-73-at-Hotel-sterport.jpg",
+   "commons": "https://commons.wikimedia.org/wiki/File:Skånetrafiken_X31K_73_at_Hotel_Østerport.jpg",
+   "licence": "CC BY-SA 4.0",
+   "kind": "photo",
+   "date": "2026-03-24",
+   "unit": "X31K 4373",
+   "view": "three-quarter of the cab end",
+   "author": "Leif Jørgensen"
+  }
+ }
+}

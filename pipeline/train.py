@@ -21,6 +21,7 @@ import time
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "blender"))
 
 import bpy  # noqa: E402
+from mathutils import Matrix, Vector  # noqa: E402
 
 import body  # noqa: E402
 import branding  # noqa: E402
@@ -29,7 +30,7 @@ import parts  # noqa: E402
 import studio  # noqa: E402
 import json  # noqa: E402
 
-from common import OUT, REPORT, SAMPLES, VIEWS  # noqa: E402
+from common import OUT, REPORT, SAMPLES, SCENE, VIEWS  # noqa: E402
 from materials import Palette  # noqa: E402
 
 scene = bpy.context.scene
@@ -60,7 +61,7 @@ scene.render.image_settings.color_depth = "8"
 scene.view_settings.view_transform = os.environ.get("TRAIN_VIEW", "Khronos PBR Neutral")
 scene.view_settings.look = "None"
 # Under the one sky a white side already comes out as its paint's albedo (studio.LIGHT), so it needs no push.
-scene.view_settings.exposure = float(os.environ.get("TRAIN_EXPOSURE", "0" if os.environ.get("TRAIN_LIGHT", "sky") != "studio" else "0.15"))
+scene.view_settings.exposure = float(os.environ.get("TRAIN_EXPOSURE", "0" if os.environ.get("TRAIN_LIGHT", "sun") != "studio" else "0.15"))
 
 # Each stage announced, for render-all's progress line and <train>.log.
 T0 = time.time()
@@ -68,6 +69,30 @@ T0 = time.time()
 
 def stage(name):
     print(f"train: {name} ({time.time() - T0:.0f} s in)", flush=True)
+
+
+def narrow_cars(objects, bogie_objects):
+    """Squeezes a car that's narrower than the rest in across (model/types.ts Car.width), all but its running gear.
+    It's done after the car is built, so the checks before it see it at its full width."""
+    # So that each object's place is known, however lately it was made.
+    bpy.context.view_layer.update()
+    for car in SCENE["cars"]:
+        if car["squeeze"] == 1:
+            continue
+        for obj in objects:
+            if obj.type != "MESH" or obj in bogie_objects:
+                continue
+            middle = sum((obj.matrix_world @ Vector(c)).x for c in obj.bound_box) / 8
+            if car["x0"] <= middle <= car["x0"] + car["length"]:
+                obj.matrix_world = Matrix.Scale(car["squeeze"], 4, (0, 1, 0)) @ obj.matrix_world
+    bpy.context.view_layer.update()
+
+
+def write_report():
+    """Writes what the checks have found, and stops the render if one failed."""
+    json.dump(REPORT, open(f"{OUT}-validate.json", "w"), indent=1)
+    if os.environ.get("TRAIN_STRICT", "1") == "1" and not all(r["ok"] for r in REPORT):
+        raise SystemExit("validation failed: see " + f"{OUT}-validate.json")
 
 
 stage("building the model")
@@ -78,11 +103,16 @@ before = set(bpy.data.objects)
 body.coupler(palette)
 body.buffers(palette)
 body.plough(palette)
-low = [o for o in bpy.data.objects if o not in before] + gear.build(palette) + parts.build(palette)
+low = [o for o in bpy.data.objects if o not in before]
+before = set(bpy.data.objects)
+low += gear.build(palette)
+bogie_objects = set(bpy.data.objects) - before
+low += parts.build(palette)
+narrow_cars(list(bpy.data.objects), bogie_objects)
 studio.ground()
 
 
-def standing(obj):
+def still_exists(obj):
     """Whether something is still there: what's put on after it may have been made one with it."""
     try:
         return obj.name != ""
@@ -91,7 +121,7 @@ def standing(obj):
 
 
 # Skirts stand out at the body's side, in its light.
-studio.lights([o for o in filter(standing, low) if not o.name.startswith("skirt") or o.name.startswith("skirt floor")])
+studio.lights([o for o in filter(still_exists, low) if not o.name.startswith("skirt") or o.name.startswith("skirt floor")])
 # Geometry checks first; the gap check renders an ID pass of the cab end.
 stage("checking for gaps")
 if not os.environ.get("TRAIN_QUICK"):
@@ -100,13 +130,18 @@ if not os.environ.get("TRAIN_QUICK"):
 stage("laying on logos")
 before = set(bpy.data.objects)
 branding.build()
-studio.light_up([o for o in bpy.data.objects if o not in before])
-json.dump(REPORT, open(f"{OUT}-validate.json", "w"), indent=1)
-if os.environ.get("TRAIN_STRICT", "1") == "1" and not all(r["ok"] for r in REPORT):
-    raise SystemExit("validation failed: see " + f"{OUT}-validate.json")
+laid = [o for o in bpy.data.objects if o not in before]
+narrow_cars(laid, set())
+studio.light_up(laid)
+write_report()
+surroundings = []
 for view in VIEWS:
     stage(f"rendering {view}")
+    for obj in surroundings:
+        bpy.data.objects.remove(obj, do_unlink=True)
     cam = studio.camera(view)
+    surroundings = studio.around(view)
+    studio.place_bank(cam, view)
     w, h = scene.render.resolution_x, scene.render.resolution_y
     path = f"{OUT}-{view}.png"
     lamps = studio.glows(cam, body.HEADS)
@@ -126,9 +161,7 @@ for view in VIEWS:
     if os.environ.get("TRAIN_MASK"):
         # Where the train is, without its shadow, for scoring against a photo.
         studio.train_mask(f"{OUT}-{view}-train.png")
-    if view in ("hero", "plate") and not os.environ.get("TRAIN_QUICK"):
-        # What the app shows: its shadow must not be cut off by the frame.
+    if view in ("hero", "plate") and studio.SCALE == 1 and not os.environ.get("TRAIN_QUICK"):
+        # What the app shows: its shadow must not be cut off by the frame. The limits are in the app's pixels.
         studio.shadow_edge_check(view, path, studio.train_mask(f"{OUT}-{view}-train.png"))
-json.dump(REPORT, open(f"{OUT}-validate.json", "w"), indent=1)
-if os.environ.get("TRAIN_STRICT", "1") == "1" and not all(r["ok"] for r in REPORT):
-    raise SystemExit("validation failed: see " + f"{OUT}-validate.json")
+write_report()

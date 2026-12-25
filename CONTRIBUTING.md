@@ -188,7 +188,7 @@ These came with them, and any class can use them (`model/types.ts` has each):
 
 `model/gear.ts` holds the types that look different from a platform
 (bogies: `generic`, on outside frames, and `inside-frame`; couplers:
-`generic`, `dellner`, `scharfenberg`, `bsi`, `tightlock`; what hangs under
+`generic`, `dellner`, `scharfenberg`, `bsi`, `tightlock`, `gf`; what hangs under
 the floor, third-rail shoes, skirts) and one table, `GEAR`, of which class
 runs on which:
 

@@ -180,11 +180,11 @@ export type Decals = {
 };
 
 /** The order things are laid in, the lowest first. Regions meant to meet share the upper one's edge, the lower running on under it, so no sliver of body colour can show between them. */
-const ORDER = { panel: 0, /** Painted areas over the panel: a valance along the bottom. */ shape: 1, dark: 2, grille: 3, stripe: 4, frame: 5, glass: 6, bar: 7 } as const;
+const ORDER = { panel: 0, /** Painted areas over the panel: a valance along the bottom. */ shape: 1, dark: 2, /** Painted areas over the mask (Face.shapes `over`): a plate behind a mark. */ over: 2.5, grille: 3, stripe: 4, frame: 5, glass: 6, bar: 7 } as const;
 /** How far apart the surface is measured: closely upwards, for where it's nearly level. */
 const [DS, DY] = [0.02, 0.004];
-/** How wide a panel joint is. */
-const JOINT = 0.008;
+/** How wide a panel joint is: a hairline, as on the real thing (345042). */
+const JOINT = 0.004;
 /** How wide the lip is that stands out round a glazed lamp (blender/body.py). */
 const LIP = 0.015;
 
@@ -276,7 +276,7 @@ export function decals(art: ClassArt, form: Form, paints: Livery): Decals | null
     if (panelOutline) addFill(panelOutline, ORDER.panel, 'panel');
     if (form.side?.panel) for (const p of bothSides(livery(form.side.panel, a.fromSide, 'flank panel'))) addFill(p, ORDER.panel, 'panel');
   }
-  for (const area of front.shapes ?? []) addFill(livery(area.pts, a.fromFront, 'painted area'), ORDER.shape, `paint:${colourOf(paints, area.color)}`);
+  for (const area of front.shapes ?? []) addFill(livery(area.pts, a.fromFront, 'painted area'), area.over ? ORDER.over : ORDER.shape, `paint:${colourOf(paints, area.color)}`);
   const darks = (front.dark ?? []).map((d) => livery(d, a.fromFront, 'nose dark'));
   for (const d of darks) addFill(d, ORDER.dark, 'dark');
   const flankDarks = (form.side?.dark ?? []).flatMap((d) => bothSides(livery(d, a.fromSide, 'flank dark')));
@@ -290,7 +290,8 @@ export function decals(art: ClassArt, form: Form, paints: Livery): Decals | null
     if (!parent) throw new Error('grille: not inside any dark panel');
     contain(frame, parent, MARGIN.grille, 'grille');
     addBand(frame, grille, ORDER.grille, 'black');
-    addFill(grille, ORDER.grille, 'grille');
+    const holes = front.grilleHoles;
+    addFill(grille, ORDER.grille, holes ? `grille:${holes.pitch}:${colourOf(paints, holes.bars)}` : 'grille');
   }
   for (const line of form.side?.lines ?? []) {
     for (const l of bothSides(check(densify(fillet(curvePolyline(line, 16).map(a.fromSide), RADIUS.door), 0.006), 'flank joint'))) joints.push({ line: l, closed: true });
@@ -334,13 +335,15 @@ export function decals(art: ClassArt, form: Form, paints: Livery): Decals | null
       if (!ok) throw new Error('cantrail line: does not meet the bodyside line cleanly');
     }
   }
-  for (const screen of front.screens) {
+  for (const [k, screen] of front.screens.entries()) {
     const glass = fitting(screen, a.fromFront, RADIUS.window, 'windscreen');
     // A screen set in a dark panel (a camera's, say) stays inside it.
     const parent = darks.find((d) => inside(d, centroid(glass)));
     if (parent) contain(glass, parent, MARGIN.window, 'screen in its panel');
     else addBand(offset(glass, 0.04), glass, ORDER.frame, 'frame');
-    addFill(glass, ORDER.glass, 'glass');
+    // One cut through the nose and glazed (body.py) is a hole in the skin.
+    if (k < (front.clearScreens ?? 0)) holes.push(glass);
+    else addFill(glass, ORDER.glass, 'glass');
   }
   for (const pane of art.nose.glazing ?? []) {
     for (const glass of bothSides(fitting(pane, a.fromSide, RADIUS.window, 'cab window'))) {
