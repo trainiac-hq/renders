@@ -824,6 +824,21 @@ def run_off(cam, data, pts, w, h):
     data.shift_y += (y - middle) / w
 
 
+def around(view):
+    """What stood round the train in a matched photo, as a view gives it (`around`: boxes [x0, x1, y0, y1, z0, z1] in a
+    colour): a platform, its canopy, the wall behind. The photo shows them, so they aren't drawn in the render, but they're
+    there for the train to mirror and be shaded by, in the same light as it. Returns them, to be taken away after."""
+    made = []
+    for k, part in enumerate(VIEW.get(view, {}).get("around") or []):
+        x0, x1, y0, y1, z0, z1 = part["box"]
+        m, g = new_material(f"around{k}")
+        output(g, principled(g, **{"Base Color": srgb(part["color"]), "Roughness": part.get("roughness", 0.85)}).outputs[0])
+        obj = box(f"around{k}", x0, x1, y0, y1, z0, z1, m, bevel=0.0)
+        obj.visible_camera = False
+        made.append(obj)
+    return made
+
+
 def camera(view):
     if view == "elevation":
         return elevation_camera()
