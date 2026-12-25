@@ -238,6 +238,12 @@ class Under:
                 inner = max(half - 0.07, skin + 0.003)
                 for side in (-1, 1):
                     self.put(box("post" if x1 - x0 < 0.16 else f"hung {kind}", x0, x1, side * inner, side * max(half, inner + 0.008), z0, z1, lid if kind == "panel" else main, bevel=0))
+                    if kind == "rail" and x1 - x0 > 0.3:
+                        # A bracket from each end back to the skin, which falls away under it there: the rail's ends stood off it.
+                        for a, b in ((x0 + 0.0013, x0 + 0.04), (x1 - 0.04, x1 - 0.0013)):
+                            here = self.b.side(a, b, z0, z1)
+                            if here and inner - here > 0.002:
+                                self.put(box("rail bracket", a, b, side * (here - 0.01), side * (inner + 0.0004), z0 + 0.0021, z1 - 0.0019, main, bevel=0))
                 return
             z1 = min(z1, DECK)
         if z1 - z0 < 0.01:
