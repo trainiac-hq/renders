@@ -134,3 +134,9 @@ London's are left off by `TFL_MARKS` in `liveries/tfl.ts`.
 | VTA-*.svg | the car numbers of VTA's light rail | Inter outlines |
 | XC-web.svg | crosscountrytrains.co.uk | Inter outlines |
 | SJ.svg | SUPERTRAM as the 399s carry it under the number and low on the middle car: block letters of our own, drawn on a grid with the photographs beside us | drawn by us |
+| DSB.svg | DSB's hexagon on the front of the S-trains | Commons "DSB company logo.svg", public domain (a trademark of DSB) |
+| DSB-S.svg | the S-tog's red hexagon in the front's sign box | drawn by us |
+| DOT.svg | "DOT", the Zealand ticket brand, beside DSB's hexagon on the sides | drawn by us |
+| DSB-pram-wheelchair.svg | the pram and wheelchair signs beside the end car's door | drawn by us |
+| DSB-sign.svg, DSB-sign-bar.svg | the S-tog's blank line box over the screen and the bar under it | drawn by us |
+| DSB-cab-lamp.svg | the lamp seen through the IC3's and IR4's screen, at its top | drawn by us |

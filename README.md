@@ -1,6 +1,6 @@
 # Trainiac renders
 
-3D renders of passenger trains in Great Britain, the San Francisco Bay Area,
+3D renders of passenger trains in Great Britain, Denmark, the San Francisco Bay Area,
 New York and Boston, each class in each operator's livery, for the
 [Trainiac](https://traini.ac) app. Every train is built procedurally from
 data — a class's dimensions, nose, windows and doors, an operator's livery —
@@ -44,6 +44,8 @@ Metal on macOS) and `cwebp` for publishing.
 ```sh
 bun install
 bun run validate                               # every class: geometry checks, no Blender
+bun run validate --only 390-VT                 # one class (each takes about 3 GB)
+bun run typecheck && bun test                  # the types, and the shell's tests
 bun scripts/render-all.ts --only 390-VT --views hero,plate,close
 bun scripts/render-all.ts                      # everything not yet rendered
 bun scripts/publish.ts                         # out/renders/*.png -> out/publish/
@@ -52,7 +54,7 @@ bun scripts/contact-sheet.ts                   # out/contact-sheet-hero.png
 
 A train's name is `<class>-<operator>` (`390-VT`), `generic-<operator>` for
 an unknown class, or `generic-none`. A British operator's code is two letters,
-and an American one's is longer (`R160-NYCT`). Views: `hero` (the cab car and the start
+and an American or Danish one's is longer (`R160-NYCT`, `SA-DSB`). Views: `hero` (the cab car and the start
 of the next, as seen from a platform), `plate` (the cab end), and for checking
 `close`, `corner`, `side`, `face`, `top`. `--threads N` (or
 `BLENDER_THREADS`) caps Blender's CPU threads; `TRAIN_SAMPLES` (default 64),
