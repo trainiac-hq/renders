@@ -373,6 +373,11 @@ Each class x operator renders the livery most units carry today; on a near tie, 
 scheme. 220 XC: maroon and silver (2026 photos: 11 units vs 7 refreshed red; red kept as
 `liveries.XC-red` in classes/220/spec.json). 221 XC: maroon and silver (none refreshed in photos).
 
+801 GR (checked 2026-12-25): 801228 carries a gold line under the red and a gold LNER crest on
+the cab side, but 801105, 801204, 801209, 801220 and 801227 (2022 to 2025) and an unnumbered one
+at Burnmouth in May 2026 have the silver line and no crest, so the silver livery stays and 801228
+is a one-off.
+
 ## America, December 2026
 
 What runs where on 6 December 2026, from Wikipedia's articles on each class and line as they were

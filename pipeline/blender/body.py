@@ -1871,11 +1871,11 @@ def number(spec, p):
     curve.align_y = "CENTER"
     curve.extrude = 0.0008
     if spec.get("weight") == "light":
-        # A light sans: Arial where the system has it, its strokes thinned.
+        # A plain sans lighter than the default face: Arial where the system has it, as drawn.
+        # Thinned as well it came out a hairline, where 450082's figures have strokes an eighth of their height.
         path = "/System/Library/Fonts/Supplemental/Arial.ttf"
         if os.path.exists(path):
             curve.font = bpy.data.fonts.load(path, check_existing=True)
-        curve.offset = -0.045 * spec["height"]
     curve.materials.append(p.named(f"paint:{spec['color']}") if spec.get("color") else p.white)
     obj = bpy.data.objects.new("number", curve)
     z, y = spec["at"]
