@@ -1301,11 +1301,11 @@
    },
    "pods": [
     {
-     "inner": 0.49,
-     "outer": 0.79,
-     "lo": 1.4,
-     "hi": 1.87,
-     "r": 0.11
+     "inner": 0.53,
+     "outer": 0.77,
+     "lo": 1.43,
+     "hi": 1.83,
+     "r": 0.12
     }
    ],
    "headlamps": "below",
@@ -1315,14 +1315,14 @@
     {
      "kind": "tail",
      "m": 0.65,
-     "y": 1.74,
-     "r": 0.095
+     "y": 1.72,
+     "r": 0.07
     },
     {
      "kind": "head",
-     "m": 0.65,
-     "y": 1.53,
-     "r": 0.108
+     "m": 0.655,
+     "y": 1.55,
+     "r": 0.095
     }
    ],
    "grilles": [
@@ -1927,7 +1927,8 @@
   "cab.hung.feet (2026-12-25)": "On 345042 (match-p042) the ballast shows under the cases between 6.4 and 12 from about 0.5 up (each case's foot cast back along the solved camera: 0.47-0.57), not from 0.25-0.36 as drawn.",
   "face.screen.foot (2026-12-25)": "345042 crop at the near windscreen's foot, cast back along match-p042: the glass's side stands at 0.81 out down to 2.13 and turns into its foot (2.04-2.05) in a tight corner, about 0.04 round; the black band beside it is only the mask's 0.1. It had a 0.12 corner from 0.79.",
   "nose.coupler (2026-12-25)": "The coupler head's plate, triangulated from both matched photos (its centre picked on 345042 and on 345010 and the two solved cameras' rays crossed, 3 cm apart): its face stands 0.2 ahead of the nose's tip, centre 0.93 up, in the middle. It had been drawn flush with the bumper at 0.84. (x is where it's said to meet the face: the head's face is 0.385 ahead of that.)",
-  "face.recesses.hi (2026-12-25)": "Both matched photos (345042, 345010) show the coupler's opening reaching up to just under the white strip, with no black band above it: cast back on 345042 its top is at 1.27 on the bumper's face, so 1.24, just under the bumper's top (1.28). It had been 1.19."
+  "face.recesses.hi (2026-12-25)": "Both matched photos (345042, 345010) show the coupler's opening reaching up to just under the white strip, with no black band above it: cast back on 345042 its top is at 1.27 on the bumper's face, so 1.24, just under the bumper's top (1.28). It had been 1.19.",
+  "face.pods (2026-12-25 crop)": "The near lamp pod's crop of 345042, cast back onto the face along match-p042: the pod is a pill hugging its two lenses, 0.53 to 0.77 out and 1.43 to 1.83 up, its ends fully round; the tail's frosted lens 0.07 round at 1.72, the head lamp's 0.095 round at 1.55, both 0.65 out. The pod had been 0.49-0.79 by 1.40-1.87, the lenses 0.095 at 1.74 and 0.108 at 1.53."
  },
  "views": {
   "match-p042": {
