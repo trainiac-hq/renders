@@ -11,19 +11,23 @@
   "screen0-bottom-near",
   "screen1-top-far",
   "screen1-top-near",
-  "axlebox0"
+  "axlebox0",
+  "door0-front-bottom",
+  "band-at-door"
  ],
  "holdout": [
   "lamp1-head"
  ],
- "rmsFit": 29.9,
+ "rmsFit": 29.95,
  "outliers": [
   "lamp1-tail",
-  "axlebox0"
+  "axlebox0",
+  "door0-front-bottom",
+  "band-at-door"
  ],
  "centreLineOff": [
-  24.3,
-  16.7
+  19.2,
+  2.9
  ],
  "focalPx": 1806.0,
  "principal": [
@@ -33,89 +37,105 @@
  "k1": 0.0,
  "fitErrors": {
   "lamp1-tail": {
-   "px": 19.31,
-   "cm": 7.67,
+   "px": 20.17,
+   "cm": 8.13,
    "projected": [
-    1593.5,
-    1041.7
+    1581.4,
+    1039.2
    ]
   },
   "lamp0-tail": {
-   "px": 38.63,
-   "cm": 16.84,
+   "px": 40.84,
+   "cm": 17.81,
    "projected": [
-    1927.3,
-    1041.9
+    1930.2,
+    1043.4
    ]
   },
   "screen0-bottom-far": {
-   "px": 14.7,
-   "cm": 6.25,
+   "px": 16.25,
+   "cm": 7.04,
    "projected": [
-    1466.3,
-    901.9
+    1464.8,
+    902.3
    ]
   },
   "screen0-bottom-near": {
-   "px": 36.88,
-   "cm": 17.48,
+   "px": 26.37,
+   "cm": 12.51,
    "projected": [
-    1864.6,
-    916.5
+    1877.1,
+    919.1
    ]
   },
   "screen1-top-far": {
-   "px": 30.19,
-   "cm": 12.71,
+   "px": 32.54,
+   "cm": 13.95,
    "projected": [
-    1466.0,
-    935.9
+    1463.0,
+    935.6
    ]
   },
   "screen1-top-near": {
-   "px": 37.29,
-   "cm": 17.58,
+   "px": 33.31,
+   "cm": 15.71,
    "projected": [
-    1881.0,
-    947.5
+    1893.0,
+    950.1
    ]
   },
   "axlebox0": {
-   "px": 22.69,
-   "cm": 12.3,
+   "px": 48.04,
+   "cm": 26.55,
    "projected": [
-    1240.3,
-    1216.6
+    1267.2,
+    1213.7
+   ]
+  },
+  "door0-front-bottom": {
+   "px": 16.02,
+   "cm": 14.89,
+   "projected": [
+    980.1,
+    1114.7
+   ]
+  },
+  "band-at-door": {
+   "px": 17.52,
+   "cm": 16.31,
+   "projected": [
+    978.3,
+    999.6
    ]
   }
  },
  "heldOut": {
   "lamp1-head": {
-   "px": 29.5,
-   "cm": 11.66,
+   "px": 24.1,
+   "cm": 9.64,
    "projected": [
-    1682.0,
-    1042.3
+    1668.9,
+    1040.2
    ]
   }
  },
  "conditioning": {
-  "flatness": 0.2645,
+  "flatness": 0.1163,
   "offPlane": 7,
   "faceSigmaCm": {
-   "lamp0-head": 7.79,
-   "lamp0-tail": 7.87,
-   "lamp1-head": 8.46,
-   "lamp1-tail": 8.42,
-   "screen0-top-near": 12.4,
-   "screen0-top-far": 9.98,
-   "screen0-bottom-near": 8.56,
-   "screen0-bottom-far": 6.98,
-   "screen1-top-near": 8.43,
-   "screen1-top-far": 7.09,
-   "screen1-bottom-near": 8.16,
-   "screen1-bottom-far": 7.75,
-   "nose-tip": 9.96
+   "lamp0-head": 7.23,
+   "lamp0-tail": 7.81,
+   "lamp1-head": 6.43,
+   "lamp1-tail": 6.91,
+   "screen0-top-near": 9.9,
+   "screen0-top-far": 8.73,
+   "screen0-bottom-near": 8.11,
+   "screen0-bottom-far": 7.0,
+   "screen1-top-near": 8.09,
+   "screen1-top-far": 7.03,
+   "screen1-bottom-near": 8.01,
+   "screen1-bottom-far": 7.2,
+   "nose-tip": 7.79
   },
   "faceScored": false
  },
@@ -127,22 +147,22 @@
  "camera": {
   "matrix": [
    [
-    -0.40845181675900155,
-    -0.022764800105355434,
-    -0.9124959601348568,
-    -5.586586283816857
+    -0.34630972983085906,
+    -0.028855255630940456,
+    -0.9376763542112758,
+    -5.953115660877108
    ],
    [
-    -0.9127630108608691,
-    0.016264759980159645,
-    0.4081655835405391,
-    4.871694630371149
+    -0.9380420536173628,
+    0.023554877330101035,
+    0.3457199349173897,
+    4.462882236671819
    ],
    [
-    0.005549719855272618,
-    0.9996085341067026,
-    -0.0274222382488554,
-    1.4433964267156958
+    0.012111014400029478,
+    0.9993060301911706,
+    -0.03522472645408749,
+    1.3701595502811286
    ],
    [
     0.0,

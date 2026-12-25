@@ -1,0 +1,132 @@
+{
+ "ref": "p023",
+ "side": "near",
+ "note": "195023 at Leeds, 13 December 2024, three-quarter front from the train's left. The cab door's and the first saloon door's corners, and the four lamps.",
+ "points": {
+  "door0-front-top": [
+   523,
+   505
+  ],
+  "door0-rear-top": [
+   553,
+   505
+  ],
+  "door1-front-top": [
+   722,
+   510.5
+  ],
+  "door1-front-bottom": [
+   727,
+   692.5
+  ],
+  "door1-rear-top": [
+   778,
+   511
+  ],
+  "door1-rear-bottom": [
+   783,
+   691
+  ],
+  "lamp0-head": [
+   414,
+   661
+  ],
+  "lamp0-tail": [
+   394,
+   665
+  ],
+  "lamp1-head": [
+   237.5,
+   657.5
+  ],
+  "lamp1-tail": [
+   250,
+   662.5
+  ],
+  "wA-top-front": [
+   588.5,
+   551
+  ],
+  "wA-bottom-front": [
+   588.5,
+   634
+  ],
+  "wA-top-rear": [
+   650,
+   551
+  ],
+  "wA-bottom-rear": [
+   650,
+   634
+  ],
+  "wB-top-front": [
+   663.5,
+   552.5
+  ],
+  "wB-bottom-front": [
+   663.5,
+   631.5
+  ],
+  "wB-top-rear": [
+   719,
+   552.5
+  ],
+  "wB-bottom-rear": [
+   719,
+   631.5
+  ]
+ },
+ "holdout": [
+  "door1-rear-bottom",
+  "wB-bottom-rear",
+  "lamp0-head",
+  "lamp1-tail"
+ ],
+ "readings": {
+  "door*": "where the door leaf's straight edges would meet, 2x zoom; its corners are rounded",
+  "lamp*": "the middle of each round lamp, 2x zoom: the head lamp is the outer one, the tail the inner red one",
+  "focalPx": "EXIF: 30 mm on the R50, whose focal plane resolution is its 6000 px original's; this copy is 1600 px wide, so the original's size is given here",
+  "w*": "where the saloon window's straight edges would meet, 2x zoom; wA and wB are the two windows between the cab door and the first saloon door",
+  "door0*": "the cab door's seams are dark blue on dark blue at this size: only its top corners, just inside the handrails, 4x zoom",
+  "door1*": "the saloon door leaf's edges, 4x zoom: the top where the blue starts under the white, the bottom above the step's light strip"
+ },
+ "focalPx": "exif",
+ "model": {
+  "wA-top-front": [
+   3.034,
+   2.785
+  ],
+  "wA-bottom-front": [
+   3.034,
+   1.9
+  ],
+  "wA-top-rear": [
+   4.634,
+   2.785
+  ],
+  "wA-bottom-rear": [
+   4.634,
+   1.9
+  ],
+  "wB-top-front": [
+   4.871,
+   2.785
+  ],
+  "wB-bottom-front": [
+   4.871,
+   1.9
+  ],
+  "wB-top-rear": [
+   6.471,
+   2.785
+  ],
+  "wB-bottom-rear": [
+   6.471,
+   1.9
+  ]
+ },
+ "exif": {
+  "width": 6000,
+  "height": 4000
+ }
+}

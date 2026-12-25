@@ -9,7 +9,8 @@ transparent background and a soft contact shadow, and beside it
 TRAIN_TRACK=track stands the train on a short length of track;
 TRAIN_SAMPLES sets the sample count; TRAIN_QUICK leaves out the checks that
 take a render of their own; TRAIN_VIEWS adds views (a class's spec.json
-`views`). The parts are in blender/; logos and wordmarks
+`views`); TRAIN_BLEND=<path> saves the built train there instead of
+rendering it. The parts are in blender/; logos and wordmarks
 (blender/branding.py) are added after the ID check, since the body
 showing between their letters is meant.
 """
@@ -135,6 +136,11 @@ narrow_cars(laid, set())
 studio.light_up(laid)
 write_report()
 surroundings = []
+if os.environ.get("TRAIN_BLEND"):
+    # The built train as a .blend of its own instead of pictures, for a scene of many (scripts/banner.ts).
+    stage("saving the model")
+    studio.save_model(os.environ["TRAIN_BLEND"])
+    VIEWS = []
 for view in VIEWS:
     stage(f"rendering {view}")
     for obj in surroundings:

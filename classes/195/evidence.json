@@ -1,0 +1,23 @@
+{
+ "class": "195",
+ "refs": {
+  "p023": {
+   "file": "refs/195023-Leeds-December-13th-2024.jpg",
+   "commons": "https://commons.wikimedia.org/wiki/File:195023,_Leeds,_December_13th_2024.jpg",
+   "licence": "CC BY-SA 4.0",
+   "kind": "photo",
+   "unit": "195023 (Northern)",
+   "date": "2024-12-13",
+   "view": "three-quarter front from the train's left, 30 mm on an APS-C Canon EOS R50 (EXIF), 48 mm equivalent"
+  },
+  "p126": {
+   "file": "refs/Class-195-Civity-DMU-Northern-195126.jpg",
+   "commons": "https://commons.wikimedia.org/wiki/File:Class_195_Civity_DMU_-_Northern_195126.jpg",
+   "licence": "CC BY-SA 4.0",
+   "kind": "photo",
+   "unit": "195126 (Northern)",
+   "view": "three-quarter front from the train's left, in sun, from above"
+  }
+ },
+ "crops": {}
+}
