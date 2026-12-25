@@ -111,6 +111,7 @@ for view in VIEWS:
         bpy.data.objects.remove(obj, do_unlink=True)
     cam = studio.camera(view)
     surroundings = studio.around(view)
+    studio.place_bank(cam, view)
     w, h = scene.render.resolution_x, scene.render.resolution_y
     path = f"{OUT}-{view}.png"
     lamps = studio.glows(cam, body.HEADS)
