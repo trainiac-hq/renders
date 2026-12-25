@@ -90,6 +90,8 @@ export type Gear = {
   skirts?: boolean;
   /** No bars hang ahead of its leading wheels to push things off the rails. */
   unguarded?: boolean;
+  /** Whether an electrical head rides under its automatic coupler, where it isn't as its type usually has. */
+  electrical?: boolean;
 };
 
 const each = (codes: string, gear: Gear): Record<string, Gear> => Object.fromEntries(codes.split(' ').map((code) => [code, gear]));
@@ -123,7 +125,9 @@ const TYPES: Record<string, Gear> = {
   ...each('375 376 377 378 387', { coupler: 'dellner', shoes: true }),
   ...each('444 450 458', { coupler: 'dellner', shoes: true }),
   ...each('331 397', { coupler: 'scharfenberg' }),
-  ...each('345 710 720 730', { bogie: 'inside-frame', coupler: 'dellner' }),
+  // The 345's photos (345041, 345042, 345049) show no electrical head under the coupler.
+  ...each('345', { bogie: 'inside-frame', coupler: 'dellner', electrical: false }),
+  ...each('710 720 730', { bogie: 'inside-frame', coupler: 'dellner' }),
   ...each('701', { bogie: 'inside-frame', coupler: 'dellner', shoes: true }),
   ...each('700', { bogie: 'inside-frame', coupler: 'dellner', shoes: true }),
   ...each('707', { bogie: 'inside-frame', coupler: 'dellner', shoes: true }),

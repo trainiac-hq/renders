@@ -60,7 +60,7 @@ scene.render.image_settings.color_depth = "8"
 scene.view_settings.view_transform = os.environ.get("TRAIN_VIEW", "Khronos PBR Neutral")
 scene.view_settings.look = "None"
 # Under the one sky a white side already comes out as its paint's albedo (studio.LIGHT), so it needs no push.
-scene.view_settings.exposure = float(os.environ.get("TRAIN_EXPOSURE", "0" if os.environ.get("TRAIN_LIGHT", "sky") == "sky" else "0.15"))
+scene.view_settings.exposure = float(os.environ.get("TRAIN_EXPOSURE", "0" if os.environ.get("TRAIN_LIGHT", "sky") != "studio" else "0.15"))
 
 # Each stage announced, for render-all's progress line and <train>.log.
 T0 = time.time()
