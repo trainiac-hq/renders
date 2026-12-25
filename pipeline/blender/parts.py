@@ -26,7 +26,7 @@ from under import wells
 
 
 def material(p, colour):
-    named = {"under": p.under, "black": p.black, "rubber": p.rubber, "metal": p.metal, "bright": p.steel_bright, "glass": p.glass, "body": p.body, "steel": p.steel, "clear": p.cover}
+    named = {"under": p.under, "black": p.black, "rubber": p.rubber, "metal": p.metal, "bright": p.steel_bright, "glass": p.glass, "pane": p.pane, "body": p.body, "steel": p.steel, "clear": p.cover}
     if colour == "lit":
         return lit()
     if colour in named:
