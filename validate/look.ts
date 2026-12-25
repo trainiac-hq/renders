@@ -23,7 +23,8 @@ export function look(path: string): Finding[] {
   const seen = { body: 0, white: 0, top: height, foot: 0 };
   const roofline: number[] = [];
   for (let x = 0; x < width; x++) {
-    let above = 0;
+    // Only the top of each column is the roofline: lower down, a shadow on the floor is as opaque, and black.
+    let topped = false;
     for (let y = 0; y < height; y++) {
       const a = alpha(x, y);
       if (a > 250) {
@@ -31,11 +32,11 @@ export function look(path: string): Finding[] {
         const [r, g, b] = [rgba[at], rgba[at + 1], rgba[at + 2]];
         seen.body++;
         if (Math.min(r, g, b) >= 253) seen.white++;
-        if (above < 40) roofline.push(luminance(r, g, b));
+        if (!topped) roofline.push(luminance(r, g, b));
+        topped = true;
         seen.top = Math.min(seen.top, y);
         seen.foot = Math.max(seen.foot, y);
       }
-      above = a;
     }
   }
   const white = seen.white / Math.max(1, seen.body);

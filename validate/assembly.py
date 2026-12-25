@@ -46,6 +46,8 @@ GUESS = (
 # How much two solids may share before they're said to clip (cubic cm): what rounding makes of two that touch.
 TOUCH = 0.3
 # How far one part may go into a car's body (m): what rounding makes of two that touch.
+# Three lines out from a place, none along an axis or near another, for whether it's inside a part.
+WAYS = [Vector(w).normalized() for w in ((0.5773, 0.5211, 0.6286), (-0.6123, 0.4471, -0.6519), (0.3069, -0.8813, -0.3594))]
 DEEP = 0.0008
 # How near a thing must be to what holds it (m). The pipeline's parts stop 0.4-0.5 mm short of each other.
 HELD = 0.004
@@ -134,8 +136,12 @@ class Thing:
         return self.shut
 
     def holds(self, p):
-        """Whether a place is inside it."""
-        n, at, way = 0, Vector(p), Vector((0.5773, 0.5211, 0.6286)).normalized()
+        """Whether a place is inside it: what most of three lines out from it say, each crossing the surface an odd
+        number of times if it is. One line alone can graze an edge and be counted twice or not at all."""
+        return sum(self._crossings(p, way) for way in WAYS) >= 2
+
+    def _crossings(self, p, way):
+        n, at = 0, Vector(p)
         for _ in range(64):
             h = self.bvh().ray_cast(at, way)
             if h[0] is None:
