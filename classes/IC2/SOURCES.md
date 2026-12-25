@@ -10,6 +10,18 @@ From Wikimedia Commons, all kept in refs/ (their licences allow it). Newest firs
 | [Nakskov 2024 1.jpg](https://commons.wikimedia.org/wiki/File:Nakskov_2024_1.jpg) | FS 1142 | 17 Jul 2024 | Smiley.toerist | CC BY-SA 4.0 |
 | [IC2 Lollandsbanen.JPG](https://commons.wikimedia.org/wiki/File:IC2_Lollandsbanen.JPG) | 1001 | 24 Jun 2011 | Kaare Dybvad | CC BY-SA 3.0 |
 
+## Kept outside the repo
+
+All rights reserved, so used only to measure, in ~/trainiac-archives/renders-night-1224/night6/ic2-ref-search/:
+
+| Page | Unit | Taken | Author | Used for |
+|------|------|-------|--------|----------|
+| [danskejernbaner.dk, LJ MF 1004](https://danskejernbaner.dk/vis.materiel.php?MATERIEL_ID=796&content=LJ-MF-1004) | FS 1104 + MF 1004 | 18 Oct 2024 | Jacob Laursen | the layout along both cars, nearly square on |
+| [jernbanen.dk, FS 1141](https://www.jernbanen.dk/pvognsolo.php?s=212&vognid=2141) | FS 1141 | 2021 | Jernbanen.dk | a check of the FS, square on |
+
+Figures from danskejernbaner.dk (types 82 and 83): 20,533 mm over buffers each, bogie centres 17,700 mm apart, 2,500 mm
+wheelbases at the ends and 2,700 mm at the shared middle bogie, 1.67 m from each end to the first axle.
+
 ## Livery
 
 Lokaltog's, under the DOT brand, as on every photo from 2024 and 2025: silver ribbed aluminium, the red behind the

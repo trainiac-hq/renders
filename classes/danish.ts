@@ -51,5 +51,5 @@ export const classLINT41: ClassArt = { ...artFromSpec(specLINT41 as unknown as D
 /** Siemens's Desiro Classic, class MQ: two diesel cars on a shared middle bogie, Arriva's in Jutland and now DSB Vores Tog's. */
 export const classMQ: ClassArt = { ...artFromSpec(specMQ as unknown as DmuSpec, 'other', 'DSB'), articulated: true, sharedWheelbase: specMQ.model.sharedWheelbase };
 
-/** The IC2: the IC3's two-car sister from Randers, each car on its own bogies, all Lokaltog's now. */
-export const classIC2: ClassArt = { ...artFromSpec(specIC2 as unknown as DmuSpec, 'other', 'LOKALTOG'), gap: 0.6 };
+/** The IC2: the IC3's two-car sister from Randers, a cab at each end and the cars on a shared middle bogie, all Lokaltog's now. */
+export const classIC2: ClassArt = { ...artFromSpec(specIC2 as unknown as DmuSpec, 'other', 'LOKALTOG'), articulated: true, sharedWheelbase: specIC2.model.sharedWheelbase };
