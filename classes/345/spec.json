@@ -1234,7 +1234,8 @@
      3.76,
      1
     ]
-   ]
+   ],
+   "couplerHeight": 0.84
   },
   "form": {
    "width": 2.772,
@@ -1333,7 +1334,7 @@
       0.08,
       0.03
      ],
-     "depth": 0.15
+     "depth": 0.42
     }
    ],
    "darkCentre": [],
@@ -1546,6 +1547,14 @@
      "hi": 1.98,
      "r": 0.025,
      "depth": 0.035
+    },
+    {
+     "inner": 0.8,
+     "outer": 0.88,
+     "lo": 0.8,
+     "hi": 0.88,
+     "r": 0.04,
+     "depth": 0.03
     }
    ],
    "blocks": [
@@ -1744,7 +1753,10 @@
   "cab.hung": "Westbourne-Park-MTR-345065-and-345038-in-the-turnback-sidings.JPG. Sure to 0.08 m along, 0.03 m up (one photograph, 30 degrees off square; what hangs in deeper may be 0.1 further back)",
   "face.shapes (2026-12-25)": "The orange line along the top of the screen frame was drawn but the black mask covered it, so only its ends showed (night3/close0/345-XR-close.png against 345041 and 345049, both with the line over the dark dome): it is now marked to lie over the mask.",
   "face.pockets": "The wiper's tray under the screen, a black box let into the face: m -0.26 to 0.26, y 1.73 to 1.98; in it the motor's black housing, m ±0.218, y 1.81 to 1.94, that the pivot comes out of (345041 square on, 223 px a metre at the lamps, 216 up between the glass's foot and top). Sure to 2 cm",
-  "face.grilleBoss": "The roundel sits on a plain disc in the grille's middle, the holes round it (345041, 345042): about 0.13 across"
+  "face.grilleBoss": "The roundel sits on a plain disc in the grille's middle, the holes round it (345041, 345042): about 0.13 across",
+  "nose.couplerHeight": "345042 close up: the coupler's head stands in the lower middle of its recess, its centre 0.44 of the way up it (0.56 to 1.19), so at 0.84; its face about level with the bumper's",
+  "face.recesses.depth": "345042: the recess goes back far enough for the coupler's bar, its draw gear at the back and a cable in a loop beside it: about 0.42 deep, not 0.15",
+  "face.pockets.sockets": "345042, 345041: a round socket either side of the coupler's recess in the bumper, about 0.08 across, its middle 0.84 out and 0.84 up"
  },
  "views": {
   "match-p042": {

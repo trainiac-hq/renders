@@ -39,6 +39,8 @@ export type Nose = {
    * the nose's foot, and a long nose has none showing.
    */
   coupler?: { x: number; y: number };
+  /** Its head's centre's height, where it stands in a recess in the face and was measured: its face is then the face's. */
+  couplerHeight?: number;
   /** Lines drawn on the nose: a gangway door, panel joints. */
   lines?: Pt[][];
 };

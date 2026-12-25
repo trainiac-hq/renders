@@ -408,7 +408,7 @@ function along(part: Part, dx: number): Part {
 
 /** The coupler, its shank short where the valance ends close behind the face and would not hide it. */
 function couplerOf(art: ClassArt, tip: Pt): SceneFile['coupler'] {
-  const at = art.nose.coupler ?? inPocket(art) ?? (art.nose.face && !art.nose.buffers ? { y: Math.max(0.55, tip[1] - 0.15), x: tip[0] } : null);
+  const at = art.nose.couplerHeight !== undefined ? inPocket(art, art.nose.couplerHeight) : art.nose.coupler ?? inPocket(art) ?? (art.nose.face && !art.nose.buffers ? { y: Math.max(0.55, tip[1] - 0.15), x: tip[0] } : null);
   const chin = art.nose.face ? art.form?.chin : undefined;
   return at && { ...at, back: chin && chin.to <= 1.25 ? 0.25 : 0.6 };
 }
@@ -420,7 +420,7 @@ function couplerOf(art: ClassArt, tip: Pt): SceneFile['coupler'] {
  * height, as on 345 042 and 700 129 in their photos. Below the pocket and well ahead
  * of the face, as it had been, it stood on nothing.
  */
-function inPocket(art: ClassArt): { x: number; y: number } | null {
+function inPocket(art: ClassArt, at?: number): { x: number; y: number } | null {
   const pocket = art.nose.face?.recesses?.[0];
   const kind = art.gear?.coupler ?? 'generic';
   if (!pocket || kind === 'none' || art.nose.buffers) return null;
@@ -428,7 +428,7 @@ function inPocket(art: ClassArt): { x: number; y: number } | null {
   const electrical = art.gear?.electrical ?? (COUPLERS[kind] as { electrical?: boolean }).electrical;
   const lo = Math.min(...pocket.outline.map((p) => p[1]));
   // The electrical head hangs 0.17 m under the coupler's head (blender/ends.py typed).
-  const y = lo + (electrical ? (face ?? 0.3) / 2 + 0.17 : (face ?? 0.3) / 2) + 0.01;
+  const y = at ?? lo + (electrical ? (face ?? 0.3) / 2 + 0.17 : (face ?? 0.3) / 2) + 0.01;
   // The front at that height, from the side profile's lower part.
   const profile = art.nose.profile;
   let front = profile[0][0];

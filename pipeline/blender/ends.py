@@ -289,6 +289,47 @@ def coupler(p):
     made = weld("coupler", parts)
     made["one side"] = kind != "generic"
     train().put(made)
+    if kind == "dellner" and standing(y) is not None:
+        pocket_gear(p, x, y)
+
+
+def pocket_gear(p, x, y):
+    """What's in an open recess round an automatic coupler, as 345042 shows it close up: the draw gear at the
+    back that the bar goes into, the arm under the bar that keeps it in the middle, an air pipe and its cock
+    along one side, a cable in a loop from the roof of the recess round to the head on the other, and the
+    brackets the pipes are held by."""
+    face = SCENE["features"]["face"]
+    wall = standing(y)
+    hole = next(r["outline"] for r in face["recesses"] if min(q[1] for q in r["outline"]) <= y <= max(q[1] for q in r["outline"]))
+    lo, hi = min(q[1] for q in hole), max(q[1] for q in hole)
+    half = max(abs(q[0]) for q in hole)
+    front = x - 0.385
+    into = wall + 0.04
+    put = train().put
+    # The draw gear: a cast block on the back wall, the bar going into it.
+    put(box("draw gear", wall - 0.13, into, -0.17, 0.17, y - 0.13, y + 0.11, p.under, bevel=0.02))
+    # The arm under the bar, from the floor of the recess up to it.
+    put(box("centring arm", front + 0.16, front + 0.22, -0.05, 0.05, lo - 0.03, y - 0.06, p.under, bevel=0.008))
+    # An air pipe along the viewer's left, its cock at the front with a handle.
+    side, tall = half - 0.16, y + 0.17
+    put(pin("air pipe", (into, side, tall), (front + 0.1, side, tall), 0.022, p.under))
+    cock = [box("air cock", front + 0.04, front + 0.12, side - 0.035, side + 0.035, tall - 0.035, tall + 0.035, p.under, bevel=0.008),
+            pin("air cock", (front + 0.085, side, tall + 0.03), (front + 0.085, side - 0.1, tall + 0.09), 0.009, p.under),
+            pin("air cock", (front + 0.06, side, tall), (front + 0.11, side, tall), 0.026, p.under)]
+    put(weld("air cock", cock))
+    # The brackets hung from the recess's roof that the pipes are held by.
+    for k, z in enumerate((side - 0.12, 0.06, -0.3)):
+        put(box(f"pipe bracket{k}", wall - 0.25 + 0.08 * k, wall - 0.21 + 0.08 * k, z - 0.04, z + 0.04, hi - 0.16, hi + 0.04, p.metal, bevel=0.004), small=True)
+    # A cable in a loop on the viewer's right: down from the roof near the back, round the recess's corner and
+    # forward along its floor to the head's side.
+    far = -(half - 0.12)
+    pts = [Vector((wall - 0.12, far + 0.12, hi + 0.04)), Vector((wall - 0.14, far + 0.04, hi - 0.12)), Vector((wall - 0.16, far, (hi + lo) / 2)),
+           Vector((wall - 0.19, far + 0.05, lo + 0.1)), Vector((wall - 0.24, far + 0.2, lo + 0.07)), Vector((front + 0.2, -0.3, y - 0.1)), Vector((front + 0.12, -0.19, y - 0.06))]
+    line = []
+    for k in range(len(pts) - 1):
+        p0, p1, p2, p3 = pts[max(0, k - 1)], pts[k], pts[k + 1], pts[min(len(pts) - 1, k + 2)]
+        line += [0.5 * (2 * p1 + (p2 - p0) * t + (2 * p0 - 5 * p1 + 4 * p2 - p3) * t * t + (3 * p1 - p0 - 3 * p2 + p3) * t**3) for t in (j / 10 for j in range(10))]
+    put(tube("cable", [*line, pts[-1]], 0.014, p.rubber))
 
 
 def typed(p, kind, x, y, back):
@@ -315,6 +356,10 @@ def typed(p, kind, x, y, back):
         line = softened([(0, hole - 0.004), (0.03, hole - 0.004), (0.1, 0.034), (0.125, 0.014), (0.13, 0.0)], 0.01)
         parts.append(turned("coupler", (front + 0.02, z, c), (front - 0.11, z, c), line, p.under))
         parts.append(pin("coupler", (front - 0.004, 0.0, y - high + 0.035), (front + 0.003, 0.0, y - high + 0.035), 0.016, p.rubber))
+        # The hook's bar across each opening, a little in from the face, and its lever out at the side.
+        for z, c in holes:
+            parts.append(box("coupler", front + 0.03, front + 0.06, z - hole - 0.004, z + hole + 0.004, c - 0.016, c + 0.016, p.under, bevel=0.004))
+        parts.append(box("coupler", front + 0.02, x - 0.2, -wide - 0.07, -wide + 0.03, y - 0.03, y + 0.04, p.under, bevel=0.01))
     elif kind == "bsi":
         # A block of dull metal under a plate, on its face a hook and, beside it, the hole that another's goes into.
         dull = p.named("matte:#5E5F5C")
