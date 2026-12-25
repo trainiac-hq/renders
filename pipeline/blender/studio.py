@@ -839,13 +839,9 @@ def around(view):
         m, g = new_material(f"around{k}")
         output(g, principled(g, **{"Base Color": srgb(part["color"]), "Roughness": part.get("roughness", 0.85)}).outputs[0])
         obj = box(f"around{k}", x0, x1, y0, y1, z0, z1, m, bevel=0.0)
-        obj.visible_camera = False
+        # They cast no shadow: the floor, which keeps the train's shadow to lay over the photo, would keep theirs too.
+        obj.visible_camera = obj.visible_shadow = False
         made.append(obj)
-    # The photo already has the train's shadow on the real ground, so the floor that would keep it for a plain
-    # background isn't wanted, and the canopy's shadow mustn't fall on it either.
-    for obj in bpy.context.scene.objects:
-        if obj.is_shadow_catcher:
-            obj.hide_render = bool(made)
     return made
 
 
