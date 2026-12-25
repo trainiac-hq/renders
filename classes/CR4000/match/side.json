@@ -1,0 +1,75 @@
+{
+ "ref": "side",
+ "side": "near",
+ "points": {
+  "lamp0-head": [
+   598,
+   1031
+  ],
+  "lamp1-head": [
+   577.4,
+   1028.3
+  ],
+  "lamp2-head": [
+   407.8,
+   1017
+  ],
+  "lamp3-head": [
+   391.7,
+   1017.8
+  ],
+  "screen0-top-near": [
+   674.8,
+   645.7
+  ],
+  "screen0-top-far": [
+   416,
+   643
+  ],
+  "screen0-bottom-near": [
+   633.5,
+   950
+  ],
+  "screen0-bottom-far": [
+   377,
+   937
+  ],
+  "door0-front-top": [
+   923,
+   798.5
+  ],
+  "door0-front-bottom": [
+   910,
+   1071.5
+  ],
+  "door0-rear-top": [
+   962.5,
+   804
+  ],
+  "door0-rear-bottom": [
+   955,
+   1064
+  ],
+  "door1-front-top": [
+   1037.5,
+   824
+  ],
+  "door1-front-bottom": [
+   1028.5,
+   1042.5
+  ],
+  "door1-rear-top": [
+   1063,
+   826.5
+  ],
+  "door1-rear-bottom": [
+   1056,
+   1036
+  ]
+ },
+ "holdout": [
+  "lamp2-head",
+  "door0-rear-top",
+  "screen0-top-far"
+ ]
+}

@@ -163,6 +163,8 @@ class view_light:
         if self.light:
             names = globals()
             keep = {k: names[k] for k in ("LIGHT", *self.KEYS.values())}
+            # The view's own world takes over the bank of cloud's sockets, which would dangle for the next view.
+            bank = list(BANK_AT)
             names["LIGHT"] = "sun" if self.light.get("sky") == "sun" else "sky"
             names.update({self.KEYS[k]: v for k, v in self.light.items() if k in self.KEYS})
             hidden = [o for o in scene.objects if o.type == "LIGHT" and not o.hide_render]
@@ -181,6 +183,7 @@ class view_light:
                     o.hide_render = False
                 scene.world, scene.view_settings.exposure = world_was, exposure_was
                 names.update(keep)
+                BANK_AT[:] = bank
 
             self.undo.append(back)
         if self.surround:
@@ -1203,3 +1206,31 @@ def id_check(out):
     for k, v in keep.items():
         setattr(scene.cycles, k, v)
     scene.render.filter_size, scene.view_settings.view_transform = keep_filter, keep_transform
+
+
+# --- The model on its own ----------------------------------------------------------------------
+
+
+def save_model(path):
+    """Saves the train as it would be rendered, for a scene of its own elsewhere: every modifier applied, what only
+    cut or measured it and the floor gone, its pictures packed in. Beside it, <path>.json has its extent and its
+    width."""
+    scene = bpy.context.scene
+    depsgraph = bpy.context.evaluated_depsgraph_get()
+    gone = [o for o in scene.objects if o.hide_render or o.is_shadow_catcher]
+    # Every mesh is evaluated before any changes, while what cuts it is still there.
+    made = {o: bpy.data.meshes.new_from_object(o.evaluated_get(depsgraph), preserve_all_data_layers=True, depsgraph=depsgraph)
+            for o in scene.objects if o.type == "MESH" and o.modifiers and o not in gone}
+    for obj, mesh in made.items():
+        obj.modifiers.clear()
+        obj.data = mesh
+    placed = {o: o.matrix_world.copy() for o in scene.objects if o not in gone}
+    for obj in gone:
+        bpy.data.objects.remove(obj, do_unlink=True)
+    for obj, matrix in placed.items():
+        obj.matrix_world = matrix
+    for light in [o for o in scene.objects if o.type == "LIGHT"]:
+        bpy.data.objects.remove(light, do_unlink=True)
+    bpy.ops.file.pack_all()
+    bpy.ops.wm.save_as_mainfile(filepath=path)
+    json.dump({"extent": SCENE["extent"], "width": SCENE["width"]}, open(f"{path}.json", "w"))

@@ -33,6 +33,14 @@
   "axlebox0": [
    1222,
    1230
+  ],
+  "door0-front-bottom": [
+   989,
+   1128
+  ],
+  "band-at-door": [
+   988,
+   985
   ]
  },
  "holdout": [
@@ -43,9 +51,10 @@
   "screens": "the bar's edges and the lower glass's corners where the black frame meets the glass",
   "focalPx": "EXIF: 4.3 mm on the DSC-HX60s 6.17 mm wide sensor, the photo at its full 2592 px",
   "centreLine": "the roof hatch over the cab, and the coupler head",
-  "axlebox0": "the round end cover on the leading bogie, low behind the nose"
+  "axlebox0": "the round end cover on the leading bogie, low behind the nose",
+  "door0-front-bottom": "the white bodyside's rear edge meets the shadowed door, at the skirt's top",
+  "band-at-door": "the window band's foot (1.67 m on 4085) at the same edge"
  },
- "focalPx": 1806,
  "centreLine": [
   [
    1568,
@@ -55,5 +64,12 @@
    1828,
    1226
   ]
- ]
+ ],
+ "model": {
+  "band-at-door": [
+   10.85,
+   1.67
+  ]
+ },
+ "focalPx": 1806
 }
