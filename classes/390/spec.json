@@ -2183,7 +2183,7 @@
    "dark": "#2E3041",
    "white": "#E6E8E8",
    "orange": "#DD4A30",
-   "dome": "#56575B",
+   "dome": "#3A3B40",
    "roof": "#616367",
    "ribbon": "#3A3D42",
    "yellow": "#F4CB2A",
@@ -2466,7 +2466,8 @@
   "form.front grilles, seam, hoses, slot (2026-12-25)": "Back-projected from 390141 (p111, close): the far grille's corners are at (0.718, 1.97), (0.664, 1.935), (0.661, 1.755) and (0.725, 1.83), a leaning parallelogram, mirrored for the near one (that side is seen too obliquely to read). A panel seam crosses the mask under the glass, 1.935 m up in the middle and 2.06 m at the mask's edges. Each wiper has a washer hose from its boss down over the face: the far one to the grille's inner bottom corner, the near one to 1.655 m. The coupler cover's slot is a keyhole, narrow at the bottom and wider at its top (the 8 December card and 390047).",
   "form.front cantrailLine and yellow line (2026-12-25, later)": "390141 (p111), zoomed: the orange line comes off the bodyside under the cab window's top, rises steeply where it reaches the mask, and runs high over the windscreen, about 7 cm above the glass in the middle, so it never comes down across the mask's sides. The thin yellow line follows the glass's top about 15 mm above it, from one top corner of the glass to the other.",
   "form.centre (2026-12-25)": "The real nose is smooth down its middle. Squareness 1.2 alone made a pointed plan, which drew a crease from the mask to the coupler; rounding the plan off over 0.15 of the half-width takes it away (the slope across the centre line now turns by 0.02 in 4 cm, not 0.43) and moves the far outline out by about 7 px on p111.",
-  "nose.profile (chin, 2026-12-25)": "p111 through its camera: under the yellow the black skirt stands nearly as far forward as the coupler cover's foot, 0.1-0.15 m back, down to about 0.25 m over the rail, where it turns under; the profile went back to 0.5 m by 0.42 m, so the chin showed track where the photo has the skirt. The black band now runs from 0.24 m up to the yellow. The skirt is narrower than the body: on p111's near side it ends with a rounded corner about 0.35 m inside where the blue comes down (form.foot), coming in only below the yellow's foot so the yellow keeps its edge."
+  "nose.profile (chin, 2026-12-25)": "p111 through its camera: under the yellow the black skirt stands nearly as far forward as the coupler cover's foot, 0.1-0.15 m back, down to about 0.25 m over the rail, where it turns under; the profile went back to 0.5 m by 0.42 m, so the chin showed track where the photo has the skirt. The black band now runs from 0.24 m up to the yellow. The skirt is narrower than the body: on p111's near side it ends with a rounded corner about 0.35 m inside where the blue comes down (form.foot), coming in only below the yellow's foot so the yellow keeps its edge.",
+  "liveries.VT.dome (2026-12-25)": "p111 in sun: the dome reads (62, 61, 66) where it mirrors no sky, a dark charcoal; #56575B rendered (82-96), lighter than the photo."
  },
  "views": {
   "match-p111": {
