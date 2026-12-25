@@ -202,8 +202,8 @@ def hung_from(x, z, y=0.0):
     return min(hits) if hits else None
 
 
-def standing(y):
-    """Where the back of an opening in the face is, at a height on the middle of it, if there's one there."""
+def opening(y):
+    """The pocket or recess in the face at a height on the middle of it, if there's one there."""
     face = SCENE["features"].get("face") or {}
     for hole in (*(face.get("pockets") or []), *(face.get("recesses") or [])):
         line, inside = hole["outline"], False
@@ -211,8 +211,14 @@ def standing(y):
             if (ya > y) != (yb > y) and za + (y - ya) / (yb - ya) * (zb - za) > 0:
                 inside = not inside
         if inside:
-            return nose_x_clamped(y, 0.0) + hole["depth"]
+            return hole
     return None
+
+
+def standing(y):
+    """Where the back of an opening in the face is, at a height on the middle of it, if there's one there."""
+    hole = opening(y)
+    return nose_x_clamped(y, 0.0) + hole["depth"] if hole else None
 
 
 def shank(p, x, back, front, z, r):
@@ -296,13 +302,12 @@ def coupler(p):
 
 
 def pocket_gear(p, x, y):
-    """What's in an open recess round an automatic coupler, as 345042 shows it close up: the draw gear at the
+    """What's in an open pocket or recess round an automatic coupler, as 345042 shows it close up: the draw gear at the
     back that the bar goes into, the arm under the bar that keeps it in the middle, an air pipe and its cock
     along one side, a cable in a loop from the roof of the recess round to the head on the other, and the
     brackets the pipes are held by."""
-    face = SCENE["features"]["face"]
     wall = standing(y)
-    hole = next(r["outline"] for r in face["recesses"] if min(q[1] for q in r["outline"]) <= y <= max(q[1] for q in r["outline"]))
+    hole = opening(y)["outline"]
     lo, hi = min(q[1] for q in hole), max(q[1] for q in hole)
     half = max(abs(q[0]) for q in hole)
     front = x - 0.385
