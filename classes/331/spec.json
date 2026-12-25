@@ -915,7 +915,11 @@
      3.822,
      1
     ]
-   ]
+   ],
+   "coupler": {
+    "x": 0.335,
+    "y": 0.69
+   }
   },
   "form": {
    "width": 2.712,
@@ -1678,7 +1682,8 @@
   "livery (2026-11-29)": "331003 and 195023 (Leeds, December 2024), 195015 (Lincoln): a black panel from the cab's side window through the door to a slanted end, silver hand rails either side of the cab door, a grey dome and dark casing behind it, grey bumpers and valance under a silver line, the three n roundels behind the cab door, yellow ladder marks by the doors' joint, the orange line; navy against the white of the same photographs.",
   "cab.hung": "Class-331-1-Civity-EMU-55077095322-.jpg. Sure to 0.25 m along for the whole row (very oblique), 0.05 between the things, 0.03 m up",
   "cab.roof": "195107 at Leeds, left, solved (3 px of 400 a metre near the front); 195126 from above, 195015 at Lincoln, 196114 at Codsall from above; 197006 (), left, from a little above, solved at 0.83 px of 130 a metre: slab 9.1 to 13.3. Sure to 0.2 m along, 0.03 m up",
-  "nose.profile (valance)": "195107 at Leeds, left, solved, the valance laid flat: its foot is level at 0.82 from the tip back to 1.37, a black blade well inside under it. Sure to 0.03 m"
+  "nose.profile (valance)": "195107 at Leeds, left, solved, the valance laid flat: its foot is level at 0.82 from the tip back to 1.37, a black blade well inside under it. Sure to 0.03 m",
+  "nose.coupler": "331003 at Leeds: the Dellner coupler stands under the face's foot (0.84), between the bumper blocks, its head a little ahead of the face; its profile starts 1.37 back under the body, so without this the coupler was put there, inside the car. Head's centre about 0.69 up, its face 0.05 ahead of the tip (x 0.335 is where the shank meets the face, 0.385 behind the head's face). Sure to 8 cm"
  },
  "views": {}
 }

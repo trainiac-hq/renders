@@ -53,7 +53,24 @@ def weathered(g, colour, z, amount=1.0):
     roof = g.smoothstep(z, H["cantrail"] - 0.05, H["cantrail"] + 0.2)
     stain = g.math("MULTIPLY", roof, g.math("MULTIPLY", g.noise(1.2, stretch=(4.0, 1.0, 1.0), detail=5), 0.35 * amount))
     colour = g.mix(colour, GRIME, stain, blend="DARKEN")
+    if WEAR:
+        # The train cards' wear.paint: no paint is one colour all over. It's blotchy at a few sizes and washed down in
+        # streaks, and a thin film of dust lies over all of it, black included, thickest low down.
+        tone = g.math("ADD", 1.0, g.math("MULTIPLY", g.math("SUBTRACT", g.noise(1.7, detail=7, roughness=0.68), 0.5), 0.12 * WEAR))
+        tone = g.math("ADD", tone, g.math("MULTIPLY", g.math("SUBTRACT", g.noise(9.0, detail=9, roughness=0.78), 0.5), 0.2 * WEAR))
+        tone = g.math("ADD", tone, g.math("MULTIPLY", g.math("SUBTRACT", g.noise(170.0, detail=3), 0.5), 0.15 * WEAR))
+        wash = g.noise(30.0, stretch=(1.0, 1.0, 50.0), detail=4, roughness=0.65)
+        tone = g.math("ADD", tone, g.math("MULTIPLY", g.math("SUBTRACT", wash, 0.5), 0.07 * WEAR))
+        scaled = g.node("ShaderNodeVectorMath", operation="SCALE")
+        g.set(scaled.inputs[0], tuple(colour[:3]) if isinstance(colour, tuple) else colour)
+        g.link(tone, scaled.inputs["Scale"])
+        film = g.math("ADD", 0.02, g.math("ADD", g.math("MULTIPLY", low, 0.10), g.math("MULTIPLY", wash, 0.03)))
+        colour = g.mix(scaled.outputs[0], srgb("#7A736A"), g.math("MULTIPLY", film, WEAR))
     return colour, g.math("ADD", grime, crevice)
+
+
+# How much of the train cards' paint wear (blotches, streaks, a film of dust) a train has, 0 to 1.
+WEAR = float(os.environ.get("TRAIN_WEAR", "0"))
 
 
 def albedo_of(g, colour):
@@ -194,7 +211,10 @@ def body(head_on=False):
         split = g.node("ShaderNodeSeparateColor")
         g.link(colour, split.inputs[0])
         most = g.math("MAXIMUM", split.outputs[0], g.math("MAXIMUM", split.outputs[1], split.outputs[2]))
-        black = g.math("MULTIPLY", g.math("SUBTRACT", 1.0, g.smoothstep(most, 0.05, 0.09)), on_nose)
+        least = g.math("MINIMUM", split.outputs[0], g.math("MINIMUM", split.outputs[1], split.outputs[2]))
+        # Black is dark and grey: a dark green or a navy is paint, however dark.
+        grey = g.math("SUBTRACT", 1.0, g.smoothstep(g.math("DIVIDE", g.math("SUBTRACT", most, least), g.math("MAXIMUM", most, 0.001)), 0.25, 0.45))
+        black = g.math("MULTIPLY", g.math("MULTIPLY", g.math("SUBTRACT", 1.0, g.smoothstep(most, 0.03, 0.06)), grey), on_nose)
         colour = g.mix(colour, (0.006, 0.006, 0.007, 1), black)
         rough = g.mixf(rough, 0.2, black)
         coat["Coat Weight"] = g.math("MAXIMUM", coat["Coat Weight"], black)
@@ -223,8 +243,8 @@ def body(head_on=False):
     g.link(glass.outputs[0], s.inputs[2])
     out = s.outputs[0]
     if GLASS == "clear":
-        # Its inside, which is seen through a clear windscreen, is a cab's grey lining, not paint.
-        lining = principled(g, **{"Base Color": srgb("#3A3C3E"), "Roughness": 0.8, "Specular IOR Level": 0.3})
+        # Its inside, which is seen through a clear windscreen, is a cab's pale grey lining, not paint.
+        lining = principled(g, **{"Base Color": srgb("#8E9092"), "Roughness": 0.8, "Specular IOR Level": 0.3})
         inner = g.node("ShaderNodeMixShader")
         g.link(g.node("ShaderNodeNewGeometry").outputs["Backfacing"], inner.inputs[0])
         g.link(out, inner.inputs[1])
@@ -315,7 +335,7 @@ def sheets(g):
 SHEET = (1.25, 0.85, 0.0011, 0.003, 0.0012, 0.00006)
 SHEETS = os.environ.get("TRAIN_SHEETS", "1") == "1"
 # Under the one sky, the train cards' lacquer (kit/lacquer.py: 1.47); 1.65 made up for the studio's dim reflections.
-COAT_IOR = float(os.environ.get("TRAIN_COAT_IOR", "1.47" if os.environ.get("TRAIN_LIGHT", "sky") == "sky" else "1.65"))
+COAT_IOR = float(os.environ.get("TRAIN_COAT_IOR", "1.47" if os.environ.get("TRAIN_LIGHT", "sky") != "studio" else "1.65"))
 COAT_ROUGH = float(os.environ.get("TRAIN_COAT_ROUGH", "0.03"))
 # How much duller the coat is on the roof, 0 to 1.
 ROOF_DULL = float(os.environ.get("TRAIN_ROOF_DULL", "1"))

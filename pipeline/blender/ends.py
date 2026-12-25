@@ -12,7 +12,7 @@ from built import train
 from common import H, SCENE, half_width, leant, nose_x_clamped, report, srgb
 from forms import pin, plate, softened, tube, turned
 from materials import paint
-from solid import weld
+from solid import fit, weld
 
 
 # --- Between two cars ---------------------------------------------------------------------------
@@ -281,36 +281,94 @@ def coupler(p):
         parts.append(box("coupler", x - 0.38, x - 0.34, -0.15, 0.15, y - 0.13, y + 0.13, p.metal, bevel=0.008))
         parts += hoses(p, x, 0.12, y)
     else:
-        face, electrical = COUPLER_TYPES[kind]
+        face, _ = COUPLER_TYPES[kind]
+        electrical = SCENE["gear"].get("electrical", COUPLER_TYPES[kind][1])
         # What's under it is clear of the rails.
         parts = typed(p, kind, x, max(y, 0.35 + face / 2 + 0.17) if electrical else y, cp["back"])
     # Each has its hook on one side, or its pocket, and another's goes on it.
     made = weld("coupler", parts)
     made["one side"] = kind != "generic"
     train().put(made)
+    if kind == "dellner" and standing(y) is not None:
+        pocket_gear(p, x, y)
+
+
+def pocket_gear(p, x, y):
+    """What's in an open recess round an automatic coupler, as 345042 shows it close up: the draw gear at the
+    back that the bar goes into, the arm under the bar that keeps it in the middle, an air pipe and its cock
+    along one side, a cable in a loop from the roof of the recess round to the head on the other, and the
+    brackets the pipes are held by."""
+    face = SCENE["features"]["face"]
+    wall = standing(y)
+    hole = next(r["outline"] for r in face["recesses"] if min(q[1] for q in r["outline"]) <= y <= max(q[1] for q in r["outline"]))
+    lo, hi = min(q[1] for q in hole), max(q[1] for q in hole)
+    half = max(abs(q[0]) for q in hole)
+    front = x - 0.385
+    into = wall + 0.04
+    def put(obj, **k):
+        # Pipes and cables go along one side; none of it has a twin.
+        obj["one side"] = True
+        train().put(obj, **k)
+
+    # The draw gear: a cast block on the back wall, the bar going into it.
+    put(box("draw gear", wall - 0.13, into, -0.17, 0.17, y - 0.13, y + 0.11, p.under, bevel=0.02))
+    # The arm under the bar, from the floor of the recess up to it.
+    put(box("centring arm", front + 0.16, front + 0.22, -0.05, 0.05, lo - 0.03, y - 0.06, p.under, bevel=0.008))
+    # An air pipe along the viewer's left, its cock at the front with a handle.
+    side, tall = half - 0.16, y + 0.17
+    put(pin("air pipe", (into, side, tall), (front + 0.1, side, tall), 0.022, p.under))
+    cock = [box("air cock", front + 0.04, front + 0.12, side - 0.035, side + 0.035, tall - 0.035, tall + 0.035, p.under, bevel=0.008),
+            pin("air cock", (front + 0.085, side, tall + 0.03), (front + 0.085, side - 0.1, tall + 0.09), 0.009, p.under),
+            pin("air cock", (front + 0.06, side, tall), (front + 0.11, side, tall), 0.026, p.under)]
+    put(weld("air cock", cock))
+    # The brackets hung from the recess's roof that the pipes are held by.
+    for k, z in enumerate((side - 0.12, 0.06, -0.3)):
+        put(box(f"pipe bracket{k}", wall - 0.25 + 0.08 * k, wall - 0.21 + 0.08 * k, z - 0.04, z + 0.04, hi - 0.16, hi + 0.04, p.metal, bevel=0.004), small=True)
+    # A cable in a loop on the viewer's right, near the front where it shows: down from the roof, round the
+    # recess's corner and along its floor to the head's side.
+    far = -(half - 0.12)
+    mid = (hi + lo) / 2
+    pts = [Vector((front + 0.24, far + 0.2, hi + 0.04)), Vector((front + 0.2, far + 0.05, hi - 0.1)), Vector((front + 0.17, far, mid)),
+           Vector((front + 0.17, far + 0.06, lo + 0.1)), Vector((front + 0.17, far + 0.22, lo + 0.07)), Vector((front + 0.15, -0.3, y - 0.1)), Vector((front + 0.12, -0.19, y - 0.06))]
+    line = []
+    for k in range(len(pts) - 1):
+        p0, p1, p2, p3 = pts[max(0, k - 1)], pts[k], pts[k + 1], pts[min(len(pts) - 1, k + 2)]
+        line += [0.5 * (2 * p1 + (p2 - p0) * t + (2 * p0 - 5 * p1 + 4 * p2 - p3) * t * t + (3 * p1 - p0 - 3 * p2 + p3) * t**3) for t in (j / 10 for j in range(10))]
+    put(tube("cable", [*line, pts[-1]], 0.014, p.rubber))
 
 
 def typed(p, kind, x, y, back):
     """A coupler of a known type, its head forward of the nose face at x
     (negative is forward), centred y up."""
-    face, electrical = COUPLER_TYPES[kind]
+    face, _ = COUPLER_TYPES[kind]
+    electrical = SCENE["gear"].get("electrical", COUPLER_TYPES[kind][1])
     h = face / 2
     parts = shank(p, x, back, x - 0.14, y, 0.075)
     if kind in ("dellner", "scharfenberg"):
-        # A dark cast head, its face a bare metal plate with rounded corners: on one half a cone as tall as the
-        # face nearly, on the other the deep funnel that another's cone goes into, an air port under them
-        # (345049 close up). The funnel is a hole: the face is a frame round it, and the head behind it stops short.
-        front, back, deep = x - 0.385, x - 0.345, x - 0.29
-        lip = 0.035
-        # No two of them have faces nearly in one place, which a union can't settle.
-        parts.append(box("coupler", x - 0.35, x - 0.12, -0.012, h - 0.02, y - h + 0.03, y + h - 0.03, p.under, bevel=0))
-        parts.append(box("coupler", deep, x - 0.12, -h + 0.02, -0.006, y - h + 0.03, y + h - 0.03, p.under, bevel=0))
-        parts.append(box("coupler", front, back, -0.012, h, y - h, y + h, p.coupler, bevel=0.012))
-        for a, b, c, d in ((-h + 0.0015, 0.0, y + h - lip, y + h - 0.0015), (-h + 0.0015, 0.0, y - h + 0.0015, y - h + lip), (-h + 0.0008, -h + lip, y - h + lip - 0.007, y + h - lip + 0.007)):
-            parts.append(box("coupler", front + 0.0015, deep + 0.006, a, b, c, d, p.coupler, bevel=0.006))
-        line = softened([(0, 0.072), (0.025, 0.072), (0.09, 0.034), (0.11, 0.014), (0.115, 0.0)], 0.01)
-        parts.append(turned("coupler", (front + 0.004, h * 0.5, y + h * 0.08), (front - 0.111, h * 0.5, y + h * 0.08), line, p.under))
-        parts.append(pin("coupler", (front - 0.004, h * 0.12, y - h + 0.03), (front + 0.002, h * 0.12, y - h + 0.03), 0.016, p.rubber))
+        # A dark cast head behind a bare metal face that's wider than it's tall, its corners well rounded, with
+        # two round openings side by side: in one a cone stands, the other's the funnel that another's cone goes
+        # into, and an air port under them (345049 and 345042 close up).
+        front, wide, high, hole = x - 0.385, 0.205, 0.155, 0.082
+        holes = [(0.098, y + 0.01), (-0.098, y + 0.01)]
+        head = box("coupler", x - 0.345, x - 0.12, -wide + 0.03, wide - 0.03, y - high + 0.025, y + high - 0.025, p.under, bevel=0)
+        plate_ = plate("coupler", [(-wide, y - high), (wide, y - high), (wide, y + high), (-wide, y + high)], front, x - 0.335, p.coupler, radius=0.085, bevel=0.008, axis="x")
+        cutters = [pin("hole", (front - 0.01, z, c), (front + (0.12 if z < 0 else 0.03), z, c), hole, p.coupler) for z, c in holes]
+        parts.append(fit(weld("coupler", [head, plate_]), *cutters))
+        for obj in cutters:
+            bpy.data.objects.remove(obj, do_unlink=True)
+        # The cone stands out of the shallow opening; the funnel's is deep, into the head behind.
+        z, c = holes[0]
+        # A big round-nosed cone, nearly as wide as its opening (345042).
+        line = softened([(0, hole - 0.006), (0.04, hole - 0.006), (0.09, 0.06), (0.12, 0.035), (0.135, 0.0)], 0.012)
+        parts.append(turned("coupler", (front + 0.02, z, c), (front - 0.11, z, c), line, p.under))
+        parts.append(pin("coupler", (front - 0.004, 0.0, y - high + 0.035), (front + 0.003, 0.0, y - high + 0.035), 0.016, p.rubber))
+        # The hook's bar across each opening, a little in from the face, and its lever out at the side.
+        for z, c in holes:
+            parts.append(box("coupler", front + 0.03, front + 0.06, z - hole - 0.004, z + hole + 0.004, c - 0.016, c + 0.016, p.under, bevel=0.004))
+        # The hook's pivot, an upright pin on the head's side, and its arm reaching forward past the plate.
+        parts.append(pin("coupler", (front + 0.08, -wide - 0.035, y - 0.075), (front + 0.08, -wide - 0.035, y + 0.075), 0.032, p.under))
+        parts.append(box("coupler", front + 0.045, x - 0.16, -wide - 0.05, -wide + 0.03, y - 0.03, y + 0.04, p.under, bevel=0.01))
+        parts.append(box("coupler", front - 0.02, front + 0.06, -wide - 0.075, -wide - 0.035, y - 0.022, y + 0.022, p.under, bevel=0.008))
     elif kind == "bsi":
         # A block of dull metal under a plate, on its face a hook and, beside it, the hole that another's goes into.
         dull = p.named("matte:#5E5F5C")

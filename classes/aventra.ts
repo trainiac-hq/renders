@@ -53,6 +53,12 @@ type FaceSpec = {
   lampUnits?: { kind: 'head' | 'tail'; m: number; y: number; r: number }[];
   tailLens?: Face['tailLens'];
   grilles?: Box[];
+  /** The plain disc in the middle of each grille that the badge is on. */
+  grilleBoss?: number;
+  /** Panels standing proud of the face (`Face.raised`). */
+  raised?: (Box & { depth: number })[];
+  /** Screw heads, each on both sides. */
+  screws?: { m: number; y: number; r?: number }[];
   /** Panel seams and mouldings, right half, mirrored (open paths). */
   lines?: Pt[][];
   /** Seams across the centre line (closed boxes). */
@@ -79,7 +85,7 @@ export type AventraSpec = {
   windowRadius?: number;
   cab: CarSpec & { under?: number[][]; glazing?: Pt[][] };
   next: CarSpec & { under?: number[][] };
-  nose: { profile: Pt[] };
+  nose: { profile: Pt[]; couplerHeight?: number; coupler?: { x: number; y: number } };
   form: Form;
   face: FaceSpec;
 };
@@ -121,6 +127,9 @@ export function aventraFace(f: FaceSpec): Face {
     screens: [...(f.screen ? [u(boxPts(f.screen))] : []), ...(f.screens ?? []).flatMap((b) => both(boxPts(b)))],
     lights: [...f.pods.flatMap((b) => both(boxPts(b))), ...(f.podPaths ?? []).flatMap((p) => both(p))],
     grilles: (f.grilles ?? []).map((b) => u(boxPts(b))),
+    ...(f.grilleBoss ? { grilleBoss: f.grilleBoss } : {}),
+    ...(f.raised ? { raised: f.raised.map((r) => ({ outline: u(boxPts(r)), depth: r.depth })) } : {}),
+    ...(f.screws ? { screws: f.screws.flatMap((s) => [1, -1].map((side) => ({ at: pt(side * s.m, s.y), ...(s.r ? { r: s.r } : {}) }))) } : {}),
     lines: [
       ...(f.lines ?? []).flatMap((l) => [u(open(l)), u(open(l).map((p) => [-p[0], p[1]] as Pt))]),
       ...(f.lineBoxes ?? []).map((b) => {
@@ -160,6 +169,8 @@ export function aventra(m: AventraSpec, family: ClassArt['family'] = 'aventra'):
     family,
     nose: {
       profile: m.nose.profile,
+      ...(m.nose.couplerHeight !== undefined ? { couplerHeight: m.nose.couplerHeight } : {}),
+      ...(m.nose.coupler ? { coupler: m.nose.coupler } : {}),
       face: aventraFace(m.face),
       ...(m.cab.glazing ? { glazing: m.cab.glazing, glazingOnNose: true } : {}),
     },
