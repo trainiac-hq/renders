@@ -513,7 +513,7 @@ const TUCK = 0.04;
 /** A front of flat faces that meet at creases (Form.facets): how far each place stands from the front's profile, and the lines the mesh is cut along so that its creases are crisp. */
 function facetsOf(form: Form, P: (y: number) => number) {
   if (!form.facets) return null;
-  const { creases, edge, round } = form.facets;
+  const { creases, edge, round, tab } = form.facets;
   const lines = creases.map((c) => ({ h: c.map(([z, h]) => [z, h] as const), x: c.map(([z, , x]) => [z, x] as const) }));
   const at = (y: number, z: number) => {
     const across = Math.abs(z);
@@ -521,14 +521,18 @@ function facetsOf(form: Form, P: (y: number) => number) {
     if (!inside) return 0;
     const pts = lines.map((l) => [straight(l.h, across), straight(l.x, across)] as const);
     const [first, last] = [pts[0], pts[pts.length - 1]];
+    /** x on the faces, or on the tab's where (y, z) is on it. */
+    const faces = (at: number, plain: number) => {
+      if (!tab || at < tab.x[0][0]) return plain;
+      return plain + (straight(tab.x, at) - plain) * eased((straight(tab.half, at) - across) / round);
+    };
     if (y <= first[0]) return (first[1] - P(first[0])) * eased(1 - (first[0] - y) / TUCK) * inside;
-    if (y >= last[0]) return (last[1] - P(last[0])) * eased(1 - (y - last[0]) / round) * inside;
-    return (straight(pts, y) - P(y)) * inside;
+    if (y >= last[0]) return (faces(last[0], last[1]) - P(last[0])) * eased(1 - (y - last[0]) / round) * inside;
+    return (faces(y, straight(pts, y)) - P(y)) * inside;
   };
   const cuts = [
     ...lines.map((l, i) => ({ measure: (y: number, z: number) => y - straight(l.h, Math.abs(z)), levels: i === 0 ? [-TUCK, -TUCK / 2, 0, round] : [-round, 0, round] })),
-    // And along each short step a crease takes across the front.
-    ...creases.flatMap((c) => c.flatMap(([z, , x], i) => (i && Math.abs(x - c[i - 1][2]) > 0.03 && z - c[i - 1][0] < 0.1 ? [c[i - 1][0], z] : []))).map((at) => ({ measure: (_: number, z: number) => Math.abs(z) - at, levels: [0] })),
+    ...(tab ? [{ measure: (y: number, z: number) => Math.abs(z) - straight(tab.half, y), levels: [-round, -round / 2, 0] }] : []),
     { measure: (y: number, z: number) => Math.abs(z) - straight(edge, y), levels: [-round, -round / 2, 0, round] },
   ];
   return { at, cuts };

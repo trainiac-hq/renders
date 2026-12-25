@@ -670,9 +670,10 @@ export type Form = {
    * profile. Each crease runs out from the middle as [z, height, x], the
    * creases from the lowest up; x is where the profile's x would be. `edge`
    * is how far across the faces reach, [height, z], and `round` the radius
-   * their creases and sides are eased over.
+   * their creases and sides are eased over. `tab` is a raised middle piece,
+   * with its own x by height and half its width, [height, z].
    */
-  facets?: { creases: (readonly (readonly [number, number, number])[])[]; edge: (readonly [number, number])[]; round: number };
+  facets?: { creases: (readonly (readonly [number, number, number])[])[]; edge: (readonly [number, number])[]; round: number; tab?: { x: (readonly [number, number])[]; half: (readonly [number, number])[] } };
   /**
    * The front's middle set back between its sides (a panel between two
    * bumpers): how deep and how far out from the centre line, by height, as

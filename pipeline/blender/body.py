@@ -516,7 +516,7 @@ def load_shell(car, material):
     verts = np.stack([v[:, 0], v[:, 2], v[:, 1]], axis=1)
     obj = mesh_from(car["mesh"], verts, [*map(tuple, halved(verts, q).tolist()), *map(tuple, t.tolist())], [material])
     # A faceted front's creases are a few narrow faces: left soft, their shading runs out in teeth over the flat faces beside them.
-    obj.data.set_sharp_from_angle(angle=math.radians(30 if car.get("crisp") else 50))
+    obj.data.set_sharp_from_angle(angle=math.radians(14 if car.get("crisp") else 50))
     return link(obj)
 
 
