@@ -42,8 +42,11 @@ SKY_LIGHT = float(os.environ.get("TRAIN_SKY_LIGHT", "1.0"))
 # degrees round from the train's +X towards +Y and SUN_UP over the horizon, SUN times as bright as the sky's scale.
 SUN_AT = float(os.environ.get("TRAIN_SUN_AT", "215"))
 SUN_UP = float(os.environ.get("TRAIN_SUN_UP", "45"))
-SUN = float(os.environ.get("TRAIN_SUN", "4.0"))
-SKY_BLUE = float(os.environ.get("TRAIN_SKY_BLUE", "0.45"))
+SUN = float(os.environ.get("TRAIN_SUN", "4.4"))
+SKY_BLUE = float(os.environ.get("TRAIN_SKY_BLUE", "0.5"))
+CLEAR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "sky", "clear.hdr")
+# Which way round, in degrees, clear.hdr's brightest sky is before it's turned (its sun was there).
+CLEAR_SUN = -39.6
 OVERCAST = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "sky", os.environ.get("TRAIN_OVERCAST", "overcast.hdr"))
 
 
@@ -193,9 +196,18 @@ def world(by=1.0):
         return g.math("MULTIPLY", g.smoothstep(value, a, b), g.math("SUBTRACT", 1.0, g.smoothstep(value, c, d)))
 
     if LIGHT == "sun":
-        # A blue sky, paler at the horizon, over dull ground (midday.py's).
-        c = sky([(-1.0, (0.20, 0.19, 0.17)), (-0.02, (0.20, 0.19, 0.17)), (0.0, (0.52, 0.66, 0.84)), (0.26, (0.22, 0.41, 0.78)), (1.0, (0.10, 0.22, 0.56))])
-        g.link(background(c, SKY_BLUE), g.node("ShaderNodeOutputWorld").inputs[0])
+        # A blue sky with clouds overhead, which glass mirrors (sky/clear.hdr, made by sky/make.py), turned so the
+        # brightest of it is round the sun, whose own light is a lamp.
+        img = bpy.data.images.load(CLEAR)
+        img.colorspace_settings.name = "Linear Rec.709"
+        tex = g.node("ShaderNodeTexEnvironment", image=img, interpolation="Cubic")
+        turn = g.node("ShaderNodeMapping")
+        turn.inputs["Rotation"].default_value = (0, 0, math.radians(CLEAR_SUN - SUN_AT))
+        g.link(g.node("ShaderNodeTexCoord").outputs["Generated"], turn.inputs["Vector"])
+        g.link(turn.outputs[0], tex.inputs["Vector"])
+        g.link(background(tex.outputs["Color"], SKY_BLUE), g.node("ShaderNodeOutputWorld").inputs[0])
+        w.cycles.sampling_method = "MANUAL"
+        w.cycles.sample_map_resolution = 1024
         return
     if LIGHT == "sky":
         # One sky: what lights the train is what it mirrors, as bright as a photographer would expose it for its paint.

@@ -1,6 +1,7 @@
 """Makes overcast.hdr, the one sky that lights every train and that it mirrors, from Poly Haven's Overcast Soil (Pure Sky).
 
     python3 -I pipeline/sky/make.py <overcast_soil_puresky_4k.hdr>
+    python3 -I pipeline/sky/make.py clear <kloppenheim_06_puresky_4k.hdr>
 
 Its clouds are kept, but how bright it is by height is the standard overcast sky's (CIE): three times as bright overhead
 as at the horizon. Below the horizon is ground that sends back an eighth of the light it gets, as ballast and dark ground do. It's scaled so that an
@@ -91,4 +92,35 @@ def main():
     write_hdr(sys.argv[2] if len(sys.argv) > 2 else __file__.replace("make.py", "overcast.hdr"), px.astype(np.float32))
 
 
-main()
+def clear():
+    """clear.hdr, for a sunny day (studio.LIGHT "sun"), from Poly Haven's Kloppenheim 06 (Pure Sky): its blue and its
+    clouds overhead, which a windscreen mirrors, without its own low sun (a lamp is the sun) and with a pale haze low
+    down instead of its sunset. Scaled so that a white floor under it alone gives back its albedo."""
+    src = read_hdr(sys.argv[2])
+    sh, sw = src.shape[:2]
+    px = src.reshape(sh // 2, 2, sw // 2, 2, 3).mean(axis=(1, 3)) if sh == 2 * H else src
+    up = np.degrees((0.5 - (np.arange(H) + 0.5) / H) * math.pi)
+    lum = px @ np.array([0.2126, 0.7152, 0.0722], np.float32)
+    med = np.median(lum, axis=1, keepdims=True)
+    hot = lum > med * 3
+    px[hot] *= (med * 3 / lum)[hot][:, None]
+    lum = px @ np.array([0.2126, 0.7152, 0.0722], np.float32)
+    level = float(lum[(up > 14) & (up < 18)].mean())
+    haze = np.array([0.80, 0.86, 0.94], np.float32) * level / 0.85
+    t = np.clip((up - 2) / 14, 0, 1)
+    t = (t * t * (3 - 2 * t))[:, None, None]
+    sky = up > 0
+    px[sky] = (px * t + haze * (1 - t))[sky]
+    weight = np.cos(np.radians(up)) * (math.pi / H) * (2 * math.pi / W)
+    lum = px @ np.array([0.2126, 0.7152, 0.0722], np.float32)
+    on_ground = float((lum[sky] * (np.sin(np.radians(up[sky])) * weight[sky])[:, None]).sum())
+    px[~sky] = np.array([1.04, 1.0, 0.94], np.float32) * GROUND * on_ground / math.pi
+    px *= math.pi / on_ground
+    print(f"white floor gets {on_ground:.3f} before scaling")
+    write_hdr(__file__.replace("make.py", "clear.hdr"), px.astype(np.float32))
+
+
+if len(sys.argv) > 2 and sys.argv[1] == "clear":
+    clear()
+else:
+    main()
