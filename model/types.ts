@@ -214,8 +214,8 @@ export type Face = {
   glazedLens?: 'frosted';
   /** The tail lamp unlit: a red lens (the default) or a clear diffuser over LEDs. */
   tailLens?: 'red' | 'clear';
-  /** The headlamp behind a clear lens of its own, its reflector seen through it a little milky, rather than a bare chrome bowl (a Pendolino's). */
-  headLens?: 'clear';
+  /** The headlamp behind a lens of its own that reads pale and even when it's off, not a bare chrome bowl with its bulb: a Pendolino's (the frosted lenses' look, materials.lens_off). */
+  headLens?: 'frosted';
   /**
    * Which way a cluster puts its headlamp: towards the corner (the default)
    * or the centre line; in an upright housing, on top (the default) or,
@@ -638,7 +638,7 @@ export type Form = {
      * at [x, y] in the same side view, of radius r (metres). Otherwise
      * the largest pair that fits is chosen.
      */
-    lampUnits?: { kind: 'head' | 'tail'; at: readonly [number, number]; r: number }[];
+    lampUnits?: { kind: 'head' | 'tail' | 'marker'; at: readonly [number, number]; r: number }[];
     /** Panel joints: an access hatch's outline. */
     lines?: Pt[][];
     /** Glazing bars across the nose's own windows. */

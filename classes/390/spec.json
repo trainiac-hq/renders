@@ -1736,7 +1736,7 @@
         1
        ]
       ],
-      "color": "#3A3D45",
+      "color": "#2C2E33",
       "over": true
      }
     ],
@@ -1845,7 +1845,7 @@
        "r": 0.095
       },
       {
-       "kind": "tail",
+       "kind": "marker",
        "at": [
         0.138,
         1.66
@@ -1863,7 +1863,7 @@
        "r": 0.095
       },
       {
-       "kind": "tail",
+       "kind": "marker",
        "at": [
         0.862,
         1.66
@@ -1971,7 +1971,7 @@
      "bars": "#1E1F23"
     },
     "tailLens": "clear",
-    "headLens": "clear"
+    "headLens": "frosted"
    },
    "side": {
     "bars": [

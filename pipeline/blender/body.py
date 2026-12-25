@@ -1857,7 +1857,7 @@ def lamp(face, k, p):
             disc(f"lamp lens{n}", c, r * LENS_OF_BOWL, x, x + LENS, p.lens_off)
             body, material, x = "lamp body", p.black, x + LENS
         elif kind == "head":
-            head_lamp(n, c, r * 0.86 if style == "glazed" else r, x, p, clear=face.get("headLens") == "clear")
+            head_lamp(n, c, r * 0.86 if style == "glazed" else r, x, p, frosted=face.get("headLens") == "frosted")
             body, material, x = "lamp body", p.black if style == "glazed" else lamp_materials(face, p)[0], x + r * DISH_DEPTH + DISH_THICK
         elif style == "glazed":
             # A round board of LEDs in a bright ring, behind a red lens of its own where it has one.
@@ -1884,15 +1884,16 @@ def lamp(face, k, p):
         ring(f"lamp surround{k}", [[square_to_face(q, t) for q in spread(line, d)] for d, t in profile], p.black if face.get("lampRim") == "black" else p.body)
 
 
-def head_lamp(n, c, r, rim, p, clear=False):
+def head_lamp(n, c, r, rim, p, frosted=False):
     """A head lamp: a shallow chrome bowl with the bulb at its middle, lit if HEADLAMPS_ON, and then only the leading cab's.
-    `clear`: behind a clear lens of its own across its rim, through which the bowl reads milky (materials.lens)."""
+    `frosted`: behind a lens of its own across its rim that reads pale and even when off, as the 345's frosted lenses do."""
     deep = r * DISH_DEPTH
     bowl = [(r * t, rim + deep * (1 - t * t)) for t in (j / 8 for j in range(9))]
-    lathe(f"reflector{n}", c, [*bowl, (r, rim + deep + DISH_THICK), (0.0, rim + deep + DISH_THICK)], [p.lens if clear else p.chrome])
-    if clear:
-        # The lens sits just ahead of the bowl's rim, as thin as a cover's glass.
-        disc(f"head lens{n}", c, r, rim - LENS - CLEAR, rim - CLEAR, p.lamp_glass)
+    lathe(f"reflector{n}", c, [*bowl, (r, rim + deep + DISH_THICK), (0.0, rim + deep + DISH_THICK)], [p.chrome])
+    if frosted and (NOSE_AT[0] or not HEADLAMPS_ON):
+        # Off, nothing inside shows through it: the lens sits just ahead of the bowl's rim.
+        disc(f"head lens{n}", c, r * LENS_OF_BOWL, rim - LENS - CLEAR, rim - CLEAR, p.lens_off)
+        return
     seat = rim + deep * (1 - BEAM * BEAM) - CLEAR
     if NOSE_AT[0] or not HEADLAMPS_ON:
         # Off, as most photos have them: the bulb is only a pale thing at the middle of the chrome.
