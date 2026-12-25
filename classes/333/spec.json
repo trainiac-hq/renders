@@ -585,11 +585,7 @@
    "setback": [
     [
      0.3,
-     0.28
-    ],
-    [
-     0.9,
-     0.35
+     0.22
     ],
     [
      1.1,
@@ -1142,7 +1138,8 @@
   "cab.hung": "333014-Leeds-December-14th-2024.jpg. Sure to 0.1 m along, 0.03 m up (doors, rail)",
   "cab.roof": "333014 at Leeds. Sure to 0.3 m along, 0.02 m up",
   "liveries.NT.number.weight (2026-12-25)": "333008 and 333014 (refs): the figures are a heavy plain sans in black.",
-  "liveries.NT.number.m (2026-12-25)": "333008 (refs): the figures' middle sits under the right pod's outer half, 0.22 m outboard of its middle (m -1.0); rendered at -0.85 they sat under its inner half (night3/333-number-before-after.png)."
+  "liveries.NT.number.m (2026-12-25)": "333008 (refs): the figures' middle sits under the right pod's outer half, 0.22 m outboard of its middle (m -1.0); rendered at -0.85 they sat under its inner half (night3/333-number-before-after.png).",
+  "form.setback.bumper": "333008 near head-on: the yellow bumper's blocks have square corners all the way up to its top, and the face above rounds off a little more going up. The corners had stood 0.35 back at 0.9 but 0.22 at 1.1, which pinched the bumper in under the lamps and left a dent with a crease in it (helper 3's audit); now 0.22 from the foot to 1.1, then easing back"
  },
  "views": {},
  "pairs": []
