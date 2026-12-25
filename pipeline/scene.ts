@@ -81,7 +81,7 @@ export type SceneFile = {
   /** Logos and wordmarks, their SVGs beside scene.json (branding.ts). */
   branding: BrandingPlace[];
   /** Bogie, coupler and underframe types (model/gear.ts), how far out the bogie's axle-end covers stand, and third-rail shoes. */
-  gear: { bogie: BogieType; coupler: CouplerType; axlebox: number; under: UnderType; shoes: boolean; skirts: boolean; unguarded: boolean; electrical: boolean };
+  gear: { bogie: BogieType; coupler: CouplerType; axlebox: number; under: UnderType; shoes: boolean; skirts: boolean; unguarded: boolean; electrical: boolean; electricalAbove: boolean };
   /** Fittings (model/types.ts Part), x along the train. */
   parts: Part[];
   /** A snowplough (model/types.ts Plough), its x from the nose tip and colour resolved; null for none. */
@@ -433,8 +433,8 @@ function inPocket(art: ClassArt, at?: number): { x: number; y: number } | null {
   const { face } = COUPLERS[kind] as { face?: number };
   const electrical = art.gear?.electrical ?? (COUPLERS[kind] as { electrical?: boolean }).electrical;
   const lo = Math.min(...pocket.outline.map((p) => p[1]));
-  // The electrical head hangs 0.17 m under the coupler's head (blender/ends.py typed).
-  const y = at ?? lo + (electrical ? (face ?? 0.3) / 2 + 0.17 : (face ?? 0.3) / 2) + 0.01;
+  // The electrical head hangs 0.17 m under the coupler's head (blender/ends.py typed), unless it rides over it.
+  const y = at ?? lo + (electrical && !art.gear?.electricalAbove ? (face ?? 0.3) / 2 + 0.17 : (face ?? 0.3) / 2) + 0.01;
   // The front at that height, from the side profile's lower part.
   const profile = art.nose.profile;
   let front = profile[0][0];
@@ -640,6 +640,7 @@ export function prepare(art: ClassArt, livery: Livery, dir: string): SceneFile {
       skirts: art.gear?.skirts ?? false,
       unguarded: art.gear?.unguarded ?? false,
       electrical: art.gear?.electrical ?? (COUPLERS[art.gear?.coupler ?? 'generic'] as { electrical?: boolean } | undefined)?.electrical ?? false,
+      electricalAbove: art.gear?.electricalAbove ?? false,
     },
     antenna: form.antenna ?? null,
   };

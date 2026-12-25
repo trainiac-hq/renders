@@ -271,7 +271,16 @@ type CityModel = typeof spec700.model & {
     door?: { half: number; lo: number; hi: number; window?: number[] };
     number: { color?: string; weight?: 'regular' | 'light' | 'bold' };
     /** One on each side of a door, instead of `wiper`. */
-    wipers?: { pivot: number[]; tip: number[]; blade?: number[][] }[];
+    wipers?: { pivot: number[]; tip: number[]; blade?: number[][]; elbow?: number[]; pantograph?: boolean }[];
+    /** The marker lamp on the dome over the screen: its middle [m, y], a round lens of radius r or an oblong `lens` [w, h], in a `housing` [w, h] of a colour (hex). */
+    roofLamp?: { m: number; y: number; r: number; lens?: number[]; housing?: number[]; color?: string };
+    /**
+     * The orange line over the screen as it curves down to the cab's sides: its middle, right half, [m, y] from the
+     * centre line out, its width the `topLine`'s. The dark dome above it follows it down. A straight line if not said.
+     */
+    topLinePath?: number[][];
+    /** Grab handles and latches on the face, [m, y] at each end, standing `out` off it. */
+    handles?: { from: number[]; to: number[]; out?: number }[];
     /** The lamp pod as measured, right half ([m, y], third element 1 = sharp): a slanted quadrilateral with a rounded outer end. */
     podOutline?: number[][];
     /** Lamps under the pod's smoked glass (Face.lampStyle 'glazed'): an LED tail cluster, a chrome headlamp. */
@@ -390,10 +399,46 @@ export function desiroCity(spec: { model: unknown }, family: ClassArt['family'] 
     ...(lower.depth ? { recesses: [{ outline: u(rrect(-lower.half, lower.lo - 0.06, lower.half, lower.hi, [0.02, 0.05, 0.05, 0.02])), depth: lower.depth }] } : {}),
     shapes: [
       { pts: u(rrect(-lower.half, lower.lo, lower.half, lower.hi, [0.08, 0.04, 0.04, 0.08])), color: 'under' },
-      ...(lv.dome ? [{ pts: u(rrect(-1.5, f.topLine.hi, 1.5, m.heights.roof + 0.1, [0, 0, 0, 0])), color: lv.dome }] : []),
-      { pts: u(rrect(-1.5, f.topLine.lo, 1.5, f.topLine.hi, [0, 0, 0, 0])), color: lv.orange },
+      ...(f.topLinePath
+        ? (() => {
+            // The line's two edges, half its width either side of its middle, and the dome from its top edge up.
+            const half = (f.topLine.hi - f.topLine.lo) / 2;
+            const mid = f.topLinePath.map(([x, y]) => [x, y] as Pt);
+            const edge = (d: number) => [...mirror(mid).slice(0, -1), ...mid].map(([x, y]) => [x, y + d] as Pt);
+            const top = edge(half);
+            const [l, r] = [top[0][0], top[top.length - 1][0]];
+            const roof = m.heights.roof + 0.1;
+            return [
+              ...(lv.dome ? [{ pts: u([...top, [r, roof], [l, roof]] as Pt[]), color: lv.dome, over: true }] : []),
+              { pts: u([...top, ...edge(-half).reverse()]), color: lv.orange, over: true },
+            ];
+          })()
+        : [
+            ...(lv.dome ? [{ pts: u(rrect(-1.5, f.topLine.hi, 1.5, m.heights.roof + 0.1, [0, 0, 0, 0])), color: lv.dome }] : []),
+            { pts: u(rrect(-1.5, f.topLine.lo, 1.5, f.topLine.hi, [0, 0, 0, 0])), color: lv.orange },
+          ]),
     ],
-    wipers: (f.wipers ?? [f.wiper]).map((w: NonNullable<CityModel['face']['wipers']>[number]) => ({ pivot: at(w.pivot[0], w.pivot[1]), tip: at(w.tip[0], w.tip[1]), ...(w.blade ? { blade: [at(w.blade[0][0], w.blade[0][1]), at(w.blade[1][0], w.blade[1][1])] as const } : {}) })),
+    wipers: (f.wipers ?? [f.wiper]).map((w: NonNullable<CityModel['face']['wipers']>[number]) => ({
+      pivot: at(w.pivot[0], w.pivot[1]),
+      tip: at(w.tip[0], w.tip[1]),
+      ...(w.blade ? { blade: [at(w.blade[0][0], w.blade[0][1]), at(w.blade[1][0], w.blade[1][1])] as const } : {}),
+      ...(w.elbow ? { elbow: at(w.elbow[0], w.elbow[1]) } : {}),
+      ...(w.pantograph ? { pantograph: true } : {}),
+    })),
+    ...(f.roofLamp
+      ? {
+          roofLamps: [
+            {
+              at: at(f.roofLamp.m, f.roofLamp.y),
+              r: f.roofLamp.r,
+              ...(f.roofLamp.lens ? { lens: f.roofLamp.lens as unknown as [number, number] } : {}),
+              ...(f.roofLamp.housing ? { housing: f.roofLamp.housing as unknown as [number, number] } : {}),
+              ...(f.roofLamp.color ? { color: `paint:${f.roofLamp.color}` } : {}),
+            },
+          ],
+        }
+      : {}),
+    ...(f.handles ? { handles: f.handles.map((h) => ({ from: at(h.from[0], h.from[1]), to: at(h.to[0], h.to[1]), ...(h.out ? { out: h.out } : {}) })) } : {}),
     number: { text: f.number.text, at: at(f.number.m, f.number.y), height: f.number.height, color: f.number.color ?? '#1A1A1A', ...(f.number.weight ? { weight: f.number.weight } : {}) },
     lampRim: 'black',
     ...(f.lampStyle ? { lampStyle: f.lampStyle } : {}),
@@ -407,7 +452,8 @@ export function desiroCity(spec: { model: unknown }, family: ClassArt['family'] 
     wheel: m.wheel,
     wheelbase: m.wheelbase,
     ...besides(m),
-    form: CITY,
+    // A class's own measurements of the form (its bodyside windows' frames, say) over the family's.
+    form: (m as { form?: Partial<Form> }).form ? { ...CITY, ...(m as { form?: Partial<Form> }).form } : CITY,
     cab: carOf(m.cab as unknown as CarSpec),
     next: carOf(m.next as unknown as CarSpec),
   };
