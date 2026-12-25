@@ -92,7 +92,7 @@ def closing(p, spec, a, b):
         # Dark behind its edge.
         edge = a + spec["gap"]
         loops = [(a - 0.08, 0.2, 0.1), (edge, 0.2, 0.1), (edge, 0.012, 0.0), (b + 0.02, 0.012, 0.0)]
-        dark = lambda q: q.x < edge + 0.001
+        dark = lambda q: q.x < edge - 0.001 or q.x < edge + 0.001
     else:
         # Rubber over the roof, and in a strip along its edge.
         edge = b - 0.06
@@ -202,7 +202,7 @@ def hung_from(x, z, y=0.0):
     return min(hits) if hits else None
 
 
-def opening_back(y):
+def standing(y):
     """Where the back of an opening in the face is, at a height on the middle of it, if there's one there."""
     face = SCENE["features"].get("face") or {}
     for hole in (*(face.get("pockets") or []), *(face.get("recesses") or [])):
@@ -217,7 +217,7 @@ def opening_back(y):
 
 def shank(p, x, back, front, z, r):
     """The bar behind a coupler's head: to the back of the opening that it stands in, or to where its end isn't inside the body, the pocket that hangs it from there."""
-    if opening_back(z) is not None:
+    if standing(z) is not None:
         # To the back of the opening as it's been cut, and just short of it.
         # As near as it comes to any of the bar's end.
         spots = [(0.0, z), *((r * math.cos(t), z + r * math.sin(t)) for t in (math.tau * k / 8 for k in range(8)))]
@@ -238,7 +238,7 @@ def shank(p, x, back, front, z, r):
 def hoses(p, x, y, z):
     """The air hoses, each in a loop from the head to the bar behind it."""
     out = []
-    if opening_back(z) is not None:
+    if standing(z) is not None:
         # In an opening they'd be in the dark, against its sides.
         return out
     for side in (-1, 1):
@@ -262,7 +262,7 @@ def shut_in(x, y):
     """Whether a coupler's face would be inside the body, where there's no opening for it: what's drawn of it couldn't be seen, and would only go through the body."""
     spots = [Vector((x - 0.36, 0.14 * j, y + 0.06 * k)) for j in (-1, 0, 1) for k in (0, 1)]
     # Most of it, as there may be a small hole in the body there for something else.
-    return opening_back(y) is None and sum(any(own.holds(q) for own, _ in train().bodies) for q in spots) > 3
+    return standing(y) is None and sum(any(own.holds(q) for own, _ in train().bodies) for q in spots) > 3
 
 
 def coupler(p):
