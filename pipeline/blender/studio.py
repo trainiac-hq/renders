@@ -147,7 +147,8 @@ class view_light:
     "sun", sunAt, sunUp, sun, skyLight, skyTurn, exposure}, what isn't said as for any sun or overcast render) and
     `ground` (the hex the floor sends back and the glass and paint mirror), and `surround` (the hex of the buildings
     or trees about, which only glass and paint mirror) up to `surroundUp` degrees, and `blocks` (plain boxes standing
-    about, [x0, x1, y0, y1, z0, z1, hex]: platforms, canopies). A view with none of these is lit as the run is."""
+    about, [x0, x1, y0, y1, z0, z1, hex]: platforms, canopies), and `switch` which of the train's own lamps are on in
+    that photo: {material name: "#hex" for off, or "glow:#hex:strength"}. A view with none of these is lit as the run is."""
 
     KEYS = {"sunAt": "SUN_AT", "sunUp": "SUN_UP", "sun": "SUN", "skyLight": "SKY_LIGHT", "skyTurn": "SKY_TURN"}
 
@@ -157,6 +158,7 @@ class view_light:
         self.light, self.ground = spec.get("light"), spec.get("ground")
         self.surround, self.surround_up = spec.get("surround"), spec.get("surroundUp", 15.0)
         self.blocks = spec.get("blocks", [])
+        self.switch = spec.get("switch", {})
 
     def __enter__(self):
         scene = bpy.context.scene
@@ -209,10 +211,38 @@ class view_light:
             self.undo.append(back_ground)
         if self.blocks:
             self.undo.append(standing_blocks(scene, self.blocks))
+        if self.switch:
+            self.undo.append(switched(scene, self.switch))
 
     def __exit__(self, *exc):
         for back in reversed(self.undo):
             back()
+
+
+def switched(scene, switch):
+    """Swaps the materials a view switches, by name. Returns what swaps them back."""
+    made, was = {}, []
+    for obj in scene.objects:
+        for slot in getattr(obj, "material_slots", ()):
+            name = slot.material.name if slot.material else None
+            if name not in switch:
+                continue
+            if name not in made:
+                made[name], g = new_material(f"switched {name}")
+                kind, *rest = switch[name].split(":")
+                colour = srgb(rest[0] if rest else kind)
+                glow = {"Emission Color": colour, "Emission Strength": float(rest[1])} if rest else {}
+                output(g, principled(g, **{"Base Color": colour, "Roughness": 0.2}, **glow).outputs[0])
+            was.append((slot, slot.material))
+            slot.material = made[name]
+
+    def back():
+        for slot, material in was:
+            slot.material = material
+        for material in made.values():
+            bpy.data.materials.remove(material)
+
+    return back
 
 
 def standing_blocks(scene, blocks):

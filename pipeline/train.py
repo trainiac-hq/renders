@@ -150,7 +150,8 @@ for view in VIEWS:
     studio.place_bank(cam, view)
     w, h = scene.render.resolution_x, scene.render.resolution_y
     path = f"{OUT}-{view}.png"
-    lamps = studio.glows(cam, body.HEADS)
+    # A view that switches the head lamps off has no halo round them either.
+    lamps = studio.glows(cam, [] if "lit lamp" in studio.VIEW.get(view, {}).get("switch", {}) else body.HEADS)
     scene.render.filepath = path
     studio.write_camera(cam, f"{OUT}-{view}.camera.json")
     if view == "elevation" or studio.VIEW.get(view, {}).get("flat"):

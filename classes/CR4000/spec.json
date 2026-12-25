@@ -21321,7 +21321,8 @@
     1067
    ],
    "light": {
-    "sky": "overcast"
+    "sky": "overcast",
+    "skyLight": 0.35
    },
    "ground": "#5A4C45",
    "surround": "#3A3836",
@@ -21345,7 +21346,20 @@
      6.5,
      "#8A8884"
     ]
-   ]
+   ],
+   "switch": {
+    "glow #FFB640 3": "glow:#FF2010:3",
+    "paint #A8452A": "glow:#FF2010:3",
+    "paint #C2692F": "glow:#FF2010:3",
+    "paint #9A3C26": "glow:#FF2010:3",
+    "paint #C8663A": "glow:#D01008:1",
+    "paint #8E3A28": "glow:#D01008:1",
+    "paint #8E4524": "glow:#901008:1",
+    "paint #6E2A1E": "glow:#901008:1",
+    "lit lamp": "#8A8D90",
+    "lit strip": "#7A7D80",
+    "paint #E98A2B": "glow:#FF8A10:2"
+   }
   },
   "match-bumper": {
    "matrix": [
@@ -21627,7 +21641,8 @@
     405
    ],
    "light": {
-    "sky": "overcast"
+    "sky": "overcast",
+    "skyLight": 0.35
    },
    "ground": "#5A4C45",
    "surround": "#3A3836",
@@ -21651,7 +21666,20 @@
      6.5,
      "#8A8884"
     ]
-   ]
+   ],
+   "switch": {
+    "glow #FFB640 3": "glow:#FF2010:3",
+    "paint #A8452A": "glow:#FF2010:3",
+    "paint #C2692F": "glow:#FF2010:3",
+    "paint #9A3C26": "glow:#FF2010:3",
+    "paint #C8663A": "glow:#D01008:1",
+    "paint #8E3A28": "glow:#D01008:1",
+    "paint #8E4524": "glow:#901008:1",
+    "paint #6E2A1E": "glow:#901008:1",
+    "lit lamp": "#8A8D90",
+    "lit strip": "#7A7D80",
+    "paint #E98A2B": "glow:#FF8A10:2"
+   }
   },
   "match-trees": {
    "matrix": [
