@@ -1486,7 +1486,8 @@ def cab_plan(face):
     """Where a cab behind a clear windscreen is: how high its desk's top is, where the desk begins under the glass and
     where it ends, how high the floor is and where the back wall is."""
     pts = [on_face(q, PANE_DEPTH) for line in face["screens"] for q in line]
-    top = min(v.z for v in pts) - 0.03
+    # A desk's top is well under the glass, as a driver's is, so what's outside it doesn't throw sharp shadows on it.
+    top = min(v.z for v in pts) - 0.25
     front = max(face_x(y, z) for y in np.linspace(-(HALF - 0.2), HALF - 0.2, 13) for z in (top - 0.35, top)) + 0.06
     back = max(max(v.x for v in pts) + 1.2, front + 2.0)
     return top, front, front + 0.8, max(H["bottom"] + 0.12, top - 1.05), back
@@ -1502,6 +1503,16 @@ def inside_outline(q, line):
     c, d = np.roll(a, 1), np.roll(b, 1)
     crosses = (b > q[1]) != (d > q[1])
     return bool(np.count_nonzero(crosses & (q[0] < (c - a) * (q[1] - b) / np.where(d == b, 1e-9, d - b) + a)) % 2)
+
+
+def near_outline(q, line, by):
+    """Whether a point is within a closed outline or within `by` of it."""
+    if inside_outline(q, line):
+        return True
+    a, b = np.array(line, float), np.roll(np.array(line, float), 1, axis=0)
+    ab, aq = b - a, np.array(q, float) - a
+    t = np.clip((aq * ab).sum(1) / np.maximum((ab * ab).sum(1), 1e-12), 0, 1)
+    return bool((np.hypot(*(aq - ab * t[:, None]).T) < by).any())
 
 
 def cab_hollow(face, p, collection):
@@ -1546,37 +1557,49 @@ def cab_hollow(face, p, collection):
             d = Vector((0.0, math.cos(a), math.sin(a)))
             hit = shell.ray_cast(Vector((x, 0.0, mid)), d)[0]
             r = max(0.01, (hit - Vector((x, 0.0, mid))).length - CAB_WALL) if hit is not None else 0.5
-            y, z = r * math.cos(a), mid + r * math.sin(a)
-            if z < low:
-                y, z = math.copysign(min(abs(y), wall(x, low) - CAB_WALL), y), low
-            ring.append(Vector((x, y, z)))
+
+            def at(r):
+                y, z = r * math.cos(a), mid + r * math.sin(a)
+                if z < low:
+                    y, z = math.copysign(min(abs(y), wall(x, low) - CAB_WALL), y), low
+                return y, z
+
+            # The front is CAB_WALL ahead of the room too, however upright it is: in until it is.
+            if face_x(*at(r)) + CAB_WALL > x:
+                inner, outer = 0.0, r
+                for _ in range(10):
+                    r = (inner + outer) / 2
+                    inner, outer = (r, outer) if face_x(*at(r)) + CAB_WALL <= x else (inner, r)
+                r = max(0.005, inner)
+            ring.append(Vector((x, *at(r))))
+        # Not yet: so near the front there's hardly room for anything.
+        if not rings and max(v.z for v in ring) - min(v.z for v in ring) < 0.3:
+            continue
         rings.append(ring)
     n = len(angles)
     verts = [v for ring in rings for v in ring]
     faces = [tuple(range(n))[::-1], tuple(range((len(rings) - 1) * n, len(rings) * n))]
     faces += [(k * n + i, k * n + (i + 1) % n, (k + 1) * n + (i + 1) % n, (k + 1) * n + i) for k in range(len(rings) - 1) for i in range(n)]
     lining = materials.cab_material("cab lining", "#B4B4B0", 0.7)
-    kinds = [materials.cab_material("cab desk", "#3E4648", 0.6), materials.cab_material("cab floor", "#4A4C4E", 0.8), lining, materials.glass_back()]
+    kinds = [materials.cab_material("cab desk", "#2C3133", 0.6), materials.cab_material("cab floor", "#4A4C4E", 0.8), lining, materials.glass_back()]
     clear_panes = [pane for pane in FEATURES["panes"] if max(q[0] for q in pane) < cab_door_front()]
-    which = [2, 2]
-    for f in faces[2:]:
-        c = sum((verts[i] for i in f), Vector()) / len(f)
-        normal = (verts[f[1]] - verts[f[0]]).cross(verts[f[3]] - verts[f[0]])
-        if abs(c.z - top) < 0.002 and c.x < desk_end + 0.001:
-            which.append(0)
-        elif abs(c.z - floor) < 0.002:
-            which.append(1)
-        elif c.x < desk_end and c.z > top + 0.01 and any(inside_outline((c.y, c.z), line) for line in face["screens"]):
-            which.append(3)
-        elif any(inside_outline((c.x, c.z), pane) for pane in clear_panes) and abs(normal.y) > abs(normal.z):
-            which.append(3)
-        else:
-            which.append(2)
-    obj = mesh_from("cab hollow", verts, faces, kinds, which, smooth=False)
+    obj = mesh_from("cab hollow", verts, faces, kinds, [2] * len(faces), smooth=False)
     bm = bmesh.new()
     bm.from_mesh(obj.data)
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
-    bmesh.ops.triangulate(bm, faces=[f for f in bm.faces if len(f.verts) > 4])
+    bmesh.ops.triangulate(bm, faces=bm.faces[:])
+    for f in bm.faces:
+        c, zs = f.calc_center_median(), [v.co.z for v in f.verts]
+        if max(abs(z - top) for z in zs) < 0.002 and c.x < desk_end + 0.001:
+            f.material_index = 0
+        elif max(abs(z - floor) for z in zs) < 0.002:
+            f.material_index = 1
+        # What's seen through the glass is the glass's back: all of the room's front that's near the skin and anywhere
+        # near the windscreen or a clear side window, so no edge of it shows.
+        elif c.x < face_x(c.y, c.z) + 2.5 * CAB_WALL and any(near_outline((c.y, c.z), line, 0.15) for line in face["screens"]):
+            f.material_index = 3
+        elif any(near_outline((c.x, c.z), pane, 0.15) for pane in clear_panes) and abs(f.normal.y) > 0.5:
+            f.material_index = 3
     bm.to_mesh(obj.data)
     bm.free()
     obj.hide_render = True
@@ -1607,8 +1630,15 @@ def cab_inside(face):
     for k, (dx, dy, w, d) in enumerate(((0.10, 0.62, 0.21, 0.15), (0.18, -0.62, 0.25, 0.18))):
         box(f"cab paper{k}", front + dx, front + dx + d, dy - w / 2, dy + w / 2, top + gap, top + 0.003, paper, bevel=0.0)["one side"] = True
     cloth = materials.cab_material("cab seat", "#171B24", 0.95)
-    half = min(wall(x, z) for x in np.linspace(front + 0.9, front + 1.4, 3) for z in (floor + 0.05, top))
-    y, x = -half * 0.45, front + 1.15
+    x = front + 1.15
+    # As far to the side as the room is wide there, all the way up the seat.
+    half = min(wall(x_, z) for x_ in np.linspace(x - 0.25, x + 0.37, 4) for z in np.linspace(top - 0.45, top + 0.52, 5))
+    y = -min(half * 0.45, half - 0.3)
+    # It stands on what's under it, which is the floor if the room is as built.
+    under = [shell.ray_cast(Vector((x + dx, y + dy, top - 0.46)), Vector((0.0, 0.0, -1.0)))[0] for dx in (-0.08, 0.08) for dy in (-0.08, 0.08)]
+    if y > -0.2 or any(hit is None for hit in under) or top - 0.45 - max(hit.z for hit in under) < 0.1:
+        return
+    floor = max(hit.z for hit in under)
     # The driver sits on one side, so the seat is only there.
     seat = [
         box("cab seat post", x - 0.08, x + 0.08, y - 0.08, y + 0.08, floor + gap, top - 0.45, materials.cab_material("cab seat frame", "#0C0D0E", 0.5), bevel=0.01),
