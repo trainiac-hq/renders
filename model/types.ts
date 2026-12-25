@@ -207,7 +207,7 @@ export type Face = {
   glazedTail?: 'red';
   /** How dirty a clear windscreen is, 1 as most are and 0 wiped clean. */
   glassDirt?: number;
-  /** The `grooves` are gaps between panels, not rubber seals. */
+  /** The `grooves` are gaps between panels, not rubber seals: their walls are the paint of the front round them. */
   panelGaps?: boolean;
   /** What a clear windscreen shows beyond the cab's desk and seat: boxes [x0, x1, y0, y1, z0, z1] placed as a fitting's, z across from one side to the other. */
   cabin?: readonly { box: readonly [number, number, number, number, number, number]; color: string; bevel?: number }[];
