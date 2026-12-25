@@ -413,12 +413,12 @@ BLACK_GLASS = os.environ.get("TRAIN_BLACK_GLASS", "1") == "1"
 # "clear": a windscreen is thin clear glass with the cab behind it (the train cards' glass); "dark": the old opaque dark glass.
 GLASS = os.environ.get("TRAIN_GLASS", "clear")
 # How much of a windscreen wipers have smeared at the most, and how far that blurs what it mirrors.
-SMEAR = float(os.environ.get("TRAIN_SMEAR", "0.25"))
+SMEAR = float(os.environ.get("TRAIN_SMEAR", "0.2"))
 SMEAR_ROUGH = float(os.environ.get("TRAIN_SMEAR_ROUGH", "0.25"))
 # What of the light on it a windscreen's sun coating mirrors, head on.
 SCREEN_COAT = float(os.environ.get("TRAIN_SCREEN_COAT", "0"))
 # How thick the film of dirt in the smear is: what of the light on it it scatters.
-FILM = float(os.environ.get("TRAIN_FILM", "0.03"))
+FILM = float(os.environ.get("TRAIN_FILM", "0.015"))
 # And how thick the haze of dirt all over it is.
 HAZE = float(os.environ.get("TRAIN_HAZE", "0.008"))
 
