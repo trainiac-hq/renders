@@ -1528,6 +1528,12 @@ def near_outline(q, line, by):
     return bool((np.hypot(*(aq - ab * t[:, None]).T) < by).any())
 
 
+def spread_over(f, n=6):
+    """Places all over a triangle of a bmesh: its corners and a grid between them."""
+    a, b, c = (v.co for v in f.verts[:3])
+    return [a + (b - a) * (i / n) + (c - a) * (j / n) for i in range(n + 1) for j in range(n + 1 - i)]
+
+
 def cab_hollow(face, p, collection):
     """The cab is a room in the car, cut out of it: the car's own section all the way back from the glass to the back
     wall, CAB_WALL in from its skin, over the desk's top under the glass and over the floor behind the desk. What's cut
@@ -1611,8 +1617,11 @@ def cab_hollow(face, p, collection):
             f.material_index = 1
         # What's seen through the glass is the glass's back: all of the room's front that's near the skin and anywhere
         # near the windscreen or a clear side window, so no edge of it shows.
-        elif (c.x < face_x(c.y, c.z) + 2.5 * CAB_WALL or f.normal.x < -0.5) and any(near_outline((c.y, c.z), line, 0.15) for line in face["screens"]):
-            # The room's front, however far back it is: where it faces the glass, the glass is all that's there.
+        elif c.x < face_x(c.y, c.z) + 2.5 * CAB_WALL and any(near_outline((c.y, c.z), line, 0.15) for line in face["screens"]):
+            f.material_index = 3
+        elif f.normal.x < -0.5 and any(near_outline((q.y, q.z), line, 0.15) for q in spread_over(f) for line in face["screens"]):
+            # The room's front, however far back it is: where it faces the glass, the glass is all that's there. A flat
+            # front's is one wide cap, whose middle can be far from its corners, so it's looked at all over.
             f.material_index = 3
         elif any(near_outline((c.x, c.z), pane, 0.15) for pane in clear_panes) and abs(f.normal.y) > 0.5:
             f.material_index = 3
