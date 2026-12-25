@@ -1402,7 +1402,9 @@
         0.725,
         2.435
        ]
-      ]
+      ],
+      "pantograph": true,
+      "washer": 0.69
      },
      {
       "pivot": [
@@ -1412,7 +1414,8 @@
       "tip": [
        0.77,
        2.72
-      ]
+      ],
+      "pantograph": true
      }
     ],
     "shapes": [
@@ -1587,7 +1590,7 @@
         2.868
        ]
       ],
-      "color": "#F2C200"
+      "color": "yellow"
      },
      {
       "pts": [
@@ -1709,6 +1712,32 @@
        ]
       ],
       "color": "#C9A400"
+     },
+     {
+      "pts": [
+       [
+        0.438,
+        1.62,
+        1
+       ],
+       [
+        0.632,
+        1.62,
+        1
+       ],
+       [
+        0.632,
+        1.8,
+        1
+       ],
+       [
+        0.438,
+        1.8,
+        1
+       ]
+      ],
+      "color": "#3A3D45",
+      "over": true
      }
     ],
     "lines": [
@@ -1843,7 +1872,106 @@
       }
      ]
     ],
-    "lampBack": "#3E434D"
+    "lampBack": "#3E434D",
+    "screws": [
+     {
+      "at": [
+       0.5,
+       1.525
+      ],
+      "r": 0.011
+     },
+     {
+      "at": [
+       0.435,
+       1.545
+      ],
+      "r": 0.011
+     },
+     {
+      "at": [
+       0.565,
+       1.545
+      ],
+      "r": 0.011
+     },
+     {
+      "at": [
+       0.365,
+       1.61
+      ],
+      "r": 0.011
+     },
+     {
+      "at": [
+       0.635,
+       1.61
+      ],
+      "r": 0.011
+     },
+     {
+      "at": [
+       0.302,
+       1.71
+      ],
+      "r": 0.011
+     },
+     {
+      "at": [
+       0.698,
+       1.71
+      ],
+      "r": 0.011
+     },
+     {
+      "at": [
+       0.252,
+       1.845
+      ],
+      "r": 0.011
+     },
+     {
+      "at": [
+       0.748,
+       1.845
+      ],
+      "r": 0.011
+     },
+     {
+      "at": [
+       0.215,
+       2.04
+      ],
+      "r": 0.011
+     },
+     {
+      "at": [
+       0.785,
+       2.04
+      ],
+      "r": 0.011
+     },
+     {
+      "at": [
+       0.195,
+       2.2
+      ],
+      "r": 0.011
+     },
+     {
+      "at": [
+       0.805,
+       2.2
+      ],
+      "r": 0.011
+     }
+    ],
+    "grilleHoles": {
+     "pitch": 0.035,
+     "bars": "#1E1F23"
+    },
+    "tailLens": "clear",
+    "headLens": "clear"
    },
    "side": {
     "bars": [
@@ -1859,7 +1987,11 @@
      ]
     ]
    },
-   "antenna": 2.2
+   "antenna": {
+    "at": 2.2,
+    "r": 0.115,
+    "lamp": true
+   }
   },
   "closure": {
    "kind": "bellows",
@@ -2150,7 +2282,8 @@
   "form.front.wipers (2026-12-25)": "390141 (p111) back-projected: the first wiper turns on a pivot under the glass at 0.284 of the width, 1.995 m up, and its blade lies from about 0.45, 2.25 m to 0.725, 2.435 m, rising across the screen; the second turns at 0.70, 2.08 m and lies up the screen's side to 0.77, 2.72 m.",
   "form.front.panel (2026-12-25)": "The yellow's outer edge, back-projected from 390141 (p111): it runs up at 0.80 to 0.82 of the width from the foot (0.535 m) to the lamp pod, and past the pod's top up the mask's edge to a point at 0.84 and 2.25 m. Before it reached 0.92 of the width, so yellow showed outside the pods where the photo is blue.",
   "nose.glazing (2026-12-25)": "The cab side window, back-projected onto the nose from 390141 (p111): a leaning teardrop from 2.22 to 2.88 m back and 2.265 to 2.935 m up, its top at the rear. Before it reached 2.06 m forward and was fuller at its foot.",
-  "liveries.VT.branding front (2026-12-25)": "The mark on the nose, back-projected from 390141 (p111): the wordmark with its triangle spans 0.53 m across, from 0.375 m on the far side to 0.155 m on the near, and 1.64 to 1.86 m up, so its middle is 0.11 m to the far side of the centre line (0.54 of the width) at 1.75 m. Its triangle is as tall as the two lines of words and raised by about half of that, at their right (VT-front). Before, the side's mark was used, whose big triangle left the words a third of their size."
+  "liveries.VT.branding front (2026-12-25)": "The mark on the nose, back-projected from 390141 (p111): the wordmark with its triangle spans 0.53 m across, from 0.375 m on the far side to 0.155 m on the near, and 1.64 to 1.86 m up, so its middle is 0.11 m to the far side of the centre line (0.54 of the width) at 1.75 m. Its triangle is as tall as the two lines of words and raised by about half of that, at their right (VT-front). Before, the side's mark was used, whose big triangle left the words a third of their size.",
+  "form.front details (2026-12-25, later)": "390141 (p111) close up: the words on the nose are on a slightly paler grey plate (0.44 to 0.65 of the width, 1.62 to 1.815 m up), painted over the mask; screw heads run a few centimetres inside the mask's lower edge about 0.2 m apart; the grilles are black plates with round holes about 35 mm apart; the headlamp is a clear lens over its reflector and the lamp beside it a clear cover over LEDs, with no red showing unlit; each wiper has two rods side by side, and the first carries a washer box about two thirds of the way along its blade; the dome's marker lamp is about 0.23 m across with a pale lens in a black rim (390008 shows it lit white)."
  },
  "views": {
   "match-p111": {

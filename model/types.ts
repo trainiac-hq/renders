@@ -147,6 +147,11 @@ export type Face = {
   grilles?: Pt[][];
   /** A plain disc this wide (radius, metres) in the middle of each grille, with no holes, where a badge is put on it. */
   grilleBoss?: number;
+  /**
+   * A long nose's grilles as painted plates, not bare metal: round holes this far apart (metres) in bars of
+   * this colour (a livery part by name, or a colour). By default they're fine bright mesh.
+   */
+  grilleHoles?: { pitch: number; bars: string };
   /** Lines of livery colour this wide (metres) along a path, as round a windscreen's top. */
   /**
    * The path the livery's line at the cantrail takes over a long nose, u
@@ -164,8 +169,8 @@ export type Face = {
    * panel rather than hidden under them (a livery line across a black mask).
    */
   shapes?: { pts: Pt[]; color: string; radius?: number; wraps?: boolean; over?: boolean }[];
-  /** Wipers as parked, pivot to tip; by default one up each screen's outer edge. The blade, where it doesn't lie along the arm; the arm's elbow, where it's bent on its way from the pivot to the tip; `pantograph` where it's two rods side by side. */
-  wipers?: { pivot: readonly [number, number]; tip: readonly [number, number]; blade?: readonly [readonly [number, number], readonly [number, number]]; elbow?: readonly [number, number]; pantograph?: boolean }[];
+  /** Wipers as parked, pivot to tip; by default one up each screen's outer edge. The blade, where it doesn't lie along the arm; the arm's elbow, where it's bent on its way from the pivot to the tip; `pantograph` where it's two rods side by side; `washer`, how far along its blade a washer's box sits. */
+  wipers?: { pivot: readonly [number, number]; tip: readonly [number, number]; blade?: readonly [readonly [number, number], readonly [number, number]]; elbow?: readonly [number, number]; pantograph?: boolean; washer?: number }[];
   /**
    * Marker lamps standing proud of the face or the dome over it, its middle at [u, y]: a round lens of radius r,
    * or an oblong one `lens` wide and high, in a housing `rim` wider (0.03 if not said) or as wide and high as
@@ -209,6 +214,8 @@ export type Face = {
   glazedLens?: 'frosted';
   /** The tail lamp unlit: a red lens (the default) or a clear diffuser over LEDs. */
   tailLens?: 'red' | 'clear';
+  /** The headlamp behind a clear lens of its own, its reflector seen through it a little milky, rather than a bare chrome bowl (a Pendolino's). */
+  headLens?: 'clear';
   /**
    * Which way a cluster puts its headlamp: towards the corner (the default)
    * or the centre line; in an upright housing, on top (the default) or,
@@ -644,8 +651,11 @@ export type Form = {
    * and a long nose's sweeps up to the first wheel.
    */
   chin?: { to: number; ramp: number };
-  /** An aerial on the nose's top, this far back from the tip. */
-  antenna?: number;
+  /**
+   * An aerial dome on the nose's top, this far back from the tip; or `at` that far back, `r` across (0.09 if not
+   * said), and with `lamp` a marker lamp's pale lens in it, as on a Pendolino's dome.
+   */
+  antenna?: number | { at: number; r?: number; lamp?: boolean };
 };
 
 export type Family =

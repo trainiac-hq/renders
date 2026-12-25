@@ -939,6 +939,12 @@ class Palette:
             if name not in self._paints:
                 self._paints[name] = matte(name, srgb(name[len("matte:"):]))
             return self._paints[name]
+        if name.startswith("grille:"):
+            # A painted plate with round holes: grille:<their pitch, metres>:<the bars' colour>.
+            if name not in self._paints:
+                pitch, bars = name[len("grille:"):].split(":")
+                self._paints[name] = grille(name, bars=bars, scale=1.0 / float(pitch), painted=True)
+            return self._paints[name]
         if name.startswith("paint:"):
             colour = name[len("paint:"):]
             if colour == "under":
