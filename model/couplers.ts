@@ -57,14 +57,17 @@ const mainline: CouplerHead = {
 };
 
 /**
- * Light rail, as the DLR's. Plate, spacing, height above the rail and the
- * box's top (0.977) are measured from TfL's "DLR B92 general layout" drawing
- * (FOI-1738-1920), to about 10 mm. The drawing's circles are 155 mm across,
- * but close photographs of a B92 (Beckton Park, CC0, TheFrog001) and a B07
- * (Shadwell, CC BY-SA 2.0, Tom Page) have the cone and cup nearly as wide as
- * they're spaced, as classes/B07's own drawing does, so those are 200 mm. The
- * cone's length, the cup's depth and the box's width are judged from the
- * photographs.
+ * Light rail, as the DLR's. The plate (480 x 330 mm), the centres 227 mm
+ * apart and 657 mm above the rail, and the box's top at 977 are from TfL's
+ * "DLR B92 general layout" drawing (FOI-1738-1920), to about 10 mm.
+ *
+ * The drawing also has two 155 mm circles, unlabelled, which aren't the
+ * mouths: B92 52 at Limehouse (Tom Page, CC BY-SA 2.0), B92 49 at Stratford
+ * (SmoIchopper, CC BY 2.0) and B07 123 at Shadwell (Tom Page, CC BY-SA 2.0)
+ * all have each mouth 0.97 to 1.01 of the centres' spacing and 0.43 to 0.44
+ * of the plate's width, about 210 mm (`cone` and `cup` are 12 mm less, for
+ * the lip). The cone's length, the cup's depth and the box's width are judged
+ * from those photographs.
  */
 const lightRail: CouplerHead = {
   width: 0.48,
@@ -80,7 +83,8 @@ const lightRail: CouplerHead = {
   coneColour: '#8F979E',
   pinColour: '#A88B30',
   above: 0.657,
-  box: { width: 0.5, height: 0.155, colour: '#D2A01C' },
+  box: { width: 0.48, height: 0.155, colour: '#D2A01C', base: '#474C55' },
+  tab: 0.035,
   handle: true,
 };
 
