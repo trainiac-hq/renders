@@ -17,3 +17,4 @@ read and the photographs looked at and measured.
 | [East Croydon Tramlink 2026-07-26.jpg](https://commons.wikimedia.org/wiki/File:East_Croydon_Tramlink_2026-07-26.jpg) | Aubrey | CC BY-SA 4.0 | looked at |
 | [Stadler Variobahn Tram.jpg](https://commons.wikimedia.org/wiki/File:Stadler_Variobahn_Tram.jpg) | Samson Ng | CC BY-SA 4.0 | looked at: the whole side, roof covers, door kit, pantograph |
 | [Tramlink (26078062093).jpg](https://commons.wikimedia.org/wiki/File:Tramlink_(26078062093).jpg) | Peter Trimming (Flickr, Geograph) from Croydon, England | CC BY 2.0 | yes |
+| [2555 at Beckenham Junction.jpg](https://commons.wikimedia.org/wiki/File:2555_at_Beckenham_Junction.jpg) | train_photos | CC BY-SA 2.0 | camera solved: close-ups of the cab side, a door, a bogie and a joint between sections |

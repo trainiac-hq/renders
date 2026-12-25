@@ -65,6 +65,39 @@
    "unit": "2563",
    "view": "crop of m",
    "light": "sun, high, from the left"
+  },
+  "b": {
+   "file": "refs/2555-at-Beckenham-Junction.jpg",
+   "commons": "https://commons.wikimedia.org/wiki/File:2555_at_Beckenham_Junction.jpg",
+   "author": "train_photos",
+   "licence": "CC BY-SA 2.0",
+   "date": "",
+   "kind": "photo",
+   "unit": "2555",
+   "view": "three-quarter, the far side receding left",
+   "light": "sun, low"
+  },
+  "close-e": {
+   "file": "refs/close-e.jpg",
+   "commons": "https://commons.wikimedia.org/wiki/File:2555_at_Beckenham_Junction.jpg",
+   "author": "train_photos",
+   "licence": "CC BY-SA 2.0",
+   "date": "",
+   "kind": "photo",
+   "unit": "2555",
+   "view": "crop of b",
+   "light": "sun, low"
+  },
+  "close-f": {
+   "file": "refs/close-f.jpg",
+   "commons": "https://commons.wikimedia.org/wiki/File:2555_at_Beckenham_Junction.jpg",
+   "author": "train_photos",
+   "licence": "CC BY-SA 2.0",
+   "date": "",
+   "kind": "photo",
+   "unit": "2555",
+   "view": "crop of b",
+   "light": "sun, low"
   }
  }
 }
