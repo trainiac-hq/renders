@@ -50,7 +50,7 @@ export type FaceSpec = {
   /** Openings cut back into the face (the one the coupler stands in). */
   recesses?: (FaceItem & { depth: number })[];
   shapes?: FaceItem[];
-  number?: { text: string; m: number; y: number; height: number; color?: string; both?: boolean };
+  number?: { text: string; m: number; y: number; height: number; color?: string; both?: boolean; weight?: 'regular' | 'light' | 'bold' };
   wipers?: { pivot: readonly [number, number]; tip: readonly [number, number]; mirror?: boolean }[];
   /** Grab handles across the face, [m, y] at each end, and the other side's the same mirrored with `mirror`. */
   handles?: { from: readonly [number, number]; to: readonly [number, number]; mirror?: boolean; out?: number }[];
@@ -210,7 +210,7 @@ function faceOf(f: FaceSpec, livery?: LiverySpec): Face {
     ...(shapes.length ? { shapes } : {}),
     ...(wipers.length ? { wipers } : {}),
     ...(handles.length ? { handles } : {}),
-    ...(number ? { number: { text: number.text, at: u([[number.m, number.y]])[0] as [number, number], height: number.height, color: number.color, both: number.both } } : {}),
+    ...(number ? { number: { text: number.text, at: u([[number.m, number.y]])[0] as [number, number], height: number.height, color: number.color, both: number.both, ...(number.weight ? { weight: number.weight } : {}) } } : {}),
     ...(f.lampRim ? { lampRim: f.lampRim } : {}),
     ...(f.lampStyle ? { lampStyle: f.lampStyle } : {}),
     ...(f.tailLens ? { tailLens: f.tailLens } : {}),

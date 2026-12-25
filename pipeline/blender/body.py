@@ -1879,7 +1879,12 @@ def number(spec, p):
     curve.align_x = "CENTER"
     curve.align_y = "CENTER"
     curve.extrude = 0.0008
-    if spec.get("weight") == "light":
+    if spec.get("weight") == "bold":
+        # The heavy plain sans most British fronts carry (700142, 333008, 222006): Arial Bold where the system has it.
+        path = "/System/Library/Fonts/Supplemental/Arial Bold.ttf"
+        if os.path.exists(path):
+            curve.font = bpy.data.fonts.load(path, check_existing=True)
+    elif spec.get("weight") == "light":
         # A plain sans lighter than the default face: Arial where the system has it, as drawn.
         # Thinned as well it came out a hairline, where 450082's figures have strokes an eighth of their height.
         path = "/System/Library/Fonts/Supplemental/Arial.ttf"
