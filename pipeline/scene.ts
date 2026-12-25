@@ -168,6 +168,7 @@ export type Features = {
     glazedLens?: 'frosted';
     ledPattern?: 'rings';
     headLens?: 'frosted' | 'clear' | 'domed';
+    lampMargin?: number;
     cabLining: string;
     gangwayMount: 'surround' | 'flush';
     /** The front's middle set back between its sides, where that's cut (Form.hollow): half its width and its depth, row by row from its foot. */
@@ -410,6 +411,7 @@ export function features(art: ClassArt, form: Form, livery: Livery): Features {
       ...((face ?? form.front)?.panelGaps ? { panelGaps: true } : {}),
       ...((face ?? form.front)?.ledPattern ? { ledPattern: (face ?? form.front)?.ledPattern } : {}),
       ...((face ?? form.front)?.headLens ? { headLens: (face ?? form.front)?.headLens } : {}),
+      ...((face ?? form.front)?.lampMargin ? { lampMargin: (face ?? form.front)?.lampMargin } : {}),
       cabLining: (face ?? form.front)?.cabLining ?? '#5E6163',
       gangwayMount: face?.gangwayMount ?? 'surround',
       ...(art.blackParts ? { blackParts: art.blackParts } : {}),

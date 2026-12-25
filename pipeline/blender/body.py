@@ -1882,7 +1882,7 @@ def circle(c, r, n=48):
 def lamp_housing(face, k):
     """A lamp cluster's housing, as the front view has it, and the same the other way round on the other side: a little bigger than it's drawn, if there's room before the next."""
     outline, others = face["lamps"][k], [q for j, other in enumerate(face["lamps"]) if j != k for q in other[::2]]
-    bigger = min(0.012, (min((math.dist(p, q) for p in outline[::2] for q in others), default=1.0) - 0.005) / 2)
+    bigger = min(face.get("lampMargin", 0.012), (min((math.dist(p, q) for p in outline[::2] for q in others), default=1.0) - 0.005) / 2)
     side = math.copysign(1, sum(z for z, _ in outline))
     line = [(side * z, y) for z, y in outline]
     if sum(a[0] * b[1] - b[0] * a[1] for a, b in zip(line, line[1:] + line[:1])) < 0:

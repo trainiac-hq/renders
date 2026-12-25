@@ -255,6 +255,8 @@ export type Face = {
    * By default it's a bare chrome bowl with its bulb.
    */
   headLens?: 'frosted' | 'clear' | 'domed';
+  /** How far, at most, a lamp's hole is cut outside its drawn housing; 12 mm unless said. */
+  lampMargin?: number;
   /** The cab's walls and ceiling seen through the windscreen: pale grey (#B4B4B0) unless this says otherwise. */
   cabLining?: string;
   /**
