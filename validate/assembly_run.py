@@ -1,0 +1,87 @@
+"""Builds a train as train.py does, and has validate/assembly.py look at every part of it.
+
+    Blender -b --factory-startup --python validate/assembly_run.py -- <dir> <out-prefix>
+
+<dir> is what scene.ts wrote (bun validate/assembly.ts does both). Writes
+<out-prefix>-assembly.json, a list of what's wrong. ASSEMBLY_ONLY=clips,floats looks for
+those alone (none, for nothing); ASSEMBLY_WITHIN=0,26 only at parts between those x (m back from the nose);
+ASSEMBLY_LOOK=close renders that view in grey (a spec's own views, such as match-p042,
+need TRAIN_VIEWS as render-all sets it), with a red ball at each fault, to
+<out-prefix>-assembly-<view>.png."""
+
+import json
+import os
+import sys
+import time
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path[:0] = [HERE, os.path.join(HERE, "..", "pipeline", "blender")]
+
+import bpy  # noqa: E402
+
+import assembly  # noqa: E402
+import body  # noqa: E402
+import gear  # noqa: E402
+import parts  # noqa: E402
+import studio  # noqa: E402
+from common import OUT, SCENE  # noqa: E402
+from materials import Palette  # noqa: E402
+
+T0 = time.time()
+for obj in list(bpy.data.objects):
+    bpy.data.objects.remove(obj, do_unlink=True)
+palette = Palette()
+body.build(palette)
+body.bellows(palette)
+body.coupler(palette)
+body.buffers(palette)
+body.plough(palette)
+gear.build(palette)
+parts.build(palette)
+print(f"assembly: built in {time.time() - T0:.0f} s", flush=True)
+
+kinds = {car["mesh"]: "frame" for car in SCENE["cars"]}
+within = tuple(float(x) for x in os.environ["ASSEMBLY_WITHIN"].split(",")) if os.environ.get("ASSEMBLY_WITHIN") else None
+only = os.environ.get("ASSEMBLY_ONLY", "").split(",") if os.environ.get("ASSEMBLY_ONLY") else None
+things = assembly.gather(list(bpy.data.objects), kinds, within)
+print(f"assembly: {len(things)} parts, {sum(len(t.f) for t in things)} triangles", flush=True)
+# ASSEMBLY_ONLY=none only builds it, for a grey look.
+bad, marks = ([], {}) if only == ["none"] else assembly.run(things, only)
+print(f"assembly: looked in {time.time() - T0:.0f} s", flush=True)
+out = [{"check": sort, "detail": text, "parts": [t.name for t in who]} for sort, text, who in bad]
+json.dump(out, open(f"{OUT}-assembly.json", "w"), indent=1)
+for sort in assembly.ORDER:
+    for b in out:
+        if b["check"] == sort:
+            print(f"FAIL {sort:7s} {b['detail']}")
+print("FAILURES", len(out), " ".join(f"{s}:{sum(1 for b in out if b['check'] == s)}" for s in assembly.ORDER if any(b["check"] == s for b in out)), flush=True)
+
+view = os.environ.get("ASSEMBLY_LOOK")
+if view:
+    # Grey, as it's judged beside a photo: shapes without paint.
+    clay = bpy.data.materials.new("clay")
+    clay.use_nodes = True
+    clay.node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value = (0.3, 0.3, 0.3, 1)
+    clay.node_tree.nodes["Principled BSDF"].inputs["Roughness"].default_value = 0.55
+    for o in bpy.data.objects:
+        for slot in o.material_slots:
+            slot.link = "OBJECT"
+            slot.material = clay
+    for sort, places in marks.items():
+        assembly.balls(places, name=f"marks {sort}")
+    studio.ground()
+    studio.lights([o for o in bpy.data.objects if o.type == "MESH"])
+    scene = bpy.context.scene
+    scene.render.engine = "CYCLES"
+    prefs = bpy.context.preferences.addons["cycles"].preferences
+    prefs.compute_device_type = "METAL" if sys.platform == "darwin" else "OPTIX"
+    prefs.get_devices()
+    for d in prefs.devices:
+        d.use = True
+    scene.cycles.device = "GPU"
+    scene.cycles.samples = int(os.environ.get("TRAIN_SAMPLES", "24"))
+    scene.cycles.use_denoising = True
+    scene.render.film_transparent = False
+    cam = studio.camera(view)
+    scene.render.filepath = f"{OUT}-assembly-{view}.png"
+    bpy.ops.render.render(write_still=True)
