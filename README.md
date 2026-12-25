@@ -24,7 +24,8 @@
 - `bun run validate` checks the shapes of every class without Blender.
 - A render runs its own checks and writes them to `<name>-validate.json`. A failed check stops the render, unless you set `TRAIN_STRICT=0`.
 - The tools in `scripts/accuracy` measure a class from its photos and check a render against them. They need Python 3 with Pillow and NumPy.
-- CONTRIBUTING.md says how to measure a class and add a class or a livery.
+- `python scripts/score.py <train>` scores a train's renders against its photos.
+- CONTRIBUTING.md says how to measure a class, score it and add a class or a livery.
 
 ## Where things are
 

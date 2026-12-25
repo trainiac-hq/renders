@@ -273,8 +273,6 @@ def mirrored_surround(scene, colour, up):
     return back
 
 
-
-
 def light_up(objects):
     """Lets objects made after the lights (logos) be lit by them too."""
     for obj in objects:
