@@ -1660,6 +1660,7 @@ def cab_seen(face, shell):
                     why = "the room's wall up against the glass" if last.startswith("cab") else last
                 elif not last.startswith("cab"):
                     why = last
+                why = "the skin left behind it" if why and why.startswith("glass") else why
                 if why:
                     wrong[why] += 1
                     first.setdefault(why, tuple(round(c, 2) for c in q))
