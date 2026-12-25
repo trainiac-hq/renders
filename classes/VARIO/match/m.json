@@ -1,5 +1,5 @@
 {
- "focalPx": "exif",
+ "focalPx": null,
  "ref": "m",
  "side": "far",
  "modelFace": {
@@ -48,6 +48,10 @@
   "win-rear-bottom": [
    6.06,
    1.12
+  ],
+  "vanishing": [
+   500,
+   2.0
   ]
  },
  "points": {
@@ -106,6 +110,10 @@
   "door0-rear-bottom": [
    1487,
    2008
+  ],
+  "vanishing": [
+   -650,
+   1805
   ]
  },
  "holdout": [

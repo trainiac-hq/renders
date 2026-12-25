@@ -75,10 +75,20 @@
   "door0-rear-top": [
    1725,
    700
+  ],
+  "vanishing": [
+   2235,
+   921
   ]
  },
  "holdout": [
   "plate-near-bottom",
   "strip-far-top"
- ]
+ ],
+ "model": {
+  "vanishing": [
+   500,
+   2.0
+  ]
+ }
 }
