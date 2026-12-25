@@ -464,9 +464,11 @@ export function noseOf(art: ClassArt, form: Form) {
   const unrounded = (r: number) => (c ? Math.sqrt((r * norm + c) ** 2 - c * c) : r);
   const power = (f: number, y: number) => unrounded(Math.max(0, 1 - (1 - Math.min(1, Math.max(0, f))) ** 2) ** (1 / m(y)));
   const across = plan?.across ?? power;
+  const facets = facetsOf(form, P);
   return {
     P,
     Q,
+    facets,
     bends: bendsOf(P, ys, BEND),
     /**
      * How much of its width a long nose has at (x, y), of what's drawn: a
@@ -483,7 +485,7 @@ export function noseOf(art: ClassArt, form: Form) {
       return SETTLE.weights.reduce((sum, w, i) => sum + w * across(f + spread * SETTLE.steps[i], y), 0) / across(f, y);
     },
     /** How far the front's middle is set back at (y, z) (Form.hollow). */
-    hollow: (y: number, z: number) => (hollow ? depth(y) * eased((half(y) - Math.abs(z)) / hollow.ease) : 0),
+    hollow: (y: number, z: number) => (hollow ? depth(y) * eased((half(y) - Math.abs(z)) / hollow.ease) : 0) + (facets?.at(y, z) ?? 0),
     /** How far (y, z) is inside what's hollowed out, and how far in it's cut along it: where it slopes down. */
     hollowed: (y: number, z: number) => half(y) - Math.abs(z) - 3 * Math.max(0, y - deepTo, deepFrom - y),
     edges: hollow && hollow.ease < 0.1 ? [0, 0.15, 0.3, 0.5, 0.7, 0.85, 1].map((t) => t * hollow.ease) : [],
@@ -495,6 +497,41 @@ export function noseOf(art: ClassArt, form: Form) {
     /** Where its plan bends. */
     planBends: plan?.bends ?? null,
   };
+}
+
+/** A table read straight from entry to entry, and held past its ends. */
+function straight(table: readonly (readonly [number, number])[], x: number): number {
+  const i = table.findIndex(([at]) => at >= x);
+  if (i <= 0) return table[i < 0 ? table.length - 1 : 0][1];
+  const [[a, p], [b, q]] = [table[i - 1], table[i]];
+  return p + ((q - p) * (x - a)) / Math.max(1e-9, b - a);
+}
+
+/** How far under its lowest crease a faceted front runs back to the profile. */
+const TUCK = 0.04;
+
+/** A front of flat faces that meet at creases (Form.facets): how far each place stands from the front's profile, and the lines the mesh is cut along so that its creases are crisp. */
+function facetsOf(form: Form, P: (y: number) => number) {
+  if (!form.facets) return null;
+  const { creases, edge, round } = form.facets;
+  const lines = creases.map((c) => ({ h: c.map(([z, h]) => [z, h] as const), x: c.map(([z, , x]) => [z, x] as const) }));
+  const at = (y: number, z: number) => {
+    const across = Math.abs(z);
+    const inside = eased((straight(edge, y) - across) / round);
+    if (!inside) return 0;
+    const pts = lines.map((l) => [straight(l.h, across), straight(l.x, across)] as const);
+    const [first, last] = [pts[0], pts[pts.length - 1]];
+    if (y <= first[0]) return (first[1] - P(first[0])) * eased(1 - (first[0] - y) / TUCK) * inside;
+    if (y >= last[0]) return (last[1] - P(last[0])) * eased(1 - (y - last[0]) / round) * inside;
+    return (straight(pts, y) - P(y)) * inside;
+  };
+  const cuts = [
+    ...lines.map((l, i) => ({ measure: (y: number, z: number) => y - straight(l.h, Math.abs(z)), levels: i === 0 ? [-TUCK, -TUCK / 2, 0, round] : [-round, 0, round] })),
+    // And along each short step a crease takes across the front.
+    ...creases.flatMap((c) => c.flatMap(([z, , x], i) => (i && Math.abs(x - c[i - 1][2]) > 0.03 && z - c[i - 1][0] < 0.1 ? [c[i - 1][0], z] : []))).map((at) => ({ measure: (_: number, z: number) => Math.abs(z) - at, levels: [0] })),
+    { measure: (y: number, z: number) => Math.abs(z) - straight(edge, y), levels: [-round, -round / 2, 0, round] },
+  ];
+  return { at, cuts };
 }
 
 /** A front's plan as drawn (Form.plan), both ways; and where it bends, as some levels of a measure of it. */
@@ -903,7 +940,7 @@ export function shell(art: ClassArt, form: Form, car: ShellCar, firstWheel: numb
     for (let i = 0; i < P; i++) quads.push(prev[i], prev[(i + 1) % P], indices[(i + 1) % P], indices[i]);
   };
 
-  const rings = form.hollow?.fine ? RINGS * 2 : RINGS;
+  const rings = form.hollow?.fine || form.facets ? RINGS * 2 : RINGS;
   // Front cap: rings shrinking to a pole at the section's middle, each
   // point pushed forward or back by the nose function.
   const frontRings: number[][] = [];
@@ -1119,6 +1156,7 @@ export function shell(art: ClassArt, form: Form, car: ShellCar, firstWheel: numb
       // Just under its crown they run out to its edge.
       level = levelled(level, corners, (y, z) => measure(acrossAt(y, z), capAt(y, z)[1]) - 2 * Math.max(0, y - (h.roof - 0.045)), across);
     }
+    if (nose) for (const { measure, levels: at } of n.facets?.cuts ?? []) level = levelled(level, corners, (y, z) => measure(capAt(y, z)[1], z), at);
     return nose && n.edges.length ? levelled(level, corners, (y, z) => n.hollowed(capAt(y, z)[1], z), n.edges) : level;
   };
   return withoutSlivers(tidied(cutEnd(cutEnd(tidied({ vertices, quads, tris }), ends[0], car.nose, cap), ends[1], car.tail, tail)));
