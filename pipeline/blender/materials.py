@@ -83,7 +83,7 @@ def dust(g, colour, z, amount=1.0):
 
 
 # How much brake and track dust a train carries, 0 to 1, and its colour.
-DUST = float(os.environ.get("TRAIN_DUST", "1"))
+DUST = float(os.environ.get("TRAIN_DUST", "0"))
 DUST_COLOUR = srgb("#7A736A")
 
 
@@ -403,6 +403,8 @@ GLASS = os.environ.get("TRAIN_GLASS", "clear")
 # How much of a windscreen wipers have smeared at the most, and how far that blurs what it mirrors.
 SMEAR = float(os.environ.get("TRAIN_SMEAR", "0.7"))
 SMEAR_ROUGH = float(os.environ.get("TRAIN_SMEAR_ROUGH", "0.25"))
+# How thick the film of dirt in the smear is: what of the light on it it scatters.
+FILM = float(os.environ.get("TRAIN_FILM", "0.15"))
 
 
 def mirrors(g, normal):
@@ -433,7 +435,8 @@ def clear_screen(name="glass", tint=(0.80, 0.86, 0.83)):
     # Wipers leave a smear across the glass, so where it is, what's mirrored is blurred: the sun in it is a wide glare.
     smeared = g.node("ShaderNodeBsdfGlossy")
     smeared.inputs["Roughness"].default_value = SMEAR_ROUGH
-    smear = g.math("MULTIPLY", g.smoothstep(g.noise(2.0, stretch=(1, 4, 1), detail=6, roughness=0.65), 0.35, 0.75), SMEAR)
+    smeared_where = g.smoothstep(g.noise(2.0, stretch=(1, 4, 1), detail=6, roughness=0.65), 0.35, 0.75)
+    smear = g.math("MULTIPLY", smeared_where, SMEAR)
     shine = g.node("ShaderNodeMixShader")
     g.link(smear, shine.inputs[0])
     g.link(sharp.outputs[0], shine.inputs[1])
@@ -446,7 +449,8 @@ def clear_screen(name="glass", tint=(0.80, 0.86, 0.83)):
     film = g.node("ShaderNodeBsdfDiffuse")
     film.inputs["Color"].default_value = srgb("#B7AE9F")
     last = g.node("ShaderNodeMixShader")
-    g.link(g.math("MULTIPLY", g.math("ADD", 0.35, cloud), 0.03), last.inputs[0])
+    # The smear is a film of dirt too, milky where the sun is on it.
+    g.link(g.math("ADD", g.math("MULTIPLY", g.math("ADD", 0.35, cloud), 0.03), g.math("MULTIPLY", g.math("ADD", 0.3, smeared_where), FILM)), last.inputs[0])
     g.link(mix.outputs[0], last.inputs[1])
     g.link(film.outputs[0], last.inputs[2])
     output(g, last.outputs[0])
