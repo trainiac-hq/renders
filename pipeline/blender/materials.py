@@ -243,8 +243,8 @@ def body(head_on=False):
     g.link(glass.outputs[0], s.inputs[2])
     out = s.outputs[0]
     if GLASS == "clear":
-        # Its inside, which is seen through a clear windscreen, is a cab's grey lining, not paint.
-        lining = principled(g, **{"Base Color": srgb("#3A3C3E"), "Roughness": 0.8, "Specular IOR Level": 0.3})
+        # Its inside, which is seen through a clear windscreen, is a cab's pale grey lining, not paint.
+        lining = principled(g, **{"Base Color": srgb("#8E9092"), "Roughness": 0.8, "Specular IOR Level": 0.3})
         inner = g.node("ShaderNodeMixShader")
         g.link(g.node("ShaderNodeNewGeometry").outputs["Backfacing"], inner.inputs[0])
         g.link(out, inner.inputs[1])

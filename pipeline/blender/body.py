@@ -1426,7 +1426,7 @@ def hood_over(name, x, z, half, high, material, deep=0.24):
 
 def cab_inside(face):
     """What's seen through a clear windscreen, as the train cards' 345 had it: a dark desk under it with papers on
-    it and a hood over its screens, the driver's seat on the left, and the cab's grey back wall. Only light that comes
+    it and a hood over its screens, the driver's seat on the left, and the cab's pale back wall. Only light that comes
     in by the glass lights them, so they're as dark as a real cab is."""
     if not face.get("screens"):
         return
@@ -1446,7 +1446,7 @@ def cab_inside(face):
         box(f"cab paper{k}", front + dx, front + dx + d, dy - w / 2, dy + w / 2, top, top + 0.003, materials.cab_material("cab paper", "#B9B7B0", 0.9), bevel=0.0)
     cloth, head = materials.cab_material("cab seat", "#171B24", 0.95), materials.cab_material("cab head rest", "#1B2129", 0.8)
     seat_at("cab seat", front + 1.25, driver, top - 0.30, top + 0.55, cloth, head)
-    box("cab wall", back, back + 0.05, -half, half, H["bottom"] + 0.2, min(H["cantrail"], high + 0.3), materials.cab_material("cab wall", "#2E3134", 0.5), bevel=0.01)
+    box("cab wall", back, back + 0.05, -half, half, H["bottom"] + 0.2, min(H["cantrail"], high + 0.3), materials.cab_material("cab wall", "#B4B4B0", 0.7), bevel=0.01)
 
 
 def front_fittings(face, p):
