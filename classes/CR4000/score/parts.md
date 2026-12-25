@@ -5,7 +5,9 @@ Not listed, as neither shows them: wheels, bogies, the couplers under their cove
 
 | part | status | photo | what's wrong |
 |---|---|---|---|
-| Destination sign | right | front | |
+| Destination sign says the right thing, in the right place | right | front | |
+| Sign letter shapes | wrong | front | letters too squat and thick; the score cannot test this, judge by eye |
+| Sign dot spacing | wrong | front | large square tiles for fine round dots on a dark panel; the score cannot test this |
 | Windscreen glass | wrong | front, side | dull grey sheet, no sharp reflection of the street |
 | Blue dashboard | wrong | front | built, but cannot be seen through the glass |
 | Route card behind the glass | wrong | front | only a small white sliver shows |
@@ -13,9 +15,9 @@ Not listed, as neither shows them: wheels, bogies, the couplers under their cove
 | Windscreen wiper | right | front, side | |
 | Warning stickers below the windscreen | wrong | front | plain colour blocks |
 | Fleet number on the nose | right | front | |
-| White head lamps | wrong | front | dark, never lit |
+| Lit head lamp is lit | wrong | front | dark; the score cannot see it, judge by eye |
 | Outer round lamps (amber or red) | wrong | front, side | flat orange discs, unlit, never red |
-| Head lamp panels | black | side | the panel edge is a drawn black line; real one is a shallow raised panel |
+| Head lamp panel is a raised plate, not a cut slot | wrong | front | a slot cut all round; the score cannot tell the two apart, judge by eye |
 | Ribbed coupler cover | right | front | |
 | Lower front panel | black | front | its gap is a drawn black line |
 | Small lamps low on the nose | right | front | |
