@@ -268,7 +268,8 @@ type CityModel = typeof spec700.model & {
   face: {
     /** The dark opening the coupler stands in, and how far back it goes from the panel over it. */
     lower: { depth?: number };
-    door?: { half: number; lo: number; hi: number; window?: number[] };
+    /** A gangway door in the middle, the screens either side of it `gap` beyond its edges (0.08 if not said). */
+    door?: { half: number; lo: number; hi: number; window?: number[]; gap?: number };
     number: { color?: string; weight?: 'regular' | 'light' | 'bold'; spacing?: number };
     /** One on each side of a door, instead of `wiper`. */
     wipers?: { pivot: number[]; tip: number[]; blade?: number[][]; elbow?: number[]; pantograph?: boolean }[];
@@ -358,8 +359,8 @@ export function desiroCity(spec: { model: unknown }, family: ClassArt['family'] 
     ],
     screens: d
       ? [
-          u(rrect(-glass.half, glass.lo, -d.half - 0.08, glass.hi, [glass.r * 0.3, glass.r, 0.03, 0.03])),
-          u(rrect(d.half + 0.08, glass.lo, glass.half, glass.hi, [0.03, 0.03, glass.r, glass.r * 0.3])),
+          u(rrect(-glass.half, glass.lo, -d.half - (d.gap ?? 0.08), glass.hi, [glass.r * 0.3, glass.r, 0.03, 0.03])),
+          u(rrect(d.half + (d.gap ?? 0.08), glass.lo, glass.half, glass.hi, [0.03, 0.03, glass.r, glass.r * 0.3])),
           ...(d.window ? [u(rrect(-d.half + 0.05, d.window[0], d.half - 0.05, d.window[1], [0.04, 0.04, 0.04, 0.04]))] : []),
         ]
       : [u(tapered(rrect(-glass.half, glass.lo, glass.half, glass.hi, [glass.r * 0.3, glass.r, glass.r, glass.r * 0.3]), glass.half, glass.halfLo, glass.lo, glass.hi))],

@@ -22,7 +22,8 @@ function greatNorthern717(): Livery {
     roofKit: '#26282B',
     doors: l.doors,
     face: l.white,
-    panel: l.white,
+    // The gangway door's lower half, under its glass: a lighter grey than the body (717023).
+    panel: (l as { panel?: string }).panel ?? l.white,
     surround: l.black,
     glass: l.glass,
     // The Great Northern label, measured: the spec's model.livery.branding.
