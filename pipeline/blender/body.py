@@ -1611,7 +1611,8 @@ def cab_hollow(face, p, collection):
             f.material_index = 1
         # What's seen through the glass is the glass's back: all of the room's front that's near the skin and anywhere
         # near the windscreen or a clear side window, so no edge of it shows.
-        elif c.x < face_x(c.y, c.z) + 2.5 * CAB_WALL and any(near_outline((c.y, c.z), line, 0.15) for line in face["screens"]):
+        elif (c.x < face_x(c.y, c.z) + 2.5 * CAB_WALL or f.normal.x < -0.5) and any(near_outline((c.y, c.z), line, 0.15) for line in face["screens"]):
+            # The room's front, however far back it is: where it faces the glass, the glass is all that's there.
             f.material_index = 3
         elif any(near_outline((c.x, c.z), pane, 0.15) for pane in clear_panes) and abs(f.normal.y) > 0.5:
             f.material_index = 3
