@@ -1,0 +1,74 @@
+{
+ "ref": "nyk1145",
+ "side": "far",
+ "focalPx": 3648,
+ "points": {
+  "lamp0-tail": [
+   1373,
+   1925
+  ],
+  "lamp0-head": [
+   1373,
+   2021
+  ],
+  "lamp1-tail": [
+   1804,
+   1950
+  ],
+  "lamp1-head": [
+   1800,
+   2046
+  ],
+  "screen0-bottom-near": [
+   1358,
+   1792
+  ],
+  "screen0-bottom-far": [
+   1846,
+   1817
+  ],
+  "cabwin-ft": [
+   2365,
+   1550
+  ],
+  "cabwin-rt": [
+   2462,
+   1556
+  ],
+  "cabwin-fb": [
+   2367,
+   1935
+  ],
+  "cabwin-rb": [
+   2462,
+   1932
+  ]
+ },
+ "holdout": [
+  "lamp1-head"
+ ],
+ "readings": {
+  "focalPx": "EXIF: 24 mm in 35 mm terms, the photo at its full 5472 px",
+  "lamps": "the centres of the four lamps in the black panel",
+  "screens": "the windscreen glass's lower corners inside its rim",
+  "cabwin": "the cab door's window, the IC3's (classes/MF: 0.58 by 0.98 m in the 0.85 m door at 1.675 m), its edges' lines met at the corners"
+ },
+ "model": {
+  "cabwin-ft": [
+   1.385,
+   3.15
+  ],
+  "cabwin-rt": [
+   1.965,
+   3.15
+  ],
+  "cabwin-fb": [
+   1.385,
+   2.17
+  ],
+  "cabwin-rb": [
+   1.965,
+   2.17
+  ]
+ }
+}
