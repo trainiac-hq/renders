@@ -128,7 +128,7 @@ export type Features = {
     /** Wipers as parked, pivot to tip, [z, y]. */
     wipers: { pivot: [number, number]; tip: [number, number]; blade?: [[number, number], [number, number]]; elbow?: [number, number]; pantograph?: boolean }[];
     handles: { from: [number, number]; to: [number, number]; out: number }[];
-    roofLamps: { at: [number, number]; r: number; rim: number; out: number }[];
+    roofLamps: { at: [number, number]; r: number; lens?: readonly [number, number]; rim: number; housing?: readonly [number, number]; out: number; color?: string }[];
     /** Whether the glass is laid on the nose (a long nose) rather than set into it. */
     laidOn: boolean;
     /** Whether the front is bowed more at some heights than at others (Form.plans), and its glass with it. */
@@ -350,7 +350,7 @@ export function features(art: ClassArt, form: Form, livery: Livery): Features {
         ? { outline: frontShape(face.gangwayFrame.outline, faceWidth, RADIUS.door, 'gangway frame'), depth: face.gangwayFrame.depth, seams: face.gangwayFrame.seams ?? [], color: face.gangwayFrame.color ?? null, ...(face.gangwayFrame.lower ? { lower: face.gangwayFrame.lower } : {}), ...(face.gangwayFrame.bellows ? { bellows: face.gangwayFrame.bellows } : {}), ...(face.gangwayFrame.rake ? { rake: face.gangwayFrame.rake } : {}), ...(face.gangwayFrame.door ? { door: face.gangwayFrame.door } : {}) }
         : null,
       wipers: wipers(face ?? form.front, faceWidth),
-      roofLamps: ((face ?? form.front)?.roofLamps ?? []).map((l) => ({ at: [(l.at[0] - 0.5) * 2 * faceWidth(l.at[1]), l.at[1]] as [number, number], r: l.r, rim: l.rim ?? 0.03, out: l.out ?? 0.045 })),
+      roofLamps: ((face ?? form.front)?.roofLamps ?? []).map((l) => ({ at: [(l.at[0] - 0.5) * 2 * faceWidth(l.at[1]), l.at[1]] as [number, number], r: l.r, rim: l.rim ?? 0.03, out: l.out ?? 0.045, ...(l.lens ? { lens: l.lens } : {}), ...(l.housing ? { housing: l.housing } : {}), ...(l.color ? { color: l.color } : {}) })),
       handles: ((face ?? form.front)?.handles ?? []).map((h) => {
         const at = ([u, y]: readonly [number, number]): [number, number] => [(u - 0.5) * 2 * faceWidth(y), y];
         return { from: at(h.from), to: at(h.to), out: h.out ?? 0.06 };

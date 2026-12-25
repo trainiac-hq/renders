@@ -56,6 +56,9 @@ function electrostar377(): ClassArt {
     number: { text: f.number.text, at: u([[f.number.m, f.number.y]])[0] as [number, number], height: f.number.height, color: '#1A1A1A', both: true },
     lampRim: 'black',
     tailLens: 'clear',
+    ...(f.roofLamp
+      ? { roofLamps: [{ at: u([[f.roofLamp.m, f.roofLamp.y]])[0] as [number, number], r: Math.min(...f.roofLamp.lens) / 2, lens: f.roofLamp.lens as [number, number], housing: f.roofLamp.housing as [number, number], color: `paint:${(spec377.model.livery as unknown as Record<string, string>)[f.roofLamp.color]}` }] }
+      : {}),
   };
   const cab = carOf(m.cab as unknown as CarSpec);
   const [x0, x1, y0, y1] = m.cab.panes[0];

@@ -1427,8 +1427,17 @@ def standing_on():
 def roof_lamp(k, l, p):
     """A marker lamp standing proud of the skin: a short round housing square to it, its front edge eased, and the lens set in it."""
     at, r, rim, out = tuple(l["at"]), l["r"], l["rim"], l["out"]
-    body = bar(f"roof lamp{k}", [square_to_face(at, 0.0), square_to_face(at, -out)], r + rim, p.black, sides=40, start=standing_on())
-    lens = bar(f"roof lamp lens{k}", [square_to_face(at, -out + 0.006), square_to_face(at, -out - 0.004)], r, p.led, sides=40, domed=True)
+    lens_w, lens_h = l.get("lens") or (2 * r, 2 * r)
+    w, h = l.get("housing") or (lens_w + 2 * rim, lens_h + 2 * rim)
+    shell = p.named(l["color"]) if l.get("color") else p.black
+    body = bar(f"roof lamp{k}", [square_to_face(at, 0.0), square_to_face(at, -out)], (w / 2, h / 2), shell, sides=40, start=standing_on(), across=(0, 1, 0))
+    if l.get("lens"):
+        from forms import bar as flat_bar  # forms is built on this module
+
+        # An oblong lens, upright, its face a little proud of the housing's.
+        lens = flat_bar(f"roof lamp lens{k}", square_to_face(at, -out + 0.006), square_to_face(at, -out - 0.003), lens_h, lens_w, p.led, bevel=0.004)
+    else:
+        lens = bar(f"roof lamp lens{k}", [square_to_face(at, -out + 0.006), square_to_face(at, -out - 0.004)], r, p.led, sides=40, domed=True)
     obj = weld(f"roof lamp{k}", [body, lens])
     if abs(at[0]) > 0.003:
         obj["one side"] = True
