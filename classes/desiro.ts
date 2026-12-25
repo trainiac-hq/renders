@@ -313,6 +313,12 @@ type CityModel = typeof spec700.model & {
     /** Lamps under the pod's smoked glass (Face.lampStyle 'glazed'): an LED tail cluster, a chrome headlamp. */
     lampStyle?: 'recessed' | 'flush' | 'glazed';
     glazedTail?: 'red';
+    /** Face.ledPattern: the tail LEDs in rings. */
+    ledPattern?: 'rings';
+    /** The pods' back seen through their smoked glass (Face.lampBack). */
+    lampBack?: string;
+    /** Screw heads on the face, right half as [m, y], the left the same mirrored. */
+    screws?: { at: number[]; r?: number }[];
     /** The centre panel's outline, right half, from its foot on the centre line round to its top. */
     panelSeam?: number[][];
     /** Where the mask or the yellow is narrower at its foot than its top: the half-width there. */
@@ -478,8 +484,8 @@ export function desiroCity(spec: { model: unknown }, family: ClassArt['family'] 
             const lens: Pt[] = Array.from({ length: 32 }, (_, i) => [l.m + l.r * Math.cos((i / 32) * Math.PI * 2), l.y + l.r * Math.sin((i / 32) * Math.PI * 2)] as Pt);
             return [
               { pts: window(0, 0.05), color: '#2B2D30', over: true },
-              { pts: window(0.022, 0.035), color: '#6F757B', over: true },
-              { pts: u(lens), color: '#C9CDD0', over: true },
+              { pts: window(0.022, 0.035), color: '#565B60', over: true },
+              { pts: u(lens), color: '#A7ABAE', over: true },
             ];
           })()
         : []),
@@ -506,6 +512,9 @@ export function desiroCity(spec: { model: unknown }, family: ClassArt['family'] 
         }
       : {}),
     ...(f.cabLining ? { cabLining: f.cabLining } : {}),
+    ...(f.ledPattern ? { ledPattern: f.ledPattern } : {}),
+    ...(f.lampBack ? { lampBack: f.lampBack } : {}),
+    ...(f.screws ? { screws: f.screws.flatMap((sc) => [1, -1].map((side) => ({ at: at(side * sc.at[0], sc.at[1]), ...(sc.r ? { r: sc.r } : {}) }))) } : {}),
     ...(f.handles ? { handles: f.handles.map((h) => ({ from: at(h.from[0], h.from[1]), to: at(h.to[0], h.to[1]), ...(h.out ? { out: h.out } : {}) })) } : {}),
     number: { text: f.number.text, at: at(f.number.m, f.number.y), height: f.number.height, color: f.number.color ?? '#1A1A1A', ...(f.number.weight ? { weight: f.number.weight } : {}), ...(f.number.spacing ? { spacing: f.number.spacing } : {}) },
     lampRim: 'black',
