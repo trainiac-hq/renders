@@ -52,15 +52,15 @@ TRACK_FROM, TRACK_TO = -120.0, 80.0
 # How far the flat top of the ballast reaches past the outer tracks, and its shoulder down to the grass: how wide, how deep.
 BED_EDGE = 2.4
 SHOULDER = (1.2, 0.35)
-# The sun and sky, as studio.py's sun has them (TRAIN_LIGHT=sun): which way round the sun is (degrees from +X, the way the
-# trains point back, towards +Y, the camera's left), how high, how bright and how warm, and how bright the blue sky is.
+# The sun, as studio.py's has it (TRAIN_LIGHT=sun): which way round it is (degrees from +X, the way the trains point
+# back, towards +Y, the camera's left), how high, how bright and how warm. And how bright the sky is.
 SUN_AT = float(os.environ.get("BANNER_SUN_AT", "145"))
 SUN_UP = float(os.environ.get("BANNER_SUN_UP", "24"))
 SUN = float(os.environ.get("TRAIN_SUN", "4.4"))
 SUN_COLOUR = (1.0, 0.93, 0.82)
-SKY_BLUE = float(os.environ.get("TRAIN_SKY_BLUE", "0.5"))
-# Which way round clear.hdr's brightest sky is before it's turned (studio.CLEAR_SUN).
-CLEAR_SUN = -39.6
+SKY_BLUE = float(os.environ.get("BANNER_SKY", "0.3"))
+# How much dust and haze is in the air, as the sky texture counts it: 1 is an ordinary day.
+HAZE = float(os.environ.get("BANNER_HAZE", "1.0"))
 # How many sprigs of leaves fill each cubic metre of a tree's crown.
 SPRIGS = float(os.environ.get("BANNER_SPRIGS", "10"))
 
@@ -426,23 +426,21 @@ def trees(ys):
 
 
 def world():
-    """A clear summer sky with a few clouds (sky/clear.hdr, as studio.world's sun has it), turned so its brightest part is
-    round the sun, and the sun itself as a lamp: low, warm and in front of the trains, off to the camera's left, so their
-    faces are in it and their near sides catch it."""
+    """A clear summer sky, worked out from how air scatters sunlight (Cycles' multiple scattering sky) for the sun where
+    the lamp is, and the sun itself as that lamp: low, warm and in front of the trains, off to the camera's left, so
+    their faces are in it and their near sides catch it. The sky lights everything as well as being what's seen."""
     w = bpy.data.worlds.new("summer")
     scene.world = w
     nodes, links = w.node_tree.nodes, w.node_tree.links
     nodes.clear()
-    img = bpy.data.images.load(os.path.join(HERE, "..", "pipeline", "sky", "clear.hdr"))
-    img.colorspace_settings.name = "Linear Rec.709"
-    tex = nodes.new("ShaderNodeTexEnvironment")
-    tex.image, tex.interpolation = img, "Cubic"
-    turn = nodes.new("ShaderNodeMapping")
-    turn.inputs["Rotation"].default_value = (0, 0, math.radians(CLEAR_SUN - SUN_AT))
-    links.new(nodes.new("ShaderNodeTexCoord").outputs["Generated"], turn.inputs["Vector"])
-    links.new(turn.outputs[0], tex.inputs["Vector"])
+    sky = nodes.new("ShaderNodeTexSky")
+    sky.sky_type, sky.sun_disc = "MULTIPLE_SCATTERING", False
+    sky.sun_elevation = math.radians(SUN_UP)
+    # The sky's sun is a quarter turn round from its rotation, which counts from +Y.
+    sky.sun_rotation = math.radians(SUN_AT - 90)
+    sky.air_density, sky.aerosol_density = 1.0, HAZE
     bg = nodes.new("ShaderNodeBackground")
-    links.new(tex.outputs["Color"], bg.inputs["Color"])
+    links.new(sky.outputs["Color"], bg.inputs["Color"])
     bg.inputs["Strength"].default_value = SKY_BLUE
     links.new(bg.outputs[0], nodes.new("ShaderNodeOutputWorld").inputs[0])
     w.cycles.sampling_method = "MANUAL"
