@@ -1,0 +1,74 @@
+{
+ "ref": "trees",
+ "side": "far",
+ "points": {
+  "lamp0-head": [
+   2244,
+   1600
+  ],
+  "lamp1-head": [
+   2220,
+   1601
+  ],
+  "lamp2-head": [
+   1984,
+   1614
+  ],
+  "lamp3-head": [
+   1956,
+   1617
+  ],
+  "screen0-top-near": [
+   2220,
+   1083
+  ],
+  "screen0-top-far": [
+   1872,
+   1092
+  ],
+  "screen0-bottom-near": [
+   2266,
+   1488
+  ],
+  "screen0-bottom-far": [
+   1910,
+   1506
+  ],
+  "door0-front-top": [
+   1537.8,
+   1276.7
+  ],
+  "door0-front-bottom": [
+   1557,
+   1716.7
+  ],
+  "door0-rear-top": [
+   1476,
+   1285
+  ],
+  "door0-rear-bottom": [
+   1493,
+   1711
+  ],
+  "door1-front-top": [
+   1351,
+   1303
+  ],
+  "door1-front-bottom": [
+   1367,
+   1690
+  ],
+  "door1-rear-top": [
+   1302,
+   1311
+  ],
+  "door1-rear-bottom": [
+   1318,
+   1689
+  ]
+ },
+ "holdout": [
+  "lamp1-head",
+  "screen0-bottom-near"
+ ]
+}
