@@ -81,7 +81,7 @@ export type SceneFile = {
   /** Logos and wordmarks, their SVGs beside scene.json (branding.ts). */
   branding: BrandingPlace[];
   /** Bogie, coupler and underframe types (model/gear.ts), how far out the bogie's axle-end covers stand, and third-rail shoes. */
-  gear: { bogie: BogieType; coupler: CouplerType; axlebox: number; under: UnderType; shoes: boolean; skirts: boolean; unguarded: boolean };
+  gear: { bogie: BogieType; coupler: CouplerType; axlebox: number; under: UnderType; shoes: boolean; skirts: boolean; unguarded: boolean; electrical: boolean };
   /** Fittings (model/types.ts Part), x along the train. */
   parts: Part[];
   /** A snowplough (model/types.ts Plough), its x from the nose tip and colour resolved; null for none. */
@@ -120,6 +120,7 @@ export type Features = {
     /** A gangway standing out ahead of the face: its frame's outline ([z, y]) and how far forward it comes. */
     recesses: { outline: [number, number][]; depth: number }[];
     grilles: [number, number][][];
+    grilleBoss: number;
     gangwayFrame: { outline: [number, number][]; depth: number; seams: number[]; color: string | null; lower?: { to: number; color: string }; bellows?: string; rake?: number; door?: number } | null;
     /** A unit number on the front: its text, where its middle is ([z, y]), its height. */
     number: { text: string; at: [number, number]; height: number; color?: string; both?: boolean; weight?: 'regular' | 'light' | 'bold' } | null;
@@ -128,6 +129,8 @@ export type Features = {
     /** Wipers as parked, pivot to tip, [z, y]. */
     wipers: { pivot: [number, number]; tip: [number, number]; blade?: [[number, number], [number, number]]; elbow?: [number, number]; pantograph?: boolean }[];
     handles: { from: [number, number]; to: [number, number]; out: number }[];
+    screws: { at: [number, number]; r: number }[];
+    raised: { outline: [number, number][]; depth: number }[];
     roofLamps: { at: [number, number]; r: number; lens?: readonly [number, number]; rim: number; housing?: readonly [number, number]; out: number; color?: string }[];
     /** Whether the glass is laid on the nose (a long nose) rather than set into it. */
     laidOn: boolean;
@@ -345,11 +348,14 @@ export function features(art: ClassArt, form: Form, livery: Livery): Features {
       gangway: face?.gangway ? frontShape(face.gangway, faceWidth, RADIUS.door, 'gangway door') : null,
       // A flat face's grilles (a long nose lays its own as decals).
       grilles: (face?.grilles ?? []).map((g) => frontShape(g, faceWidth, RADIUS.fitting, 'face grille')),
+      grilleBoss: face?.grilleBoss ?? 0,
       recesses: (face?.recesses ?? []).map((r) => ({ outline: frontShape(r.outline, faceWidth, RADIUS.door, 'front recess'), depth: r.depth })),
       gangwayFrame: face?.gangwayFrame
         ? { outline: frontShape(face.gangwayFrame.outline, faceWidth, RADIUS.door, 'gangway frame'), depth: face.gangwayFrame.depth, seams: face.gangwayFrame.seams ?? [], color: face.gangwayFrame.color ?? null, ...(face.gangwayFrame.lower ? { lower: face.gangwayFrame.lower } : {}), ...(face.gangwayFrame.bellows ? { bellows: face.gangwayFrame.bellows } : {}), ...(face.gangwayFrame.rake ? { rake: face.gangwayFrame.rake } : {}), ...(face.gangwayFrame.door ? { door: face.gangwayFrame.door } : {}) }
         : null,
       wipers: wipers(face ?? form.front, faceWidth),
+      raised: (face?.raised ?? []).map((r) => ({ outline: frontShape(r.outline, faceWidth, RADIUS.fitting, 'raised panel'), depth: r.depth })),
+      screws: ((face ?? form.front)?.screws ?? []).map((s) => ({ at: [(s.at[0] - 0.5) * 2 * faceWidth(s.at[1]), s.at[1]] as [number, number], r: s.r ?? 0.012 })),
       roofLamps: ((face ?? form.front)?.roofLamps ?? []).map((l) => ({ at: [(l.at[0] - 0.5) * 2 * faceWidth(l.at[1]), l.at[1]] as [number, number], r: l.r, rim: l.rim ?? 0.03, out: l.out ?? 0.045, ...(l.lens ? { lens: l.lens } : {}), ...(l.housing ? { housing: l.housing } : {}), ...(l.color ? { color: l.color } : {}) })),
       handles: ((face ?? form.front)?.handles ?? []).map((h) => {
         const at = ([u, y]: readonly [number, number]): [number, number] => [(u - 0.5) * 2 * faceWidth(y), y];
@@ -406,7 +412,7 @@ function along(part: Part, dx: number): Part {
 
 /** The coupler, its shank short where the valance ends close behind the face and would not hide it. */
 function couplerOf(art: ClassArt, tip: Pt): SceneFile['coupler'] {
-  const at = art.nose.coupler ?? inPocket(art) ?? (art.nose.face && !art.nose.buffers ? { y: Math.max(0.55, tip[1] - 0.15), x: tip[0] } : null);
+  const at = art.nose.couplerHeight !== undefined ? inPocket(art, art.nose.couplerHeight) : art.nose.coupler ?? inPocket(art) ?? (art.nose.face && !art.nose.buffers ? { y: Math.max(0.55, tip[1] - 0.15), x: tip[0] } : null);
   const chin = art.nose.face ? art.form?.chin : undefined;
   return at && { ...at, back: chin && chin.to <= 1.25 ? 0.25 : 0.6 };
 }
@@ -418,14 +424,15 @@ function couplerOf(art: ClassArt, tip: Pt): SceneFile['coupler'] {
  * height, as on 345 042 and 700 129 in their photos. Below the pocket and well ahead
  * of the face, as it had been, it stood on nothing.
  */
-function inPocket(art: ClassArt): { x: number; y: number } | null {
+function inPocket(art: ClassArt, at?: number): { x: number; y: number } | null {
   const pocket = art.nose.face?.recesses?.[0];
   const kind = art.gear?.coupler ?? 'generic';
   if (!pocket || kind === 'none' || art.nose.buffers) return null;
-  const { face, electrical } = COUPLERS[kind] as { face?: number; electrical?: boolean };
+  const { face } = COUPLERS[kind] as { face?: number };
+  const electrical = art.gear?.electrical ?? (COUPLERS[kind] as { electrical?: boolean }).electrical;
   const lo = Math.min(...pocket.outline.map((p) => p[1]));
   // The electrical head hangs 0.17 m under the coupler's head (blender/ends.py typed).
-  const y = lo + (electrical ? (face ?? 0.3) / 2 + 0.17 : (face ?? 0.3) / 2) + 0.01;
+  const y = at ?? lo + (electrical ? (face ?? 0.3) / 2 + 0.17 : (face ?? 0.3) / 2) + 0.01;
   // The front at that height, from the side profile's lower part.
   const profile = art.nose.profile;
   let front = profile[0][0];
@@ -630,6 +637,7 @@ export function prepare(art: ClassArt, livery: Livery, dir: string): SceneFile {
       shoes: art.gear?.shoes ?? false,
       skirts: art.gear?.skirts ?? false,
       unguarded: art.gear?.unguarded ?? false,
+      electrical: art.gear?.electrical ?? (COUPLERS[art.gear?.coupler ?? 'generic'] as { electrical?: boolean } | undefined)?.electrical ?? false,
     },
     antenna: form.antenna ?? null,
   };

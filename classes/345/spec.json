@@ -1106,7 +1106,8 @@
      3.76,
      1
     ]
-   ]
+   ],
+   "couplerHeight": 0.84
   },
   "form": {
    "width": 2.772,
@@ -1205,7 +1206,7 @@
       0.08,
       0.03
      ],
-     "depth": 0.15
+     "depth": 0.42
     }
    ],
    "darkCentre": [],
@@ -1223,11 +1224,11 @@
    },
    "pods": [
     {
-     "inner": 0.545,
-     "outer": 0.775,
+     "inner": 0.49,
+     "outer": 0.79,
      "lo": 1.4,
-     "hi": 1.85,
-     "r": 0.07
+     "hi": 1.87,
+     "r": 0.11
     }
    ],
    "headlamps": "below",
@@ -1237,22 +1238,22 @@
    "lampUnits": [
     {
      "kind": "tail",
-     "m": 0.662,
-     "y": 1.725,
-     "r": 0.072
+     "m": 0.65,
+     "y": 1.74,
+     "r": 0.095
     },
     {
      "kind": "head",
-     "m": 0.658,
-     "y": 1.547,
+     "m": 0.65,
+     "y": 1.53,
      "r": 0.108
     }
    ],
    "grilles": [
     {
-     "half": 0.265,
-     "lo": 1.385,
-     "hi": 1.625,
+     "half": 0.31,
+     "lo": 1.34,
+     "hi": 1.665,
      "r": 0.04
     }
    ],
@@ -1418,6 +1419,14 @@
      "hi": 1.98,
      "r": 0.025,
      "depth": 0.035
+    },
+    {
+     "inner": 0.8,
+     "outer": 0.88,
+     "lo": 0.8,
+     "hi": 0.88,
+     "r": 0.04,
+     "depth": 0.03
     }
    ],
    "blocks": [
@@ -1427,6 +1436,26 @@
      "hi": 1.94,
      "r": 0.015,
      "depth": 0.024
+    }
+   ],
+   "grilleBoss": 0.065,
+   "screws": [
+    {
+     "m": 0.38,
+     "y": 1.385
+    },
+    {
+     "m": 0.31,
+     "y": 1.94
+    }
+   ],
+   "raised": [
+    {
+     "half": 0.46,
+     "lo": 1.32,
+     "hi": 1.965,
+     "r": 0.03,
+     "depth": 0.008
     }
    ]
   },
@@ -1764,8 +1793,8 @@
   "face.lamps2": "review of 345042: each pod holds two large round lamps stacked and filling it (tail above, headlamp below, r 0.105 at 0.65 m out), drawn glazed with the tail's red lens; the bumper a near-black paint (#0C0D0F) rather than the mask's grey; the grille a black mesh panel under the screen, the roundel above it",
   "face.bumper": "review on 345042 (Elizabeth-Line-Class-345-EMU, p042): the black bumper below the white strip wraps both corners and carries on back along the bodyside as a black skirt (the white '345 042' on it), its top level at 1.28 m to about 1.45 m back, then dropping to the skirt line (1.12 m) by 2.2 m; the coupler sits in an open recess +-0.62 m, 0.56-1.08 m, cut 0.15 m back (it was a closed box); the mask a dark grey (#2B2D31: p042 reads a neutral dark grey, not navy) and wider round the lamps (0.95-0.98 m at lamp level, 1.20 m at screen height), the pods and grille as before",
   "face.mask": "f-face-041/f-face-042 (reader 2): black round the screen, curving in concavely to the pod panels at lamp level, flat bottom on the white strip; the head-on overlay on 345041 (scaled by the tail lamps) puts its outer edge at +-1.10-1.13 m at screen height, the white cheek showing outboard of it (was +-1.27, almost to the body edge); originally read as: black round the screen almost to the body edge at screen height, curving in concavely to the pod panels at lamp level, flat bottom on the white strip",
-  "face.pods": "p042 camera (side points) measure: lamp centres |z| 0.57-0.72 (mean 0.65), tails y 1.71-1.73, heads 1.52-1.53; f-lamps-l-041/r-041/042/049: vertical stadium housings, red tail on top (0.6-0.68 of the headlamp's diameter), clear headlamp below; 25 Dec, p041 square on (~236 px a metre): each pod is a rounded rectangle, not a stadium, 0.23 wide and 0.45 tall with corners of about 0.07, its sides straight (it was 0.26 by 0.415 with corners of 0.12)",
-  "face.grilles": "f-grille-041: perforated grille with the roundel, 0.6-0.7 of the pod-to-pod gap",
+  "face.pods": "345041 square on: each pod's dark housing from m 0.49 to 0.79, y 1.40 to 1.87, its corners well rounded",
+  "face.grilles": "345041 square on (221 px a metre across at the lamps, 216 up, from the lamps' spacing and heights): the grille's panel with its frame m ±0.31, y 1.34 to 1.665; the holes stop about 0.03 in from its edge. It stands proud of the face",
   "face.lineBoxes": "f-grille-041: stepped wiper housing under the screen",
   "face.lines": "f-cheek-042/049 (reader 2): crease from the pod panel's top edge outward, a rounded corner, then down to the white strip; its ends put on what it runs between (night 24 Dec 2026, p042 close up): it starts at the black mask's edge, by the pod panel's top, and runs down onto the top of the black bumper, where it had stopped 10 cm short and 5 cm inside the mask",
   "face.shapes": "f-screen-041: orange line along the top of the screen frame, highest at the centre, dropping ~0.2 m to the sides where it carries on as the cantrail line",
@@ -1784,7 +1813,14 @@
   "model.livery.hazardPitch (2026-12-25)": "345042 (refs, p042), zoomed: on each leaf's meeting edge a yellow strip with black teeth whose bases run along the seam and whose tips reach its outer edge, about 0.052 m apart (29 px, the door's 2 m being about 1120 px), the right leaf's half a tooth on from the left's; it was drawn as two plain stripes, black and yellow.",
   "model.livery.branding.XR-door-warning (2026-12-25)": "345042 (refs, p042), zoomed: the pale plates on each leaf beside the seam are yellow warning labels, a black triangle with '!' over lines of black text; drawn as that artwork on the leaf (they were plain plates of #E8DFA0), where the plates were.",
   "model.livery.branding.XR-exit, XR-handle (2026-12-25)": "345042 (refs, p042), zoomed: the green plate on the blue between the doors is an emergency exit sign (green, white border, white lines, running figure and arrow), and the dark plate under it is an access panel painted blue with a dark edge and a dark window in it showing a light handle; drawn as that artwork where the plain plates were. Measured against the roundel beside them, which both pictures draw the same size: the panel is about 0.24 m wide and 0.15 m tall, and the sign as wide and 0.05 m tall, just above it.",
-  "model.livery.branding.XR-jack (2026-12-25)": "345042 (refs, p042), zoomed: a small white lifting-point mark (a bar on two legs, a triangle under its front end) on the black skirt just ahead of the cab door, under the purple's foot, about 6 cm tall."
+  "model.livery.branding.XR-jack (2026-12-25)": "345042 (refs, p042), zoomed: a small white lifting-point mark (a bar on two legs, a triangle under its front end) on the black skirt just ahead of the cab door, under the purple's foot, about 6 cm tall.",
+  "face.grilleBoss": "The roundel sits on a plain disc in the grille's middle, the holes round it (345041, 345042): about 0.13 across",
+  "nose.couplerHeight": "345042 close up: the coupler's head stands in the lower middle of its recess, its centre 0.44 of the way up it (0.56 to 1.19), so at 0.84; its face about level with the bumper's",
+  "face.recesses.depth": "345042: the recess goes back far enough for the coupler's bar, its draw gear at the back and a cable in a loop beside it: about 0.42 deep, not 0.15",
+  "face.pockets.sockets": "345042, 345041: a round socket either side of the coupler's recess in the bumper, about 0.08 across, its middle 0.84 out and 0.84 up",
+  "face.lampUnits": "345041 square on: two big round lamps stacked in each pod at m 0.65, the tail (its red LEDs smaller, in a round housing nearly as big as the head lamp's) at y 1.74, r 0.095; the head lamp at y 1.53, r 0.108",
+  "face.screws": "345041: a screw head either side of the grille at m ±0.38, y 1.385, and one either side of the wiper tray, just out from its top corners",
+  "face.raised": "345041 and 345042: the black middle panel stands a little proud of the face, the wiper tray and the grille set in it, screws round it; its edges at m ±0.47, from just under the screen's foot (1.965) to the bumper's top (1.32); 0.46 here, so it stops short of the pods' lips"
  },
  "views": {
   "match-p042": {

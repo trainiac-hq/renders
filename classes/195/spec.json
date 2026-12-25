@@ -925,7 +925,11 @@
      3.822,
      1
     ]
-   ]
+   ],
+   "coupler": {
+    "x": 0.335,
+    "y": 0.69
+   }
   },
   "form": {
    "width": 2.712,
@@ -1699,7 +1703,8 @@
   "cab.hung": "195107 at Leeds (). Sure to 0.06 m along, 0.03 m up",
   "cab.roof": "195107 at Leeds, left, solved (3 px of 400 a metre near the front); 195126 from above, 195015 at Lincoln, 196114 at Codsall from above; 197006 (), left, from a little above, solved at 0.83 px of 130 a metre: slab 9.1 to 13.3. Sure to 0.2 m along, 0.03 m up",
   "nose.profile (valance)": "195107 at Leeds, left, solved, the valance laid flat: its foot is level at 0.82 from the tip back to 1.37, a black blade well inside under it. Sure to 0.03 m",
-  "model.livery.branding.NT-dest-nottingham (2026-12-25)": "195023 at Leeds (refs): an orange dot-matrix display at the top of the screen's black surround, above the glass and under the orange line, reading 'Nottingham' as the photo's does: the band is 3.20 to 3.40 m, so its middle at 3.30 m; the figures about 0.1 m tall, the text about 0.86 m across."
+  "model.livery.branding.NT-dest-nottingham (2026-12-25)": "195023 at Leeds (refs): an orange dot-matrix display at the top of the screen's black surround, above the glass and under the orange line, reading 'Nottingham' as the photo's does: the band is 3.20 to 3.40 m, so its middle at 3.30 m; the figures about 0.1 m tall, the text about 0.86 m across.",
+  "nose.coupler": "331003 at Leeds: the Dellner coupler stands under the face's foot (0.84), between the bumper blocks, its head a little ahead of the face; its profile starts 1.37 back under the body, so without this the coupler was put there, inside the car. Head's centre about 0.69 up, its face 0.05 ahead of the tip (x 0.335 is where the shank meets the face, 0.385 behind the head's face). Sure to 8 cm"
  },
  "views": {}
 }
