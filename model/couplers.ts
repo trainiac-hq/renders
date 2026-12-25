@@ -66,14 +66,14 @@ const mainline: CouplerHead = {
  * (SmoIchopper, CC BY 2.0) and B07 123 at Shadwell (Tom Page, CC BY-SA 2.0)
  * all have each mouth 0.97 to 1.01 of the centres' spacing and 0.43 to 0.44
  * of the plate's width, about 210 mm (`cone` and `cup` are 12 mm less, for
- * the lip). The cone's length, the cup's depth and the box's width are judged
+ * the lip). They also have a plate that's all but square cornered, not the
+ * drawing's octagon. The cone's length, the cup's depth and the box's width are judged
  * from those photographs.
  */
 const lightRail: CouplerHead = {
   width: 0.48,
   height: 0.33,
-  corner: 0.045,
-  clipped: true,
+  corner: 0.022,
   spacing: 0.227,
   cone: 0.2,
   coneLength: 0.09,
