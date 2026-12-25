@@ -1413,7 +1413,8 @@ def front_details(face, p, collection):
         raised(k, r, face, p)
     for k, t in enumerate(face.get("trims") or []):
         # A strip of bright metal laid on the skin, following it.
-        cover(f"trim{k}", spaced(t["outline"], 0.03), on_face, -t["proud"], -CLEAR, p.steel_bright)
+        # Let in, so it stands its own height proud wherever the skin there isn't quite the face's surface.
+        let_in(cover(f"trim{k}", spaced(t["outline"], 0.03), on_face, -t["proud"], 0.006, p.steel_bright), collection)
     # Recesses cut back into the face (the coupler's, between the skirts).
     for k, r in enumerate(face.get("recesses") or []):
         # A plain dark grey inside, untinted, as the castings and the recess's own primer are, not the paint's black.
