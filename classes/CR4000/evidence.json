@@ -43,6 +43,17 @@
    "unit": "2545",
    "view": "nose on, head lamps lit; held out of modelling",
    "light": "dull, wet"
+  },
+  "day": {
+   "file": "refs/Croydon-Tramlink-2547-2015.jpg",
+   "commons": "https://commons.wikimedia.org/wiki/File:2547_Croydon_Tramlink.jpg",
+   "author": "train_photos",
+   "licence": "CC BY-SA 2.0",
+   "date": "2015-05-28",
+   "kind": "photo",
+   "unit": "2547",
+   "view": "three-quarter from a platform, nose left, the near side",
+   "light": "bright overcast, sharp"
   }
  }
 }

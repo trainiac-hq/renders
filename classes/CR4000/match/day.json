@@ -1,0 +1,58 @@
+{
+ "ref": "day",
+ "side": "near",
+ "points": {
+  "screen0-top-far": [
+   945.1,
+   843.6
+  ],
+  "screen0-top-near": [
+   1568.1,
+   854.1
+  ],
+  "screen0-bottom-far": [
+   911.5,
+   1530.3
+  ],
+  "screen0-bottom-near": [
+   1527.5,
+   1549.2
+  ],
+  "door0-front-top": [
+   1944.8,
+   1106.1
+  ],
+  "door0-rear-top": [
+   2003.6,
+   1104.7
+  ],
+  "door0-front-bottom": [
+   1921.7,
+   1869.9
+  ],
+  "door0-rear-bottom": [
+   1992.4,
+   1852.4
+  ],
+  "door1-front-top": [
+   2129.6,
+   1111.7
+  ],
+  "door1-rear-top": [
+   2181.4,
+   1111.7
+  ],
+  "door1-front-bottom": [
+   2102.3,
+   1815.3
+  ],
+  "door1-rear-bottom": [
+   2164.6,
+   1797.1
+  ]
+ },
+ "holdout": [
+  "door0-rear-top",
+  "screen0-bottom-far"
+ ]
+}
