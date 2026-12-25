@@ -1345,7 +1345,8 @@ def front_details(face, p, collection):
         fitted.evened(obj, LEAF_EDGE)
     # Grilles on a flat face: a perforated panel just proud of the paint.
     for k, gr in enumerate(face.get("grilles") or []):
-        lone(cover(f"face grille{k}", spaced(gr, 0.03), on_face, -0.002, -CLEAR, p.face_grille), gr, face["grilles"])
+        bars = p.face_grille_at(sum(q[0] for q in gr) / len(gr), sum(q[1] for q in gr) / len(gr))
+        lone(cover(f"face grille{k}", spaced(gr, 0.03), on_face, -0.002, -CLEAR, bars), gr, face["grilles"])
     # Recesses cut back into the face (the coupler's, between the skirts).
     for k, r in enumerate(face.get("recesses") or []):
         cutter(f"recess{k}", r["outline"], on_face, r["depth"], p.black, p.black, collection)

@@ -92,9 +92,11 @@ found to `out/publish/edges.json`.
 
 - **Light.** Soft lamps give a train its shape, and a dark one gets more of
   them than a white one, so each shows on a black screen and on a white one.
-  Its lacquer mirrors a studio of its own (`world` in
-  `pipeline/blender/studio.py`), its head lamps are on, and a colour comes
-  out as its livery has it.
+  Its lacquer and glass mirror a real station, photographed all round
+  (`pipeline/sky/`, `world` in `pipeline/blender/studio.py`; `TRAIN_SKY=studio`
+  for the old drawn one). Each sheet of its side is dished and leans its own
+  way, so what it mirrors wanders, and its roof is dull. Its head lamps are
+  on, and a colour comes out as its livery has it.
 
 ## The checks
 
