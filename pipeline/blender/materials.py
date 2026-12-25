@@ -838,7 +838,8 @@ class Palette:
         self.bulb = emissive("lamp", (1.0, 0.96, 0.9, 1), 6.0)
         self.lit = emissive("lit lamp", (1.0, 0.98, 0.94, 1), LAMPS)
         self.tail = plain("tail lamp", srgb("#5A0A0A"), roughness=0.15)
-        self.tail_lit = emissive("lit tail lamp", srgb("#FF1C12"), LAMPS)
+        # Lit, an LED tail lamp is as bright as a head lamp, and a deep red.
+        self.tail_lit = emissive("lit tail lamp", srgb("#FF2216"), LAMPS * 4)
         self.cover = clear_glass("lamp glass")
         self.unseen = unseen("glass back")
         self.lens = lens("lamp lens")
