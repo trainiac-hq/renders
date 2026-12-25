@@ -269,7 +269,7 @@ type CityModel = typeof spec700.model & {
     /** The dark opening the coupler stands in, and how far back it goes from the panel over it. */
     lower: { depth?: number };
     door?: { half: number; lo: number; hi: number; window?: number[] };
-    number: { color?: string; weight?: 'regular' | 'light' | 'bold' };
+    number: { color?: string; weight?: 'regular' | 'light' | 'bold'; spacing?: number };
     /** One on each side of a door, instead of `wiper`. */
     wipers?: { pivot: number[]; tip: number[]; blade?: number[][]; elbow?: number[]; pantograph?: boolean }[];
     /** The marker lamp on the dome over the screen: its middle [m, y], a round lens of radius r or an oblong `lens` [w, h], in a `housing` [w, h] of a colour (hex). */
@@ -440,7 +440,7 @@ export function desiroCity(spec: { model: unknown }, family: ClassArt['family'] 
         }
       : {}),
     ...(f.handles ? { handles: f.handles.map((h) => ({ from: at(h.from[0], h.from[1]), to: at(h.to[0], h.to[1]), ...(h.out ? { out: h.out } : {}) })) } : {}),
-    number: { text: f.number.text, at: at(f.number.m, f.number.y), height: f.number.height, color: f.number.color ?? '#1A1A1A', ...(f.number.weight ? { weight: f.number.weight } : {}) },
+    number: { text: f.number.text, at: at(f.number.m, f.number.y), height: f.number.height, color: f.number.color ?? '#1A1A1A', ...(f.number.weight ? { weight: f.number.weight } : {}), ...(f.number.spacing ? { spacing: f.number.spacing } : {}) },
     lampRim: 'black',
     ...(f.lampStyle ? { lampStyle: f.lampStyle } : {}),
     ...(f.glazedTail ? { glazedTail: f.glazedTail } : {}),

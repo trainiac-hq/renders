@@ -1610,6 +1610,8 @@ GLASS_IN, GLASS_THICK, GLASS_EDGE = 0.002, 0.003, 0.001
 # the bowl's middle, and the chrome round it is bright because it mirrors that light (TRAIN_BEAM=0.66 for the old disc).
 # Whether the leading cab's head lamps are lit (TRAIN_HEADLAMPS=on). Off, as most photos of a train standing have them.
 HEADLAMPS_ON = os.environ.get("TRAIN_HEADLAMPS", "off") == "on"
+# Whether the leading cab's tail lamps are lit red (TRAIN_TAILLAMPS=on), as at the back of a train in a photo of it standing.
+TAILLAMPS_ON = os.environ.get("TRAIN_TAILLAMPS", "off") == "on"
 DISH_DEPTH, DISH_THICK, BEAM = 0.22, 0.003, float(os.environ.get("TRAIN_BEAM", "0.3"))
 # How thick a tail lamp's lens is.
 LENS = 0.006
@@ -1752,7 +1754,8 @@ def lamp(face, k, p):
         elif style == "glazed":
             # A round board of LEDs in a bright ring, behind a red lens of its own where it has one.
             red, board = face.get("glazedTail") == "red", x + r * LED_SIZE + 0.004
-            leds(f"leds{n}", c, r, board - CLEAR, p.tail if red else p.led_dot)
+            lit = TAILLAMPS_ON and not NOSE_AT[0] and kind == "tail"
+            leds(f"leds{n}", c, r, board - CLEAR, p.tail_lit if lit else p.tail if red else p.led_dot)
             disc(f"led board{n}", c, r * 0.93, board, board + 0.004, p.led_board)
             if red:
                 disc(f"tail lens{n}", c, r, x, x + 0.003, p.red_lens, p.unseen)
@@ -1760,6 +1763,8 @@ def lamp(face, k, p):
         else:
             # A round LED cluster or a small white marker, unlit, or a tail lamp's lens.
             front = p.led if style == "flush" or kind == "marker" else p.diffuser if face.get("tailLens") == "clear" else p.tail
+            if kind == "tail" and TAILLAMPS_ON and not NOSE_AT[0]:
+                front = p.tail_lit
             disc(f"{'led cluster' if front is p.led else 'tail lamp'}{n}", c, r, x, x + LENS, front)
             body, material, x = "lamp body", lamp_materials(face, p)[0], x + LENS
         disc(f"{body}{n}", c, r, x + CLEAR, back - CLEAR, material)
@@ -2072,6 +2077,7 @@ def number(spec, p):
     curve.align_x = "CENTER"
     curve.align_y = "CENTER"
     curve.extrude = 0.0008
+    curve.space_character = spec.get("spacing", 1.0)
     if spec.get("weight") == "bold":
         # The heavy plain sans most British fronts carry (700142, 333008, 222006): Arial Bold where the system has it.
         path = next((f for f in ("/System/Library/Fonts/Supplemental/Arial Bold.ttf", "C:/Windows/Fonts/arialbd.ttf") if os.path.exists(f)), None)
