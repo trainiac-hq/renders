@@ -357,7 +357,7 @@ SHEET = (1.25, 0.85, 0.0011, 0.003, 0.0012, 0.00006)
 SHEETS = os.environ.get("TRAIN_SHEETS", "1") == "1"
 # Under the one sky, the train cards' lacquer (kit/lacquer.py: 1.47); 1.65 made up for the studio's dim reflections.
 COAT_IOR = float(os.environ.get("TRAIN_COAT_IOR", "1.47" if os.environ.get("TRAIN_LIGHT", "sky") != "studio" else "1.65"))
-COAT_ROUGH = float(os.environ.get("TRAIN_COAT_ROUGH", "0.03"))
+COAT_ROUGH = float(os.environ.get("TRAIN_COAT_ROUGH", SCENE.get("coat") or "0.03"))
 # How much duller the coat is on the roof, 0 to 1.
 ROOF_DULL = float(os.environ.get("TRAIN_ROOF_DULL", "1"))
 
