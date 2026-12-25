@@ -47,12 +47,11 @@ SKY_BLUE = float(os.environ.get("TRAIN_SKY_BLUE", "0.5"))
 # How many times brighter clouds are right by the sun than far from it, and over how many degrees that falls off.
 SILVER = float(os.environ.get("TRAIN_SILVER", "1"))
 SILVER_WIDTH = float(os.environ.get("TRAIN_SILVER_WIDTH", "45"))
-# How bright the sky's clouds are in sky/clear.hdr. A sunny day's sky has big clouds with the sun on them, and a windscreen,
-# which mirrors more of the sky than of anything else, is pale with one. So there's always a bank of them where the
-# windscreen nearest the camera mirrors: how wide it is in degrees, and how many times as bright as the sky's own
-# clouds (TRAIN_BANK=width,times; empty for none).
+# How bright the sky's clouds are in sky/clear.hdr. A view can say there was a bank of cloud with the sun on it where the
+# windscreen nearest its camera mirrored, as 345042's pale windscreen shows: `bank`, [how wide in degrees, how many times
+# as bright as the sky's own clouds]. TRAIN_BANK=width,times gives every view one; TRAIN_BANK= none at all.
 CLOUD_WHITE = 1.74
-BANK = [float(v) for v in os.environ.get("TRAIN_BANK", "25,2").replace("/", ",").split(",")] if os.environ.get("TRAIN_BANK", "25,2") else None
+BANK = [float(v) for v in os.environ["TRAIN_BANK"].replace("/", ",").split(",")] if os.environ.get("TRAIN_BANK") else None
 BANK_AT = []
 CLEAR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "sky", os.environ.get("TRAIN_CLEAR", "clear.hdr"))
 # Which way round, in degrees, clear.hdr's brightest sky is before it's turned (its sun was there).
@@ -168,11 +167,16 @@ def photographed(g, path, level):
     return bg.outputs[0]
 
 
-def place_bank(cam):
-    """Puts the bank of cloud where the windscreen nearest the camera mirrors, seen from the camera: the line from the
-    camera to the middle of that glass, turned about the glass's own slope. Never lower than 10 degrees up."""
+def place_bank(cam, view):
+    """Puts the view's bank of cloud where the windscreen nearest the camera mirrors, seen from the camera: the line from
+    the camera to the middle of that glass, turned about the glass's own slope. Never lower than 10 degrees up."""
     if not BANK_AT:
         return
+    direction, width, strength = BANK_AT
+    wide, times = BANK if BANK is not None else (VIEW.get(view, {}).get("bank") or (25.0, 0.0))
+    if "TRAIN_BANK" in os.environ and not os.environ["TRAIN_BANK"]:
+        times = 0.0
+    width.default_value, strength.default_value = math.radians(wide), CLOUD_WHITE * times
     car = bpy.data.objects[SCENE["cars"][0]["mesh"]]
     me, to_world = car.data, car.matrix_world
     glass = {i for i, m in enumerate(me.materials) if m and m.name.split(".")[0] == "glass"}
@@ -194,7 +198,7 @@ def place_bank(cam):
     look = (centre - eye).normalized()
     out = look - 2 * look.dot(normal) * normal
     out.z = max(out.z, math.sin(math.radians(10)))
-    BANK_AT[0].default_value = tuple(out.normalized())
+    direction.default_value = tuple(out.normalized())
 
 
 def world(by=1.0):
@@ -254,17 +258,17 @@ def world(by=1.0):
         # SILVER times brighter towards the sun, falling off over SILVER_WIDTH degrees. And BANK, a bank of cloud with
         # the sun on it somewhere else in the sky (across, up, how wide and how many times brighter). The blue isn't.
         bank = None
-        for k, (at, up, wide, times) in enumerate([(SUN_AT, SUN_UP, SILVER_WIDTH, SILVER)] + ([(0.0, 90.0, *BANK)] if BANK else [])):
-            if times == 1:
+        for k, (at, up, wide, times) in enumerate([(SUN_AT, SUN_UP, SILVER_WIDTH, SILVER), (0.0, 90.0, 25.0, 0.0)]):
+            if k == 0 and times == 1:
                 continue
             a, e = math.radians(at), math.radians(up)
             towards = g.node("ShaderNodeVectorMath", operation="DOT_PRODUCT")
             g.link(g.node("ShaderNodeTexCoord").outputs["Generated"], towards.inputs[0])
             towards.inputs[1].default_value = (math.cos(e) * math.cos(a), math.cos(e) * math.sin(a), math.sin(e))
-            if k:
-                # Where it is depends on the camera: place_bank puts it where the windscreen mirrors.
-                BANK_AT.append(towards.inputs[1])
             off = g.math("DIVIDE", g.math("ARCCOSINE", g.math("MAXIMUM", g.math("MINIMUM", towards.outputs["Value"], 1.0), -1.0)), math.radians(wide))
+            if k:
+                # Where it is, how wide and how bright depend on the view: place_bank sets them.
+                BANK_AT[:] = [towards.inputs[1], off.node.inputs[1]]
             near = g.math("EXPONENT", g.math("MULTIPLY", g.math("MULTIPLY", off, off), -1.0))
             if k == 0:
                 gain = g.math("ADD", gain, g.math("MULTIPLY", g.math("MULTIPLY", near, cloud), times - 1.0))
@@ -275,6 +279,7 @@ def world(by=1.0):
                 lumps.inputs["Detail"].default_value = 6.0
                 g.link(g.node("ShaderNodeTexCoord").outputs["Generated"], lumps.inputs["Vector"])
                 bank = g.math("MULTIPLY", g.smoothstep(g.math("MULTIPLY", near, g.math("ADD", 0.6, lumps.outputs["Fac"])), 0.35, 0.8), CLOUD_WHITE * times)
+                BANK_AT.append(bank.node.inputs[1])
         if gain != 1.0:
             bright = g.node("ShaderNodeVectorMath", operation="SCALE")
             g.link(colour, bright.inputs[0])

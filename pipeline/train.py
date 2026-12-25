@@ -107,7 +107,7 @@ if os.environ.get("TRAIN_STRICT", "1") == "1" and not all(r["ok"] for r in REPOR
 for view in VIEWS:
     stage(f"rendering {view}")
     cam = studio.camera(view)
-    studio.place_bank(cam)
+    studio.place_bank(cam, view)
     w, h = scene.render.resolution_x, scene.render.resolution_y
     path = f"{OUT}-{view}.png"
     lamps = studio.glows(cam, body.HEADS)

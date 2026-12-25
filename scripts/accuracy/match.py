@@ -338,8 +338,9 @@ def solve(code, photo, train):
     spec_path = os.path.join(base, "spec.json")
     spec = json.load(open(spec_path))
     views = spec.setdefault("views", {})
-    views[f"match-{photo}"] = {"matrix": matrix, "lens": lens, "shift": shift, "size": [rw, rh]}
-    views[f"match-{photo}-flat"] = {"matrix": matrix, "lens": lens, "shift": shift, "size": [rw, rh], "flat": True}
+    # What else a view says of its photo (its sun, what stood round, a bank of cloud) is kept: only the camera is solved.
+    views[f"match-{photo}"] = {**views.get(f"match-{photo}", {}), "matrix": matrix, "lens": lens, "shift": shift, "size": [rw, rh]}
+    views[f"match-{photo}-flat"] = {**views.get(f"match-{photo}-flat", {}), "matrix": matrix, "lens": lens, "shift": shift, "size": [rw, rh], "flat": True}
     json.dump(spec, open(spec_path, "w"), indent=1)
     print(f"{code} {photo}: focal {result['focalPx']} px, k1 {result['k1']}, fit rms {result['rmsFit']} px over {len(fit)} points")
     if result["outliers"]:
