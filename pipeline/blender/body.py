@@ -1526,7 +1526,9 @@ def front_fittings(face, p):
         at = tuple(s["at"])
         x = face_x(*at)
         # A flat round head on the face: standing_on puts its back on the skin, however it curves there.
-        bar(f"screw{k}", [Vector((x + 0.004, *at)), Vector((x - 0.004, *at))], s["r"], p.steel, sides=16, start=standing_on())
+        # Its front stands clear of the skin all round even where that slopes, and its back reaches the skin.
+        rise = max(abs(face_x(at[0], at[1] + d) - x) for d in (-s["r"], s["r"]))
+        bar(f"screw{k}", [Vector((x + 0.004 + 2 * rise, *at)), Vector((x - 0.004 - rise, *at))], s["r"], p.steel, sides=16, start=standing_on())
 
 
 def standing_on():
