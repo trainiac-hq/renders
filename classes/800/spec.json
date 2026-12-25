@@ -9779,13 +9779,26 @@
      "box": [
       -80,
       160,
-      -14,
+      -4.5,
       -1.62,
       0,
       0.915
      ],
      "color": "#8E877C",
-     "what": "the platform, its paving"
+     "what": "the platform's edge, in the sun"
+    },
+    {
+     "box": [
+      -80,
+      160,
+      -14,
+      -4.5,
+      0,
+      0.915
+     ],
+     "color": "#8E877C",
+     "shaded": true,
+     "what": "the platform under its canopy"
     },
     {
      "box": [

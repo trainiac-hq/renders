@@ -842,6 +842,17 @@ def around(view):
         # They cast no shadow: the floor, which keeps the train's shadow to lay over the photo, would keep theirs too.
         obj.visible_camera = obj.visible_shadow = False
         made.append(obj)
+    # So what lies in the shadow of something over it in the photo (a platform under its canopy, `shaded`) is kept out
+    # of the sun's light, as that would do; the sky still lights it.
+    shaded = [o for o, part in zip(made, VIEW.get(view, {}).get("around") or []) if part.get("shaded")]
+    if sun is not None and shaded:
+        out = bpy.data.collections.new(f"in shade {view}")
+        for o in shaded:
+            out.objects.link(o)
+            out.collection_objects[o.name].light_linking.link_state = "EXCLUDE"
+        sun.light_linking.receiver_collection = out
+    elif sun is not None:
+        sun.light_linking.receiver_collection = None
     return made
 
 
