@@ -688,21 +688,48 @@ def studded(name, colour):
     return m
 
 
-def grille(name, bars="#7A7F85", scale=70.0, painted=False):
+def grille(name, bars="#7A7F85", scale=70.0, painted=False, staggered=False):
     """Perforated metal: bars catching the light between rows of holes onto a black void. `painted`: its bars are
-    painted, so they're no longer bare metal."""
+    painted, so they're no longer bare metal. `staggered`: each row of holes is set half a hole along from the last,
+    as a punched plate's are, rather than in a square grid."""
     m, g = new_material(name)
     holes = g.node("ShaderNodeTexVoronoi", feature="F1")
     holes.inputs["Scale"].default_value = scale
     holes.inputs["Randomness"].default_value = 0.0
-    g.link(g.node("ShaderNodeNewGeometry").outputs["Position"], holes.inputs["Vector"])
-    hole = g.math("SUBTRACT", 1.0, g.smoothstep(holes.outputs["Distance"], 0.3, 0.36))
+    at = g.node("ShaderNodeNewGeometry").outputs["Position"]
+    g.link(at, holes.inputs["Vector"])
+    distance = holes.outputs["Distance"]
+    if staggered:
+        # A second grid of holes, half a hole along every way: between them the holes of a plane through both are staggered.
+        shifted = g.node("ShaderNodeVectorMath", operation="ADD")
+        g.link(at, shifted.inputs[0])
+        shifted.inputs[1].default_value = (0.5 / scale, 0.5 / scale, 0.5 / scale)
+        between = g.node("ShaderNodeTexVoronoi", feature="F1")
+        between.inputs["Scale"].default_value = scale
+        between.inputs["Randomness"].default_value = 0.0
+        g.link(shifted.outputs["Vector"], between.inputs["Vector"])
+        distance = g.math("MINIMUM", distance, between.outputs["Distance"])
+    hole = g.math("SUBTRACT", 1.0, g.smoothstep(distance, 0.3, 0.36))
     base = g.mix(srgb(bars), (0.0, 0.0, 0.0, 1), hole)
     bump = g.node("ShaderNodeBump", invert=True)
     bump.inputs["Strength"].default_value = 0.6
     g.link(hole, bump.inputs["Height"])
     output(g, principled(g, **{"Base Color": base, "Metallic": g.mixf(0.0 if painted else 0.85, 0.0, hole), "Roughness": g.mixf(0.45 if painted else 0.3, 0.9, hole),
                                "Normal": bump.outputs["Normal"]}).outputs[0])
+    return m
+
+
+def faceted(name):
+    """A headlamp's reflector of many small facets: bright metal whose facets each catch the light from somewhere
+    else, so the bowl reads bright all over rather than mirroring what's right in front of it."""
+    m, g = new_material(name)
+    cells = g.node("ShaderNodeTexVoronoi", feature="F1")
+    cells.inputs["Scale"].default_value = 160.0
+    g.link(g.node("ShaderNodeNewGeometry").outputs["Position"], cells.inputs["Vector"])
+    bump = g.node("ShaderNodeBump")
+    bump.inputs["Strength"].default_value = 0.5
+    g.link(cells.outputs["Distance"], bump.inputs["Height"])
+    output(g, principled(g, **{"Base Color": (0.93, 0.93, 0.94, 1), "Metallic": 1.0, "Roughness": 0.2, "Normal": bump.outputs["Normal"]}).outputs[0])
     return m
 
 
@@ -854,6 +881,7 @@ class Palette:
         self.metal = plain("metal", srgb("#2C2E31"), roughness=0.4, metallic=0.7)
         self.coupler = plain("coupler face", srgb("#A9ABAC"), roughness=0.5, metallic=0.35, grime=0.3)
         self.chrome = plain("reflector", (0.8, 0.8, 0.82, 1), roughness=0.12, metallic=1.0)
+        self.faceted = faceted("faceted reflector")
         self.under = plain("under", srgb(c["under"]), roughness=0.6, specular=0.4, grime=0.6)
         self.lid = plain("under lid", srgb(c["under"]), roughness=0.55, specular=0.4, grime=0.4)
         self.frame = plain("bogie", srgb("#2E2E2E"), roughness=0.55, specular=0.4, grime=0.6)
@@ -873,6 +901,7 @@ class Palette:
         self._lit = {}
         self.lit = emissive("lit lamp", (1.0, 0.98, 0.94, 1), LAMPS)
         self.lit_low = emissive("low lit lamp", (1.0, 0.98, 0.94, 1), 0.7)
+        self.lit_red = emissive("lit red lamp", srgb("#FF2418"), 3.0)
         self.tail = plain("tail lamp", srgb("#5A0A0A"), roughness=0.15)
         # Lit, an LED tail lamp is as bright as a head lamp, and a deep red.
         self.tail_lit = emissive("lit tail lamp", srgb("#FF2216"), LAMPS * 4)
@@ -989,7 +1018,7 @@ class Palette:
             # A painted plate with round holes: grille:<their pitch, metres>:<the bars' colour>.
             if name not in self._paints:
                 pitch, bars = name[len("grille:"):].split(":")
-                self._paints[name] = grille(name, bars=bars, scale=1.0 / float(pitch), painted=True)
+                self._paints[name] = grille(name, bars=bars, scale=1.0 / float(pitch), painted=True, staggered=True)
             return self._paints[name]
         if name.startswith("paint:"):
             colour = name[len("paint:"):]

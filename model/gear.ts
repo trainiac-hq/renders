@@ -73,6 +73,11 @@ export const COUPLERS = {
    * the other.
    */
   wedgelock: { face: 0.56, electrical: false },
+  /**
+   * BART's on its Fleet of the Future: a pale square head, a round disc on one side and the opening another's goes
+   * into on the other, and an orange electrical head below.
+   */
+  tomlinson: { face: 0.29, electrical: true },
   /** None: a class draws its own as fittings (`Car.parts`). */
   none: { face: 0, electrical: false },
 } as const;
@@ -122,6 +127,7 @@ const TYPES: Record<string, Gear> = {
   ...each('SA SE', { coupler: 'none', unguarded: true }),
   // The coupler's cover is a darker red than the body's paint.
   ...each('LINT41', { coupler: 'scharfenberg', couplerColour: '#A5121E', under: 'diesel' }),
+  ...each('MQ', { coupler: 'scharfenberg', couplerColour: '#2E2F31', under: 'diesel' }),
   ...each('172', { bogie: 'inside-frame', coupler: 'bsi', under: 'diesel' }),
   ...each('175 180 185 195 196 197', { coupler: 'scharfenberg', under: 'diesel' }),
   ...each('220 222', { bogie: 'inside-frame', coupler: 'dellner', under: 'diesel', skirts: true }),

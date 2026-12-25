@@ -157,7 +157,7 @@ export type Face = {
   /** A plain disc this wide (radius, metres) in the middle of each grille, with no holes, where a badge is put on it. */
   grilleBoss?: number;
   /**
-   * A long nose's grilles as painted plates, not bare metal: round holes this far apart (metres) in bars of
+   * A long nose's grilles as painted plates, not bare metal: round holes in staggered rows, this far apart (metres), in bars of
    * this colour (a livery part by name, or a colour). By default they're fine bright mesh.
    */
   grilleHoles?: { pitch: number; bars: string };
@@ -178,8 +178,8 @@ export type Face = {
    * panel rather than hidden under them (a livery line across a black mask).
    */
   shapes?: { pts: Pt[]; color: string; radius?: number; wraps?: boolean; over?: boolean }[];
-  /** Wipers as parked, pivot to tip; by default one up each screen's outer edge. The blade, where it doesn't lie along the arm; the arm's elbow, where it's bent on its way from the pivot to the tip; `pantograph` where it's two rods side by side; `heavy` makes the arm, boss and blade that many times as thick; `washer`, how far along its blade a washer's box sits. */
-  wipers?: { pivot: readonly [number, number]; tip: readonly [number, number]; blade?: readonly [readonly [number, number], readonly [number, number]]; elbow?: readonly [number, number]; pantograph?: boolean; heavy?: number; washer?: number }[];
+  /** Wipers as parked, pivot to tip; by default one up each screen's outer edge. The blade, where it doesn't lie along the arm; the arm's elbow, where it's bent on its way from the pivot to the tip; `pantograph` where it's two rods side by side; `heavy` makes the arm, boss and blade that many times as thick; `washer`, how far along its blade a washer's box sits; `hose`, the places [u, y] its washer hose lies over on its way from the boss to where it goes into the face. */
+  wipers?: { pivot: readonly [number, number]; tip: readonly [number, number]; blade?: readonly [readonly [number, number], readonly [number, number]]; elbow?: readonly [number, number]; pantograph?: boolean; heavy?: number; washer?: number; hose?: (readonly [number, number])[] }[];
   /**
    * Marker lamps standing proud of the face or the dome over it, its middle at [u, y]: a round lens of radius r,
    * or an oblong one `lens` wide and high, in a housing `rim` wider (0.03 if not said) or as wide and high as
@@ -215,7 +215,7 @@ export type Face = {
    * a honeycomb LED cluster with its emitters, a chrome headlamp reflector.
    */
   lampStyle?: 'recessed' | 'flush' | 'glazed';
-  /** A recessed housing's back painted this colour (the panel's yellow behind a clear cover); by default bare metal. */
+  /** A recessed or glazed housing's back painted this colour (the panel's yellow behind a clear cover, a pale grey behind a glazed one); by default bare metal, or dark when glazed. */
   lampBack?: string;
   /** With the glazed style: the tail lamp's LEDs behind a red lens of its own (unlit it reads red), rather than a pale LED board. */
   glazedTail?: 'red';
@@ -227,16 +227,22 @@ export type Face = {
   lampColour?: string;
   /** The windscreen's glass where it isn't the side windows'. */
   screenColour?: string;
-  /** The colour of the cab's lining (its walls and roof), seen through the windscreen: pale grey if not said; a dark grey cab's reads dark (700142). */
-  cabWall?: string;
   /** The tail lamp unlit: a red lens (the default), a clear diffuser over LEDs, or a cluster of red LEDs ('led'). */
   tailLens?: 'red' | 'clear' | 'led';
   /** Head lamps lit low, with no glow round them, where photos show them dim. */
   lampDim?: boolean;
+  /** The tail lamps lit red on the leading cab too, as BART's are in every photo of one coming in. */
+  tailLit?: boolean;
   /** How rough the windscreen is, so what it reflects is spread soft; left out, a mirror. */
   screenRoughness?: number;
-  /** The headlamp behind a lens of its own that reads pale and even when it's off, not a bare chrome bowl with its bulb: a Pendolino's (the frosted lenses' look, materials.lens_off). */
-  headLens?: 'frosted';
+  /**
+   * The headlamp behind a lens of its own: `frosted` reads pale and even when it's off (the 345's frosted lenses'
+   * look, materials.lens_off); `clear` is clear glass over a bright, finely faceted reflector, as a Pendolino's is.
+   * By default it's a bare chrome bowl with its bulb.
+   */
+  headLens?: 'frosted' | 'clear';
+  /** The cab's walls and ceiling seen through the windscreen: pale grey (#B4B4B0) unless this says otherwise. */
+  cabLining?: string;
   /**
    * Which way a cluster puts its headlamp: towards the corner (the default)
    * or the centre line; in an upright housing, on top (the default) or,
@@ -626,8 +632,8 @@ export type Form = {
    * radius back; a long nose tapers by metres.
    */
   setback: (readonly [number, number])[];
-  /** The plan between centre line and sides: 2 is round, more is a flatter front with tighter corners. */
-  squareness: number;
+  /** The plan between centre line and sides: 2 is round, more is a flatter front with tighter corners. One for the whole nose, or by height as [y, squareness]: a flat face under a round dome. */
+  squareness: number | (readonly [number, number])[];
   /**
    * The plan drawn, where it isn't `squareness`'s curve (a front of flat
    * panels): how much of `setback` the front stands back, 0 to 1, at each
@@ -684,7 +690,7 @@ export type Form = {
   moulding?: number;
   /**
    * An aerial dome on the nose's top, this far back from the tip; or `at` that far back, `r` across (0.09 if not
-   * said), and with `lamp` a marker lamp's pale lens in it, as on a Pendolino's dome.
+   * said), and with `lamp` a marker lamp's grey lens in it, as on a Pendolino's dome.
    */
   antenna?: number | { at: number; r?: number; lamp?: boolean };
 };
