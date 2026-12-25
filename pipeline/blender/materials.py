@@ -49,7 +49,7 @@ def weathered(g, colour, z, amount=1.0, dusty=True):
     # Fine specks of road dirt, thickest low down and at the front.
     specks = g.smoothstep(g.noise(70.0, detail=1), 0.66, 0.72)
     low_front = g.math("MAXIMUM", low, g.math("SUBTRACT", 1.0, g.smoothstep(g.position()["X"], 0.0, 3.0)))
-    colour = g.mix(colour, GRIME, g.math("MULTIPLY", g.math("MULTIPLY", specks, low_front), 0.3 * amount), blend="DARKEN")
+    colour = g.mix(colour, GRIME, g.math("MULTIPLY", g.math("MULTIPLY", specks, low_front), 0.3 * amount * SCENE.get("roadSpecks", 1.0)), blend="DARKEN")
     roof = g.smoothstep(z, H["cantrail"] - 0.05, H["cantrail"] + 0.2)
     stain = g.math("MULTIPLY", roof, g.math("MULTIPLY", g.noise(1.2, stretch=(4.0, 1.0, 1.0), detail=5), 0.35 * amount))
     colour = g.mix(colour, GRIME, stain, blend="DARKEN")

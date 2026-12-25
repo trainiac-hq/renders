@@ -524,6 +524,8 @@ export type ClassArt = {
    * the body by default.
    */
   between?: 'none' | { inset: number; lo: number; hi: number; shoulder: number; color?: string; pitch?: number; depth?: number };
+  /** How strong the fine specks of road dirt are on the paint, 1 as on most trains and 0 none. */
+  roadSpecks?: number;
   /** Hex colours for what's otherwise drawn black, where a train's isn't: the seals of its doors, side windows and windscreen, the blocks and recess lips on its front, and a lamp cluster's joint line and housing. */
   blackParts?: { seal?: string; block?: string; lampJoint?: string; lampHousing?: string };
   /**
