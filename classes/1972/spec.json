@@ -7516,52 +7516,6 @@
      ]
     }
    ],
-   "lines": [
-    [
-     [
-      0.278,
-      1.52
-     ],
-     [
-      0.6,
-      1.52
-     ],
-     [
-      0.9,
-      1.52
-     ],
-     [
-      1.1,
-      1.52
-     ],
-     [
-      1.16,
-      1.52
-     ]
-    ],
-    [
-     [
-      -0.278,
-      1.52
-     ],
-     [
-      -0.6,
-      1.52
-     ],
-     [
-      -0.9,
-      1.52
-     ],
-     [
-      -1.1,
-      1.52
-     ],
-     [
-      -1.16,
-      1.52
-     ]
-    ]
-   ],
    "lamps": [
     {
      "housing": {
@@ -8149,7 +8103,8 @@
   "livery": "one livery on all the trains, red, white and blue as the S7 (classes/S7/spec.json); the whole face red; roof grey (pH).",
   "livery.branding": "the roundel 0.35 m on the middle bay (pH), car numbers 0.063 m low at the first bay's front (pN), the number twice on the face, 0.066 m, the name of the line on a brown label at the foot of the end door's window (0.40 by 0.093). Drawn here, stroke by stroke (logos/SOURCES.md), the destination blind too.",
   "heroReach": "the hero is framed on 25 m of train, as a class with 20 m cars is",
-  "notFound": "the gap between cars, published; what hangs under the floor; the trailer's roof slots (placed as the motor car's)."
+  "notFound": "the gap between cars, published; what hangs under the floor; the trailer's roof slots (placed as the motor car's).",
+  "face.lines": "There are none. What was drawn at 1.52 m under each windscreen is the handrail there, which is a rod of its own in cab.parts; on the night of 24 December 2026 the line drawn on the face under it was taken away, since it ended in the middle of the face at both ends (3248 at Kensal Green)."
  },
  "views": {
   "look": {
