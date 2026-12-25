@@ -1311,32 +1311,40 @@
       2.82
      ],
      [
-      0.12,
-      2.83
+      0.13,
+      2.84
      ],
      [
-      0.2,
-      2.9
+      0.19,
+      2.93
      ],
      [
-      0.32,
-      2.99
+      0.25,
+      2.98
+     ],
+     [
+      0.35,
+      3.005
      ],
      [
       0.5,
       3.02
      ],
      [
-      0.68,
-      2.99
+      0.65,
+      3.005
      ],
      [
-      0.8,
-      2.9
+      0.75,
+      2.98
      ],
      [
-      0.88,
-      2.83
+      0.81,
+      2.93
+     ],
+     [
+      0.87,
+      2.84
      ],
      [
       0.94,
@@ -1618,63 +1626,63 @@
      {
       "pts": [
        [
-        0.285,
-        2.938,
+        0.24,
+        2.889,
         1
        ],
        [
         0.3,
-        2.945
+        2.911
        ],
        [
         0.4,
-        2.967
+        2.943
        ],
        [
         0.5,
-        2.975
+        2.953
        ],
        [
         0.6,
-        2.967
+        2.943
        ],
        [
         0.7,
-        2.945
+        2.911
        ],
        [
-        0.715,
-        2.938,
+        0.76,
+        2.889,
         1
        ],
        [
-        0.715,
-        2.923,
+        0.76,
+        2.873,
         1
        ],
        [
         0.7,
-        2.93
+        2.895
        ],
        [
         0.6,
-        2.952
+        2.927
        ],
        [
         0.5,
-        2.96
+        2.937
        ],
        [
         0.4,
-        2.952
+        2.927
        ],
        [
         0.3,
-        2.93
+        2.895
        ],
        [
-        0.285,
-        2.923,
+        0.24,
+        2.873,
         1
        ]
       ],
@@ -1805,23 +1813,23 @@
      {
       "pts": [
        [
-        0.438,
-        1.62,
+        0.45,
+        1.635,
         1
        ],
        [
-        0.632,
-        1.62,
+        0.625,
+        1.635,
         1
        ],
        [
-        0.632,
-        1.8,
+        0.625,
+        1.79,
         1
        ],
        [
-        0.438,
-        1.8,
+        0.45,
+        1.79,
         1
        ]
       ],
@@ -2413,7 +2421,8 @@
   "form.front cabLining (2026-12-25)": "390141 and 390047: through the windscreen the cab is dark, its walls and ceiling dark grey, not the 345's pale lining.",
   "form.front lampStyle (2026-12-25)": "390141 (p111) and 390001 close: each lamp pod is a clear glossy cover over a dark recess, in a thin black bezel with screws, the headlamp and marker seen through it.",
   "form.front yellow line (2026-12-25)": "390141 (p111): a thin yellow line runs just above the windscreen's black frame, from corner to corner, under the orange line. It's painted over the mask, and named by colour: the face's paints have no 'yellow', so the name fell back to the body's blue.",
-  "form.front grilles, seam, hoses, slot (2026-12-25)": "Back-projected from 390141 (p111, close): the far grille's corners are at (0.718, 1.97), (0.664, 1.935), (0.661, 1.755) and (0.725, 1.83), a leaning parallelogram, mirrored for the near one (that side is seen too obliquely to read). A panel seam crosses the mask under the glass, 1.935 m up in the middle and 2.06 m at the mask's edges. Each wiper has a washer hose from its boss down over the face: the far one to the grille's inner bottom corner, the near one to 1.655 m. The coupler cover's slot is a keyhole, narrow at the bottom and wider at its top (the 8 December card and 390047)."
+  "form.front grilles, seam, hoses, slot (2026-12-25)": "Back-projected from 390141 (p111, close): the far grille's corners are at (0.718, 1.97), (0.664, 1.935), (0.661, 1.755) and (0.725, 1.83), a leaning parallelogram, mirrored for the near one (that side is seen too obliquely to read). A panel seam crosses the mask under the glass, 1.935 m up in the middle and 2.06 m at the mask's edges. Each wiper has a washer hose from its boss down over the face: the far one to the grille's inner bottom corner, the near one to 1.655 m. The coupler cover's slot is a keyhole, narrow at the bottom and wider at its top (the 8 December card and 390047).",
+  "form.front cantrailLine and yellow line (2026-12-25, later)": "390141 (p111), zoomed: the orange line comes off the bodyside under the cab window's top, rises steeply where it reaches the mask, and runs high over the windscreen, about 7 cm above the glass in the middle, so it never comes down across the mask's sides. The thin yellow line follows the glass's top about 15 mm above it, from one top corner of the glass to the other."
  },
  "views": {
   "match-p111": {
