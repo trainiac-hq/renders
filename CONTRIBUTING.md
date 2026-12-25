@@ -126,13 +126,17 @@ which sits on the curve by design, is marked `glazingOnNose`.
 ## Scoring against photographs
 
 `python scripts/score.py <train>` renders a class in two photographs' own
-cameras, light and ground, and scores each pixel by pixel; the worse of the two
-is the train's. It writes heatmaps and side-by-sides to `out/score/<train>/`
-and needs NumPy, Pillow and OpenCV, and `BLENDER`. A scene is a camera solved
-by `match.py` (above), the view's `light` and `ground` in `spec.json` `views`,
-and `classes/<code>/score/<name>.json` (the photo's train, what hides it, and
-the regions scored apart; scripts/score.py says each field). `--baseline`
-scores the model as the branch found it, in today's scenes.
+cameras, light and ground, and scores each: how the train looks, part by part,
+plus how far its outline is out. Lower is better, and the worse of the two
+scenes is the train's. It writes heatmaps and side-by-sides to
+`out/score/<train>/` and needs NumPy, Pillow and opencv-python-headless, and
+`BLENDER`. `--baseline` scores the model as last merged from origin/main, in
+today's scenes; after that each run also writes a comparison picture per scene.
+`--quick` renders grainy and faster, and its scores only compare with each
+other. A scene is a camera solved by `match.py` (above), the view's `light` and
+`ground` in `spec.json` `views`, and `classes/<code>/score/<name>.json`
+(scripts/score.py says each field). Trace the train's outline closely: the
+outline score counts anything 5 px out.
 
 ## Adding a livery
 

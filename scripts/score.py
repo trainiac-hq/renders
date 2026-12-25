@@ -7,6 +7,19 @@
 Once there's a baseline, each run also writes <scene>-comparison.png: photo, old model, new model and heatmap,
 framed alike, with both scores and the photo's credit.
 
+What the score can be trusted for (version 2, tried on CR4000 by breaking one thing at a time): it is good for
+shape, outline and large parts (a pantograph gone or lowered moves it about 1 to 2); weak on the destination sign
+(0.1 to 1.2); blind to lamps and other small parts (head lamps gone: 0.00 to 0.05), and to anything neither
+photograph shows (the far end). Repeat renders score the same. Those parts are judged by eye instead, in
+classes/<code>/score/parts.md, one row a part:
+
+    | part | right, wrong, missing or black | photograph | what's wrong |
+
+"right" means its shape as well as its being there, judged from the close-ups; "black" is a gap or shadow drawn
+as a black line or patch.
+
+and the comparison picture prints how many are right.
+
 Needs NumPy, Pillow and opencv-python-headless, and BLENDER for the renders.
 
 Each scene is classes/<code>/score/<name>.json, frozen once it has a baseline:
@@ -15,13 +28,17 @@ Each scene is classes/<code>/score/<name>.json, frozen once it has a baseline:
      "view": "match-<photo>",           # the camera scripts/accuracy/match.py solved, in spec.json `views`
      "train": [[[x, y], ...]],          # polygons round the train, in the photo's own pixels
      "hidden": [[[x, y], ...]],         # what stands in front of it, or isn't to be scored
+     "tolerant": [[[x, y], ...]],       # where the outline may differ by more (the pantograph)
+     "closeups": {"<name>": [x0, y0, x1, y1]},  # saved large, photo beside render, to judge shapes by
      "regions": {"<name>": [polygons]}, # where each pixel's difference is counted too: the first that holds it
      "backdrop": {"sky": "#hex", "ground": "#hex", "horizon": y}}
 
-The difference of a scene is the mean, over the train's pixels, of the colour difference (CIELAB) between
-photo and render, after one gain per channel has evened out exposure and colour cast, taking for each pixel
-the closest within SHIFT pixels, plus the same for the edges (the gradient of lightness). Lower is better,
-and a train's difference is the worse of its scenes'.
+A scene's difference is its appearance plus its outline; lower is better, and a train's is the worse of its scenes'.
+Appearance: each pixel's edges (strength and direction, counted most), hue and (counted less) brightness, against
+the closest pixel within SHIFT, averaged in each region and then the regions equally, so a lamp counts as much as
+a whole side. Before that the render's train (never the backdrop) takes the photo's exposure and, within CAST, its
+colour cast. Outline: the percentage of the photo's train that the model leaves uncovered or covers beyond it,
+past SLACK pixels, not counting what's hidden; about the pantograph (`tolerant`) past WIRE_SLACK.
 
 Each score says which version of its scene it came from: a hash of the scene file, the view's camera, light
 and ground, the render settings and the difference's constants. A scene is only changed to match something
@@ -36,6 +53,7 @@ import glob
 import hashlib
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -47,8 +65,21 @@ from PIL import Image, ImageDraw, ImageFont
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 # The render settings, part of each scene: a change to them needs a new baseline.
-RENDER = {"TRAIN_QUICK": "1", "TRAIN_SUPERSAMPLE": "1", "TRAIN_SAMPLES": "32", "TRAIN_STRICT": "0"}
-BLUR, SHIFT, CAP, EDGE_WEIGHT = 1.2, 3, 50.0, 0.5
+METRIC = 2
+RENDER = {"TRAIN_QUICK": "1", "TRAIN_STRICT": "0", "TRAIN_MASK": "1"}
+# For --quick: grainy wherever a dim interior is behind clear glass, so its scores only compare with each other.
+QUICK = {"TRAIN_SUPERSAMPLE": "1", "TRAIN_SAMPLES": "32"}
+BLUR = 1.2
+SHIFT = 3
+CAP = 50.0
+EDGE_WEIGHT = 2.0
+LIGHTNESS_WEIGHT = 0.4
+# How far evening may take the train's exposure, and each channel from the three's mean.
+LEVEL = (0.5, 2.0)
+CAST = 1.1
+# Outline pixels let by, and more about the pantograph.
+SLACK = 5
+WIRE_SLACK = 30
 
 
 def rgb(hexed):
@@ -66,7 +97,8 @@ def version(code, scene):
     """Which scene a score is from."""
     spec = json.load(open(os.path.join(ROOT, "classes", code, "spec.json")))
     view = spec.get("views", {}).get(scene["view"])
-    what = json.dumps([scene, view, RENDER, BLUR, SHIFT, CAP, EDGE_WEIGHT], sort_keys=True)
+    scored = {k: v for k, v in scene.items() if k != "closeups"}
+    what = json.dumps([METRIC, scored, view, RENDER, BLUR, SHIFT, CAP, EDGE_WEIGHT, LIGHTNESS_WEIGHT, LEVEL, CAST, SLACK, WIRE_SLACK], sort_keys=True)
     return hashlib.sha256(what.encode()).hexdigest()[:8]
 
 
@@ -118,10 +150,17 @@ def load(code, scene, render_path):
     back = np.empty_like(photo)
     horizon = int(b["horizon"] * scale)
     back[:horizon], back[horizon:] = rgb(b["sky"]), rgb(b["ground"])
-    alpha = r[..., 3:]
-    mask = filled(scene["train"], size, scale) & ~filled(scene.get("hidden", []), size, scale)
+    hidden = filled(scene.get("hidden", []), size, scale)
+    mask = filled(scene["train"], size, scale) & ~hidden
     regions = {n: filled(p, size, scale) for n, p in scene.get("regions", {}).items()}
-    return photo, r[..., :3] * alpha + back * (1 - alpha), mask, regions
+    # Where the train itself is in the render, without its shadow.
+    train = np.asarray(Image.open(render_path.removesuffix(".png") + "-train.png").convert("RGBA"))[..., 3] > 127
+    render, gain = evened(photo, r[..., :3], mask, train)
+    # The scene's blocks stay as rendered.
+    render = np.where(train[..., None], render, r[..., :3]).astype(np.float32)
+    alpha = r[..., 3:]
+    missing, extra = outline(train, mask, hidden, filled(scene.get("tolerant", []), size, scale))
+    return photo, render * alpha + back * (1 - alpha), mask, regions, missing, extra, gain
 
 
 def linear(c):
@@ -132,39 +171,87 @@ def srgb(c):
     return np.where(c <= 0.0031308, c * 12.92, 1.055 * np.power(np.maximum(c, 0), 1 / 2.4) - 0.055)
 
 
-def evened(photo, render, mask):
-    """The render with the photo's exposure and colour cast: one gain per channel, in light."""
+def evened(photo, render, mask, train):
+    """The render's train (not its backdrop) with the photo's exposure and colour cast. The cast is held to
+    CAST either way, or glare in the photo would tint the whole train."""
     lp, lr = linear(photo), linear(render)
-    gain = lp[mask].mean(axis=0) / np.maximum(lr[mask].mean(axis=0), 1e-4)
+    both = mask & train
+    gain = lp[both].mean(axis=0) / np.maximum(lr[both].mean(axis=0), 1e-4)
+    level = float(np.exp(np.log(np.maximum(gain, 1e-4)).mean()))
+    gain = np.clip(level, *LEVEL) * np.clip(gain / level, 1 / CAST, CAST)
     return np.clip(srgb(lr * gain), 0, 1).astype(np.float32), gain
 
 
 def features(image):
     lab = cv2.cvtColor(cv2.GaussianBlur(image.astype(np.float32), (0, 0), BLUR), cv2.COLOR_RGB2Lab)
-    gx, gy = cv2.Sobel(lab[..., 0], cv2.CV_32F, 1, 0), cv2.Sobel(lab[..., 0], cv2.CV_32F, 0, 1)
-    return lab, np.hypot(gx, gy) / 8
+    grad = [cv2.Sobel(lab[..., 0], cv2.CV_32F, *d) / 8 for d in ((1, 0), (0, 1))]
+    return lab, np.dstack(grad)
 
 
 def difference(photo, render):
-    """Each pixel's difference, at the shift within SHIFT pixels where the two agree best."""
+    """Each pixel's difference, at the shift within SHIFT pixels where the two agree best: mostly its edges
+    (where, how strong, which way) and its hue, with brightness counting for less."""
     (lab_p, edge_p), (lab_r, edge_r) = features(photo), features(render)
+    weights = np.float32([LIGHTNESS_WEIGHT, 1, 1])
     best = np.full(photo.shape[:2], np.inf, np.float32)
     for dy in range(-SHIFT, SHIFT + 1):
         for dx in range(-SHIFT, SHIFT + 1):
-            colour = np.minimum(np.linalg.norm(lab_p - np.roll(lab_r, (dy, dx), (0, 1)), axis=2), CAP)
-            edge = np.minimum(np.abs(edge_p - np.roll(edge_r, (dy, dx), (0, 1))), CAP)
+            colour = np.minimum(np.linalg.norm((lab_p - np.roll(lab_r, (dy, dx), (0, 1))) * weights, axis=2), CAP)
+            edge = np.minimum(np.linalg.norm(edge_p - np.roll(edge_r, (dy, dx), (0, 1)), axis=2), CAP)
             best = np.minimum(best, colour + EDGE_WEIGHT * edge)
     return best
 
 
-def pictures(out, name, photo, render, diff, mask):
+def grown(mask, by):
+    return cv2.dilate(mask.astype(np.uint8), cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2 * by + 1, 2 * by + 1))) > 0
+
+
+def outline(train, mask, hidden, tolerant):
+    """Where the model's silhouette and the photo's train part company, past SLACK pixels (WIRE_SLACK about the
+    pantograph, which follows the wire): what the photo has and the model lacks, and what the model adds."""
+    missing = mask & ~grown(train, SLACK)
+    extra = train & ~hidden & ~grown(mask, SLACK)
+    if tolerant.any():
+        missing = missing & ~(tolerant & grown(train, WIRE_SLACK))
+        extra = extra & ~(grown(tolerant, WIRE_SLACK) & grown(mask, WIRE_SLACK))
+    return missing, extra
+
+
+def pictures(out, name, photo, render, diff, mask, missing, extra):
     grey = photo.mean(axis=2, keepdims=True).repeat(3, axis=2) * 0.45
     heat = cv2.applyColorMap((np.clip(diff / 45, 0, 1) * 255).astype(np.uint8), cv2.COLORMAP_TURBO)[..., ::-1] / 255
     shown = np.where(mask[..., None], grey * 0.35 + heat * 0.65, grey)
     save = lambda a, f: Image.fromarray((np.clip(a, 0, 1) * 255).astype(np.uint8)).save(os.path.join(out, f))
+    shown = np.where(missing[..., None], np.float32([1, 0, 1]), np.where(extra[..., None], np.float32([1, 1, 1]), shown))
     save(shown, f"{name}-heat.png")
     save(render, f"{name}-render.png")
     save(np.concatenate([photo, render], axis=1), f"{name}-compare.png")
+
+
+def closeups(out, name, scene):
+    """<scene>-close-<area>.png for each named area: the photo and the render at the same place, enlarged."""
+    pair = Image.open(os.path.join(out, f"{name}-compare.png"))
+    wide = pair.width // 2
+    evidence = json.load(open(os.path.join(ROOT, "classes", scene["code"], "evidence.json")))["refs"][scene["ref"]]
+    photo = Image.open(os.path.join(ROOT, "classes", scene["code"], evidence["file"])).convert("RGB")
+    k = wide / photo.width
+    for area, box in scene.get("closeups", {}).items():
+        x0, y0, x1, y1 = box
+        size = (800, round(800 * (y1 - y0) / (x1 - x0)))
+        sheet = Image.new("RGB", (2 * size[0] + 10, size[1]), (20, 20, 22))
+        sheet.paste(photo.crop(box).resize(size, Image.LANCZOS), (0, 0))
+        drawn = (wide + round(x0 * k), round(y0 * k), wide + round(x1 * k), round(y1 * k))
+        sheet.paste(pair.crop(drawn).resize(size, Image.LANCZOS), (size[0] + 10, 0))
+        sheet.save(os.path.join(out, f"{name}-close-{area}.png"))
+
+
+def checklist(code):
+    """(parts right, parts listed) from the class's parts.md, or None."""
+    path = os.path.join(ROOT, "classes", code, "score", "parts.md")
+    if not os.path.exists(path):
+        return None
+    rows = re.findall(r"^\|[^|\n]+\|\s*(right|wrong|missing|black)\s*\|", open(path).read(), re.M)
+    return rows.count("right"), len(rows)
 
 
 def comparison(path, code, train, name, scene, mask, now, was, out, base_out):
@@ -187,9 +274,11 @@ def comparison(path, code, train, name, scene, mask, now, was, out, base_out):
     d = ImageDraw.Draw(sheet)
     big, mid, small = (ImageFont.load_default(size=n) for n in (32, 24, 19))
     white, grey = (240, 240, 240), (170, 170, 175)
-    d.text((16, 12), f"{train}, photo scene \"{name}\": difference from the photo {was:.2f} before, {now:.2f} now", font=big, fill=white)
-    d.text((16, 56), "Lower is better (0 would be identical to the photo). It compares colour and edges, pixel by pixel, on the train only.", font=small, fill=grey)
-    d.text((16, 82), "The last panel shows where the new model still differs: dark blue is close, green and yellow further off, red furthest.", font=small, fill=grey)
+    parts = checklist(code)
+    counted = f", and {parts[0]} of {parts[1]} parts right now" if parts else ""
+    d.text((16, 12), f"{train}, \"{name}\": difference from the photo {was:.2f} before, {now:.2f} now{counted}", font=big, fill=white)
+    d.text((16, 56), "Lower is better (0 would be identical to the photo). Edges and colour on each part of the train, plus how far its outline is out.", font=small, fill=grey)
+    d.text((16, 82), "Last panel: blue is close, green to red further off; magenta is train the model lacks, white is model the photo hasn't.", font=small, fill=grey)
     panels = [("1. Real photo", panel(os.path.join(out, f"{name}-compare.png"), "left")),
               (f"2. Old model ({was:.2f})", panel(os.path.join(base_out, f"{name}-render.png"))),
               (f"3. New model ({now:.2f})", panel(os.path.join(out, f"{name}-render.png"))),
@@ -211,9 +300,13 @@ def main():
     ap.add_argument("--renders", help="score renders already made there, without rendering")
     ap.add_argument("--threads")
     ap.add_argument("--baseline", nargs="?", const="", metavar="ref")
+    ap.add_argument("--quick", action="store_true")
     args = ap.parse_args()
     code = args.train.rsplit("-", 1)[0]
     default = os.path.join(ROOT, "out", "score", args.train)
+    if args.quick:
+        RENDER.update(QUICK)
+        default = os.path.join(default, "quick")
     out = os.path.abspath(args.out or (os.path.join(default, "baseline") if args.baseline is not None else default))
     os.makedirs(out, exist_ok=True)
     all_scenes = scenes(code)
@@ -232,22 +325,23 @@ def main():
     result = {"model": model, "scenes": {}}
     masks = {}
     for name, scene in all_scenes:
-        photo, render, mask, regions = load(code, scene, os.path.join(renders, f"{args.train}-{scene['view']}.png"))
-        render, gain = evened(photo, render, mask)
+        photo, render, mask, regions, missing, extra, gain = load(code, scene, os.path.join(renders, f"{args.train}-{scene['view']}.png"))
         diff = difference(photo, render)
         counted = np.zeros(mask.shape, bool)
         parts = {}
-        for region, where in regions.items():
+        for region, where in [*regions.items(), ("rest", mask)]:
             here = mask & where & ~counted
             counted |= here
-            if here.any():
-                parts[region] = {"difference": round(float(diff[here].mean()), 2), "share": round(float(here.sum() / mask.sum()), 3)}
-        rest = mask & ~counted
-        if regions and rest.any():
-            parts["rest"] = {"difference": round(float(diff[rest].mean()), 2), "share": round(float(rest.sum() / mask.sum()), 3)}
-        result["scenes"][name] = {"scene": version(code, scene), "difference": round(float(diff[mask].mean()), 3), "regions": parts, "gain": [round(float(g), 3) for g in gain]}
-        pictures(out, name, photo, render, diff, mask)
+            share = float(here.sum() / mask.sum())
+            if here.any() and (region != "rest" or share > 0.02):
+                parts[region] = {"difference": round(float(diff[here].mean()), 2), "share": round(share, 3)}
+        appearance = float(np.mean([v["difference"] for v in parts.values()]))
+        off = [round(float(100 * m.sum() / mask.sum()), 2) for m in (missing, extra)]
+        result["scenes"][name] = {"scene": version(code, scene), "difference": round(appearance + sum(off), 3), "appearance": round(appearance, 3),
+                                  "outline": {"missing": off[0], "extra": off[1]}, "regions": parts, "gain": [round(float(g), 3) for g in gain]}
+        pictures(out, name, photo, render, diff, mask, missing, extra)
         masks[name] = mask
+        closeups(out, name, {**scene, "code": code})
     result["overall"] = max(s["difference"] for s in result["scenes"].values())
     json.dump(result, open(os.path.join(out, "score.json"), "w"), indent=1)
     base_path = os.path.join(default, "baseline", "score.json")
@@ -261,7 +355,7 @@ def main():
         if was and was["scene"] == s["scene"]:
             scene = dict(all_scenes)[name]
             comparison(os.path.join(out, f"{name}-comparison.png"), code, args.train, name, scene, masks[name], s["difference"], was["difference"], out, os.path.dirname(base_path))
-        print(f"{name} [scene {s['scene']}]: {s['difference']:.3f}{note}  " + "  ".join(f"{r} {v['difference']:.1f}" for r, v in s["regions"].items()))
+        print(f"{name} [scene {s['scene']}]: {s['difference']:.3f}{note} = appearance {s['appearance']:.3f} + outline {s['outline']['missing']:.2f} missing + {s['outline']['extra']:.2f} extra\n    " + "  ".join(f"{r} {v['difference']:.1f}" for r, v in s["regions"].items()))
     print(f"overall (the worse): {result['overall']:.3f}, model {model}")
 
 
