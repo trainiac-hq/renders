@@ -298,6 +298,8 @@ type CityModel = typeof spec700.model & {
        */
       flush?: boolean;
       foot?: number;
+      /** The flush window's panel round the lens, where it isn't frosted grey (#565B60): dark on 700121. */
+      panel?: string;
     };
     /**
      * The orange line over the screen as it curves down to the cab's sides: its middle, right half, [m, y] from the
@@ -332,7 +334,6 @@ type CityModel = typeof spec700.model & {
   };
 };
 
-/** A centred outline whose half-width runs from `half` at `hi` to `halfLo` at `lo` (a trapezoid, its corners as drawn). */
 /** A door's outline, its top dropping to `y` between -half and half on short slopes, in short steps so the seam drawn through them keeps its corners. */
 function notched(dHalf: number, lo: number, hi: number, half: number, y: number): Pt[] {
   const slope = 0.04;
@@ -355,6 +356,7 @@ function notched(dHalf: number, lo: number, hi: number, half: number, y: number)
   return [...pts, pts[0]];
 }
 
+/** A centred outline whose half-width runs from `half` at `hi` to `halfLo` at `lo` (a trapezoid, its corners as drawn). */
 function tapered(pts: Pt[], half: number, halfLo: number | undefined, lo: number, hi: number): Pt[] {
   if (halfLo === undefined) return pts;
   return pts.map((p) => {
@@ -488,7 +490,7 @@ export function desiroCity(spec: { model: unknown }, family: ClassArt['family'] 
             const lens: Pt[] = Array.from({ length: 32 }, (_, i) => [l.m + l.r * Math.cos((i / 32) * Math.PI * 2), l.y + l.r * Math.sin((i / 32) * Math.PI * 2)] as Pt);
             return [
               { pts: window(0, 0.05), color: '#2B2D30', over: true },
-              { pts: window(0.022, 0.035), color: '#565B60', over: true },
+              { pts: window(0.022, 0.035), color: l.panel ?? '#565B60', over: true },
               { pts: u(lens), color: '#A7ABAE', over: true },
             ];
           })()
