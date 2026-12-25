@@ -3669,7 +3669,8 @@
           0.305
          ]
         ],
-        "color": "#63686B"
+        "color": "#868B8A",
+        "what": "the lower nose under the yellow: mid grey, dusty (800-311 at Basingstoke)"
        },
        {
         "pts": [
@@ -3936,9 +3937,9 @@
           0.385
          ]
         ],
-        "color": "#1C1D1E",
+        "color": "#4E5251",
         "radius": 0.008,
-        "what": "the grille in the lower nose under the coupler cover"
+        "what": "the grille in the lower nose under the coupler cover: a grey mesh"
        }
       ]
      }
@@ -4140,7 +4141,7 @@
        1
       ]
      ],
-     "color": "#63686B",
+     "color": "#868B8A",
      "radius": 0.02,
      "layer": "under"
     },
