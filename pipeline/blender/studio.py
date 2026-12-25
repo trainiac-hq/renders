@@ -48,6 +48,9 @@ SUN_AT = float(os.environ.get("TRAIN_SUN_AT", "200"))
 SUN_UP = float(os.environ.get("TRAIN_SUN_UP", "50"))
 SUN = float(os.environ.get("TRAIN_SUN", "4.4"))
 SKY_BLUE = float(os.environ.get("TRAIN_SKY_BLUE", "0.5"))
+# How high, in degrees, what stands round a railway hides the sky, and how bright it is for the sky behind it.
+SKYLINE = float(os.environ.get("TRAIN_SKYLINE", "12"))
+GROUND_OF_SKY = float(os.environ.get("TRAIN_GROUND_OF_SKY", "0.15"))
 # How many times brighter clouds are right by the sun than far from it, and over how many degrees that falls off.
 SILVER = float(os.environ.get("TRAIN_SILVER", "1"))
 SILVER_WIDTH = float(os.environ.get("TRAIN_SILVER_WIDTH", "45"))
@@ -294,6 +297,16 @@ def world(by=1.0):
             g.link(colour, add.inputs[0])
             g.link(bank, add.inputs[1])
             colour = add.outputs[0]
+        if SKYLINE:
+            # Round a railway the lowest of the sky is hidden by trees, buildings and cuttings, which are as dark as the
+            # ground: a side mirrors them, not a bright horizon, as in photos. Up to SKYLINE degrees the sky fades to that.
+            up = g.node("ShaderNodeSeparateXYZ")
+            g.link(g.node("ShaderNodeTexCoord").outputs["Generated"], up.inputs[0])
+            seen = g.mixf(GROUND_OF_SKY, 1.0, g.smoothstep(up.outputs["Z"], 0.0, math.sin(math.radians(SKYLINE))))
+            dim = g.node("ShaderNodeVectorMath", operation="SCALE")
+            g.link(colour, dim.inputs[0])
+            g.link(seen, dim.inputs["Scale"])
+            colour = dim.outputs[0]
         g.link(background(colour, SKY_BLUE), g.node("ShaderNodeOutputWorld").inputs[0])
         w.cycles.sampling_method = "MANUAL"
         w.cycles.sample_map_resolution = 1024
