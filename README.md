@@ -99,7 +99,9 @@ found to `out/publish/edges.json`.
   white one. Windscreens are thin clear glass with a cab behind them. Each sheet
   of a side is dished and leans its own way, so what it mirrors wanders, and the
   roof is dull. `TRAIN_LIGHT=studio TRAIN_GLASS=dark TRAIN_WHITE=0` gives the old
-  studio. Its head lamps are on, and a colour comes out as its livery has it.
+  studio. What's black on a nose is black glass. Its head lamps are off, as
+  most photos have them (`TRAIN_HEADLAMPS=on` lights them), and a colour comes
+  out as its livery has it.
 
 ## The checks
 
