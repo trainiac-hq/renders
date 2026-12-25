@@ -544,6 +544,7 @@
     ]
    ],
    "squareness": 1.4,
+   "centre": 0.15,
    "roofSquareness": 2,
    "glazing": "bonded",
    "chin": {
@@ -2178,7 +2179,8 @@
   "cab.hung": "Glasgow-Central-ScotRail-385016-arriving-from-Edinburgh.JPG. Sure to 0.12 m along, 0.03 m up",
   "cab.roof": "385016 at Glasgow Central (the front half); 385112 on the Forth viaduct at Stirling (the whole skyline, side on, 13.75 px a metre). Sure to 0.3 m along",
   "face.number": "385018 at Haymarket and 385016 at Glasgow Central (refs) both carry the number with a space, '385 018', '385 016', in white on the dark grey above the screen; so '385 032'. Raised from 3.36 to 3.42 m: rendered close up (night3/after1/385-SR-close.png) the figures sat on the orange line, where on 385018 they stand clear above it by about a third of their height.",
-  "model.face.wipers": "Parked upright along each screen's outer edge, 4 cm in from it, from a pivot under the screen's lower outer corner (385018 at Edinburgh, night3's audit; both screens). It lay on a slant across the screen from near the middle of its foot. Sure to 4 cm"
+  "model.face.wipers": "Parked upright along each screen's outer edge, 4 cm in from it, from a pivot under the screen's lower outer corner (385018 at Edinburgh, night3's audit; both screens). It lay on a slant across the screen from near the middle of its foot. Sure to 4 cm",
+  "form.centre (2026-12-25)": "Squareness 1.4 alone gives a pointed plan with a ridge down the middle of the front; rounded off over 0.15 of the half-width, the slope across the centre line turns by 0.005 in 4 cm instead of 0.066, and the middle comes up to 33 mm further forward."
  },
  "views": {},
  "pairs": []

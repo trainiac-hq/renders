@@ -904,6 +904,7 @@
     ]
    ],
    "squareness": 1.2,
+   "centre": 0.15,
    "glazing": "bonded",
    "front": {
     "depth": 0,
@@ -2422,7 +2423,8 @@
   "form.front lampStyle (2026-12-25)": "390141 (p111) and 390001 close: each lamp pod is a clear glossy cover over a dark recess, in a thin black bezel with screws, the headlamp and marker seen through it.",
   "form.front yellow line (2026-12-25)": "390141 (p111): a thin yellow line runs just above the windscreen's black frame, from corner to corner, under the orange line. It's painted over the mask, and named by colour: the face's paints have no 'yellow', so the name fell back to the body's blue.",
   "form.front grilles, seam, hoses, slot (2026-12-25)": "Back-projected from 390141 (p111, close): the far grille's corners are at (0.718, 1.97), (0.664, 1.935), (0.661, 1.755) and (0.725, 1.83), a leaning parallelogram, mirrored for the near one (that side is seen too obliquely to read). A panel seam crosses the mask under the glass, 1.935 m up in the middle and 2.06 m at the mask's edges. Each wiper has a washer hose from its boss down over the face: the far one to the grille's inner bottom corner, the near one to 1.655 m. The coupler cover's slot is a keyhole, narrow at the bottom and wider at its top (the 8 December card and 390047).",
-  "form.front cantrailLine and yellow line (2026-12-25, later)": "390141 (p111), zoomed: the orange line comes off the bodyside under the cab window's top, rises steeply where it reaches the mask, and runs high over the windscreen, about 7 cm above the glass in the middle, so it never comes down across the mask's sides. The thin yellow line follows the glass's top about 15 mm above it, from one top corner of the glass to the other."
+  "form.front cantrailLine and yellow line (2026-12-25, later)": "390141 (p111), zoomed: the orange line comes off the bodyside under the cab window's top, rises steeply where it reaches the mask, and runs high over the windscreen, about 7 cm above the glass in the middle, so it never comes down across the mask's sides. The thin yellow line follows the glass's top about 15 mm above it, from one top corner of the glass to the other.",
+  "form.centre (2026-12-25)": "The real nose is smooth down its middle. Squareness 1.2 alone made a pointed plan, which drew a crease from the mask to the coupler; rounding the plan off over 0.15 of the half-width takes it away (the slope across the centre line now turns by 0.02 in 4 cm, not 0.43) and moves the far outline out by about 7 px on p111."
  },
  "views": {
   "match-p111": {
