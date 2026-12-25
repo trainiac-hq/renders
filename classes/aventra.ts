@@ -81,7 +81,7 @@ export type AventraSpec = {
   windowRadius?: number;
   cab: CarSpec & { under?: number[][]; glazing?: Pt[][] };
   next: CarSpec & { under?: number[][] };
-  nose: { profile: Pt[]; couplerHeight?: number };
+  nose: { profile: Pt[]; couplerHeight?: number; coupler?: { x: number; y: number } };
   form: Form;
   face: FaceSpec;
 };
@@ -164,6 +164,7 @@ export function aventra(m: AventraSpec, family: ClassArt['family'] = 'aventra'):
     nose: {
       profile: m.nose.profile,
       ...(m.nose.couplerHeight !== undefined ? { couplerHeight: m.nose.couplerHeight } : {}),
+      ...(m.nose.coupler ? { coupler: m.nose.coupler } : {}),
       face: aventraFace(m.face),
       ...(m.cab.glazing ? { glazing: m.cab.glazing, glazingOnNose: true } : {}),
     },
