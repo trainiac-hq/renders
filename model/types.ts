@@ -203,6 +203,8 @@ export type Face = {
   lampBack?: string;
   /** With the glazed style: the tail lamp's LEDs behind a red lens of its own (unlit it reads red), rather than a pale LED board. */
   glazedTail?: 'red';
+  /** The glazed style's thin lip round the cover: of the body's colour (the default), or black, the housing's moulding running out to the paint (700142). */
+  glazedLip?: 'body' | 'black';
   /** Each glazed lamp behind a frosted lens of its own, all alike when off. */
   glazedLens?: 'frosted';
   /** The tail lamp unlit: a red lens (the default) or a clear diffuser over LEDs. */

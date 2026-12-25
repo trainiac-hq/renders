@@ -1771,7 +1771,7 @@ def lamp(face, k, p):
         profile = [(CLEAR, -CLEAR), *((CLEAR + LIP_RISE * (1 - math.cos(a)), -LIP_RISE * math.sin(a)) for a in turns[1:]),
                    *((LIP_WIDTH - LIP_RISE * (1 - math.cos(a)), -LIP_RISE * math.sin(a)) for a in turns[:0:-1]), (LIP_WIDTH, -CLEAR)]
         line = followed(housing, on_face)
-        ring(f"lamp surround{k}", [[square_to_face(q, t) for q in spread(line, d)] for d, t in profile], p.body)
+        ring(f"lamp surround{k}", [[square_to_face(q, t) for q in spread(line, d)] for d, t in profile], p.black if face.get("glazedLip") == "black" else p.body)
 
 
 def head_lamp(n, c, r, rim, p):
@@ -2074,14 +2074,14 @@ def number(spec, p):
     curve.extrude = 0.0008
     if spec.get("weight") == "bold":
         # The heavy plain sans most British fronts carry (700142, 333008, 222006): Arial Bold where the system has it.
-        path = "/System/Library/Fonts/Supplemental/Arial Bold.ttf"
-        if os.path.exists(path):
+        path = next((f for f in ("/System/Library/Fonts/Supplemental/Arial Bold.ttf", "C:/Windows/Fonts/arialbd.ttf") if os.path.exists(f)), None)
+        if path:
             curve.font = bpy.data.fonts.load(path, check_existing=True)
     elif spec.get("weight") == "light":
         # A plain sans lighter than the default face: Arial where the system has it, as drawn.
         # Thinned as well it came out a hairline, where 450082's figures have strokes an eighth of their height.
-        path = "/System/Library/Fonts/Supplemental/Arial.ttf"
-        if os.path.exists(path):
+        path = next((f for f in ("/System/Library/Fonts/Supplemental/Arial.ttf", "C:/Windows/Fonts/arial.ttf") if os.path.exists(f)), None)
+        if path:
             curve.font = bpy.data.fonts.load(path, check_existing=True)
     curve.materials.append(p.named(f"paint:{spec['color']}") if spec.get("color") else p.white)
     obj = bpy.data.objects.new("number", curve)

@@ -142,6 +142,7 @@ export type Features = {
     lampBack: string | null;
     glazedTail?: 'red';
     glazedLens?: 'frosted';
+    glazedLip?: 'body' | 'black';
     gangwayMount: 'surround' | 'flush';
     /** The front's middle set back between its sides, where that's cut (Form.hollow): half its width and its depth, row by row from its foot. */
     hollow: { rows: { y: number; half: number; depth: number }[]; ease: number } | null;
@@ -370,6 +371,7 @@ export function features(art: ClassArt, form: Form, livery: Livery): Features {
       lampBack: (face ?? form.front)?.lampBack ?? null,
       ...((face ?? form.front)?.glazedTail ? { glazedTail: (face ?? form.front)?.glazedTail } : {}),
       ...((face ?? form.front)?.glazedLens ? { glazedLens: (face ?? form.front)?.glazedLens } : {}),
+      ...((face ?? form.front)?.glazedLip ? { glazedLip: (face ?? form.front)?.glazedLip } : {}),
       gangwayMount: face?.gangwayMount ?? 'surround',
       hollow: form.hollow?.cut ? { rows: hollowRows(form), ease: form.hollow.ease } : null,
       pockets: ((face ?? form.front)?.pockets ?? []).map((k) => ({ outline: frontShape(k.outline, faceWidth, RADIUS.door, 'face pocket'), depth: k.depth, ...(k.color ? { color: k.color } : {}) })),
