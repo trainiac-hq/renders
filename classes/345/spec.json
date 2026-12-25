@@ -525,66 +525,43 @@
      "w": 0.1,
      "h": 0.17,
      "color": "#6F6A62"
-    },
-    {
-     "kind": "label",
-     "x": 4.881,
-     "y": 2.12,
-     "w": 0.1,
-     "h": 0.11,
-     "color": "#86868A"
-    },
-    {
-     "kind": "label",
-     "x": 4.861,
-     "y": 2.76,
-     "w": 0.1,
-     "h": 0.12,
-     "color": "#3A3A3C"
-    },
-    {
-     "kind": "label",
-     "x": 12.516,
-     "y": 2.12,
-     "w": 0.1,
-     "h": 0.11,
-     "color": "#86868A"
-    },
-    {
-     "kind": "label",
-     "x": 12.496,
-     "y": 2.76,
-     "w": 0.1,
-     "h": 0.12,
-     "color": "#3A3A3C"
-    },
-    {
-     "kind": "label",
-     "x": 20.15,
-     "y": 2.12,
-     "w": 0.1,
-     "h": 0.11,
-     "color": "#86868A"
-    },
-    {
-     "kind": "label",
-     "x": 20.13,
-     "y": 2.76,
-     "w": 0.1,
-     "h": 0.12,
-     "color": "#3A3A3C"
     }
    ],
-   "buttons": {
-    "dx": [
-     0.12
-    ],
-    "y": 2.01,
-    "w": 0.1,
-    "h": 0.1,
-    "color": "#2C2C2C",
-    "on": "leaf"
-   },
+   "buttons": [
+    {
+     "dx": [
+      0.1
+     ],
+     "y": 2.75,
+     "w": 0.06,
+     "h": 0.06,
+     "color": "#3A3A3C",
+     "on": "leaf",
+     "round": true
+    },
+    {
+     "dx": [
+      0.1
+     ],
+     "y": 2.12,
+     "w": 0.065,
+     "h": 0.065,
+     "color": "#3A3A3C",
+     "on": "leaf",
+     "round": true
+    },
+    {
+     "dx": [
+      0.1
+     ],
+     "y": 2.015,
+     "w": 0.065,
+     "h": 0.065,
+     "color": "#9A9A98",
+     "on": "leaf",
+     "round": true
+    }
+   ],
    "handrails": [
     {
      "x": 1.91,
@@ -973,66 +950,43 @@
      "h": 0.05,
      "color": "#D9CFA6",
      "x": 3.542
-    },
-    {
-     "kind": "label",
-     "x": 3.662,
-     "y": 2.12,
-     "w": 0.1,
-     "h": 0.11,
-     "color": "#86868A"
-    },
-    {
-     "kind": "label",
-     "x": 3.642,
-     "y": 2.76,
-     "w": 0.1,
-     "h": 0.12,
-     "color": "#3A3A3C"
-    },
-    {
-     "kind": "label",
-     "x": 11.338,
-     "y": 2.12,
-     "w": 0.1,
-     "h": 0.11,
-     "color": "#86868A"
-    },
-    {
-     "kind": "label",
-     "x": 11.318,
-     "y": 2.76,
-     "w": 0.1,
-     "h": 0.12,
-     "color": "#3A3A3C"
-    },
-    {
-     "kind": "label",
-     "x": 19.014,
-     "y": 2.12,
-     "w": 0.1,
-     "h": 0.11,
-     "color": "#86868A"
-    },
-    {
-     "kind": "label",
-     "x": 18.994,
-     "y": 2.76,
-     "w": 0.1,
-     "h": 0.12,
-     "color": "#3A3A3C"
     }
    ],
-   "buttons": {
-    "dx": [
-     0.12
-    ],
-    "y": 2.01,
-    "w": 0.1,
-    "h": 0.1,
-    "color": "#2C2C2C",
-    "on": "leaf"
-   }
+   "buttons": [
+    {
+     "dx": [
+      0.1
+     ],
+     "y": 2.75,
+     "w": 0.06,
+     "h": 0.06,
+     "color": "#3A3A3C",
+     "on": "leaf",
+     "round": true
+    },
+    {
+     "dx": [
+      0.1
+     ],
+     "y": 2.12,
+     "w": 0.065,
+     "h": 0.065,
+     "color": "#3A3A3C",
+     "on": "leaf",
+     "round": true
+    },
+    {
+     "dx": [
+      0.1
+     ],
+     "y": 2.015,
+     "w": 0.065,
+     "h": 0.065,
+     "color": "#9A9A98",
+     "on": "leaf",
+     "round": true
+    }
+   ]
   },
   "nose": {
    "profile": [
@@ -1600,7 +1554,7 @@
       4.711,
       2.6
      ],
-     "height": 0.25
+     "height": 0.19
     },
     {
      "logo": "XR-door-warning",
@@ -1609,7 +1563,7 @@
       4.811,
       2.6
      ],
-     "height": 0.25
+     "height": 0.19
     },
     {
      "logo": "XR-door-warning",
@@ -1618,7 +1572,7 @@
       12.346,
       2.6
      ],
-     "height": 0.25
+     "height": 0.19
     },
     {
      "logo": "XR-door-warning",
@@ -1627,7 +1581,7 @@
       12.446,
       2.6
      ],
-     "height": 0.25
+     "height": 0.19
     },
     {
      "logo": "XR-door-warning",
@@ -1636,7 +1590,7 @@
       19.98,
       2.6
      ],
-     "height": 0.25
+     "height": 0.19
     },
     {
      "logo": "XR-door-warning",
@@ -1645,7 +1599,7 @@
       20.08,
       2.6
      ],
-     "height": 0.25
+     "height": 0.19
     },
     {
      "logo": "XR-door-warning",
@@ -1654,7 +1608,7 @@
       3.492,
       2.6
      ],
-     "height": 0.25,
+     "height": 0.19,
      "car": "next"
     },
     {
@@ -1664,7 +1618,7 @@
       3.592,
       2.6
      ],
-     "height": 0.25,
+     "height": 0.19,
      "car": "next"
     },
     {
@@ -1674,7 +1628,7 @@
       11.168,
       2.6
      ],
-     "height": 0.25,
+     "height": 0.19,
      "car": "next"
     },
     {
@@ -1684,7 +1638,7 @@
       11.268,
       2.6
      ],
-     "height": 0.25,
+     "height": 0.19,
      "car": "next"
     },
     {
@@ -1694,7 +1648,7 @@
       18.844,
       2.6
      ],
-     "height": 0.25,
+     "height": 0.19,
      "car": "next"
     },
     {
@@ -1704,7 +1658,7 @@
       18.944,
       2.6
      ],
-     "height": 0.25,
+     "height": 0.19,
      "car": "next"
     },
     {
@@ -1811,7 +1765,7 @@
   "face.pockets": "The wiper's tray under the screen, a black box let into the face: m -0.26 to 0.26, y 1.73 to 1.98; in it the motor's black housing, m ±0.218, y 1.81 to 1.94, that the pivot comes out of (345041 square on, 223 px a metre at the lamps, 216 up between the glass's foot and top). Sure to 2 cm",
   "model.livery.branding.XR-dest (2026-12-25)": "345042 (refs, Elizabeth-Line-Class-345-EMU, p042): an orange dot-matrix display reading 'Paddington' behind the top of the windscreen, in the middle, its text about 0.07 m tall and its middle about 0.12 m under the glass's top (3.28 m). Laid in the cab 6 cm behind the glass. Redrawn from p042 matched to the render's camera: the text is about 0.38 m wide and 0.10 m tall from the P's top to the g's tail, bold and narrow (set in Arial Narrow Bold on a 22-dot grid), and stands just under the glass's top edge (centre 3.31 m); the panel stands upright 6 cm behind the glass.",
   "model.livery.hazardPitch (2026-12-25)": "345042 (refs, p042), zoomed: on each leaf's meeting edge a yellow strip with black teeth whose bases run along the seam and whose tips reach its outer edge, about 0.052 m apart (29 px, the door's 2 m being about 1120 px), the right leaf's half a tooth on from the left's; it was drawn as two plain stripes, black and yellow.",
-  "model.livery.branding.XR-door-warning (2026-12-25)": "345042 (refs, p042), zoomed: the pale plates on each leaf beside the seam are yellow warning labels, a black triangle with '!' over lines of black text; drawn as that artwork on the leaf (they were plain plates of #E8DFA0), where the plates were.",
+  "model.livery.branding.XR-door-warning (2026-12-25)": "345042 (refs, p042), zoomed: the pale plates on each leaf beside the seam are yellow warning labels, a black triangle with '!' over lines of black text; drawn as that artwork on the leaf (they were plain plates of #E8DFA0), where the plates were. Scaled by the door's height they are about 0.19 m tall, 2.51 to 2.69 m.",
   "model.livery.branding.XR-exit, XR-handle (2026-12-25)": "345042 (refs, p042), zoomed: the green plate on the blue between the doors is an emergency exit sign (green, white border, white lines, running figure and arrow), and the dark plate under it is an access panel painted blue with a dark edge and a dark window in it showing a light handle; drawn as that artwork where the plain plates were. Measured against the roundel beside them, which both pictures draw the same size: the panel is about 0.24 m wide and 0.15 m tall, and the sign as wide and 0.05 m tall, just above it.",
   "model.livery.branding.XR-jack (2026-12-25)": "345042 (refs, p042), zoomed: a small white lifting-point mark (a bar on two legs, a triangle under its front end) on the black skirt just ahead of the cab door, under the purple's foot, about 6 cm tall.",
   "face.grilleBoss": "The roundel sits on a plain disc in the grille's middle, the holes round it (345041, 345042): about 0.13 across",
@@ -1820,7 +1774,8 @@
   "face.pockets.sockets": "345042, 345041: a round socket either side of the coupler's recess in the bumper, about 0.08 across, its middle 0.84 out and 0.84 up",
   "face.lampUnits": "345041 square on: two big round lamps stacked in each pod at m 0.65, the tail (its red LEDs smaller, in a round housing nearly as big as the head lamp's) at y 1.74, r 0.095; the head lamp at y 1.53, r 0.108",
   "face.screws": "345041: a screw head either side of the grille at m ±0.38, y 1.385, and one either side of the wiper tray, just out from its top corners",
-  "face.raised": "345041 and 345042: the black middle panel stands a little proud of the face, the wiper tray and the grille set in it, screws round it; its edges at m ±0.47, from just under the screen's foot (1.965) to the bumper's top (1.32); 0.46 here, so it stops short of the pods' lips"
+  "face.raised": "345041 and 345042: the black middle panel stands a little proud of the face, the wiper tray and the grille set in it, screws round it; its edges at m ±0.47, from just under the screen's foot (1.965) to the bumper's top (1.32); 0.46 here, so it stops short of the pods' lips",
+  "model.cab.buttons, model.next.buttons (2026-12-25)": "345042 (refs, p042), the first double door scaled by its height (1.16 to 3.24 m, 416 px): three round buttons on the rear leaf just clear of the hazard strip: a dark one at 2.75 m just above the warning labels, about 0.06 across, and two about 0.065 across near the foot of the windows, at 2.12 m (dark) and 2.015 m (a light ring round a dark face). They were square plates and one square button."
  },
  "views": {
   "match-p042": {

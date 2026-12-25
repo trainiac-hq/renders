@@ -870,6 +870,16 @@ def side_fittings(p):
             top = max(side_plate(f"side lamp lens{k}", xs, ys, side, LAMP_LENS, p.lamp_of(f["color"]), on=top, ease=0.003, **lies) for side in (-1, 1))
             lying.append((*wide, top))
             continue
+        if f.get("round"):
+            # A round button: a ring in its colour, and a dark face on that.
+            r = min(f["w"], f["h"]) / 2
+            for side in (-1, 1):
+                place = on_side(side, f["inset"]) if f["inset"] else on_skin(side)
+                at = (x, f["y"])
+                bar(f"button ring{k}", [place(at, -on), place(at, -on - THICK["button"] * 0.6)], r, p.named(f"paint:{f['color']}"), sides=40)
+                bar(f"button face{k}", [place(at, -on - THICK["button"] * 0.6 - CLEAR), place(at, -on - THICK["button"])], r * 0.7, p.black, sides=32)
+            lying.append((xs, ys, on + THICK["button"]))
+            continue
         lying.append((xs, ys, max(side_plate(f"{f['kind']}{k}", xs, ys, side, THICK[f["kind"]], p.named(f"paint:{f['color']}"), on=on, **lies) for side in (-1, 1))))
 
 
