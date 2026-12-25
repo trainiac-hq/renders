@@ -913,6 +913,32 @@ def run_off(cam, data, pts, w, h):
     data.shift_y += (y - middle) / w
 
 
+def pictured(g, image):
+    """What a box round the train looks like where the photo itself shows it (`image`: a picture of it laid flat, as
+    seen from below or the side, `file` in the repo, and the stretch of the world it covers, `x` along and `y` across,
+    or `z` up for a picture of a wall): the photo's own light is in it, so it isn't lit again. It repeats beyond that,
+    as a canopy's beams and a wall's bricks do."""
+    path = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), image["file"])
+    pos = g.node("ShaderNodeSeparateXYZ")
+    g.link(g.node("ShaderNodeNewGeometry").outputs["Position"], pos.inputs[0])
+    x0, x1 = image["x"]
+    axis, (v0, v1) = ("Z", image["z"]) if "z" in image else ("Y", image["y"])
+    at = g.node("ShaderNodeCombineXYZ")
+    g.link(g.math("DIVIDE", g.math("SUBTRACT", pos.outputs["X"], x0), x1 - x0), at.inputs["X"])
+    g.link(g.math("DIVIDE", g.math("SUBTRACT", pos.outputs[axis], v0), v1 - v0), at.inputs["Y"])
+    tex = g.node("ShaderNodeTexImage", image=bpy.data.images.load(path, check_existing=True), interpolation="Linear", extension="MIRROR")
+    g.link(at.outputs[0], tex.inputs["Vector"])
+    glow = g.node("ShaderNodeEmission")
+    g.link(tex.outputs["Color"], glow.inputs["Color"])
+    if "fade" in image:
+        # Deeper under a canopy the sky reaches less of it (`fade`: [across from, across to, what's left]), though the
+        # photo shows only its edge.
+        a, b, left = image["fade"]
+        deep = g.math("DIVIDE", g.math("SUBTRACT", pos.outputs["Y"], a), b - a, clamp=True)
+        g.link(g.math("SUBTRACT", 1.0, g.math("MULTIPLY", deep, 1.0 - left)), glow.inputs["Strength"])
+    return glow.outputs[0]
+
+
 def around(view):
     """What stood round the train in a matched photo, as a view gives it (`around`: boxes [x0, x1, y0, y1, z0, z1] in a
     colour): a platform, its canopy, the wall behind. The photo shows them, so they aren't drawn in the render, but they're
@@ -926,7 +952,15 @@ def around(view):
     for k, part in enumerate(VIEW.get(view, {}).get("around") or []):
         x0, x1, y0, y1, z0, z1 = part["box"]
         m, g = new_material(f"around{k}")
-        output(g, principled(g, **{"Base Color": srgb(part["color"]), "Roughness": part.get("roughness", 0.85)}).outputs[0])
+        if "image" in part:
+            output(g, pictured(g, part["image"]))
+        elif part.get("glow"):
+            # As the photo shows it, its own light in it (`glow`): what's lit by the sky as these boxes can't be.
+            glow = g.node("ShaderNodeEmission")
+            glow.inputs["Color"].default_value = srgb(part["color"])
+            output(g, glow.outputs[0])
+        else:
+            output(g, principled(g, **{"Base Color": srgb(part["color"]), "Roughness": part.get("roughness", 0.85)}).outputs[0])
         obj = box(f"around{k}", x0, x1, y0, y1, z0, z1, m, bevel=0.0)
         # They cast no shadow: the floor, which keeps the train's shadow to lay over the photo, would keep theirs too.
         obj.visible_camera = obj.visible_shadow = False
