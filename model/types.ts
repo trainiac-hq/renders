@@ -603,8 +603,8 @@ export type Form = {
    * radius back; a long nose tapers by metres.
    */
   setback: (readonly [number, number])[];
-  /** The plan between centre line and sides: 2 is round, more is a flatter front with tighter corners. */
-  squareness: number;
+  /** The plan between centre line and sides: 2 is round, more is a flatter front with tighter corners. One for the whole nose, or by height as [y, squareness]: a flat face under a round dome. */
+  squareness: number | (readonly [number, number])[];
   /**
    * The plan drawn, where it isn't `squareness`'s curve (a front of flat
    * panels): how much of `setback` the front stands back, 0 to 1, at each
