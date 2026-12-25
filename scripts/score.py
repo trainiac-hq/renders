@@ -13,8 +13,8 @@ gone), not small ones: head lamps gone made it better, as paint a shade off outw
 DETAIL: on the close-ups only. Canny's edges are found alike in photo and render, and each of the photo's costs
 more the further the nearest render edge running the same way is: nothing within 1.5 cm on the train, all of it
 at 5 cm. That is "missing"; "extra" is the same the other way, edges the photo lacks. A gain is less missing by
-more than the nudge without extra getting worse by more than its own. On full-size crops a lamp or sign removed
-moved missing about 25 times what nudging the render does; a door is only just caught (2.1 times). No measure
+more than the nudge without extra getting worse by more than its own. On full-size crops a lamp removed
+moved missing far more than nudging the render does; a door is only just caught (2.1 times). No measure
 tried could tell black grooves from real gaps, which stay on the checklist. Edge strength (Sobel) was the first
 choice at the copies' size; on full-size crops it dropped the door below twice the nudge, so Canny replaced it.
 A scene with "detail": false is left out (its edges match no better than chance).
@@ -56,15 +56,6 @@ the closest pixel within SHIFT, averaged in each region and then the regions equ
 a whole side. Before that the render's train (never the backdrop) takes the photo's exposure and, within CAST, its
 colour cast. Outline: the percentage of the photo's train that the model leaves uncovered or covers beyond it,
 past SLACK pixels, not counting what's hidden; about the pantograph (`tolerant`) past WIRE_SLACK.
-
-Two more numbers, printed last, are the ones to go by; the difference above missed a train's head lamps being gone,
-because paint a shade off outweighed them. Both leave out "glass" (reflections) and "number" (the photo's train is
-another one), polygons as for "train". Lower is better.
-detail: the difference of the two pictures' edge strengths (Sobel), as a percentage of the photo's, each pixel
-allowed 1.5 cm on the train; averaged over the close-ups only, as whole-train pictures are blind to small parts.
-On CR4000 a lamp, door or sign removed moved it 2 to 6 times what nudging the render 5 px does (margins are thin),
-while a pantograph, and black grooves where real gaps belong, it can't see.
-colour: the colour difference (CIE76) of the flat paint.
 
 Each score says which version of its scene it came from: a hash of the scene file, the view's camera, light
 and ground, the render settings and the difference's constants. A scene is only changed to match something
@@ -109,6 +100,8 @@ SLACK = 5
 WIRE_SLACK = 30
 # Canny's two thresholds, the same for photo and render.
 CANNY = (40, 100)
+# A close-up leaving out more than this, or counting fewer of its photo's edges than that, is warned about.
+MOSTLY, FEW_EDGES = 0.5, 0.25
 
 
 def rgb(hexed):
@@ -420,6 +413,12 @@ def averaged(diff, mask, regions):
     return float(np.mean([v["difference"] for v in parts.values()])), parts
 
 
+def coverage(photo, where):
+    """(share of a close-up left out, share of the photo's edges in it that are counted)."""
+    found = edges(photo)[0] > 0
+    return float(1 - where.mean()), float(found[where].sum() / max(found.sum(), 1))
+
+
 def numbers(all_scenes):
     """Each number's scenes, and what's left out of it: {key in a scene's result: (names, left out)}."""
     kept = {n: s for n, s in all_scenes if not s.get("held")}
@@ -540,6 +539,9 @@ def main():
         ppm = camera(code, scene)
         flat = colour(photo, render, where)
         found = detail(photo, render, where, ppm) if "crop" in scene else None
+        if found:
+            ignored, counted_edges = coverage(photo, where)
+            result["scenes"][name].update(ignored=round(ignored, 2), edges_counted=round(counted_edges, 2))
         # What the same render moved 3 cm along the train or up does to each number: less than that is no change.
         step = max(1, round(0.03 * ppm))
         moved = [np.roll(render, step, axis) for axis in (0, 1)]
@@ -580,7 +582,12 @@ def main():
         if key == "detail":
             shown = f"detail {here['detail']:.2f} missing, {here['extra']:.2f} extra"
         note = f" (baseline {was[key]:.2f})" if same else " (baseline is of another scene version: run --baseline)" if was else ""
+        if "ignored" in here:
+            note += f", {here['ignored']:.0%} ignored"
         print(f"{name} [scene {here['scene']}]: {shown}{note}, colour {here['colour']}" + (" [held out]" if scene.get("held") else ""))
+        if "ignored" in here and (here["ignored"] > MOSTLY or here["edges_counted"] < FEW_EDGES):
+            print(f"  WARNING: {name} leaves out {here['ignored']:.0%} of the close-up and counts {here['edges_counted']:.0%} of the photo's edges: "
+                  "check its polygons (`glass` and `number` come from its photo's scene unless it has its own)")
     print(f"model {model}. Lower is better; a change no bigger than the nudge (the render moved 3 cm) doesn't count.")
     comparable = base and all(base["scenes"].get(n, {}).get("scene") == result["scenes"][n]["scene"] for names, _ in numbers(all_scenes).values() for n in names)
     titles = {"difference": ("whole", "WHOLE (pixel score, whole-train photos)"), "detail": ("detail", "DETAIL (photo edges missing, close-ups)"), "extra": ("extra", "  edges the photo lacks"), "colour": ("colour", "COLOUR (flat paint)")}
