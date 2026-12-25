@@ -29,6 +29,10 @@
   "marker-far": [
    1.022,
    3.342
+  ],
+  "marker-near": [
+   -1.022,
+   3.342
   ]
  },
  "points": {
@@ -64,21 +68,17 @@
    875,
    1144
   ],
-  "door0-front-top": [
-   1675,
-   680
-  ],
-  "door0-front-bottom": [
-   1672,
-   1331
-  ],
-  "door0-rear-top": [
-   1725,
-   700
-  ],
   "vanishing": [
    2235,
    921
+  ],
+  "marker-far": [
+   946,
+   391
+  ],
+  "marker-near": [
+   1561,
+   375
   ]
  },
  "holdout": [

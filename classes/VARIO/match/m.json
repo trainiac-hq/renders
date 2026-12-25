@@ -52,25 +52,25 @@
   "vanishing": [
    500,
    2.0
+  ],
+  "joint0-front": [
+   6.24,
+   0.785
+  ],
+  "joint0-rear": [
+   6.97,
+   0.785
+  ],
+  "joint1-front": [
+   13.97,
+   0.785
+  ],
+  "joint1-rear": [
+   14.69,
+   0.785
   ]
  },
  "points": {
-  "win-front-top": [
-   1465,
-   1085
-  ],
-  "win-front-bottom": [
-   1465,
-   1672
-  ],
-  "win-rear-top": [
-   1106,
-   1198
-  ],
-  "win-rear-bottom": [
-   1106,
-   1695
-  ],
   "lamp1-head": [
    2341,
    1742
@@ -103,23 +103,34 @@
    2100,
    1696
   ],
-  "door0-rear-top": [
-   1487,
-   1070
-  ],
-  "door0-rear-bottom": [
-   1487,
-   2008
-  ],
   "vanishing": [
    -650,
    1805
+  ],
+  "marker-far": [
+   1864,
+   576
+  ],
+  "joint0-front": [
+   1088,
+   1806
+  ],
+  "joint0-rear": [
+   1026,
+   1808
+  ],
+  "joint1-front": [
+   582,
+   1801
+  ],
+  "joint1-rear": [
+   552,
+   1799
   ]
  },
  "holdout": [
   "plate-near-bottom",
   "strip-far-top",
-  "door0-rear-top",
-  "win-front-bottom"
+  "joint1-rear"
  ]
 }
