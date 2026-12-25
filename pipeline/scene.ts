@@ -339,7 +339,7 @@ function features(art: ClassArt, form: Form, livery: Livery): Features {
       screens: (face?.screens ?? []).map((p) => frontShape(p, faceWidth, RADIUS.window, 'windscreen')),
       lamps: lampShapes,
       lampUnits,
-      number: (face ?? form.front)?.number ? { ...(face ?? form.front)!.number!, at: across([[(face ?? form.front)!.number!.at[0], (face ?? form.front)!.number!.at[1]]])[0] } : null,
+      number: (face ?? form.front)?.number ? { ...(face ?? form.front)!.number!, ...(livery.frontNumber ? { text: livery.frontNumber } : {}), at: across([[(face ?? form.front)!.number!.at[0], (face ?? form.front)!.number!.at[1]]])[0] } : null,
       gangway: face?.gangway ? frontShape(face.gangway, faceWidth, RADIUS.door, 'gangway door') : null,
       // A flat face's grilles (a long nose lays its own as decals).
       grilles: (face?.grilles ?? []).map((g) => frontShape(g, faceWidth, RADIUS.fitting, 'face grille')),

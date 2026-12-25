@@ -756,6 +756,8 @@ export type Livery = {
   branding?: Branding[];
   /** The unit's number where its sides carry it. */
   numbers?: Lettering[];
+  /** The face's number as this operator's unit carries it, where the class's face has one: the same unit as `numbers`. */
+  frontNumber?: string;
 };
 
 /**

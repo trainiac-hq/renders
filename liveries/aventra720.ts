@@ -56,6 +56,8 @@ export function aventra720(c: Colours, own: 'LE' | 'CC'): Livery {
     under: '#3A3C3F',
     branding: (own === 'CC' ? l.brandingCC : l.branding) as unknown as Livery['branding'],
     numbers: (l.numbers as unknown as Lettering[]).map((n) => (own === 'CC' ? { ...n, text: '720 606' } : n)),
+    // The face carries the same unit's last three figures (720606 and 720610 at Grays; 720511 at Ipswich).
+    frontNumber: own === 'CC' ? '606' : '511',
     bands: [{ lo: f(l.orangeLine[0]), hi: f(l.orangeLine[1]), color: '#E9802E', from: 1.2 }],
     swooshes: [
       // The skirt under the cab.
