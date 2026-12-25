@@ -1937,20 +1937,20 @@
      {
       "at": [
        0.5,
-       3.415
+       3.41
       ],
       "r": 0.08,
       "rim": 0.03,
-      "out": 0.02,
+      "out": 0.012,
       "lens": [
-       0.34,
-       0.17
+       0.36,
+       0.2
       ],
       "housing": [
        0.44,
-       0.25
+       0.27
       ],
-      "color": "black"
+      "color": "#3E4146"
      }
     ],
     "screws": [
@@ -9895,20 +9895,8 @@
       5.0,
       5.5
      ],
-     "color": "#A9A79F",
-     "what": "the near platform's canopy, its glazed roof lit from above"
-    },
-    {
-     "box": [
-      -80,
-      160,
-      -16,
-      -14,
-      0,
-      6.5
-     ],
-     "color": "#5E4C42",
-     "what": "the station's brick wall behind the near platform"
+     "color": "#77756E",
+     "what": "the near platform's canopy, seen from under it: grey sheeting on yellow girders"
     },
     {
      "box": [
