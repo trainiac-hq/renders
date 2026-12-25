@@ -152,6 +152,7 @@ class view_light:
     KEYS = {"sunAt": "SUN_AT", "sunUp": "SUN_UP", "sun": "SUN", "skyLight": "SKY_LIGHT", "skyTurn": "SKY_TURN"}
 
     def __init__(self, view):
+        self.view = view
         spec = VIEW.get(view, {})
         self.light, self.ground = spec.get("light"), spec.get("ground")
         self.surround, self.surround_up = spec.get("surround"), spec.get("surroundUp", 15.0)
@@ -174,6 +175,7 @@ class view_light:
             before = set(bpy.data.objects)
             lights([])
             new = set(bpy.data.objects) - before
+            place_bank(scene.camera, self.view)
             scene.view_settings.exposure = self.light.get("exposure", 0.0)
 
             def back():

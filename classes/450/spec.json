@@ -1409,7 +1409,10 @@
   "cab.hung": "450031-Clapham-Junction-October-17th-2025.jpg; 350123-departing-Crewe-2022.jpg (the lugs); SWR-450044-bogie-detail-63644-.JPG. Sure to 0.1 m along, 0.04 m up",
   "cab.roof": "450028 at Fratton (the cab’s unit side on; far behind it a 444 side on); 450031 at Clapham Junction; 350123 leaving Crewe; 444010 at Vauxhall. Sure to 0.1 m along, 0.02 m up",
   "face.number (2026-12-25)": "Read again on 450082 at Cosham (refs, March 2025), zoomed: white figures whose strokes are about an eighth of their height, plain Arial's weight. The thinned Arial rendered a grey hairline (night3/close0/450-SW-close.png), so it is no longer thinned (pipeline/blender/body.py, number).",
-  "model.face.roofLamp": "A round marker lamp on the dome above the gangway, in a short black housing: its middle 0.11 m over the frame's top, the housing 0.15 across (450082, night3's audit photo, 221 px a metre on the 1.04 m frame). Sure to 3 cm"
+  "model.face.roofLamp": "A round marker lamp on the dome above the gangway, in a short black housing: its middle 0.11 m over the frame's top, the housing 0.15 across (450082, night3's audit photo, 221 px a metre on the 1.04 m frame). Sure to 3 cm",
+  "views.match-p031.light (2026-12-25)": "From the photo's light as evidence.json notes it ('overcast, bright'): overcast or under a roof.",
+  "views.match-p028.light (2026-12-25)": "From the photo's light as evidence.json notes it ('overcast'): overcast or under a roof.",
+  "views.match-p082.light (2026-12-25)": "From the photo's light as evidence.json notes it ('overcast'): overcast or under a roof."
  },
  "views": {
   "match-p031side": {
@@ -1522,7 +1525,10 @@
    "size": [
     1600,
     1067
-   ]
+   ],
+   "light": {
+    "sky": "overcast"
+   }
   },
   "match-p031-flat": {
    "matrix": [
@@ -1597,7 +1603,10 @@
    "size": [
     1600,
     1067
-   ]
+   ],
+   "light": {
+    "sky": "overcast"
+   }
   },
   "match-p028-flat": {
    "matrix": [
@@ -1747,7 +1756,10 @@
    "size": [
     1600,
     1067
-   ]
+   ],
+   "light": {
+    "sky": "overcast"
+   }
   },
   "match-p082-flat": {
    "matrix": [

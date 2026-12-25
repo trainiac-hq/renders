@@ -3447,7 +3447,9 @@
   "liveries.SN.choice": "The livery rule (2026-10-06, FLEET.md): each class x operator renders the livery most units carry today; on a near tie, the newer scheme. The 387/2s Southern works (with Gatwick Express) carry the red Gatwick Express scheme with its GX marks (387207, 387220, 387223, 387227: 2025-26 photos); no 387 in Southern livery or with a Southern logo is on Commons. liveries.SN is that red scheme with its marks.",
   "liveries (2026-11-29)": "GN: 387124, 387106 (Commons): dark green doors with a yellow strip beside the joint, plain white foot, a black ribbon, a camera pod by the cab door. GW: very dark green #0D332F with diagonals a shade lighter, silver monograms, mid grey doors. GX and SN: daylight red #C8201A, blue-grey doors. HX: metallic grey, a brownish grey roof, a broad white crescent by the cab, purple second doors. SN stays red: on Thursday 26 November 2026 the allocation feed had 17 red 387/2s on 174 Southern workings and 17 white units (14 387/1s, 3 387/3s) on 138.",
   "cab.hung": "Gatwick-Express-at-Victoria-21-February-2026.jpg; 387-227-at-Victoria-21-February-2026.jpg. Sure to 0.07 m along, 0.03 m up (a square-on photograph)",
-  "cab.roof": "377-side-on.jpg (, the other side, 0.02 m); 377317 at Portsmouth & Southsea from above, this side; 377208-roof-5Y63-Blackfriars-to-Grove-Park-CSD (six, from straight above and side on). Sure to 0.05 m along on the 377; the others by their doors"
+  "cab.roof": "377-side-on.jpg (, the other side, 0.02 m); 377317 at Portsmouth & Southsea from above, this side; 377208-roof-5Y63-Blackfriars-to-Grove-Park-CSD (six, from straight above and side on). Sure to 0.05 m along on the 377; the others by their doors",
+  "views.match-pkgx.light (2026-12-25)": "From the photo's light as evidence.json notes it ('station roof, diffuse; tail lamp lit'): overcast or under a roof.",
+  "views.match-pvic.light (2026-12-25)": "From the photo's light as evidence.json notes it ('station lighting'): overcast or under a roof."
  },
  "views": {
   "ref-164": {
@@ -3556,7 +3558,10 @@
    "size": [
     1600,
     1067
-   ]
+   ],
+   "light": {
+    "sky": "overcast"
+   }
   },
   "match-pkgx-flat": {
    "matrix": [
@@ -3631,7 +3636,10 @@
    "size": [
     1600,
     1200
-   ]
+   ],
+   "light": {
+    "sky": "overcast"
+   }
   },
   "match-pvic-flat": {
    "matrix": [

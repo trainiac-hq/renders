@@ -1357,7 +1357,8 @@
   "face.pods": "717023 (p023, the right pod at 443 px/m from the tail lamps, centre 1141 px, up from the tails at 1.74 m; the view is a little off-axis so the outer end reads wide): the same slanted quadrilateral as the 700/707, its inner edge from 0.98 m at 1.86 m to 0.84 m at 1.44 m, the outer end rounded at 1.33-1.375 m; the red tail a large LED cluster (r 0.09) outboard, the small white headlamp below and inboard; first render (a crop): the lamps read as small dots in a black box: the pod is dark smoked glass over a red LED cluster and a chrome headlamp nearly filling it, so the lamps are drawn glazed (Face.lampStyle) at their measured size; third pass (a closeup): the lenses are big round units nearly the pod's full height, side by side: tail r 0.1, head r 0.06; the unlit tail a red lens over its LEDs (Face.glazedTail)",
   "livery (2026-11-29)": "717021 (Finsbury Park) and Great-Northern-Class-717.png: light grey body with white diagonals on the cab and at the car ends (the 700's, same body), a black dome above the orange line back over the roof's front, the orange line along every car, mid blue doors, the front's middle standing back between the bumpers.",
   "cab.hung": "700121-Harpenden-September-18th-2025.jpg. Sure to 0.2 m along, 0.05 m up (the underframe is dark in it)",
-  "cab.roof": "700155 south of Balcombe from above; 707020 at London Bridge; 700121 at Harpenden. Sure to 0.1 m along, 0.03 m up"
+  "cab.roof": "700155 south of Balcombe from above; 707020 at London Bridge; 700121 at Harpenden. Sure to 0.1 m along, 0.03 m up",
+  "views.match-p023.light (2026-12-25)": "From the photo's light as evidence.json notes it ('overcast'): overcast or under a roof."
  },
  "views": {
   "match-p142": {
@@ -1470,7 +1471,10 @@
    "size": [
     1600,
     1067
-   ]
+   ],
+   "light": {
+    "sky": "overcast"
+   }
   },
   "match-p023-flat": {
    "matrix": [

@@ -119,34 +119,17 @@
    ],
    "roof": [
     {
-     "kind": "cover",
-     "x": 4.7,
-     "w": 14.3,
-     "h": 0.04,
-     "slots": [
-      [
-       6.0,
-       9.0
-      ],
-      [
-       12.7,
-       16.0
-      ]
+     "kind": "block",
+     "x": 12.7,
+     "w": 3.3,
+     "z": [
+      -0.5,
+      0.5
      ],
-     "grilles": [
-      [
-       4.9,
-       5.85
-      ],
-      [
-       9.6,
-       11.2
-      ],
-      [
-       17.6,
-       18.8
-      ]
-     ]
+     "h": 0.03,
+     "lean": 0.01,
+     "color": "#3A3D40",
+     "what": "the mesh grille in the flush roof panels behind the dome (800-311 at Basingstoke: no casing stands up there)"
     },
     {
      "kind": "block",
@@ -346,7 +329,7 @@
      "x": 6.3,
      "w": 13.2,
      "foot": 0.37,
-     "color": "#7E8487",
+     "color": "#C9CED0",
      "lean": 0.2,
      "joints": [
       8.3,
@@ -1212,39 +1195,47 @@
       0.9
      ],
      [
-      0.676,
+      0.69,
       0.77
      ],
      [
-      0.664,
-      0.65
+      0.692,
+      0.68
      ],
      [
-      0.65,
-      0.59
+      0.686,
+      0.625
      ],
      [
-      0.618,
-      0.566
+      0.668,
+      0.595
+     ],
+     [
+      0.62,
+      0.575
      ],
      [
       0.5,
-      0.556
+      0.563
      ],
      [
-      0.382,
-      0.566
+      0.38,
+      0.575
      ],
      [
-      0.35,
-      0.59
+      0.332,
+      0.595
      ],
      [
-      0.336,
-      0.65
+      0.314,
+      0.625
      ],
      [
-      0.324,
+      0.308,
+      0.68
+     ],
+     [
+      0.31,
       0.77
      ],
      [
@@ -1954,7 +1945,56 @@
        "r": 0.075
       }
      ]
-    ]
+    ],
+    "grilles": [
+     [
+      [
+       0.452,
+       0.33
+      ],
+      [
+       0.548,
+       0.33
+      ],
+      [
+       0.556,
+       0.336
+      ],
+      [
+       0.558,
+       0.36
+      ],
+      [
+       0.556,
+       0.384
+      ],
+      [
+       0.548,
+       0.39
+      ],
+      [
+       0.452,
+       0.39
+      ],
+      [
+       0.444,
+       0.384
+      ],
+      [
+       0.442,
+       0.36
+      ],
+      [
+       0.444,
+       0.336
+      ]
+     ]
+    ],
+    "grilleHoles": {
+     "pitch": 0.012,
+     "bars": "#A3A8A7"
+    },
+    "grillesInPaint": 0.005
    },
    "side": {
     "dark": [
@@ -3686,7 +3726,8 @@
           0.305
          ]
         ],
-        "color": "#63686B"
+        "color": "#9EA3A2",
+        "what": "the lower nose under the yellow: pale silver-grey, dusty (800-311 at Basingstoke)"
        },
        {
         "pts": [
@@ -3933,29 +3974,6 @@
         "radius": 0.002,
         "over": true,
         "what": "the yellow warning sticker beside the windscreen's top corner (800-311 at Basingstoke)"
-       },
-       {
-        "pts": [
-         [
-          0.44,
-          0.35
-         ],
-         [
-          0.56,
-          0.35
-         ],
-         [
-          0.565,
-          0.385
-         ],
-         [
-          0.435,
-          0.385
-         ]
-        ],
-        "color": "#1C1D1E",
-        "radius": 0.008,
-        "what": "the grille in the lower nose under the coupler cover"
        }
       ]
      }
@@ -4157,7 +4175,7 @@
        1
       ]
      ],
-     "color": "#63686B",
+     "color": "#9EA3A2",
      "radius": 0.02,
      "layer": "under"
     },
@@ -4398,7 +4416,8 @@
    ],
    "coat": 0.012,
    "brakeDust": "#6A5644",
-   "spots": 0.8
+   "spots": 0.8,
+   "saloon": 1.8
   },
   "GR": {
    "body": "#DCDEE0",
@@ -10044,7 +10063,8 @@
   "fittings": "802303 at Doncaster, the plane of the side fitted on twelve windows' corners (residuals 0 to 7 cm).",
   "cab.hung": "802303 at Doncaster, left, solved on six windows and four wheels (802303-at-Doncaster.jpg, 2.6 px). Sure to 0.15 m along, 0.03 m up",
   "cab.roof": "831018 square on (GWR-802018-831018-bogie-and-door-detail-.JPG; the roof about 200 px a metre at the middle); 802303 at Doncaster, left, solved. Sure to 0.15 m along in the well, 0.05 m up",
-  "model.form.front.wipers": "One long wiper on a pantograph arm, read on 800311 at Basingstoke (p311, solved camera) and checked on 800002 at Slough: the pivot under the screen's foot a little to the far side of the middle (u 0.55), the arms up to the blade's middle, the blade near the far edge of the screen, leaning a little less than the edge, from just over its foot to 15% under its top."
+  "model.form.front.wipers": "One long wiper on a pantograph arm, read on 800311 at Basingstoke (p311, solved camera) and checked on 800002 at Slough: the pivot under the screen's foot a little to the far side of the middle (u 0.55), the arms up to the blade's middle, the blade near the far edge of the screen, leaning a little less than the edge, from just over its foot to 15% under its top.",
+  "views.match-p311.light (2026-12-25)": "From the photo's light as evidence.json notes it ('sun, high'): a high sun; its bearing not noted."
  },
  "views": {
   "match-p311": {
@@ -10116,10 +10136,10 @@
       -16,
       -14,
       0,
-      3.4
+      4.7
      ],
      "color": "#4E4640",
-     "what": "the low buildings behind the near platform, under the canopy: what the photo's side mirrors dark, with the sky's streaks above them"
+     "what": "the buildings and canopy posts behind the near platform: what the photo's side mirrors dark, with only a thin streak of sky between them and the canopy"
     },
     {
      "box": [
@@ -10173,7 +10193,11 @@
    "sun": [
     245,
     50
-   ]
+   ],
+   "light": {
+    "sky": "sun",
+    "sunUp": 65
+   }
   },
   "match-p311-flat": {
    "matrix": [

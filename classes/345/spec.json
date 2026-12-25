@@ -1927,7 +1927,9 @@
   "cab.hung.feet (2026-12-25)": "On 345042 (match-p042) the ballast shows under the cases between 6.4 and 12 from about 0.5 up (each case's foot cast back along the solved camera: 0.47-0.57), not from 0.25-0.36 as drawn.",
   "face.screen.foot (2026-12-25)": "345042 crop at the near windscreen's foot, cast back along match-p042: the glass's side stands at 0.81 out down to 2.13 and turns into its foot (2.04-2.05) in a tight corner, about 0.04 round; the black band beside it is only the mask's 0.1. It had a 0.12 corner from 0.79.",
   "nose.coupler (2026-12-25)": "The coupler head's plate, triangulated from both matched photos (its centre picked on 345042 and on 345010 and the two solved cameras' rays crossed, 3 cm apart): its face stands 0.2 ahead of the nose's tip, centre 0.93 up, in the middle. It had been drawn flush with the bumper at 0.84. (x is where it's said to meet the face: the head's face is 0.385 ahead of that.)",
-  "face.recesses.hi (2026-12-25)": "Both matched photos (345042, 345010) show the coupler's opening reaching up to just under the white strip, with no black band above it: cast back on 345042 its top is at 1.27 on the bumper's face, so 1.24, just under the bumper's top (1.28). It had been 1.19."
+  "face.recesses.hi (2026-12-25)": "Both matched photos (345042, 345010) show the coupler's opening reaching up to just under the white strip, with no black band above it: cast back on 345042 its top is at 1.27 on the bumper's face, so 1.24, just under the bumper's top (1.28). It had been 1.19.",
+  "views.match-p010.light (2026-12-25)": "345010 at Reading was taken under a grey sky (evidence: light overcast; no shadows under the train), so its matched view is lit by the overcast sky and not the run's sun.",
+  "views.match-p010.lamps (2026-12-25)": "345010's head lamps are lit in its photo (both shine warm), so its matched view lights them too."
  },
  "views": {
   "match-p042": {
@@ -2044,7 +2046,11 @@
    "size": [
     1600,
     1200
-   ]
+   ],
+   "light": {
+    "sky": "overcast"
+   },
+   "lamps": "on"
   },
   "match-p010-flat": {
    "matrix": [

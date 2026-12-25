@@ -578,7 +578,7 @@ export function hollowRows(form: Form): { y: number; half: number; depth: number
 
 /**
  * Half the leading car's width at a height on its nose, but for how its foot
- * comes in, which what's drawn on it doesn't come in with. The shell
+ * comes in (noseSlim). The shell
  * stretches heights near the bottom down to the nose's lowest point, so a
  * height there is first taken back to the section height it came from.
  */
@@ -595,6 +595,13 @@ function footOf(form: Form): (y: number) => number {
   if (!form.foot) return () => 0;
   const depth = smoothTable(form.foot.in);
   return (y) => depth(y) / (form.width / 2);
+}
+
+/** How much of its width a leading nose has at (x back from the tip, y), where its foot comes in (Form.foot): the shell and what's laid on it both narrow by this. */
+export function noseSlim(art: ClassArt, form: Form): (x: number, y: number) => number {
+  if (!form.foot) return () => 1;
+  const [n, footIn, to] = [noseOf(art, form), footOf(form), form.foot.to];
+  return (x, y) => 1 - footIn(y) * (1 - eased((x - n.Q(y)) / (to - n.Q(y))));
 }
 
 type Vec = [number, number, number];
@@ -908,13 +915,9 @@ export function shell(art: ClassArt, form: Form, car: ShellCar, firstWheel: numb
   // point pushed forward or back by the nose function.
   const frontRings: number[][] = [];
   const settled = (x: number, y: number) => (car.nose && !flat ? n.settled(x, y) : 1);
-  const footIn = footOf(form);
+  const noseSlimmed = noseSlim(art, form);
   /** How much of its width there is of it at its foot. */
-  const slim = (x: number, y: number) => {
-    if (!car.nose || !form.foot) return 1;
-    const back = (car.tail ? Math.min(x, car.length - x) : x) - n.Q(y);
-    return 1 - footIn(y) * (1 - eased(back / (form.foot.to - n.Q(y))));
-  };
+  const slim = (x: number, y: number) => (car.nose ? noseSlimmed(car.tail ? Math.min(x, car.length - x) : x, y) : 1);
   const onFront = (y: number, z: number): Vec => {
     const [x, at] = capAt(y, z);
     return [x, remapTop(at, topAt(x)), leant(z * settled(x, at) * slim(x, at), x, at)];
