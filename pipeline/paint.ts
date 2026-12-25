@@ -236,6 +236,21 @@ export function paint(art: ClassArt, form: Form, livery: Livery): Textures {
         for (const side of door.leaves === 2 ? [-1, 1] : [1]) {
           const [a, b] = [door.x + side * st.from, door.x + side * st.to].sort((p, q) => p - q);
           albedo.push({ d: rect(a, st.lo, b, st.hi, 'door stripe', RADIUS.fitting), color: st.color });
+          if (st.teeth) {
+            const { pitch, color } = st.teeth;
+            const [base, tip] = [door.x + side * st.from, door.x + side * st.to];
+            const start = st.lo + (side > 0 ? pitch / 2 : 0) - pitch;
+            const teeth: string[] = [];
+            for (let y = start; y < st.hi; y += pitch) {
+              const [y0, y1] = [Math.max(y, st.lo), Math.min(y + pitch, st.hi)];
+              if (y1 <= y0) continue;
+              // A triangle cut to the stripe's ends: its base on the seam, its tip halfway up the pitch.
+              const at = (yy: number) => tip + (base - tip) * Math.min(1, Math.abs(yy - (y + pitch / 2)) / (pitch / 2));
+              const pts: [number, number][] = [[base, y0], ...[y0, y + pitch / 2, y1].filter((yy) => yy >= y0 && yy <= y1).map((yy) => [at(yy), yy] as [number, number]), [base, y1]];
+              teeth.push(path(pts));
+            }
+            albedo.push({ d: teeth.join(''), color });
+          }
         }
       }
     }

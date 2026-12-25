@@ -707,7 +707,15 @@ export type Swoosh = {
  * distances from the door's centre line (mirrored on a pair of leaves),
  * `lo` and `hi` in metres above the rail.
  */
-export type DoorStripe = { from: number; to: number; lo: number; hi: number; color: string };
+export type DoorStripe = {
+  from: number;
+  to: number;
+  lo: number;
+  hi: number;
+  color: string;
+  /** Teeth over it, a sawtooth: triangles of this colour with their bases on the `from` edge, `pitch` metres apart, the second leaf's half a pitch on (the 345's yellow and black). */
+  teeth?: { pitch: number; color: string };
+};
 
 export type Livery = {
   body: string;
@@ -825,4 +833,6 @@ export type Branding = {
   glass?: number;
   /** On a sign of its own (`Car.parts`) and not the side: how far out from the centre line the sign's face is. */
   sign?: number;
+  /** On the front, how far behind what's there it stands: a destination display in the cab, behind the windscreen's glass. */
+  behind?: number;
 };

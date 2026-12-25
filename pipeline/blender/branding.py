@@ -542,6 +542,9 @@ def front_at(b, side, points):
         missed += not got
         at, way = got or (flat, n)
         out.append((at, way if way.dot(n) > 0 else -way))
+    if b.get("behind"):
+        # Behind the glass, in the cab: a destination display.
+        out = [(at - way * b["behind"], way) for at, way in out]
     report("branding", f"{b['file'] or b['text']} on the front", missed == 0,
            f"{len(out) - missed} of {len(out)} points laid on the front, centre at x {centre.x:.3f}, face normal {tuple(round(v, 2) for v in n)}")
     return out
