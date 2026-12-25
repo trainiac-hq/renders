@@ -5,11 +5,10 @@
  * pipeline/blender/couplerhead.py builds it. Metres.
  */
 export type CouplerHead = {
-  /** The face plate, its corners rounded to `corner`, or cut off where `clipped`. */
+  /** The face plate, its corners rounded to `corner`. */
   width: number;
   height: number;
   corner: number;
-  clipped?: boolean;
   /** Between the cone's centre and the cup's. */
   spacing: number;
   cone: number;
@@ -30,8 +29,16 @@ export type CouplerHead = {
   box?: { width: number; height: number; colour: string; base?: string; lift?: number; flat?: boolean };
   /** How far a lug reaches down under the air port. */
   tab?: number;
-  /** A bent handle hanging under the plate. */
+  /** The hook's pivot and lever, on the far side from the cone. */
+  lever?: boolean;
+  /** A handle angled down from a cast lug under the plate. */
   handle?: boolean;
+  /** Square tabs standing out of the plate's sides at its upper corners. */
+  ears?: { width: number; height: number };
+  /** Worn cast metal for the plate, where it isn't the mainline's paler paint. */
+  cast?: { colour: string; grime: string };
+  /** The cone's slot stepped round a thick roller, and a cast bar in the cup. */
+  stepped?: boolean;
 };
 
 /**
@@ -53,6 +60,7 @@ const mainline: CouplerHead = {
   cupDepth: 0.14,
   coneColour: '#74787B',
   pinColour: '#5C6063',
+  lever: true,
   tab: 0.035,
 };
 
@@ -86,6 +94,8 @@ const lightRail: CouplerHead = {
   box: { width: 0.48, height: 0.155, colour: '#D2A01C', base: '#474C55' },
   tab: 0.035,
   handle: true,
+  cast: { colour: '#85847C', grime: '#55524A' },
+  stepped: true,
 };
 
 /** Which coupler types are this shape, and at what size. */
