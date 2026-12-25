@@ -59,7 +59,8 @@ scene.render.image_settings.color_depth = "8"
 # Keeps a colour as it's painted, deep, and lets a highlight roll off to white rather than clip.
 scene.view_settings.view_transform = os.environ.get("TRAIN_VIEW", "Khronos PBR Neutral")
 scene.view_settings.look = "None"
-scene.view_settings.exposure = float(os.environ.get("TRAIN_EXPOSURE", "0.15"))
+# Under the one sky a white side already comes out as its paint's albedo (studio.LIGHT), so it needs no push.
+scene.view_settings.exposure = float(os.environ.get("TRAIN_EXPOSURE", "0" if os.environ.get("TRAIN_LIGHT") == "sky" else "0.15"))
 
 # Each stage announced, for render-all's progress line and <train>.log.
 T0 = time.time()

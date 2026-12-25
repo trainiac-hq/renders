@@ -1402,14 +1402,14 @@ def cab_inside(face):
     # The desk starts behind the front wherever it's under the glass, so nothing of it shows through the skin.
     front = max(face_x(y, z) for y in np.linspace(-half, half, 13) for z in (top - 0.35, top)) + 0.06
     back = max(max(v.x for v in pts) + 1.2, front + 2.0)
-    desk = materials.cab_material("cab desk", "#3A3F42", 0.6)
+    desk = materials.cab_material("cab desk", "#3E4648", 0.6)
     box("cab desk", front, front + 0.8, -half, half, top - 0.35, top, desk, bevel=0.02)
     box("cab dash", front + 0.55, front + 0.8, -half, half, top, top + 0.10, desk, bevel=0.02)
-    seat = materials.cab_material("cab seat", "#1E2430", 0.9)
+    seat = materials.cab_material("cab seat", "#171B24", 0.95)
     y = -half * 0.45
     box("cab seat", front + 1.05, front + 1.55, y - 0.25, y + 0.25, top - 0.45, top - 0.30, seat, bevel=0.04)
     box("cab seat back", front + 1.45, front + 1.6, y - 0.24, y + 0.24, top - 0.30, top + 0.45, seat, bevel=0.04)
-    wall = materials.cab_material("cab wall", "#A6A7A2", 0.7)
+    wall = materials.cab_material("cab wall", "#2E3134", 0.5)
     box("cab wall", back, back + 0.05, -half, half, H["bottom"] + 0.2, min(H["cantrail"], high + 0.3), wall, bevel=0.01)
 
 
