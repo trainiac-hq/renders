@@ -736,19 +736,25 @@ def grille(k, outline, boss, material):
 
 def raised(k, r, face, p):
     """A panel standing proud of the face and following its curve, with a hole a little larger than each pocket,
-    grille and screw head inside it, so they're set in it as on the real thing."""
+    grille, screw head and lamp housing inside it, so they're set in it as on the real thing. One with a colour of its
+    own is that paint, its edges rounded."""
     line, inside = r["outline"], lambda o: holds(r["outline"], o)
-    panel = cover(f"raised panel{k}", spaced(line, 0.03), on_face, -r["depth"], -CLEAR, p.black)
+    paint = p.named(f"paint:{r['color']}") if r.get("color") else p.black
+    panel = cover(f"raised panel{k}", spaced(line, 0.03), on_face, -r["depth"], -CLEAR, paint)
     holes = [moved(o["outline"], 0.004) for o in face.get("pockets") or [] if inside(o["outline"])]
     holes += [moved(o, 0.004) for o in face.get("grilles") or [] if inside(o)]
     holes += [circle(tuple(s["at"]), s["r"] + 0.003, 16) for s in face.get("screws") or [] if inside([tuple(s["at"])])]
+    holes += [moved(lamp_housing(face, i), 0.002) for i, o in enumerate(face["lamps"]) if inside(o)]
     if holes:
         from forms import joined  # forms is built on this module
 
-        cutter = joined("holes", [cover("hole", spaced(o, 0.02), on_face, -r["depth"] - 0.02, 0.02, p.black) for o in holes])
+        cutter = joined("holes", [cover("hole", spaced(o, 0.02), on_face, -r["depth"] - 0.02, 0.02, paint) for o in holes])
         panel = fit(panel, cutter)
         bpy.data.objects.remove(cutter, do_unlink=True)
         panel.name = f"raised panel{k}"
+    if r.get("color"):
+        ease = panel.modifiers.new("ease", "BEVEL")
+        ease.width, ease.segments, ease.limit_method, ease.angle_limit = 0.005, 3, "ANGLE", math.radians(40)
     return panel
 
 
@@ -1851,6 +1857,8 @@ GLASS_IN, GLASS_THICK, GLASS_EDGE = 0.002, 0.003, 0.001
 HEADLAMPS_ON = os.environ.get("TRAIN_HEADLAMPS", "off") == "on"
 # Whether the leading cab's tail lamps are lit red (TRAIN_TAILLAMPS=on), as at the back of a train in a photo of it standing.
 TAILLAMPS_ON = os.environ.get("TRAIN_TAILLAMPS", "off") == "on"
+# How far a domed lens bulges, of its radius.
+DOME = 0.3
 DISH_DEPTH, DISH_THICK, BEAM = 0.22, 0.003, float(os.environ.get("TRAIN_BEAM", "0.3"))
 # How thick a tail lamp's lens is.
 LENS = 0.006
@@ -1964,7 +1972,8 @@ def lamp_materials(face, p):
         return back, back
     if style == "flush":
         return p.black, p.black
-    return p.named(f"paint:{face['lampBack']}") if face.get("lampBack") else p.metal, p.black if face.get("lampRim") == "black" else p.chrome
+    walls = p.black if face.get("lampRim") == "black" else p.named(f"paint:{face['lampBack']}") if face.get("headLens") == "domed" and face.get("lampBack") else p.chrome
+    return p.named(f"paint:{face['lampBack']}") if face.get("lampBack") else p.metal, walls
 
 
 def lamp_cut(face, k, p, collection):
@@ -2029,7 +2038,8 @@ def lamp(face, k, p):
             body, material, x = "lamp body", lamp_materials(face, p)[0], x + LENS
         disc(f"{body}{n}", c, r, x + CLEAR, back - CLEAR, material)
     glass = p.lamp_glass if style == "glazed" else p.cover
-    cover(f"lamp cover{k}", moved(housing, -GLASS_EDGE), into_lamp(face, k), GLASS_IN, GLASS_IN + GLASS_THICK, glass, p.unseen)
+    if face.get("headLens") != "domed":
+        cover(f"lamp cover{k}", moved(housing, -GLASS_EDGE), into_lamp(face, k), GLASS_IN, GLASS_IN + GLASS_THICK, glass, p.unseen)
     if style == "glazed":
         # A thin raised lip round it, of the body's colour, or black where its rim is (it's in a black mask).
         turns = [math.radians(15 * a) for a in range(7)]
@@ -2045,7 +2055,12 @@ def head_lamp(n, c, r, rim, p, lens=None, lit=False):
     lenses do; "clear": behind clear glass, its bowl faceted so it catches the light from all round (materials.faceted)."""
     deep = r * DISH_DEPTH
     bowl = [(r * t, rim + deep * (1 - t * t)) for t in (j / 8 for j in range(9))]
-    lathe(f"reflector{n}", c, [*bowl, (r, rim + deep + DISH_THICK), (0.0, rim + deep + DISH_THICK)], [p.faceted if lens == "clear" else p.chrome])
+    lathe(f"reflector{n}", c, [*bowl, (r, rim + deep + DISH_THICK), (0.0, rim + deep + DISH_THICK)], [p.faceted if lens in ("clear", "domed") else p.chrome])
+    if lens == "domed":
+        # A lens bulging ahead of the bowl, in a thin rubber seal.
+        cap = [(r * t, rim - CLEAR - DOME * r * (1 - t * t)) for t in (j / 8 for j in range(9))]
+        lathe(f"head lens{n}", c, [*cap, *((q, x + 0.0015) for q, x in reversed(cap))], [p.lamp_glass])
+        lathe(f"head seal{n}", c, [(r, rim - 0.006), (r + 0.0035, rim - 0.005), (r + 0.0035, rim), (r, rim), (r, rim - 0.006)], [p.black])
     if lens == "clear":
         # The glass sits just ahead of the bowl's rim.
         disc(f"head lens{n}", c, r, rim - LENS - CLEAR, rim - CLEAR, p.lamp_glass)

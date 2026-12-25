@@ -55,6 +55,8 @@ type FaceSpec = {
   pockets?: (Shape & { depth: number; color?: string })[];
   blocks?: (Shape & { depth: number; ribs?: number })[];
   lips?: (Shape & { width: number; rise: number; color: string })[];
+  raised?: (Shape & { depth: number; color?: string })[];
+  screws?: { at: number[]; r?: number }[];
   pillar?: { outline: Shape; front: [number, number][] };
   valance?: Face['valance'];
   wipers?: { pivot: number[]; tip: number[]; blade?: number[][]; mirror?: boolean }[];
@@ -188,6 +190,8 @@ function faceOf(f: FaceSpec, across: ReturnType<typeof acrossFace>): Face {
     grilles: all(f.grilles),
     lines: (f.lines ?? []).map((l) => across.line(l.map(toPt))),
     pockets: (f.pockets ?? []).flatMap((k) => outlines(k).map((pts) => ({ outline: u(pts), depth: k.depth, ...(k.color ? { color: k.color } : {}) }))),
+    raised: (f.raised ?? []).flatMap((k) => outlines(k).map((pts) => ({ outline: u(pts), depth: k.depth, ...(k.color ? { color: k.color } : {}) }))),
+    screws: (f.screws ?? []).map((s) => ({ at: at(s.at), ...(s.r !== undefined ? { r: s.r } : {}) })),
     lips: (f.lips ?? []).flatMap((l) => outlines(l).map((pts) => ({ outline: u(pts), width: l.width, rise: l.rise, color: l.color }))),
     blocks: (f.blocks ?? []).flatMap((b) => outlines(b).map((pts) => ({ outline: u(pts), depth: b.depth, ...(b.ribs ? { ribs: b.ribs } : {}) }))),
     ...(f.pillar ? { pillar: { outline: u(outlines(f.pillar.outline)[0]), front: f.pillar.front } } : {}),

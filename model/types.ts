@@ -188,7 +188,7 @@ export type Face = {
    * `housing`, standing `out` off the skin (0.045), black or of a livery colour.
    */
   /** Panels standing `depth` proud of the face, with holes where the pockets, grilles and screws inside them are: the black middle of an Aventra's front. */
-  raised?: { outline: Pt[]; depth: number }[];
+  raised?: { outline: Pt[]; depth: number; color?: string }[];
   /** Bright metal strips laid on the face, `proud` metres out: the trim along an Aventra's bumper top. */
   trims?: { outline: Pt[]; proud: number }[];
   /** Rounded edges standing `rise` proud round a plate laid on the face, `width` wide, outside its outline. */
@@ -252,7 +252,7 @@ export type Face = {
    * look, materials.lens_off); `clear` is clear glass over a bright, finely faceted reflector, as a Pendolino's is.
    * By default it's a bare chrome bowl with its bulb.
    */
-  headLens?: 'frosted' | 'clear';
+  headLens?: 'frosted' | 'clear' | 'domed';
   /** The cab's walls and ceiling seen through the windscreen: pale grey (#B4B4B0) unless this says otherwise. */
   cabLining?: string;
   /**
