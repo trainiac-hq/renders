@@ -869,32 +869,28 @@
    "valance": {
     "plan": [
      [
-      0,
+      0.08,
       0
      ],
      [
-      0,
-      0.8
-     ],
-     [
-      0.02,
+      0.08,
       1.0
      ],
      [
-      0.07,
-      1.13
+      0.1,
+      1.12
      ],
      [
       0.15,
-      1.23
+      1.21
      ],
      [
-      0.27,
-      1.3
+      0.23,
+      1.28
      ],
      [
-      0.4,
-      1.345
+      0.36,
+      1.33
      ],
      [
       0.55,
@@ -1318,7 +1314,7 @@
   "face.p008 (2026-12-25)": "From 333008 (p008, front) and 333014 (p014), by proportion of the glass's height, which both agree on: glass 1.82-3.2 under the orange line, a 0.03 yellow strip under the black frame, then the lamp ovals (0.62-1.22 across, 0.3 high) with the head lamp in the middle and the tail outboard; the skirt's top flat at 1.13, 0.27 ahead of the face; the opening 0.53-1.28, cut up into the face above the skirt's top. Squareness by height: the face is flat at the lamps and the dome round. The skirt's corners stand 0.5 back, as far as the face's sides above it, so it reads as a box of its own; the dome rises nearly upright to 3.6 before it turns back, as the photos show it big above the orange line.",
   "liveries.NT.number.y (2026-12-25)": "On 333008 and 333014 the number is on the face under the near lamp's oval, above the opening's top, not on the skirt.",
   "face.p008 dome and frame (2026-12-25)": "On 333008 the black runs out to the face's edges round the glass, the orange line is the bodyside's (3.345) going across the front, and the dome above it is dark navy. The yellow has joints either side of the middle panel (m 0.6) and near the corners, and one along its foot at 1.36.",
-  "face.valance (2026-12-25)": "The skirt is a part of its own (Face.valance), as on 333008: one tub, its front 0.27 ahead of the face, its top flat at 1.12-1.135, its corners rounding back over 0.55 m to the car's sides, with the opening across it (0.6 up, its sides straight) and its foot tucked under. The shell's face comes straight down behind it.",
+  "face.valance (2026-12-25)": "The skirt is a part of its own (Face.valance), as on 333008: one tub, its front 0.19 ahead of the face, its top flat at 1.12-1.135, its corners flat to 1.0 either side, then rounding back to the car's sides, with the opening across it (0.6 up, its sides straight) and its foot tucked under. The shell's face comes straight down behind it.",
   "face.lamps (2026-12-25)": "333008's ovals are clear glass over a black recess: a bright LED headlamp and a small clear LED tail lamp behind it."
  },
  "views": {
