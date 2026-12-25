@@ -12,6 +12,7 @@ read and the photographs looked at and measured.
 | [Stadler Variobahn Trams at Sandilands (geograph 3033872).jpg](https://commons.wikimedia.org/wiki/File:Stadler_Variobahn_Trams_at_Sandilands_%28geograph_3033872%29.jpg) | Peter Trimming | CC BY-SA 2.0 | camera solved: the face and the rails under it |
 | [Croydon tram 2563 at Wellesley Road stop.jpg](https://commons.wikimedia.org/wiki/File:Croydon_tram_2563_at_Wellesley_Road_stop.jpg) | srfurley | Public domain | camera solved: the face and the near side, the livery |
 | [Stadler Variobahn Tram at Addiscombe (geograph 3033864).jpg](https://commons.wikimedia.org/wiki/File:Stadler_Variobahn_Tram_at_Addiscombe_%28geograph_3033864%29.jpg) | Peter Trimming | CC BY-SA 2.0 | camera solved: the face |
+| [2555 to Elmers End.jpg](https://commons.wikimedia.org/wiki/File:2555_to_Elmers_End.jpg) | train_photos | CC BY-SA 2.0 | looked at: the front square-on, to check the shape of its faces |
 | [2554 Croydon Tramlink - Waddon Marsh.jpg](https://commons.wikimedia.org/wiki/File:2554_Croydon_Tramlink_-_Waddon_Marsh.jpg) | train_photos | CC BY-SA 2.0 | camera solved: the face |
 | [06.08.24 Arena 2556 (53907882145).jpg](https://commons.wikimedia.org/wiki/File:06.08.24_Arena_2556_%2853907882145%29.jpg) | Phil Richards | CC BY-SA 2.0 | looked at |
 | [Stadler Rail Variobahn Tram at Reeves Corner, Croydon (geograph 2916581).jpg](https://commons.wikimedia.org/wiki/File:Stadler_Rail_Variobahn_Tram_at_Reeves_Corner,_Croydon_%28geograph_2916581%29.jpg) | Peter Trimming | CC BY-SA 2.0 | looked at |
