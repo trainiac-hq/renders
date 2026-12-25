@@ -1745,6 +1745,14 @@ def gangway_box(door, frame, p):
         z = max(width_at(door, y + dy)[0] for dy in (-0.06, 0.06)) + 0.005
         hinge = loft("hinge", [flat([(z, y - 0.06), (z + 0.055, y - 0.06), (z + 0.055, y + 0.06), (z, y + 0.06)], x) for x in (leaf - 0.03, leaf - CLEAR)], p.metal)
         hinge["one side"] = True
+    # Two latches halfway up, each side of the middle, a lever hanging from each (385018, 450082).
+    mid, half = (y0 + y1) / 2, (z0 + z1) / 2
+    for zc in (half - 0.17 * (z1 - z0), half + 0.17 * (z1 - z0)):
+        square = lambda a, b, c, d: [(a, c), (b, c), (b, d), (a, d)]
+        block = loft("latch", [flat(square(zc - 0.03, zc + 0.03, mid - 0.04, mid + 0.04), x) for x in (leaf - 0.02, leaf - CLEAR)], p.black)
+        lever = loft("latch", [flat(square(zc - 0.011, zc + 0.011, mid - 0.1, mid + 0.01), x) for x in (leaf - 0.031, leaf - 0.0185)], p.metal)
+        latch = weld("gangway latch", [block, lever])
+        latch["one side"] = True
 
     # Rubber from the frame back to the face, where that is all the way round: it's in folds, or where an upright one's before a raked face it's a tube with ribs round it, as far down as the face lets them come.
     back = max(face_x(*q) for q in outline if q[1] < H["roof"] - 0.3)
