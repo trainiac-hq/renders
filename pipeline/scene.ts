@@ -146,6 +146,7 @@ export type Features = {
     handles: { from: [number, number]; to: [number, number]; out: number }[];
     screws: { at: [number, number]; r: number }[];
     raised: { outline: [number, number][]; depth: number; color?: string }[];
+    hairlines: [number, number][][];
     trims: { outline: [number, number][]; proud: number }[];
     lips: { outline: [number, number][]; width: number; rise: number; color: string }[];
     roofLamps: { at: [number, number]; r: number; lens?: readonly [number, number]; rim: number; housing?: readonly [number, number]; out: number; color?: string; square?: boolean }[];
@@ -416,6 +417,7 @@ export function features(art: ClassArt, form: Form, livery: Livery): Features {
       pockets: ((face ?? form.front)?.pockets ?? []).map((k) => ({ outline: frontShape(k.outline, faceWidth, RADIUS.door, 'face pocket'), depth: k.depth, ...(k.color ? { color: k.color } : {}) })),
       blocks: ((face ?? form.front)?.blocks ?? []).map((b) => ({ outline: frontShape(b.outline, faceWidth, RADIUS.door, 'face block'), depth: b.depth, ribs: b.ribs ?? 0, follow: b.follow ?? false, color: b.color ?? null })),
       grooves: (face?.grooves ?? []).map((g) => frontShape(g, faceWidth, RADIUS.door, 'face groove')),
+      hairlines: (face?.hairlines ?? []).map((g) => frontShape(g, faceWidth, RADIUS.door, 'face hairline')),
       pillar: face?.pillar ? { outline: frontShape(face.pillar.outline, faceWidth, RADIUS.livery, 'face pillar'), front: face.pillar.front.map(([y, x]) => [y, x] as [number, number]) } : null,
       valance: face?.valance ?? null,
     },

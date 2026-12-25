@@ -189,6 +189,8 @@ export type Face = {
    */
   /** Panels standing `depth` proud of the face, with holes where the pockets, grilles and screws inside them are: the black middle of an Aventra's front. */
   raised?: { outline: Pt[]; depth: number; color?: string }[];
+  /** Joints too fine to show as more than a line: round a panel let flush into the face. */
+  hairlines?: Pt[][];
   /** Bright metal strips laid on the face, `proud` metres out: the trim along an Aventra's bumper top. */
   trims?: { outline: Pt[]; proud: number }[];
   /** Rounded edges standing `rise` proud round a plate laid on the face, `width` wide, outside its outline. */

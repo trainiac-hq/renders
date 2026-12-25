@@ -50,6 +50,7 @@ type FaceSpec = {
   panels?: Shape[];
   lamps: { housing: Shape; units: Lamp[]; mirror?: boolean }[];
   grooves?: Shape[];
+  hairlines?: Shape[];
   lines?: number[][][];
   grilles?: Shape[];
   pockets?: (Shape & { depth: number; color?: string })[];
@@ -188,6 +189,7 @@ function faceOf(f: FaceSpec, across: ReturnType<typeof acrossFace>): Face {
     lampUnits,
     shapes: (f.shapes ?? []).flatMap((s) => outlines(s).map((pts) => ({ pts: u(pts), color: s.color, ...(s.radius !== undefined ? { radius: s.radius } : {}), ...(s.wraps ? { wraps: true } : {}) }))),
     grooves: all(f.grooves),
+    ...(f.hairlines ? { hairlines: all(f.hairlines) } : {}),
     grilles: all(f.grilles),
     lines: (f.lines ?? []).map((l) => across.line(l.map(toPt))),
     pockets: (f.pockets ?? []).flatMap((k) => outlines(k).map((pts) => ({ outline: u(pts), depth: k.depth, ...(k.color ? { color: k.color } : {}) }))),

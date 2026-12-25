@@ -754,7 +754,7 @@ def raised(k, r, face, p):
         panel.name = f"raised panel{k}"
     if r.get("color"):
         ease = panel.modifiers.new("ease", "BEVEL")
-        ease.width, ease.segments, ease.limit_method, ease.angle_limit = 0.005, 3, "ANGLE", math.radians(40)
+        ease.width, ease.segments, ease.limit_method, ease.angle_limit = 0.008, 4, "ANGLE", math.radians(40)
     return panel
 
 
@@ -1442,6 +1442,9 @@ def front_details(face, p, collection):
         # The front view's paint alone: a gap's walls face sideways, and would take the side's where the front is painted differently.
         depth, inside = (0.03, p.front) if face.get("panelGaps") else (0.012, p.rubber)
         groove(f"face groove{k}", g, place, 0.012, depth, inside, cuts)
+    for k, g in enumerate(face.get("hairlines") or []):
+        place, cuts = target(g)
+        groove(f"face hairline{k}", g, place, 0.004, 0.006, p.front, cuts)
     if own:
         room = let_in(pillar(own, p, 0.3), collection)
         bpy.data.objects.remove(room, do_unlink=True)
