@@ -175,8 +175,8 @@ export type Face = {
    * panel rather than hidden under them (a livery line across a black mask).
    */
   shapes?: { pts: Pt[]; color: string; radius?: number; wraps?: boolean; over?: boolean }[];
-  /** Wipers as parked, pivot to tip; by default one up each screen's outer edge. The blade, where it doesn't lie along the arm; the arm's elbow, where it's bent on its way from the pivot to the tip; `pantograph` where it's two rods side by side; `washer`, how far along its blade a washer's box sits. */
-  wipers?: { pivot: readonly [number, number]; tip: readonly [number, number]; blade?: readonly [readonly [number, number], readonly [number, number]]; elbow?: readonly [number, number]; pantograph?: boolean; washer?: number }[];
+  /** Wipers as parked, pivot to tip; by default one up each screen's outer edge. The blade, where it doesn't lie along the arm; the arm's elbow, where it's bent on its way from the pivot to the tip; `pantograph` where it's two rods side by side; `washer`, how far along its blade a washer's box sits; `hose`, the places [u, y] its washer hose lies over on its way from the boss to where it goes into the face. */
+  wipers?: { pivot: readonly [number, number]; tip: readonly [number, number]; blade?: readonly [readonly [number, number], readonly [number, number]]; elbow?: readonly [number, number]; pantograph?: boolean; washer?: number; hose?: (readonly [number, number])[] }[];
   /**
    * Marker lamps standing proud of the face or the dome over it, its middle at [u, y]: a round lens of radius r,
    * or an oblong one `lens` wide and high, in a housing `rim` wider (0.03 if not said) or as wide and high as

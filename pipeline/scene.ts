@@ -127,7 +127,7 @@ export type Features = {
     /** The lamps in each housing, fitted inside it. */
     lampUnits: LampUnit[][];
     /** Wipers as parked, pivot to tip, [z, y]. */
-    wipers: { pivot: [number, number]; tip: [number, number]; blade?: [[number, number], [number, number]]; elbow?: [number, number]; pantograph?: boolean; washer?: number }[];
+    wipers: { pivot: [number, number]; tip: [number, number]; blade?: [[number, number], [number, number]]; elbow?: [number, number]; pantograph?: boolean; washer?: number; hose?: [number, number][] }[];
     handles: { from: [number, number]; to: [number, number]; out: number }[];
     screws: { at: [number, number]; r: number }[];
     raised: { outline: [number, number][]; depth: number }[];
@@ -179,7 +179,7 @@ const area = (pts: Poly) => Math.abs(pts.reduce((t, p, i) => t + p[0] * pts[(i +
 function wipers(view: Face | undefined, halfWidth: (y: number) => number): Features['face']['wipers'] {
   if (!view) return [];
   const at = ([u, y]: readonly [number, number]): [number, number] => [(u - 0.5) * 2 * halfWidth(y), y];
-  if (view.wipers) return view.wipers.map((w) => ({ pivot: at(w.pivot), tip: at(w.tip), ...(w.blade ? { blade: [at(w.blade[0]), at(w.blade[1])] as [[number, number], [number, number]] } : {}), ...(w.elbow ? { elbow: at(w.elbow) } : {}), ...(w.pantograph ? { pantograph: true } : {}), ...(w.washer !== undefined ? { washer: w.washer } : {}) }));
+  if (view.wipers) return view.wipers.map((w) => ({ pivot: at(w.pivot), tip: at(w.tip), ...(w.blade ? { blade: [at(w.blade[0]), at(w.blade[1])] as [[number, number], [number, number]] } : {}), ...(w.elbow ? { elbow: at(w.elbow) } : {}), ...(w.pantograph ? { pantograph: true } : {}), ...(w.washer !== undefined ? { washer: w.washer } : {}), ...(w.hose ? { hose: w.hose.map(at) } : {}) }));
   const out: Features['face']['wipers'] = [];
   for (const screen of view.screens) {
     const us = screen.map((p) => p[0]);

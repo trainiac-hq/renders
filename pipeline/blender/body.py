@@ -1633,7 +1633,7 @@ def front_fittings(face, p):
     if face["wipers"]:
         met = caster(lambda o: abs(first_x(o) - NOSE_AT[0]) < 3)
         for k, w in enumerate(face["wipers"]):
-            parts = wiper(k, w["pivot"], w["tip"], w.get("blade"), face["screens"], met, p, elbow=w.get("elbow"), pantograph=w.get("pantograph", False), washer=w.get("washer"))
+            parts = wiper(k, w["pivot"], w["tip"], w.get("blade"), face["screens"], met, p, elbow=w.get("elbow"), pantograph=w.get("pantograph", False), washer=w.get("washer"), hose=w.get("hose"))
             mirrored = lambda v: all(abs(a[0] + b[0]) < 0.003 and abs(a[1] - b[1]) < 0.003 for a, b in ((v["pivot"], w["pivot"]), (v["tip"], w["tip"])))
             if not any(mirrored(v) for v in face["wipers"]):
                 for obj in parts:
@@ -2234,10 +2234,12 @@ BLADE = ((-0.001, 0.0), (0.001, 0.0), (0.0015, 0.005), (0.005, 0.007), (0.005, 0
 
 # A washer box on a blade: how long, wide and high (m): 390141 close up.
 WASHER = (0.17, 0.03, 0.022)
+# How thick a wiper's washer hose is (radius, m), and how much it rounds its bends.
+HOSE, HOSE_BEND = 0.0045, 0.05
 PANTOGRAPH = 0.035  # How far apart a pantograph wiper's two rods are (m): 345042 close up.
 
 
-def wiper(k, pivot, tip, blade, screens, met, p, steps=24, elbow=None, pantograph=False, washer=None):
+def wiper(k, pivot, tip, blade, screens, met, p, steps=24, elbow=None, pantograph=False, washer=None, hose=None):
     """A parked wiper: the boss that it turns on, an arm from that over whatever's
     in the way, bent at its `elbow` where it has one, and a blade on the glass,
     along the arm unless it's given. `met` says what's first met on the way to the front."""
@@ -2320,6 +2322,16 @@ def wiper(k, pivot, tip, blade, screens, met, p, steps=24, elbow=None, pantograp
         top = max(glass[j] for j in span) + BLADE[4][1]
         box = ((-WASHER[1] / 2, 0.0), (WASHER[1] / 2, 0.0), (WASHER[1] / 2, WASHER[2]), (-WASHER[1] / 2, WASHER[2]))
         parts.append(swept("washer", [on_front_normal(line[j], -top) for j in span], [on_front_normal(line[j], -1) - on_front_normal(line[j], 0) for j in span], box, p.black))
+    if hose:
+        # The washer's hose: out of the boss's top, then lying loose over the face through the places given, to where it goes in.
+        way = [pivot, *(Vector(q) for q in hose)]
+        dense = [a.lerp(b, i / max(1, round((b - a).length / 0.01))) for a, b in zip(way, way[1:]) for i in range(max(1, round((b - a).length / 0.01)))] + [way[-1]]
+        lift = [over(q, HOSE) + HOSE + CLEAR for q in dense]
+        lift[0] = float(out[0]) + ARM
+        # It sags from the boss to the face over its first few centimetres, not straight down.
+        for i in range(1, min(6, len(lift))):
+            lift[i] = max(lift[i], lift[0] + (lift[min(6, len(lift) - 1)] - lift[0]) * i / 6)
+        parts.append(bar("hose", bent([on_front_normal(q, -h) for q, h in zip(dense, lift)], HOSE_BEND), HOSE, p.rubber, sides=12))
     return [fitted.tidied(rubber), fitted.tidied(weld(f"wiper arm{k}", parts))]
 
 

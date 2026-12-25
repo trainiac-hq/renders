@@ -1094,20 +1094,20 @@
      ],
      [
       [
-       0.52,
+       0.532,
        0.6
       ],
       [
-       0.562,
+       0.55,
        0.6
       ],
       [
-       0.562,
-       0.745
+       0.55,
+       0.715
       ],
       [
-       0.52,
-       0.745
+       0.532,
+       0.715
       ]
      ],
      [
@@ -1126,44 +1126,94 @@
       [
        0.322,
        1.47
+      ]
+     ],
+     [
+      [
+       0.557,
+       0.728
+      ],
+      [
+       0.5549,
+       0.739
+      ],
+      [
+       0.549,
+       0.7471
+      ],
+      [
+       0.541,
+       0.75
+      ],
+      [
+       0.533,
+       0.7471
+      ],
+      [
+       0.5271,
+       0.739
+      ],
+      [
+       0.525,
+       0.728
+      ],
+      [
+       0.5271,
+       0.717
+      ],
+      [
+       0.533,
+       0.7089
+      ],
+      [
+       0.541,
+       0.706
+      ],
+      [
+       0.549,
+       0.7089
+      ],
+      [
+       0.5549,
+       0.717
       ]
      ]
     ],
     "grilles": [
      [
       [
-       0.282,
-       1.97
-      ],
-      [
-       0.352,
-       1.905
-      ],
-      [
-       0.3375,
-       1.75
-      ],
-      [
-       0.278,
-       1.85
-      ]
-     ],
-     [
-      [
        0.718,
        1.97
       ],
       [
-       0.648,
-       1.905
+       0.664,
+       1.935
       ],
       [
-       0.6625,
-       1.75
+       0.661,
+       1.755
       ],
       [
-       0.722,
-       1.85
+       0.725,
+       1.83
+      ]
+     ],
+     [
+      [
+       0.282,
+       1.97
+      ],
+      [
+       0.336,
+       1.935
+      ],
+      [
+       0.339,
+       1.755
+      ],
+      [
+       0.275,
+       1.83
       ]
      ]
     ],
@@ -1404,7 +1454,21 @@
        ]
       ],
       "pantograph": true,
-      "washer": 0.69
+      "washer": 0.69,
+      "hose": [
+       [
+        0.298,
+        1.93
+       ],
+       [
+        0.305,
+        1.8
+       ],
+       [
+        0.32,
+        1.655
+       ]
+      ]
      },
      {
       "pivot": [
@@ -1415,7 +1479,21 @@
        0.77,
        2.72
       ],
-      "pantograph": true
+      "pantograph": true,
+      "hose": [
+       [
+        0.688,
+        1.99
+       ],
+       [
+        0.668,
+        1.86
+       ],
+       [
+        0.661,
+        1.75
+       ]
+      ]
      }
     ],
     "shapes": [
@@ -1540,48 +1618,64 @@
      {
       "pts": [
        [
-        0.3,
-        2.928,
+        0.285,
+        2.938,
         1
        ],
        [
         0.3,
-        2.955,
-        1
+        2.945
        ],
        [
         0.4,
-        2.982
+        2.967
        ],
        [
         0.5,
-        2.99
+        2.975
        ],
        [
         0.6,
-        2.982
+        2.967
        ],
        [
         0.7,
-        2.955,
+        2.945
+       ],
+       [
+        0.715,
+        2.938,
+        1
+       ],
+       [
+        0.715,
+        2.923,
         1
        ],
        [
         0.7,
-        2.928,
-        1
+        2.93
        ],
        [
         0.6,
-        2.955
+        2.952
        ],
        [
         0.5,
-        2.962
+        2.96
        ],
        [
         0.4,
-        2.955
+        2.952
+       ],
+       [
+        0.3,
+        2.93
+       ],
+       [
+        0.285,
+        2.923,
+        1
        ]
       ],
       "color": "#F4CB2A",
@@ -1827,6 +1921,36 @@
       [
        0.764,
        1.402
+      ]
+     ],
+     [
+      [
+       0.2,
+       2.06
+      ],
+      [
+       0.306,
+       2.015
+      ],
+      [
+       0.419,
+       1.96
+      ],
+      [
+       0.5,
+       1.935
+      ],
+      [
+       0.581,
+       1.96
+      ],
+      [
+       0.694,
+       2.015
+      ],
+      [
+       0.8,
+       2.06
       ]
      ]
     ],
@@ -2288,7 +2412,8 @@
   "form.front headLens and grilles (2026-12-25, later)": "390001 at Euston, close: the headlamp is clear glass over a bright faceted reflector; the grilles are black plates with round holes in staggered rows (390047 too), not slots.",
   "form.front cabLining (2026-12-25)": "390141 and 390047: through the windscreen the cab is dark, its walls and ceiling dark grey, not the 345's pale lining.",
   "form.front lampStyle (2026-12-25)": "390141 (p111) and 390001 close: each lamp pod is a clear glossy cover over a dark recess, in a thin black bezel with screws, the headlamp and marker seen through it.",
-  "form.front yellow line (2026-12-25)": "390141 (p111): a thin yellow line runs just above the windscreen's black frame, from corner to corner, under the orange line. It's painted over the mask, and named by colour: the face's paints have no 'yellow', so the name fell back to the body's blue."
+  "form.front yellow line (2026-12-25)": "390141 (p111): a thin yellow line runs just above the windscreen's black frame, from corner to corner, under the orange line. It's painted over the mask, and named by colour: the face's paints have no 'yellow', so the name fell back to the body's blue.",
+  "form.front grilles, seam, hoses, slot (2026-12-25)": "Back-projected from 390141 (p111, close): the far grille's corners are at (0.718, 1.97), (0.664, 1.935), (0.661, 1.755) and (0.725, 1.83), a leaning parallelogram, mirrored for the near one (that side is seen too obliquely to read). A panel seam crosses the mask under the glass, 1.935 m up in the middle and 2.06 m at the mask's edges. Each wiper has a washer hose from its boss down over the face: the far one to the grille's inner bottom corner, the near one to 1.655 m. The coupler cover's slot is a keyhole, narrow at the bottom and wider at its top (the 8 December card and 390047)."
  },
  "views": {
   "match-p111": {
