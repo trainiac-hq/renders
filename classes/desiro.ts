@@ -273,6 +273,8 @@ type CityModel = typeof spec700.model & {
     /** One on each side of a door, instead of `wiper`. */
     wipers?: { pivot: number[]; tip: number[]; blade?: number[][]; elbow?: number[]; pantograph?: boolean }[];
     /** The marker lamp on the dome over the screen: its middle [m, y], a round lens of radius r or an oblong `lens` [w, h], in a `housing` [w, h] of a colour (hex). */
+    /** The cab's lining's colour (Face.cabLining). */
+    cabLining?: string;
     roofLamp?: { m: number; y: number; r: number; lens?: number[]; housing?: number[]; color?: string; square?: boolean };
     /**
      * The orange line over the screen as it curves down to the cab's sides: its middle, right half, [m, y] from the
@@ -442,6 +444,7 @@ export function desiroCity(spec: { model: unknown }, family: ClassArt['family'] 
           ],
         }
       : {}),
+    ...(f.cabLining ? { cabLining: f.cabLining } : {}),
     ...(f.handles ? { handles: f.handles.map((h) => ({ from: at(h.from[0], h.from[1]), to: at(h.to[0], h.to[1]), ...(h.out ? { out: h.out } : {}) })) } : {}),
     number: { text: f.number.text, at: at(f.number.m, f.number.y), height: f.number.height, color: f.number.color ?? '#1A1A1A', ...(f.number.weight ? { weight: f.number.weight } : {}), ...(f.number.spacing ? { spacing: f.number.spacing } : {}) },
     lampRim: 'black',
