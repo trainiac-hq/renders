@@ -132,13 +132,16 @@ def lights(gear):
 class view_light:
     """A view's own daylight and ground, for one that's matched to a photo: its spec's `light` ({sky: "overcast" |
     "sun", sunAt, sunUp, sun, skyLight, skyTurn, exposure}, what isn't said as for any sun or overcast render) and
-    `ground` (the hex the floor sends back and the glass and paint mirror). A view with neither is lit as the run is."""
+    `ground` (the hex the floor sends back and the glass and paint mirror), and `surround` (the hex of the buildings
+    or trees about, which only glass and paint mirror) up to `surroundUp` degrees. A view with none of these is lit
+    as the run is."""
 
     KEYS = {"sunAt": "SUN_AT", "sunUp": "SUN_UP", "sun": "SUN", "skyLight": "SKY_LIGHT", "skyTurn": "SKY_TURN"}
 
     def __init__(self, view):
         spec = VIEW.get(view, {})
         self.light, self.ground = spec.get("light"), spec.get("ground")
+        self.surround, self.surround_up = spec.get("surround"), spec.get("surroundUp", 15.0)
 
     def __enter__(self):
         scene = bpy.context.scene
@@ -166,6 +169,8 @@ class view_light:
                 names.update(keep)
 
             self.undo.append(back)
+        if self.surround:
+            self.undo.append(mirrored_surround(scene, self.surround, self.surround_up))
         # A lamp can be a shadow catcher too.
         floor = [o for o in scene.objects if o.type == "MESH" and o.is_shadow_catcher]
         bpy.context.view_layer.update()
@@ -187,6 +192,33 @@ class view_light:
     def __exit__(self, *exc):
         for back in reversed(self.undo):
             back()
+
+
+def mirrored_surround(scene, colour, up):
+    """Puts `colour` all round, from below up to `up` degrees, in a copy of the world that only mirrored rays see it
+    in: the light on the train stays the sky's. Returns what puts the world back."""
+    was = scene.world
+    scene.world = was.copy()
+    g = Graph(scene.world.node_tree)
+    out = next(n for n in scene.world.node_tree.nodes if n.type == "OUTPUT_WORLD").inputs[0]
+    sky = out.links[0].from_socket
+    way = g.node("ShaderNodeSeparateXYZ")
+    g.link(g.node("ShaderNodeTexCoord").outputs["Generated"], way.inputs[0])
+    edge = [math.sin(math.radians(up + d)) for d in (-1.5, 1.5)]
+    below = g.math("SUBTRACT", 1.0, g.smoothstep(way.outputs["Z"], *edge))
+    there = g.node("ShaderNodeBackground")
+    there.inputs["Color"].default_value = srgb(colour)
+    mix = g.node("ShaderNodeMixShader")
+    g.link(g.math("MULTIPLY", g.node("ShaderNodeLightPath").outputs["Is Glossy Ray"], below), mix.inputs[0])
+    g.link(sky, mix.inputs[1])
+    g.link(there.outputs[0], mix.inputs[2])
+    g.link(mix.outputs[0], out)
+
+    def back():
+        copy, scene.world = scene.world, was
+        bpy.data.worlds.remove(copy)
+
+    return back
 
 
 def light_up(objects):
