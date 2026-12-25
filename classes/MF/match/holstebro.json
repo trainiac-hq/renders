@@ -1,0 +1,103 @@
+{
+ "ref": "holstebro",
+ "side": "near",
+ "points": {
+  "number": [
+   1126.2,
+   1232.4
+  ],
+  "logo": [
+   1097.0,
+   1174.0
+  ],
+  "lamp1-head": [
+   1009.5,
+   1201.3
+  ],
+  "lamp0-head": [
+   1194.9,
+   1200.6
+  ],
+  "lamp1-tail": [
+   1008.2,
+   1161.1
+  ],
+  "lamp0-tail": [
+   1192.9,
+   1156.5
+  ],
+  "screen0-bottom-far": [
+   999.7,
+   1093.6
+  ],
+  "screen0-bottom-near": [
+   1204.0,
+   1089.1
+  ],
+  "screen0-top-far": [
+   1015.3,
+   903.7
+  ],
+  "screen0-top-near": [
+   1208.5,
+   892.0
+  ],
+  "top-lamp": [
+   1106.1,
+   918.6
+  ],
+  "door0-front-top": [
+   1438.0,
+   914.7
+  ],
+  "door0-rear-top": [
+   1517.1,
+   932.9
+  ],
+  "door0-front-bottom": [
+   1462.0,
+   1292.7
+  ],
+  "door0-rear-bottom": [
+   1522.3,
+   1279.7
+  ]
+ },
+ "holdout": [
+  "logo",
+  "lamp1-head",
+  "door0-front-bottom"
+ ],
+ "modelFace": {
+  "logo": [
+   0.0,
+   1.915
+  ],
+  "number": [
+   -0.165,
+   1.615
+  ],
+  "top-lamp": [
+   0.0,
+   3.21
+  ]
+ },
+ "focalPx": 1806,
+ "readings": {
+  "number": "read off an enlarged crop",
+  "logo": "read off an enlarged crop",
+  "lamp1-head": "read off an enlarged crop",
+  "lamp0-head": "read off an enlarged crop",
+  "lamp1-tail": "read off an enlarged crop",
+  "lamp0-tail": "read off an enlarged crop",
+  "screen0-bottom-far": "read off an enlarged crop",
+  "screen0-bottom-near": "read off an enlarged crop",
+  "screen0-top-far": "read off an enlarged crop",
+  "screen0-top-near": "read off an enlarged crop",
+  "top-lamp": "read off an enlarged crop",
+  "door0-front-top": "read off an enlarged crop",
+  "door0-rear-top": "read off an enlarged crop",
+  "door0-front-bottom": "read off an enlarged crop",
+  "door0-rear-bottom": "read off an enlarged crop"
+ }
+}

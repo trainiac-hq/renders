@@ -1,0 +1,69 @@
+{
+ "class": "EB",
+ "subject": "DSB EB and double-deck coach",
+ "refs": {
+  "face32": {
+   "file": "refs/DSB-EB-3232-at-Roskilde-Station.jpg",
+   "commons": "https://commons.wikimedia.org/wiki/File:DSB_EB_3232_at_Roskilde_Station.jpg",
+   "licence": "CC BY-SA 4.0",
+   "kind": "photo",
+   "unit": "EB 3232",
+   "view": "three-quarter of the cab end, sun",
+   "author": "Leif Jørgensen"
+  },
+  "side17": {
+   "file": "refs/DSB-EB-3217-at-Hedehusene-Station.jpg",
+   "commons": "https://commons.wikimedia.org/wiki/File:DSB_EB_3217_at_Hedehusene_Station.jpg",
+   "licence": "CC BY-SA 4.0",
+   "kind": "photo",
+   "unit": "EB 3217",
+   "view": "from above: the locomotive's side and a coach",
+   "author": "Leif Jørgensen"
+  },
+  "coach06": {
+   "file": "refs/Dobbeltd-kkertog-benytter-vekselspor-06.jpg",
+   "commons": "https://commons.wikimedia.org/wiki/File:Dobbeltdækkertog_benytter_vekselspor_06.jpg",
+   "licence": "CC BY-SA 4.0",
+   "kind": "photo",
+   "unit": "EB 3232",
+   "view": "from above, sun",
+   "author": "Leif Jørgensen"
+  },
+  "coach03": {
+   "file": "refs/Double-decker-train-at-Hedehusene-Station-03.jpg",
+   "commons": "https://commons.wikimedia.org/wiki/File:Double-decker_train_at_Hedehusene_Station_03.jpg",
+   "licence": "CC BY-SA 4.0",
+   "kind": "photo",
+   "unit": "coach B 7757",
+   "view": "from above: a whole coach, overcast",
+   "author": "Leif Jørgensen"
+  },
+  "side36": {
+   "file": "refs/DSB-EB-3236-at-Helgoland.jpg",
+   "commons": "https://commons.wikimedia.org/wiki/File:DSB_EB_3236_på_Helgoland_Maskindepot.jpg",
+   "licence": "CC BY-SA 4.0",
+   "kind": "photo",
+   "unit": "EB 3236",
+   "view": "side on",
+   "author": "Leif Jørgensen"
+  },
+  "face40": {
+   "file": "refs/DSB-EB-3240-01.jpg",
+   "commons": "https://commons.wikimedia.org/wiki/File:175th_years_anniversary_of_Danish_railways_-_DSB_EB_3240_01.jpg",
+   "licence": "CC BY-SA 4.0",
+   "kind": "photo",
+   "unit": "EB 3240",
+   "view": "close three-quarter of the cab end",
+   "author": "Leif Jørgensen"
+  },
+  "coach53": {
+   "file": "refs/DSB-B-7753.jpg",
+   "commons": "https://commons.wikimedia.org/wiki/File:DSB_B_7753_at_Østerport_Station.jpg",
+   "licence": "CC BY-SA 4.0",
+   "kind": "photo",
+   "unit": "coach B 7753",
+   "view": "a whole coach, nearly side on",
+   "author": "Leif Jørgensen"
+  }
+ }
+}

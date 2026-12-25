@@ -1,0 +1,16 @@
+{
+ "classes": ["FOTF"],
+ "trace": "New York's truck (nyct.json) carried out to BART's gauge, 1,676 mm: every part 120 mm further out. No photo yet shows a Fleet of the Future truck clearly enough to measure its own, so its shape is assumed; the wheels are 30 in, as the older cars' are.",
+ "wheelbase": 2.083,
+ "wheel": 0.762,
+ "gauge": 1.676,
+ "frame": [[0, 0.57], [0.3, 0.57], [0.45, 0.63], [0.62, 0.775], [0.76, 0.85], [0.98, 0.88], [1.2, 0.87], [1.32, 0.8], [1.32, 0.69], [1.2, 0.68], [0.92, 0.68], [0.74, 0.6], [0.6, 0.46], [0.46, 0.37], [0, 0.34]],
+ "frameZ": [1.04, 1.171],
+ "axlebox": {"outline": [[-0.46, 0.4], [-0.46, 0.5], [-0.2, 0.55], [0.15, 0.56], [0.17, 0.32], [-0.16, 0.32]], "z": [1.05, 1.2], "cover": 0.1, "coverZ": 1.26, "color": "#3B3733"},
+ "springs": [{"kind": "rubber", "x": 1.06, "lo": 0.56, "hi": 0.7, "r": 0.11, "z": 1.12}, {"kind": "air", "x": 0, "lo": 0.6, "hi": 0.86, "r": 0.27, "z": 1.12}],
+ "dampers": [{"from": [0.36, 0.5], "to": [0.4, 0.9], "r": 0.034, "z": 1.22}],
+ "boxes": [{"x0": -0.34, "x1": 0.34, "y0": 0.2, "y1": 0.4, "z0": 0.92, "z1": 1.2, "color": "#2B2825"}, {"x0": 0.2, "x1": 0.46, "y0": 0.26, "y1": 0.4, "z0": 1.02, "z1": 1.26, "both": true, "color": "#383430"}],
+ "beam": {"to": 0.86, "lo": 0.25, "hi": 0.33, "z": 1.31, "shoe": 0, "color": "#4A4034"},
+ "color": "#2F2C29",
+ "dirt": 0.35
+}
