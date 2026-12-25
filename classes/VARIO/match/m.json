@@ -1,0 +1,136 @@
+{
+ "focalPx": null,
+ "ref": "m",
+ "side": "far",
+ "modelFace": {
+  "plate-near-top": [
+   -0.314,
+   0.974
+  ],
+  "plate-far-top": [
+   0.314,
+   0.974
+  ],
+  "plate-near-bottom": [
+   -0.282,
+   0.807
+  ],
+  "plate-far-bottom": [
+   0.282,
+   0.807
+  ],
+  "strip-near-top": [
+   -0.868,
+   0.984
+  ],
+  "strip-far-top": [
+   0.868,
+   0.984
+  ],
+  "marker-far": [
+   1.022,
+   3.342
+  ]
+ },
+ "model": {
+  "win-front-top": [
+   2.89,
+   2.5
+  ],
+  "win-front-bottom": [
+   2.89,
+   1.12
+  ],
+  "win-rear-top": [
+   6.06,
+   2.5
+  ],
+  "win-rear-bottom": [
+   6.06,
+   1.12
+  ],
+  "vanishing": [
+   500,
+   2.0
+  ],
+  "joint0-front": [
+   6.24,
+   0.785
+  ],
+  "joint0-rear": [
+   6.97,
+   0.785
+  ],
+  "joint1-front": [
+   13.97,
+   0.785
+  ],
+  "joint1-rear": [
+   14.69,
+   0.785
+  ]
+ },
+ "points": {
+  "lamp1-head": [
+   2341,
+   1742
+  ],
+  "lamp0-head": [
+   2706,
+   1743
+  ],
+  "plate-far-top": [
+   2405,
+   1704
+  ],
+  "plate-near-top": [
+   2680,
+   1704
+  ],
+  "plate-far-bottom": [
+   2422,
+   1788
+  ],
+  "plate-near-bottom": [
+   2672,
+   1788
+  ],
+  "strip-near-top": [
+   2848,
+   1697
+  ],
+  "strip-far-top": [
+   2100,
+   1696
+  ],
+  "vanishing": [
+   -650,
+   1805
+  ],
+  "marker-far": [
+   1864,
+   576
+  ],
+  "joint0-front": [
+   1088,
+   1806
+  ],
+  "joint0-rear": [
+   1026,
+   1808
+  ],
+  "joint1-front": [
+   582,
+   1801
+  ],
+  "joint1-rear": [
+   552,
+   1799
+  ]
+ },
+ "holdout": [
+  "plate-near-bottom",
+  "strip-far-top",
+  "joint1-rear"
+ ]
+}

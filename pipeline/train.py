@@ -145,6 +145,9 @@ for view in VIEWS:
     stage(f"rendering {view}")
     for obj in surroundings:
         bpy.data.objects.remove(obj, do_unlink=True)
+    for obj in bpy.data.objects:
+        if "views" in obj or "notViews" in obj:
+            obj.hide_render = ("views" in obj and view not in obj["views"].split(",")) or view in obj.get("notViews", "").split(",")
     cam = studio.camera(view)
     surroundings = studio.around(view)
     studio.place_bank(cam, view)

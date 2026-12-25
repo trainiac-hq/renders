@@ -18,20 +18,27 @@ import forms
 from forms import mirrored
 from body import WHOLE, box, cut_out, link, mesh_from, on_skin, rows_of
 from built import flush, ragged, squared, train
-from common import FEATURES, H, SCENE, nose_x_clamped, report
-from materials import emissive
+from common import FEATURES, H, SCENE, nose_x_clamped, per_view, report
+from materials import emissive, srgb
 from shapes import CLEAR, CORNER, bar, bent, block, carried, framed, lofted, plate, ring, rounded as rounded_line, rounded_bar, stretched
 from solid import Shape, evened, faults, fit, shared, volume, weld
 from under import wells
 
 
 def material(p, colour):
-    named = {"under": p.under, "black": p.black, "rubber": p.rubber, "metal": p.metal, "bright": p.steel_bright, "glass": p.glass, "body": p.body, "steel": p.steel, "clear": p.cover}
+    named = {"under": p.under, "black": p.black, "rubber": p.rubber, "metal": p.metal, "bright": p.steel_bright, "glass": p.glass, "pane": p.pane, "body": p.body, "steel": p.steel, "clear": p.cover}
     if colour == "lit":
         return lit()
     if colour in named:
         return named[colour]
+    if colour.startswith("glow:"):
+        return glow(*colour.split(":")[1:])
     return p.named(colour if colour.startswith(("matte:", "cab:")) else f"paint:{colour}")
+
+
+@functools.cache
+def glow(colour, strength):
+    return emissive(f"glow {colour} {strength}", srgb(colour), float(strength))
 
 
 @functools.cache
@@ -542,6 +549,7 @@ def fittings(p):
                 obj = fitting(p, f"part{k}", part, s)
             if want in ("near", "far"):
                 obj["one side"] = True
+            per_view(obj, part)
             made.append(obj)
     return made
 

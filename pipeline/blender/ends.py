@@ -186,7 +186,7 @@ def section_bellows(a, b, own, p):
 
     # From one car's end to the other's, just off each.
     a, b = a + 0.0006, b - 0.0006
-    train().put(concertina(outline, a, b, a, b, max(3, round((b - a) / 0.075)), 0.045, mat))
+    train().put(concertina(outline, a, b, a, b, max(3, round((b - a) / own.get("pitch", 0.075))), own.get("depth", 0.045), mat))
 
 
 # --- Under the nose ------------------------------------------------------------------------------

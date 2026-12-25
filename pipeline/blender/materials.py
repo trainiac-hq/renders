@@ -51,7 +51,7 @@ def weathered(g, colour, z, amount=1.0, dusty=True):
     # Fine specks of road dirt, thickest low down and at the front.
     specks = g.smoothstep(g.noise(70.0, detail=1), 0.66, 0.72)
     low_front = g.math("MAXIMUM", low, g.math("SUBTRACT", 1.0, g.smoothstep(g.position()["X"], 0.0, 3.0)))
-    colour = g.mix(colour, GRIME, g.math("MULTIPLY", g.math("MULTIPLY", specks, low_front), 0.3 * amount), blend="DARKEN")
+    colour = g.mix(colour, GRIME, g.math("MULTIPLY", g.math("MULTIPLY", specks, low_front), 0.3 * amount * SCENE.get("roadSpecks", 1.0)), blend="DARKEN")
     roof = g.smoothstep(z, H["cantrail"] - 0.05, H["cantrail"] + 0.2)
     stain = g.math("MULTIPLY", roof, g.math("MULTIPLY", g.noise(1.2, stretch=(4.0, 1.0, 1.0), detail=5), 0.35 * amount))
     colour = g.mix(colour, GRIME, stain, blend="DARKEN")
@@ -451,6 +451,7 @@ def clear_screen(name="glass", tint=(0.74, 0.81, 0.80), roughness=0.0):
     behind it. It isn't quite flat, so what it mirrors swims a little, and there's a thin film of dirt on it in clouds.
     `roughness` spreads what it mirrors, where a photo shows a windscreen's reflections soft."""
     m, g = new_material(name)
+    dirt = FEATURES["face"].get("glassDirt", 1.0)
     through = g.node("ShaderNodeBsdfTransparent")
     through.inputs["Color"].default_value = (*tint, 1)
     wave = g.node("ShaderNodeBump")
@@ -464,7 +465,7 @@ def clear_screen(name="glass", tint=(0.74, 0.81, 0.80), roughness=0.0):
     smeared = g.node("ShaderNodeBsdfGlossy")
     smeared.inputs["Roughness"].default_value = SMEAR_ROUGH
     smeared_where = g.smoothstep(g.noise(2.0, stretch=(1, 4, 1), detail=6, roughness=0.65), 0.35, 0.75)
-    smear = g.math("MULTIPLY", smeared_where, SMEAR)
+    smear = g.math("MULTIPLY", smeared_where, SMEAR * dirt)
     shine = g.node("ShaderNodeMixShader")
     g.link(smear, shine.inputs[0])
     g.link(sharp.outputs[0], shine.inputs[1])
@@ -480,7 +481,8 @@ def clear_screen(name="glass", tint=(0.74, 0.81, 0.80), roughness=0.0):
     last = g.node("ShaderNodeMixShader")
     # A thin haze all over, as on the train cards, and the smear is a film of dirt too, in streaks that are milky where
     # the sun is on them. Much more than this and the glass goes pale, and the cab can't be seen through it.
-    g.link(g.math("ADD", g.math("MULTIPLY", g.math("ADD", 0.35, cloud), HAZE), g.math("MULTIPLY", smeared_where, FILM)), last.inputs[0])
+    film_much = g.math("ADD", g.math("MULTIPLY", g.math("ADD", 0.35, cloud), HAZE), g.math("MULTIPLY", smeared_where, FILM))
+    g.link(g.math("MULTIPLY", film_much, dirt), last.inputs[0])
     g.link(mix.outputs[0], last.inputs[1])
     g.link(film.outputs[0], last.inputs[2])
     output(g, last.outputs[0])

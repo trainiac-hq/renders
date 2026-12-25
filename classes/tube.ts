@@ -61,13 +61,15 @@ type FaceSpec = {
   lampStyle?: Face['lampStyle'];
   lampRim?: Face['lampRim'];
   lampBack?: string;
+  glassDirt?: number;
+  cabin?: Face['cabin'];
   tailLens?: Face['tailLens'];
   tailLit?: boolean;
   glazedTail?: Face['glazedTail'];
   headlamps?: Face['headlamps'];
 };
 
-type CarSpec = Pick<Car, 'gap' | 'cabAt' | 'cutaways' | 'hoppers' | 'fittings' | 'buttons' | 'handrails' | 'blisters' | 'bare' | 'open' | 'hung' | 'wells' | 'crown'> & {
+type CarSpec = Pick<Car, 'gap' | 'cabAt' | 'cutaways' | 'slots' | 'hoppers' | 'fittings' | 'buttons' | 'handrails' | 'blisters' | 'bare' | 'open' | 'hung' | 'wells' | 'crown'> & {
   length: number;
   doors: (Omit<Door, 'x'> & { x: number })[];
   /** Window glass, [from, to] along the car, or with heights of its own. */
@@ -90,6 +92,7 @@ export type TubeSpec = {
   gap: number;
   heroReach?: number;
   between: ClassArt['between'];
+  roadSpecks?: ClassArt['roadSpecks'];
   /** Its two halves share a bogie at the joint. */
   articulated?: boolean;
   /** Only its leading car is drawn, its rear end like its front. */
@@ -195,6 +198,8 @@ function faceOf(f: FaceSpec, across: ReturnType<typeof acrossFace>): Face {
     ...(f.lampStyle ? { lampStyle: f.lampStyle } : {}),
     ...(f.lampRim ? { lampRim: f.lampRim } : {}),
     ...(f.lampBack ? { lampBack: f.lampBack } : {}),
+    ...(f.glassDirt !== undefined ? { glassDirt: f.glassDirt } : {}),
+    ...(f.cabin ? { cabin: f.cabin } : {}),
     ...(f.tailLens ? { tailLens: f.tailLens } : {}),
     ...(f.tailLit ? { tailLit: true } : {}),
     ...(f.glazedTail ? { glazedTail: f.glazedTail } : {}),
@@ -225,6 +230,7 @@ export function tube(m: TubeSpec, family: ClassArt['family']): ClassArt {
     wheelbase: m.wheelbase,
     gap: m.gap,
     between: m.between,
+    ...(m.roadSpecks !== undefined ? { roadSpecks: m.roadSpecks } : {}),
     ...(m.articulated ? { articulated: true } : {}),
     ...(m.single ? { single: true } : {}),
     ...(m.floor !== undefined ? { floor: m.floor } : {}),

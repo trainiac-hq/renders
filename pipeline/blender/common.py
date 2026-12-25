@@ -29,6 +29,12 @@ DEBUG = os.environ.get("TRAIN_DEBUG")
 REPORT = []
 
 
+def per_view(obj, thing):
+    for key in ("views", "notViews"):
+        if thing.get(key):
+            obj[key] = ",".join(thing[key])
+
+
 def report(check, name, ok, detail):
     REPORT.append({"check": check, "name": name, "ok": bool(ok), "detail": detail})
     if not ok:

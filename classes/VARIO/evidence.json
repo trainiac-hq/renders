@@ -1,0 +1,48 @@
+{
+ "refs": {
+  "w": {
+   "file": "refs/Croydon-tram-2563-at-Wellesley-Road-stop.jpg",
+   "commons": "https://commons.wikimedia.org/wiki/File:Croydon_tram_2563_at_Wellesley_Road_stop.jpg",
+   "author": "srfurley",
+   "licence": "Public domain",
+   "date": "2021-04-14",
+   "kind": "photo",
+   "unit": "2563",
+   "view": "close, nearly head-on, the near side receding right",
+   "light": "overcast"
+  },
+  "m": {
+   "file": "refs/Tramlink-26078062093-.jpg",
+   "commons": "https://commons.wikimedia.org/wiki/File:Tramlink_(26078062093).jpg",
+   "author": "Peter Trimming",
+   "licence": "CC BY 2.0",
+   "date": "2016-04-27",
+   "kind": "photo",
+   "unit": "2563",
+   "view": "three-quarter, the far side receding left",
+   "light": "sun, high, from the left"
+  },
+  "b": {
+   "file": "refs/2555-at-Beckenham-Junction.jpg",
+   "commons": "https://commons.wikimedia.org/wiki/File:2555_at_Beckenham_Junction.jpg",
+   "author": "train_photos",
+   "licence": "CC BY-SA 2.0",
+   "date": "",
+   "kind": "photo",
+   "unit": "2555",
+   "view": "three-quarter, the far side receding left",
+   "light": "sun, low"
+  },
+  "t": {
+   "file": "refs/2556-at-Therapia-Lane.jpg",
+   "commons": "https://commons.wikimedia.org/wiki/File:2556_Croydon_Tramlink_-_Therapia_Lane.jpg",
+   "author": "train_photos",
+   "licence": "CC BY-SA 2.0",
+   "date": "2014-05-03",
+   "kind": "photo",
+   "unit": "2556",
+   "view": "three-quarter, the far side receding left",
+   "light": "sun, low, behind; the face in shade"
+  }
+ }
+}
