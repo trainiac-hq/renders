@@ -2239,6 +2239,10 @@ def wiper(k, pivot, tip, blade, screens, met, p, steps=24, elbow=None, pantograp
         a -= 1
     while b < steps and abs(glass[b + 1] - glass[b]) < 0.008:
         b += 1
+    if b - a < steps // 4 and runs:
+        # The glass's offsets jump at every step (a screen's edge it lies across): it lies along all the glass it's over.
+        run = max(runs, key=len)
+        a, b = run[0], run[-1]
     if blade:
         # A measured blade is as long as it was measured, over the glass all the way: straight from the top of
         # one thing it passes to the next, as it's stiff, not down into every dip in the glass's edge.
