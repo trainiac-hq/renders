@@ -152,7 +152,7 @@ for view in VIEWS:
         with studio.flat_albedo():
             bpy.ops.render.render(write_still=True)
         continue
-    with studio.overscan(cam, studio.OVERSCAN_PX):
+    with studio.view_light(view), studio.overscan(cam, studio.OVERSCAN_PX):
         studio.set_shadow_fade(w, h, studio.OVERSCAN_PX)
         scene.render.resolution_percentage = 100 * SUPERSAMPLE
         bpy.ops.render.render(write_still=True)
