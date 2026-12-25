@@ -858,6 +858,10 @@ def doors(p, cuts):
             if door["leaves"] == 2:
                 split = rounded_rect(door["x"] - 0.005, door["lo"] + 0.01, door["x"] + 0.005, door["hi"] - 0.01, 0.005)
                 cutter_rows(f"split{k}", split, on_side(side, door["recess"]), 0.014, sealed(p), sealed(p), cuts[car], PITCH)
+    for k, s in enumerate(FEATURES.get("slots", [])):
+        outline = rounded_rect(s["x"] - 0.006, s["y0"], s["x"] + 0.006, s["y1"], 0.005)
+        for side in (-1, 1):
+            cutter_rows(f"panel slot{k}", outline, on_side(side), 0.012, p.body, p.body, cuts[s["car"]], PITCH)
 
 
 # How far from a car's end its side is flat.

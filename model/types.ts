@@ -375,6 +375,8 @@ export type Car = {
   gap?: number;
   /** A cab of its own, the leading car's again: at its front where it leads another tram coupled behind the first, or turned round at its rear. */
   cabAt?: 'front' | 'rear';
+  /** Fine gaps between the sides' panels, [x, foot, top]: cut into the car's own paint, so their shade comes from the light. */
+  slots?: (readonly [number, number, number])[];
   /** What's cut away of it, right across: round its bogies, under its cab. The outline of each as the side sees it, its corners rounded by `radius`; `within`, only so far out from the centre line; `along`, its outline is as the front sees it, [z out from the centre line, y], on each side, from one place along the car to another; the colour of the cut, a hex, a livery's part by name (its underframe's unless it says), or `body` for whatever's painted there. */
   cutaways?: { outline: (readonly [number, number])[]; radius?: number; within?: number; along?: readonly [number, number]; color?: string }[];
   doors: Door[];
@@ -521,7 +523,7 @@ export type ClassArt = {
    * gangway between them. Black rubber bellows three quarters as wide as
    * the body by default.
    */
-  between?: 'none' | { inset: number; lo: number; hi: number; shoulder: number; color?: string };
+  between?: 'none' | { inset: number; lo: number; hi: number; shoulder: number; color?: string; pitch?: number; depth?: number };
   /** Hex colours for what's otherwise drawn black, where a train's isn't: the seals of its doors, side windows and windscreen, the blocks and recess lips on its front, and a lamp cluster's joint line and housing. */
   blackParts?: { seal?: string; block?: string; lampJoint?: string; lampHousing?: string };
   /**
