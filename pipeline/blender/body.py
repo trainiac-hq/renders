@@ -530,12 +530,12 @@ def halved(verts, quads):
 
 
 def antenna(a, p):
-    """A small aerial dome on the nose's top, `at` back from the tip and `r` across; with `lamp`, a marker lamp's pale lens in a black rim."""
+    """A small aerial dome on the nose's top, `at` back from the tip and `r` across; with `lamp`, a marker lamp's grey lens in a black rim."""
     x, r = a["at"], a["r"]
     top = caster(lambda o: first_x(o) < x)
     place = lambda q, t: top(Vector((*q, H["roof"] + 1)), Vector((0, 0, -1)))[0] - Vector((0, 0, t))
     # Its middle, out to 0.72 of its width, is the lens where it's a lamp.
-    dome("antenna", (x, 0.0), (r, r), place, 0.025 * r / 0.09, 0.01 * r / 0.09, p.black, lens=(0.72, p.lens_off) if a["lamp"] else None)
+    dome("antenna", (x, 0.0), (r, r), place, 0.025 * r / 0.09, 0.01 * r / 0.09, p.black, lens=(0.72, p.named("paint:#4B4F57")) if a["lamp"] else None)
 
 
 def dome(name, c, half, place, out, sunk, material, around=48, rings=12, lens=None):

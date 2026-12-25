@@ -665,7 +665,7 @@ export type Form = {
   chin?: { to: number; ramp: number };
   /**
    * An aerial dome on the nose's top, this far back from the tip; or `at` that far back, `r` across (0.09 if not
-   * said), and with `lamp` a marker lamp's pale lens in it, as on a Pendolino's dome.
+   * said), and with `lamp` a marker lamp's grey lens in it, as on a Pendolino's dome.
    */
   antenna?: number | { at: number; r?: number; lamp?: boolean };
 };
