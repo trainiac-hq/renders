@@ -40,8 +40,8 @@ LIGHT = os.environ.get("TRAIN_LIGHT", "sky")
 SKY_LIGHT = float(os.environ.get("TRAIN_SKY_LIGHT", "1.0"))
 # "sun": a clear day, as the train cards' midday.py had it for the 345's photo: a blue sky and the sun, from SUN_AT
 # degrees round from the train's +X towards +Y and SUN_UP over the horizon, SUN times as bright as the sky's scale.
-SUN_AT = float(os.environ.get("TRAIN_SUN_AT", "215"))
-SUN_UP = float(os.environ.get("TRAIN_SUN_UP", "45"))
+SUN_AT = float(os.environ.get("TRAIN_SUN_AT", "200"))
+SUN_UP = float(os.environ.get("TRAIN_SUN_UP", "50"))
 SUN = float(os.environ.get("TRAIN_SUN", "4.4"))
 SKY_BLUE = float(os.environ.get("TRAIN_SKY_BLUE", "0.5"))
 CLEAR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "sky", os.environ.get("TRAIN_CLEAR", "clear.hdr"))
