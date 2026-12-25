@@ -15,3 +15,9 @@ From Wikimedia Commons. Files kept in refs/ (at 1920 wide) are those the model w
 | [Lokaltog at Roskilde Station 06.jpg](https://commons.wikimedia.org/wiki/File:Lokaltog_at_Roskilde_Station_06.jpg) | Leif Jørgensen | CC BY-SA 4.0 | yes |
 | [Roskilde Østbanen 2022 1.jpg](https://commons.wikimedia.org/wiki/File:Roskilde_%C3%98stbanen_2022_1.jpg) | Smiley.toerist | CC BY-SA 4.0 | yes |
 | [CORADIA_LINT.pdf](https://www.letbaner.dk/docs/CORADIA_LINT.pdf) | Alstom, 2005 | all rights reserved | no, URL only |
+| [GoCollective AR 2044 at Gødstrup Station.jpg](https://commons.wikimedia.org/wiki/File:GoCollective_AR_2044_at_G%C3%B8dstrup_Station.jpg) | Leif Jørgensen | CC BY-SA 4.0 | yes |
+| [Tønder Station (2025)-1.jpg](https://commons.wikimedia.org/wiki/File:T%C3%B8nder_Station_(2025)-1.jpg) | Sneeuwvlakte | CC BY-SA 4.0 | yes |
+| [GoCollective AR 2053 on Oddesundbroen.jpg](https://commons.wikimedia.org/wiki/File:GoCollective_AR_2053_on_Oddesundbroen.jpg) | Leif Jørgensen | CC BY-SA 4.0 | yes |
+| [GoCollective 2045 at Herning Station 01.jpg](https://commons.wikimedia.org/wiki/File:GoCollective_2045_at_Herning_Station_01.jpg) | Leif Jørgensen | CC BY-SA 4.0 | yes |
+| [GoCollective AR 1006 at Herning Station.jpg](https://commons.wikimedia.org/wiki/File:GoCollective_AR_1006_at_Herning_Station.jpg) | Leif Jørgensen | CC BY-SA 4.0 | yes |
+| [GoCollective 1002 at Struer Station.jpg](https://commons.wikimedia.org/wiki/File:GoCollective_1002_at_Struer_Station.jpg) | Leif Jørgensen | CC BY-SA 4.0 | yes |
