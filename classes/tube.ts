@@ -224,8 +224,29 @@ const carOf = ({ windows, under, glazing: _glazing, ...car }: CarSpec): Car => (
   ...(under ? { under: under.map(([a, b]) => [a, b] as const) } : {}),
 });
 
+/** `spec` as given to `build`, which is an error if there's anything in it that's never read: a setting it doesn't know is otherwise dropped without a word. */
+function allRead<R>(spec: TubeSpec, build: (spec: TubeSpec) => R): R {
+  const reads: { where: string; of: object; got: Set<string | symbol> }[] = [];
+  const noting = <T extends object>(of: T, where: string): T => {
+    const got = new Set<string | symbol>();
+    reads.push({ where, of, got });
+    return new Proxy(of, { get: (t, k) => (got.add(k), Reflect.get(t, k)) });
+  };
+  const { face } = spec;
+  const lamps = face.lamps.map((l) => noting({ ...l, units: l.units.map((u) => noting(u, 'face.lamps.units.')) }, 'face.lamps.'));
+  const wipers = face.wipers?.map((w) => noting(w, 'face.wipers.'));
+  const built = build(noting({ ...spec, face: noting({ ...face, lamps, ...(wipers ? { wipers } : {}) }, 'face.') }, ''));
+  const unread = reads.flatMap(({ where, of, got }) => Object.keys(of).filter((k) => !got.has(k)).map((k) => where + k));
+  if (unread.length) throw new Error(`class spec settings that nothing reads: ${[...new Set(unread)].join(', ')}`);
+  return built;
+}
+
 /** A train built from its measured spec. */
-export function tube(m: TubeSpec, family: ClassArt['family']): ClassArt {
+export function tube(spec: TubeSpec, family: ClassArt['family']): ClassArt {
+  return allRead(spec, (m) => assembled(m, family));
+}
+
+function assembled(m: TubeSpec, family: ClassArt['family']): ClassArt {
   const body: ClassArt = {
     family,
     nose: {
