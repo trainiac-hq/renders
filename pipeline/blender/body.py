@@ -1861,7 +1861,7 @@ def lamp_materials(face, p):
     """What a lamp cluster's housing is made of: its floor, with its lamps' bodies, and its walls."""
     style = face.get("lampStyle") or "recessed"
     if style == "glazed":
-        return p.recess, p.recess
+        return (p.named(f"paint:{face['lampBack']}") if face.get("lampBack") else p.recess), p.recess
     if style == "flush":
         return p.black, p.black
     return p.named(f"paint:{face['lampBack']}") if face.get("lampBack") else p.metal, p.black if face.get("lampRim") == "black" else p.chrome
@@ -2391,6 +2391,7 @@ COUPLER_TYPES = {
     "bsi": (0.32, True),
     "tightlock": (0.28, False),
     "wedgelock": (0.56, False),
+    "tomlinson": (0.33, True),
 }
 
 

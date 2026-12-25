@@ -383,6 +383,25 @@ def typed(p, kind, x, y, back):
         parts.append(pin("coupler", (front + 0.08, -wide - 0.035, y - 0.075), (front + 0.08, -wide - 0.035, y + 0.075), 0.032, p.under))
         parts.append(box("coupler", front + 0.045, x - 0.16, -wide - 0.05, -wide + 0.03, y - 0.03, y + 0.04, p.under, bevel=0.01))
         parts.append(box("coupler", front - 0.02, front + 0.06, -wide - 0.075, -wide - 0.035, y - 0.022, y + 0.022, p.under, bevel=0.008))
+    elif kind == "tomlinson":
+        # A pale head, its face square with rounded corners: on one side a round disc with a notch across it, on the
+        # other a deep opening, nearly square, that another's disc goes into, an air port between them low down, and
+        # a ribbed plate along its top (FOTF, classes/FOTF/refs, South Hayward 2024).
+        front, wide, high = x - 0.385, 0.21, 0.165
+        square = lambda z0, y0, z1, y1: [(z0, y0), (z1, y0), (z1, y1), (z0, y1)]
+        head = plate("coupler", square(-wide, y - high, wide, y + high), front, x - 0.14, metal, radius=0.045, bevel=0.012, axis="x")
+        funnel = plate("hole", square(-0.195, y - 0.1, -0.005, y + 0.11), front - 0.01, front + 0.16, metal, radius=0.04, bevel=0, axis="x")
+        parts.append(fit(head, funnel))
+        bpy.data.objects.remove(funnel, do_unlink=True)
+        parts.append(plate("coupler", square(-0.185, y - 0.09, -0.015, y + 0.1), front + 0.15, front + 0.17, p.black, radius=0.035, bevel=0, axis="x"))
+        parts.append(pin("coupler", (front + 0.01, 0.1, y + 0.005), (front - 0.012, 0.1, y + 0.005), 0.088, metal))
+        parts.append(box("coupler", front - 0.016, front - 0.008, 0.1, 0.19, y - 0.012, y + 0.012, p.under, bevel=0.003))
+        parts.append(pin("coupler", (front + 0.004, 0.0, y - high + 0.04), (front - 0.006, 0.0, y - high + 0.04), 0.022, p.black))
+        for k in range(6):
+            z = -wide + 0.03 + k * (2 * wide - 0.06) / 5
+            parts.append(box("coupler", front + 0.01, x - 0.2, z - 0.025, z + 0.025, y + high, y + high + 0.018, metal, bevel=0.004))
+        for side in (-1, 1):
+            parts.append(box("coupler", front + 0.02, front + 0.1, side * wide - 0.012, side * wide + 0.012, y - 0.08, y + 0.08, metal, bevel=0.004))
     elif kind == "gf":
         # A wide carrier, a box with a yellow label at each end of it, and between them the head: a cone beside the hole that another's goes into.
         parts.append(box("coupler", x - 0.35, x - 0.12, -0.42, 0.42, y - 0.12, y + 0.12, p.under, bevel=0.02))
@@ -409,7 +428,13 @@ def typed(p, kind, x, y, back):
         parts.append(pin("coupler", (x - 0.375, h * 0.55, y - h), (x - 0.375, h * 0.55, y + h), 0.055, p.under))
         parts.append(box("coupler", x - 0.42, x - 0.32, -h, -h * 0.4, y - h * 0.6, y + h * 0.6, p.under, bevel=0.02))
         parts.append(box("coupler", x - 0.3, x - 0.06, -0.17, 0.17, y - h - 0.17, y - h * 0.8, metal, bevel=0.04))
-    if electrical:
+    if electrical and kind == "tomlinson":
+        # The electrical head below, an orange box with a danger sign each side of its face.
+        parts.append(box("coupler", x - 0.37, x - 0.12, -0.2, 0.2, y - h - 0.2, y - h - 0.01, p.named("paint:#D9702A"), bevel=0.015))
+        for side in (-1, 1):
+            parts.append(box("coupler", x - 0.373, x - 0.369, side * 0.12 - 0.04, side * 0.12 + 0.04, y - h - 0.15, y - h - 0.06, p.named("paint:#E8C62E"), bevel=0))
+            parts.append(box("coupler", x - 0.375, x - 0.371, side * 0.12 - 0.012, side * 0.12 + 0.012, y - h - 0.135, y - h - 0.075, p.black, bevel=0))
+    elif electrical:
         # The electrical head on its slide below.
         parts.append(box("coupler", x - 0.36, x - 0.1, -h * 0.9, h * 0.9, y - h - 0.17, y - h - 0.03, p.black, bevel=0.02))
         parts.append(box("coupler", x - 0.372, x - 0.35, -h * 0.84, h * 0.84, y - h - 0.16, y - h - 0.04, p.metal, bevel=0.008))

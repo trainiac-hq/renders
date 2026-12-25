@@ -23,7 +23,8 @@
       "corner": true
     },
     "gear": {
-      "coupler": "dellner",
+      "coupler": "tomlinson",
+      "couplerColour": "#CDD0D0",
       "shoes": true,
       "unguarded": true
     },
@@ -2115,7 +2116,7 @@
           "mirror": true,
           "units": [
             {
-              "kind": "head",
+              "kind": "marker",
               "m": 1.3,
               "y": 1.6,
               "r": 0.075
@@ -2131,8 +2132,8 @@
         {
           "housing": {
             "circle": [
-              1.17,
-              0.745,
+              1.22,
+              0.7,
               0.065
             ]
           },
@@ -2140,8 +2141,8 @@
           "units": [
             {
               "kind": "tail",
-              "m": 1.17,
-              "y": 0.745,
+              "m": 1.22,
+              "y": 0.7,
               "r": 0.055
             }
           ]
@@ -2150,10 +2151,10 @@
       "pockets": [
         {
           "box": [
-            0.98,
-            0.64,
-            1.32,
-            0.85,
+            1.04,
+            0.6,
+            1.35,
+            0.8,
             0.06
           ],
           "mirror": true,
@@ -2162,8 +2163,9 @@
         }
       ],
       "lampRim": "black",
-      "lampStyle": "recessed",
-      "lampBack": "#C4C8CB",
+      "lampStyle": "glazed",
+      "glazedTail": "red",
+      "lampBack": "#BFC3C6",
       "tailLens": "led",
       "wipers": [
         {
@@ -2582,6 +2584,42 @@
           1.72
         ],
         "height": 0.2
+      },
+      {
+        "logo": "BA",
+        "on": "front",
+        "at": [
+          0.505,
+          1.39
+        ],
+        "height": 0.22
+      },
+      {
+        "logo": "BA-tile",
+        "car": "cab",
+        "at": [
+          20.84,
+          2.46
+        ],
+        "height": 0.34
+      },
+      {
+        "logo": "BA-tile",
+        "car": "next",
+        "at": [
+          0.5,
+          2.46
+        ],
+        "height": 0.34
+      },
+      {
+        "logo": "BA-tile",
+        "car": "next",
+        "at": [
+          20.84,
+          2.46
+        ],
+        "height": 0.34
       }
     ],
     "numbers": [
@@ -2621,7 +2659,8 @@
     "doors, windows": "pS, its perspective solved along the car with the middle door at its middle: the two other doors agree to 0.2 m",
     "front": "pF, scaled by the body's width, good to 5 cm across and 10 cm up",
     "assumed": "the width (10.5 ft, the older cars'), the height (3.26 m), the wheels and trucks, what hangs under the floor",
-    "left off": "BART's logo on the front, the sides and the ends, and what the signs say: those places are plain"
+    "logos": "BART's logo drawn from pF close up: on the cab door 0.39 m wide, its middle 1.39 m up; on the ends' tiles 0.51 m wide, 2.46 m up (pE)",
+    "left off": "what the signs say: those places are plain"
   },
   "views": {
     "look": {

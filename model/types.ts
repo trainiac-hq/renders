@@ -215,7 +215,7 @@ export type Face = {
    * a honeycomb LED cluster with its emitters, a chrome headlamp reflector.
    */
   lampStyle?: 'recessed' | 'flush' | 'glazed';
-  /** A recessed housing's back painted this colour (the panel's yellow behind a clear cover); by default bare metal. */
+  /** A recessed or glazed housing's back painted this colour (the panel's yellow behind a clear cover, a pale grey behind a glazed one); by default bare metal, or dark when glazed. */
   lampBack?: string;
   /** With the glazed style: the tail lamp's LEDs behind a red lens of its own (unlit it reads red), rather than a pale LED board. */
   glazedTail?: 'red';

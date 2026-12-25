@@ -73,6 +73,11 @@ export const COUPLERS = {
    * the other.
    */
   wedgelock: { face: 0.56, electrical: false },
+  /**
+   * BART's on its Fleet of the Future: a pale square head, a round disc on one side and the opening another's goes
+   * into on the other, and an orange electrical head below.
+   */
+  tomlinson: { face: 0.33, electrical: true },
   /** None: a class draws its own as fittings (`Car.parts`). */
   none: { face: 0, electrical: false },
 } as const;
