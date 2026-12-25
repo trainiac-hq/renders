@@ -1020,12 +1020,6 @@
       0.06,
       0
      ]
-    },
-    {
-     "half": 0.29,
-     "lo": 1.355,
-     "hi": 1.615,
-     "r": 0.04
     }
    ],
    "screen": {
@@ -1626,7 +1620,7 @@
   "next.windows": "dia 755-803 ... 1309-1357 px",
   "next.bogies": "dia wheel centres 784.5/856.5, 1255.5/1327.5 px",
   "nose": "the 345's profile and plan: the 710 diagram's nose matches the 345's within a pixel",
-  "face.grille": "review vs 710375/710270: a black grille panel between the pods (+-0.31 m, 1.40-1.75 m: zoom px 1013-1137, 640-707 at 204 px/m) carrying the white roundel; the pods rounder and taller, 0.52-0.84 m out, 1.43-1.86 m, corner radius 0.15, two round lamps stacked",
+  "face.grille": "review vs 710375/710270: a grille panel between the pods, painted orange as the face round it (710375 at Kensal Green, 710268: no black panel; corrected 25 Dec 2026) (+-0.31 m, 1.40-1.75 m: zoom px 1013-1137, 640-707 at 204 px/m) carrying the white roundel; the pods rounder and taller, 0.52-0.84 m out, 1.43-1.86 m, corner radius 0.15, two round lamps stacked",
   "face": "710375 head-on (Kensal Green, 2026), scaled across by the body's width at the pods (566 px for 2.77 m: 204 px/m), the centre on the roundel, and up from the blue bumper's top (1.30 m, dia front) at the same scale: pods 0.55-0.85 m out, 1.41-1.90 m (tail above, headlamp below); grille +-0.28 m, 1.43-1.71; wiper housing +-0.30, 1.74-2.00; the black mask round the screen from the dark roof cap down to the orange lower face at 2.0 m, the screen +-0.82 m at its foot (2.15 m) to +-0.90 at 3.45; the blue bumper below 1.30 m with the coupler's recess +-0.76 m, the orange line over the screen as on the 345",
   "livery": "LO standard colours (#EE7623 orange, #1035A8 blue); bands from dia col 150: black window band 1.88-3.25 m, white 1.37-1.88, orange line 1.28-1.34, blue 1.13-1.28; the nose's orange edge from dia (1.29 m at 3.26 m to 0.23 m at 1.6 m)",
   "livery.branding": "LO (the Overground roundel) white on the black grille, centred, 0.13 m tall (710375: 26 px at 204 px/m), its centre 1.575 m; bodyside LO roundels (710268 near side-on): one per car on the white band under the windows, between the two double doors a little behind the midpoint (0.44 of the way from door 1's rear to door 2's front on the photo), 0.22 m tall (about half the white band's 0.51 m), centred 1.62 m",
