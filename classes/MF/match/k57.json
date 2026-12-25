@@ -1,0 +1,96 @@
+{
+ "ref": "k57",
+ "side": "far",
+ "points": {
+  "door0-front-top": [
+   1820,
+   971
+  ],
+  "door0-front-bottom": [
+   1820,
+   1223
+  ],
+  "door0-rear-top": [
+   1739,
+   981
+  ],
+  "door0-rear-bottom": [
+   1739,
+   1219
+  ],
+  "win0-front-top": [
+   1653,
+   1019
+  ],
+  "win0-front-bottom": [
+   1653,
+   1119
+  ],
+  "win0-rear-top": [
+   1533,
+   1024
+  ],
+  "win0-rear-bottom": [
+   1533,
+   1119
+  ],
+  "win1-front-top": [
+   1488,
+   1028
+  ],
+  "win1-rear-bottom": [
+   1397,
+   1116
+  ],
+  "logo": [
+   2047,
+   1134
+  ],
+  "number": [
+   2062,
+   1173
+  ]
+ },
+ "focalPx": 1806,
+ "holdout": [
+  "win1-front-top",
+  "door0-rear-bottom",
+  "logo"
+ ],
+ "model": {
+  "win0-front-top": [
+   3.04,
+   3.03
+  ],
+  "win0-front-bottom": [
+   3.04,
+   2.14
+  ],
+  "win0-rear-top": [
+   4.62,
+   3.03
+  ],
+  "win0-rear-bottom": [
+   4.62,
+   2.14
+  ],
+  "win1-front-top": [
+   5.19,
+   3.03
+  ],
+  "win1-rear-bottom": [
+   6.68,
+   2.14
+  ]
+ },
+ "modelFace": {
+  "logo": [
+   0.0,
+   1.915
+  ],
+  "number": [
+   -0.165,
+   1.615
+  ]
+ }
+}
