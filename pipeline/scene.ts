@@ -124,7 +124,7 @@ export type Features = {
   /** Sides carried lower between the bogies (Car.sills), along the train. */
   sills: { x0: number; x1: number; foot: number; color: string }[];
   /** Gaps between the sides' panels (Car.slots), along the train. */
-  slots: { car: number; x: number; y0: number; y1: number }[];
+  slots?: { car: number; x: number; y0: number; y1: number }[];
   /** What's cut away of the cars (Car.cutaways), along the train. */
   cutaways: { car: number; outline: [number, number][]; radius: number; within: number | null; along: [number, number] | null; color: string }[];
   doors: DoorPlace[];
@@ -356,7 +356,7 @@ export function features(art: ClassArt, form: Form, livery: Livery): Features {
     blisters: cars.flatMap(([car, x0]) => (car.blisters ?? []).map((b) => ({ ...b, x: x0 + b.x, color: `paint:${colourOf(livery, b.color)}` }))),
     handrails: cars.flatMap(([car, x0]) => (car.handrails ?? []).map((r) => ({ ...r, x: x0 + r.x, color: `paint:${colourOf(livery, r.color)}` }))),
     sills: cars.flatMap(([car, x0]) => (car.sills ?? []).map((l) => ({ x0: x0 + l.from, x1: x0 + l.to, foot: l.foot, color: `paint:${colourOf(livery, l.color)}` }))),
-    slots: cars.flatMap(([car, x0], i) => (car.slots ?? []).map(([x, y0, y1]) => ({ car: i, x: x0 + x, y0, y1 }))),
+    ...(cars.some(([car]) => car.slots) ? { slots: cars.flatMap(([car, x0], i) => (car.slots ?? []).map(([x, y0, y1]) => ({ car: i, x: x0 + x, y0, y1 }))) } : {}),
     cutaways: cars.flatMap(([car, x0], i) =>
       (car.cutaways ?? []).map((c) => ({
         car: i,
