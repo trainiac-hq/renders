@@ -319,6 +319,8 @@ type CityModel = typeof spec700.model & {
     ledPattern?: 'rings';
     /** The pods' back seen through their smoked glass (Face.lampBack). */
     lampBack?: string;
+    /** Pockets in the face, right half as [m, y] round each (the left the same mirrored), `depth` deep: where a wiper's motor sits under the screen (717023). */
+    pockets?: { outline: number[][]; depth: number; color?: string; /** The outline is the whole pocket, across the centre line, and isn't mirrored: a step in the door. */ whole?: boolean }[];
     /** Screw heads on the face, right half as [m, y], the left the same mirrored. */
     screws?: { at: number[]; r?: number }[];
     /** The centre panel's outline, right half, from its foot on the centre line round to its top. */
@@ -516,6 +518,14 @@ export function desiroCity(spec: { model: unknown }, family: ClassArt['family'] 
     ...(f.cabLining ? { cabLining: f.cabLining } : {}),
     ...(f.tailLens ? { tailLens: f.tailLens } : {}),
     ...(f.ledPattern ? { ledPattern: f.ledPattern } : {}),
+    ...(f.pockets
+      ? {
+          pockets: f.pockets.flatMap((k) => {
+            const pts = k.outline.map(([x, y]) => [x, y] as Pt);
+            return (k.whole ? [pts] : [pts, mirror(pts)]).map((o) => ({ outline: u(o), depth: k.depth, ...(k.color ? { color: k.color } : {}) }));
+          }),
+        }
+      : {}),
     ...(f.lampBack ? { lampBack: f.lampBack } : {}),
     ...(f.screws ? { screws: f.screws.flatMap((sc) => [1, -1].map((side) => ({ at: at(side * sc.at[0], sc.at[1]), ...(sc.r ? { r: sc.r } : {}) }))) } : {}),
     ...(f.handles ? { handles: f.handles.map((h) => ({ from: at(h.from[0], h.from[1]), to: at(h.to[0], h.to[1]), ...(h.out ? { out: h.out } : {}) })) } : {}),
