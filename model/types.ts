@@ -227,6 +227,8 @@ export type Face = {
   lampColour?: string;
   /** The windscreen's glass where it isn't the side windows'. */
   screenColour?: string;
+  /** The cab's lining seen through the windscreen, where it's darker than the usual pale grey (a Desiro's charcoal). */
+  cabLining?: string;
   /** The tail lamp unlit: a red lens (the default), a clear diffuser over LEDs, or a cluster of red LEDs ('led'). */
   tailLens?: 'red' | 'clear' | 'led';
   /** Head lamps lit low, with no glow round them, where photos show them dim. */

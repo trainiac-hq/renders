@@ -629,6 +629,7 @@
     ]
    },
    "lampStyle": "glazed",
+   "cabLining": "#3A3D40",
    "lampRim": "black",
    "shapes": [
     {
@@ -737,7 +738,7 @@
    "coupler": "#2E2F31",
    "doors": "#EDEFED",
    "under": "#3A3C3F",
-   "face": "#3B3F44",
+   "face": "#A3A8AC",
    "panel": "#15181D",
    "glass": "#151A22",
    "surround": "#121417",
@@ -805,7 +806,7 @@
        1
       ]
      ],
-     "color": "#2A2F37",
+     "color": "#6F747A",
      "radius": 0.01
     },
     {
@@ -883,7 +884,7 @@
        1
       ]
      ],
-     "color": "#2A2F37",
+     "color": "#6F747A",
      "radius": 0.01
     },
     {

@@ -152,6 +152,7 @@ export type Features = {
     lampGlow: number;
     lampColour?: string;
     screenColour?: string;
+    cabLining?: string;
     lampDim: boolean;
     tailLit: boolean;
     screenRoughness: number | null;
@@ -388,6 +389,7 @@ export function features(art: ClassArt, form: Form, livery: Livery): Features {
       lampGlow: (face ?? form.front)?.lampGlow ?? 1,
       lampColour: (face ?? form.front)?.lampColour,
       screenColour: (face ?? form.front)?.screenColour,
+      cabLining: (face ?? form.front)?.cabLining,
       lampDim: (face ?? form.front)?.lampDim ?? false,
       tailLit: (face ?? form.front)?.tailLit ?? false,
       screenRoughness: (face ?? form.front)?.screenRoughness ?? null,
