@@ -1515,28 +1515,46 @@
    "wipers": [
     {
      "pivot": [
-      -0.06,
-      1.87
+      -0.01,
+      1.85
      ],
      "tip": [
-      0.573,
-      2.66
+      0.63,
+      2.71
      ],
      "blade": [
       [
-       0.47,
+       0.49,
        2.18
       ],
       [
-       0.66,
-       3.05
+       0.76,
+       3.09
       ]
      ],
      "elbow": [
-      0.56,
-      2.25
+      0.58,
+      2.33
      ],
      "pantograph": true
+    }
+   ],
+   "pockets": [
+    {
+     "half": 0.26,
+     "lo": 1.73,
+     "hi": 1.98,
+     "r": 0.025,
+     "depth": 0.035
+    }
+   ],
+   "blocks": [
+    {
+     "half": 0.218,
+     "lo": 1.81,
+     "hi": 1.94,
+     "r": 0.015,
+     "depth": 0.024
     }
    ]
   },
@@ -1714,7 +1732,7 @@
   "face.lineBoxes": "f-grille-041: stepped wiper housing under the screen",
   "face.lines": "f-cheek-042/049 (reader 2): crease from the pod panel's top edge outward, a rounded corner, then down to the white strip; its ends put on what it runs between (night 24 Dec 2026, p042 close up): it starts at the black mask's edge, by the pod panel's top, and runs down onto the top of the black bumper, where it had stopped 10 cm short and 5 cm inside the mask",
   "face.shapes": "f-screen-041: orange line along the top of the screen frame, highest at the centre, dropping ~0.2 m to the sides where it carries on as the cantrail line",
-  "face.wipers": "p041 (345041, nearly square on) and p042 (345042, close): a pantograph arm, two rods from the pivot out and up to an elbow just over the screen's foot, then up to the blade's carrier about halfway up the blade; the blade beside it from just under the elbow to near the top of the glass. Measured on p041 at ~277 px a metre across and ~224 up, on the old pivot and tip; sure to 3 cm",
+  "face.wipers": "Measured again on 345041 square on, on the glass's own edges (212 px a metre across at its foot, centred 35 px left of the lamps' middle as the glass is further back; 216 px a metre up): the pivot in the middle of the housing at y 1.85; two rods out and up to an elbow at m 0.58, y 2.33, then up to the blade's carrier at m 0.63, y 2.71; the blade from m 0.49, y 2.18 to m 0.76, y 3.09, leaning out at the top. 345042, at a steep angle from the side, makes the rods look nearly upright: they aren't. Sure to 3 cm",
   "livery": "samples.json: white-042 neutral; blue-042 #6875A0, purple-042 #734CBD balanced; orange-019; roof-019 #E4E8F2; mask = roofcap-019 #1A2138 (front colour, no neutral in the same light); black-042",
   "livery.doors": "s-door1-042 (reader 2): leaves white all the way down; yellow and black hazard strip at the leaves' meeting edges, ~0.09 m wide in all; the old purple doors were wrong",
   "livery.purple": "dia d-cab purple front 1.39 m at 1.17 m to 1.82 m at 1.88 m; s-purple-042 (reader 2): front edge a concave curve sweeping down and forward, top ~0.085 m below the blue's top; on the cab door's lower part; blue starts at the cab door's rear edge",
@@ -1723,7 +1741,8 @@
   "livery.branding": "XR (the Elizabeth line roundel) white on the grille, centred (345041: 25 px tall at 230 px/m, centre at the grille's middle, 1.56 m); XR-345-number: '345 042' in white on the black side skirt behind the bumper's wrap (345042, Elizabeth-Line-Class-345-EMU): figures about 0.08 m tall at 1.035 m, starting about 2.75 m back",
   "livery (2026-11-29)": "345049 (low three-quarter) and 345041 (Seven Kings, October 2025): the unit number white on the black skirt ahead of the cab door; the orange line goes on over the dark dome; hazard zigzags black on yellow at the doors' joint; cab side window a quarter circle whose foot slopes down to the rear; roof hatches all but flush.",
   "cab.hung": "Westbourne-Park-MTR-345065-and-345038-in-the-turnback-sidings.JPG. Sure to 0.08 m along, 0.03 m up (one photograph, 30 degrees off square; what hangs in deeper may be 0.1 further back)",
-  "face.shapes (2026-12-25)": "The orange line along the top of the screen frame was drawn but the black mask covered it, so only its ends showed (night3/close0/345-XR-close.png against 345041 and 345049, both with the line over the dark dome): it is now marked to lie over the mask."
+  "face.shapes (2026-12-25)": "The orange line along the top of the screen frame was drawn but the black mask covered it, so only its ends showed (night3/close0/345-XR-close.png against 345041 and 345049, both with the line over the dark dome): it is now marked to lie over the mask.",
+  "face.pockets": "The wiper's tray under the screen, a black box let into the face: m -0.26 to 0.26, y 1.73 to 1.98; in it the motor's black housing, m ±0.218, y 1.81 to 1.94, that the pivot comes out of (345041 square on, 223 px a metre at the lamps, 216 up between the glass's foot and top). Sure to 2 cm"
  },
  "views": {
   "match-p042": {

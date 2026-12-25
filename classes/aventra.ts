@@ -66,6 +66,10 @@ type FaceSpec = {
   gangwayFrame?: { box: Box; depth: number; seams?: number[]; color?: string };
   /** Openings cut back into the face (the coupler's recess), with their depth. */
   recesses?: (Box & { depth: number })[];
+  /** Trays let into the face, `depth` deep (the wiper's, under the screen). */
+  pockets?: (Box & { depth: number })[];
+  /** Black housings standing `depth` out of the face, or of the bottom of a tray they're in. */
+  blocks?: (Box & { depth: number })[];
 };
 
 export type AventraSpec = {
@@ -140,6 +144,8 @@ export function aventraFace(f: FaceSpec): Face {
   };
   if (f.gangwayDoor) face.gangway = u(boxPts(f.gangwayDoor));
   if (f.recesses) face.recesses = f.recesses.map((r) => ({ outline: u(boxPts(r)), depth: r.depth }));
+  if (f.pockets) face.pockets = f.pockets.map((r) => ({ outline: u(boxPts(r)), depth: r.depth }));
+  if (f.blocks) face.blocks = f.blocks.map((r) => ({ outline: u(boxPts(r)), depth: r.depth }));
   if (f.gangwayFrame) {
     const g = f.gangwayFrame;
     face.gangwayFrame = { outline: u(boxPts(g.box)), depth: g.depth, ...(g.seams ? { seams: g.seams } : {}), ...(g.color ? { color: g.color } : {}) };
