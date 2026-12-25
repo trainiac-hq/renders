@@ -1,6 +1,7 @@
 import type { Band, Car, ClassArt, Door, Face, Family, Form, Livery, Nose, Pt, Swoosh } from '../model/types';
 import { corners, peanut, rounded, rrect } from '../model/shapes';
 import { besides, carOf, faceU, fracOf, mirror, type CarSpec } from '../model/spec';
+import { inside } from '../pipeline/outline';
 import { noseHalfWidth } from '../pipeline/shell';
 
 // The Turbostar and Sprinter families are built from their measured specs
@@ -36,7 +37,7 @@ export type FaceSpec = {
     head?: LampSpec;
     tail?: LampSpec;
     /** Every lamp in the near cluster, where there are more than a head and a tail. */
-    units?: (LampSpec & { kind: 'head' | 'tail' })[];
+    units?: (LampSpec & { kind: 'head' | 'tail' | 'marker' })[];
     order?: string;
     /** The black ring round each lamp, when the cluster is drawn round its lamps. */
     rim?: number;
@@ -50,7 +51,7 @@ export type FaceSpec = {
   /** Openings cut back into the face (the one the coupler stands in). */
   recesses?: (FaceItem & { depth: number })[];
   shapes?: FaceItem[];
-  number?: { text: string; m: number; y: number; height: number; color?: string; both?: boolean };
+  number?: { text: string; m: number; y: number; height: number; color?: string; both?: boolean; weight?: 'regular' | 'light' | 'bold' };
   wipers?: { pivot: readonly [number, number]; tip: readonly [number, number]; mirror?: boolean }[];
   /** Grab handles across the face, [m, y] at each end, and the other side's the same mirrored with `mirror`. */
   handles?: { from: readonly [number, number]; to: readonly [number, number]; mirror?: boolean; out?: number }[];
@@ -170,14 +171,20 @@ function faceOf(f: FaceSpec, livery?: LiverySpec): Face {
           return peanut(a, b, 0.03);
         });
   const centre = (p: Pt[]) => p.reduce((t, q) => t + q[0], 0) / p.length;
+  // Each housing holds the lamps inside it, where the housings are drawn and some are; else all of its side's.
   const lampUnits = units.length
     ? housings.map((h) => {
         const s = Math.sign(centre(h)) || 1;
-        return units.map((l) => ({ kind: l.kind, at: u([[s * l.m, l.y]])[0] as [number, number], r: l.r }));
+        const all = units.map((l) => ({ ...l, m: s * l.m }));
+        const own = all.filter((l) => inside(h as [number, number][], [l.m, l.y]));
+        return (own.length ? own : all).map((l) => ({ kind: l.kind, at: u([[l.m, l.y]])[0] as [number, number], r: l.r }));
       })
     : undefined;
   const closed = (p: Pt[]) => [...p, p[0]];
-  const number = f.number ? { ...f.number, ...livery?.number } : undefined;
+  // A livery may carry the whole number where the face has none of its own (the 333's).
+  const own = livery?.number;
+  const whole = own?.text !== undefined && own.m !== undefined && own.y !== undefined && own.height !== undefined ? { ...own, text: own.text, m: own.m, y: own.y, height: own.height } : undefined;
+  const number = f.number ? { ...f.number, ...own } : whole;
   const wipers = (f.wipers ?? []).flatMap((w) => {
     const one = (s: number) => ({ pivot: u([[s * w.pivot[0], w.pivot[1]]])[0] as [number, number], tip: u([[s * w.tip[0], w.tip[1]]])[0] as [number, number] });
     return w.mirror ? [one(1), one(-1)] : [one(1)];
@@ -207,7 +214,7 @@ function faceOf(f: FaceSpec, livery?: LiverySpec): Face {
     ...(shapes.length ? { shapes } : {}),
     ...(wipers.length ? { wipers } : {}),
     ...(handles.length ? { handles } : {}),
-    ...(number ? { number: { text: number.text, at: u([[number.m, number.y]])[0] as [number, number], height: number.height, color: number.color, both: number.both } } : {}),
+    ...(number ? { number: { text: number.text, at: u([[number.m, number.y]])[0] as [number, number], height: number.height, color: number.color, both: number.both, ...(number.weight ? { weight: number.weight } : {}) } } : {}),
     ...(f.lampRim ? { lampRim: f.lampRim } : {}),
     ...(f.lampStyle ? { lampStyle: f.lampStyle } : {}),
     ...(f.tailLens ? { tailLens: f.tailLens } : {}),

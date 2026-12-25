@@ -59,7 +59,7 @@ type GangwayModel = {
       recess?: { half: number; lo: number; hi: number; color: string; depth?: number };
     };
     topLine?: { lo: number; hi: number };
-    number: { text: string; m: number; y: number; height: number; weight?: 'regular' | 'light' };
+    number: { text: string; m: number; y: number; height: number; weight?: 'regular' | 'light' | 'bold' };
     wiper: { pivot: number[]; tip: number[] };
   };
   livery: { yellow: string; orange?: string; dome?: string };
@@ -173,6 +173,7 @@ export function desiroGangway(spec: { model: unknown }, family: ClassArt['family
     ],
     number: { text: f.number.text, at: at(f.number.m, f.number.y), height: f.number.height, both: true, ...(f.number.weight ? { weight: f.number.weight } : {}) },
     lampRim: 'black',
+    ...(f.roofLamp ? { roofLamps: [{ at: at(f.roofLamp.m, f.roofLamp.y), r: f.roofLamp.r }] } : {}),
   };
   return {
     family,
@@ -268,7 +269,7 @@ type CityModel = typeof spec700.model & {
     /** The dark opening the coupler stands in, and how far back it goes from the panel over it. */
     lower: { depth?: number };
     door?: { half: number; lo: number; hi: number; window?: number[] };
-    number: { color?: string; weight?: 'regular' | 'light' };
+    number: { color?: string; weight?: 'regular' | 'light' | 'bold' };
     /** One on each side of a door, instead of `wiper`. */
     wipers?: { pivot: number[]; tip: number[]; blade?: number[][] }[];
     /** The lamp pod as measured, right half ([m, y], third element 1 = sharp): a slanted quadrilateral with a rounded outer end. */

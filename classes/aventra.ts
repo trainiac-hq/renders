@@ -53,18 +53,29 @@ type FaceSpec = {
   lampUnits?: { kind: 'head' | 'tail'; m: number; y: number; r: number }[];
   tailLens?: Face['tailLens'];
   grilles?: Box[];
+  /** The plain disc in the middle of each grille that the badge is on. */
+  grilleBoss?: number;
+  /** Panels standing proud of the face (`Face.raised`). */
+  raised?: (Box & { depth: number })[];
+  /** Screw heads, each on both sides. */
+  screws?: { m: number; y: number; r?: number }[];
   /** Panel seams and mouldings, right half, mirrored (open paths). */
   lines?: Pt[][];
   /** Seams across the centre line (closed boxes). */
   lineBoxes?: Box[];
   /** Painted areas: full outlines in metres, or a right half mirrored into one shape. */
   shapes?: { pts: Pt[]; color: string; half?: boolean; wraps?: boolean; over?: boolean }[];
-  wipers?: { pivot: [number, number]; tip: [number, number] }[];
+  /** Pivot to where the arm holds the blade; the blade's two ends, and the bend in the arm, where they're measured. */
+  wipers?: { pivot: [number, number]; tip: [number, number]; blade?: [[number, number], [number, number]]; elbow?: [number, number]; pantograph?: boolean }[];
   number?: { text: string; m: number; y: number; height: number; color?: string; both?: boolean };
   gangwayDoor?: Box;
   gangwayFrame?: { box: Box; depth: number; seams?: number[]; color?: string };
   /** Openings cut back into the face (the coupler's recess), with their depth. */
   recesses?: (Box & { depth: number })[];
+  /** Trays let into the face, `depth` deep (the wiper's, under the screen). */
+  pockets?: (Box & { depth: number })[];
+  /** Black housings standing `depth` out of the face, or of the bottom of a tray they're in. */
+  blocks?: (Box & { depth: number })[];
 };
 
 export type AventraSpec = {
@@ -74,7 +85,7 @@ export type AventraSpec = {
   windowRadius?: number;
   cab: CarSpec & { under?: number[][]; glazing?: Pt[][] };
   next: CarSpec & { under?: number[][] };
-  nose: { profile: Pt[] };
+  nose: { profile: Pt[]; couplerHeight?: number; coupler?: { x: number; y: number } };
   form: Form;
   face: FaceSpec;
 };
@@ -116,6 +127,9 @@ export function aventraFace(f: FaceSpec): Face {
     screens: [...(f.screen ? [u(boxPts(f.screen))] : []), ...(f.screens ?? []).flatMap((b) => both(boxPts(b)))],
     lights: [...f.pods.flatMap((b) => both(boxPts(b))), ...(f.podPaths ?? []).flatMap((p) => both(p))],
     grilles: (f.grilles ?? []).map((b) => u(boxPts(b))),
+    ...(f.grilleBoss ? { grilleBoss: f.grilleBoss } : {}),
+    ...(f.raised ? { raised: f.raised.map((r) => ({ outline: u(boxPts(r)), depth: r.depth })) } : {}),
+    ...(f.screws ? { screws: f.screws.flatMap((s) => [1, -1].map((side) => ({ at: pt(side * s.m, s.y), ...(s.r ? { r: s.r } : {}) }))) } : {}),
     lines: [
       ...(f.lines ?? []).flatMap((l) => [u(open(l)), u(open(l).map((p) => [-p[0], p[1]] as Pt))]),
       ...(f.lineBoxes ?? []).map((b) => {
@@ -124,7 +138,9 @@ export function aventraFace(f: FaceSpec): Face {
       }),
     ],
     shapes: (f.shapes ?? []).map((s) => ({ pts: u(s.half ? symmetric(s.pts) : s.pts), color: s.color, ...(s.wraps ? { wraps: true } : {}), ...(s.over ? { over: true } : {}) })),
-    ...(f.wipers ? { wipers: f.wipers.map((w) => ({ pivot: pt(...w.pivot), tip: pt(...w.tip) })) } : {}),
+    ...(f.wipers
+      ? { wipers: f.wipers.map((w) => ({ pivot: pt(...w.pivot), tip: pt(...w.tip), ...(w.blade ? { blade: [pt(...w.blade[0]), pt(...w.blade[1])] as const } : {}), ...(w.elbow ? { elbow: pt(...w.elbow) } : {}), ...(w.pantograph ? { pantograph: true } : {}) })) }
+      : {}),
     ...(f.number
       ? { number: { text: f.number.text, at: pt(f.number.m, f.number.y), height: f.number.height, ...(f.number.color ? { color: f.number.color } : {}), ...(f.number.both ? { both: true } : {}) } }
       : {}),
@@ -137,6 +153,8 @@ export function aventraFace(f: FaceSpec): Face {
   };
   if (f.gangwayDoor) face.gangway = u(boxPts(f.gangwayDoor));
   if (f.recesses) face.recesses = f.recesses.map((r) => ({ outline: u(boxPts(r)), depth: r.depth }));
+  if (f.pockets) face.pockets = f.pockets.map((r) => ({ outline: u(boxPts(r)), depth: r.depth }));
+  if (f.blocks) face.blocks = f.blocks.map((r) => ({ outline: u(boxPts(r)), depth: r.depth }));
   if (f.gangwayFrame) {
     const g = f.gangwayFrame;
     face.gangwayFrame = { outline: u(boxPts(g.box)), depth: g.depth, ...(g.seams ? { seams: g.seams } : {}), ...(g.color ? { color: g.color } : {}) };
@@ -151,6 +169,8 @@ export function aventra(m: AventraSpec, family: ClassArt['family'] = 'aventra'):
     family,
     nose: {
       profile: m.nose.profile,
+      ...(m.nose.couplerHeight !== undefined ? { couplerHeight: m.nose.couplerHeight } : {}),
+      ...(m.nose.coupler ? { coupler: m.nose.coupler } : {}),
       face: aventraFace(m.face),
       ...(m.cab.glazing ? { glazing: m.cab.glazing, glazingOnNose: true } : {}),
     },

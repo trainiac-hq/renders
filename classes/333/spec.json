@@ -1079,10 +1079,11 @@
    ],
    "number": {
     "text": "333014",
-    "m": -0.85,
+    "m": -1.0,
     "y": 1.12,
     "height": 0.11,
-    "color": "#1A1A1A"
+    "color": "#1A1A1A",
+    "weight": "bold"
    },
    "branding": [
     {
@@ -1139,7 +1140,9 @@
   "model.face": "333008 and 333014 near head-on: black from 1.72 m up to the orange line, two panes; yellow below with oval black lamp clusters, the round-cornered coupler opening between the bumper's jaws.",
   "liveries.NT": "333014 (December 2024) and 333016: navy to a curved edge past the first doors, black dome and screen mask to the cab door, first doors white and second navy, the three n roundels; the drawing for their places (its wordmark is the older one).",
   "cab.hung": "333014-Leeds-December-14th-2024.jpg. Sure to 0.1 m along, 0.03 m up (doors, rail)",
-  "cab.roof": "333014 at Leeds. Sure to 0.3 m along, 0.02 m up"
+  "cab.roof": "333014 at Leeds. Sure to 0.3 m along, 0.02 m up",
+  "liveries.NT.number.weight (2026-12-25)": "333008 and 333014 (refs): the figures are a heavy plain sans in black.",
+  "liveries.NT.number.m (2026-12-25)": "333008 (refs): the figures' middle sits under the right pod's outer half, 0.22 m outboard of its middle (m -1.0); rendered at -0.85 they sat under its inner half (night3/333-number-before-after.png)."
  },
  "views": {},
  "pairs": []

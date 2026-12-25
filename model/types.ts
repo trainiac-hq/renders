@@ -39,6 +39,8 @@ export type Nose = {
    * the nose's foot, and a long nose has none showing.
    */
   coupler?: { x: number; y: number };
+  /** Its head's centre's height, where it stands in a recess in the face and was measured: its face is then the face's. */
+  couplerHeight?: number;
   /** Lines drawn on the nose: a gangway door, panel joints. */
   lines?: Pt[][];
 };
@@ -143,6 +145,8 @@ export type Face = {
   // What only the rendered art shows:
   /** Perforated metal grilles: vents, horns. */
   grilles?: Pt[][];
+  /** A plain disc this wide (radius, metres) in the middle of each grille, with no holes, where a badge is put on it. */
+  grilleBoss?: number;
   /** Lines of livery colour this wide (metres) along a path, as round a windscreen's top. */
   /**
    * The path the livery's line at the cantrail takes over a long nose, u
@@ -160,15 +164,25 @@ export type Face = {
    * panel rather than hidden under them (a livery line across a black mask).
    */
   shapes?: { pts: Pt[]; color: string; radius?: number; wraps?: boolean; over?: boolean }[];
-  /** Wipers as parked, pivot to tip; by default one up each screen's outer edge. The blade, where it doesn't lie along the arm. */
-  wipers?: { pivot: readonly [number, number]; tip: readonly [number, number]; blade?: readonly [readonly [number, number], readonly [number, number]] }[];
+  /** Wipers as parked, pivot to tip; by default one up each screen's outer edge. The blade, where it doesn't lie along the arm; the arm's elbow, where it's bent on its way from the pivot to the tip; `pantograph` where it's two rods side by side. */
+  wipers?: { pivot: readonly [number, number]; tip: readonly [number, number]; blade?: readonly [readonly [number, number], readonly [number, number]]; elbow?: readonly [number, number]; pantograph?: boolean }[];
+  /**
+   * Marker lamps standing proud of the face or the dome over it, its middle at [u, y]: a round lens of radius r,
+   * or an oblong one `lens` wide and high, in a housing `rim` wider (0.03 if not said) or as wide and high as
+   * `housing`, standing `out` off the skin (0.045), black or of a livery colour.
+   */
+  /** Panels standing `depth` proud of the face, with holes where the pockets, grilles and screws inside them are: the black middle of an Aventra's front. */
+  raised?: { outline: Pt[]; depth: number }[];
+  /** Screw heads on the face, domed, `r` across (default 0.012). */
+  screws?: { at: readonly [number, number]; r?: number }[];
+  roofLamps?: { at: readonly [number, number]; r: number; lens?: readonly [number, number]; rim?: number; housing?: readonly [number, number]; out?: number; color?: string }[];
   /** Grab handles across the face, from end to end as [u, y], each on a post at its ends standing `out` metres off the face (0.06 if not said). */
   handles?: { from: readonly [number, number]; to: readonly [number, number]; out?: number }[];
   /**
    * A unit number: its text, the middle of it as [u, y], and its height;
    * white unless `color` says otherwise, and on both sides with `both`.
    */
-  number?: { text: string; at: readonly [number, number]; height: number; color?: string; both?: boolean; weight?: 'regular' | 'light' };
+  number?: { text: string; at: readonly [number, number]; height: number; color?: string; both?: boolean; weight?: 'regular' | 'light' | 'bold' };
   /**
    * The panel stands this proud of the body (metres), a moulding of its
    * own: the nose cone of a Hitachi, say.
