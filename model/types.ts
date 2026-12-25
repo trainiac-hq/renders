@@ -207,6 +207,8 @@ export type Face = {
   glazedTail?: 'red';
   /** How dirty a clear windscreen is, 1 as most are and 0 wiped clean. */
   glassDirt?: number;
+  /** The `grooves` are gaps between panels, not rubber seals. */
+  panelGaps?: boolean;
   /** What a clear windscreen shows beyond the cab's desk and seat: boxes [x0, x1, y0, y1, z0, z1] placed as a fitting's, z across from one side to the other. */
   cabin?: readonly { box: readonly [number, number, number, number, number, number]; color: string; bevel?: number }[];
   /** Each glazed lamp behind a frosted lens of its own, all alike when off. */
@@ -309,7 +311,7 @@ export type RoofItem =
  * sides unless `sides` says otherwise; `across` runs a box from one side to
  * the other. Its colour is a hex, one after `matte:` for paint that doesn't
  * shine (a roof's), `glow:<hex>:<strength>` for one that's lit, or a material: 'under', 'black', 'rubber', 'metal',
- * 'bright' (polished), 'steel' (stainless), 'glass', 'clear' (glass one sees
+ * 'bright' (polished), 'steel' (stainless), 'glass', 'pane' (a side window's), 'clear' (glass one sees
  * through), 'body'.
  */
 export type Part = { color: string; sides?: 'both' | 'near' | 'far' | 'across' } & (
