@@ -269,14 +269,36 @@ type CityModel = typeof spec700.model & {
     /** The dark opening the coupler stands in, and how far back it goes from the panel over it. */
     lower: { depth?: number };
     /** A gangway door in the middle, the screens either side of it `gap` beyond its edges (0.08 if not said). */
-    door?: { half: number; lo: number; hi: number; window?: number[]; gap?: number };
+    door?: {
+      half: number;
+      lo: number;
+      hi: number;
+      window?: number[];
+      gap?: number;
+      /** Its top dropping to y over the middle, `half` either side of the centre line, under a marker lamp in the dome: [half, y]. */
+      notch?: number[];
+    };
     number: { color?: string; weight?: 'regular' | 'light' | 'bold'; spacing?: number };
     /** One on each side of a door, instead of `wiper`. */
     wipers?: { pivot: number[]; tip: number[]; blade?: number[][]; elbow?: number[]; pantograph?: boolean }[];
     /** The marker lamp on the dome over the screen: its middle [m, y], a round lens of radius r or an oblong `lens` [w, h], in a `housing` [w, h] of a colour (hex). */
     /** The cab's lining's colour (Face.cabLining). */
     cabLining?: string;
-    roofLamp?: { m: number; y: number; r: number; lens?: number[]; housing?: number[]; color?: string; square?: boolean };
+    roofLamp?: {
+      m: number;
+      y: number;
+      r: number;
+      lens?: number[];
+      housing?: number[];
+      color?: string;
+      square?: boolean;
+      /**
+       * Set flush in the dome rather than standing proud of it (717023): a window `housing` wide and high, `foot` wide
+       * at its foot, with a dark frame, a frosted grey panel and the round frosted lens in it, painted on the skin.
+       */
+      flush?: boolean;
+      foot?: number;
+    };
     /**
      * The orange line over the screen as it curves down to the cab's sides: its middle, right half, [m, y] from the
      * centre line out, its width the `topLine`'s. The dark dome above it follows it down. A straight line if not said.
@@ -301,6 +323,28 @@ type CityModel = typeof spec700.model & {
 };
 
 /** A centred outline whose half-width runs from `half` at `hi` to `halfLo` at `lo` (a trapezoid, its corners as drawn). */
+/** A door's outline, its top dropping to `y` between -half and half on short slopes, in short steps so the seam drawn through them keeps its corners. */
+function notched(dHalf: number, lo: number, hi: number, half: number, y: number): Pt[] {
+  const slope = 0.04;
+  const corners: Pt[] = [
+    [-dHalf, lo],
+    [dHalf, lo],
+    [dHalf, hi],
+    [half + slope, hi],
+    [half, y],
+    [-half, y],
+    [-half - slope, hi],
+    [-dHalf, hi],
+  ];
+  const pts: Pt[] = [];
+  for (let i = 0; i < corners.length; i++) {
+    const [a, b] = [corners[i], corners[(i + 1) % corners.length]];
+    const n = Math.max(2, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 0.02));
+    for (let k = 0; k < n; k++) pts.push([a[0] + ((b[0] - a[0]) * k) / n, a[1] + ((b[1] - a[1]) * k) / n]);
+  }
+  return [...pts, pts[0]];
+}
+
 function tapered(pts: Pt[], half: number, halfLo: number | undefined, lo: number, hi: number): Pt[] {
   if (halfLo === undefined) return pts;
   return pts.map((p) => {
@@ -368,7 +412,7 @@ export function desiroCity(spec: { model: unknown }, family: ClassArt['family'] 
       ? {
           lines: [
             ...(f.seams ?? []).flatMap((l) => [u(l.map(([x, y]) => [x, y] as Pt)), u(l.map(([x, y]) => [-x, y] as Pt))]),
-            ...(d ? [u(rrect(-d.half, d.lo, d.half, d.hi, [0, 0, 0, 0]))] : []),
+            ...(d ? [u(d.notch ? notched(d.half, d.lo, d.hi, d.notch[0], d.notch[1]) : rrect(-d.half, d.lo, d.half, d.hi, [0, 0, 0, 0]))] : []),
             // The yellow centre panel's own outline, the pods in the surround either side of it.
             ...(f.panelSeam
               ? [(() => {
@@ -423,6 +467,22 @@ export function desiroCity(spec: { model: unknown }, family: ClassArt['family'] 
             ...(lv.dome ? [{ pts: u(rrect(-1.5, f.topLine.hi, 1.5, m.heights.roof + 0.1, [0, 0, 0, 0])), color: lv.dome }] : []),
             { pts: u(rrect(-1.5, f.topLine.lo, 1.5, f.topLine.hi, [0, 0, 0, 0])), color: lv.orange },
           ]),
+      ...(f.roofLamp?.flush
+        ? (() => {
+            const l = f.roofLamp;
+            const [w, h] = l.housing ?? [4 * l.r, 3 * l.r];
+            const foot = l.foot ?? w;
+            const [lo, hi] = [l.y - h / 2, l.y + h / 2];
+            const window = (inset: number, r: number) =>
+              u(tapered(rrect(l.m - w / 2 + inset, lo + inset, l.m + w / 2 - inset, hi - inset, [r, r, r, r]), w / 2 - inset, foot / 2 - inset, lo, hi));
+            const lens: Pt[] = Array.from({ length: 32 }, (_, i) => [l.m + l.r * Math.cos((i / 32) * Math.PI * 2), l.y + l.r * Math.sin((i / 32) * Math.PI * 2)] as Pt);
+            return [
+              { pts: window(0, 0.05), color: '#2B2D30', over: true },
+              { pts: window(0.022, 0.035), color: '#6F757B', over: true },
+              { pts: u(lens), color: '#C9CDD0', over: true },
+            ];
+          })()
+        : []),
     ],
     wipers: (f.wipers ?? [f.wiper]).map((w: NonNullable<CityModel['face']['wipers']>[number]) => ({
       pivot: at(w.pivot[0], w.pivot[1]),
@@ -431,7 +491,7 @@ export function desiroCity(spec: { model: unknown }, family: ClassArt['family'] 
       ...(w.elbow ? { elbow: at(w.elbow[0], w.elbow[1]) } : {}),
       ...(w.pantograph ? { pantograph: true } : {}),
     })),
-    ...(f.roofLamp
+    ...(f.roofLamp && !f.roofLamp.flush
       ? {
           roofLamps: [
             {
