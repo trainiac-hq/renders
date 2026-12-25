@@ -38,6 +38,13 @@ const disc = (fill: string): Made => ({
 const chilternC = ['#79D6E4', '#17BEDC', '#EEF0F2', '#17BEDC'];
 
 const MADE: Record<string, Made> = {
+  // DSB's hexagon with the white edge it has on the S-tog's red sides: the white one is the
+  // same outline 1.14 times as big, moved back so both share a centre.
+  'DSB-ringed': {
+    from: 'DSB',
+    view: '37.9 232.9 255.5 229.1',
+    pieces: [{ path: 0, fill: '#F4F4F2', scale: 1.14, at: [-23.19, -48.64] }, { path: 0, fill: '#C2122B' }, { path: 1, fill: '#F4F4F2' }],
+  },
   // The T in its ring, as the 231s and 756s carry it behind the cab door.
   'AW-T': { from: 'AW', view: '0 0 49 48', pieces: [{ path: 0, fill: 'red', rule: 'evenodd' }] },
   'CH-C': { from: 'CH', view: '0.8 4.1 24 31.6', pieces: recoloured(...chilternC) },
@@ -115,6 +122,15 @@ const MADE: Record<string, Made> = {
     pieces: [
       { outlines: [...run(0, 7), ...run(9, 19)], fill: '#F2F2F2', scale: 0.35, at: [0, 47.41] },
       { outlines: [20, 21], fill: '#E94B27', scale: 0.73, at: [-192.981, 0] },
+    ],
+  },
+  // The front's: the wordmark with the triangle as tall as it, raised by half of that, at its right (390141 and 390008, head on).
+  'VT-front': {
+    from: 'VT',
+    view: '0 0 192 86',
+    pieces: [
+      { outlines: [...run(0, 7), ...run(9, 19)], fill: '#F2F2F2', scale: 0.35, at: [0, -2.59] },
+      { outlines: [20, 21], fill: '#F2F2F2', scale: 0.333, at: [7.6, 5] },
     ],
   },
   'VT-text': {

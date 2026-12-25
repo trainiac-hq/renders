@@ -16,6 +16,8 @@ from common import DEBUG, SCENE, TRACK, Graph, new_material, output, principled,
 # How bright the sky all round, the light on the running gear, the floor's own sky, and what is mirrored are: a haze over the
 # horizon, the strip lamp along the near side, the pale wall behind and the lamp by the cab. And the lights themselves.
 AMBIENT = float(os.environ.get("TRAIN_AMBIENT", "0.34"))
+# Pictures to look at closely (render-all --scale): every view this many times its usual size.
+SCALE = int(os.environ.get("TRAIN_SCALE", "1"))
 GEAR_LIGHT = float(os.environ.get("TRAIN_GEAR_LIGHT", "1.8"))
 FLOOR_SKY = float(os.environ.get("TRAIN_FLOOR_SKY", "30000"))
 REFLECTION = float(os.environ.get("TRAIN_REFLECTION", "0.32"))
@@ -40,11 +42,20 @@ LIGHT = os.environ.get("TRAIN_LIGHT", "sky")
 SKY_LIGHT = float(os.environ.get("TRAIN_SKY_LIGHT", "1.0"))
 # "sun": a clear day, as the train cards' midday.py had it for the 345's photo: a blue sky and the sun, from SUN_AT
 # degrees round from the train's +X towards +Y and SUN_UP over the horizon, SUN times as bright as the sky's scale.
-SUN_AT = float(os.environ.get("TRAIN_SUN_AT", "215"))
-SUN_UP = float(os.environ.get("TRAIN_SUN_UP", "45"))
+SUN_AT = float(os.environ.get("TRAIN_SUN_AT", "200"))
+SUN_UP = float(os.environ.get("TRAIN_SUN_UP", "50"))
 SUN = float(os.environ.get("TRAIN_SUN", "4.4"))
 SKY_BLUE = float(os.environ.get("TRAIN_SKY_BLUE", "0.5"))
-CLEAR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "sky", "clear.hdr")
+# How many times brighter clouds are right by the sun than far from it, and over how many degrees that falls off.
+SILVER = float(os.environ.get("TRAIN_SILVER", "1"))
+SILVER_WIDTH = float(os.environ.get("TRAIN_SILVER_WIDTH", "45"))
+# How bright the sky's clouds are in sky/clear.hdr. A view can say there was a bank of cloud with the sun on it where the
+# windscreen nearest its camera mirrored, as 345042's pale windscreen shows: `bank`, [how wide in degrees, how many times
+# as bright as the sky's own clouds]. TRAIN_BANK=width,times gives every view one; TRAIN_BANK= none at all.
+CLOUD_WHITE = 1.74
+BANK = [float(v) for v in os.environ["TRAIN_BANK"].replace("/", ",").split(",")] if os.environ.get("TRAIN_BANK") else None
+BANK_AT = []
+CLEAR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "sky", os.environ.get("TRAIN_CLEAR", "clear.hdr"))
 # Which way round, in degrees, clear.hdr's brightest sky is before it's turned (its sun was there).
 CLEAR_SUN = -39.6
 OVERCAST = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "sky", os.environ.get("TRAIN_OVERCAST", "overcast.hdr"))
@@ -284,6 +295,40 @@ def photographed(g, path, level):
     return bg.outputs[0]
 
 
+def place_bank(cam, view):
+    """Puts the view's bank of cloud where the windscreen nearest the camera mirrors, seen from the camera: the line from
+    the camera to the middle of that glass, turned about the glass's own slope. Never lower than 10 degrees up."""
+    if not BANK_AT:
+        return
+    direction, width, strength = BANK_AT
+    wide, times = BANK if BANK is not None else (VIEW.get(view, {}).get("bank") or (25.0, 0.0))
+    if "TRAIN_BANK" in os.environ and not os.environ["TRAIN_BANK"]:
+        times = 0.0
+    width.default_value, strength.default_value = math.radians(wide), CLOUD_WHITE * times
+    car = bpy.data.objects[SCENE["cars"][0]["mesh"]]
+    me, to_world = car.data, car.matrix_world
+    glass = {i for i, m in enumerate(me.materials) if m and m.name.split(".")[0] == "glass"}
+    eye = cam.matrix_world.translation
+    ends = {}
+    for f in me.polygons:
+        if f.material_index in glass:
+            n = (to_world.to_3x3() @ f.normal).normalized()
+            if abs(n.x) > 0.3:
+                c = to_world @ f.center
+                end = ends.setdefault(n.x < 0, [Vector(), Vector(), 0.0])
+                end[0] += c * f.area
+                end[1] += n * f.area
+                end[2] += f.area
+    if not ends:
+        return
+    centre, normal, area = min(ends.values(), key=lambda e: (e[0] / e[2] - eye).length)
+    centre, normal = centre / area, normal.normalized()
+    look = (centre - eye).normalized()
+    out = look - 2 * look.dot(normal) * normal
+    out.z = max(out.z, math.sin(math.radians(10)))
+    direction.default_value = tuple(out.normalized())
+
+
 def world(by=1.0):
     """What lights and reflects from all round. For light, an overcast sky
     over pale ground, the same at every point of the compass, so shadows
@@ -331,7 +376,49 @@ def world(by=1.0):
         turn.inputs["Rotation"].default_value = (0, 0, math.radians(CLEAR_SUN - SUN_AT))
         g.link(g.node("ShaderNodeTexCoord").outputs["Generated"], turn.inputs["Vector"])
         g.link(turn.outputs[0], tex.inputs["Vector"])
-        g.link(background(tex.outputs["Color"], SKY_BLUE), g.node("ShaderNodeOutputWorld").inputs[0])
+        colour = tex.outputs["Color"]
+        rgb = g.node("ShaderNodeSeparateColor")
+        g.link(colour, rgb.inputs[0])
+        blue = g.math("DIVIDE", g.math("SUBTRACT", rgb.outputs[2], rgb.outputs[0]), g.math("MAXIMUM", rgb.outputs[2], 0.001))
+        cloud = g.math("SUBTRACT", 1.0, g.smoothstep(blue, 0.08, 0.3))
+        gain = 1.0
+        # Clouds near the sun are lit through and round their edges, so they're far brighter than those opposite it:
+        # SILVER times brighter towards the sun, falling off over SILVER_WIDTH degrees. And BANK, a bank of cloud with
+        # the sun on it somewhere else in the sky (across, up, how wide and how many times brighter). The blue isn't.
+        bank = None
+        for k, (at, up, wide, times) in enumerate([(SUN_AT, SUN_UP, SILVER_WIDTH, SILVER), (0.0, 90.0, 25.0, 0.0)]):
+            if k == 0 and times == 1:
+                continue
+            a, e = math.radians(at), math.radians(up)
+            towards = g.node("ShaderNodeVectorMath", operation="DOT_PRODUCT")
+            g.link(g.node("ShaderNodeTexCoord").outputs["Generated"], towards.inputs[0])
+            towards.inputs[1].default_value = (math.cos(e) * math.cos(a), math.cos(e) * math.sin(a), math.sin(e))
+            off = g.math("DIVIDE", g.math("ARCCOSINE", g.math("MAXIMUM", g.math("MINIMUM", towards.outputs["Value"], 1.0), -1.0)), math.radians(wide))
+            if k:
+                # Where it is, how wide and how bright depend on the view: place_bank sets them.
+                BANK_AT[:] = [towards.inputs[1], off.node.inputs[1]]
+            near = g.math("EXPONENT", g.math("MULTIPLY", g.math("MULTIPLY", off, off), -1.0))
+            if k == 0:
+                gain = g.math("ADD", gain, g.math("MULTIPLY", g.math("MULTIPLY", near, cloud), times - 1.0))
+            else:
+                # The bank is cloud wherever it is, broken up at its edges, as bright as the sky's own clouds times `times`.
+                lumps = g.node("ShaderNodeTexNoise")
+                lumps.inputs["Scale"].default_value = 6.0
+                lumps.inputs["Detail"].default_value = 6.0
+                g.link(g.node("ShaderNodeTexCoord").outputs["Generated"], lumps.inputs["Vector"])
+                bank = g.math("MULTIPLY", g.smoothstep(g.math("MULTIPLY", near, g.math("ADD", 0.6, lumps.outputs["Fac"])), 0.35, 0.8), CLOUD_WHITE * times)
+                BANK_AT.append(bank.node.inputs[1])
+        if gain != 1.0:
+            bright = g.node("ShaderNodeVectorMath", operation="SCALE")
+            g.link(colour, bright.inputs[0])
+            g.link(gain, bright.inputs["Scale"])
+            colour = bright.outputs[0]
+        if bank is not None:
+            add = g.node("ShaderNodeVectorMath", operation="ADD")
+            g.link(colour, add.inputs[0])
+            g.link(bank, add.inputs[1])
+            colour = add.outputs[0]
+        g.link(background(colour, SKY_BLUE), g.node("ShaderNodeOutputWorld").inputs[0])
         w.cycles.sampling_method = "MANUAL"
         w.cycles.sample_map_resolution = 1024
         return
@@ -518,7 +605,7 @@ def set_shadow_fade(width, height, margin=0):
     for edge, fade in SHADOW_FADE_PX.items():
         full = (width if edge in ("left", "right") else height) + 2 * margin
         m.node_tree.nodes[f"fade {edge} start"].outputs[0].default_value = margin / full
-        m.node_tree.nodes[f"fade {edge} end"].outputs[0].default_value = (margin + fade) / full
+        m.node_tree.nodes[f"fade {edge} end"].outputs[0].default_value = (margin + fade * SCALE) / full
 
 
 class overscan:
@@ -651,6 +738,8 @@ def finish(path, factor, margin, lamps=()):
         blocks = sharpened(blocks)
     if lamps:
         blocks = glow(blocks, lamps)
+    # A viewer that ignores alpha shows the colour under a clear pixel, so there is none.
+    blocks[blocks[..., 3] < 0.5 / 255, :3] = 0
     img = bpy.data.images.new("finished", w, h, alpha=True)
     img.pixels.foreach_set(np.ascontiguousarray(blocks[::-1], dtype=np.float32).ravel())
     img.filepath_raw = path
@@ -950,6 +1039,39 @@ def run_off(cam, data, pts, w, h):
     data.shift_y += (y - middle) / w
 
 
+def around(view):
+    """What stood round the train in a matched photo, as a view gives it (`around`: boxes [x0, x1, y0, y1, z0, z1] in a
+    colour): a platform, its canopy, the wall behind. The photo shows them, so they aren't drawn in the render, but they're
+    there for the train to mirror and be shaded by, in the same light as it. Returns them, to be taken away after."""
+    made = []
+    sun = bpy.data.objects.get("sun")
+    if sun is not None:
+        # Where the sun was when the photo was taken, [degrees round from +X towards +Y, degrees up], or SUN_AT and SUN_UP.
+        at, up = (math.radians(v) for v in VIEW.get(view, {}).get("sun") or (SUN_AT, SUN_UP))
+        sun.rotation_quaternion = (-Vector((math.cos(up) * math.cos(at), math.cos(up) * math.sin(at), math.sin(up)))).to_track_quat("-Z", "Y")
+    for k, part in enumerate(VIEW.get(view, {}).get("around") or []):
+        x0, x1, y0, y1, z0, z1 = part["box"]
+        m, g = new_material(f"around{k}")
+        output(g, principled(g, **{"Base Color": srgb(part["color"]), "Roughness": part.get("roughness", 0.85)}).outputs[0])
+        obj = box(f"around{k}", x0, x1, y0, y1, z0, z1, m, bevel=0.0)
+        # They cast no shadow: the floor, which keeps the train's shadow to lay over the photo, would keep theirs too.
+        obj.visible_camera = obj.visible_shadow = False
+        made.append(obj)
+    # So what lies in the shadow of something over it in the photo (a platform under its canopy, `shaded`) is kept out
+    # of the sun's light, as that would do; the sky still lights it.
+    shaded = [o for o, part in zip(made, VIEW.get(view, {}).get("around") or []) if part.get("shaded")]
+    if sun is not None and shaded:
+        out = bpy.data.collections.new(f"in shade {view}")
+        for o in shaded:
+            out.objects.link(o)
+        for entry in out.collection_objects:
+            entry.light_linking.link_state = "EXCLUDE"
+        sun.light_linking.receiver_collection = out
+    elif sun is not None:
+        sun.light_linking.receiver_collection = None
+    return made
+
+
 def camera(view):
     if view == "elevation":
         return elevation_camera()
@@ -957,7 +1079,7 @@ def camera(view):
     spec = VIEW[view]
     if "matrix" in spec:
         from mathutils import Matrix
-        w, h = SIZES[view]
+        w, h = (side * SCALE for side in SIZES[view])
         scene.render.resolution_x, scene.render.resolution_y = w, h
         scene.render.resolution_percentage = 100
         data = bpy.data.cameras.new(view)
@@ -970,7 +1092,7 @@ def camera(view):
         obj.matrix_world = Matrix(spec["matrix"])
         scene.camera = obj
         return obj
-    w, h = SIZES[view]
+    w, h = (side * SCALE for side in SIZES[view])
     scene.render.resolution_x, scene.render.resolution_y = w, h
     scene.render.resolution_percentage = 100
     data = bpy.data.cameras.new(view)

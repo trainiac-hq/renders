@@ -19,6 +19,8 @@ DARK_GLASS, FAR_WINDOW = (0.028, 0.032, 0.038, 1), (0.045, 0.050, 0.056, 1)
 FAR_SEAT, NEAR_SEAT = (0.024, 0.027, 0.033, 1), (0.019, 0.022, 0.028, 1)
 POLES = {"yellow": (0.070, 0.054, 0.024, 1), "steel": (0.060, 0.063, 0.066, 1)}
 WARM, SKY, GLINT = (0.030, 0.021, 0.011, 1), (0.064, 0.079, 0.097, 1), (0.012, 0.015, 0.019, 1)
+# What a window mirrors where a livery asks for it (Livery.mirror).
+MIRROR_SKY, MIRROR_GROUND = (0.22, 0.28, 0.36, 1), (0.028, 0.036, 0.026, 1)
 # How much of what's inside shows.
 INSIDE = float(os.environ.get("TRAIN_INSIDE", "1.0"))
 # How brightly the head lamps shine.
@@ -239,6 +241,11 @@ def body(head_on=False):
         rough = g.mixf(rough, 0.2, black)
         coat["Coat Weight"] = g.math("MAXIMUM", coat["Coat Weight"], black)
         coat["Coat Roughness"] = g.mixf(coat["Coat Roughness"], 0.012, black)
+    if SCENE["features"].get("moulding"):
+        # A rubber moulding over the cab end (Form.moulding): no lacquer, and satin.
+        rubbery = g.math("SUBTRACT", 1.0, g.smoothstep(pos["X"], SCENE["features"]["moulding"] - 0.004, SCENE["features"]["moulding"] + 0.004))
+        coat["Coat Weight"] = g.math("MULTIPLY", coat["Coat Weight"], g.math("SUBTRACT", 1.0, rubbery))
+        rough = g.mixf(rough, 0.7, rubbery)
     colour = dust(g, colour, pos["Z"])
     paint = principled(g, **{"Base Color": as_paint(g, colour), "Roughness": rough, "Specular IOR Level": 0.2, "Normal": normal_out, **coat})
     if SCENE.get("steel"):
@@ -255,7 +262,8 @@ def body(head_on=False):
         paint = both
     # Painted-on glass, for flush glazing the model doesn't cut: on a long
     # nose's windscreen, say.
-    glass = glass_shader(g, normal_out)
+    screen_colour = SCENE["features"]["face"].get("screenColour")
+    glass = glass_shader(g, normal_out, g.mix(srgb(c["glass"]), srgb(screen_colour), screen) if screen_colour else None)
     glazed = g.math("MAXIMUM", glass_s, screen)
     albedo_of(g, g.mix(unweathered, srgb(SCENE["colours"]["glass"]), glazed))
     s = g.node("ShaderNodeMixShader")
@@ -357,7 +365,7 @@ SHEET = (1.25, 0.85, 0.0011, 0.003, 0.0012, 0.00006)
 SHEETS = os.environ.get("TRAIN_SHEETS", "1") == "1"
 # Under the one sky, the train cards' lacquer (kit/lacquer.py: 1.47); 1.65 made up for the studio's dim reflections.
 COAT_IOR = float(os.environ.get("TRAIN_COAT_IOR", "1.47" if os.environ.get("TRAIN_LIGHT", "sky") != "studio" else "1.65"))
-COAT_ROUGH = float(os.environ.get("TRAIN_COAT_ROUGH", "0.03"))
+COAT_ROUGH = float(os.environ.get("TRAIN_COAT_ROUGH", SCENE.get("coat") or "0.03"))
 # How much duller the coat is on the roof, 0 to 1.
 ROOF_DULL = float(os.environ.get("TRAIN_ROOF_DULL", "1"))
 
@@ -387,9 +395,9 @@ def lacquer(g, dirt):
             "Coat Normal": normal}
 
 
-def glass_shader(g, normal=None, colour=None):
+def glass_shader(g, normal=None, colour=None, roughness=0.015):
     """Dark tinted glass: where the reflections belong, with faint smudging."""
-    smudge = g.math("ADD", 0.015, g.math("MULTIPLY", g.noise(6.0, detail=4), 0.035))
+    smudge = g.math("ADD", roughness, g.math("MULTIPLY", g.noise(6.0, detail=4), 0.035))
     values = {"Base Color": colour if colour is not None else srgb(SCENE["colours"]["glass"]), "Roughness": smudge, "Specular IOR Level": 0.5, "IOR": 1.9}
     if normal is not None:
         values["Normal"] = normal
@@ -403,6 +411,8 @@ GLASS = os.environ.get("TRAIN_GLASS", "clear")
 # How much of a windscreen wipers have smeared at the most, and how far that blurs what it mirrors.
 SMEAR = float(os.environ.get("TRAIN_SMEAR", "0.7"))
 SMEAR_ROUGH = float(os.environ.get("TRAIN_SMEAR_ROUGH", "0.25"))
+# What of the light on it a windscreen's sun coating mirrors, head on.
+SCREEN_COAT = float(os.environ.get("TRAIN_SCREEN_COAT", "0.3"))
 # How thick the film of dirt in the smear is: what of the light on it it scatters.
 FILM = float(os.environ.get("TRAIN_FILM", "0.04"))
 
@@ -419,9 +429,10 @@ def mirrors(g, normal):
     return g.math("DIVIDE", g.math("MULTIPLY", f, 2.0), g.math("ADD", f, 1.0), clamp=True)
 
 
-def clear_screen(name="glass", tint=(0.80, 0.86, 0.83)):
+def clear_screen(name="glass", tint=(0.80, 0.86, 0.83), roughness=0.0):
     """A windscreen as the train cards have it: thin clear glass, a little green, that mirrors with hard edges over what's
-    behind it. It isn't quite flat, so what it mirrors swims a little, and there's a thin film of dirt on it in clouds."""
+    behind it. It isn't quite flat, so what it mirrors swims a little, and there's a thin film of dirt on it in clouds.
+    `roughness` spreads what it mirrors, where a photo shows a windscreen's reflections soft."""
     m, g = new_material(name)
     dirt = FEATURES["face"].get("glassDirt", 1.0)
     through = g.node("ShaderNodeBsdfTransparent")
@@ -431,7 +442,7 @@ def clear_screen(name="glass", tint=(0.80, 0.86, 0.83)):
     wave.inputs["Distance"].default_value = 0.0012
     g.link(g.math("ADD", g.noise(1.0, detail=0.4), g.math("MULTIPLY", g.noise(2.6, detail=0.0), 0.14)), wave.inputs["Height"])
     sharp = g.node("ShaderNodeBsdfGlossy")
-    sharp.inputs["Roughness"].default_value = 0.0
+    sharp.inputs["Roughness"].default_value = roughness
     g.link(wave.outputs["Normal"], sharp.inputs["Normal"])
     # Wipers leave a smear across the glass, so where it is, what's mirrored is blurred: the sun in it is a wide glare.
     smeared = g.node("ShaderNodeBsdfGlossy")
@@ -443,7 +454,9 @@ def clear_screen(name="glass", tint=(0.80, 0.86, 0.83)):
     g.link(sharp.outputs[0], shine.inputs[1])
     g.link(smeared.outputs[0], shine.inputs[2])
     mix = g.node("ShaderNodeMixShader")
-    g.link(g.math("MULTIPLY", mirrors(g, wave.outputs["Normal"]), FEATURES["face"].get("glassMirror", 1.0), clamp=True), mix.inputs[0])
+    # A cab's windscreen is coated against the sun, so it mirrors a good deal more than plain glass would.
+    mirrored = g.math("ADD", SCREEN_COAT, g.math("MULTIPLY", mirrors(g, wave.outputs["Normal"]), 1 - SCREEN_COAT))
+    g.link(g.math("MULTIPLY", mirrored, FEATURES["face"].get("glassMirror", 1.0), clamp=True), mix.inputs[0])
     g.link(through.outputs[0], mix.inputs[1])
     g.link(shine.outputs[0], mix.inputs[2])
     cloud = g.smoothstep(g.noise(3.2, detail=7, roughness=0.7), 0.30, 0.80)
@@ -459,11 +472,19 @@ def clear_screen(name="glass", tint=(0.80, 0.86, 0.83)):
     return m
 
 
-def glass():
+def glass(name="glass", roughness=None):
+    """A windscreen's glass; `roughness`, where it's given, spreads what it mirrors."""
     if GLASS == "clear":
-        return clear_screen()
-    m, g = new_material("glass")
-    output(g, glass_shader(g).outputs[0])
+        return clear_screen(name, roughness=roughness or 0.0)
+    m, g = new_material(name)
+    output(g, glass_shader(g, roughness=roughness or 0.015).outputs[0])
+    return m
+
+
+def glass_back():
+    """The inner face of a cab's glass: the outer face does the mirroring, so this only lets light through."""
+    m, g = new_material("glass back")
+    output(g, g.node("ShaderNodeBsdfTransparent").outputs[0])
     return m
 
 
@@ -587,7 +608,19 @@ def saloon(g):
     wander = g.math("MULTIPLY", g.noise(0.35, detail=0), 1.6)
     slant = g.math("FRACT", g.math("ADD", g.math("DIVIDE", g.math("ADD", pos.outputs["X"], g.math("MULTIPLY", pos.outputs["Z"], 0.55)), 4.3), wander))
     streak = g.math("MULTIPLY", g.smoothstep(slant, 0.30, 0.36), g.math("SUBTRACT", 1.0, g.smoothstep(slant, 0.50, 0.66)))
-    return g.mix(colour, GLINT, streak, blend="ADD")
+    colour = g.mix(colour, GLINT, streak, blend="ADD")
+    mirror = FEATURES.get("mirror")
+    return mirrored_day(g, colour, pos, up, lo, mirror) if mirror else colour
+
+
+def mirrored_day(g, colour, pos, up, lo, strength):
+    """A window's colour with the day in it: ground low down, sky above a soft, uneven skyline."""
+    skyline = g.math("ADD", up, g.math("MULTIPLY", g.math("SUBTRACT", g.noise(0.9, detail=2), 0.5), 0.5))
+    sky = g.smoothstep(skyline, 0.3, 0.85)
+    # The upper deck's windows lean back with the roof, so they take in far more of the sky.
+    upper = g.smoothstep(lo, 2.8, 3.3)
+    colour = g.mix(colour, MIRROR_GROUND, g.math("MULTIPLY", g.math("SUBTRACT", 1.0, sky), strength), blend="ADD")
+    return g.mix(colour, MIRROR_SKY, g.math("MULTIPLY", sky, g.math("MULTIPLY", g.math("ADD", 0.35, g.math("MULTIPLY", upper, 0.65)), strength)), blend="ADD")
 
 
 def pane():
@@ -598,7 +631,7 @@ def pane():
     glazed.inputs["IOR"].default_value = 1.5
     g.link(saloon(g), glazed.inputs["Emission Color"])
     # What's drawn behind it is seen from outside only: from inside the train, through a clear windscreen, it's dark.
-    g.link(g.math("SUBTRACT", 1.0, g.node("ShaderNodeNewGeometry").outputs["Backfacing"]), glazed.inputs["Emission Strength"])
+    g.link(g.math("MULTIPLY", g.math("SUBTRACT", 1.0, g.node("ShaderNodeNewGeometry").outputs["Backfacing"]), SCENE["features"].get("saloon", 1.0)), glazed.inputs["Emission Strength"])
     output(g, glazed.outputs[0])
     return m
 
@@ -610,8 +643,9 @@ def lens_off(name):
     return m
 
 
-def plain(name, colour, roughness=0.6, metallic=0.0, specular=0.5, grime=0.0, saturation=0.5):
-    """A plain material, dirtied towards the rails by `grime`, which leaves it `saturation` of its colour."""
+def plain(name, colour, roughness=0.6, metallic=0.0, specular=0.5, grime=0.0, saturation=0.5, coat=0.0):
+    """A plain material, dirtied towards the rails by `grime`, which leaves it `saturation` of its colour, under a clear
+    coat as glossy as the body's where `coat` is given (its weight)."""
     m, g = new_material(name)
     base = colour
     if grime:
@@ -633,8 +667,9 @@ def plain(name, colour, roughness=0.6, metallic=0.0, specular=0.5, grime=0.0, sa
         g.link(base, grey.inputs["Color"])
         base = grey.outputs[0]
     variation = g.math("ADD", roughness, g.math("MULTIPLY", g.math("SUBTRACT", g.noise(4.0), 0.5), 0.1))
+    lacquered = {"Coat Weight": coat, "Coat Roughness": g.math("ADD", COAT_ROUGH, g.math("MULTIPLY", g.noise(1.3, detail=5, roughness=0.6), 0.02)), "Coat IOR": COAT_IOR} if coat else {}
     output(g, principled(g, **{"Base Color": base, "Roughness": variation, "Metallic": metallic,
-                               "Specular IOR Level": specular}).outputs[0])
+                               "Specular IOR Level": specular, **lacquered}).outputs[0])
     return m
 
 
@@ -709,16 +744,16 @@ def side_lens(name, colour):
     return m
 
 
-def led_cluster(name):
+def led_cluster(name, board="#202326", lit="#E8E2D6"):
     """A round LED cluster seen unlit through its cover: a dark disc packed
-    with small pale emitters in a honeycomb."""
+    with small emitters in a honeycomb, pale unless `lit` says."""
     m, g = new_material(name)
     dots = g.node("ShaderNodeTexVoronoi", feature="F1")
     dots.inputs["Scale"].default_value = 70.0
     dots.inputs["Randomness"].default_value = 0.0
     g.link(g.node("ShaderNodeNewGeometry").outputs["Position"], dots.inputs["Vector"])
     led = g.math("SUBTRACT", 1.0, g.smoothstep(dots.outputs["Distance"], 0.18, 0.28))
-    colour = g.mix(srgb("#202326"), srgb("#E8E2D6"), led)
+    colour = g.mix(srgb(board), srgb(lit), led)
     albedo_of(g, colour)
     output(g, principled(g, **{"Base Color": colour, "Roughness": 0.3, "Specular IOR Level": 0.6}).outputs[0])
     return m
@@ -838,8 +873,14 @@ class Palette:
         self.kit = plain("roof kit", srgb(c["kit"]), roughness=0.6, grime=0.0) if c.get("kit", c["roof"]) != c["roof"] else self.roof
         self.insulator = plain("insulator", srgb("#C8BBA0"), roughness=0.3)
         self.bulb = emissive("lamp", (1.0, 0.96, 0.9, 1), 6.0)
+        self._lit = {}
         self.lit = emissive("lit lamp", (1.0, 0.98, 0.94, 1), LAMPS)
+        self.lit_low = emissive("low lit lamp", (1.0, 0.98, 0.94, 1), 0.7)
         self.tail = plain("tail lamp", srgb("#5A0A0A"), roughness=0.15)
+        # Lit, an LED tail lamp is as bright as a head lamp, and a deep red.
+        self.tail_lit = emissive("lit tail lamp", srgb("#FF2216"), LAMPS * 4)
+        # Between its LEDs the board glows red too, from the light they throw about inside the lens.
+        self.tail_glow = emissive("lit tail board", srgb("#C8140E"), LAMPS * 0.6)
         self.cover = clear_glass("lamp glass")
         self.unseen = unseen("glass back")
         self.lens = lens("lamp lens")
@@ -847,7 +888,8 @@ class Palette:
         self.grille = grille("grille")
         # A flat face's mesh grille is painted as the face round it is (black on a 345, orange on a 710): face_grille_at.
         self._face_grilles = {}
-        self.surround = plain("surround", srgb(c["dark"]), roughness=0.45)
+        # The dark round a windscreen is painted and lacquered like the rest of the cab: it mirrors as the body does.
+        self.surround = plain("surround", srgb(c["dark"]), roughness=0.45, coat=1.0)
         self.tail_lamp = tail_lamp("tail lamp lens")
         self.steel_bright = plain("handrail", (0.7, 0.71, 0.72, 1), roughness=0.25, metallic=1.0)
         self.steel = steel("steel", srgb("#B7B9BB"))
@@ -860,6 +902,7 @@ class Palette:
         # Inside a coupler's cave: castings and primer, a rough dark grey with no tint.
         self.cave = plain("coupler cave", srgb("#26282A"), roughness=0.85, specular=0.3)
         self.led = led_cluster("led cluster")
+        self.led_red = led_cluster("red led cluster", "#3A0A0C", "#E8303A")
         # A glazed lamp's parts (body.glazed_lamp).
         self.recess = plain("lamp recess", srgb("#3C444C"), roughness=0.5)
         self.led_board = plain("led board", srgb("#3E4246"), roughness=0.45, metallic=0.3)
@@ -880,10 +923,11 @@ class Palette:
         return self._face_grilles[hexed]
 
     def cased(self, colour):
-        """A case under the floor in a colour of its own, which is as it looks in the open: it hangs in the train's shade."""
+        """A case under the floor in a colour of its own. It's its paint's colour: the train's shade over it comes from the
+        light (it was darkened by 0.55 here before, as if the shade were in the paint, and came out dark grey in sun)."""
         name = f"case {colour}"
         if name not in self._paints:
-            self._paints[name] = plain(name, tuple(v * 0.55 for v in srgb(colour)[:3]) + (1,), roughness=0.7, specular=0.3, grime=0.25, saturation=kept(colour))
+            self._paints[name] = plain(name, srgb(colour), roughness=0.7, specular=0.3, grime=0.25, saturation=kept(colour))
         return self._paints[name]
 
     def lump(self, colour):
@@ -914,6 +958,14 @@ class Palette:
             self._paints[name] = side_lens(name, srgb(colour))
         return self._paints[name]
 
+    def lit_in(self, colour):
+        """A lit lamp, white unless the class gives its colour."""
+        if not colour:
+            return self.lit
+        if colour not in self._lit:
+            self._lit[colour] = emissive(f"lit lamp {colour}", srgb(colour), LAMPS)
+        return self._lit[colour]
+
     @property
     def front(self):
         """The body's paint as the front view alone has it, made when something asks."""
@@ -930,6 +982,17 @@ class Palette:
         if name.startswith("matte:"):
             if name not in self._paints:
                 self._paints[name] = matte(name, srgb(name[len("matte:"):]))
+            return self._paints[name]
+        if name.startswith("cab:"):
+            # Something in a cab, seen through its windscreen (a blind, say): plain and dull, with no paint's dirt on it.
+            if name not in self._paints:
+                self._paints[name] = cab_material(name, name[len("cab:"):], 0.9)
+            return self._paints[name]
+        if name.startswith("grille:"):
+            # A painted plate with round holes: grille:<their pitch, metres>:<the bars' colour>.
+            if name not in self._paints:
+                pitch, bars = name[len("grille:"):].split(":")
+                self._paints[name] = grille(name, bars=bars, scale=1.0 / float(pitch), painted=True)
             return self._paints[name]
         if name.startswith("paint:"):
             colour = name[len("paint:"):]
