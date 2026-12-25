@@ -1505,7 +1505,8 @@ def front_fittings(face, p):
     for k, s in enumerate(face.get("screws") or []):
         at = tuple(s["at"])
         x = face_x(*at)
-        bar(f"screw{k}", [Vector((x + 0.004, *at)), Vector((x - 0.004, *at))], s["r"], p.steel, sides=16, domed=True, start=standing_on())
+        # A flat round head on the face: standing_on puts its back on the skin, however it curves there.
+        bar(f"screw{k}", [Vector((x + 0.004, *at)), Vector((x - 0.004, *at))], s["r"], p.steel, sides=16, start=standing_on())
 
 
 def standing_on():
