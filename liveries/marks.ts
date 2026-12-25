@@ -38,6 +38,13 @@ const disc = (fill: string): Made => ({
 const chilternC = ['#79D6E4', '#17BEDC', '#EEF0F2', '#17BEDC'];
 
 const MADE: Record<string, Made> = {
+  // DSB's hexagon with the white edge it has on the S-tog's red sides: the white one is the
+  // same outline 1.14 times as big, moved back so both share a centre.
+  'DSB-ringed': {
+    from: 'DSB',
+    view: '37.9 232.9 255.5 229.1',
+    pieces: [{ path: 0, fill: '#F4F4F2', scale: 1.14, at: [-23.19, -48.64] }, { path: 0, fill: '#C2122B' }, { path: 1, fill: '#F4F4F2' }],
+  },
   // The T in its ring, as the 231s and 756s carry it behind the cab door.
   'AW-T': { from: 'AW', view: '0 0 49 48', pieces: [{ path: 0, fill: 'red', rule: 'evenodd' }] },
   'CH-C': { from: 'CH', view: '0.8 4.1 24 31.6', pieces: recoloured(...chilternC) },

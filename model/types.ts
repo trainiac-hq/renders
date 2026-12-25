@@ -61,10 +61,11 @@ export type Face = {
   /** Openings cut back into a flat face (a coupler pocket between bumper blocks, a doorway), `depth` metres deep, dark inside unless they've a colour (`Part`'s). */
   pockets?: { outline: Pt[]; depth: number; color?: string }[];
   /**
-   * Blocks standing `depth` metres out ahead of the face, black rubber
-   * with `ribs` raised ribs across them: anticlimbers either side of a coupler.
+   * Blocks standing `depth` metres out ahead of the face: anticlimbers
+   * (black rubber, with `ribs` raised ribs across them), or in another
+   * `color` anything matt and proud, as a coupler drawn flat or a roof cap.
    */
-  blocks?: { outline: Pt[]; depth: number; ribs?: number }[];
+  blocks?: { outline: Pt[]; depth: number; ribs?: number; /** Follows the face round, not flat. */ follow?: boolean; color?: string }[];
   /**
    * Openings cut back into the face ([u, y] outlines, as seen head-on), each
    * `depth` metres in from the surface: the recess under a cab's front that
@@ -160,12 +161,12 @@ export type Face = {
    */
   shapes?: { pts: Pt[]; color: string; radius?: number; wraps?: boolean }[];
   /** Wipers as parked, pivot to tip; by default one up each screen's outer edge. The blade, where it doesn't lie along the arm. */
-  wipers?: { pivot: readonly [number, number]; tip: readonly [number, number]; blade?: readonly [readonly [number, number], readonly [number, number]] }[];
+  wipers?: { pivot: readonly [number, number]; tip: readonly [number, number]; blade?: readonly [readonly [number, number], readonly [number, number]]; /** How many times as thick as usual the arm and blade are. */ thick?: number }[];
   /**
    * A unit number: its text, the middle of it as [u, y], and its height;
    * white unless `color` says otherwise, and on both sides with `both`.
    */
-  number?: { text: string; at: readonly [number, number]; height: number; color?: string; both?: boolean; weight?: 'regular' | 'light' };
+  number?: { text: string; at: readonly [number, number]; height: number; color?: string; both?: boolean; weight?: 'regular' | 'light' | 'bold' };
   /**
    * The panel stands this proud of the body (metres), a moulding of its
    * own: the nose cone of a Hitachi, say.
@@ -186,8 +187,12 @@ export type Face = {
   lampBack?: string;
   /** With the glazed style: the tail lamp's LEDs behind a red lens of its own (unlit it reads red), rather than a pale LED board. */
   glazedTail?: 'red';
-  /** The tail lamp unlit: a red lens (the default) or a clear diffuser over LEDs. */
-  tailLens?: 'red' | 'clear';
+  /** Head lamps lit low, with no glow round them, where photos show them dim. */
+  lampDim?: boolean;
+  /** How rough the windscreen is, so what it reflects is spread soft; left out, a mirror. */
+  screenRoughness?: number;
+  /** The tail lamp unlit: a red lens (the default), a clear diffuser over LEDs, or a cluster of red LEDs ('led'). */
+  tailLens?: 'red' | 'clear' | 'led';
   /**
    * Which way a cluster puts its headlamp: towards the corner (the default)
    * or the centre line; in an upright housing, on top (the default) or,
@@ -477,6 +482,8 @@ export type ClassArt = {
   more?: Car[];
   /** Two cars sharing a bogie at the joint, as on a FLIRT. */
   articulated?: boolean;
+  /** Wheelbase of the bogie two articulated cars share, where it isn't the end bogies'. */
+  sharedWheelbase?: number;
   /** A railcar that runs alone: its rear is its front turned round, and no car follows it. */
   single?: boolean;
   /** Corner radius of the bodyside windows (0.12 m unless measured). */

@@ -18,6 +18,8 @@ export type FaceItem = {
   y?: readonly [number, number];
   r?: number | Num4;
   pts?: Coords;
+  /** A round one: across, up and its radius. Drawn as 32 points, since a radius on so small a square comes out eight-sided. */
+  dot?: readonly [number, number, number];
   mirror?: boolean;
   color?: string;
 };
@@ -45,16 +47,18 @@ export type FaceSpec = {
   gangwayFrame?: Omit<NonNullable<Face['gangwayFrame']>, 'outline'> & { outline: FaceItem };
   lines?: FaceItem[];
   /** Blocks standing out ahead of the face (an anticlimber). */
-  blocks?: (FaceItem & { depth: number; ribs?: number })[];
+  blocks?: (FaceItem & { depth: number; ribs?: number; follow?: boolean; color?: string })[];
   grilles?: FaceItem[];
   /** Openings cut back into the face (the one the coupler stands in). */
   recesses?: (FaceItem & { depth: number })[];
   shapes?: FaceItem[];
-  number?: { text: string; m: number; y: number; height: number; color?: string; both?: boolean };
-  wipers?: { pivot: readonly [number, number]; tip: readonly [number, number]; mirror?: boolean }[];
+  number?: { text: string; m: number; y: number; height: number; color?: string; both?: boolean; weight?: 'regular' | 'light' | 'bold' };
+  wipers?: { pivot: readonly [number, number]; tip: readonly [number, number]; blade?: readonly (readonly [number, number])[]; thick?: number; mirror?: boolean }[];
   lampRim?: Face['lampRim'];
   lampStyle?: Face['lampStyle'];
   tailLens?: Face['tailLens'];
+  lampDim?: boolean;
+  screenRoughness?: number;
 };
 
 type CarSpecIn = Omit<CarSpec, 'doors' | 'hoppers'> & {
@@ -118,8 +122,12 @@ const pts = (c: Coords): Pt[] => c.map(pt);
 /** A face item's outlines in metres: one, or two where it's mirrored. An outline's corners are rounded by `r`, or a little. */
 function outlines(item: FaceItem): Pt[][] {
   let shape: Pt[];
+  if (item.dot) {
+    const [m, y, r] = item.dot;
+    shape = Array.from({ length: 32 }, (_, k) => [m + r * Math.cos((k * Math.PI) / 16), y + r * Math.sin((k * Math.PI) / 16), 1] as Pt);
+  }
   // A half drawn to the centre line meets its mirror there, with no corner to round.
-  if (item.pts) shape = rounded(item.mirror ? item.pts.map((p) => (p[0] === 0 ? [p[0], p[1], 1] : p)) : item.pts, typeof item.r === 'number' ? item.r : 0.06);
+  else if (item.pts) shape = rounded(item.mirror ? item.pts.map((p) => (p[0] === 0 ? [p[0], p[1], 1] : p)) : item.pts, typeof item.r === 'number' ? item.r : 0.06);
   else {
     const [a, b] = item.m!;
     const [lo, hi] = item.y!;
@@ -177,7 +185,8 @@ function faceOf(f: FaceSpec, livery?: LiverySpec): Face {
   const closed = (p: Pt[]) => [...p, p[0]];
   const number = f.number ? { ...f.number, ...livery?.number } : undefined;
   const wipers = (f.wipers ?? []).flatMap((w) => {
-    const one = (s: number) => ({ pivot: u([[s * w.pivot[0], w.pivot[1]]])[0] as [number, number], tip: u([[s * w.tip[0], w.tip[1]]])[0] as [number, number] });
+    const at = (s: number, [m, y]: readonly [number, number]) => u([[s * m, y]])[0] as [number, number];
+    const one = (s: number) => ({ pivot: at(s, w.pivot), tip: at(s, w.tip), ...(w.blade ? { blade: [at(s, w.blade[0]), at(s, w.blade[1])] as [[number, number], [number, number]] } : {}), ...(w.thick ? { thick: w.thick } : {}) });
     return w.mirror ? [one(1), one(-1)] : [one(1)];
   });
   const shapes = [...(f.shapes ?? []), ...(livery?.faceShapes ?? [])].flatMap((s) => outlines(s).map((p) => ({ pts: u(p), color: colour(s.color ?? 'under') })));
@@ -195,15 +204,17 @@ function faceOf(f: FaceSpec, livery?: LiverySpec): Face {
       ? { gangwayFrame: { ...f.gangwayFrame, outline: u(outlines(f.gangwayFrame.outline)[0]) } }
       : {}),
     lines: (f.lines ?? []).flatMap((l) => (l.pts ? (l.mirror ? [pts(l.pts), mirror(pts(l.pts))] : [pts(l.pts)]).map(u) : outlines(l).map((p) => u(closed(p))))),
-    ...(f.blocks ? { blocks: f.blocks.flatMap((b) => outlines(b).map((p) => ({ outline: u(p), depth: b.depth, ...(b.ribs !== undefined ? { ribs: b.ribs } : {}) }))) } : {}),
+    ...(f.blocks ? { blocks: f.blocks.flatMap((b) => outlines(b).map((p) => ({ outline: u(p), depth: b.depth, ...(b.ribs !== undefined ? { ribs: b.ribs } : {}), ...(b.follow ? { follow: true } : {}), ...(b.color ? { color: b.color } : {}) }))) } : {}),
     ...(f.grilles ? { grilles: all(f.grilles) } : {}),
     ...(f.recesses ? { recesses: f.recesses.flatMap((r) => outlines(r).map((p) => ({ outline: u(p), depth: r.depth }))) } : {}),
     ...(shapes.length ? { shapes } : {}),
     ...(wipers.length ? { wipers } : {}),
-    ...(number ? { number: { text: number.text, at: u([[number.m, number.y]])[0] as [number, number], height: number.height, color: number.color, both: number.both } } : {}),
+    ...(number ? { number: { text: number.text, at: u([[number.m, number.y]])[0] as [number, number], height: number.height, color: number.color, both: number.both, weight: number.weight } } : {}),
     ...(f.lampRim ? { lampRim: f.lampRim } : {}),
     ...(f.lampStyle ? { lampStyle: f.lampStyle } : {}),
     ...(f.tailLens ? { tailLens: f.tailLens } : {}),
+    ...(f.lampDim ? { lampDim: true } : {}),
+    ...(f.screenRoughness ? { screenRoughness: f.screenRoughness } : {}),
   };
 }
 

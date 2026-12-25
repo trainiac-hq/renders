@@ -295,13 +295,15 @@ def typed(p, kind, x, y, back):
     (negative is forward), centred y up."""
     face, electrical = COUPLER_TYPES[kind]
     h = face / 2
+    colour = SCENE["gear"]["couplerColour"]
+    head = p.named(f"matte:{colour}") if colour else p.coupler
     parts = shank(p, x, back, x - 0.14, y, 0.075)
     if kind in ("dellner", "scharfenberg"):
         # Square head, its face bare metal: a cone beside a funnel on it, the air ports between.
         parts.append(box("coupler", x - 0.35, x - 0.12, -h + 0.02, h - 0.02, y - h + 0.03, y + h - 0.03, p.under, bevel=0))
-        parts.append(box("coupler", x - 0.385, x - 0.345, -h, h, y - h, y + h, p.coupler, bevel=0.012))
+        parts.append(box("coupler", x - 0.385, x - 0.345, -h, h, y - h, y + h, head, bevel=0.012))
         line = softened([(0, 0.075), (0.055, 0.075), (0.055, 0.05), (0.11, 0.05)], 0.008)
-        parts.append(turned("coupler", (x - 0.375, h * 0.48, y + h * 0.1), (x - 0.485, h * 0.48, y + h * 0.1), line, p.coupler))
+        parts.append(turned("coupler", (x - 0.375, h * 0.48, y + h * 0.1), (x - 0.485, h * 0.48, y + h * 0.1), line, head))
         parts.append(pin("coupler", (x - 0.391, -h * 0.48, y + h * 0.1), (x - 0.375, -h * 0.48, y + h * 0.1), 0.078, p.rubber))
         for z in (-0.05, 0.05):
             parts.append(pin("coupler", (x - 0.392, z, y - h * 0.62), (x - 0.375, z, y - h * 0.62), 0.018, p.rubber))
@@ -310,8 +312,8 @@ def typed(p, kind, x, y, back):
         dull = p.named("matte:#5E5F5C")
         parts.append(box("coupler", x - 0.345, x - 0.12, -h * 0.9, h * 0.9, y - h * 0.8, y + h * 0.72, dull, bevel=0.018))
         # It's under the rounding of the block's top.
-        parts.append(box("coupler", x - 0.365, x - 0.18, -h * 1.08, h * 1.08, y + h * 0.72 - 0.02, y + h * 0.95, p.coupler, bevel=0.01))
-        parts.append(box("coupler", x - 0.445, x - 0.34, h * 0.28, h * 0.68, y - 0.055, y + 0.055, p.coupler, bevel=0.016))
+        parts.append(box("coupler", x - 0.365, x - 0.18, -h * 1.08, h * 1.08, y + h * 0.72 - 0.02, y + h * 0.95, head, bevel=0.01))
+        parts.append(box("coupler", x - 0.445, x - 0.34, h * 0.28, h * 0.68, y - 0.055, y + 0.055, head, bevel=0.016))
         parts.append(pin("coupler", (x - 0.347, -h * 0.42, y - 0.005), (x - 0.33, -h * 0.42, y - 0.005), 0.065, p.black))
         parts.append(pin("coupler", (x - 0.35, -h * 0.42, y - 0.005), (x - 0.34, -h * 0.42, y - 0.005), 0.028, dull))
     else:
@@ -319,7 +321,7 @@ def typed(p, kind, x, y, back):
         parts.append(box("coupler", x - 0.34, x - 0.12, -h, h, y - h * 0.85, y + h * 0.85, p.under, bevel=0.03))
         parts.append(pin("coupler", (x - 0.375, h * 0.55, y - h), (x - 0.375, h * 0.55, y + h), 0.055, p.under))
         parts.append(box("coupler", x - 0.42, x - 0.32, -h, -h * 0.4, y - h * 0.6, y + h * 0.6, p.under, bevel=0.02))
-        parts.append(box("coupler", x - 0.3, x - 0.06, -0.17, 0.17, y - h - 0.17, y - h * 0.8, p.coupler, bevel=0.04))
+        parts.append(box("coupler", x - 0.3, x - 0.06, -0.17, 0.17, y - h - 0.17, y - h * 0.8, head, bevel=0.04))
     if electrical:
         # The electrical head on its slide below.
         parts.append(box("coupler", x - 0.36, x - 0.1, -h * 0.9, h * 0.9, y - h - 0.17, y - h - 0.03, p.black, bevel=0.02))

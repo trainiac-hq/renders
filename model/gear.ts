@@ -83,6 +83,8 @@ export type Gear = {
   /** Its bogies as measured (model/bogies.ts), for the classes whose have been. */
   shape?: BogieShape;
   coupler?: CouplerType;
+  /** The coupler head's colour, where it isn't bare metal. */
+  couplerColour?: string;
   under?: UnderType;
   /** Third-rail collector shoes, on a beam outside the bogies' wheels. */
   shoes?: boolean;
@@ -104,6 +106,10 @@ const each = (codes: string, gear: Gear): Record<string, Gear> => Object.fromEnt
 const TYPES: Record<string, Gear> = {
   ...each('150 153 155 156 158 159 165 166 168 170', { coupler: 'bsi', under: 'diesel' }),
   ...each('171', { coupler: 'dellner', under: 'diesel' }),
+  // SA's coupler is flat plates, drawn as face blocks in classes/SA/spec.json.
+  ...each('SA SE', { coupler: 'none', unguarded: true }),
+  // The coupler's cover is a darker red than the body's paint.
+  ...each('LINT41', { coupler: 'scharfenberg', couplerColour: '#A5121E', under: 'diesel' }),
   ...each('172', { bogie: 'inside-frame', coupler: 'bsi', under: 'diesel' }),
   ...each('175 180 185 195 196 197', { coupler: 'scharfenberg', under: 'diesel' }),
   ...each('220 222', { bogie: 'inside-frame', coupler: 'dellner', under: 'diesel', skirts: true }),

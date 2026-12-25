@@ -81,7 +81,7 @@ export type SceneFile = {
   /** Logos and wordmarks, their SVGs beside scene.json (branding.ts). */
   branding: BrandingPlace[];
   /** Bogie, coupler and underframe types (model/gear.ts), how far out the bogie's axle-end covers stand, and third-rail shoes. */
-  gear: { bogie: BogieType; coupler: CouplerType; axlebox: number; under: UnderType; shoes: boolean; skirts: boolean; unguarded: boolean };
+  gear: { bogie: BogieType; coupler: CouplerType; couplerColour: string | null; axlebox: number; under: UnderType; shoes: boolean; skirts: boolean; unguarded: boolean };
   /** Fittings (model/types.ts Part), x along the train. */
   parts: Part[];
   /** A snowplough (model/types.ts Plough), its x from the nose tip and colour resolved; null for none. */
@@ -122,19 +122,21 @@ export type Features = {
     grilles: [number, number][][];
     gangwayFrame: { outline: [number, number][]; depth: number; seams: number[]; color: string | null; lower?: { to: number; color: string }; bellows?: string; rake?: number; door?: number } | null;
     /** A unit number on the front: its text, where its middle is ([z, y]), its height. */
-    number: { text: string; at: [number, number]; height: number; color?: string; both?: boolean; weight?: 'regular' | 'light' } | null;
+    number: { text: string; at: [number, number]; height: number; color?: string; both?: boolean; weight?: 'regular' | 'light' | 'bold' } | null;
     /** The lamps in each housing, fitted inside it. */
     lampUnits: LampUnit[][];
     /** Wipers as parked, pivot to tip, [z, y]. */
-    wipers: { pivot: [number, number]; tip: [number, number]; blade?: [[number, number], [number, number]] }[];
+    wipers: { pivot: [number, number]; tip: [number, number]; blade?: [[number, number], [number, number]]; thick?: number }[];
     /** Whether the glass is laid on the nose (a long nose) rather than set into it. */
     laidOn: boolean;
     /** Whether the front is bowed more at some heights than at others (Form.plans), and its glass with it. */
     bowed: boolean;
     lampRim: 'chrome' | 'black';
-    tailLens: 'red' | 'clear';
+    tailLens: 'red' | 'clear' | 'led';
     lampStyle: 'recessed' | 'flush' | 'glazed';
     lampBack: string | null;
+    lampDim: boolean;
+    screenRoughness: number | null;
     glazedTail?: 'red';
     gangwayMount: 'surround' | 'flush';
     /** The front's middle set back between its sides, where that's cut (Form.hollow): half its width and its depth, row by row from its foot. */
@@ -142,7 +144,7 @@ export type Features = {
     /** Openings cut back into the face ([z, y] outlines), their depth and what colour they are inside. */
     pockets: { outline: [number, number][]; depth: number; color?: string }[];
     /** Blocks standing out ahead of the face ([z, y] outlines), how far, and their ribs. */
-    blocks: { outline: [number, number][]; depth: number; ribs: number }[];
+    blocks: { outline: [number, number][]; depth: number; ribs: number; follow: boolean; color: string | null }[];
     /** Fine grooves in the face ([z, y] outlines). */
     grooves: [number, number][][];
     /** A part of the face standing ahead of it: its outline ([z, y]) and its front, [y, x]. */
@@ -170,7 +172,7 @@ const area = (pts: Poly) => Math.abs(pts.reduce((t, p, i) => t + p[0] * pts[(i +
 function wipers(view: Face | undefined, halfWidth: (y: number) => number): Features['face']['wipers'] {
   if (!view) return [];
   const at = ([u, y]: readonly [number, number]): [number, number] => [(u - 0.5) * 2 * halfWidth(y), y];
-  if (view.wipers) return view.wipers.map((w) => ({ pivot: at(w.pivot), tip: at(w.tip), ...(w.blade ? { blade: [at(w.blade[0]), at(w.blade[1])] as [[number, number], [number, number]] } : {}) }));
+  if (view.wipers) return view.wipers.map((w) => ({ pivot: at(w.pivot), tip: at(w.tip), ...(w.blade ? { blade: [at(w.blade[0]), at(w.blade[1])] as [[number, number], [number, number]] } : {}), ...(w.thick ? { thick: w.thick } : {}) }));
   const out: Features['face']['wipers'] = [];
   for (const screen of view.screens) {
     const us = screen.map((p) => p[0]);
@@ -354,11 +356,13 @@ function features(art: ClassArt, form: Form, livery: Livery): Features {
       tailLens: (face ?? form.front)?.tailLens ?? 'red',
       lampStyle: (face ?? form.front)?.lampStyle ?? 'recessed',
       lampBack: (face ?? form.front)?.lampBack ?? null,
+      lampDim: (face ?? form.front)?.lampDim ?? false,
+      screenRoughness: (face ?? form.front)?.screenRoughness ?? null,
       ...((face ?? form.front)?.glazedTail ? { glazedTail: (face ?? form.front)?.glazedTail } : {}),
       gangwayMount: face?.gangwayMount ?? 'surround',
       hollow: form.hollow?.cut ? { rows: hollowRows(form), ease: form.hollow.ease } : null,
       pockets: ((face ?? form.front)?.pockets ?? []).map((k) => ({ outline: frontShape(k.outline, faceWidth, RADIUS.door, 'face pocket'), depth: k.depth, ...(k.color ? { color: k.color } : {}) })),
-      blocks: ((face ?? form.front)?.blocks ?? []).map((b) => ({ outline: frontShape(b.outline, faceWidth, RADIUS.door, 'face block'), depth: b.depth, ribs: b.ribs ?? 0 })),
+      blocks: ((face ?? form.front)?.blocks ?? []).map((b) => ({ outline: frontShape(b.outline, faceWidth, RADIUS.door, 'face block'), depth: b.depth, ribs: b.ribs ?? 0, follow: b.follow ?? false, color: b.color ?? null })),
       grooves: (face?.grooves ?? []).map((g) => frontShape(g, faceWidth, RADIUS.door, 'face groove')),
       pillar: face?.pillar ? { outline: frontShape(face.pillar.outline, faceWidth, RADIUS.livery, 'face pillar'), front: face.pillar.front.map(([y, x]) => [y, x] as [number, number]) } : null,
       valance: face?.valance ?? null,
@@ -459,11 +463,13 @@ export function prepare(art: ClassArt, livery: Livery, dir: string): SceneFile {
   for (const [name, bytes] of Object.entries(textures.files)) writeFileSync(join(dir, name), bytes);
 
   const shared = new Set(art.articulated ? [0] : []);
+  // The bogie the two cars of an articulated train share, under the middle of their gap.
+  const middle = art.articulated ? art.cab.length + (nextStart - art.cab.length) / 2 : null;
   const nextBogies = art.single ? [] : art.next.bogies.filter((b) => !shared.has(b)).map((b) => nextStart + b);
   const bogies = [
     ...art.cab.bogies,
     ...nextBogies,
-    ...(art.articulated ? [art.cab.length + (nextStart - art.cab.length) / 2] : []),
+    ...(middle === null ? [] : [middle]),
     ...more.flatMap(([c, x0]) => c.bogies.map((b) => x0 + b)),
   ];
   const turned = carsOf(art).flatMap(([car, x0]) => (car.bogies.length > 1 ? [x0 + car.bogies[1]] : []));
@@ -475,12 +481,15 @@ export function prepare(art: ClassArt, livery: Livery, dir: string): SceneFile {
   ];
   const own = { wheel: art.wheel, wheelbase: art.wheelbase, bogie: art.gear?.bogie ?? 'generic', shape: art.gear?.shape ?? null };
   const { running } = art.next;
-  const bogieSets = running
+  const sharedAt = art.sharedWheelbase ? middle : null;
+  const others = bogies.filter((b) => b !== sharedAt);
+  const sets = running
     ? [
-        { ...own, centres: bogies.filter((b) => !nextBogies.includes(b)) },
+        { ...own, centres: others.filter((b) => !nextBogies.includes(b)) },
         { ...own, bogie: 'generic' as const, shape: null, ...running, centres: nextBogies } as SceneFile['bogieSets'][number],
       ]
-    : [{ ...own, centres: bogies }];
+    : [{ ...own, centres: others }];
+  const bogieSets = sharedAt === null ? sets : [...sets, { ...own, wheelbase: art.sharedWheelbase!, centres: [sharedAt] }];
   const under = [
     ...(art.cab.hung ? [] : (art.cab.under ?? [])).map(([a, b]) => [a, b] as [number, number]),
     ...behind.flatMap(([c, x0]) => (c.hung ? [] : (c.under ?? [])).map(([a, b]) => [x0 + a, x0 + b] as [number, number])),
@@ -588,6 +597,7 @@ export function prepare(art: ClassArt, livery: Livery, dir: string): SceneFile {
     gear: {
       bogie: art.gear?.bogie ?? 'generic',
       coupler: art.gear?.coupler ?? 'generic',
+      couplerColour: art.gear?.couplerColour ?? null,
       axlebox: art.gear?.shape?.axlebox?.coverZ ?? BOGIES[art.gear?.bogie ?? 'generic'].axlebox,
       under: art.gear?.under ?? 'electric',
       shoes: art.gear?.shoes ?? false,

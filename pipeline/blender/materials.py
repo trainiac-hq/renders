@@ -248,18 +248,18 @@ def lacquer(g, dirt):
             "Coat Normal": ripple.outputs["Normal"]}
 
 
-def glass_shader(g, normal=None, colour=None):
+def glass_shader(g, normal=None, colour=None, roughness=0.015):
     """Dark tinted glass: where the reflections belong, with faint smudging."""
-    smudge = g.math("ADD", 0.015, g.math("MULTIPLY", g.noise(6.0, detail=4), 0.035))
+    smudge = g.math("ADD", roughness, g.math("MULTIPLY", g.noise(6.0, detail=4), 0.035))
     values = {"Base Color": colour if colour is not None else srgb(SCENE["colours"]["glass"]), "Roughness": smudge, "Specular IOR Level": 0.5, "IOR": 1.9}
     if normal is not None:
         values["Normal"] = normal
     return principled(g, **values)
 
 
-def glass():
-    m, g = new_material("glass")
-    output(g, glass_shader(g).outputs[0])
+def glass(name="glass", roughness=0.015):
+    m, g = new_material(name)
+    output(g, glass_shader(g, roughness=roughness).outputs[0])
     return m
 
 
@@ -489,16 +489,16 @@ def side_lens(name, colour):
     return m
 
 
-def led_cluster(name):
+def led_cluster(name, board="#202326", lit="#E8E2D6"):
     """A round LED cluster seen unlit through its cover: a dark disc packed
-    with small pale emitters in a honeycomb."""
+    with small emitters in a honeycomb, pale unless `lit` says."""
     m, g = new_material(name)
     dots = g.node("ShaderNodeTexVoronoi", feature="F1")
     dots.inputs["Scale"].default_value = 70.0
     dots.inputs["Randomness"].default_value = 0.0
     g.link(g.node("ShaderNodeNewGeometry").outputs["Position"], dots.inputs["Vector"])
     led = g.math("SUBTRACT", 1.0, g.smoothstep(dots.outputs["Distance"], 0.18, 0.28))
-    colour = g.mix(srgb("#202326"), srgb("#E8E2D6"), led)
+    colour = g.mix(srgb(board), srgb(lit), led)
     albedo_of(g, colour)
     output(g, principled(g, **{"Base Color": colour, "Roughness": 0.3, "Specular IOR Level": 0.6}).outputs[0])
     return m
@@ -594,6 +594,7 @@ class Palette:
         self.insulator = plain("insulator", srgb("#C8BBA0"), roughness=0.3)
         self.bulb = emissive("lamp", (1.0, 0.96, 0.9, 1), 6.0)
         self.lit = emissive("lit lamp", (1.0, 0.98, 0.94, 1), LAMPS)
+        self.lit_low = emissive("low lit lamp", (1.0, 0.98, 0.94, 1), 0.7)
         self.tail = plain("tail lamp", srgb("#5A0A0A"), roughness=0.15)
         self.cover = clear_glass("lamp glass")
         self.unseen = unseen("glass back")
@@ -611,6 +612,7 @@ class Palette:
         # An unlit LED tail lamp behind its frosted cover: pale, faintly pink.
         self.diffuser = plain("led diffuser", srgb("#D6C3BB"), roughness=0.35, specular=0.6)
         self.led = led_cluster("led cluster")
+        self.led_red = led_cluster("red led cluster", "#3A0A0C", "#E8303A")
         # A glazed lamp's parts (body.glazed_lamp).
         self.recess = plain("lamp recess", srgb("#3C444C"), roughness=0.5)
         self.led_board = plain("led board", srgb("#3E4246"), roughness=0.45, metallic=0.3)
