@@ -1391,12 +1391,6 @@
      "lo": 1.712,
      "hi": 1.97,
      "r": 0.04
-    },
-    {
-     "half": 0.47,
-     "lo": 1.32,
-     "hi": 1.97,
-     "r": 0.03
     }
    ],
    "lines": [
@@ -1581,6 +1575,15 @@
     {
      "m": 0.31,
      "y": 1.94
+    }
+   ],
+   "raised": [
+    {
+     "half": 0.47,
+     "lo": 1.32,
+     "hi": 1.965,
+     "r": 0.03,
+     "depth": 0.008
     }
    ]
   },
@@ -1774,8 +1777,8 @@
   "face.recesses.depth": "345042: the recess goes back far enough for the coupler's bar, its draw gear at the back and a cable in a loop beside it: about 0.42 deep, not 0.15",
   "face.pockets.sockets": "345042, 345041: a round socket either side of the coupler's recess in the bumper, about 0.08 across, its middle 0.84 out and 0.84 up",
   "face.lampUnits": "345041 square on: two big round lamps stacked in each pod at m 0.65, the tail (its red LEDs smaller, in a round housing nearly as big as the head lamp's) at y 1.74, r 0.095; the head lamp at y 1.53, r 0.108",
-  "face.lineBoxes.panel": "345041: the black middle panel the wiper tray and grille are in, its seams at m ±0.47 down from the screen's foot (1.97) to the bumper's top (1.32)",
-  "face.screws": "345041: a screw head either side of the grille at m ±0.38, y 1.385, and one either side of the wiper tray, just out from its top corners"
+  "face.screws": "345041: a screw head either side of the grille at m ±0.38, y 1.385, and one either side of the wiper tray, just out from its top corners",
+  "face.raised": "345041 and 345042: the black middle panel stands a little proud of the face, the wiper tray and the grille set in it, screws round it; its edges at m ±0.47, from just under the screen's foot (1.965) to the bumper's top (1.32)"
  },
  "views": {
   "match-p042": {

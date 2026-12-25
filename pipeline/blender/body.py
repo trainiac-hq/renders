@@ -720,6 +720,24 @@ def grille(k, outline, boss, material):
     return out
 
 
+def raised(k, r, face, p):
+    """A panel standing proud of the face and following its curve, with a hole a little larger than each pocket,
+    grille and screw head inside it, so they're set in it as on the real thing."""
+    line, inside = r["outline"], lambda o: holds(r["outline"], o)
+    panel = cover(f"raised panel{k}", spaced(line, 0.03), on_face, -r["depth"], -CLEAR, p.black)
+    holes = [moved(o["outline"], 0.004) for o in face.get("pockets") or [] if inside(o["outline"])]
+    holes += [moved(o, 0.004) for o in face.get("grilles") or [] if inside(o)]
+    holes += [circle(tuple(s["at"]), s["r"] + 0.003, 16) for s in face.get("screws") or [] if inside([tuple(s["at"])])]
+    if holes:
+        from forms import joined  # forms is built on this module
+
+        cutter = joined("holes", [cover("hole", spaced(o, 0.02), on_face, -r["depth"] - 0.02, 0.02, p.black) for o in holes])
+        panel = fit(panel, cutter)
+        bpy.data.objects.remove(cutter, do_unlink=True)
+        panel.name = f"raised panel{k}"
+    return panel
+
+
 def lone(obj, line, outlines):
     """Says so if a part of the front that's on one side has none like it on the other; `line` is its outline, of these."""
     z0, z1, *ys = bounds(line)
@@ -1381,6 +1399,8 @@ def front_details(face, p, collection):
     for k, gr in enumerate(face.get("grilles") or []):
         bars = p.face_grille_at(sum(q[0] for q in gr) / len(gr), sum(q[1] for q in gr) / len(gr))
         lone(grille(k, gr, face.get("grilleBoss") or 0.0, bars), gr, face["grilles"])
+    for k, r in enumerate(face.get("raised") or []):
+        raised(k, r, face, p)
     # Recesses cut back into the face (the coupler's, between the skirts).
     for k, r in enumerate(face.get("recesses") or []):
         cutter(f"recess{k}", r["outline"], on_face, r["depth"], p.black, p.black, collection)

@@ -171,6 +171,8 @@ export type Face = {
    * or an oblong one `lens` wide and high, in a housing `rim` wider (0.03 if not said) or as wide and high as
    * `housing`, standing `out` off the skin (0.045), black or of a livery colour.
    */
+  /** Panels standing `depth` proud of the face, with holes where the pockets, grilles and screws inside them are: the black middle of an Aventra's front. */
+  raised?: { outline: Pt[]; depth: number }[];
   /** Screw heads on the face, domed, `r` across (default 0.012). */
   screws?: { at: readonly [number, number]; r?: number }[];
   roofLamps?: { at: readonly [number, number]; r: number; lens?: readonly [number, number]; rim?: number; housing?: readonly [number, number]; out?: number; color?: string }[];
