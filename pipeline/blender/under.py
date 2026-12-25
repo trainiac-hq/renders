@@ -544,12 +544,16 @@ class Under:
         return any(tree.find_nearest(q, 0.005)[0] is not None for tree in trees for q in spots)
 
     def hanger(self, x, way_in, y, z, r):
-        """A strap from the floor down to just over a pipe's end."""
+        """A strap down to just over a pipe's end from what's first over it: the floor, or a case under it."""
         # A little in from the end, which other things may end at too: two faces in one place.
         x0, x1 = sorted((x + way_in * 0.0023, x + way_in * 0.0317))
-        top = self.b.floor(x, y)
+        w = r * 0.7
+        corners = [(dx, dy) for dx in (x0 - x, x1 - x) for dy in (-w, w)]
+        _, over = self.b.gap((x0 + x1) / 2, y, z + r + 0.001, z + r + 0.01, around=corners)
+        top = min(self.b.floor(x, y), over if over is not None else 9.0)
         if top > z + r + 0.02:
-            self.b.put(box("pipe hanger", x0, x1, y - r * 0.7, y + r * 0.7, z + r + 0.0006, top + 0.03, self.p.metal, bevel=0), small=True)
+            # Into what holds it by a little, its top inside that.
+            self.b.put(box("pipe hanger", x0, x1, y - w, y + w, z + r + 0.0006, top + 0.0043, self.p.metal, bevel=0), small=True)
 
 
 def build(p, built):
