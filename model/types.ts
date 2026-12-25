@@ -743,6 +743,8 @@ export type Livery = {
   roof: string;
   /** A car of bare stainless steel: wherever its paint is one of these colours, there's none, and the steel shows, as light or dark as the colour is. */
   steel?: readonly string[];
+  /** How rough its clear coat is, where that isn't the usual 0.03: a fleet that is washed and polished often mirrors more sharply. */
+  coat?: number;
   bands?: Band[];
   swooshes?: Swoosh[];
   /** A dark band around the bodyside windows, whatever their height on the class. */

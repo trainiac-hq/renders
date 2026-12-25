@@ -3754,14 +3754,14 @@
  },
  "liveries": {
   "GW": {
-   "body": "#0D332F",
+   "body": "#073F42",
    "roof": "#7A7976",
    "doors": "#A3A7A7",
    "panel": "#F0B010",
-   "face": "#0D332F",
+   "face": "#073F42",
    "surround": "#3E4146",
    "under": "#7E8487",
-   "chin": "#0D332F",
+   "chin": "#073F42",
    "glass": "#14181C",
    "roofKit": "#77746F",
    "bands": [
@@ -3770,7 +3770,7 @@
       3.25,
       3.575
      ],
-     "color": "#0D332F",
+     "color": "#073F42",
      "from": 4.3
     },
     {
@@ -4089,7 +4089,8 @@
      "height": 0.1,
      "color": "#E6E8E8"
     }
-   ]
+   ],
+   "coat": 0.012
   },
   "GR": {
    "body": "#DCDEE0",
@@ -9809,8 +9810,8 @@
       5.0,
       5.5
      ],
-     "color": "#3C3C3A",
-     "what": "the near platform's canopy"
+     "color": "#A9A79F",
+     "what": "the near platform's canopy, its glazed roof lit from above"
     },
     {
      "box": [
