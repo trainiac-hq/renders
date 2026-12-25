@@ -404,7 +404,7 @@ GLASS = os.environ.get("TRAIN_GLASS", "clear")
 SMEAR = float(os.environ.get("TRAIN_SMEAR", "0.7"))
 SMEAR_ROUGH = float(os.environ.get("TRAIN_SMEAR_ROUGH", "0.25"))
 # How thick the film of dirt in the smear is: what of the light on it it scatters.
-FILM = float(os.environ.get("TRAIN_FILM", "0.15"))
+FILM = float(os.environ.get("TRAIN_FILM", "0.04"))
 
 
 def mirrors(g, normal):
