@@ -5,7 +5,7 @@
 <dir> is what scene.ts wrote (bun validate/assembly.ts does both). Writes
 <out-prefix>-assembly.json, a list of what's wrong. ASSEMBLY_ONLY=clips,floats looks for
 those alone (none, for nothing); ASSEMBLY_WITHIN=0,26 only at parts between those x (m back from the nose);
-ASSEMBLY_LOOK=close renders that view in grey (a spec's own views, such as match-p042,
+ASSEMBLY_LOOK=close,side renders those views in grey (a spec's own views, such as match-p042,
 need TRAIN_VIEWS as render-all sets it), with a red ball at each fault, to
 <out-prefix>-assembly-<view>.png."""
 
@@ -45,6 +45,12 @@ within = tuple(float(x) for x in os.environ["ASSEMBLY_WITHIN"].split(",")) if os
 only = os.environ.get("ASSEMBLY_ONLY", "").split(",") if os.environ.get("ASSEMBLY_ONLY") else None
 things = assembly.gather(list(bpy.data.objects), kinds, within)
 print(f"assembly: {len(things)} parts, {sum(len(t.f) for t in things)} triangles", flush=True)
+# ASSEMBLY_PROBE="x,y,z;x,y,z" prints the parts nearest each place (as the faults give places), to see what an end is short of.
+for spot in filter(None, os.environ.get("ASSEMBLY_PROBE", "").split(";")):
+    from mathutils import Vector
+    q = Vector(tuple(float(c) for c in spot.split(",")))
+    near = sorted((d, t.name) for t in things for _, _, _, d in [t.bvh().find_nearest(q, 0.2)] if d is not None)
+    print(f"assembly: near {spot}: " + ", ".join(f"{n} {d * 1000:.1f} mm" for d, n in near[:6]), flush=True)
 # ASSEMBLY_ONLY=none only builds it, for a grey look.
 bad, marks = ([], {}) if only == ["none"] else assembly.run(things, only)
 print(f"assembly: looked in {time.time() - T0:.0f} s", flush=True)
@@ -56,8 +62,8 @@ for sort in assembly.ORDER:
             print(f"FAIL {sort:7s} {b['detail']}")
 print("FAILURES", len(out), " ".join(f"{s}:{sum(1 for b in out if b['check'] == s)}" for s in assembly.ORDER if any(b["check"] == s for b in out)), flush=True)
 
-view = os.environ.get("ASSEMBLY_LOOK")
-if view:
+views = [v for v in os.environ.get("ASSEMBLY_LOOK", "").split(",") if v]
+if views:
     # Grey, as it's judged beside a photo: shapes without paint.
     clay = bpy.data.materials.new("clay")
     clay.use_nodes = True
@@ -99,6 +105,7 @@ if view:
     scene.cycles.samples = int(os.environ.get("TRAIN_SAMPLES", "24"))
     scene.cycles.use_denoising = True
     scene.render.film_transparent = False
-    cam = studio.camera(view)
-    scene.render.filepath = f"{OUT}-assembly-{view}.png"
-    bpy.ops.render.render(write_still=True)
+    for view in views:
+        studio.camera(view)
+        scene.render.filepath = f"{OUT}-assembly-{view}.png"
+        bpy.ops.render.render(write_still=True)

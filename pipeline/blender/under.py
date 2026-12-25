@@ -518,8 +518,19 @@ class Under:
                 at = a
                 for x0, x1 in [*way, (b, b)]:
                     if x0 - at > 0.12:
-                        self.b.put(pin("pipe", (at + 0.001, side * y, z), (x0 - 0.001, side * y, z), r, self.p.metal))
+                        if self.b.put(pin("pipe", (at + 0.001, side * y, z), (x0 - 0.001, side * y, z), r, self.p.metal)):
+                            # An end that nothing's at is held by a hanger from the floor, or it'd stop in the air.
+                            for end, way_in in ((at + 0.001, 1), (x0 - 0.001, -1)):
+                                if end in (a + 0.001, b - 0.001):
+                                    self.hanger(end, way_in, side * y, z, r)
                     at = max(at, x1)
+
+    def hanger(self, x, way_in, y, z, r):
+        """A strap from the floor down to just over a pipe's end."""
+        x0, x1 = sorted((x, x + way_in * 0.03))
+        top = self.b.floor(x, y)
+        if top > z + r + 0.02:
+            self.b.put(box("pipe hanger", x0, x1, y - r * 0.7, y + r * 0.7, z + r + 0.0006, top + 0.03, self.p.metal, bevel=0), small=True)
 
 
 def build(p, built):
