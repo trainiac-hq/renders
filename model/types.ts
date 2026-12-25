@@ -203,6 +203,8 @@ export type Face = {
   lampBack?: string;
   /** With the glazed style: the tail lamp's LEDs behind a red lens of its own (unlit it reads red), rather than a pale LED board. */
   glazedTail?: 'red';
+  /** Each glazed lamp behind a frosted lens of its own, all alike when off. */
+  glazedLens?: 'frosted';
   /** The tail lamp unlit: a red lens (the default) or a clear diffuser over LEDs. */
   tailLens?: 'red' | 'clear';
   /**
@@ -383,9 +385,9 @@ export type Car = {
    */
   hoppers?: { at: number; windows: (readonly [number, number])[]; split?: boolean };
   /** Small things on its sides, as measured: the amber lamps that light while a door is open, plates and marks bright enough to see, and panels that show only by their outline (a window plated over). `x` from the car's front, all at their centres; `what` names each for whoever reads the spec. */
-  fittings?: { kind: 'lamp' | 'label' | 'outline'; x: number; y: number; w: number; h: number; color?: string; what?: string }[];
-  /** The buttons by its passenger doors: how far from each door's centre (towards the rear is positive), on the leaves (as far in as they stand) or on the side. */
-  buttons?: { dx: number[]; y: number; w: number; h: number; color: string; on: 'leaf' | 'side' };
+  fittings?: { kind: 'lamp' | 'label' | 'outline'; x: number; y: number; w: number; h: number; color?: string; what?: string; round?: boolean }[];
+  /** The buttons by its passenger doors: a row of them, or several rows at different heights. */
+  buttons?: Buttons | readonly Buttons[];
   /** Upright hand rails on its sides, as measured: where along, how high each runs, how wide it is and how far out it stands, its colour (a hex or a livery's part by name), and how wide the dark slot is that it's let into, if it is. A cab door's `rails` are then 'none'. */
   handrails?: { x: number; span: readonly [number, number]; w: number; out: number; color: string; slot?: number }[];
   /** A black rubber joint down its side, foot to cantrail, over whatever it's painted: from and to along it. */
@@ -715,7 +717,18 @@ export type Swoosh = {
  * distances from the door's centre line (mirrored on a pair of leaves),
  * `lo` and `hi` in metres above the rail.
  */
-export type DoorStripe = { from: number; to: number; lo: number; hi: number; color: string };
+/** Buttons by each passenger door: how far from its centre (towards the rear is positive), on the leaves (as far in as they stand) or on the side; `round` ones are a ring with a dark face. */
+export type Buttons = { dx: number[]; y: number; w: number; h: number; color: string; on: 'leaf' | 'side'; round?: boolean };
+
+export type DoorStripe = {
+  from: number;
+  to: number;
+  lo: number;
+  hi: number;
+  color: string;
+  /** Teeth over it, a sawtooth: triangles of this colour with their bases on the `from` edge, `pitch` metres apart, the second leaf's half a pitch on (the 345's yellow and black). */
+  teeth?: { pitch: number; color: string };
+};
 
 export type Livery = {
   body: string;
@@ -833,4 +846,6 @@ export type Branding = {
   glass?: number;
   /** On a sign of its own (`Car.parts`) and not the side: how far out from the centre line the sign's face is. */
   sign?: number;
+  /** On the front, how far behind what's there it stands: a destination display in the cab, behind the windscreen's glass. */
+  behind?: number;
 };
