@@ -1,0 +1,26 @@
+{
+ "refs": {
+  "front": {
+   "file": "refs/East-Croydon-tram-2024-02.jpg",
+   "commons": "https://commons.wikimedia.org/wiki/File:East_Croydon_tram_2024_02.jpg",
+   "author": "Smiley.toerist",
+   "licence": "CC BY-SA 4.0",
+   "date": "2024-03-28",
+   "kind": "photo",
+   "unit": "2540",
+   "view": "three-quarter from a platform, nose right, the far side",
+   "light": "overcast, wet"
+  },
+  "side": {
+   "file": "refs/East-Croydon-Tramlink-2026-07-26.jpg",
+   "commons": "https://commons.wikimedia.org/wiki/File:East_Croydon_Tramlink_2026-07-26.jpg",
+   "author": "Aubrey",
+   "licence": "CC BY-SA 4.0",
+   "date": "2026-07-26",
+   "kind": "photo",
+   "unit": "2548",
+   "view": "three-quarter, nose left, the near side its whole length",
+   "light": "evening, flat"
+  }
+ }
+}
