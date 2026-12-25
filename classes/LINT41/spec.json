@@ -1462,33 +1462,18 @@
    ]
   },
   "DSB": {
-   "body": "#1597B8",
+   "body": "#0F82A3",
    "roof": "#8A9298",
    "roofKit": "#A9B0B5",
-   "doors": "#1597B8",
+   "coupler": "#2B2C2E",
+   "doors": "#0F82A3",
    "under": "#3A3B3D",
    "panel": "#E8E4D0",
-   "face": "#1597B8",
+   "face": "#0F82A3",
    "glass": "#171B20",
    "surround": "#141416",
    "chin": "#3A3D41",
    "bands": [
-    {
-     "car": "cab",
-     "y": [
-      0.0,
-      1.06
-     ],
-     "color": "#3E4F57"
-    },
-    {
-     "car": "next",
-     "y": [
-      0.0,
-      1.06
-     ],
-     "color": "#3E4F57"
-    },
     {
      "car": "cab",
      "y": [
@@ -1653,7 +1638,8 @@
   "wheel": "estimated: the drawing hides the wheels' upper half; 0.77 m taken.",
   "nose": "profile and plan traced from the drawing; setback by height is estimated between them.",
   "face": "drawing's front view, heights checked against the head-on photograph 'Roskilde Østbanen 2022 1'.",
-  "livery": "slants from a side-on photograph ('Lokaltog at Roskilde Station 06') scaled off its window frames; colours read by eye from photographs in different light, so estimated."
+  "livery": "slants from a side-on photograph ('Lokaltog at Roskilde Station 06') scaled off its window frames; colours read by eye from photographs in different light, so estimated.",
+  "DSB livery": "Arriva's turquoise as the Lint 41s still wore it under GoCollective: AR 2044 (12 June 2026), AR 2053 (30 July 2026), AR 2045 and AR 1006; the turquoise and cream sampled on AR 2053 in sun; the cream band's edges and the yellow line measured on AR 2045 and AR 1006, good to 10 cm. GoCollective's name is left off (see SOURCES.md)."
  },
  "views": {
   "match-rt10": {

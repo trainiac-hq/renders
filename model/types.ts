@@ -797,6 +797,8 @@ export type Livery = {
   sill?: string;
   /** Roof equipment (pods, domes), when it isn't the roof's colour. */
   roofKit?: string;
+  /** The coupler head's colour where this livery's isn't the class's (model/gear.ts `couplerColour`). */
+  coupler?: string;
   glass?: string;
   /** How bright the saloon's windows are, what shows through them and what they reflect: 1, or less for near-black glass. */
   saloon?: number;

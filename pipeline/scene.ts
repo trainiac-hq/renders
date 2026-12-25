@@ -664,7 +664,7 @@ export function prepare(art: ClassArt, livery: Livery, dir: string): SceneFile {
     gear: {
       bogie: art.gear?.bogie ?? 'generic',
       coupler: art.gear?.coupler ?? 'generic',
-      couplerColour: art.gear?.couplerColour ?? null,
+      couplerColour: livery.coupler ?? art.gear?.couplerColour ?? null,
       axlebox: art.gear?.shape?.axlebox?.coverZ ?? BOGIES[art.gear?.bogie ?? 'generic'].axlebox,
       under: art.gear?.under ?? 'electric',
       shoes: art.gear?.shoes ?? false,
