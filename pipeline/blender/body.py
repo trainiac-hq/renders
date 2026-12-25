@@ -689,7 +689,7 @@ def alike(outlines):
     return out
 
 
-GRILLE_PROUD, GRILLE_PITCH, GRILLE_HOLE, GRILLE_DEEP = 0.012, 0.032, 0.0105, 0.008  # A grille of round holes: 345041 close up.
+GRILLE_PROUD, GRILLE_PITCH, GRILLE_HOLE, GRILLE_DEEP, GRILLE_FRAME = 0.018, 0.032, 0.0105, 0.01, 0.032  # A grille of round holes: 345041 close up.
 
 
 def grille(k, outline, boss, material):
@@ -698,7 +698,8 @@ def grille(k, outline, boss, material):
     panel = cover(f"face grille{k}", spaced(outline, 0.03), on_face, -GRILLE_PROUD, -CLEAR, material)
     z0, z1, y0, y1 = bounds(outline)
     mid = ((z0 + z1) / 2, (y0 + y1) / 2)
-    edge = GRILLE_HOLE + 0.018
+    # A plain frame round the holes.
+    edge = GRILLE_HOLE + GRILLE_FRAME
     holes = []
     rows = int((y1 - y0 - 2 * edge) / (GRILLE_PITCH * 0.87)) + 1
     for i in range(rows):
@@ -1501,6 +1502,10 @@ def front_fittings(face, p):
         face_handle(k, h, p)
     for k, l in enumerate(face.get("roofLamps") or []):
         roof_lamp(k, l, p)
+    for k, s in enumerate(face.get("screws") or []):
+        at = tuple(s["at"])
+        x = face_x(*at)
+        bar(f"screw{k}", [Vector((x + 0.004, *at)), Vector((x - 0.004, *at))], s["r"], p.steel, sides=16, domed=True, start=standing_on())
 
 
 def standing_on():

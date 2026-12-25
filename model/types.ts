@@ -171,6 +171,8 @@ export type Face = {
    * or an oblong one `lens` wide and high, in a housing `rim` wider (0.03 if not said) or as wide and high as
    * `housing`, standing `out` off the skin (0.045), black or of a livery colour.
    */
+  /** Screw heads on the face, domed, `r` across (default 0.012). */
+  screws?: { at: readonly [number, number]; r?: number }[];
   roofLamps?: { at: readonly [number, number]; r: number; lens?: readonly [number, number]; rim?: number; housing?: readonly [number, number]; out?: number; color?: string }[];
   /** Grab handles across the face, from end to end as [u, y], each on a post at its ends standing `out` metres off the face (0.06 if not said). */
   handles?: { from: readonly [number, number]; to: readonly [number, number]; out?: number }[];

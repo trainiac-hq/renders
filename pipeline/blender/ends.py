@@ -365,7 +365,10 @@ def typed(p, kind, x, y, back):
         # The hook's bar across each opening, a little in from the face, and its lever out at the side.
         for z, c in holes:
             parts.append(box("coupler", front + 0.03, front + 0.06, z - hole - 0.004, z + hole + 0.004, c - 0.016, c + 0.016, p.under, bevel=0.004))
-        parts.append(box("coupler", front + 0.02, x - 0.2, -wide - 0.07, -wide + 0.03, y - 0.03, y + 0.04, p.under, bevel=0.01))
+        # The hook's pivot, an upright pin on the head's side, and its arm reaching forward past the plate.
+        parts.append(pin("coupler", (front + 0.08, -wide - 0.035, y - 0.075), (front + 0.08, -wide - 0.035, y + 0.075), 0.032, p.under))
+        parts.append(box("coupler", front + 0.045, x - 0.16, -wide - 0.05, -wide + 0.03, y - 0.03, y + 0.04, p.under, bevel=0.01))
+        parts.append(box("coupler", front - 0.02, front + 0.06, -wide - 0.075, -wide - 0.035, y - 0.022, y + 0.022, p.under, bevel=0.008))
     elif kind == "bsi":
         # A block of dull metal under a plate, on its face a hook and, beside it, the hole that another's goes into.
         dull = p.named("matte:#5E5F5C")
