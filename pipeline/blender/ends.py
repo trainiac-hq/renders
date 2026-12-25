@@ -12,7 +12,7 @@ from built import train
 from common import H, SCENE, half_width, leant, nose_x_clamped, report, srgb
 from forms import pin, plate, softened, tube, turned
 from materials import paint
-from solid import weld
+from solid import fit, weld
 
 
 # --- Between two cars ---------------------------------------------------------------------------
@@ -281,7 +281,8 @@ def coupler(p):
         parts.append(box("coupler", x - 0.38, x - 0.34, -0.15, 0.15, y - 0.13, y + 0.13, p.metal, bevel=0.008))
         parts += hoses(p, x, 0.12, y)
     else:
-        face, electrical = COUPLER_TYPES[kind]
+        face, _ = COUPLER_TYPES[kind]
+        electrical = SCENE["gear"].get("electrical", COUPLER_TYPES[kind][1])
         # What's under it is clear of the rails.
         parts = typed(p, kind, x, max(y, 0.35 + face / 2 + 0.17) if electrical else y, cp["back"])
     # Each has its hook on one side, or its pocket, and another's goes on it.
@@ -293,24 +294,27 @@ def coupler(p):
 def typed(p, kind, x, y, back):
     """A coupler of a known type, its head forward of the nose face at x
     (negative is forward), centred y up."""
-    face, electrical = COUPLER_TYPES[kind]
+    face, _ = COUPLER_TYPES[kind]
+    electrical = SCENE["gear"].get("electrical", COUPLER_TYPES[kind][1])
     h = face / 2
     parts = shank(p, x, back, x - 0.14, y, 0.075)
     if kind in ("dellner", "scharfenberg"):
-        # A dark cast head, its face a bare metal plate with rounded corners: on one half a cone as tall as the
-        # face nearly, on the other the deep funnel that another's cone goes into, an air port under them
-        # (345049 close up). The funnel is a hole: the face is a frame round it, and the head behind it stops short.
-        front, back, deep = x - 0.385, x - 0.345, x - 0.29
-        lip = 0.035
-        # No two of them have faces nearly in one place, which a union can't settle.
-        parts.append(box("coupler", x - 0.35, x - 0.12, -0.012, h - 0.02, y - h + 0.03, y + h - 0.03, p.under, bevel=0))
-        parts.append(box("coupler", deep, x - 0.12, -h + 0.02, -0.006, y - h + 0.03, y + h - 0.03, p.under, bevel=0))
-        parts.append(box("coupler", front, back, -0.012, h, y - h, y + h, p.coupler, bevel=0.012))
-        for a, b, c, d in ((-h + 0.0015, 0.0, y + h - lip, y + h - 0.0015), (-h + 0.0015, 0.0, y - h + 0.0015, y - h + lip), (-h + 0.0008, -h + lip, y - h + lip - 0.007, y + h - lip + 0.007)):
-            parts.append(box("coupler", front + 0.0015, deep + 0.006, a, b, c, d, p.coupler, bevel=0.006))
-        line = softened([(0, 0.072), (0.025, 0.072), (0.09, 0.034), (0.11, 0.014), (0.115, 0.0)], 0.01)
-        parts.append(turned("coupler", (front + 0.004, h * 0.5, y + h * 0.08), (front - 0.111, h * 0.5, y + h * 0.08), line, p.under))
-        parts.append(pin("coupler", (front - 0.004, h * 0.12, y - h + 0.03), (front + 0.002, h * 0.12, y - h + 0.03), 0.016, p.rubber))
+        # A dark cast head behind a bare metal face that's wider than it's tall, its corners well rounded, with
+        # two round openings side by side: in one a cone stands, the other's the funnel that another's cone goes
+        # into, and an air port under them (345049 and 345042 close up).
+        front, wide, high, hole = x - 0.385, 0.18, 0.13, 0.068
+        holes = [(0.088, y + 0.01), (-0.088, y + 0.01)]
+        head = box("coupler", x - 0.345, x - 0.12, -wide + 0.03, wide - 0.03, y - high + 0.025, y + high - 0.025, p.under, bevel=0)
+        plate_ = plate("coupler", [(-wide, y - high), (wide, y - high), (wide, y + high), (-wide, y + high)], front, x - 0.335, p.coupler, radius=0.085, bevel=0.008, axis="x")
+        cutters = [pin("hole", (front - 0.01, z, c), (front + (0.12 if z < 0 else 0.03), z, c), hole, p.coupler) for z, c in holes]
+        parts.append(fit(weld("coupler", [head, plate_]), *cutters))
+        for obj in cutters:
+            bpy.data.objects.remove(obj, do_unlink=True)
+        # The cone stands out of the shallow opening; the funnel's is deep, into the head behind.
+        z, c = holes[0]
+        line = softened([(0, hole - 0.004), (0.03, hole - 0.004), (0.1, 0.034), (0.125, 0.014), (0.13, 0.0)], 0.01)
+        parts.append(turned("coupler", (front + 0.02, z, c), (front - 0.11, z, c), line, p.under))
+        parts.append(pin("coupler", (front - 0.004, 0.0, y - high + 0.035), (front + 0.003, 0.0, y - high + 0.035), 0.016, p.rubber))
     elif kind == "bsi":
         # A block of dull metal under a plate, on its face a hook and, beside it, the hole that another's goes into.
         dull = p.named("matte:#5E5F5C")
