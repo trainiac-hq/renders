@@ -211,6 +211,8 @@ export type Face = {
   panelGaps?: boolean;
   /** What a clear windscreen shows beyond the cab's desk and seat: boxes [x0, x1, y0, y1, z0, z1] placed as a fitting's, z across from one side to the other. */
   cabin?: readonly { box: readonly [number, number, number, number, number, number]; color: string; bevel?: number }[];
+  /** How strongly a clear windscreen mirrors, 1 as bare glass does: a photo's sky is far brighter than its train. */
+  glassMirror?: number;
   /** Each glazed lamp behind a frosted lens of its own, all alike when off. */
   glazedLens?: 'frosted';
   /** The tail lamp unlit: a red lens (the default) or a clear diffuser over LEDs. */

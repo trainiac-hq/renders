@@ -64,6 +64,7 @@ type FaceSpec = {
   glassDirt?: number;
   panelGaps?: boolean;
   cabin?: Face['cabin'];
+  glassMirror?: number;
   tailLens?: Face['tailLens'];
   headlamps?: Face['headlamps'];
 };
@@ -199,6 +200,7 @@ function faceOf(f: FaceSpec, across: ReturnType<typeof acrossFace>): Face {
     ...(f.glassDirt !== undefined ? { glassDirt: f.glassDirt } : {}),
     ...(f.cabin ? { cabin: f.cabin } : {}),
     ...(f.panelGaps ? { panelGaps: f.panelGaps } : {}),
+    ...(f.glassMirror !== undefined ? { glassMirror: f.glassMirror } : {}),
     ...(f.tailLens ? { tailLens: f.tailLens } : {}),
     ...(f.headlamps ? { headlamps: f.headlamps } : {}),
   };

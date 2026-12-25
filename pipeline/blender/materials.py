@@ -443,7 +443,7 @@ def clear_screen(name="glass", tint=(0.80, 0.86, 0.83)):
     g.link(sharp.outputs[0], shine.inputs[1])
     g.link(smeared.outputs[0], shine.inputs[2])
     mix = g.node("ShaderNodeMixShader")
-    g.link(mirrors(g, wave.outputs["Normal"]), mix.inputs[0])
+    g.link(g.math("MULTIPLY", mirrors(g, wave.outputs["Normal"]), FEATURES["face"].get("glassMirror", 1.0), clamp=True), mix.inputs[0])
     g.link(through.outputs[0], mix.inputs[1])
     g.link(shine.outputs[0], mix.inputs[2])
     cloud = g.smoothstep(g.noise(3.2, detail=7, roughness=0.7), 0.30, 0.80)
