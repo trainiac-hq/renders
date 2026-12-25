@@ -39,6 +39,7 @@ export type BrandingPlace = {
   sign?: number;
   /** On the front, how far behind the glass or skin it stands. */
   behind?: number;
+  glow?: number;
 };
 
 /** The artwork's width over its height, from its viewBox (or width and height). */
@@ -152,7 +153,7 @@ export function placeBranding(art: ClassArt, form: Form, livery: Livery, dir: st
       const z = (u - 0.5) * 2 * hw;
       const box = corners(z, y, w, b.height, rotate);
       if (box.some(([zz, yy]) => Math.abs(zz) > halfWidth(Math.min(yy, h.cantrail)) - 0.02)) bad.push(`${name} runs off the front's edge`);
-      out.push({ ...what, on, at: [z, y], height: b.height, rotate, color: b.color ?? null, sides: ['near'], far: 'reads', ...(b.behind ? { behind: b.behind } : {}) });
+      out.push({ ...what, on, at: [z, y], height: b.height, rotate, color: b.color ?? null, sides: ['near'], far: 'reads', ...(b.behind ? { behind: b.behind } : {}), ...(b.glow ? { glow: b.glow } : {}) });
     }
   });
   findings.push({

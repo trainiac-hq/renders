@@ -1464,6 +1464,8 @@ def front_details(face, p, collection):
         if r["depth"] > 0.25:
             # A recess deep enough to stand in has a rounded lip round its mouth.
             rim(f"recess lip{k}", r["outline"], 0.016, 0.006, painted(p, "block", p.black))
+    for k, lip in enumerate(face.get("lips") or []):
+        rim(f"plate edge{k}", lip["outline"], lip["width"], lip["rise"], p.named(f"paint:{lip['color']}"))
     # Lamp clusters: a housing cut straight back into the body, for what `lamp` puts in it.
     for k in range(len(face["lamps"])):
         lamp_cut(face, k, p, collection)

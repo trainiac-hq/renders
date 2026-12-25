@@ -147,6 +147,7 @@ export type Features = {
     screws: { at: [number, number]; r: number }[];
     raised: { outline: [number, number][]; depth: number }[];
     trims: { outline: [number, number][]; proud: number }[];
+    lips: { outline: [number, number][]; width: number; rise: number; color: string }[];
     roofLamps: { at: [number, number]; r: number; lens?: readonly [number, number]; rim: number; housing?: readonly [number, number]; out: number; color?: string; square?: boolean }[];
     /** Whether the glass is laid on the nose (a long nose) rather than set into it. */
     laidOn: boolean;
@@ -299,7 +300,7 @@ export function features(art: ClassArt, form: Form, livery: Livery): Features {
             const q: [number, number] = [x + g.r * Math.cos(a), y + g.r * Math.sin(a)];
             if (!inside(flat, q)) throw new Error(`${name}: its ${g.kind} lamp runs outside the housing`);
           }
-          return { kind: g.kind, x, y, r: g.r };
+          return { kind: g.kind, x, y, r: g.r, ...((g as LampSpot).lit ? { lit: true } : {}) };
         })
       : fitLamps(flat, across, 0.012, name, order);
     lampShapes.push(
@@ -379,6 +380,7 @@ export function features(art: ClassArt, form: Form, livery: Livery): Features {
         ? { outline: frontShape(face.gangwayFrame.outline, faceWidth, RADIUS.door, 'gangway frame'), depth: face.gangwayFrame.depth, seams: face.gangwayFrame.seams ?? [], color: face.gangwayFrame.color ?? null, ...(face.gangwayFrame.lower ? { lower: face.gangwayFrame.lower } : {}), ...(face.gangwayFrame.bellows ? { bellows: face.gangwayFrame.bellows } : {}), ...(face.gangwayFrame.rake ? { rake: face.gangwayFrame.rake } : {}), ...(face.gangwayFrame.door ? { door: face.gangwayFrame.door } : {}) }
         : null,
       wipers: wipers(face ?? form.front, faceWidth),
+      lips: (face?.lips ?? []).map((l) => ({ outline: frontShape(l.outline, faceWidth, RADIUS.fitting, 'plate edge'), width: l.width, rise: l.rise, color: l.color })),
       trims: (face?.trims ?? []).map((r) => ({ outline: frontShape(r.outline, faceWidth, RADIUS.fitting, 'trim'), proud: r.proud })),
       raised: (face?.raised ?? []).map((r) => ({ outline: frontShape(r.outline, faceWidth, RADIUS.fitting, 'raised panel'), depth: r.depth })),
       screws: ((face ?? form.front)?.screws ?? []).map((s) => ({ at: [(s.at[0] - 0.5) * 2 * faceWidth(s.at[1]), s.at[1]] as [number, number], r: s.r ?? 0.012 })),

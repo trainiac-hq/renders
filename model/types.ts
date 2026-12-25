@@ -189,6 +189,8 @@ export type Face = {
   raised?: { outline: Pt[]; depth: number }[];
   /** Bright metal strips laid on the face, `proud` metres out: the trim along an Aventra's bumper top. */
   trims?: { outline: Pt[]; proud: number }[];
+  /** Rounded edges standing `rise` proud round a plate laid on the face, `width` wide, outside its outline. */
+  lips?: { outline: Pt[]; width: number; rise: number; color: string }[];
   /** Screw heads on the face, domed, `r` across (default 0.012). */
   screws?: { at: readonly [number, number]; r?: number }[];
   roofLamps?: { at: readonly [number, number]; r: number; lens?: readonly [number, number]; rim?: number; housing?: readonly [number, number]; out?: number; color?: string; /** A housing with square sides and rounded corners, not round. */ square?: boolean }[];
@@ -922,4 +924,6 @@ export type Branding = {
   sign?: number;
   /** On the front, how far behind what's there it stands: a destination display in the cab, behind the windscreen's glass. */
   behind?: number;
+  /** On the front, its light fills (any channel over half) shine at this strength: a lit display. */
+  glow?: number;
 };

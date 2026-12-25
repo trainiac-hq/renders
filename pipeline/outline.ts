@@ -383,7 +383,7 @@ export function circle(cx: number, cy: number, r: number, n = 48): Poly {
   });
 }
 
-export type LampUnit = { kind: 'head' | 'tail' | 'marker'; x: number; y: number; r: number };
+export type LampUnit = { lit?: boolean } & { kind: 'head' | 'tail' | 'marker'; x: number; y: number; r: number };
 
 /**
  * A pair of round lamps fitted inside a housing, in the housing's own
