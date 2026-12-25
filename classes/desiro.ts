@@ -279,6 +279,8 @@ type CityModel = typeof spec700.model & {
      * centre line out, its width the `topLine`'s. The dark dome above it follows it down. A straight line if not said.
      */
     topLinePath?: number[][];
+    /** Panel joints on the face, right half as [m, y] along each, the left the same mirrored. */
+    seams?: number[][][];
     /** Grab handles and latches on the face, [m, y] at each end, standing `out` off it. */
     handles?: { from: number[]; to: number[]; out?: number }[];
     /** The lamp pod as measured, right half ([m, y], third element 1 = sharp): a slanted quadrilateral with a rounded outer end. */
@@ -360,9 +362,10 @@ export function desiroCity(spec: { model: unknown }, family: ClassArt['family'] 
           ...(d.window ? [u(rrect(-d.half + 0.05, d.window[0], d.half - 0.05, d.window[1], [0.04, 0.04, 0.04, 0.04]))] : []),
         ]
       : [u(tapered(rrect(-glass.half, glass.lo, glass.half, glass.hi, [glass.r * 0.3, glass.r, glass.r, glass.r * 0.3]), glass.half, glass.halfLo, glass.lo, glass.hi))],
-    ...(d || f.panelSeam
+    ...(d || f.panelSeam || f.seams
       ? {
           lines: [
+            ...(f.seams ?? []).flatMap((l) => [u(l.map(([x, y]) => [x, y] as Pt)), u(l.map(([x, y]) => [-x, y] as Pt))]),
             ...(d ? [u(rrect(-d.half, d.lo, d.half, d.hi, [0, 0, 0, 0]))] : []),
             // The yellow centre panel's own outline, the pods in the surround either side of it.
             ...(f.panelSeam
