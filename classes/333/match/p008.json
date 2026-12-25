@@ -1,0 +1,20 @@
+{
+ "ref": "p008",
+ "side": "near",
+ "points": {
+  "lamp0-head": [578, 461],
+  "lamp0-tail": [617, 450],
+  "lamp1-head": [252, 491],
+  "lamp1-tail": [215, 483],
+  "screen0-top-near": [577, 177],
+  "screen0-bottom-near": [590, 413],
+  "screen1-top-far": [230, 207],
+  "screen1-bottom-far": [230, 440]
+ },
+ "holdout": ["screen0-bottom-near", "lamp1-tail"],
+ "readings": {
+  "lamp*": "centre of each lens: the head is the inner, larger one, the tail the small outer one",
+  "screen*": "45-degree point of the glass's outer corners, inside the black frame"
+ },
+ "centreLine": [[390, 130], [391, 186], [394, 440], [407, 752]]
+}

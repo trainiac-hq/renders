@@ -1,0 +1,90 @@
+{
+ "door-grey": {
+  "ref": "n02",
+  "box": [
+   1190,
+   1245,
+   1275,
+   1315
+  ],
+  "what": "the pale door, lower half, in sun",
+  "median": "#C0BDB4",
+  "iqr": [
+   33,
+   34,
+   35
+  ]
+ },
+ "body-red": {
+  "ref": "n02",
+  "box": [
+   680,
+   1262,
+   1050,
+   1325
+  ],
+  "what": "red below the windows, in sun",
+  "median": "#B1111C",
+  "iqr": [
+   15,
+   4,
+   4
+  ],
+  "balanced": "#C51321",
+  "neutral": "door-grey"
+ },
+ "roof-red": {
+  "ref": "n02",
+  "box": [
+   560,
+   845,
+   830,
+   875
+  ],
+  "what": "red above the windows",
+  "median": "#CA556B",
+  "iqr": [
+   4,
+   5,
+   6
+  ],
+  "balanced": "#E1607F",
+  "neutral": "door-grey"
+ },
+ "band-black": {
+  "ref": "n02",
+  "box": [
+   780,
+   1070,
+   810,
+   1140
+  ],
+  "what": "the pillar between two windows",
+  "median": "#272729",
+  "iqr": [
+   6,
+   6,
+   6
+  ],
+  "balanced": "#2B2C31",
+  "neutral": "door-grey"
+ },
+ "skirt-grey": {
+  "ref": "n02",
+  "box": [
+   480,
+   1570,
+   600,
+   1620
+  ],
+  "what": "the skirt panel",
+  "median": "#2C2A2B",
+  "iqr": [
+   18,
+   18,
+   19
+  ],
+  "balanced": "#313033",
+  "neutral": "door-grey"
+ }
+}

@@ -1,0 +1,95 @@
+{
+ "ref": "nordhavn",
+ "focalPx": "exif",
+ "exif": {
+  "focal35mm": 27,
+  "width": 4032,
+  "height": 3024
+ },
+ "points": {
+  "lamp0-head": [
+   1275,
+   1600
+  ],
+  "lamp1-head": [
+   708,
+   1635
+  ],
+  "lamp0-tail": [
+   1208,
+   1605
+  ],
+  "lamp1-tail": [
+   787,
+   1630
+  ],
+  "screen0-top-near": [
+   1272,
+   1155
+  ],
+  "screen0-top-far": [
+   621,
+   1145
+  ],
+  "screen0-bottom-near": [
+   1300,
+   1515
+  ],
+  "screen0-bottom-far": [
+   653,
+   1520
+  ],
+  "logo": [
+   1020,
+   1593
+  ],
+  "number": [
+   1023,
+   1766
+  ],
+  "toplamp": [
+   936,
+   1028
+  ],
+  "opening-near": [
+   1250,
+   1772
+  ],
+  "opening-far": [
+   787,
+   1812
+  ]
+ },
+ "modelFace": {
+  "logo": [
+   0,
+   1.8
+  ],
+  "number": [
+   0,
+   1.26
+  ],
+  "toplamp": [
+   0,
+   3.73
+  ],
+  "opening-near": [
+   -0.7,
+   1.17
+  ],
+  "opening-far": [
+   0.7,
+   1.17
+  ]
+ },
+ "holdout": [
+  "lamp1-head",
+  "screen0-top-near",
+  "number"
+ ],
+ "readings": {
+  "lamp": "the centre of each lens",
+  "screen0": "the corners of the windscreen glass, inside its black border",
+  "logo": "the middle of the DSB hexagon, and number, toplamp and opening where the other four photos put them (SOURCES.md)"
+ }
+}

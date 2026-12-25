@@ -2,7 +2,7 @@
 
 ![Trains from every railway we render, lined up side by side](docs/banner.jpg)
 
-- These are 3D renders of passenger trains in Great Britain, the San Francisco Bay Area, New York and Boston, for the [Trainiac](https://traini.ac) app.
+- These are 3D renders of passenger trains in Great Britain, Denmark, the San Francisco Bay Area, New York and Boston, for the [Trainiac](https://traini.ac) app.
 - Each train is built from data and rendered in Blender, so a new class or livery is new data, not hand modelling.
 - You can use them for noncommercial work only. LICENSES.md has the details.
 
@@ -30,7 +30,7 @@
 
 - `classes/<code>/` holds a class's `spec.json`, its reference photos in `refs/` and their sources in `SOURCES.md`.
 - `classes/*.ts` builds trains from their specs, and `classes/fleet.ts` says which operators run each class.
-- `liveries/` has a file for each British operator and `america.ts` for American ones.
+- `liveries/` has a file for each British and Danish operator, and `america.ts` for American ones.
 - `logos/` has the operators' logos as SVGs.
 - `model/` has the data's types, and `resolve.ts` picks a class's shape and livery for each operator.
 - `pipeline/` turns the data into a Blender scene and renders it.

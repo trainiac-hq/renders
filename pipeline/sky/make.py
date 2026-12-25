@@ -1,6 +1,8 @@
 """Makes overcast.hdr, the one sky that lights every train and that it mirrors, from Poly Haven's Overcast Soil (Pure Sky).
 
     python3 -I pipeline/sky/make.py <overcast_soil_puresky_4k.hdr>
+    python3 -I pipeline/sky/make.py clear <kloppenheim_06_puresky_4k.hdr>
+    python3 -I pipeline/sky/make.py tunnel
 
 Its clouds are kept, but how bright it is by height is the standard overcast sky's (CIE): three times as bright overhead
 as at the horizon. Below the horizon is ground that sends back an eighth of the light it gets, as ballast and dark ground do. It's scaled so that an
@@ -8,11 +10,14 @@ upright side facing the horizon gets as much light as a white card would need to
 is then what the camera sees of it, before exposure."""
 
 import math
+import os
 import sys
 
 import numpy as np
 
 GROUND = 0.12
+# How much of a clear sky is cloud, 0 to 1.
+CLOUD = float(__import__("os").environ.get("CLOUD", "0.7"))
 W, H = 2048, 1024
 
 
@@ -91,4 +96,89 @@ def main():
     write_hdr(sys.argv[2] if len(sys.argv) > 2 else __file__.replace("make.py", "overcast.hdr"), px.astype(np.float32))
 
 
-main()
+def clear():
+    """clear.hdr, for a sunny day (studio.LIGHT "sun"), from Poly Haven's Kloppenheim 06 (Pure Sky): its blue and its
+    clouds overhead, which a windscreen mirrors, without its own low sun (a lamp is the sun) and with a pale haze low
+    down instead of its sunset. Scaled so that a white floor under it alone gives back its albedo."""
+    src = read_hdr(sys.argv[2])
+    sh, sw = src.shape[:2]
+    px = src.reshape(sh // 2, 2, sw // 2, 2, 3).mean(axis=(1, 3)) if sh == 2 * H else src
+    up = np.degrees((0.5 - (np.arange(H) + 0.5) / H) * math.pi)
+    lum = px @ np.array([0.2126, 0.7152, 0.0722], np.float32)
+    med = np.median(lum, axis=1, keepdims=True)
+    hot = lum > med * 3
+    px[hot] *= (med * 3 / lum)[hot][:, None]
+    lum = px @ np.array([0.2126, 0.7152, 0.0722], np.float32)
+    level = float(lum[(up > 14) & (up < 18)].mean())
+    haze = np.array([0.80, 0.86, 0.94], np.float32) * level / 0.85
+    t = np.clip((up - 2) / 14, 0, 1)
+    t = (t * t * (3 - 2 * t))[:, None, None]
+    sky = up > 0
+    px[sky] = (px * t + haze * (1 - t))[sky]
+    if CLOUD:
+        # Broken white cumulus overhead, as on the day of the 345's photo, with hard edges (the train cards' photo.overhead):
+        # it's what a raked windscreen mirrors. Laid on a flat ceiling, so it thins out towards the horizon.
+        rng = np.random.default_rng(5)
+        n = 1024
+        f = np.hypot(np.fft.fftfreq(n)[:, None] * n, np.fft.rfftfreq(n)[None, :] * n)
+        amp = np.where(f >= 2, np.maximum(f, 1) ** -1.7, 0)
+        field = np.fft.irfft2(amp * np.exp(1j * rng.uniform(0, 2 * math.pi, f.shape)), s=(n, n))
+        field = (field - field.mean()) / field.std()
+        turn = (np.arange(W) + 0.5) / W * 2 * math.pi
+        el = np.radians(np.maximum(up, 3.0))[:, None]
+        cu, cv = np.cos(turn)[None, :] / np.tan(el), np.sin(turn)[None, :] / np.tan(el)
+        i = (np.mod(cu * 0.18, 1.0) * n).astype(int) % n
+        j = (np.mod(cv * 0.18, 1.0) * n).astype(int) % n
+        v = field[j, i]
+        edge = np.clip((v - np.quantile(field, 1 - CLOUD)) / 0.35, 0, 1)
+        edge = edge * edge * (3 - 2 * edge)
+        fade = np.clip((up - 6) / 20, 0, 1)[:, None]
+        much = (edge * fade)[..., None]
+        lum = px @ np.array([0.2126, 0.7152, 0.0722], np.float32)
+        white = np.array([1.0, 1.0, 1.02], np.float32) * (np.quantile(lum[up > 20], 0.97) * 1.1)
+        px[:] = px * (1 - much) + white * much
+    weight = np.cos(np.radians(up)) * (math.pi / H) * (2 * math.pi / W)
+    lum = px @ np.array([0.2126, 0.7152, 0.0722], np.float32)
+    on_ground = float((lum[sky] * (np.sin(np.radians(up[sky])) * weight[sky])[:, None]).sum())
+    px[~sky] = np.array([1.04, 1.0, 0.94], np.float32) * GROUND * on_ground / math.pi
+    px *= math.pi / on_ground
+    print(f"white floor gets {on_ground:.3f} before scaling")
+    write_hdr(__file__.replace("make.py", os.environ.get("OUT", "clear.hdr")), px.astype(np.float32))
+
+
+def tunnel():
+    """tunnel.hdr, for a train at an underground platform (TRAIN_LIGHT=sky TRAIN_OVERCAST=tunnel.hdr TRAIN_SKY_TURN=0),
+    as 700142 is at City Thameslink: rows of strip lamps along the near platform's ceiling (+Y), a dark roof over the
+    track, the near platform's pale floor, and the far platform's lamps beyond (-Y). It's the same all along the
+    train, so it depends only on the angle round the train's length. Unturned, u 0.5 looks along -X, ahead of the cab.
+    Scaled so that the cab's front, facing ahead, gets what a white card needs to look its own colour."""
+    u = (np.arange(W) + 0.5) / W
+    v = (np.arange(H) + 0.5) / H
+    turn, up = np.meshgrid((u - 0.5) * 2 * math.pi, (0.5 - v) * math.pi)
+    x, y, z = -np.cos(up) * np.cos(turn), np.cos(up) * np.sin(turn), np.sin(up)
+    # Round the train's length: 0 is level on the near side, 90 overhead, 180 level on the far side.
+    a = np.degrees(np.arctan2(z, y))
+    lum = np.full((H, W), 0.012, np.float32)
+    lum[(a > 8) & (a < 62)] = 0.10  # the near platform's ceiling, bright metal panels
+    lum[(a > 125) & (a < 172)] = 0.06  # the far platform's
+    # Strip lamps 16 cm wide, 2.1 m over the cab's middle, every 1.25 m out from it; the far side's lower and fewer.
+    for d in np.arange(2.4, 14, 1.25):
+        lum[np.abs(a - math.degrees(math.atan2(2.1, d))) < math.degrees(0.08 / math.hypot(2.1, d))] = 14.0
+    for d in np.arange(4.0, 12, 1.4):
+        lum[np.abs(a - 180 + math.degrees(math.atan2(1.6, d))) < math.degrees(0.07 / math.hypot(1.6, d))] = 6.0
+    lum[(a < 0) & (a > -24)] = 0.30  # the near platform's tiled floor, far off
+    lum[(a <= -24) & (a > -150)] = 0.025  # its edge and the track bed
+    lum[(a <= -150) | (a > 172)] = 0.04  # across the tracks, the far platform's face
+    weight = np.cos(up) * (math.pi / H) * (2 * math.pi / W)
+    front = float((lum * np.clip(-x, 0, None) * weight).sum())
+    lum *= math.pi / front
+    print(f"the front gets {front:.3f} before scaling; the near side {float((lum * np.clip(y, 0, None) * weight).sum()) / math.pi:.2f} of that")
+    write_hdr(__file__.replace("make.py", "tunnel.hdr"), (lum[..., None] * np.array([1.0, 0.98, 0.93], np.float32)).astype(np.float32))
+
+
+if len(sys.argv) > 2 and sys.argv[1] == "clear":
+    clear()
+elif len(sys.argv) > 1 and sys.argv[1] == "tunnel":
+    tunnel()
+else:
+    main()

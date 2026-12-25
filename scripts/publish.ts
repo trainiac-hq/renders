@@ -54,7 +54,7 @@ const SETTINGS = 'q88-a100-m6-sharp-edges';
 async function webp(png: string, scale: number, view: View): Promise<Uint8Array> {
   const { width, height } = VIEWS[view];
   const size = scale === 3 ? [] : ['-resize', String(width * scale), String(height * scale)];
-  const run = Bun.spawn(['cwebp', '-quiet', '-q', '88', '-alpha_q', '100', '-m', '6', '-sharp_yuv', ...size, png, '-o', '-'], { stdout: 'pipe', stderr: 'pipe' });
+  const run = Bun.spawn(['cwebp', '-quiet', '-q', '88', '-alpha_q', '100', '-m', '6', '-sharp_yuv', '-exact', ...size, png, '-o', '-'], { stdout: 'pipe', stderr: 'pipe' });
   const [bytes, said, status] = await Promise.all([new Response(run.stdout).bytes(), new Response(run.stderr).text(), run.exited]);
   if (status !== 0) throw new Error(`cwebp failed on ${png}: ${said}`);
   return bytes;

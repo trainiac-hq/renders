@@ -49,10 +49,20 @@ type FaceSpec = {
   lampRim?: Face['lampRim'];
   lampStyle?: Face['lampStyle'];
   glazedTail?: 'red';
+  /** Each glazed lamp behind a frosted lens of its own, all alike. */
+  glazedLens?: 'frosted';
   /** Measured lamps, right half (mirrored): kind, [m, y], radius. */
   lampUnits?: { kind: 'head' | 'tail'; m: number; y: number; r: number }[];
   tailLens?: Face['tailLens'];
   grilles?: Box[];
+  /** The plain disc in the middle of each grille that the badge is on. */
+  grilleBoss?: number;
+  /** Bright strips laid on the face (`Face.trims`). */
+  trims?: (Box & { proud: number })[];
+  /** Panels standing proud of the face (`Face.raised`). */
+  raised?: (Box & { depth: number })[];
+  /** Screw heads, each on both sides. */
+  screws?: { m: number; y: number; r?: number }[];
   /** Panel seams and mouldings, right half, mirrored (open paths). */
   lines?: Pt[][];
   /** Seams across the centre line (closed boxes). */
@@ -79,7 +89,7 @@ export type AventraSpec = {
   windowRadius?: number;
   cab: CarSpec & { under?: number[][]; glazing?: Pt[][] };
   next: CarSpec & { under?: number[][] };
-  nose: { profile: Pt[] };
+  nose: { profile: Pt[]; couplerHeight?: number; coupler?: { x: number; y: number } };
   form: Form;
   face: FaceSpec;
 };
@@ -121,6 +131,10 @@ export function aventraFace(f: FaceSpec): Face {
     screens: [...(f.screen ? [u(boxPts(f.screen))] : []), ...(f.screens ?? []).flatMap((b) => both(boxPts(b)))],
     lights: [...f.pods.flatMap((b) => both(boxPts(b))), ...(f.podPaths ?? []).flatMap((p) => both(p))],
     grilles: (f.grilles ?? []).map((b) => u(boxPts(b))),
+    ...(f.grilleBoss ? { grilleBoss: f.grilleBoss } : {}),
+    ...(f.trims ? { trims: f.trims.map((r) => ({ outline: u(boxPts(r)), proud: r.proud })) } : {}),
+    ...(f.raised ? { raised: f.raised.map((r) => ({ outline: u(boxPts(r)), depth: r.depth })) } : {}),
+    ...(f.screws ? { screws: f.screws.flatMap((s) => [1, -1].map((side) => ({ at: pt(side * s.m, s.y), ...(s.r ? { r: s.r } : {}) }))) } : {}),
     lines: [
       ...(f.lines ?? []).flatMap((l) => [u(open(l)), u(open(l).map((p) => [-p[0], p[1]] as Pt))]),
       ...(f.lineBoxes ?? []).map((b) => {
@@ -139,6 +153,7 @@ export function aventraFace(f: FaceSpec): Face {
     ...(f.lampRim ? { lampRim: f.lampRim } : {}),
     ...(f.lampStyle ? { lampStyle: f.lampStyle } : {}),
     ...(f.glazedTail ? { glazedTail: f.glazedTail } : {}),
+    ...(f.glazedLens ? { glazedLens: f.glazedLens } : {}),
     ...(f.lampUnits ? { lampUnits: f.lampUnits.flatMap((l) => [{ kind: l.kind, at: pt(l.m, l.y), r: l.r }, { kind: l.kind, at: pt(-l.m, l.y), r: l.r }]) } : {}),
     ...(f.tailLens ? { tailLens: f.tailLens } : {}),
   };
@@ -160,6 +175,8 @@ export function aventra(m: AventraSpec, family: ClassArt['family'] = 'aventra'):
     family,
     nose: {
       profile: m.nose.profile,
+      ...(m.nose.couplerHeight !== undefined ? { couplerHeight: m.nose.couplerHeight } : {}),
+      ...(m.nose.coupler ? { coupler: m.nose.coupler } : {}),
       face: aventraFace(m.face),
       ...(m.cab.glazing ? { glazing: m.cab.glazing, glazingOnNose: true } : {}),
     },

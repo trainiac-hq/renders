@@ -112,13 +112,15 @@ def derived_checks(spec, block):
                         "leaves": d.get("leaves", 1)})
         # Panes that meet with no pillar between them are one run of glass.
         runs = []
-        for a, b in sorted(c["windows"]):
+        for a, b, *own in sorted(c["windows"], key=lambda w: w[:2]):
+            # A window with heights of its own (a low floor's) is read at its own middle.
+            y = sum(own[0]) / 2 if own else mid
             if runs and a - runs[-1][1] < 0.02:
                 runs[-1][1] = b
             else:
-                runs.append([a, b])
-        for a, b in runs:
-            out.append({"kind": "run", "what": f"{car} window {a:.2f}-{b:.2f}", "car": car, "y": mid, "x": [a, b], "colour": "glass"})
+                runs.append([a, b, y])
+        for a, b, y in runs:
+            out.append({"kind": "run", "what": f"{car} window {a:.2f}-{b:.2f}", "car": car, "y": y, "x": [a, b], "colour": "glass"})
     return out
 
 

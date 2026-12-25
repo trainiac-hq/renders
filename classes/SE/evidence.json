@@ -1,0 +1,30 @@
+{
+ "class": "SE",
+ "subject": "DSB S-tog class SE (Alstom LHB and Siemens, 4 cars), in the deep red livery with the black window band",
+ "refs": {
+  "p1": {
+   "file": "refs/DSB-SE-24-in-new-design-01.jpg",
+   "commons": "https://commons.wikimedia.org/wiki/File:DSB_SE_24_in_new_design_at_\u00d8sterport_Station_01.jpg",
+   "author": "Leif Jorgensen",
+   "licence": "CC BY-SA 4.0",
+   "kind": "photo",
+   "view": "SE 4124 leading, four cars, three-quarter, nose right"
+  },
+  "p2": {
+   "file": "refs/DSB-SE-24-in-new-design-02.jpg",
+   "commons": "https://commons.wikimedia.org/wiki/File:DSB_SE_24_in_new_design_at_\u00d8sterport_Station_02.jpg",
+   "author": "Leif Jorgensen",
+   "licence": "CC BY-SA 4.0",
+   "kind": "photo",
+   "view": "the other end of the same set, SH 4724 leading, nose left"
+  },
+  "p3": {
+   "file": "refs/SE-4128-at-Grondal.jpg",
+   "commons": "https://commons.wikimedia.org/wiki/File:I12_158_Hp_Gr\u00f8ndal,_SE_4128.jpg",
+   "author": "Falk2",
+   "licence": "CC BY-SA 4.0",
+   "kind": "photo",
+   "view": "front three-quarter of SE 4128 in the earlier livery: the front's shape only"
+  }
+ }
+}

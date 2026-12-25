@@ -531,9 +531,13 @@ def front_at(b, side, points):
     centre, n = hit
     if n.x > 0:
         n = -n
-    # Level, whichever way the face turns there.
+    # Level, whichever way the face turns there; and up the face in a plane straight along the train, so that
+    # seen head-on its uprights are upright even where the face both leans back and turns aside (the 720's
+    # number, at the corner of a raked face, had leant like italics).
     across = Vector((0.0, 0.0, 1.0)).cross(n).normalized()
-    up = n.cross(across)
+    up = Vector((n.z, 0.0, -n.x)).normalized()
+    if up.z < 0:
+        up = -up
     out, missed = [], 0
     for x, y in points:
         # In metres from the centre, turned as placed.
@@ -542,6 +546,12 @@ def front_at(b, side, points):
         missed += not got
         at, way = got or (flat, n)
         out.append((at, way if way.dot(n) > 0 else -way))
+    if b.get("behind"):
+        # Behind the glass, in the cab: a destination display, a flat panel standing upright however the glass leans.
+        n, up = Vector((-1.0, 0.0, 0.0)), Vector((0.0, 0.0, 1.0))
+        across = up.cross(n)
+        back = centre - n * b["behind"]
+        out, missed = [(back + across * (x - cz) + up * (y - cy), n) for x, y in points], 0
     report("branding", f"{b['file'] or b['text']} on the front", missed == 0,
            f"{len(out) - missed} of {len(out)} points laid on the front, centre at x {centre.x:.3f}, face normal {tuple(round(v, 2) for v in n)}")
     return out
