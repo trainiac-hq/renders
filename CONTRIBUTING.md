@@ -123,6 +123,17 @@ of the bodyside, clear of the nose's corner and the car ends; the check
 names the feature and how far it reaches. A long nose's own cab window,
 which sits on the curve by design, is marked `glazingOnNose`.
 
+## Scoring against photographs
+
+`python scripts/score.py <train>` renders a class in two photographs' own
+cameras, light and ground, and scores each pixel by pixel; the worse of the two
+is the train's. It writes heatmaps and side-by-sides to `out/score/<train>/`
+and needs NumPy, Pillow and OpenCV, and `BLENDER`. A scene is a camera solved
+by `match.py` (above), the view's `light` and `ground` in `spec.json` `views`,
+and `classes/<code>/score/<name>.json` (the photo's train, what hides it, and
+the regions scored apart; scripts/score.py says each field). `--baseline`
+scores the model as the branch found it, in today's scenes.
+
 ## Adding a livery
 
 Liveries are per operator in `liveries/<ATOC code>.ts`: a `default`, and
