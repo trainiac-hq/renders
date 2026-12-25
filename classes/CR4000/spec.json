@@ -22007,7 +22007,13 @@
    "size": [
     1600,
     1198
-   ]
+   ],
+   "light": {
+    "sky": "overcast"
+   },
+   "ground": "#6A6460",
+   "surround": "#3E4A30",
+   "surroundUp": 20
   },
   "match-day-flat": {
    "matrix": [
@@ -22045,7 +22051,13 @@
     1600,
     1198
    ],
-   "flat": true
+   "flat": true,
+   "light": {
+    "sky": "overcast"
+   },
+   "ground": "#6A6460",
+   "surround": "#3E4A30",
+   "surroundUp": 20
   },
   "match-daydoor": {
    "matrix": [
@@ -22082,7 +22094,13 @@
    "size": [
     328,
     1172
-   ]
+   ],
+   "light": {
+    "sky": "overcast"
+   },
+   "ground": "#6A6460",
+   "surround": "#3E4A30",
+   "surroundUp": 20
   },
   "match-dayjoint": {
    "matrix": [
@@ -22119,7 +22137,13 @@
    "size": [
     242,
     1200
-   ]
+   ],
+   "light": {
+    "sky": "overcast"
+   },
+   "ground": "#6A6460",
+   "surround": "#3E4A30",
+   "surroundUp": 20
   },
   "match-dayskirt": {
    "matrix": [
@@ -22156,7 +22180,13 @@
    "size": [
     743,
     443
-   ]
+   ],
+   "light": {
+    "sky": "overcast"
+   },
+   "ground": "#6A6460",
+   "surround": "#3E4A30",
+   "surroundUp": 20
   }
  }
 }
