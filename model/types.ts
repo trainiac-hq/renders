@@ -162,6 +162,8 @@ export type Face = {
   shapes?: { pts: Pt[]; color: string; radius?: number; wraps?: boolean; over?: boolean }[];
   /** Wipers as parked, pivot to tip; by default one up each screen's outer edge. The blade, where it doesn't lie along the arm. */
   wipers?: { pivot: readonly [number, number]; tip: readonly [number, number]; blade?: readonly [readonly [number, number], readonly [number, number]] }[];
+  /** Grab handles across the face, from end to end as [u, y], each on a post at its ends standing `out` metres off the face (0.06 if not said). */
+  handles?: { from: readonly [number, number]; to: readonly [number, number]; out?: number }[];
   /**
    * A unit number: its text, the middle of it as [u, y], and its height;
    * white unless `color` says otherwise, and on both sides with `both`.

@@ -246,11 +246,13 @@ def _depth(t, into):
     p = np.concatenate([t.v, t.v[t.f].mean(1)])
     p = p[((p > into.lo) & (p < into.hi)).all(1)]
     p = p[:: max(1, len(p) // 3000)]
-    deep = 0.0
+    deep, where = 0.0, None
     for q in p:
         if into.holds(q):
-            deep = max(deep, into.bvh().find_nearest(Vector(q))[3])
-    return deep
+            d = into.bvh().find_nearest(Vector(q))[3]
+            if d > deep:
+                deep, where = d, q
+    return deep, where
 
 
 def _clipping(things, say):
@@ -268,9 +270,9 @@ def _clipping(things, say):
                 continue
             # A car's body is too big to cut: how far into it the other goes is said instead.
             if big.kind == "frame" and len(big.f) > 20000:
-                deep = max(_depth(small, big), _depth(big, small) if len(small.f) < 20000 else 0.0)
+                deep, where = max(_depth(small, big), _depth(big, small) if len(small.f) < 20000 else (0.0, None), key=lambda d: d[0])
                 if deep > DEEP:
-                    say("clips", f"{small.name} goes {deep * 1000:.1f} mm into {big.name}", a, b, at=at)
+                    say("clips", f"{small.name} goes {deep * 1000:.1f} mm into {big.name}, at {where[0]:.2f}, {where[1]:.2f}, {where[2]:.2f}", a, b, at=at)
                     continue
             else:
                 vol = shared(a, b)

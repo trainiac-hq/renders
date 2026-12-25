@@ -1405,6 +1405,20 @@ def front_fittings(face, p):
             if not any(mirrored(v) for v in face["wipers"]):
                 for obj in parts:
                     obj["one side"] = True
+    for k, h in enumerate(face.get("handles") or []):
+        face_handle(k, h, p)
+
+
+def face_handle(k, h, p):
+    """A grab handle across the face: one round bar bent from the face out and along and back, its feet on the face."""
+    a, b, out, r = tuple(h["from"]), tuple(h["to"]), h["out"], 0.013
+    foot = lambda v: Vector((face_x(v.y, v.z) - CLEAR, v.y, v.z))
+    line = bent([square_to_face(a, 0.0), square_to_face(a, -out), square_to_face(b, -out), square_to_face(b, 0.0)], min(2.5 * r, out * 0.8))
+    obj = bar(f"face handle{k}", line, r, p.steel_bright, start=foot, end=foot)
+    mirrored = any(abs(o["from"][0] + h["from"][0]) < 0.003 and abs(o["from"][1] - h["from"][1]) < 0.003 for o in FEATURES["face"].get("handles") or [])
+    if not mirrored:
+        obj["one side"] = True
+    return obj
 
 
 # --- Lamps ------------------------------------------------------------------------------------

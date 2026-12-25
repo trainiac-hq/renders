@@ -69,8 +69,16 @@
     0.36
    ],
    [
+    0.52,
+    0.36
+   ],
+   [
+    0.52,
+    0.3
+   ],
+   [
     0.05,
-    0.31
+    0.3
    ],
    [
     -0.05,
@@ -179,5 +187,5 @@
  ],
  "color": "#6A6052",
  "dirt": 0.2,
- "trace": "43055, square on, 214 px a metre (Locomotive-Services-43055-door-and-bogie-detail-.JPG); 43133 at Perth, left side"
+ "trace": "43055, square on, 214 px a metre (Locomotive-Services-43055-door-and-bogie-detail-.JPG); 43133 at Perth, left side; the axlebox's swing arm out to under the outer spring and damper (BP10/BT10 swing-arm axleboxes), which had stood on nothing"
 }

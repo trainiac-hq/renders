@@ -367,7 +367,10 @@ def buffers(p):
     train().put(weld("buffer beam", parts))
     for side in (-1, 1):
         pts = [Vector((beam + 0.02, side * 0.42, z - 0.08)), Vector((beam - 0.04, side * 0.42, z - 0.1)), Vector((beam - 0.1, side * 0.42, z - 0.2)), Vector((beam - 0.14, side * 0.42, z - 0.42))]
-        train().put(tube("buffer hose", [(1 - t) ** 3 * pts[0] + 3 * t * (1 - t) ** 2 * pts[1] + 3 * t * t * (1 - t) * pts[2] + t**3 * pts[3] for t in (k / 16 for k in range(17))], 0.024, p.rubber))
+        hose = train().put(tube("buffer hose", [(1 - t) ** 3 * pts[0] + 3 * t * (1 - t) ** 2 * pts[1] + 3 * t * t * (1 - t) * pts[2] + t**3 * pts[3] for t in (k / 16 for k in range(17))], 0.024, p.rubber))
+        if hose:
+            # It hangs from the beam, its lower end free, as a brake hose does.
+            hose["free end"] = True
     for side in (-1, 1):
         y = side * 0.865
         line = softened([(0.02, 0.075), (0.26, 0.075), (0.26, 0.125), (beam, 0.125)], 0.006)
