@@ -13,8 +13,9 @@ gone), not small ones: head lamps gone made it better, as paint a shade off outw
 DETAIL: on the close-ups only. Canny's edges are found alike in photo and render, and each of the photo's costs
 more the further the nearest render edge running the same way is: nothing within 1.5 cm on the train, all of it
 at 5 cm. That is "missing"; "extra" is the same the other way, edges the photo lacks. A gain is less missing by
-more than the nudge without extra getting worse by more than its own. On full-size crops a lamp removed
-moved missing far more than nudging the render does; a door is only just caught (2.1 times). No measure
+more than the nudge without extra getting worse by more than its own. Median of nine runs on full-size crops (nudges of
+2, 3, 4 cm, three thresholds), missing moved, over the nudge: 13 for the sign removed, 3.4 a cab door, 2.3 the head
+lamps, 1.2 the lamps on the held-out photo (0.8 to 3.5, so not reliably). No measure
 tried could tell black grooves from real gaps, which stay on the checklist. Edge strength (Sobel) was the first
 choice at the copies' size; on full-size crops it dropped the door below twice the nudge, so Canny replaced it.
 A scene with "detail": false is left out (its edges match no better than chance).

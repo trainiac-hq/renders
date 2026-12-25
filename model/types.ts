@@ -227,6 +227,8 @@ export type Face = {
   panelGaps?: boolean;
   /** What a clear windscreen shows beyond the cab's desk and seat: boxes [x0, x1, y0, y1, z0, z1] placed as a fitting's, z across from one side to the other. */
   cabin?: readonly { box: readonly [number, number, number, number, number, number]; color: string; bevel?: number }[];
+  /** With the glazed style: the tail lamp's LEDs in two rings round a dark middle on a dark board, lit one by one rather than the whole board glowing (717023), not a honeycomb. */
+  ledPattern?: 'rings';
   /** Each glazed lamp behind a frosted lens of its own, all alike when off. */
   glazedLens?: 'frosted';
   /** How much of the usual glow a lit head lamp has round it, where it's dimmer than most in photos (1 by default). */

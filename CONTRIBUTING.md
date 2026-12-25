@@ -125,27 +125,131 @@ which sits on the curve by design, is marked `glazingOnNose`.
 
 ## Scoring against photographs
 
-`python scripts/score.py <train>` renders a class in the cameras, light and
-ground of a set of its photographs: two whole-train ones and close-ups cut from
-them or from others. It gives three numbers, lower is better: the whole-train
-photos' pixel difference, how far the close-ups' edges are from the render's, and the
-flat paint's colour difference. A change no bigger than the nudge printed beside
-each doesn't count. The script's header says what each was found to see and
-miss. Heatmaps and side-by-sides go to
-`out/score/<train>/`. It needs NumPy, Pillow and opencv-python-headless, and
-`BLENDER`. `--baseline` scores the model as last merged from origin/main, in
-today's scenes; after that each run also writes a comparison picture per image.
-`--quick` renders grainy and faster, and its scores only compare with each
-other. `--held` adds the images kept out of the set.
+`scripts/score.py` renders a class in the cameras and light of a set of its
+photographs, whole trains and close-ups, and scores each image against the
+photo. `classes/CR4000/score/` is the worked example.
 
-A scene is a camera solved by `match.py` (above), the view's `light` and
-`ground` in `spec.json` `views`, and `classes/<code>/score/<name>.json`
-(scripts/score.py says each field). A close-up is just
-`{"of": "<scene>", "crop": [x0, y0, x1, y1]}`, and the script writes its view
-into `spec.json`; `--cut` gives it a crop of the full-size photo, which lamps and
-signs need. Trace the train's outline closely: the outline score counts
-anything 5 px out. `classes/<code>/score/parts.md` judges by eye what no image
-shows well.
+### Set up
+
+It needs Python 3 with three packages, Bun and Blender (`BLENDER` is its
+path). From the repository's root:
+
+```sh
+python3 -m venv ~/.venvs/score && . ~/.venvs/score/bin/activate
+pip install numpy pillow opencv-python-headless
+bun install
+python scripts/score.py CR4000-TM --quick
+```
+
+### Add a photo scene
+
+1. **Photo.** Save it in `classes/<code>/refs/` with its row in `SOURCES.md`
+   (`fetch-ref.ts` does both), and give it an id in
+   `classes/<code>/evidence.json`: `file`, `commons` (the source link),
+   `author`, `licence` and `date`.
+2. **Camera.** Pick points into `classes/<code>/match/<name>.json` and solve,
+   as in "Camera match" above:
+
+   ```sh
+   python scripts/accuracy/match.py solve <code> <name> --train <code>-<operator>
+   ```
+
+   This writes the view `match-<name>` into `spec.json`.
+3. **Light and surroundings.** Add to that view, by eye from the photo,
+   whichever of these it needs (a new solve keeps them):
+
+   | Key | What it sets |
+   |-----|--------------|
+   | `light` | `{"sky": "overcast" or "sun", "sunAt", "sunUp", "sun", "skyLight", "skyTurn", "exposure"}` |
+   | `ground` | the floor's colour, also mirrored by glass and paint |
+   | `surround`, `surroundUp` | the colour of buildings or trees about, up to that many degrees, only seen mirrored |
+   | `blocks` | plain boxes, `[x0, x1, y0, y1, z0, z1, "#colour"]`: platforms, canopies, walls |
+
+   A view can also use `around`, `sun` and `bank` (pipeline/blender/studio.py).
+   `light` puts its own lamps and sky in place of the run's, so with it `sun`,
+   `bank` and `around`'s `shaded` don't apply.
+
+4. **Scene.** Write `classes/<code>/score/<name>.json`: the photo's id, the
+   view, polygons round the train (`train`) and round what stands in front of
+   it (`hidden`), in the photo's pixels, and a `backdrop`. The top of
+   `scripts/score.py` says every field. Trace the outline closely: anything
+   5 px out counts. `glass` (reflections) and `number` (the photo shows another
+   unit) are left out of the edge and colour numbers. A close-up inherits its
+   photo's polygons, `glass` and `number` too, unless it has its own. The script
+   prints how much of each close-up is ignored and warns when that is over half,
+   or few of the photo's edges are counted.
+5. **Close-ups.** `{"of": "<name>", "crop": [x0, y0, x1, y1]}` in its own
+   file. The script writes the close-up's view into `spec.json`; commit it.
+   `"held": true` keeps an image out of the average, to check the model isn't
+   being fitted to the set.
+
+   Where the full-size photo is sharper than the copy kept, give the close-up
+   its own crop of it, which lamps and signs need:
+
+   ```sh
+   python scripts/score.py <train> --cut <close-up> <full-size photo>
+   ```
+
+### Run it
+
+```sh
+python scripts/score.py <train> --baseline   # the model as last merged from origin/main
+python scripts/score.py <train>              # the model as it is now
+```
+
+`--quick` is faster and grainier, and its scores only compare with other quick
+runs (pass it to both). `--held` adds the held-out images. `--renders <dir>`
+scores renders already made. `--threads N` caps Blender's CPU threads.
+
+### Read the result
+
+Three numbers come out, lower is better in all:
+
+| Number | Measured on | What it is |
+|--------|-------------|------------|
+| DETAIL | close-ups | the photo's edges (Canny) missing from the render, with the edges the photo lacks beside it |
+| WHOLE | whole-train photos | pixel difference plus how far the outline is out |
+| COLOUR | every image | colour difference of the flat paint |
+
+Beside each is its nudge: how much it moves when the same render is shifted
+3 cm. A change no bigger than that doesn't count, and less missing detail
+isn't a gain if the extra edges rise by more than theirs.
+
+Start with small close-up crops: faults barely show on a whole train.
+For edges, prefer sharp photos in bright, even daylight, without deep shadows,
+glare or blur, and check the photo's own edges by eye before relying on them.
+If a photo changes, score the old and new model again on the new one.
+
+`out/score/<train>/` (`quick/` under it with `--quick`) has, per image,
+`-compare.png` (photo and render), `-heat.png` (where they differ),
+`-comparison.png` (photo, old, new and heatmap; needs a baseline) and
+`score.json`.
+
+Changing a scene, its view, `train.py` or `studio.py` changes the scene's
+version, so run `--baseline` again.
+
+### What it can and can't see
+
+Tried by taking CR4000 apart, and on no other train yet. For DETAIL, each
+figure is how far the missing edges moved over the nudge: the median of nine
+runs (nudges of 2, 3 and 4 cm, three edge thresholds) on full-size renders.
+It depends on the size of the nudge, so one run's ratio can be far off it.
+
+| Removed | Times the nudge |
+|---------|-----------------|
+| destination sign | 13.0 |
+| cab door | 3.4 |
+| head lamps | 2.3: caught, but not by much |
+| head lamps, on the held-out photo | 1.2 (0.8 to 3.5): not reliably |
+
+- A missing pantograph shows clearly in WHOLE on one full photo, weakly on
+  the other.
+- Black lines drawn where real gaps belong are not caught at all.
+- Nothing no photo shows.
+
+Judge the rest by eye. A table in `classes/<code>/score/parts.md`, one row a
+part (`| part | right, wrong, missing or black | photograph | what's wrong |`),
+is counted into the comparison picture.
 
 ## Adding a livery
 

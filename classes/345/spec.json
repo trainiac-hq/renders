@@ -646,7 +646,7 @@
      "top": 0.82,
      "in": 0.15,
      "color": "#3F3F41",
-     "what": "the cab\u2019s steps: a dark frame with three treads (0.28, 0.5, 0.72) under the cab door"
+     "what": "the cab’s steps: a dark frame with three treads (0.28, 0.5, 0.72) under the cab door"
     },
     {
      "kind": "case",
@@ -1128,7 +1128,10 @@
      1
     ]
    ],
-   "couplerHeight": 0.84
+   "coupler": {
+    "x": 0.185,
+    "y": 0.93
+   }
   },
   "form": {
    "width": 2.772,
@@ -1273,7 +1276,7 @@
     {
      "half": 0.78,
      "lo": 0.6,
-     "hi": 1.19,
+     "hi": 1.24,
      "r": [
       0.03,
       0.08,
@@ -1285,15 +1288,15 @@
    ],
    "darkCentre": [],
    "screen": {
-    "half": 0.79,
+    "half": 0.81,
     "halfTop": 0.95,
     "lo": 2.06,
     "hi": 3.4,
     "r": [
-     0.12,
+     0.04,
      0.3,
      0.3,
-     0.12
+     0.04
     ]
    },
    "pods": [
@@ -1877,7 +1880,7 @@
   "face.bumper": "review on 345042 (Elizabeth-Line-Class-345-EMU, p042): the black bumper below the white strip wraps both corners and carries on back along the bodyside as a black skirt (the white '345 042' on it), its top level at 1.28 m to about 1.45 m back, then dropping to the skirt line (1.12 m) by 2.2 m; the coupler sits in an open recess +-0.62 m, 0.56-1.08 m, cut 0.15 m back (it was a closed box); the mask a dark grey (#2B2D31: p042 reads a neutral dark grey, not navy) and wider round the lamps (0.95-0.98 m at lamp level, 1.20 m at screen height), the pods and grille as before",
   "face.mask": "f-face-041/f-face-042 (reader 2): black round the screen, curving in concavely to the pod panels at lamp level, flat bottom on the white strip; the head-on overlay on 345041 (scaled by the tail lamps) puts its outer edge at +-1.10-1.13 m at screen height, the white cheek showing outboard of it (was +-1.27, almost to the body edge); originally read as: black round the screen almost to the body edge at screen height, curving in concavely to the pod panels at lamp level, flat bottom on the white strip",
   "face.pods": "345041 square on: each pod's dark housing from m 0.49 to 0.79, y 1.40 to 1.87, its corners well rounded",
-  "face.grilles": "345041 square on (221 px a metre across at the lamps, 216 up, from the lamps' spacing and heights): the grille's panel with its frame m \u00b10.31, y 1.34 to 1.665; the holes stop about 0.03 in from its edge. It stands proud of the face",
+  "face.grilles": "345041 square on (221 px a metre across at the lamps, 216 up, from the lamps' spacing and heights): the grille's panel with its frame m ±0.31, y 1.34 to 1.665; the holes stop about 0.03 in from its edge. It stands proud of the face",
   "face.lineBoxes": "f-grille-041: stepped wiper housing under the screen",
   "face.lines": "f-cheek-042/049 (reader 2): crease from the pod panel's top edge outward, a rounded corner, then down to the white strip; its ends put on what it runs between (night 24 Dec 2026, p042 close up): it starts at the black mask's edge, by the pod panel's top, and runs down onto the top of the black bumper, where it had stopped 10 cm short and 5 cm inside the mask",
   "face.shapes": "f-screen-041: orange line along the top of the screen frame, highest at the centre, dropping ~0.2 m to the sides where it carries on as the cantrail line",
@@ -1891,7 +1894,7 @@
   "livery (2026-11-29)": "345049 (low three-quarter) and 345041 (Seven Kings, October 2025): the unit number white on the black skirt ahead of the cab door; the orange line goes on over the dark dome; hazard zigzags black on yellow at the doors' joint; cab side window a quarter circle whose foot slopes down to the rear; roof hatches all but flush.",
   "cab.hung": "Westbourne-Park-MTR-345065-and-345038-in-the-turnback-sidings.JPG. Sure to 0.08 m along, 0.03 m up (one photograph, 30 degrees off square; what hangs in deeper may be 0.1 further back)",
   "face.shapes (2026-12-25)": "The orange line along the top of the screen frame was drawn but the black mask covered it, so only its ends showed (night3/close0/345-XR-close.png against 345041 and 345049, both with the line over the dark dome): it is now marked to lie over the mask.",
-  "face.pockets": "The wiper's tray under the screen, a black box let into the face: m -0.26 to 0.26, y 1.73 to 1.98; in it the motor's black housing, m \u00b10.218, y 1.81 to 1.94, that the pivot comes out of (345041 square on, 223 px a metre at the lamps, 216 up between the glass's foot and top). Sure to 2 cm",
+  "face.pockets": "The wiper's tray under the screen, a black box let into the face: m -0.26 to 0.26, y 1.73 to 1.98; in it the motor's black housing, m ±0.218, y 1.81 to 1.94, that the pivot comes out of (345041 square on, 223 px a metre at the lamps, 216 up between the glass's foot and top). Sure to 2 cm",
   "model.livery.branding.XR-dest (2026-12-25)": "345042 (refs, Elizabeth-Line-Class-345-EMU, p042): an orange dot-matrix display reading 'Paddington' behind the top of the windscreen, in the middle, its text about 0.07 m tall and its middle about 0.12 m under the glass's top (3.28 m). Laid in the cab 6 cm behind the glass. Redrawn from p042 matched to the render's camera: the text is about 0.38 m wide and 0.10 m tall from the P's top to the g's tail, bold and narrow (set in Arial Narrow Bold on a 22-dot grid), and stands just under the glass's top edge (centre 3.31 m); the panel stands upright 6 cm behind the glass.",
   "model.livery.hazardPitch (2026-12-25)": "345042 (refs, p042), zoomed: on each leaf's meeting edge a yellow strip with black teeth whose bases run along the seam and whose tips reach its outer edge, about 0.052 m apart (29 px, the door's 2 m being about 1120 px), the right leaf's half a tooth on from the left's; it was drawn as two plain stripes, black and yellow.",
   "model.livery.branding.XR-door-warning (2026-12-25)": "345042 (refs, p042), zoomed: the pale plates on each leaf beside the seam are yellow warning labels, a black triangle with '!' over lines of black text; drawn as that artwork on the leaf (they were plain plates of #E8DFA0), where the plates were. Scaled by the door's height they are about 0.19 m tall, 2.51 to 2.69 m.",
@@ -1902,26 +1905,29 @@
   "face.recesses.depth": "345042: the recess goes back far enough for the coupler's bar, its draw gear at the back and a cable in a loop beside it: about 0.42 deep, not 0.15",
   "face.pockets.sockets": "345042, 345041: a round socket either side of the coupler's opening, low in the bumper, 0.08 across, its middle 0.85 out and 0.84 up (345042 close up: a socket with a metal cap and a key's slot, not a lamp)",
   "face.lampUnits": "345041 square on: two big round lamps stacked in each pod at m 0.65, the tail (its red LEDs smaller, in a round housing nearly as big as the head lamp's) at y 1.74, r 0.095; the head lamp at y 1.53, r 0.108",
-  "face.screws": "345041: a screw head either side of the grille at m \u00b10.38, y 1.385, and one either side of the wiper tray, just out from its top corners",
-  "face.raised": "345041 and 345042: the black middle panel stands a little proud of the face, the wiper tray and the grille set in it, screws round it; its edges at m \u00b10.47, from just under the screen's foot (1.965) to the bumper's top (1.32); 0.46 here, so it stops short of the pods' lips",
+  "face.screws": "345041: a screw head either side of the grille at m ±0.38, y 1.385, and one either side of the wiper tray, just out from its top corners",
+  "face.raised": "345041 and 345042: the black middle panel stands a little proud of the face, the wiper tray and the grille set in it, screws round it; its edges at m ±0.47, from just under the screen's foot (1.965) to the bumper's top (1.32); 0.46 here, so it stops short of the pods' lips",
   "nose.profile.bumper": "345049 low angle (250 px a metre at the coupler, from the white strip's foot at 1.32 to the coupler's middle at 0.84): the black bumper's front stands upright down to about 0.5, then turns under in a short tight curve to its foot at 0.44. It had been a long rounded chin from 0.71 down",
   "face.glazedLens": "345042, 345041, 345049: with the lamps off, both lenses in each pod are alike, pale grey-white frosted glass set in black; the tail's red shows only when lit",
   "model.cab.buttons, model.next.buttons (2026-12-25)": "345042 (refs, p042), the first double door scaled by its height (1.16 to 3.24 m, 416 px): three round buttons on the rear leaf just clear of the hazard strip: a dark one at 2.75 m just above the warning labels, about 0.06 across, and two about 0.065 across near the foot of the windows, at 2.12 m (dark) and 2.015 m (a light ring round a dark face). They were square plates and one square button.",
   "model.form.frame (2026-12-25)": "345042 (refs, p042), zoomed: each saloon window has a light grey rim with rounded corners round its opening, about 0.015 m showing inside the black band (4 px at 3840 across, the window's 0.91 m being about 240 px).",
   "model.cab.fittings: round cover (2026-12-25)": "345042 (refs, p042), the cab door scaled by its height (1.13 to 3.20 m): a round flush cover on the white ahead of the cab door and ahead of the purple, about 0.18 m across, its middle 1.67 m up, a small dark lock just under its middle. Where along it is comes from the side diagram (refs, Crossrail-Class-345.png, the double door's 1.793 m being 57.5 px): its middle 0.41 m ahead of the cab door's front edge, so at x 1.48.",
   "model.cab/next.fittings: door steps (2026-12-25)": "345042 (refs, p042), zoomed: under each double door a grey metal sill as wide as the door (1.8 m), with a thin yellow line along its edge; it was one pale beige strip 1.85 m wide.",
-  "face.trims": "345041 square on and 345042: a bright metal strip runs across the front along the bumper's top, between the white cheeks, m \u00b10.85, y 1.30 to 1.32",
+  "face.trims": "345041 square on and 345042: a bright metal strip runs across the front along the bumper's top, between the white cheeks, m ±0.85, y 1.30 to 1.32",
   "form.setback.bumper": "345049 low angle and 345042: the black bumper's corners are tight, its sides turning straight back, where the face above rounds off far more: the sides stand 0.24 behind the centre line up to 1.2, then 0.45 from 1.45 up",
   "model.livery.cabPurpleFront (2026-12-25)": "The cab purple's front edge, from the side diagram (refs, Crossrail-Class-345.png) and p042: its top corner meets the purple's top (1.88 m) almost at the cab door's front edge, 0.07 m ahead of it (x 1.82, was 1.72), and it runs down and forward to 1.34 at the foot, a little concave; the round cover sits on the white ahead of it.",
   "face.mask.lower": "345042, 345041: the black runs out to the white cheeks all the way down the lamps and down to the bright strip at 1.32, under the pods too; the white starts only outside them (m about 0.84 at the strip, 0.9 at the pods' tops)",
   "livery.branding.front": "The front roundel is on the grille's plain disc, in its middle (1.5025, halfway between 1.34 and 1.665), white on black, 0.11 tall (345041: 25 px at 230 px a metre; 345042). It had been put at 1.785, on the wiper tray",
-  "face.recesses.half": "345042 close up: the coupler's opening reaches nearly to the round sockets either side, which sit about 0.07 out from its edges; m \u00b10.78",
+  "face.recesses.half": "345042 close up: the coupler's opening reaches nearly to the round sockets either side, which sit about 0.07 out from its edges; m ±0.78",
   "form.taper (2026-12-25)": "Over 345042 (match-p042) the far corner stood out past the photo's from the lamps to the roof, the far cheek beside the lamps showed too wide, and the glass didn't wrap as far round: the corners round more going up (squareness 3 at the bumper, 2.6 at the lamps, 2.2 at the roof) and stand further back (setback 0.5 at the lamps to 0.66 at the roof).",
   "cab.glazing (2026-12-25)": "The cab's side window, traced on 345042 (match-p042): each corner's pixel cast back onto the shell along the solved camera's ray. It starts 0.1 further back and its top is 0.1 further back than before; the edge match had shown it orange ahead of the photo's pink.",
   "face.mask (2026-12-25)": "The black mask's near edge traced on 345042 (match-p042), each pixel cast back onto the shell along the solved camera: 0.99 across from 3.3 down to 2.7, narrowing to 0.89 at 1.95 and 0.85 at 1.77. It had stood 0.05-0.1 wider (the edge match showed ours orange outside the photo's pink).",
   "face.lines (2026-12-25)": "The grey cheek line traced on 345042 (match-p042), cast back onto the shell: from the mask at 1.91 out to 1.27 at 1.77 and down the corner at 1.34-1.375 to the bumper's top. It had stood 0.1 in from the corner.",
   "nose.profile.bumper (2026-12-25)": "The bumper's foot from the edge match on 345042, cast back along the solved camera: its front edge turns under at about 0.53-0.56, 0.06-0.08 higher than it was, and the coupler's opening ends at 0.6.",
-  "cab.hung.feet (2026-12-25)": "On 345042 (match-p042) the ballast shows under the cases between 6.4 and 12 from about 0.5 up (each case's foot cast back along the solved camera: 0.47-0.57), not from 0.25-0.36 as drawn."
+  "cab.hung.feet (2026-12-25)": "On 345042 (match-p042) the ballast shows under the cases between 6.4 and 12 from about 0.5 up (each case's foot cast back along the solved camera: 0.47-0.57), not from 0.25-0.36 as drawn.",
+  "face.screen.foot (2026-12-25)": "345042 crop at the near windscreen's foot, cast back along match-p042: the glass's side stands at 0.81 out down to 2.13 and turns into its foot (2.04-2.05) in a tight corner, about 0.04 round; the black band beside it is only the mask's 0.1. It had a 0.12 corner from 0.79.",
+  "nose.coupler (2026-12-25)": "The coupler head's plate, triangulated from both matched photos (its centre picked on 345042 and on 345010 and the two solved cameras' rays crossed, 3 cm apart): its face stands 0.2 ahead of the nose's tip, centre 0.93 up, in the middle. It had been drawn flush with the bumper at 0.84. (x is where it's said to meet the face: the head's face is 0.385 ahead of that.)",
+  "face.recesses.hi (2026-12-25)": "Both matched photos (345042, 345010) show the coupler's opening reaching up to just under the white strip, with no black band above it: cast back on 345042 its top is at 1.27 on the bumper's face, so 1.24, just under the bumper's top (1.28). It had been 1.19."
  },
  "views": {
   "match-p042": {

@@ -20475,7 +20475,9 @@
     1067
    ],
    "light": {
-    "sky": "overcast"
+    "sky": "sun",
+    "sunAt": 250,
+    "sunUp": 35
    },
    "ground": "#4E4C4A",
    "surround": "#4A4846",
@@ -20517,6 +20519,28 @@
      10,
      "#6E5C50"
     ]
+   ],
+   "sun": [
+    200,
+    40
+   ],
+   "bank": [
+    25,
+    2
+   ],
+   "around": [
+    {
+     "box": [
+      -5,
+      30,
+      3,
+      4,
+      0,
+      3
+     ],
+     "color": "#884422",
+     "shaded": true
+    }
    ]
   },
   "match-side": {

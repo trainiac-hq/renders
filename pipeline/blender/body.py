@@ -2006,11 +2006,13 @@ def lamp(face, k, p):
             # cover, and `tailLit` has them lit at the front too, as BART's are.
             lit = TAILLAMPS_ON and not NOSE_AT[0] and kind == "tail"
             front_lit = kind == "tail" and face.get("tailLit")
-            leds(f"leds{n}", c, r, board - CLEAR, p.tail_lit if lit else p.lit_red if front_lit else p.tail if red else p.led_red if kind == "tail" and face.get("tailLens") == "led" else p.led_dot)
-            disc(f"led board{n}", c, r * 0.93, board, board + 0.004, p.tail_glow if lit else p.led_board)
+            # `ledPattern` rings: two rings of LEDs round a dark middle on a dark board, no chrome, the board not lit.
+            rings = kind == "tail" and face.get("ledPattern") == "rings"
+            (led_rings if rings else leds)(f"leds{n}", c, r, board - CLEAR, p.tail_lit if lit else p.lit_red if front_lit else p.tail if red else p.led_red if kind == "tail" and face.get("tailLens") == "led" else p.led_dot)
+            disc(f"led board{n}", c, r * 0.93, board, board + 0.004, p.tail_glow if lit and not rings else p.led_board)
             if red:
                 disc(f"tail lens{n}", c, r, x, x + 0.003, p.red_lens, p.unseen)
-            body, material, x = "led ring", p.chrome, board + 0.004
+            body, material, x = "led ring", p.led_board if rings else p.chrome, board + 0.004
         else:
             # A round LED cluster or a small white marker, unlit, or a tail lamp's lens.
             front = p.led_red if kind == "tail" and face.get("tailLens") == "led" else p.led if style == "flush" or kind == "marker" else p.diffuser if face.get("tailLens") == "clear" else p.tail
@@ -2093,6 +2095,19 @@ def leds(name, centre, r, x0, material):
             if math.hypot(a, b) > LED_EDGE * r - size:
                 continue
             k, mid = len(verts), (centre[0] + a, centre[1] + b)
+            verts += [Vector((x0, *q)) for q in circle(mid, size, n)] + [Vector((x0 - size * 0.6, *mid))]
+            faces += [(k + q, k + (q + 1) % n, k + n) for q in range(n)] + [tuple(range(k, k + n))]
+    return made(name, verts, faces, [material])
+
+
+def led_rings(name, centre, r, x0, material):
+    """The emitters of an LED tail lamp set in two rings round a dark middle (717023's), small domes, as one mesh."""
+    size, n = LED_SIZE * r * 0.85, 10
+    verts, faces = [], []
+    for ring_r, count, turn in ((0.8, 26, 0.0), (0.56, 18, 0.5)):
+        for i in range(count):
+            a = math.tau * (i + turn) / count
+            k, mid = len(verts), (centre[0] + ring_r * r * math.cos(a), centre[1] + ring_r * r * math.sin(a))
             verts += [Vector((x0, *q)) for q in circle(mid, size, n)] + [Vector((x0 - size * 0.6, *mid))]
             faces += [(k + q, k + (q + 1) % n, k + n) for q in range(n)] + [tuple(range(k, k + n))]
     return made(name, verts, faces, [material])

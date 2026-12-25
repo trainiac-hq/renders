@@ -163,6 +163,8 @@ class view_light:
         if self.light:
             names = globals()
             keep = {k: names[k] for k in ("LIGHT", *self.KEYS.values())}
+            # The view's own world takes over the bank of cloud's sockets, which would dangle for the next view.
+            bank = list(BANK_AT)
             names["LIGHT"] = "sun" if self.light.get("sky") == "sun" else "sky"
             names.update({self.KEYS[k]: v for k, v in self.light.items() if k in self.KEYS})
             hidden = [o for o in scene.objects if o.type == "LIGHT" and not o.hide_render]
@@ -181,6 +183,7 @@ class view_light:
                     o.hide_render = False
                 scene.world, scene.view_settings.exposure = world_was, exposure_was
                 names.update(keep)
+                BANK_AT[:] = bank
 
             self.undo.append(back)
         if self.surround:

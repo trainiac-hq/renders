@@ -19,6 +19,8 @@ For each area it writes, upscaled to about --height pixels tall:
 
 and one <code>-<photo>-crops.json with each area's shape score (recall,
 precision, F1 of the edges inside the box) and colour score (median CIE76),
+and the whole train's and the face's scores, as edgematch.py gives them (a
+fix to one area counts only if those don't drop),
 and one <code>-<photo>-crops.png contact sheet of every area, worst F1 first.
 """
 
@@ -86,7 +88,13 @@ def main():
 
     d = prepare(code, photo, render_path, train)
     ph, render, alpha, keep, paint, ep, er = (d[k] for k in ("photo", "render", "alpha", "keep", "paint", "ep", "er"))
-    green, pink, orange, _ = scores(ep, er, keep, slack)
+    green, pink, orange, whole = scores(ep, er, keep, slack)
+    overall = {"train": {"shape": whole, "colour": colour(ph, render, paint)}}
+    if d["face_box"]:
+        fx0, fy0, fx1, fy1 = d["face_box"]
+        fbox = np.zeros(keep.shape, bool)
+        fbox[fy0:fy1 + 1, fx0:fx1 + 1] = True
+        overall["face"] = {"shape": scores(ep, er, keep & fbox, slack)[3], "colour": colour(ph, render, paint & fbox)}
     edges = overlay(ph, d["screens"], ((green, GREEN), (pink, PINK), (orange, ORANGE)))
     # The render over a mid grey, so its outline shows against nothing.
     a = alpha[..., None]
@@ -126,13 +134,15 @@ def main():
         width = max(r.shape[1] for r in rows)
         sheet = np.vstack([np.pad(r, ((0, 4), (0, width - r.shape[1]), (0, 0)), constant_values=255) for r in rows])
         Image.fromarray(sheet).save(os.path.join(outdir, f"{code}-{photo}-crops.png"))
-    out = {"code": code, "photo": photo, "render": os.path.abspath(render_path), "slack": slack,
+    out = {"code": code, "photo": photo, "render": os.path.abspath(render_path), "slack": slack, **overall,
            "worstFirst": [r["name"] for r in seen], "areas": results}
     with open(os.path.join(outdir, f"{code}-{photo}-crops.json"), "w") as f:
         json.dump(out, f, indent=1)
         f.write("\n")
     for r in seen:
         print(f"{r['shape']['f1']:.3f}  dE {r['colour']['medianDeltaE']}  {r['name']}")
+    for k, v in overall.items():
+        print(f"{v['shape']['f1']:.3f}  dE {v['colour']['medianDeltaE']}  [{k}]")
     for r in results:
         if not r["seen"]:
             print(f"  not seen: {r['name']}")
