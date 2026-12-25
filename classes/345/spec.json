@@ -1351,11 +1351,11 @@
    },
    "pods": [
     {
-     "inner": 0.53,
-     "outer": 0.79,
-     "lo": 1.42,
-     "hi": 1.835,
-     "r": 0.12
+     "inner": 0.545,
+     "outer": 0.775,
+     "lo": 1.4,
+     "hi": 1.85,
+     "r": 0.07
     }
    ],
    "headlamps": "below",
@@ -1709,7 +1709,7 @@
   "face.lamps2": "review of 345042: each pod holds two large round lamps stacked and filling it (tail above, headlamp below, r 0.105 at 0.65 m out), drawn glazed with the tail's red lens; the bumper a near-black paint (#0C0D0F) rather than the mask's grey; the grille a black mesh panel under the screen, the roundel above it",
   "face.bumper": "review on 345042 (Elizabeth-Line-Class-345-EMU, p042): the black bumper below the white strip wraps both corners and carries on back along the bodyside as a black skirt (the white '345 042' on it), its top level at 1.28 m to about 1.45 m back, then dropping to the skirt line (1.12 m) by 2.2 m; the coupler sits in an open recess +-0.62 m, 0.56-1.08 m, cut 0.15 m back (it was a closed box); the mask a dark grey (#2B2D31: p042 reads a neutral dark grey, not navy) and wider round the lamps (0.95-0.98 m at lamp level, 1.20 m at screen height), the pods and grille as before",
   "face.mask": "f-face-041/f-face-042 (reader 2): black round the screen, curving in concavely to the pod panels at lamp level, flat bottom on the white strip; the head-on overlay on 345041 (scaled by the tail lamps) puts its outer edge at +-1.10-1.13 m at screen height, the white cheek showing outboard of it (was +-1.27, almost to the body edge); originally read as: black round the screen almost to the body edge at screen height, curving in concavely to the pod panels at lamp level, flat bottom on the white strip",
-  "face.pods": "p042 camera (side points) measure: lamp centres |z| 0.57-0.72 (mean 0.65), tails y 1.71-1.73, heads 1.52-1.53; f-lamps-l-041/r-041/042/049: vertical stadium housings, red tail on top (0.6-0.68 of the headlamp's diameter), clear headlamp below",
+  "face.pods": "p042 camera (side points) measure: lamp centres |z| 0.57-0.72 (mean 0.65), tails y 1.71-1.73, heads 1.52-1.53; f-lamps-l-041/r-041/042/049: vertical stadium housings, red tail on top (0.6-0.68 of the headlamp's diameter), clear headlamp below; 25 Dec, p041 square on (~236 px a metre): each pod is a rounded rectangle, not a stadium, 0.23 wide and 0.45 tall with corners of about 0.07, its sides straight (it was 0.26 by 0.415 with corners of 0.12)",
   "face.grilles": "f-grille-041: perforated grille with the roundel, 0.6-0.7 of the pod-to-pod gap",
   "face.lineBoxes": "f-grille-041: stepped wiper housing under the screen",
   "face.lines": "f-cheek-042/049 (reader 2): crease from the pod panel's top edge outward, a rounded corner, then down to the white strip; its ends put on what it runs between (night 24 Dec 2026, p042 close up): it starts at the black mask's edge, by the pod panel's top, and runs down onto the top of the black bumper, where it had stopped 10 cm short and 5 cm inside the mask",
