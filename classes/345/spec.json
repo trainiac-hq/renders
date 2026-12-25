@@ -1132,6 +1132,14 @@
    "setback": [
     [
      0,
+     0.24
+    ],
+    [
+     1.2,
+     0.24
+    ],
+    [
+     1.45,
      0.45
     ]
    ],
@@ -1478,7 +1486,16 @@
      "depth": 0.008
     }
    ],
-   "glazedLens": "frosted"
+   "glazedLens": "frosted",
+   "trims": [
+    {
+     "half": 0.85,
+     "lo": 1.298,
+     "hi": 1.316,
+     "r": 0.008,
+     "proud": 0.004
+    }
+   ]
   },
   "livery": {
    "white": "#E8E8E8",
@@ -1847,7 +1864,9 @@
   "model.cab.buttons, model.next.buttons (2026-12-25)": "345042 (refs, p042), the first double door scaled by its height (1.16 to 3.24 m, 416 px): three round buttons on the rear leaf just clear of the hazard strip: a dark one at 2.75 m just above the warning labels, about 0.06 across, and two about 0.065 across near the foot of the windows, at 2.12 m (dark) and 2.015 m (a light ring round a dark face). They were square plates and one square button.",
   "model.form.frame (2026-12-25)": "345042 (refs, p042), zoomed: each saloon window has a light grey rim with rounded corners round its opening, about 0.015 m showing inside the black band (4 px at 3840 across, the window's 0.91 m being about 240 px).",
   "model.cab.fittings: round cover (2026-12-25)": "345042 (refs, p042), the cab door scaled by its height (1.13 to 3.20 m): a round flush cover on the white ahead of the cab door, about 0.14 m across, its middle at 1.67 m up and a little ahead of the key plate (x 1.66), a small dark lock just under its middle.",
-  "model.cab/next.fittings: door steps (2026-12-25)": "345042 (refs, p042), zoomed: under each double door a grey metal sill as wide as the door (1.8 m), with a thin yellow line along its edge; it was one pale beige strip 1.85 m wide."
+  "model.cab/next.fittings: door steps (2026-12-25)": "345042 (refs, p042), zoomed: under each double door a grey metal sill as wide as the door (1.8 m), with a thin yellow line along its edge; it was one pale beige strip 1.85 m wide.",
+  "face.trims": "345041 square on and 345042: a bright metal strip runs across the front along the bumper's top, between the white cheeks, m ±0.85, y 1.30 to 1.32",
+  "form.setback.bumper": "345049 low angle and 345042: the black bumper's corners are tight, its sides turning straight back, where the face above rounds off far more: the sides stand 0.24 behind the centre line up to 1.2, then 0.45 from 1.45 up"
  },
  "views": {
   "match-p042": {

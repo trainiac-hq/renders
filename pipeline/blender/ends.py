@@ -335,8 +335,8 @@ def pocket_gear(p, x, y):
         p0, p1, p2, p3 = pts[max(0, k - 1)], pts[k], pts[k + 1], pts[min(len(pts) - 1, k + 2)]
         line += [0.5 * (2 * p1 + (p2 - p0) * t + (2 * p0 - 5 * p1 + 4 * p2 - p3) * t * t + (3 * p1 - p0 - 3 * p2 + p3) * t**3) for t in (j / 10 for j in range(10))]
     put(tube("cable", [*line, pts[-1]], 0.018, p.rubber))
-    # A rod from inside the head back across to the recess's far wall.
-    put(pin("support rod", (front + 0.14, -0.15, y - 0.02), (wall + 0.03, far + 0.05, y - 0.06), 0.018, p.under))
+    # A rod from the bar behind the head back across to the recess's far wall.
+    put(pin("support rod", (x - 0.06, -0.03, y - 0.02), (wall + 0.03, far + 0.05, y - 0.06), 0.018, p.under))
     # Brackets on the floor, where the pipes come up out of it.
     for k, z in enumerate((0.0, far + 0.22)):
         put(box(f"floor bracket{k}", front + 0.12, front + 0.2, z - 0.04, z + 0.04, lo - 0.03, lo + 0.07, p.metal, bevel=0.006), small=True)
