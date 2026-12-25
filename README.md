@@ -90,13 +90,18 @@ found to `out/publish/edges.json`.
   stops where it meets another (`blender/shapes.py`, `blender/fitted.py`), and
   what's let into the body is cut out of it.
 
-- **Light.** Soft lamps give a train its shape, and a dark one gets more of
-  them than a white one, so each shows on a black screen and on a white one.
-  Its lacquer and glass mirror a real station, photographed all round
-  (`pipeline/sky/`, `world` in `pipeline/blender/studio.py`; `TRAIN_SKY=studio`
-  for the old drawn one). Each sheet of its side is dished and leans its own
-  way, so what it mirrors wanders, and its roof is dull. Its head lamps are
-  on, and a colour comes out as its livery has it.
+- **Light.** One overcast sky lights everything and is all that the paint and
+  glass mirror (`pipeline/sky/overcast.hdr`, made by `pipeline/sky/make.py`;
+  `world` in `pipeline/blender/studio.py`). It's three times as bright overhead
+  as at the horizon, over dark ground, and scaled so that a white side comes out
+  as its paint: no paint sends back more than 70% of the light. A dark train gets
+  a little more light than a white one, so each shows on a black screen and on a
+  white one. Windscreens are thin clear glass with a cab behind them. Each sheet
+  of a side is dished and leans its own way, so what it mirrors wanders, and the
+  roof is dull. `TRAIN_LIGHT=studio TRAIN_GLASS=dark TRAIN_WHITE=0` gives the old
+  studio. What's black on a nose is black glass. Its head lamps are off, as
+  most photos have them (`TRAIN_HEADLAMPS=on` lights them), and a colour comes
+  out as its livery has it.
 
 ## The checks
 

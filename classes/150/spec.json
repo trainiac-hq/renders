@@ -1296,6 +1296,12 @@
         "m": 0.812,
         "y": 1.5,
         "r": 0.075
+       },
+       {
+        "kind": "marker",
+        "m": 1.148,
+        "y": 1.5,
+        "r": 0.022
        }
       ],
       "order": "head outboard",
@@ -1489,6 +1495,20 @@
         0.42,
         1.43
        ]
+      }
+     ],
+     "lights": [
+      {
+       "m": [
+        0.676,
+        1.243
+       ],
+       "y": [
+        1.39,
+        1.61
+       ],
+       "r": 0.03,
+       "mirror": true
       }
      ]
     },
@@ -2083,6 +2103,12 @@
         "m": 0.812,
         "y": 1.5,
         "r": 0.075
+       },
+       {
+        "kind": "marker",
+        "m": 1.148,
+        "y": 1.5,
+        "r": 0.022
        }
       ],
       "order": "head outboard",
@@ -2276,6 +2302,20 @@
         0.42,
         1.43
        ]
+      }
+     ],
+     "lights": [
+      {
+       "m": [
+        0.676,
+        1.243
+       ],
+       "y": [
+        1.39,
+        1.61
+       ],
+       "r": 0.03,
+       "mirror": true
       }
      ]
     },
@@ -5019,7 +5059,8 @@
   "form.setback": "side elevations and solved cameras (the 156 and 153 on a viaduct, 153362 square on at Cardiff, 150256 and 150216, 158s at two stations): the front is flat nearly out to its corner. Sure to 0.04 m",
   "model.face.handles": "Grab handles under the windscreens, on a post at each end: 150/1 square on (150137 at Bedford, pB137, 2.58 mm a pixel across the face): m 0.51 to 1.245 at y 2.00 each side, and an upright one left of the middle, m 0.42, y 1.43 to 1.78 (also on 150108, p108); 150/2 (150218, p218, at an angle): under each screen, m 0.66 to 1.19 at y 2.19. Sure to 3 cm",
   "liveries.NT.number": "NT draws a 150/1 (model.variants), so its number is a 150/1's: 150108 (p108). It had 150216, a 150/2's",
-  "liveries.AW.number": "TfW's are 150/2s numbered from 150208: 150256 (p256)"
+  "liveries.AW.number": "TfW's are 150/2s numbered from 150208: 150256 (p256)",
+  "model.variants.NT.face.lights": "150/1: each cluster is one black box with square corners, m 0.676 to 1.243, y 1.39 to 1.61, holding (outside in) a small amber marker at m 1.148, the headlamp and the red tail lamp (150137 at Bedford, 2.58 mm a pixel across, 2.13 up). It was drawn as a ring round each lamp. LM's are the same. Sure to 2 cm"
  },
  "views": {}
 }
