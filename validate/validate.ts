@@ -9,7 +9,7 @@
 // Blender as part of every render. What differs from what is published of
 // a class (facts.ts) is said too, but fails nothing.
 
-import { mkdtempSync, readFileSync } from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { availableParallelism, tmpdir } from 'node:os';
 import { join } from 'node:path';
 
@@ -23,7 +23,15 @@ const only = i >= 0 ? process.argv[i + 1].split(',') : null;
 // at once; one peaks around 3 GB.
 const j = process.argv.indexOf('--jobs');
 const jobs = j >= 0 ? Number(process.argv[j + 1]) : Math.max(1, Math.min(4, availableParallelism() - 1));
+// Over a gigabyte once every train is built in it: taken away when the run ends, however it ends.
 const dir = mkdtempSync(join(tmpdir(), 'trains-'));
+const tidy = () => rmSync(dir, { recursive: true, force: true });
+for (const signal of ['SIGINT', 'SIGTERM', 'SIGHUP'] as const) {
+  process.on(signal, () => {
+    tidy();
+    process.exit(130);
+  });
+}
 const todo = combinations().filter((c) => !only || only.includes(c.key));
 
 type Finding = { ok: boolean; check: string; name: string; detail: string };
@@ -56,11 +64,18 @@ async function worker() {
     } catch (e) {
       failed++;
       text = `${key}: FAILED ${(e as Error).message}`;
+    } finally {
+      // A train's scene is only needed for its report.
+      rmSync(join(dir, key), { recursive: true, force: true });
     }
     results.set(key, text);
     flush();
   }
 }
 
-await Promise.all(Array.from({ length: Math.min(jobs, todo.length) }, worker));
+try {
+  await Promise.all(Array.from({ length: Math.min(jobs, todo.length) }, worker));
+} finally {
+  tidy();
+}
 process.exit(failed ? 1 : 0);

@@ -1642,7 +1642,8 @@
   "face.shapes.triangle.radius": "A warning triangle's corners are sharp (f-panel crops, g024, l017): rounded 12 mm, not the livery's 60 mm, which turned the 0.19 m triangle into a teardrop (pairs, 2026-10-05).",
   "liveries (2026-11-29)": "379028, 379018, 379003: dark navy doors with tall narrow windows, a mid grey roof, a camera pod by the cab door, a black ribbon of glazing.",
   "cab.hung": "King-s-Lynn-station-Norfolk-class-379-and-387.jpg. Sure to 0.15 m along (placed by the 387's, whose cases they are up to 10.2), 0.04 m up",
-  "cab.roof": "377-side-on.jpg (, the other side, 0.02 m); 377317 at Portsmouth & Southsea from above, this side; 377208-roof-5Y63-Blackfriars-to-Grove-Park-CSD (six, from straight above and side on). Sure to 0.05 m along on the 377; the others by their doors"
+  "cab.roof": "377-side-on.jpg (, the other side, 0.02 m); 377317 at Portsmouth & Southsea from above, this side; 377208-roof-5Y63-Blackfriars-to-Grove-Park-CSD (six, from straight above and side on). Sure to 0.05 m along on the 377; the others by their doors",
+  "views.match-g018.light (2026-12-25)": "From the photo's light as evidence.json notes it ('station roof, diffuse, some sun on the body'): under a station roof, mostly diffuse."
  },
  "views": {
   "ref-018": {
@@ -1750,7 +1751,10 @@
    "size": [
     1600,
     1200
-   ]
+   ],
+   "light": {
+    "sky": "overcast"
+   }
   },
   "match-g018-flat": {
    "matrix": [

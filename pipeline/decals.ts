@@ -6,7 +6,7 @@ import { sample } from '../model/curve';
 import { colourOf } from './colour';
 import { check, contain, densify, distanceToEdge, fair, fillet, findings, frontShape, paintEdge, RADIUS } from './outline';
 
-import { noseHalfWidth, noseOf } from './shell';
+import { noseHalfWidth, noseOf, noseSlim } from './shell';
 
 // A long nose's glazing, black surrounds and warning panel, which Blender
 // lays over its surface as one skin (blender/cladding.py), so their edges are
@@ -26,6 +26,7 @@ const SAMPLES = 160;
 export function atlas(art: ClassArt, form: Form) {
   const nose = noseOf(art, form);
   const halfWidth = noseHalfWidth(art, form);
+  const slim = noseSlim(art, form);
   const h = art.heights;
   // Arc length along the nose's plan curve at a height, from the centre
   // line (t = 0) to the flank (t = 1, t being z over the half width).
@@ -43,7 +44,8 @@ export function atlas(art: ClassArt, form: Form) {
     for (let i = 0; i <= SAMPLES; i++) {
       // Crowd samples towards the flank, where the curve turns fastest.
       const tt = 1 - (1 - i / SAMPLES) ** 2;
-      const here: P2 = [tt * hw, p + q * nose.plan(tt, y)];
+      const x = p + q * nose.plan(tt, y);
+      const here: P2 = [tt * hw * slim(x, y), x];
       total += Math.hypot(here[0] - prev[0], here[1] - prev[1]);
       prev = here;
       t.push(tt);
@@ -95,9 +97,13 @@ export function atlas(art: ClassArt, form: Form) {
     const [p, q, hw] = [nose.P(yy), nose.Q(yy), halfWidth(yy)];
     const a = Math.abs(s);
     const edge = edgeAt(yy);
-    if (a >= edge) return [p + q + (a - edge), y, Math.sign(s) * hw];
+    if (a >= edge) {
+      const x = p + q + (a - edge);
+      return [x, y, Math.sign(s) * hw * slim(x, yy)];
+    }
     const t = tOf(a, yy);
-    return [p + q * nose.plan(t, yy), y, Math.sign(s) * t * hw];
+    const x = p + q * nose.plan(t, yy);
+    return [x, y, Math.sign(s) * t * hw * slim(x, yy)];
   };
   return { fromFront, fromSide, toSurface };
 }
@@ -285,10 +291,13 @@ export function decals(art: ClassArt, form: Form, paints: Livery): Decals | null
   // Grilles: perforated metal in a black frame, each inside the dark panel that holds it.
   for (const g of front.grilles ?? []) {
     const grille = fitting(g, a.fromFront, RADIUS.fitting, 'grille');
-    const frame = offset(grille, 0.012);
-    const parent = darks.find((d) => inside(d, centroid(grille)));
-    if (!parent) throw new Error('grille: not inside any dark panel');
-    contain(frame, parent, MARGIN.grille, 'grille');
+    const inPaint = front.grillesInPaint;
+    const frame = offset(grille, inPaint ?? 0.012);
+    if (inPaint === undefined) {
+      const parent = darks.find((d) => inside(d, centroid(grille)));
+      if (!parent) throw new Error('grille: not inside any dark panel');
+      contain(frame, parent, MARGIN.grille, 'grille');
+    }
     addBand(frame, grille, ORDER.grille, 'black');
     const holes = front.grilleHoles;
     addFill(grille, ORDER.grille, holes ? `grille:${holes.pitch}:${colourOf(paints, holes.bars)}` : 'grille');

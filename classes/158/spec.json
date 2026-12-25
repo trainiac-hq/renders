@@ -8577,7 +8577,8 @@
   "model.doors (2026-11-29)": "158711 (Aberdeen), 158758, 159012: two tall round-ended windows about 0.26 by 1.0 m in each pair of leaves.",
   "liveries.AW (2026-11-29)": "158829 (Penmaenmawr, daylight) and 158824: white a little warm, bright red doors with black and yellow at the joint, a black band only between the two doors and a panel round the last window, a red band 0.12 m deep under the roof's edge. The taupe and maroon before were read from 158835 in deep shade.",
   "fittings": "158787 at Redcar (the side's plane fitted on 18 window and door corners, 9 cm) and 158861 side-on on the Wansbeck viaduct.",
-  "cab.hung": "158866 at Boston (Boston-EMR-158866-Skegness-service.jpg); 158798 (GWR-Class-158-54407697725-.jpg). Sure to 0.1 m along, 0.04 m up, 0.1 m in"
+  "cab.hung": "158866 at Boston (Boston-EMR-158866-Skegness-service.jpg); 158798 (GWR-Class-158-54407697725-.jpg). Sure to 0.1 m along, 0.04 m up, 0.1 m in",
+  "views.match-pgw.light (2026-12-25)": "From the photo's light as evidence.json notes it ('overcast'): overcast or under a roof."
  },
  "views": {
   "ref-gw": {
@@ -8703,7 +8704,10 @@
    "size": [
     1600,
     1200
-   ]
+   ],
+   "light": {
+    "sky": "overcast"
+   }
   },
   "match-pgw-flat": {
    "matrix": [

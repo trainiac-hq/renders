@@ -1997,7 +1997,14 @@ def lamp(face, k, p):
         if style == "glazed" and face.get("glazedLens") == "frosted":
             # Behind a frosted lens of its own, each alike when they're off: nothing inside shows through (345042).
             # The lens is a little smaller than its bowl, so the bowl's black shows round it as a dark ring.
-            disc(f"lamp lens{n}", c, r * LENS_OF_BOWL, x, x + LENS, p.lens_off)
+            # A head lamp lit (TRAIN_HEADLAMPS=on, the leading cab's only) shines through its frosted lens, as 345010's do.
+            on = kind == "head" and HEADLAMPS_ON and not NOSE_AT[0]
+            dim = SCENE["features"]["face"]["lampDim"]
+            lens = (p.lit_low if dim else p.lit_in(SCENE["features"]["face"].get("lampColour"))) if on else p.lens_off
+            disc(f"lamp lens{n}", c, r * LENS_OF_BOWL, x, x + LENS, lens)
+            if on and not dim:
+                glass, inside = on_front_normal(c, 0.0), on_front_normal(c, 0.05)
+                HEADS.append((Vector((x, *c)), glass, (glass - inside).normalized(), r * LENS_OF_BOWL * SCENE["features"]["face"]["lampGlow"]))
             body, material, x = "lamp body", painted(p, "lampHousing", p.black), x + LENS
         elif kind == "head":
             head_lamp(n, c, r * 0.86 if style == "glazed" else r, x, p, lens=face.get("headLens"))

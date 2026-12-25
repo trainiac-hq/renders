@@ -2658,7 +2658,8 @@
   "liveries.LO.choice": "The livery rule (2026-10-06, FLEET.md): each class x operator renders the livery most units carry today; on a near tie, the newer scheme. 378: latest photo of each unit (classes/378/notes.md): original 46 of 57; photos dated 2022-2026 only, original 31 of 42. Not a near tie: the original scheme (liveries.LO) stays the default; the refreshed one is recorded as liveries.LO-refreshed.",
   "liveries.LO choice (2026-11-29)": "By the rule (most units today, the newer on a near tie): of nine units in dated Commons photographs since November 2025 six are refreshed (378204, 218, 220, 228, 229, 231) and three original (216, 233, 255); 16 of 57 units are named as refreshed in photographs, and a forum fleet thread (railforums.co.uk, class 378 refresh) counts all but six of the 37 378/2s as done after 378209 came back on 23 May, with 378135, 136, 147 and 150 of the 378/1s. Shapes and colours: 378228 (Clapham Junction, 12 November 2025) and 378218 (Clapham Junction, 7 March 2026).",
   "cab.hung": "378204-at-Clapham-Junction-21-11-25-54940465640-.jpg; 378226-Clapham-Junction-July-12th-2025.jpg. Sure to 0.08 m along (camera solved to 4.5 px), 0.04 m up",
-  "cab.roof": "378204 at Clapham Junction (this side, from a little above); 378223 at Richmond (the humps on the skyline); 378017, vehicle 38117. Sure to 0.15 m along, 0.02 m up"
+  "cab.roof": "378204 at Clapham Junction (this side, from a little above); 378223 at Richmond (the humps on the skyline); 378017, vehicle 38117. Sure to 0.15 m along, 0.02 m up",
+  "views.match-p208.light (2026-12-25)": "From the photo's light as evidence.json notes it ('bright overcast / hazy sun'): overcast or under a roof."
  },
  "elevations": {
   "LO": {
@@ -3148,7 +3149,10 @@
    "size": [
     1600,
     1031
-   ]
+   ],
+   "light": {
+    "sky": "overcast"
+   }
   },
   "match-p208-flat": {
    "matrix": [

@@ -1212,7 +1212,8 @@
   "face.number": "On the near side: image right of the face on p404 (near side seen) and p304 (far side seen, so the face's right is the near side); the close render drew it on the far side with m > 0.",
   "liveries.SR.branding": "The ScotRail logo (logos/SR.svg, one colour), size as measured on the 318 (classes/318 trace: 0.90 m high, 2.29 m wide, the same vinyl on the same body): the 320's lettering on p304 reads 105 px against the window frame's 302 px for 1.06 m above it, 0.37 m (318: 0.41 m). Cab car: on p304 (far side) between doors 1 and 2, its extremes u 1645..1710 at 9.63..11.37 m through a 1D projective fit on the window frames' bottom row (residual 1.2 px, foreshortened: +-0.3 m), centre x 10.5; lettering centre 141 px under the window frame (2.044 m), y 1.55. Saltire towards the rear on the far side, as the default turned-round far-side placement draws it. Second car: mid-car on p304 (the MSO, thumb x 455-475), centred in the gap between its doors at the same height; not measured further.",
   "cab.hung": "Shields-Scotrail-320309.JPG. Sure to 0.15 m along, 0.04 m up (side on, by the windows’ places)",
-  "cab.roof": "320316 at Motherwell (side on); 320309 at Shields. Sure to 0.1 m along"
+  "cab.roof": "320316 at Motherwell (side on); 320309 at Shields. Sure to 0.1 m along",
+  "views.match-p316.light (2026-12-25)": "From the photo's light as evidence.json notes it ('overcast, hazy'): overcast or under a roof."
  },
  "views": {
   "match-p316": {
@@ -1250,7 +1251,10 @@
    "size": [
     1600,
     1067
-   ]
+   ],
+   "light": {
+    "sky": "overcast"
+   }
   },
   "match-p316-flat": {
    "matrix": [

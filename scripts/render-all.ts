@@ -97,19 +97,29 @@ function progress(name: string, stage: string, text: string): string {
   return (last = `${name} ${stage} [${'#'.repeat(filled)}${'-'.repeat(30 - filled)}] ${Math.round((done / total) * 100)}%${left ? ` ${left} left` : ''}`);
 }
 
-function blender(dir: string, prefix: string, classCode: string | null): Promise<void> {
+async function blender(dir: string, prefix: string, classCode: string | null): Promise<void> {
   // A view another class's spec defines is skipped for this one.
   const own = specViews(classCode);
   const these = views.filter((v) => BUILT_IN.has(v) || v in own);
+  // A view matched to a photo whose head lamps were lit says `lamps: "on"`: those are lit at build time
+  // (body.py), so they're rendered in a run of their own with them on.
+  const lit = (v: string) => (own[v] as { lamps?: string } | undefined)?.lamps === 'on';
+  const off = these.filter((v) => !lit(v));
+  const on = these.filter(lit);
+  if (off.length || !on.length) await run(dir, prefix, off, own, {});
+  if (on.length) await run(dir, prefix, on, own, { TRAIN_HEADLAMPS: 'on' });
+}
+
+function run(dir: string, prefix: string, these: string[], own: Record<string, unknown>, extra: Record<string, string>): Promise<void> {
   return new Promise((done, fail) => {
     const script = join(import.meta.dir, '..', 'pipeline', 'train.py');
     const child = spawn(BLENDER, ['-b', '--factory-startup', '--log', 'render', '--log-level', 'info', ...(threads ? ['-t', threads] : []), '--python-exit-code', '1', '--python', script, '--', dir, prefix, ...these], {
       stdio: ['ignore', 'pipe', 'pipe'],
-      env: { ...process.env, TRAIN_TRACK: track ? 'track' : 'none', TRAIN_VIEWS: JSON.stringify(own) },
+      env: { ...process.env, TRAIN_TRACK: track ? 'track' : 'none', TRAIN_VIEWS: JSON.stringify(own), ...extra },
     });
     let log = '';
-    // Blender's output, as it comes, in <prefix>.log: `tail -f` it to follow a render.
-    writeFileSync(`${prefix}.log`, '');
+    // Blender's output, as it comes, in <prefix>.log: `tail -f` it to follow a render. A second run (lit lamps) adds to it.
+    if (!Object.keys(extra).length) writeFileSync(`${prefix}.log`, '');
     let stage = 'starting';
     const take = (d: Buffer) => {
       log += d;
