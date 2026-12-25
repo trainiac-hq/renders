@@ -448,7 +448,8 @@ export function noseOf(art: ClassArt, form: Form) {
   const front = frontOf(sampled, roofStart);
   const P = (y: number) => front(Math.min(hi - 1e-4, Math.max(lo + 1e-4, y)));
   const Q = smoothTable(form.setback);
-  const m = form.squareness;
+  const { squareness } = form;
+  const m = typeof squareness === 'number' ? () => squareness : smoothTable(squareness);
   const plans = form.plans ?? (form.plan && [{ y: (art.heights.bottom + art.heights.cantrail) / 2, plan: form.plan }]);
   const plan = plans ? plansOf(plans, form.width, Q) : null;
   const { hollow } = form;
@@ -456,7 +457,7 @@ export function noseOf(art: ClassArt, form: Form) {
   const half = hollow ? smoothTable(hollow.half) : () => 0;
   const deepAt = ys.filter((y) => depth(y) > 1e-3);
   const [deepFrom, deepTo] = [Math.min(...deepAt), Math.max(...deepAt)];
-  const power = (f: number) => Math.max(0, 1 - (1 - Math.min(1, Math.max(0, f))) ** 2) ** (1 / m);
+  const power = (f: number, y: number) => Math.max(0, 1 - (1 - Math.min(1, Math.max(0, f))) ** 2) ** (1 / m(y));
   const across = plan?.across ?? power;
   return {
     P,
@@ -483,7 +484,7 @@ export function noseOf(art: ClassArt, form: Form) {
     edges: hollow && hollow.ease < 0.1 ? [0, 0.15, 0.3, 0.5, 0.7, 0.85, 1].map((t) => t * hollow.ease) : [],
     lowest: Math.min(lo, art.heights.bottom),
     /** How far back from the centre line the front is, as a fraction of Q, at u across from it, at a height. */
-    plan: plan?.at ?? ((u: number, _y: number) => 1 - Math.sqrt(Math.max(0, 1 - Math.min(1, u) ** m))),
+    plan: plan?.at ?? ((u: number, y: number) => 1 - Math.sqrt(Math.max(0, 1 - Math.min(1, u) ** m(y)))),
     /** The inverse: how far across a point is that stands `f` of Q back. */
     across,
     /** Where its plan bends. */

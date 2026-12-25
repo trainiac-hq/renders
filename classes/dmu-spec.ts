@@ -4,7 +4,8 @@ import { besides, carOf, faceU, fracOf, mirror, type CarSpec } from '../model/sp
 import { inside } from '../pipeline/outline';
 import { noseHalfWidth } from '../pipeline/shell';
 
-// The Turbostar and Sprinter families are built from their measured specs
+// The Turbostar and Sprinter families, and others since (the Danish trains among
+// them), are built from their measured specs
 // (classes/<code>/spec.json, the method in CONTRIBUTING.md): the
 // geometry in metres, the face in metres from its centre line, and each
 // operator's livery in metres under `liveries.<ATOC>`, so one spec serves
@@ -19,6 +20,8 @@ export type FaceItem = {
   y?: readonly [number, number];
   r?: number | Num4;
   pts?: Coords;
+  /** A round one: across, up and its radius. Drawn as 32 points, since a radius on so small a square comes out eight-sided. */
+  dot?: readonly [number, number, number];
   mirror?: boolean;
   color?: string;
 };
@@ -46,18 +49,28 @@ export type FaceSpec = {
   gangwayFrame?: Omit<NonNullable<Face['gangwayFrame']>, 'outline'> & { outline: FaceItem };
   lines?: FaceItem[];
   /** Blocks standing out ahead of the face (an anticlimber). */
-  blocks?: (FaceItem & { depth: number; ribs?: number })[];
+  blocks?: (FaceItem & { depth: number; ribs?: number; follow?: boolean; color?: string })[];
   grilles?: FaceItem[];
   /** Openings cut back into the face (the one the coupler stands in). */
   recesses?: (FaceItem & { depth: number })[];
   shapes?: FaceItem[];
   number?: { text: string; m: number; y: number; height: number; color?: string; both?: boolean; weight?: 'regular' | 'light' | 'bold' };
-  wipers?: { pivot: readonly [number, number]; tip: readonly [number, number]; mirror?: boolean }[];
+  wipers?: { pivot: readonly [number, number]; tip: readonly [number, number]; blade?: readonly [readonly [number, number], readonly [number, number]]; elbow?: readonly [number, number]; pantograph?: boolean; heavy?: number; mirror?: boolean }[];
+  /** Marker lamps standing proud of the dome, [m, y] (`Face.roofLamps`). */
+  roofLamps?: { m: number; y: number; r: number; color?: string }[];
   /** Grab handles across the face, [m, y] at each end, and the other side's the same mirrored with `mirror`. */
   handles?: { from: readonly [number, number]; to: readonly [number, number]; mirror?: boolean; out?: number }[];
   lampRim?: Face['lampRim'];
   lampStyle?: Face['lampStyle'];
+  lampBack?: Face['lampBack'];
   tailLens?: Face['tailLens'];
+  /** A solid moulding under the face each side of the coupler, in metres (`Face.valance`). */
+  valance?: Face['valance'];
+  lampGlow?: Face['lampGlow'];
+  lampColour?: Face['lampColour'];
+  screenColour?: Face['screenColour'];
+  lampDim?: boolean;
+  screenRoughness?: number;
 };
 
 type CarSpecIn = Omit<CarSpec, 'doors' | 'hoppers'> & {
@@ -75,7 +88,7 @@ export type ModelSpec = {
   cab: CarSpecIn;
   next: CarSpecIn;
   /** `long`: the face is seen head-on and laid over a long nose (`Form.front`) instead of standing flat. */
-  nose: { long?: boolean; buffers?: number; /** Where the coupler is (`Nose.coupler`), where it isn't under the nose's foot. */ coupler?: Nose['coupler']; profile: Coords; windscreen?: Coords; surround?: Coords; glazing?: Coords[]; panel?: Coords; lines?: Coords[]; glazingOnNose?: boolean };
+  nose: { long?: boolean; buffers?: number; bufferHeads?: Nose['bufferHeads']; /** Where the coupler is (`Nose.coupler`), where it isn't under the nose's foot. */ coupler?: Nose['coupler']; profile: Coords; windscreen?: Coords; surround?: Coords; glazing?: Coords[]; panel?: Coords; lines?: Coords[]; glazingOnNose?: boolean };
   form?: Form;
   face: FaceSpec;
   plough?: ClassArt['plough'];
@@ -86,6 +99,7 @@ export type LiverySpec = {
   body: string;
   roof: string;
   roofKit?: string;
+  coupler?: string;
   doors?: string;
   windowBand?: string;
   windowBandFrom?: number;
@@ -100,6 +114,8 @@ export type LiverySpec = {
   chin?: string;
   sill?: string;
   glass?: string;
+  saloon?: number;
+  mirror?: number;
   bands?: { y: readonly [number, number]; color: string; from?: number; to?: number; car?: 'cab' | 'next'; slant?: number }[];
   shapes?: { car?: 'cab' | 'next'; pts: Coords; color: string; layer?: 'under' | 'doors'; dots?: number; dotFade?: Swoosh['dotFade']; radius?: number }[];
   doorStripes?: Livery['doorStripes'];
@@ -121,8 +137,12 @@ const pts = (c: Coords): Pt[] => c.map(pt);
 /** A face item's outlines in metres: one, or two where it's mirrored. An outline's corners are rounded by `r`, or a little. */
 function outlines(item: FaceItem): Pt[][] {
   let shape: Pt[];
+  if (item.dot) {
+    const [m, y, r] = item.dot;
+    shape = Array.from({ length: 32 }, (_, k) => [m + r * Math.cos((k * Math.PI) / 16), y + r * Math.sin((k * Math.PI) / 16), 1] as Pt);
+  }
   // A half drawn to the centre line meets its mirror there, with no corner to round.
-  if (item.pts) shape = rounded(item.mirror ? item.pts.map((p) => (p[0] === 0 ? [p[0], p[1], 1] : p)) : item.pts, typeof item.r === 'number' ? item.r : 0.06);
+  else if (item.pts) shape = rounded(item.mirror ? item.pts.map((p) => (p[0] === 0 ? [p[0], p[1], 1] : p)) : item.pts, typeof item.r === 'number' ? item.r : 0.06);
   else {
     const [a, b] = item.m!;
     const [lo, hi] = item.y!;
@@ -186,9 +206,18 @@ function faceOf(f: FaceSpec, livery?: LiverySpec): Face {
   const whole = own?.text !== undefined && own.m !== undefined && own.y !== undefined && own.height !== undefined ? { ...own, text: own.text, m: own.m, y: own.y, height: own.height } : undefined;
   const number = f.number ? { ...f.number, ...own } : whole;
   const wipers = (f.wipers ?? []).flatMap((w) => {
-    const one = (s: number) => ({ pivot: u([[s * w.pivot[0], w.pivot[1]]])[0] as [number, number], tip: u([[s * w.tip[0], w.tip[1]]])[0] as [number, number] });
+    const at = (s: number, q: readonly [number, number]) => u([[s * q[0], q[1]]])[0] as [number, number];
+    const one = (s: number) => ({
+      pivot: at(s, w.pivot),
+      tip: at(s, w.tip),
+      ...(w.blade ? { blade: [at(s, w.blade[0]), at(s, w.blade[1])] as const } : {}),
+      ...(w.elbow ? { elbow: at(s, w.elbow) } : {}),
+      ...(w.pantograph ? { pantograph: true } : {}),
+      ...(w.heavy ? { heavy: w.heavy } : {}),
+    });
     return w.mirror ? [one(1), one(-1)] : [one(1)];
   });
+  const roofLamps = (f.roofLamps ?? []).map((l) => ({ at: u([[l.m, l.y]])[0] as [number, number], r: l.r, ...(l.color ? { color: l.color } : {}) }));
   const handles = (f.handles ?? []).flatMap((h) => {
     const one = (s: number) => ({ from: u([[s * h.from[0], h.from[1]]])[0] as [number, number], to: u([[s * h.to[0], h.to[1]]])[0] as [number, number], ...(h.out ? { out: h.out } : {}) });
     return h.mirror ? [one(1), one(-1)] : [one(1)];
@@ -208,16 +237,24 @@ function faceOf(f: FaceSpec, livery?: LiverySpec): Face {
       ? { gangwayFrame: { ...f.gangwayFrame, outline: u(outlines(f.gangwayFrame.outline)[0]) } }
       : {}),
     lines: (f.lines ?? []).flatMap((l) => (l.pts ? (l.mirror ? [pts(l.pts), mirror(pts(l.pts))] : [pts(l.pts)]).map(u) : outlines(l).map((p) => u(closed(p))))),
-    ...(f.blocks ? { blocks: f.blocks.flatMap((b) => outlines(b).map((p) => ({ outline: u(p), depth: b.depth, ...(b.ribs !== undefined ? { ribs: b.ribs } : {}) }))) } : {}),
+    ...(f.blocks ? { blocks: f.blocks.flatMap((b) => outlines(b).map((p) => ({ outline: u(p), depth: b.depth, ...(b.ribs !== undefined ? { ribs: b.ribs } : {}), ...(b.follow ? { follow: true } : {}), ...(b.color ? { color: b.color } : {}) }))) } : {}),
     ...(f.grilles ? { grilles: all(f.grilles) } : {}),
     ...(f.recesses ? { recesses: f.recesses.flatMap((r) => outlines(r).map((p) => ({ outline: u(p), depth: r.depth }))) } : {}),
     ...(shapes.length ? { shapes } : {}),
     ...(wipers.length ? { wipers } : {}),
     ...(handles.length ? { handles } : {}),
+    ...(roofLamps.length ? { roofLamps } : {}),
     ...(number ? { number: { text: number.text, at: u([[number.m, number.y]])[0] as [number, number], height: number.height, color: number.color, both: number.both, ...(number.weight ? { weight: number.weight } : {}) } } : {}),
     ...(f.lampRim ? { lampRim: f.lampRim } : {}),
     ...(f.lampStyle ? { lampStyle: f.lampStyle } : {}),
+    ...(f.lampBack ? { lampBack: colour(f.lampBack) } : {}),
     ...(f.tailLens ? { tailLens: f.tailLens } : {}),
+    ...(f.valance ? { valance: f.valance } : {}),
+    ...(f.lampGlow !== undefined ? { lampGlow: f.lampGlow } : {}),
+    ...(f.lampColour ? { lampColour: f.lampColour } : {}),
+    ...(f.screenColour ? { screenColour: f.screenColour } : {}),
+    ...(f.lampDim ? { lampDim: true } : {}),
+    ...(f.screenRoughness ? { screenRoughness: f.screenRoughness } : {}),
   };
 }
 
@@ -251,6 +288,7 @@ function artOf(m: ModelSpec, family: Family, livery?: LiverySpec): Omit<ClassArt
     ...(n.panel ? { panel: pts(n.panel) } : {}),
     ...(n.lines ? { lines: n.lines.map(pts) } : {}),
     ...(n.buffers !== undefined ? { buffers: n.buffers } : {}),
+    ...(n.bufferHeads ? { bufferHeads: n.bufferHeads } : {}),
     ...(n.coupler ? { coupler: n.coupler } : {}),
     ...(n.long ? {} : { face }),
   };
@@ -310,7 +348,7 @@ export function liveryFromSpec(spec: DmuSpec, op: string): Livery {
     ...(s.dotFade ? { dotFade: s.dotFade } : {}),
     ...(s.radius !== undefined ? { radius: s.radius } : {}),
   }));
-  const keys = ['roofKit', 'doors', 'windowBand', 'windowBandFrom', 'ribbon', 'panel', 'face', 'gangway', 'surround', 'under', 'dome', 'domeFrom', 'chin', 'sill', 'glass', 'doorStripes', 'branding', 'numbers'] as const;
+  const keys = ['roofKit', 'coupler', 'doors', 'windowBand', 'windowBandFrom', 'ribbon', 'panel', 'face', 'gangway', 'surround', 'under', 'dome', 'domeFrom', 'chin', 'sill', 'glass', 'saloon', 'mirror', 'doorStripes', 'branding', 'numbers'] as const;
   return {
     body: l.body,
     roof: l.roof,
