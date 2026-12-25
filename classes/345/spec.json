@@ -1284,13 +1284,6 @@
       0.03
      ],
      "depth": 0.42
-    },
-    {
-     "half": 0.21,
-     "lo": 1.78,
-     "hi": 1.955,
-     "r": 0.03,
-     "depth": 0.03
     }
    ],
    "darkCentre": [],
@@ -1514,10 +1507,10 @@
    ],
    "blocks": [
     {
-     "half": 0.13,
-     "lo": 1.84,
-     "hi": 1.935,
-     "r": 0.02,
+     "half": 0.218,
+     "lo": 1.81,
+     "hi": 1.94,
+     "r": 0.015,
      "depth": 0.024
     }
    ],
@@ -1939,8 +1932,7 @@
   "face.recesses.hi (2026-12-25)": "Both matched photos (345042, 345010) show the coupler's opening reaching up to just under the white strip, with no black band above it: cast back on 345042 its top is at 1.27 on the bumper's face, so 1.24, just under the bumper's top (1.28). It had been 1.19.",
   "views.match-p010.light (2026-12-25)": "345010 at Reading was taken under a grey sky (evidence: light overcast; no shadows under the train), so its matched view is lit by the overcast sky and not the run's sun.",
   "views.match-p010.lamps (2026-12-25)": "345010's head lamps are lit in its photo (both shine warm), so its matched view lights them too.",
-  "face.lampColour (2026-12-25)": "345010's lit head lamps read warm through their frosted lenses (#EACDA2 at their middles in daylight) with little glow round them: a warm light, and less glow than the default.",
-  "face.tray (2026-12-25 crop)": "The tray and wiper base's crop of 345042, cast back onto the face along match-p042: the tray's groove is where lineBoxes has it (0.30 either side, 1.71 to 1.95); inside it a darker box is set in, 0.21 either side, from 1.78 up to just under the screen; the wiper's motor is a small boss in it, about 0.26 wide, where it had been a black block 0.44 wide standing proud."
+  "face.lampColour (2026-12-25)": "345010's lit head lamps read warm through their frosted lenses (#EACDA2 at their middles in daylight) with little glow round them: a warm light, and less glow than the default."
  },
  "views": {
   "match-p042": {
