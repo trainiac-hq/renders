@@ -26,8 +26,9 @@ from mathutils.interpolate import poly_3d_calc
 from mathutils.kdtree import KDTree
 
 import cladding
+import materials
 import fitted
-from common import FEATURES, H, NOSE_AT, SCENE, SRC, half_width, leaf_width, leant, nose_x, nose_x_clamped, report, side_z
+from common import FEATURES, H, HALF, NOSE_AT, SCENE, SRC, half_width, leaf_width, leant, nose_x, nose_x_clamped, report, side_z
 from shapes import CLEAR, CORNER, bar, bent, block, carried, caster, first_x, lofted as loft, loosened, made, moved, oblong, plate, ring, shrunk, spaced, tightest, width_at, within
 from solid import evened, fit, weld
 
@@ -671,6 +672,8 @@ def build(p):
     for car, x, view in fronts:
         NOSE_AT[:] = x, car
         front_fittings(view, p)
+        if materials.GLASS == "clear":
+            cab_inside(view)
     NOSE_AT[:] = 0.0, 0
     return shells
 
@@ -1387,6 +1390,65 @@ def front_details(face, p, collection):
         gangway_door(face["gangway"], face.get("gangwayMount", "surround") == "surround", p, collection)
 
 
+def cushion(x, y, half, low, high, r, deep, lean):
+    """A cushion seen from in front, as the train cards' kit/cabs.py has it: `half` as wide either side of y, from low
+    to high, its corners round, `deep` thick, its top `lean` further back than its foot. Gives (verts, faces)."""
+    ring = [(cy + r * math.cos(t), cz + r * math.sin(t)) for cy, cz, a in ((half - r, high - r, 0), (-half + r, high - r, 90), (-half + r, low + r, 180), (half - r, low + r, 270))
+            for t in np.radians(np.linspace(a, a + 90, 9))]
+    n, mid, v = len(ring), (low + high) / 2, []
+    for dx, grow in ((-0.045, 0.62), (-0.038, 0.84), (-0.018, 0.96), (0.010, 1.0), (deep, 1.0)):
+        v += [(x + dx + lean * (z - low) / (high - low), y + q * grow, mid + (z - mid) * (1 - (1 - grow) * 0.7)) for q, z in ring]
+    return v, [tuple(range(n))] + [(k * n + i, k * n + (i + 1) % n, (k + 1) * n + (i + 1) % n, (k + 1) * n + i) for k in range(4) for i in range(n)] + [tuple(range(4 * n, 5 * n))[::-1]]
+
+
+def seat_at(name, x, y, low, high, cloth, head):
+    """A driver's seat (kit/cabs.py): a back with a ridge down each side and a head rest. `high` is its top."""
+    top = high - 0.25
+    parts = [cushion(x, y, 0.24, low, top, 0.11, 0.10, 0.10)] + [cushion(x - 0.03, y + s * 0.185, 0.055, low + 0.06, top - 0.10, 0.05, 0.08, 0.09) for s in (-1, 1)]
+    verts, faces = [], []
+    for v, f in parts:
+        faces += [tuple(i + len(verts) for i in q) for q in f]
+        verts += v
+    made(name, verts, faces, [cloth])
+    v, f = cushion(x + 0.085, y, 0.145, top + 0.055, high, 0.075, 0.085, 0.03)
+    made(name + " head rest", v, f, [head])
+    box(name + " cushion", x - 0.45, x + 0.02, y - 0.24, y + 0.24, low - 0.12, low, cloth, bevel=0.04)
+
+
+def hood_over(name, x, z, half, high, material, deep=0.24):
+    """The hood over a desk's screens (kit/cabs.py): an arch from side to side, `high` over the desk at `z`."""
+    ys, v = np.linspace(-half, half, 41), []
+    for y in ys:
+        t = high * max(0.0, 1 - (abs(y) / half) ** 3.0) ** 0.6
+        v += [(x, y, z - 0.03), (x + 0.02, y, z - 0.03 + (t + 0.03) * 0.55), (x + 0.07, y, z - 0.03 + (t + 0.03) * 0.90), (x + 0.13, y, z + t), (x + deep - 0.04, y, z + t - 0.004), (x + deep, y, z + t - 0.03)]
+    made(name, v, [(k * 6 + j, k * 6 + j + 1, (k + 1) * 6 + j + 1, (k + 1) * 6 + j) for k in range(len(ys) - 1) for j in range(5)], [material])
+
+
+def cab_inside(face):
+    """What's seen through a clear windscreen, as the train cards' 345 had it: a dark desk under it with papers on
+    it and a hood over its screens, the driver's seat on the left, and the cab's grey back wall. Only light that comes
+    in by the glass lights them, so they're as dark as a real cab is."""
+    if not face.get("screens"):
+        return
+    pts = [on_face(q, PANE_DEPTH) for line in face["screens"] for q in line]
+    low, high = min(v.z for v in pts), max(v.z for v in pts)
+    half = HALF - 0.16
+    top = low - 0.03
+    # The desk starts behind the front wherever it's under the glass, so nothing of it shows through the skin.
+    front = max(face_x(y, z) for y in np.linspace(-half, half, 13) for z in (top - 0.35, top)) + 0.06
+    back = max(max(v.x for v in pts) + 1.2, front + 2.0)
+    desk = materials.cab_material("cab desk", "#3E4648", 0.6)
+    dark = materials.cab_material("cab dark", "#08090A", 0.6)
+    box("cab desk", front, front + 0.8, -half, half, top - 0.35, top, desk, bevel=0.02)
+    driver = -half * 0.45
+    hood_over("cab hood", front + 0.45, top, 0.42, 0.13, dark)
+    for k, (dx, dy, w, d) in enumerate(((0.12, 0.35, 0.21, 0.15), (0.20, 0.52, 0.15, 0.11), (0.08, -0.55, 0.25, 0.18))):
+        box(f"cab paper{k}", front + dx, front + dx + d, dy - w / 2, dy + w / 2, top, top + 0.003, materials.cab_material("cab paper", "#B9B7B0", 0.9), bevel=0.0)
+    cloth, head = materials.cab_material("cab seat", "#171B24", 0.95), materials.cab_material("cab head rest", "#1B2129", 0.8)
+    seat_at("cab seat", front + 1.25, driver, top - 0.30, top + 0.55, cloth, head)
+    box("cab wall", back, back + 0.05, -half, half, H["bottom"] + 0.2, min(H["cantrail"], high + 0.3), materials.cab_material("cab wall", "#2E3134", 0.5), bevel=0.01)
+
+
 def front_fittings(face, p):
     """What's fixed to the front once its openings are cut: the lamps, their glass and the wipers."""
     for k, line in enumerate(face["lamps"]):
@@ -1439,8 +1501,11 @@ LAMP_DEPTH = {"recessed": 0.07, "flush": 0.014, "glazed": 0.06}
 LAMP_BACK = {"recessed": 0.02, "flush": 0.003, "glazed": 0.018}
 # The glass over a housing: how far in from the skin it is, how thick, and how far in from the housing's edge it stops.
 GLASS_IN, GLASS_THICK, GLASS_EDGE = 0.002, 0.003, 0.001
-# How deep a head lamp's reflector is, for its radius, and how thick; and how wide its light is.
-DISH_DEPTH, DISH_THICK, BEAM = 0.22, 0.003, 0.66
+# A lamp's bowl: how deep, how thick, and how wide what's lit in it is, of its radius. A real one's light is small, at
+# the bowl's middle, and the chrome round it is bright because it mirrors that light (TRAIN_BEAM=0.66 for the old disc).
+# Whether the leading cab's head lamps are lit (TRAIN_HEADLAMPS=on). Off, as most photos of a train standing have them.
+HEADLAMPS_ON = os.environ.get("TRAIN_HEADLAMPS", "off") == "on"
+DISH_DEPTH, DISH_THICK, BEAM = 0.22, 0.003, float(os.environ.get("TRAIN_BEAM", "0.3"))
 # How thick a tail lamp's lens is.
 LENS = 0.006
 # The lip round a glazed lamp: how wide it is, and how far it stands out.
@@ -1592,13 +1657,15 @@ def lamp(face, k, p):
 
 
 def head_lamp(n, c, r, rim, p):
-    """A head lamp: a shallow bowl, and lit, as a train in service carries it, a disc of light in it. Only its leading cab's are."""
+    """A head lamp: a shallow chrome bowl with the bulb at its middle, lit if HEADLAMPS_ON, and then only the leading cab's."""
     deep = r * DISH_DEPTH
     bowl = [(r * t, rim + deep * (1 - t * t)) for t in (j / 8 for j in range(9))]
     lathe(f"reflector{n}", c, [*bowl, (r, rim + deep + DISH_THICK), (0.0, rim + deep + DISH_THICK)], [p.chrome])
-    if NOSE_AT[0]:
-        return
     seat = rim + deep * (1 - BEAM * BEAM) - CLEAR
+    if NOSE_AT[0] or not HEADLAMPS_ON:
+        # Off, as most photos have them: the bulb is only a pale thing at the middle of the chrome.
+        disc(f"bulb{n}", c, r * BEAM, max(rim, seat - 0.003), seat, p.led)
+        return
     disc(f"beam{n}", c, r * BEAM, max(rim, seat - 0.003), seat, p.lit)
     glass, inside = on_front_normal(c, 0.0), on_front_normal(c, 0.05)
     HEADS.append((Vector((rim, *c)), glass, (glass - inside).normalized(), r))
