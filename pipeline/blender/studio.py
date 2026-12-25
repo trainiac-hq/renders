@@ -49,7 +49,7 @@ SUN_UP = float(os.environ.get("TRAIN_SUN_UP", "50"))
 SUN = float(os.environ.get("TRAIN_SUN", "4.4"))
 SKY_BLUE = float(os.environ.get("TRAIN_SKY_BLUE", "0.5"))
 # How high, in degrees, what stands round a railway hides the sky, and how bright it is for the sky behind it.
-SKYLINE = float(os.environ.get("TRAIN_SKYLINE", "12"))
+SKYLINE = float(os.environ.get("TRAIN_SKYLINE", "0"))
 GROUND_OF_SKY = float(os.environ.get("TRAIN_GROUND_OF_SKY", "0.15"))
 # How many times brighter clouds are right by the sun than far from it, and over how many degrees that falls off.
 SILVER = float(os.environ.get("TRAIN_SILVER", "1"))
