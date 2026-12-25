@@ -33,9 +33,12 @@ if SKY not in ("studio",) and not os.path.isabs(SKY):
     SKY = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "sky", SKY)
 SKY_TURN = float(os.environ.get("TRAIN_SKY_TURN", "135"))
 SKY_LEVEL = float(os.environ.get("TRAIN_SKY_LEVEL", "0.30"))
-# "studio": soft lamps light the train and the sky is only mirrored; "sky": the sky alone lights it, at SKY_LIGHT.
+# "studio": soft lamps light the train and the sky is only mirrored; "sky": one overcast sky (sky/overcast.hdr, made
+# by sky/make.py) lights everything and is what everything mirrors. It's scaled so that a white side gives back its
+# paint's albedo; SKY_LIGHT is how much more or less light than that there is.
 LIGHT = os.environ.get("TRAIN_LIGHT", "studio")
-SKY_LIGHT = float(os.environ.get("TRAIN_SKY_LIGHT", "0.8"))
+SKY_LIGHT = float(os.environ.get("TRAIN_SKY_LIGHT", "1.0"))
+OVERCAST = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "sky", os.environ.get("TRAIN_OVERCAST", "overcast.hdr"))
 
 
 def area(name, location, target, size, power, colour=(1, 1, 1)):
@@ -95,13 +98,14 @@ def lights(gear):
         over = area("overhead", (mid, 0, 12), (mid, 0, 0), (60, 10), OVERHEAD * by)
         for light in (key, fill, rim, over):
             light.light_linking.receiver_collection = lit
-    low = sun("low", (-0.62, -0.76, 0.16), GEAR_LIGHT, 24)
-    low.light_linking.receiver_collection = under
-    # The floor has a sky of its own, wide and high, so the shadow gathers
-    # under the train and thins out evenly, with no edge of a lamp in it.
-    sky = area("floor sky", (mid, 0, 30), (mid, 0, 0), (110, 80), FLOOR_SKY)
-    sky.light_linking.receiver_collection = collect("floor", [o for o in bpy.context.scene.objects if o.is_shadow_catcher])
-    sky.light_linking.blocker_collection = collect("blockers", train)
+    if LIGHT == "studio":
+        low = sun("low", (-0.62, -0.76, 0.16), GEAR_LIGHT, 24)
+        low.light_linking.receiver_collection = under
+        # The floor has a sky of its own, wide and high, so the shadow gathers
+        # under the train and thins out evenly, with no edge of a lamp in it.
+        sky = area("floor sky", (mid, 0, 30), (mid, 0, 0), (110, 80), FLOOR_SKY)
+        sky.light_linking.receiver_collection = collect("floor", [o for o in bpy.context.scene.objects if o.is_shadow_catcher])
+        sky.light_linking.blocker_collection = collect("blockers", train)
     world(by)
 
 
@@ -173,8 +177,19 @@ def world(by=1.0):
 
     if LIGHT == "sky":
         # One sky: what lights the train is what it mirrors, as bright as a photographer would expose it for its paint.
-        sky_only = photographed(g, SKY, SKY_LIGHT * by)
-        g.link(sky_only, g.node("ShaderNodeOutputWorld").inputs[0])
+        img = bpy.data.images.load(OVERCAST)
+        img.colorspace_settings.name = "Linear Rec.709"
+        tex = g.node("ShaderNodeTexEnvironment", image=img, interpolation="Cubic")
+        turn = g.node("ShaderNodeMapping")
+        turn.inputs["Rotation"].default_value = (0, 0, math.radians(SKY_TURN))
+        g.link(g.node("ShaderNodeTexCoord").outputs["Generated"], turn.inputs["Vector"])
+        g.link(turn.outputs[0], tex.inputs["Vector"])
+        bg = g.node("ShaderNodeBackground")
+        g.link(tex.outputs["Color"], bg.inputs["Color"])
+        bg.inputs["Strength"].default_value = SKY_LIGHT * by
+        g.link(bg.outputs[0], g.node("ShaderNodeOutputWorld").inputs[0])
+        w.cycles.sampling_method = "MANUAL"
+        w.cycles.sample_map_resolution = 1024
         return
     ambient = background(sky([(-1.0, 0.30), (0.0, 0.55), (0.25, (0.8, 0.82, 0.85)), (1.0, 1.0)]), AMBIENT)
     # The camera looks down a little, so an upright side mirrors what's just under the level: the horizon is there.
@@ -324,8 +339,12 @@ def catcher_material():
     mix = g.node("ShaderNodeMixShader")
     g.link(shown, mix.inputs[0])
     g.link(g.node("ShaderNodeBsdfTransparent").outputs[0], mix.inputs[1])
-    # What Cycles gives a surface with no material, as the floor had before.
-    g.link(g.node("ShaderNodeBsdfDiffuse").outputs[0], mix.inputs[2])
+    # What Cycles gives a surface with no material, as the floor had before; under the sky it's ground, which sends
+    # back as much as the sky's own ground does.
+    ground = g.node("ShaderNodeBsdfDiffuse")
+    if LIGHT == "sky":
+        ground.inputs["Color"].default_value = (0.208, 0.2, 0.188, 1)
+    g.link(ground.outputs[0], mix.inputs[2])
     output(g, mix.outputs[0])
     return m
 

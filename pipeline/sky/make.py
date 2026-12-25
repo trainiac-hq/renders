@@ -1,0 +1,94 @@
+"""Makes overcast.hdr, the one sky that lights every train and that it mirrors, from Poly Haven's Overcast Soil (Pure Sky).
+
+    python3 -I pipeline/sky/make.py <overcast_soil_puresky_4k.hdr>
+
+Its clouds are kept, but how bright it is by height is the standard overcast sky's (CIE): three times as bright overhead
+as at the horizon. Below the horizon is ground that sends back a fifth of the light it gets. It's scaled so that an
+upright side facing the horizon gets as much light as a white card would need to look its own colour: a paint's albedo
+is then what the camera sees of it, before exposure."""
+
+import math
+import sys
+
+import numpy as np
+
+GROUND = 0.2
+W, H = 2048, 1024
+
+
+def read_hdr(path):
+    data = open(path, "rb").read()
+    head, _, rest = data.partition(b"\n\n")
+    line, _, body = rest.partition(b"\n")
+    _, h, _, w = line.split()
+    h, w = int(h), int(w)
+    out = np.zeros((h, w, 4), np.uint8)
+    at = 0
+    for y in range(h):
+        assert body[at] == 2 and body[at + 1] == 2, "only RLE scanlines"
+        at += 4
+        for c in range(4):
+            x = 0
+            row = out[y, :, c]
+            while x < w:
+                n = body[at]
+                at += 1
+                if n > 128:
+                    n -= 128
+                    row[x:x + n] = body[at]
+                    at += 1
+                else:
+                    row[x:x + n] = np.frombuffer(body, np.uint8, n, at)
+                    at += n
+                x += n
+    e = out[..., 3].astype(np.float32)
+    scale = np.where(e > 0, np.ldexp(1.0, (e - 136).astype(int)), 0.0)
+    return out[..., :3].astype(np.float32) * scale[..., None]
+
+
+def write_hdr(path, px):
+    h, w = px.shape[:2]
+    top = px.max(axis=2)
+    m, e = np.frexp(top)
+    scale = np.where(top > 1e-32, m * 256.0 / np.maximum(top, 1e-32), 0.0)
+    rgbe = np.zeros((h, w, 4), np.uint8)
+    rgbe[..., :3] = np.clip(px * scale[..., None], 0, 255).astype(np.uint8)
+    rgbe[..., 3] = np.where(top > 1e-32, e + 128, 0).astype(np.uint8)
+    with open(path, "wb") as f:
+        f.write(b"#?RADIANCE\nFORMAT=32-bit_rle_rgbe\n\n" + f"-Y {h} +X {w}\n".encode())
+        f.write(rgbe.tobytes())
+
+
+def main():
+    src = read_hdr(sys.argv[1])
+    sh, sw = src.shape[:2]
+    # Down to 2k by averaging 2 by 2.
+    px = src.reshape(sh // 2, 2, sw // 2, 2, 3).mean(axis=(1, 3)) if sh == 2 * H else src
+    assert px.shape[:2] == (H, W)
+    up = (0.5 - (np.arange(H) + 0.5) / H) * math.pi
+    lum = px @ np.array([0.2126, 0.7152, 0.0722], np.float32)
+    sky = up > 0
+    # Each row's clouds kept, at the CIE overcast brightness for its height.
+    want = (1 + 2 * np.sin(np.maximum(up, 0))) / 3
+    row = lum.mean(axis=1)
+    px[sky] *= (want[sky] / np.maximum(row[sky], 1e-6))[:, None, None]
+    # How much light lands on the ground, per unit of the sky overhead, and what it sends back up, the same all round, a little warm.
+    d_up = math.pi / H
+    weight = np.cos(up) * d_up * (2 * math.pi / W)
+    lum = px @ np.array([0.2126, 0.7152, 0.0722], np.float32)
+    on_ground = float((lum[sky] * (np.sin(up[sky]) * weight[sky])[:, None]).sum())
+    px[~sky] = np.array([1.04, 1.0, 0.94], np.float32) * GROUND * on_ground / math.pi
+    # How much an upright card facing the horizon gets, facing each way round, and the mean of that.
+    lum = px @ np.array([0.2126, 0.7152, 0.0722], np.float32)
+    turn = (np.arange(W) + 0.5) / W * 2 * math.pi
+    got = []
+    for face in np.linspace(0, 2 * math.pi, 16, endpoint=False):
+        c = np.maximum(np.cos(turn - face), 0)[None, :] * np.cos(up)[:, None]
+        got.append(float((lum * c * weight[:, None]).sum()))
+    upright = sum(got) / len(got)
+    px *= math.pi / upright
+    print(f"upright card gets {upright:.3f} before scaling, spread round {min(got) / upright:.3f}..{max(got) / upright:.3f}; horizon {want[H // 2 - 1] * math.pi / upright:.3f}, overhead {math.pi / upright:.3f}")
+    write_hdr(sys.argv[2] if len(sys.argv) > 2 else __file__.replace("make.py", "overcast.hdr"), px.astype(np.float32))
+
+
+main()

@@ -26,8 +26,9 @@ from mathutils.interpolate import poly_3d_calc
 from mathutils.kdtree import KDTree
 
 import cladding
+import materials
 import fitted
-from common import FEATURES, H, NOSE_AT, SCENE, SRC, half_width, leaf_width, leant, nose_x, nose_x_clamped, report, side_z
+from common import FEATURES, H, HALF, NOSE_AT, SCENE, SRC, half_width, leaf_width, leant, nose_x, nose_x_clamped, report, side_z
 from shapes import CLEAR, CORNER, bar, bent, block, carried, caster, first_x, lofted as loft, loosened, made, moved, oblong, plate, ring, shrunk, spaced, tightest, width_at, within
 from solid import evened, fit, weld
 
@@ -671,6 +672,8 @@ def build(p):
     for car, x, view in fronts:
         NOSE_AT[:] = x, car
         front_fittings(view, p)
+        if materials.GLASS == "clear":
+            cab_inside(view)
     NOSE_AT[:] = 0.0, 0
     return shells
 
@@ -1387,6 +1390,29 @@ def front_details(face, p, collection):
         gangway_door(face["gangway"], face.get("gangwayMount", "surround") == "surround", p, collection)
 
 
+def cab_inside(face):
+    """What's seen through a clear windscreen: the driver's desk under it, the driver's seat on the left, and the
+    cab's back wall. Only light that comes in by the glass lights them, so they're as dark as a real cab is."""
+    if not face.get("screens"):
+        return
+    pts = [on_face(q, PANE_DEPTH) for line in face["screens"] for q in line]
+    low, high = min(v.z for v in pts), max(v.z for v in pts)
+    half = HALF - 0.16
+    top = low - 0.03
+    # The desk starts behind the front wherever it's under the glass, so nothing of it shows through the skin.
+    front = max(face_x(y, z) for y in np.linspace(-half, half, 13) for z in (top - 0.35, top)) + 0.06
+    back = max(max(v.x for v in pts) + 1.2, front + 2.0)
+    desk = materials.cab_material("cab desk", "#3A3F42", 0.6)
+    box("cab desk", front, front + 0.8, -half, half, top - 0.35, top, desk, bevel=0.02)
+    box("cab dash", front + 0.55, front + 0.8, -half, half, top, top + 0.10, desk, bevel=0.02)
+    seat = materials.cab_material("cab seat", "#1E2430", 0.9)
+    y = -half * 0.45
+    box("cab seat", front + 1.05, front + 1.55, y - 0.25, y + 0.25, top - 0.45, top - 0.30, seat, bevel=0.04)
+    box("cab seat back", front + 1.45, front + 1.6, y - 0.24, y + 0.24, top - 0.30, top + 0.45, seat, bevel=0.04)
+    wall = materials.cab_material("cab wall", "#A6A7A2", 0.7)
+    box("cab wall", back, back + 0.05, -half, half, H["bottom"] + 0.2, min(H["cantrail"], high + 0.3), wall, bevel=0.01)
+
+
 def front_fittings(face, p):
     """What's fixed to the front once its openings are cut: the lamps, their glass and the wipers."""
     for k, line in enumerate(face["lamps"]):
@@ -1439,8 +1465,9 @@ LAMP_DEPTH = {"recessed": 0.07, "flush": 0.014, "glazed": 0.06}
 LAMP_BACK = {"recessed": 0.02, "flush": 0.003, "glazed": 0.018}
 # The glass over a housing: how far in from the skin it is, how thick, and how far in from the housing's edge it stops.
 GLASS_IN, GLASS_THICK, GLASS_EDGE = 0.002, 0.003, 0.001
-# How deep a head lamp's reflector is, for its radius, and how thick; and how wide its light is.
-DISH_DEPTH, DISH_THICK, BEAM = 0.22, 0.003, 0.66
+# A lamp's bowl: how deep, how thick, and how wide what's lit in it is, of its radius. A real one's light is small, at
+# the bowl's middle, and the chrome round it is bright because it mirrors that light (TRAIN_BEAM=0.66 for the old disc).
+DISH_DEPTH, DISH_THICK, BEAM = 0.22, 0.003, float(os.environ.get("TRAIN_BEAM", "0.66"))
 # How thick a tail lamp's lens is.
 LENS = 0.006
 # The lip round a glazed lamp: how wide it is, and how far it stands out.
