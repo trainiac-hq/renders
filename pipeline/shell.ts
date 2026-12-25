@@ -457,7 +457,12 @@ export function noseOf(art: ClassArt, form: Form) {
   const half = hollow ? smoothTable(hollow.half) : () => 0;
   const deepAt = ys.filter((y) => depth(y) > 1e-3);
   const [deepFrom, deepTo] = [Math.min(...deepAt), Math.max(...deepAt)];
-  const power = (f: number, y: number) => Math.max(0, 1 - (1 - Math.min(1, Math.max(0, f))) ** 2) ** (1 / m(y));
+  // A plan pointed in the middle (squareness under 2) is rounded off there over `centre` (Form.centre), so it has no crease down it.
+  const c = form.centre ?? 0;
+  const norm = Math.sqrt(1 + c * c) - c;
+  const rounded = (u: number) => (c ? (Math.sqrt(u * u + c * c) - c) / norm : u);
+  const unrounded = (r: number) => (c ? Math.sqrt((r * norm + c) ** 2 - c * c) : r);
+  const power = (f: number, y: number) => unrounded(Math.max(0, 1 - (1 - Math.min(1, Math.max(0, f))) ** 2) ** (1 / m(y)));
   const across = plan?.across ?? power;
   return {
     P,
@@ -484,7 +489,7 @@ export function noseOf(art: ClassArt, form: Form) {
     edges: hollow && hollow.ease < 0.1 ? [0, 0.15, 0.3, 0.5, 0.7, 0.85, 1].map((t) => t * hollow.ease) : [],
     lowest: Math.min(lo, art.heights.bottom),
     /** How far back from the centre line the front is, as a fraction of Q, at u across from it, at a height. */
-    plan: plan?.at ?? ((u: number, y: number) => 1 - Math.sqrt(Math.max(0, 1 - Math.min(1, u) ** m(y)))),
+    plan: plan?.at ?? ((u: number, y: number) => 1 - Math.sqrt(Math.max(0, 1 - rounded(Math.min(1, u)) ** m(y)))),
     /** The inverse: how far across a point is that stands `f` of Q back. */
     across,
     /** Where its plan bends. */
