@@ -1411,6 +1411,9 @@ def front_details(face, p, collection):
         lone(grille(k, gr, face.get("grilleBoss") or 0.0, bars), gr, face["grilles"])
     for k, r in enumerate(face.get("raised") or []):
         raised(k, r, face, p)
+    for k, t in enumerate(face.get("trims") or []):
+        # A strip of bright metal laid on the skin, following it.
+        cover(f"trim{k}", spaced(t["outline"], 0.03), on_face, -t["proud"], -CLEAR, p.steel_bright)
     # Recesses cut back into the face (the coupler's, between the skirts).
     for k, r in enumerate(face.get("recesses") or []):
         # A plain dark grey inside, untinted, as the castings and the recess's own primer are, not the paint's black.
