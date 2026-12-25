@@ -1,0 +1,42 @@
+{
+ "ref": "held",
+ "side": "far",
+ "points": {
+  "lamp0-head": [
+   2565,
+   1666
+  ],
+  "lamp1-head": [
+   2525,
+   1664
+  ],
+  "lamp2-head": [
+   2166,
+   1662
+  ],
+  "lamp3-head": [
+   2130,
+   1667
+  ],
+  "screen0-top-near": [
+   2635,
+   902
+  ],
+  "screen0-top-far": [
+   2075,
+   905
+  ],
+  "screen0-bottom-near": [
+   2620,
+   1505
+  ],
+  "screen0-bottom-far": [
+   2078,
+   1512
+  ]
+ },
+ "holdout": [
+  "lamp1-head",
+  "screen0-bottom-near"
+ ]
+}
