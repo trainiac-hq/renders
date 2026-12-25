@@ -1014,3 +1014,9 @@ Confidence: medium (door colour reading uncertain in the photo; TfL brand purple
 
 - `pipeline/sky/alte_veste_station_2k.exr`: "Alte Veste Station" by Elvis Posa, Poly Haven, CC0
   (https://polyhaven.com/a/alte_veste_station). What the paint and glass mirror when `TRAIN_SKY` names it.
+- `pipeline/sky/overcast.hdr`: made by `pipeline/sky/make.py` from "Overcast Soil (Pure Sky)" by Sergej Majboroda
+  and Jarod Guest, Poly Haven, CC0 (https://polyhaven.com/a/overcast_soil_puresky). The overcast sky that lights
+  every train by default.
+- `pipeline/sky/clear.hdr`: made by `pipeline/sky/make.py clear` from "Kloppenheim 06 (Pure Sky)" by Greg Zaal and
+  Jarod Guest, Poly Haven, CC0 (https://polyhaven.com/a/kloppenheim_06_puresky), with clouds of its own added. The sky
+  of `TRAIN_LIGHT=sun`.
