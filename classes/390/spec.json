@@ -1094,20 +1094,20 @@
      ],
      [
       [
-       0.52,
+       0.532,
        0.6
       ],
       [
-       0.562,
+       0.55,
        0.6
       ],
       [
-       0.562,
-       0.745
+       0.55,
+       0.715
       ],
       [
-       0.52,
-       0.745
+       0.532,
+       0.715
       ]
      ],
      [
@@ -1126,44 +1126,94 @@
       [
        0.322,
        1.47
+      ]
+     ],
+     [
+      [
+       0.557,
+       0.728
+      ],
+      [
+       0.5549,
+       0.739
+      ],
+      [
+       0.549,
+       0.7471
+      ],
+      [
+       0.541,
+       0.75
+      ],
+      [
+       0.533,
+       0.7471
+      ],
+      [
+       0.5271,
+       0.739
+      ],
+      [
+       0.525,
+       0.728
+      ],
+      [
+       0.5271,
+       0.717
+      ],
+      [
+       0.533,
+       0.7089
+      ],
+      [
+       0.541,
+       0.706
+      ],
+      [
+       0.549,
+       0.7089
+      ],
+      [
+       0.5549,
+       0.717
       ]
      ]
     ],
     "grilles": [
      [
       [
-       0.282,
-       1.97
-      ],
-      [
-       0.352,
-       1.905
-      ],
-      [
-       0.3375,
-       1.75
-      ],
-      [
-       0.278,
-       1.85
-      ]
-     ],
-     [
-      [
        0.718,
        1.97
       ],
       [
-       0.648,
-       1.905
+       0.664,
+       1.935
       ],
       [
-       0.6625,
-       1.75
+       0.661,
+       1.755
       ],
       [
-       0.722,
-       1.85
+       0.725,
+       1.83
+      ]
+     ],
+     [
+      [
+       0.282,
+       1.97
+      ],
+      [
+       0.336,
+       1.935
+      ],
+      [
+       0.339,
+       1.755
+      ],
+      [
+       0.275,
+       1.83
       ]
      ]
     ],
@@ -1395,8 +1445,8 @@
       ],
       "blade": [
        [
-        0.45,
-        2.25
+        0.46,
+        2.275
        ],
        [
         0.725,
@@ -1404,7 +1454,21 @@
        ]
       ],
       "pantograph": true,
-      "washer": 0.69
+      "washer": 0.69,
+      "hose": [
+       [
+        0.298,
+        1.93
+       ],
+       [
+        0.305,
+        1.8
+       ],
+       [
+        0.32,
+        1.655
+       ]
+      ]
      },
      {
       "pivot": [
@@ -1415,7 +1479,21 @@
        0.77,
        2.72
       ],
-      "pantograph": true
+      "pantograph": true,
+      "hose": [
+       [
+        0.688,
+        1.99
+       ],
+       [
+        0.668,
+        1.86
+       ],
+       [
+        0.661,
+        1.75
+       ]
+      ]
      }
     ],
     "shapes": [
@@ -1540,57 +1618,68 @@
      {
       "pts": [
        [
-        0.245,
-        2.85,
+        0.285,
+        2.938,
         1
        ],
        [
         0.3,
-        2.89
+        2.945
        ],
        [
         0.4,
-        2.925
+        2.967
        ],
        [
         0.5,
-        2.94
+        2.975
        ],
        [
         0.6,
-        2.925
+        2.967
        ],
        [
         0.7,
-        2.89
+        2.945
        ],
        [
-        0.755,
-        2.85,
+        0.715,
+        2.938,
+        1
+       ],
+       [
+        0.715,
+        2.923,
         1
        ],
        [
         0.7,
-        2.868
+        2.93
        ],
        [
         0.6,
-        2.902
+        2.952
        ],
        [
         0.5,
-        2.916
+        2.96
        ],
        [
         0.4,
-        2.902
+        2.952
        ],
        [
         0.3,
-        2.868
+        2.93
+       ],
+       [
+        0.285,
+        2.923,
+        1
        ]
       ],
-      "color": "yellow"
+      "color": "#F4CB2A",
+      "over": true
      },
      {
       "pts": [
@@ -1736,8 +1825,9 @@
         1
        ]
       ],
-      "color": "#2C2E33",
-      "over": true
+      "color": "#4A4D55",
+      "over": true,
+      "radius": 0.08
      }
     ],
     "lines": [
@@ -1831,6 +1921,36 @@
       [
        0.764,
        1.402
+      ]
+     ],
+     [
+      [
+       0.2,
+       2.06
+      ],
+      [
+       0.306,
+       2.015
+      ],
+      [
+       0.419,
+       1.96
+      ],
+      [
+       0.5,
+       1.935
+      ],
+      [
+       0.581,
+       1.96
+      ],
+      [
+       0.694,
+       2.015
+      ],
+      [
+       0.8,
+       2.06
       ]
      ]
     ],
@@ -1971,7 +2091,11 @@
      "bars": "#1E1F23"
     },
     "tailLens": "clear",
-    "headLens": "frosted"
+    "headLens": "clear",
+    "clearScreens": 1,
+    "cabLining": "#2E333B",
+    "lampStyle": "glazed",
+    "lampRim": "black"
    },
    "side": {
     "bars": [
@@ -1989,7 +2113,7 @@
    },
    "antenna": {
     "at": 2.2,
-    "r": 0.115,
+    "r": 0.14,
     "lamp": true
    }
   },
@@ -2005,7 +2129,7 @@
  },
  "liveries": {
   "VT": {
-   "body": "#284770",
+   "body": "#0D2131",
    "dark": "#2E3041",
    "white": "#E6E8E8",
    "orange": "#DD4A30",
@@ -2283,7 +2407,13 @@
   "form.front.panel (2026-12-25)": "The yellow's outer edge, back-projected from 390141 (p111): it runs up at 0.80 to 0.82 of the width from the foot (0.535 m) to the lamp pod, and past the pod's top up the mask's edge to a point at 0.84 and 2.25 m. Before it reached 0.92 of the width, so yellow showed outside the pods where the photo is blue.",
   "nose.glazing (2026-12-25)": "The cab side window, back-projected onto the nose from 390141 (p111): a leaning teardrop from 2.22 to 2.88 m back and 2.265 to 2.935 m up, its top at the rear. Before it reached 2.06 m forward and was fuller at its foot.",
   "liveries.VT.branding front (2026-12-25)": "The mark on the nose, back-projected from 390141 (p111): the wordmark with its triangle spans 0.53 m across, from 0.375 m on the far side to 0.155 m on the near, and 1.64 to 1.86 m up, so its middle is 0.11 m to the far side of the centre line (0.54 of the width) at 1.75 m. Its triangle is as tall as the two lines of words and raised by about half of that, at their right (VT-front). Before, the side's mark was used, whose big triangle left the words a third of their size.",
-  "form.front details (2026-12-25, later)": "390141 (p111) close up: the words on the nose are on a slightly paler grey plate (0.44 to 0.65 of the width, 1.62 to 1.815 m up), painted over the mask; screw heads run a few centimetres inside the mask's lower edge about 0.2 m apart; the grilles are black plates with round holes about 35 mm apart; the headlamp is a clear lens over its reflector and the lamp beside it a clear cover over LEDs, with no red showing unlit; each wiper has two rods side by side, and the first carries a washer box about two thirds of the way along its blade; the dome's marker lamp is about 0.23 m across with a pale lens in a black rim (390008 shows it lit white)."
+  "form.front details (2026-12-25, later)": "390141 (p111) close up: the words on the nose are on a slightly paler grey plate (0.44 to 0.65 of the width, 1.62 to 1.815 m up), painted over the mask; screw heads run a few centimetres inside the mask's lower edge about 0.2 m apart; the grilles are black plates with round holes about 35 mm apart; the headlamp is a clear lens over its reflector and the lamp beside it a clear cover over LEDs, with no red showing unlit; each wiper has two rods side by side, and the first carries a washer box about two thirds of the way along its blade; the dome's marker lamp is about 0.23 m across with a pale lens in a black rim (390008 shows it lit white).",
+  "liveries.VT.body (2026-12-25, later)": "#0D2131, a dark petrol navy: rendered in p111's light (match-p111, sun) and scaled so the yellow nose matches, 390141's cheeks and side come out at about a third of #173646's brightness, a little bluer. 390047 at Glasgow Central under an even, overcast sky reads more teal (#274250 to #2D4C5E), which the sky's colour accounts for. Before, #284770 rendered far too bright and blue beside p111.",
+  "form.front headLens and grilles (2026-12-25, later)": "390001 at Euston, close: the headlamp is clear glass over a bright faceted reflector; the grilles are black plates with round holes in staggered rows (390047 too), not slots.",
+  "form.front cabLining (2026-12-25)": "390141 and 390047: through the windscreen the cab is dark, its walls and ceiling dark grey, not the 345's pale lining.",
+  "form.front lampStyle (2026-12-25)": "390141 (p111) and 390001 close: each lamp pod is a clear glossy cover over a dark recess, in a thin black bezel with screws, the headlamp and marker seen through it.",
+  "form.front yellow line (2026-12-25)": "390141 (p111): a thin yellow line runs just above the windscreen's black frame, from corner to corner, under the orange line. It's painted over the mask, and named by colour: the face's paints have no 'yellow', so the name fell back to the body's blue.",
+  "form.front grilles, seam, hoses, slot (2026-12-25)": "Back-projected from 390141 (p111, close): the far grille's corners are at (0.718, 1.97), (0.664, 1.935), (0.661, 1.755) and (0.725, 1.83), a leaning parallelogram, mirrored for the near one (that side is seen too obliquely to read). A panel seam crosses the mask under the glass, 1.935 m up in the middle and 2.06 m at the mask's edges. Each wiper has a washer hose from its boss down over the face: the far one to the grille's inner bottom corner, the near one to 1.655 m. The coupler cover's slot is a keyhole, narrow at the bottom and wider at its top (the 8 December card and 390047)."
  },
  "views": {
   "match-p111": {
