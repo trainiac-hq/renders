@@ -18,22 +18,6 @@
    1956,
    1617
   ],
-  "screen0-top-near": [
-   2220,
-   1083
-  ],
-  "screen0-top-far": [
-   1872,
-   1092
-  ],
-  "screen0-bottom-near": [
-   2266,
-   1488
-  ],
-  "screen0-bottom-far": [
-   1910,
-   1506
-  ],
   "door0-front-top": [
    1537.8,
    1276.7
@@ -68,7 +52,6 @@
   ]
  },
  "holdout": [
-  "lamp1-head",
-  "screen0-bottom-near"
+  "lamp1-head"
  ]
 }

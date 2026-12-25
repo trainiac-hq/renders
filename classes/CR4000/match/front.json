@@ -18,22 +18,6 @@
    1000.5,
    793
   ],
-  "screen0-top-near": [
-   1216,
-   375
-  ],
-  "screen0-top-far": [
-   944.5,
-   367
-  ],
-  "screen0-bottom-near": [
-   1240,
-   694
-  ],
-  "screen0-bottom-far": [
-   969,
-   702
-  ],
   "door0-front-top": [
    711.7,
    522.6
@@ -49,10 +33,55 @@
   "door0-rear-bottom": [
    685.7,
    742
+  ],
+  "joint-top": [
+   803,
+   515
+  ],
+  "joint-band": [
+   803,
+   714
+  ],
+  "joint-white": [
+   807,
+   767
+  ],
+  "joint-green": [
+   807,
+   782
   ]
  },
  "holdout": [
   "lamp1-head",
-  "screen0-bottom-near"
- ]
+  "joint-white"
+ ],
+ "exif": {
+  "focal35mm": 24,
+  "width": 5472,
+  "height": 3648
+ },
+ "model": {
+  "joint-top": [
+   1.773,
+   2.44
+  ],
+  "joint-band": [
+   1.773,
+   1.12
+  ],
+  "joint-white": [
+   1.773,
+   0.8
+  ],
+  "joint-green": [
+   1.773,
+   0.71
+  ]
+ },
+ "readings": {
+  "joint-top": "the cab door's rear joint where the livery band's edge crosses it",
+  "joint-band": "the cab door's rear joint where the livery band's edge crosses it",
+  "joint-white": "the cab door's rear joint where the livery band's edge crosses it",
+  "joint-green": "the cab door's rear joint where the livery band's edge crosses it"
+ }
 }

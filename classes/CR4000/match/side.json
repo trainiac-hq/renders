@@ -18,22 +18,6 @@
    391.7,
    1017.8
   ],
-  "screen0-top-near": [
-   674.8,
-   645.7
-  ],
-  "screen0-top-far": [
-   416,
-   643
-  ],
-  "screen0-bottom-near": [
-   633.5,
-   950
-  ],
-  "screen0-bottom-far": [
-   377,
-   937
-  ],
   "door0-front-top": [
    923,
    798.5
@@ -69,7 +53,12 @@
  },
  "holdout": [
   "lamp2-head",
-  "door0-rear-top",
-  "screen0-top-far"
- ]
+  "door0-rear-top"
+ ],
+ "focalPx": "exif",
+ "exif": {
+  "focal35mm": 43.2,
+  "width": 5184,
+  "height": 3456
+ }
 }

@@ -25,3 +25,17 @@ Left as they are (2026-12-25), for if they're wanted later. Against `refs/close/
 - The indicator's middle is flat dark orange where the photo's is a lighter, rough red-brown, and its LEDs are pale where the photo's are yellow-white at the core.
 - The middle lamp is dark with a black pupil where the photo's is bright chrome.
 - The head lamp glows flat white with no reflector shape showing.
+
+## Cameras re-solved
+
+The `match` cameras had been solved with the windscreen's corners on the old, leaning-back
+surface, so they had bent to it. They are now solved from lamps, doors and other points the
+nose correction didn't move. Scores from before and after aren't comparable.
+
+- `side`: lens centre was 430 px off centre and k1 0.082, both fitted to the screen corners.
+  Focal length now from the original's EXIF, centre central.
+- `front`: lens centre was 350 px off. EXIF's 24 mm (1280 px) fits at 4.3 px, so the focal
+  length is searched instead (1144 px, 1.6 px; the camera corrects its own distortion).
+  Low confidence: ten fixed points, and the face's depth is uncertain to 6 cm.
+- `held`: focal length was 4673 px; EXIF's 147 mm makes it 15876. Bumper screws added.
+- `trees`: its lens was right; only the screen corners are dropped.

@@ -18,25 +18,67 @@
    2130,
    1667
   ],
-  "screen0-top-near": [
-   2635,
-   902
+  "stud-far-outer": [
+   2128.5,
+   1746
   ],
-  "screen0-top-far": [
-   2075,
-   905
+  "stud-far-inner": [
+   2170,
+   1746
   ],
-  "screen0-bottom-near": [
-   2620,
-   1505
+  "stud-near-inner": [
+   2517.5,
+   1742.5
   ],
-  "screen0-bottom-far": [
-   2078,
-   1512
+  "stud-near-outer": [
+   2561,
+   1741
+  ],
+  "stud-far-low": [
+   2132.5,
+   1825
+  ],
+  "stud-near-low": [
+   2560,
+   1821
   ]
  },
  "holdout": [
-  "lamp1-head",
-  "screen0-bottom-near"
- ]
+  "lamp1-head"
+ ],
+ "focalPx": 15876,
+ "modelFace": {
+  "stud-far-outer": [
+   0.68,
+   0.625
+  ],
+  "stud-far-inner": [
+   0.54,
+   0.625
+  ],
+  "stud-near-inner": [
+   -0.54,
+   0.625
+  ],
+  "stud-near-outer": [
+   -0.68,
+   0.625
+  ],
+  "stud-far-low": [
+   0.68,
+   0.377
+  ],
+  "stud-near-low": [
+   -0.68,
+   0.377
+  ]
+ },
+ "readings": {
+  "stud-far-outer": "a bumper screw head",
+  "stud-far-inner": "a bumper screw head",
+  "stud-near-inner": "a bumper screw head",
+  "stud-near-outer": "a bumper screw head",
+  "stud-far-low": "a bumper screw head",
+  "stud-near-low": "a bumper screw head"
+ }
 }
