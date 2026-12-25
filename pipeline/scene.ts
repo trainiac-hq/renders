@@ -407,6 +407,8 @@ export function features(art: ClassArt, form: Form, livery: Livery): Features {
       ...((face ?? form.front)?.glazedLens ? { glazedLens: (face ?? form.front)?.glazedLens } : {}),
       ...((face ?? form.front)?.glassDirt !== undefined ? { glassDirt: (face ?? form.front)?.glassDirt } : {}),
       ...((face ?? form.front)?.cabin ? { cabin: (face ?? form.front)?.cabin } : {}),
+      ...(face?.screenDepth !== undefined ? { screenDepth: face.screenDepth } : {}),
+      ...(face?.grooveSize ? { grooveSize: face.grooveSize } : {}),
       ...((face ?? form.front)?.ledPattern ? { ledPattern: (face ?? form.front)?.ledPattern } : {}),
       ...((face ?? form.front)?.headLens ? { headLens: (face ?? form.front)?.headLens } : {}),
       cabLining: (face ?? form.front)?.cabLining ?? '#5E6163',

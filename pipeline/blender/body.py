@@ -28,7 +28,7 @@ from mathutils.kdtree import KDTree
 import cladding
 import fitted
 import materials
-from common import FEATURES, H, HALF, NOSE_AT, SCENE, SRC, half_width, leaf_width, leant, nose_x, nose_x_clamped, report, side_z, srgb
+from common import FEATURES, H, HALF, NOSE_AT, SCENE, SRC, half_width, leaf_width, leant, nose_x, nose_x_clamped, per_view, report, side_z, srgb
 from shapes import CLEAR, CORNER, bar, bent, block, carried, caster, first_x, lofted as loft, loosened, made, moved, oblong, plate, ring, shrunk, spaced, tightest, width_at, within
 from solid import evened, fit, weld
 
@@ -1419,12 +1419,12 @@ def front_details(face, p, collection):
     for k, screen in enumerate(face["screens"]):
         place, cuts = target(screen)
         cut = cutter_grid if round_it and place is on_face else cutter
-        cut(f"screen{k}", screen, place, PANE_DEPTH, pane, p.rubber if GASKET else p.black, cuts)
+        cut(f"screen{k}", screen, place, face.get("screenDepth", PANE_DEPTH), pane, p.rubber if GASKET else p.black, cuts)
         if GASKET:
             lone(gasket(f"screen gasket{k}", screen, place, p.rubber, radius=0.013), screen, face["screens"])
     for k, g in enumerate(face.get("grooves") or []):
         place, cuts = target(g)
-        groove(f"face groove{k}", g, place, 0.012, 0.012, p.rubber, cuts)
+        groove(f"face groove{k}", g, place, *face.get("grooveSize", (0.012, 0.012)), p.rubber, cuts)
     if own:
         room = let_in(pillar(own, p, 0.3), collection)
         bpy.data.objects.remove(room, do_unlink=True)
@@ -1685,6 +1685,17 @@ def cab_seen(face, shell):
     report("cab", "the cab is what's seen through the windscreen", not wrong, detail)
 
 
+def dot_board(name, board, material):
+    x, half = board["x"], board["size"] / 2
+    verts, faces = [], []
+    for col, row in board["cells"]:
+        y, z = board["z0"] - col * board["pitch"], board["h0"] - row * board["pitch"]
+        n = len(verts)
+        verts += [(x, y - half, z - half), (x, y - half, z + half), (x, y + half, z + half), (x, y + half, z - half)]
+        faces.append((n, n + 1, n + 2, n + 3))
+    return link(mesh_from(name, verts, faces, [material], smooth=False))
+
+
 def cab_inside(face):
     """What's in the cab that cab_hollow cut, as the train cards' 345 had it: a hood over the desk's screens and papers
     on it, and the driver's seat on the left. Each stands on the desk or the floor. Only light that comes in by the
@@ -1710,10 +1721,14 @@ def cab_inside(face):
     cloth = materials.cab_material("cab seat", "#171B24", 0.95)
     # A class's own things. A fitting can't stand here: it would be cut away as inside the body.
     for k, thing in enumerate(face.get("cabin") or []):
-        x0, x1, z0, z1, y0, y1 = thing["box"]
         kind, colour, *strength = ["", thing["color"]] if thing["color"].startswith("#") else thing["color"].split(":")
         shade = materials.emissive(f"cab glow{k}", srgb(colour), float(strength[0])) if kind == "glow" else materials.cab_material(f"cab thing{k}", colour, 0.8)
-        box(f"cab thing{k}", x0, x1, y0, y1, z0, z1, shade, bevel=thing.get("bevel", 0.0))
+        if "dots" in thing:
+            obj = dot_board(f"cab thing{k}", thing["dots"], shade)
+        else:
+            x0, x1, z0, z1, y0, y1 = thing["box"]
+            obj = box(f"cab thing{k}", x0, x1, y0, y1, z0, z1, shade, bevel=thing.get("bevel", 0.0))
+        per_view(obj, thing)
     x = front + 1.15
     # As far to the side as the room is wide there, all the way up the seat.
     half = min(wall(x_, z) for x_ in np.linspace(x - 0.25, x + 0.37, 4) for z in np.linspace(top - 0.45, top + 0.52, 5))

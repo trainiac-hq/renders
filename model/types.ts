@@ -224,7 +224,15 @@ export type Face = {
   /** How dirty a clear windscreen is, 1 as most are and 0 wiped clean. */
   glassDirt?: number;
   /** What a clear windscreen shows beyond the cab's desk and seat: boxes [x0, x1, y0, y1, z0, z1] placed as a fitting's, z across from one side to the other. */
-  cabin?: readonly { box: readonly [number, number, number, number, number, number]; color: string; bevel?: number }[];
+  cabin?: readonly (
+    | ({ box: readonly [number, number, number, number, number, number]; color: string; bevel?: number } & PerView)
+    /** A board of square dots facing ahead, as one thing: cells are [column, row] from z0 (across, going down as columns go on) and h0 (up, going down). */
+    | ({ dots: { x: number; z0: number; h0: number; pitch: number; size: number; cells: readonly (readonly [number, number])[] }; color: string } & PerView)
+  )[];
+  /** How far a clear windscreen sits behind the skin (m), where it isn't the usual. */
+  screenDepth?: number;
+  /** The face grooves' width and depth (m), where they aren't the usual 12 mm square. */
+  grooveSize?: readonly [number, number];
   /** With the glazed style: the tail lamp's LEDs in two rings round a dark middle on a dark board, lit one by one rather than the whole board glowing (717023), not a honeycomb. */
   ledPattern?: 'rings';
   /** Each glazed lamp behind a frosted lens of its own, all alike when off. */
@@ -659,6 +667,8 @@ export type Form = {
   plan?: Pt[];
   /** Plans at heights, where the front isn't as broad low down as it is higher up: the one at any height is between those drawn above and below it. */
   plans?: { y: number; plan: Pt[] }[];
+  /** How far the front is drawn forward off its plan, the weight at a height times the distance (m) out from the middle. */
+  flatten?: { height: (readonly [number, number])[]; across: (readonly [number, number])[] };
   /**
    * A front of flat faces meeting at creases, stood on or let into its
    * profile. Each crease runs out from the middle as [z, height, x], the

@@ -485,7 +485,7 @@ export function noseOf(art: ClassArt, form: Form) {
       return SETTLE.weights.reduce((sum, w, i) => sum + w * across(f + spread * SETTLE.steps[i], y), 0) / across(f, y);
     },
     /** How far the front's middle is set back at (y, z) (Form.hollow). */
-    hollow: (y: number, z: number) => (hollow ? depth(y) * eased((half(y) - Math.abs(z)) / hollow.ease) : 0) + (facets?.at(y, z) ?? 0),
+    hollow: (y: number, z: number) => (hollow ? depth(y) * eased((half(y) - Math.abs(z)) / hollow.ease) : 0) + (facets?.at(y, z) ?? 0) - (form.flatten ? straight(form.flatten.height, y) * straight(form.flatten.across, Math.abs(z)) : 0),
     /** How far (y, z) is inside what's hollowed out, and how far in it's cut along it: where it slopes down. */
     hollowed: (y: number, z: number) => half(y) - Math.abs(z) - 3 * Math.max(0, y - deepTo, deepFrom - y),
     edges: hollow && hollow.ease < 0.1 ? [0, 0.15, 0.3, 0.5, 0.7, 0.85, 1].map((t) => t * hollow.ease) : [],
