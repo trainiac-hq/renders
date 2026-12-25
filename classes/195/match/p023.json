@@ -93,35 +93,35 @@
  "focalPx": "exif",
  "model": {
   "wA-top-front": [
-   3.178,
+   3.034,
    2.785
   ],
   "wA-bottom-front": [
-   3.178,
+   3.034,
    1.9
   ],
   "wA-top-rear": [
-   4.49,
+   4.634,
    2.785
   ],
   "wA-bottom-rear": [
-   4.49,
+   4.634,
    1.9
   ],
   "wB-top-front": [
-   5.015,
+   4.871,
    2.785
   ],
   "wB-bottom-front": [
-   5.015,
+   4.871,
    1.9
   ],
   "wB-top-rear": [
-   6.327,
+   6.471,
    2.785
   ],
   "wB-bottom-rear": [
-   6.327,
+   6.471,
    1.9
   ]
  },
