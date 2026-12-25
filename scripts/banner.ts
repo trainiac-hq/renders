@@ -65,7 +65,7 @@ for (const name of TRAINS) {
   const dir = join(work, name);
   console.log(`${name}: building`);
   await prepareIsolated(name, dir);
-  await blender('pipeline/train.py', [dir, join(work, name)], { TRAIN_BLEND: blend, TRAIN_QUICK: '1', TRAIN_TRACK: 'none' }, join(work, `${name}.log`));
+  await blender('pipeline/train.py', [dir, join(work, name)], { TRAIN_BLEND: blend, TRAIN_QUICK: '1', TRAIN_TRACK: 'none', TRAIN_LIGHT: 'sun' }, join(work, `${name}.log`));
   rmSync(dir, { recursive: true, force: true });
 }
 await blender('scripts/banner.py', [out, ...blends], {}, join(work, 'banner.log'));

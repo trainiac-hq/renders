@@ -1,5 +1,5 @@
 """Renders the banner at the top of the README: trains built by train.py, side by side on parallel tracks with their
-noses towards the camera, under the one overcast sky that lights every train.
+noses towards the camera, on a summer's day with woods behind.
 
     Blender -b --factory-startup --python banner.py -- <out.jpg> <train.blend>...
 
@@ -13,6 +13,7 @@ import math
 import os
 import sys
 
+import bmesh
 import bpy
 import numpy as np
 from mathutils import Vector
@@ -47,7 +48,19 @@ STOPS = (0.0, 0.7, 0.3, 1.0, 0.5, 0.1, 0.8, 0.3, 0.6, 0.0, 0.4, 0.9, 0.2, 0.6)
 GAUGE_HEAD = 0.7175 + 0.035
 SLEEPER_TOP, SLEEPER_FOOT, SLEEPER_PITCH = -0.172, -0.37, 0.65
 BALLAST = -0.30
-TRACK_FROM, TRACK_TO = -120.0, 900.0
+TRACK_FROM, TRACK_TO = -120.0, 80.0
+# How far the flat top of the ballast reaches past the outer tracks, and its shoulder down to the grass: how wide, how deep.
+BED_EDGE = 2.4
+SHOULDER = (1.2, 0.35)
+# The sun and sky, as studio.py's sun has them (TRAIN_LIGHT=sun): which way round the sun is (degrees from +X, the way the
+# trains point back, towards +Y, the camera's left), how high, how bright and how warm, and how bright the blue sky is.
+SUN_AT = float(os.environ.get("BANNER_SUN_AT", "145"))
+SUN_UP = float(os.environ.get("BANNER_SUN_UP", "24"))
+SUN = float(os.environ.get("TRAIN_SUN", "4.4"))
+SUN_COLOUR = (1.0, 0.93, 0.82)
+SKY_BLUE = float(os.environ.get("TRAIN_SKY_BLUE", "0.5"))
+# Which way round clear.hdr's brightest sky is before it's turned (studio.CLEAR_SUN).
+CLEAR_SUN = -39.6
 
 scene = bpy.context.scene
 for obj in list(bpy.data.objects):
@@ -224,40 +237,210 @@ def track(y, head, rail, sleeper):
 
 
 def ground(ys):
+    """The tracks on a bed of ballast with sloping shoulders, and grass all round it."""
     head = plain_material("rail head", (0.62, 0.62, 0.63, 1), 0.25, 1.0, vary=0.1)
     rail = plain_material("rail", srgb("#4E3B2F"), 0.75, 0.2)
     sleeper = plain_material("sleeper", srgb("#8F8A82"), 0.85, vary=0.3)
     for y in ys:
         track(y, head, rail, sleeper)
-    bpy.ops.mesh.primitive_plane_add(size=1, location=(0, 0, BALLAST))
-    floor = bpy.context.active_object
-    floor.scale = (6000, 6000, 1)
-    floor.data.materials.append(ballast_material())
+    # The bed: flat over the tracks, then down a shoulder to the grass.
+    y0, y1 = min(ys) - BED_EDGE, max(ys) + BED_EDGE
+    x0, x1 = TRACK_FROM, TRACK_TO + BED_EDGE
+    low = BALLAST - SHOULDER[1]
+    out = SHOULDER[0]
+    verts = [(x0, y0, BALLAST), (x1, y0, BALLAST), (x1, y1, BALLAST), (x0, y1, BALLAST),
+             (x0, y0 - out, low), (x1 + out, y0 - out, low), (x1 + out, y1 + out, low), (x0, y1 + out, low)]
+    faces = [(0, 1, 2, 3), (4, 5, 1, 0), (5, 6, 2, 1), (6, 7, 3, 2)]
+    me = bpy.data.meshes.new("ballast")
+    me.from_pydata(verts, [], faces)
+    me.materials.append(ballast_material())
+    link(bpy.data.objects.new("ballast", me))
+    bpy.ops.mesh.primitive_plane_add(size=1, location=(0, 0, low + 0.01))
+    grass = bpy.context.active_object
+    grass.name = "grass"
+    grass.scale = (6000, 6000, 1)
+    grass.data.materials.append(grass_material())
+
+
+def grass_material():
+    """Summer grass: greens of several shades in patches, drier and yellower in places, never one colour."""
+    m, nodes, links = material("grass")
+    patch = noise(nodes, links, 0.15, detail=5)
+    fine = noise(nodes, links, 6.0, detail=8, roughness=0.7)
+    dry = noise(nodes, links, 0.04, detail=3)
+    base = mix(nodes, links, srgb("#3E5A22"), srgb("#64802F"), patch)
+    base = mix(nodes, links, base, srgb("#8C8A45"), ramp(nodes, links, dry, 0.55, 0.8))
+    base = mix(nodes, links, srgb("#2A3D17"), base, ramp(nodes, links, fine, 0.25, 0.65))
+    bump = nodes.new("ShaderNodeBump")
+    bump.inputs["Strength"].default_value = 0.6
+    bump.inputs["Distance"].default_value = 0.05
+    links.new(fine, bump.inputs["Height"])
+    bsdf = nodes.new("ShaderNodeBsdfPrincipled")
+    links.new(base, bsdf.inputs["Base Color"])
+    bsdf.inputs["Roughness"].default_value = 0.85
+    links.new(bump.outputs["Normal"], bsdf.inputs["Normal"])
+    links.new(bsdf.outputs[0], nodes.new("ShaderNodeOutputMaterial").inputs["Surface"])
+    return m
+
+
+# --- Trees -------------------------------------------------------------------------------------
+
+
+def leaves_material(name, colour):
+    """Leaves: a green that changes from clump to clump (Object Info's random), lit through from behind a little."""
+    m, nodes, links = material(name)
+    info = nodes.new("ShaderNodeObjectInfo")
+    light = tuple(min(1.0, c * 1.6) for c in colour[:3]) + (1.0,)
+    dark = tuple(c * 0.55 for c in colour[:3]) + (1.0,)
+    base = mix(nodes, links, dark, light, info.outputs["Random"])
+    base = mix(nodes, links, base, srgb("#7A7A2E"), ramp(nodes, links, noise(nodes, links, 0.6, detail=3), 0.6, 0.85))
+    bsdf = nodes.new("ShaderNodeBsdfPrincipled")
+    links.new(base, bsdf.inputs["Base Color"])
+    bsdf.inputs["Roughness"].default_value = 0.55
+    bsdf.inputs["Diffuse Roughness"].default_value = 0.5
+    # Light through the leaves from behind, as the sun shows on a tree's edge.
+    translucent = nodes.new("ShaderNodeBsdfTranslucent")
+    links.new(base, translucent.inputs["Color"])
+    both = nodes.new("ShaderNodeMixShader")
+    both.inputs[0].default_value = 0.25
+    links.new(bsdf.outputs[0], both.inputs[1])
+    links.new(translucent.outputs[0], both.inputs[2])
+    links.new(both.outputs[0], nodes.new("ShaderNodeOutputMaterial").inputs["Surface"])
+    return m
+
+
+def bark_material():
+    m, nodes, links = material("bark")
+    bsdf = nodes.new("ShaderNodeBsdfPrincipled")
+    links.new(mix(nodes, links, srgb("#3A332B"), srgb("#5E564B"), noise(nodes, links, 4.0, stretch=(1, 1, 6))), bsdf.inputs["Base Color"])
+    bsdf.inputs["Roughness"].default_value = 0.9
+    links.new(bsdf.outputs[0], nodes.new("ShaderNodeOutputMaterial").inputs["Surface"])
+    return m
+
+
+def leaf_mesh():
+    """One clump of leaves: a bent oval, which the trees scatter by the thousand."""
+    me = bpy.data.meshes.new("leaf")
+    ring = [(0.0, 0.0, 0.0)] + [(0.5 * math.cos(t), 0.28 * math.sin(t), 0.06 * math.cos(t) ** 2) for t in (k * math.tau / 8 for k in range(8))]
+    me.from_pydata(ring, [], [(0, 1 + k, 1 + (k + 1) % 8) for k in range(8)])
+    obj = bpy.data.objects.new("leaf", me)
+    return obj
+
+
+def shape(name, make, mat, collection):
+    """An object of a mesh that `make` builds into a bmesh, in a collection of its own."""
+    bm = bmesh.new()
+    make(bm)
+    me = bpy.data.meshes.new(name)
+    bm.to_mesh(me)
+    bm.free()
+    for f in me.polygons:
+        f.use_smooth = True
+    me.materials.append(mat)
+    obj = bpy.data.objects.new(name, me)
+    collection.objects.link(obj)
+    return obj
+
+
+def tree_kind(n, rng, bark, bush=False):
+    """A tree (or a bush) of its own shape, in a collection to stand anywhere: a trunk, and a crown of lumps of leaves,
+    each lump knobbly and scattered over with clumps that break up its edge."""
+    c = bpy.data.collections.new(f"tree {n}")
+    height = rng.uniform(2.0, 3.5) if bush else rng.uniform(9.0, 19.0)
+    spread = height * (rng.uniform(0.45, 0.7) if bush else rng.uniform(0.25, 0.42))
+    colour = srgb(rng.choice(["#3C5A1E", "#47652A", "#355018", "#526E2C", "#2F4A1F", "#5A7232"]))
+    green = leaves_material(f"leaves {n}", colour)
+    leaf = leaf_mesh()
+    leaf.data.materials.append(green)
+    if not bush:
+        trunk = shape("trunk", lambda bm: bmesh.ops.create_cone(bm, cap_ends=True, segments=10, radius1=height * 0.03, radius2=height * 0.015, depth=height * 0.6), bark, c)
+        trunk.location = (0, 0, height * 0.3)
+    crown_low = 0.0 if bush else 0.25 * height
+    lumps = rng.integers(4, 8) if not bush else rng.integers(2, 4)
+    for k in range(lumps):
+        r = spread * rng.uniform(0.45, 0.75)
+        at = Vector((rng.uniform(-0.5, 0.5) * spread, rng.uniform(-0.5, 0.5) * spread, crown_low + r + rng.uniform(0.0, 1.0) * max(0.0, height - crown_low - 2 * r)))
+        lump = shape("lump", lambda bm: bmesh.ops.create_icosphere(bm, subdivisions=4, radius=r), green, c)
+        lump.location = at
+        lump.scale = (1.0, rng.uniform(0.85, 1.15), rng.uniform(0.75, 1.0))
+        knobs = bpy.data.textures.new(f"knobs {n} {k}", "CLOUDS")
+        knobs.noise_scale = r * 0.35
+        knobs.noise_depth = 3
+        d = lump.modifiers.new("knobs", "DISPLACE")
+        d.texture, d.strength, d.mid_level = knobs, r * 0.45, 0.5
+        p = lump.modifiers.new("clumps", "PARTICLE_SYSTEM")
+        s = p.particle_system.settings
+        s.type, s.count, s.hair_length = "HAIR", int(4 * math.pi * r * r * 3), 1.0
+        s.use_advanced_hair = True
+        s.emit_from, s.use_emit_random = "FACE", True
+        s.render_type, s.instance_object = "OBJECT", leaf
+        s.particle_size, s.size_random = r * 0.22, 0.6
+        s.use_rotations, s.rotation_mode = True, "NOR"
+        s.rotation_factor_random, s.phase_factor_random = 1.0, 2.0
+        p.particle_system.seed = int(rng.integers(0, 10000))
+    return c
+
+
+def trees(ys):
+    """Trees and bushes along the back, past the end of the tracks, and down the far side: of several kinds, heights and
+    greens, never in a row, so the trains stand in front of summer woodland."""
+    rng = np.random.default_rng(11)
+    bark = bark_material()
+    kinds = [tree_kind(n, rng, bark) for n in range(7)]
+    bushes = [tree_kind(n + 7, rng, bark, bush=True) for n in range(4)]
+    edge = max(ys) + BED_EDGE + SHOULDER[0] + 3, min(ys) - BED_EDGE - SHOULDER[0] - 3
+
+    def stand(kind, x, y, scale):
+        e = bpy.data.objects.new("tree", None)
+        e.instance_type, e.instance_collection = "COLLECTION", kind
+        e.location = (x, y, BALLAST - SHOULDER[1])
+        e.rotation_euler = (0, 0, rng.uniform(0, math.tau))
+        e.scale = (scale, scale, scale * rng.uniform(0.85, 1.15))
+        link(e)
+
+    # Past the end of the tracks, across the whole width, thick.
+    for _ in range(420):
+        stand(kinds[rng.integers(len(kinds))], rng.uniform(TRACK_TO + 12, TRACK_TO + 130), rng.uniform(-140, 140), rng.uniform(0.7, 1.25))
+    # Down each side, from a little back from the noses, with bushes along the front of them.
+    for side, near in ((1, edge[0]), (-1, edge[1])):
+        for _ in range(160):
+            stand(kinds[rng.integers(len(kinds))], rng.uniform(5, TRACK_TO + 12), near + side * rng.uniform(4, 45), rng.uniform(0.7, 1.25))
+        for _ in range(70):
+            stand(bushes[rng.integers(len(bushes))], rng.uniform(-10, TRACK_TO + 12), near + side * rng.uniform(0, 4), rng.uniform(0.7, 1.4))
 
 
 # --- The sky -----------------------------------------------------------------------------------
 
 
 def world():
-    """The one sky every train is lit by, sky/overcast.hdr, as studio.world has it, turned the same way."""
-    w = bpy.data.worlds.new("overcast")
+    """A clear summer sky with a few clouds (sky/clear.hdr, as studio.world's sun has it), turned so its brightest part is
+    round the sun, and the sun itself as a lamp: low, warm and in front of the trains, off to the camera's left, so their
+    faces are in it and their near sides catch it."""
+    w = bpy.data.worlds.new("summer")
     scene.world = w
     nodes, links = w.node_tree.nodes, w.node_tree.links
     nodes.clear()
-    img = bpy.data.images.load(os.path.join(HERE, "..", "pipeline", "sky", "overcast.hdr"))
+    img = bpy.data.images.load(os.path.join(HERE, "..", "pipeline", "sky", "clear.hdr"))
     img.colorspace_settings.name = "Linear Rec.709"
     tex = nodes.new("ShaderNodeTexEnvironment")
     tex.image, tex.interpolation = img, "Cubic"
     turn = nodes.new("ShaderNodeMapping")
-    turn.inputs["Rotation"].default_value = (0, 0, math.radians(float(os.environ.get("TRAIN_SKY_TURN", "135"))))
+    turn.inputs["Rotation"].default_value = (0, 0, math.radians(CLEAR_SUN - SUN_AT))
     links.new(nodes.new("ShaderNodeTexCoord").outputs["Generated"], turn.inputs["Vector"])
     links.new(turn.outputs[0], tex.inputs["Vector"])
     bg = nodes.new("ShaderNodeBackground")
     links.new(tex.outputs["Color"], bg.inputs["Color"])
-    bg.inputs["Strength"].default_value = float(os.environ.get("TRAIN_SKY_LIGHT", "1.0"))
+    bg.inputs["Strength"].default_value = SKY_BLUE
     links.new(bg.outputs[0], nodes.new("ShaderNodeOutputWorld").inputs[0])
     w.cycles.sampling_method = "MANUAL"
     w.cycles.sample_map_resolution = 1024
+    a, e = math.radians(SUN_AT), math.radians(SUN_UP)
+    d = bpy.data.lights.new("sun", "SUN")
+    d.energy, d.color, d.angle = SUN, SUN_COLOUR, math.radians(0.53)
+    sun = bpy.data.objects.new("sun", d)
+    sun.rotation_mode = "QUATERNION"
+    sun.rotation_quaternion = (-Vector((math.cos(e) * math.cos(a), math.cos(e) * math.sin(a), math.sin(e)))).to_track_quat("-Z", "Y")
+    link(sun)
 
 
 # --- The camera ----------------------------------------------------------------------------------
@@ -360,6 +543,7 @@ for i, (path, y) in enumerate(zip(BLENDS, ys)):
             for cz in (BALLAST, 4.3):
                 corners.append(Vector((cx, cy, cz)))
 ground(ys)
+trees(ys)
 world()
 camera(corners)
 render()
