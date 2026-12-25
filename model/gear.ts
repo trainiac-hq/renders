@@ -148,7 +148,9 @@ const TYPES: Record<string, Gear> = {
   ...each('323', { coupler: 'tightlock' }),
   ...each('333', { coupler: 'scharfenberg', skirts: true }),
   ...each('334', { coupler: 'scharfenberg' }),
-  ...each('350 357 360 379 380 385', { coupler: 'dellner' }),
+  ...each('350 360 379 380 385', { coupler: 'dellner' }),
+  // A knuckle, not the Electrostars' cone and cup: 357012 at Barking and 357024 at Fenchurch Street (classes/357/refs).
+  ...each('357', { coupler: 'tightlock' }),
   ...each('375 376 377 378 387', { coupler: 'dellner', shoes: true }),
   ...each('444 450 458', { coupler: 'dellner', shoes: true }),
   ...each('331 397', { coupler: 'scharfenberg' }),
