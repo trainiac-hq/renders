@@ -1,6 +1,6 @@
 // Renders the trains in 3D with Blender:
 //
-//   bun scripts/render-all.ts [--only 800-GW,390-VT] [--out out/renders] [--views hero,plate] [--track] [--force] [--threads 4]
+//   bun scripts/render-all.ts [--only 800-GW,390-VT] [--out out/renders] [--views hero,plate] [--track] [--force] [--threads 4] [--scale 3]
 //
 // Views: hero, plate, close, corner, side, face, top, elevation (the flat
 // side the accuracy checks measure) and any a class's spec.json adds.
@@ -28,6 +28,8 @@ function arg(name: string): string | undefined {
 }
 
 const out = resolve(arg('out') ?? join(import.meta.dir, '..', 'out', 'renders'));
+// Every view this many times its usual size, for looking at closely: not the app's files.
+process.env.TRAIN_SCALE = arg('scale') ?? '1';
 const force = process.argv.includes('--force');
 const only = arg('only')?.split(',');
 const views = (arg('views') ?? 'hero,plate').split(',');
@@ -40,7 +42,7 @@ const threads = arg('threads') ?? process.env.BLENDER_THREADS;
 /** Everything a render is made with, whatever the train: the pipeline's own code and the samples. */
 const machinery = (() => {
   const root = join(import.meta.dir, '..');
-  const hash = createHash('sha256').update(process.env.TRAIN_SAMPLES ?? '');
+  const hash = createHash('sha256').update(`${process.env.TRAIN_SAMPLES ?? ''} ${process.env.TRAIN_SCALE}`);
   for (const pattern of ['pipeline/**/*.ts', 'pipeline/**/*.py', 'model/*.ts']) {
     for (const file of [...new Bun.Glob(pattern).scanSync(root)].filter((f) => !f.endsWith('.test.ts')).sort()) hash.update(file).update(readFileSync(join(root, file)));
   }
@@ -146,7 +148,7 @@ async function worker() {
       // One validation report per train: the checks made here and in Blender.
       const read = (path: string) => (existsSync(path) ? (JSON.parse(readFileSync(path, 'utf8')) as Finding[]) : []);
       const hero = `${prefix}-hero.png`;
-      const report = [...read(join(dir, 'validate.json')), ...read(`${prefix}-validate.json`), ...(!failures.includes(job.name) && views.includes('hero') && existsSync(hero) ? look(hero) : [])];
+      const report = [...read(join(dir, 'validate.json')), ...read(`${prefix}-validate.json`), ...(!failures.includes(job.name) && views.includes('hero') && process.env.TRAIN_SCALE === '1' && existsSync(hero) ? look(hero) : [])];
       if (report.length) writeFileSync(`${prefix}-validate.json`, JSON.stringify(report, null, 1));
       const failed = report.filter((r) => !r.ok);
       console.log(`${job.name} validation: ${report.length - failed.length}/${report.length} passed${failed.map((f) => `
