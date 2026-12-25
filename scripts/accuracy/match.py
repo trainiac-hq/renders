@@ -18,7 +18,14 @@ Needs OpenCV (`pip install opencv-python-headless`).
      "focalPx": 14419 | "exif",                   # optional: focal length fixed (pixels, or from EXIF)
      "exif": {"focal35mm": 600, "width": 5472, "height": 3648},  # optional: the original's EXIF,
                                                   # from its Commons page when the copy has none
-     "readings": {"<landmark>": "how it was found"}}
+     "readings": {"<landmark>": "how it was found"},
+     "centreLine": [[u, v], ...]}                 # optional: pixels of things on the nose's centre line
+
+`centreLine` pins a camera's turn, which bodyside points alone leave loose
+(see Depth): each is a pixel of something on the centre line whose height
+isn't known (a marker lamp on the dome, the middle of a seam). The pose is
+then refined so each falls on the centre-line profile as well as the points
+on their landmarks.
 
 Landmarks are named by landmarks.py, from the scene the train builds.
 `solve` searches the focal length (square pixels, principal point at the
@@ -65,7 +72,7 @@ import numpy as np
 from PIL import Image, ImageDraw
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from landmarks import landmarks  # noqa: E402
+from landmarks import Scene, landmarks  # noqa: E402
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..")
 # Held-out points must land within this on the train. A pixel on these
@@ -156,6 +163,24 @@ def errors(names, obj, img, K, dist, rvec, tvec):
         depth = float((R @ o + tvec.reshape(3))[2])
         out[n] = {"px": round(px, 2), "cm": round(px * depth / K[0, 0] * 100, 2), "projected": [round(float(p[0]), 1), round(float(p[1]), 1)]}
     return out
+
+
+def on_centre_line(scene_dir, picks, obj, img, K, dist, rvec, tvec):
+    """The pose refined so that each pick also lies on the nose's centre-line
+    profile: each round pairs a pick with the profile's point nearest it as
+    now projected, and solves again with those pairs added, until they settle."""
+    sc = Scene(scene_dir)
+    prof = np.array([(x, 0.0, z) for z in np.arange(0.2, 4.0, 0.005) if (x := sc.nose_x(z, 0.0)) is not None])
+    picks = np.array(picks, dtype=np.float64)
+    for _ in range(30):
+        uv, _ = cv2.projectPoints(prof, rvec, tvec, K, dist)
+        uv = uv.reshape(-1, 2)
+        near = [int(np.argmin(np.linalg.norm(uv - q, axis=1))) for q in picks]
+        rvec, tvec = cv2.solvePnPRefineLM(np.vstack([obj, prof[near]]), np.vstack([img, picks]), K, dist, rvec, tvec)
+    uv, _ = cv2.projectPoints(prof, rvec, tvec, K, dist)
+    uv = uv.reshape(-1, 2)
+    off = [round(float(np.min(np.linalg.norm(uv - q, axis=1))), 1) for q in picks]
+    return rvec, tvec, off
 
 
 def blender_camera(K, rvec, tvec, w, h):
@@ -251,7 +276,8 @@ def solve(code, photo, train):
     ev = json.load(open(os.path.join(base, "evidence.json")))
     image = Image.open(os.path.join(base, ev["refs"][m["ref"]]["file"]))
     w, h = image.size
-    marks = landmarks(scene_for(train, os.path.join(ROOT, "out", "match", train)), m.get("side", "near"), m.get("model"), m.get("modelFace"))
+    scene_dir = scene_for(train, os.path.join(ROOT, "out", "match", train))
+    marks = landmarks(scene_dir, m.get("side", "near"), m.get("model"), m.get("modelFace"))
     missing = [n for n in m["points"] if n not in marks]
     if missing:
         raise SystemExit(f"no such landmarks: {missing}")
@@ -310,6 +336,12 @@ def solve(code, photo, train):
         if K2 is not None and held and max(v["cm"] for v in e2.values()) < max(v["cm"] for v in e1.values()) and abs(dist2[0]) < 0.5:
             K, dist, rvec, tvec, rms = K2, dist2, rvec2, tvec2, rms2
             result["distortion"] = "k1 kept: it improves the held-out points"
+    if m.get("centreLine"):
+        rvec, tvec, off = on_centre_line(scene_dir, m["centreLine"], O(fit), I(fit), K, dist, rvec, tvec)
+        proj, _ = cv2.projectPoints(O(fit), rvec, tvec, K, dist)
+        rms = float(np.sqrt((np.linalg.norm(proj.reshape(-1, 2) - I(fit), axis=1) ** 2).mean()))
+        result["centreLineOff"] = off
+        print(f"  on the centre line: {len(off)} picks, off by {off} px")
     result["rmsFit"] = round(float(rms), 2)
     result["focalPx"] = round(float(K[0, 0]), 1)
     result["principal"] = [round(float(K[0, 2]), 1), round(float(K[1, 2]), 1)]
