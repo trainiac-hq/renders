@@ -127,6 +127,18 @@
    "reading": "one dark glazed mask from the roof to below the lamps, nearly straight-sided, red pillars either side, unit number on the red below it, coupler in a dark pocket"
   },
   {
+   "id": "front",
+   "ref": "nordhavn",
+   "box": [
+    360,
+    860,
+    1500,
+    2130
+   ],
+   "feature": "front, nearly head on",
+   "reading": "the mask takes most of the width between rounded red pillars; three lights in the band over the screen, a two-arm wiper and a parked one, the coupler dark in its pocket (old livery, same body)"
+  },
+  {
    "id": "screen",
    "ref": "n04",
    "box": [

@@ -144,12 +144,14 @@ export type Features = {
     /** Whether the front is bowed more at some heights than at others (Form.plans), and its glass with it. */
     bowed: boolean;
     lampRim: 'chrome' | 'black';
-    tailLens: 'red' | 'clear';
+    tailLens: 'red' | 'clear' | 'led';
     lampStyle: 'recessed' | 'flush' | 'glazed';
     lampBack: string | null;
     lampGlow: number;
     lampColour?: string;
     screenColour?: string;
+    lampDim: boolean;
+    screenRoughness: number | null;
     glazedTail?: 'red';
     glazedLens?: 'frosted';
     gangwayMount: 'surround' | 'flush';
@@ -158,7 +160,7 @@ export type Features = {
     /** Openings cut back into the face ([z, y] outlines), their depth and what colour they are inside. */
     pockets: { outline: [number, number][]; depth: number; color?: string }[];
     /** Blocks standing out ahead of the face ([z, y] outlines), how far, and their ribs. */
-    blocks: { outline: [number, number][]; depth: number; ribs: number }[];
+    blocks: { outline: [number, number][]; depth: number; ribs: number; follow: boolean; color: string | null }[];
     /** Fine grooves in the face ([z, y] outlines). */
     grooves: [number, number][][];
     /** A part of the face standing ahead of it: its outline ([z, y]) and its front, [y, x]. */
@@ -382,12 +384,14 @@ export function features(art: ClassArt, form: Form, livery: Livery): Features {
       lampGlow: (face ?? form.front)?.lampGlow ?? 1,
       lampColour: (face ?? form.front)?.lampColour,
       screenColour: (face ?? form.front)?.screenColour,
+      lampDim: (face ?? form.front)?.lampDim ?? false,
+      screenRoughness: (face ?? form.front)?.screenRoughness ?? null,
       ...((face ?? form.front)?.glazedTail ? { glazedTail: (face ?? form.front)?.glazedTail } : {}),
       ...((face ?? form.front)?.glazedLens ? { glazedLens: (face ?? form.front)?.glazedLens } : {}),
       gangwayMount: face?.gangwayMount ?? 'surround',
       hollow: form.hollow?.cut ? { rows: hollowRows(form), ease: form.hollow.ease } : null,
       pockets: ((face ?? form.front)?.pockets ?? []).map((k) => ({ outline: frontShape(k.outline, faceWidth, RADIUS.door, 'face pocket'), depth: k.depth, ...(k.color ? { color: k.color } : {}) })),
-      blocks: ((face ?? form.front)?.blocks ?? []).map((b) => ({ outline: frontShape(b.outline, faceWidth, RADIUS.door, 'face block'), depth: b.depth, ribs: b.ribs ?? 0 })),
+      blocks: ((face ?? form.front)?.blocks ?? []).map((b) => ({ outline: frontShape(b.outline, faceWidth, RADIUS.door, 'face block'), depth: b.depth, ribs: b.ribs ?? 0, follow: b.follow ?? false, color: b.color ?? null })),
       grooves: (face?.grooves ?? []).map((g) => frontShape(g, faceWidth, RADIUS.door, 'face groove')),
       pillar: face?.pillar ? { outline: frontShape(face.pillar.outline, faceWidth, RADIUS.livery, 'face pillar'), front: face.pillar.front.map(([y, x]) => [y, x] as [number, number]) } : null,
       valance: face?.valance ?? null,
@@ -524,11 +528,13 @@ export function prepare(art: ClassArt, livery: Livery, dir: string): SceneFile {
   for (const [name, bytes] of Object.entries(textures.files)) writeFileSync(join(dir, name), bytes);
 
   const shared = new Set(art.articulated ? [0] : []);
+  // The bogie the two cars of an articulated train share, under the middle of their gap.
+  const middle = art.articulated ? art.cab.length + (nextStart - art.cab.length) / 2 : null;
   const nextBogies = art.single ? [] : art.next.bogies.filter((b) => !shared.has(b)).map((b) => nextStart + b);
   const bogies = [
     ...art.cab.bogies,
     ...nextBogies,
-    ...(art.articulated ? [art.cab.length + (nextStart - art.cab.length) / 2] : []),
+    ...(middle === null ? [] : [middle]),
     ...more.flatMap(([c, x0]) => c.bogies.map((b) => x0 + b)),
   ];
   const turned = carsOf(art).flatMap(([car, x0]) => (car.bogies.length > 1 ? [x0 + car.bogies[1]] : []));
@@ -540,12 +546,15 @@ export function prepare(art: ClassArt, livery: Livery, dir: string): SceneFile {
   ];
   const own = { wheel: art.wheel, wheelbase: art.wheelbase, bogie: art.gear?.bogie ?? 'generic', shape: art.gear?.shape ?? null };
   const { running } = art.next;
-  const bogieSets = running
+  const sharedAt = art.sharedWheelbase ? middle : null;
+  const others = bogies.filter((b) => b !== sharedAt);
+  const sets = running
     ? [
-        { ...own, centres: bogies.filter((b) => !nextBogies.includes(b)) },
+        { ...own, centres: others.filter((b) => !nextBogies.includes(b)) },
         { ...own, bogie: 'generic' as const, shape: null, ...running, centres: nextBogies } as SceneFile['bogieSets'][number],
       ]
-    : [{ ...own, centres: bogies }];
+    : [{ ...own, centres: others }];
+  const bogieSets = sharedAt === null ? sets : [...sets, { ...own, wheelbase: art.sharedWheelbase!, centres: [sharedAt] }];
   const under = [
     ...(art.cab.hung ? [] : (art.cab.under ?? [])).map(([a, b]) => [a, b] as [number, number]),
     ...behind.flatMap(([c, x0]) => (c.hung ? [] : (c.under ?? [])).map(([a, b]) => [x0 + a, x0 + b] as [number, number])),

@@ -20,6 +20,8 @@ export type FaceItem = {
   y?: readonly [number, number];
   r?: number | Num4;
   pts?: Coords;
+  /** A round one: across, up and its radius. Drawn as 32 points, since a radius on so small a square comes out eight-sided. */
+  dot?: readonly [number, number, number];
   mirror?: boolean;
   color?: string;
 };
@@ -47,7 +49,7 @@ export type FaceSpec = {
   gangwayFrame?: Omit<NonNullable<Face['gangwayFrame']>, 'outline'> & { outline: FaceItem };
   lines?: FaceItem[];
   /** Blocks standing out ahead of the face (an anticlimber). */
-  blocks?: (FaceItem & { depth: number; ribs?: number })[];
+  blocks?: (FaceItem & { depth: number; ribs?: number; follow?: boolean; color?: string })[];
   grilles?: FaceItem[];
   /** Openings cut back into the face (the one the coupler stands in). */
   recesses?: (FaceItem & { depth: number })[];
@@ -63,6 +65,8 @@ export type FaceSpec = {
   lampGlow?: Face['lampGlow'];
   lampColour?: Face['lampColour'];
   screenColour?: Face['screenColour'];
+  lampDim?: boolean;
+  screenRoughness?: number;
 };
 
 type CarSpecIn = Omit<CarSpec, 'doors' | 'hoppers'> & {
@@ -128,8 +132,12 @@ const pts = (c: Coords): Pt[] => c.map(pt);
 /** A face item's outlines in metres: one, or two where it's mirrored. An outline's corners are rounded by `r`, or a little. */
 function outlines(item: FaceItem): Pt[][] {
   let shape: Pt[];
+  if (item.dot) {
+    const [m, y, r] = item.dot;
+    shape = Array.from({ length: 32 }, (_, k) => [m + r * Math.cos((k * Math.PI) / 16), y + r * Math.sin((k * Math.PI) / 16), 1] as Pt);
+  }
   // A half drawn to the centre line meets its mirror there, with no corner to round.
-  if (item.pts) shape = rounded(item.mirror ? item.pts.map((p) => (p[0] === 0 ? [p[0], p[1], 1] : p)) : item.pts, typeof item.r === 'number' ? item.r : 0.06);
+  else if (item.pts) shape = rounded(item.mirror ? item.pts.map((p) => (p[0] === 0 ? [p[0], p[1], 1] : p)) : item.pts, typeof item.r === 'number' ? item.r : 0.06);
   else {
     const [a, b] = item.m!;
     const [lo, hi] = item.y!;
@@ -215,7 +223,7 @@ function faceOf(f: FaceSpec, livery?: LiverySpec): Face {
       ? { gangwayFrame: { ...f.gangwayFrame, outline: u(outlines(f.gangwayFrame.outline)[0]) } }
       : {}),
     lines: (f.lines ?? []).flatMap((l) => (l.pts ? (l.mirror ? [pts(l.pts), mirror(pts(l.pts))] : [pts(l.pts)]).map(u) : outlines(l).map((p) => u(closed(p))))),
-    ...(f.blocks ? { blocks: f.blocks.flatMap((b) => outlines(b).map((p) => ({ outline: u(p), depth: b.depth, ...(b.ribs !== undefined ? { ribs: b.ribs } : {}) }))) } : {}),
+    ...(f.blocks ? { blocks: f.blocks.flatMap((b) => outlines(b).map((p) => ({ outline: u(p), depth: b.depth, ...(b.ribs !== undefined ? { ribs: b.ribs } : {}), ...(b.follow ? { follow: true } : {}), ...(b.color ? { color: b.color } : {}) }))) } : {}),
     ...(f.grilles ? { grilles: all(f.grilles) } : {}),
     ...(f.recesses ? { recesses: f.recesses.flatMap((r) => outlines(r).map((p) => ({ outline: u(p), depth: r.depth }))) } : {}),
     ...(shapes.length ? { shapes } : {}),
@@ -229,6 +237,8 @@ function faceOf(f: FaceSpec, livery?: LiverySpec): Face {
     ...(f.lampGlow !== undefined ? { lampGlow: f.lampGlow } : {}),
     ...(f.lampColour ? { lampColour: f.lampColour } : {}),
     ...(f.screenColour ? { screenColour: f.screenColour } : {}),
+    ...(f.lampDim ? { lampDim: true } : {}),
+    ...(f.screenRoughness ? { screenRoughness: f.screenRoughness } : {}),
   };
 }
 

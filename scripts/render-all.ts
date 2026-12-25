@@ -27,9 +27,10 @@ function arg(name: string): string | undefined {
   return i >= 0 ? process.argv[i + 1] : undefined;
 }
 
-const out = resolve(arg('out') ?? join(import.meta.dir, '..', 'out', 'renders'));
-// Every view this many times its usual size, for looking at closely: not the app's files.
-process.env.TRAIN_SCALE = arg('scale') ?? '1';
+// Every view this many times its usual size, for looking at closely: not the app's files, so in a folder of their own.
+const scale = arg('scale') ?? '1';
+process.env.TRAIN_SCALE = scale;
+const out = resolve(arg('out') ?? join(import.meta.dir, '..', 'out', scale === '1' ? 'renders' : 'large'));
 const force = process.argv.includes('--force');
 const only = arg('only')?.split(',');
 const views = (arg('views') ?? 'hero,plate').split(',');

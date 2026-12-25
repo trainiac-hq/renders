@@ -153,8 +153,7 @@ for view in VIEWS:
         bpy.ops.render.render(write_still=True)
         scene.render.resolution_percentage = 100
     studio.finish(path, SUPERSAMPLE, studio.OVERSCAN_PX, lamps)
-    # The shadow's limits are in the app's pixels.
     if view in ("hero", "plate") and studio.SCALE == 1 and not os.environ.get("TRAIN_QUICK"):
-        # What the app shows: its shadow must not be cut off by the frame.
+        # What the app shows: its shadow must not be cut off by the frame. The limits are in the app's pixels.
         studio.shadow_edge_check(view, path, studio.train_mask(f"{OUT}-{view}-train.png"))
 write_report()

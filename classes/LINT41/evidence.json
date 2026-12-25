@@ -1,0 +1,69 @@
+{
+ "class": "LINT41",
+ "subject": "Alstom Coradia LINT 41 of Lokaltog in the DOT livery",
+ "refs": {
+  "rt10": {
+   "file": "refs/rt10.jpg",
+   "commons": "https://commons.wikimedia.org/wiki/File:K%C3%B8ge_Station_2024_3.jpg",
+   "author": "Smiley.toerist",
+   "licence": "CC BY-SA 4.0",
+   "date": "2024-07-18",
+   "kind": "photo",
+   "view": "three-quarter of the cab end, red livery, 1920 wide"
+  },
+  "rt13": {
+   "file": "refs/rt13.jpg",
+   "commons": "https://commons.wikimedia.org/wiki/File:K%C3%B8ge_station_2026_5.jpg",
+   "author": "Smiley.toerist",
+   "licence": "CC BY-SA 4.0",
+   "date": "2026-05-18",
+   "kind": "photo",
+   "view": "side of the leading car, near square on, 1920 wide"
+  },
+  "rt25": {
+   "file": "refs/rt25.jpg",
+   "commons": "https://commons.wikimedia.org/wiki/File:Lokaltog_at_Roskilde_Station_05.jpg",
+   "author": "Leif Jørgensen",
+   "licence": "CC BY-SA 4.0",
+   "date": "2025-11-08",
+   "kind": "photo",
+   "view": "two cab ends side on, 1920 wide"
+  },
+  "rt26": {
+   "file": "refs/rt26.jpg",
+   "commons": "https://commons.wikimedia.org/wiki/File:Lokaltog_at_Roskilde_Station_06.jpg",
+   "author": "Leif Jørgensen",
+   "licence": "CC BY-SA 4.0",
+   "date": "2025-11-08",
+   "kind": "photo",
+   "view": "side of the leading car, square on, 1920 wide"
+  },
+  "rt45": {
+   "file": "refs/rt45.jpg",
+   "commons": "https://commons.wikimedia.org/wiki/File:Roskilde_%C3%98stbanen_2022_1.jpg",
+   "author": "Smiley.toerist",
+   "licence": "CC BY-SA 4.0",
+   "date": "2022-04-06",
+   "kind": "photo",
+   "view": "head on, 1920 wide"
+  },
+  "rt17": {
+   "file": "refs/rt17.jpg",
+   "commons": "https://commons.wikimedia.org/wiki/File:Lokaltog_2036.jpg",
+   "author": "Yux07",
+   "licence": "CC BY-SA 4.0",
+   "date": "2025-05-07",
+   "kind": "photo",
+   "view": "front, three-quarter, unit 2036, 1920 wide"
+  },
+  "rt22": {
+   "file": "refs/rt22.jpg",
+   "commons": "https://commons.wikimedia.org/wiki/File:Lokaltog_at_Roskilde_Station_02.jpg",
+   "author": "Leif Jørgensen",
+   "licence": "CC BY-SA 4.0",
+   "date": "2024-08-02",
+   "kind": "photo",
+   "view": "three-quarter from a platform, 1920 wide"
+  }
+ }
+}

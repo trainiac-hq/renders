@@ -114,7 +114,10 @@ const TYPES: Record<string, Gear> = {
   ...each('EB', {}),
   ...each('ER', { coupler: 'gf', couplerColour: '#3A3B3D', unguarded: true }),
   ...each('X31K', { coupler: 'gf', couplerColour: '#3A3B3D', unguarded: true }),
-  ...each('SA', { coupler: 'scharfenberg', couplerColour: '#202022', unguarded: true }),
+  // SA's coupler is flat plates, drawn as face blocks in classes/SA/spec.json.
+  ...each('SA SE', { coupler: 'none', unguarded: true }),
+  // The coupler's cover is a darker red than the body's paint.
+  ...each('LINT41', { coupler: 'scharfenberg', couplerColour: '#A5121E', under: 'diesel' }),
   ...each('172', { bogie: 'inside-frame', coupler: 'bsi', under: 'diesel' }),
   ...each('175 180 185 195 196 197', { coupler: 'scharfenberg', under: 'diesel' }),
   ...each('220 222', { bogie: 'inside-frame', coupler: 'dellner', under: 'diesel', skirts: true }),

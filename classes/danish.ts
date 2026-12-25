@@ -5,6 +5,8 @@ import specER from './ER/spec.json';
 import specX31K from './X31K/spec.json';
 import specMF from './MF/spec.json';
 import specSA from './SA/spec.json';
+import specSE from './SE/spec.json';
+import specLINT41 from './LINT41/spec.json';
 
 // Denmark's trains, built from their measured specs (classes/<code>/spec.json)
 // with the same builder as the diesels.
@@ -34,3 +36,12 @@ export const classER: ClassArt = { ...er, articulated: true, gap: 0.2 };
 
 /** DSB's Vectron, class EB, at the head of its double-deck coaches. */
 export const classEB: ClassArt = artFromSpec(specEB as unknown as DmuSpec, 'loco', 'DSB');
+const se = artFromSpec(specSE as unknown as DmuSpec, 'other', 'DSB');
+// The builder makes a class's first two cars, so the third and fourth are each built as a second one.
+const seCar = (car: unknown) => artFromSpec({ ...specSE, model: { ...specSE.model, next: car } } as unknown as DmuSpec, 'other', 'DSB').next;
+
+/** DSB's S-tog class SE: the SA's four-car brother, with a cab car at each end. */
+export const classSE: ClassArt = { ...se, more: [seCar(specSE.model.third), { ...seCar(specSE.model.rear), cabAt: 'rear' }], gap: 0.4, doorSeal: 0.04 };
+
+/** Alstom's Coradia LINT 41: two diesel cars on a shared middle bogie, run by Denmark's local railways. */
+export const classLINT41: ClassArt = { ...artFromSpec(specLINT41 as unknown as DmuSpec, 'other', 'LOKALTOG'), articulated: true, sharedWheelbase: specLINT41.model.sharedWheelbase };

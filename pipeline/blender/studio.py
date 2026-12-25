@@ -527,6 +527,8 @@ def finish(path, factor, margin, lamps=()):
         blocks = sharpened(blocks)
     if lamps:
         blocks = glow(blocks, lamps)
+    # A viewer that ignores alpha shows the colour under a clear pixel, so there is none.
+    blocks[blocks[..., 3] < 0.5 / 255, :3] = 0
     img = bpy.data.images.new("finished", w, h, alpha=True)
     img.pixels.foreach_set(np.ascontiguousarray(blocks[::-1], dtype=np.float32).ravel())
     img.filepath_raw = path

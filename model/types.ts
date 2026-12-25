@@ -65,10 +65,11 @@ export type Face = {
   /** Openings cut back into a flat face (a coupler pocket between bumper blocks, a doorway), `depth` metres deep, dark inside unless they've a colour (`Part`'s). */
   pockets?: { outline: Pt[]; depth: number; color?: string }[];
   /**
-   * Blocks standing `depth` metres out ahead of the face, black rubber
-   * with `ribs` raised ribs across them: anticlimbers either side of a coupler.
+   * Blocks standing `depth` metres out ahead of the face: anticlimbers
+   * (black rubber, with `ribs` raised ribs across them), or in another
+   * `color` anything matt and proud, as a coupler drawn flat or a roof cap.
    */
-  blocks?: { outline: Pt[]; depth: number; ribs?: number }[];
+  blocks?: { outline: Pt[]; depth: number; ribs?: number; /** Follows the face round, not flat. */ follow?: boolean; color?: string }[];
   /**
    * Openings cut back into the face ([u, y] outlines, as seen head-on), each
    * `depth` metres in from the surface: the recess under a cab's front that
@@ -215,8 +216,12 @@ export type Face = {
   lampColour?: string;
   /** The windscreen's glass where it isn't the side windows'. */
   screenColour?: string;
-  /** The tail lamp unlit: a red lens (the default) or a clear diffuser over LEDs. */
-  tailLens?: 'red' | 'clear';
+  /** The tail lamp unlit: a red lens (the default), a clear diffuser over LEDs, or a cluster of red LEDs ('led'). */
+  tailLens?: 'red' | 'clear' | 'led';
+  /** Head lamps lit low, with no glow round them, where photos show them dim. */
+  lampDim?: boolean;
+  /** How rough the windscreen is, so what it reflects is spread soft; left out, a mirror. */
+  screenRoughness?: number;
   /**
    * Which way a cluster puts its headlamp: towards the corner (the default)
    * or the centre line; in an upright housing, on top (the default) or,
@@ -512,6 +517,8 @@ export type ClassArt = {
   more?: Car[];
   /** Two cars sharing a bogie at the joint, as on a FLIRT. */
   articulated?: boolean;
+  /** Wheelbase of the bogie two articulated cars share, where it isn't the end bogies'. */
+  sharedWheelbase?: number;
   /** A railcar that runs alone: its rear is its front turned round, and no car follows it. */
   single?: boolean;
   /** Corner radius of the bodyside windows (0.12 m unless measured). */

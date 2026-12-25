@@ -26,8 +26,8 @@ from mathutils.interpolate import poly_3d_calc
 from mathutils.kdtree import KDTree
 
 import cladding
-import materials
 import fitted
+import materials
 from common import FEATURES, H, HALF, NOSE_AT, SCENE, SRC, half_width, leaf_width, leant, nose_x, nose_x_clamped, report, side_z
 from shapes import CLEAR, CORNER, bar, bent, block, carried, caster, first_x, lofted as loft, loosened, made, moved, oblong, plate, ring, shrunk, spaced, tightest, width_at, within
 from solid import evened, fit, weld
@@ -1395,10 +1395,12 @@ def front_details(face, p, collection):
 
     # Windscreens and the gangway door's window, set in gaskets, with wipers.
     round_it = face.get("bowed") or any(bowed(q, on_face) for q in face["screens"])
+    rough = face["screenRoughness"]
+    pane = materials.glass("windscreen", rough) if rough else p.glass
     for k, screen in enumerate(face["screens"]):
         place, cuts = target(screen)
         cut = cutter_grid if round_it and place is on_face else cutter
-        cut(f"screen{k}", screen, place, PANE_DEPTH, p.glass, p.rubber if GASKET else p.black, cuts)
+        cut(f"screen{k}", screen, place, PANE_DEPTH, pane, p.rubber if GASKET else p.black, cuts)
         if GASKET:
             lone(gasket(f"screen gasket{k}", screen, place, p.rubber, radius=0.013), screen, face["screens"])
     for k, g in enumerate(face.get("grooves") or []):
@@ -1446,11 +1448,19 @@ def front_details(face, p, collection):
     for k, b in enumerate(face.get("blocks") or []):
         line, n = spaced(b["outline"], 0.02), b.get("ribs") or 0
         front, (z0, z1, y0, y1) = min(face_x(*q) for q in line), bounds(line)
-        pieces = [carried("block", [[(x, *q) for q in line] for x in (front - b["depth"], front + 0.15)], p.black, 0.012)]
+        # `follow`: every point of the outline stands the same depth off the face behind it, so the block wraps round the corner.
+        foot = (lambda q: face_x(*q)) if b.get("follow") else (lambda q: front)
+        paint = p.named(f"matte:{b['color']}") if b.get("color") else p.black
+
+        def slab(name, outline, ahead, behind, bevel):
+            return carried(name, [[(foot(q) + d, *q) for q in outline] for d in (ahead, behind)], paint, bevel)
+
+        pieces = [slab("block", line, -b["depth"], 0.15, 0.012)]
         for i in range(n):
             # Each rib a bar across the block's front, a little proud of it.
             y, high = y0 + (y1 - y0) * (i + 0.5) / n, (y1 - y0) / n * 0.28
-            pieces.append(block("rib", front - b["depth"] - 0.018, front - b["depth"] + 0.02, z0 + 0.012, z1 - 0.012, y - high, y + high, p.black, 0.006))
+            rib = spaced([(z0 + 0.012, y - high), (z1 - 0.012, y - high), (z1 - 0.012, y + high), (z0 + 0.012, y + high)], 0.02)
+            pieces.append(slab("rib", rib, -b["depth"] - 0.018, -b["depth"] + 0.02, 0.006))
         obj = weld(f"block{k}", pieces)
         fitted.divided(obj.data, 0.0).set_sharp_from_angle(angle=CORNER)
         let_in(obj, collection)
@@ -1774,7 +1784,7 @@ def lamp(face, k, p):
             body, material, x = "led ring", p.chrome, board + 0.004
         else:
             # A round LED cluster or a small white marker, unlit, or a tail lamp's lens.
-            front = p.led if style == "flush" or kind == "marker" else p.diffuser if face.get("tailLens") == "clear" else p.tail
+            front = p.led_red if kind == "tail" and face.get("tailLens") == "led" else p.led if style == "flush" or kind == "marker" else p.diffuser if face.get("tailLens") == "clear" else p.tail
             disc(f"{'led cluster' if front is p.led else 'tail lamp'}{n}", c, r, x, x + LENS, front)
             body, material, x = "lamp body", lamp_materials(face, p)[0], x + LENS
         disc(f"{body}{n}", c, r, x + CLEAR, back - CLEAR, material)
@@ -1799,7 +1809,10 @@ def head_lamp(n, c, r, rim, p):
         # Off, as most photos have them: the bulb is only a pale thing at the middle of the chrome.
         disc(f"bulb{n}", c, r * BEAM, max(rim, seat - 0.003), seat, p.led)
         return
-    disc(f"beam{n}", c, r * BEAM, max(rim, seat - 0.003), seat, p.lit_in(SCENE["features"]["face"].get("lampColour")))
+    dim = SCENE["features"]["face"]["lampDim"]
+    disc(f"beam{n}", c, r * BEAM, max(rim, seat - 0.003), seat, p.lit_low if dim else p.lit_in(SCENE["features"]["face"].get("lampColour")))
+    if dim:
+        return
     glass, inside = on_front_normal(c, 0.0), on_front_normal(c, 0.05)
     # The glow is drawn in lamp radii (studio.glows), so a dimmer lamp is given a smaller one.
     HEADS.append((Vector((rim, *c)), glass, (glass - inside).normalized(), r * SCENE["features"]["face"]["lampGlow"]))

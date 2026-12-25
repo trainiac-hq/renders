@@ -140,3 +140,8 @@ London's are left off by `TFL_MARKS` in `liveries/tfl.ts`.
 | DSB-pram-wheelchair.svg | the pram and wheelchair signs beside the end car's door | drawn by us |
 | DSB-sign.svg, DSB-sign-bar.svg | the S-tog's blank line box over the screen and the bar under it | drawn by us |
 | DSB-cab-lamp.svg | the lamp seen through the IC3's and IR4's screen, at its top | drawn by us |
+| DSB-pram.svg | the pram sign on a passenger door's glass | drawn by us |
+| Lokaltog.svg | "Lokaltog" in its bracket, beside DOT on the sides | drawn by us: the word in Inter (SIL OFL), the bracket after the photographs |
+| Lokaltog-L.svg | the white L on its blue square on the front | drawn by us |
+| DSB-top-lamp.svg | the third headlamp over the windscreen, drawn unlit | drawn by us |
+| DSB-line-C.svg | the line letter in the box over the windscreen (C, one of the SA's lines) | drawn by us |
