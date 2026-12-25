@@ -343,9 +343,10 @@ def pocket_gear(p, x, y):
         line += [0.5 * (2 * p1 + (p2 - p0) * t + (2 * p0 - 5 * p1 + 4 * p2 - p3) * t * t + (3 * p1 - p0 - 3 * p2 + p3) * t**3) for t in (j / 10 for j in range(10))]
     put(tube("cable", [*line, pts[-1]], 0.018, p.rubber))
     if SCENE["gear"].get("coil"):
-        # A coiled spring across the viewer's left, from the recess's wall to the head's side, at the head's height:
-        # what holds the head straight when it's not coupled (700121, 700142).
-        a, b, r, turns = half - 0.02, 0.24, 0.042, 9
+        # A coiled spring across one side, from the recess's wall to the head's side, at the head's height: what holds
+        # the head straight when it's not coupled (on the left on 700121 and 700142, the right on 717023).
+        sign = 1 if SCENE["gear"]["coil"] == "left" else -1
+        a, b, r, turns = sign * (half - 0.02), sign * 0.24, 0.042, 9
         steps = turns * 16
         helix = [Vector((front + 0.2 + r * math.cos(t * math.tau / 16), a + (b - a) * t / steps, y + r * math.sin(t * math.tau / 16))) for t in range(steps + 1)]
         put(tube("coil", helix, 0.007, p.metal))
