@@ -109,6 +109,24 @@ def colour(photo, render, where):
     return {"medianDeltaE": round(float(np.median(d)), 1) if d.size else None, "pixels": int(d.size)}
 
 
+def fresh_scene(code, train):
+    """The train's scene as the checkout now builds it, rebuilt when anything it's built from
+    (the class's folder, model/, pipeline/'s TypeScript) is newer than it: a scene left from
+    before a change to the windscreens would mask the old glass."""
+    workdir = os.path.join(ROOT, "out", "match", train)
+    built = os.path.join(workdir, "scene.json")
+    if os.path.exists(built):
+        when = os.path.getmtime(built)
+        sources = [os.path.join(class_dir(code), "spec.json")]
+        for folder in ("model", "pipeline", "classes"):
+            for name in os.listdir(os.path.join(ROOT, folder)):
+                if name.endswith(".ts"):
+                    sources.append(os.path.join(ROOT, folder, name))
+        if any(os.path.getmtime(f) > when for f in sources if os.path.exists(f)):
+            os.remove(built)
+    return scene_for(train, workdir)
+
+
 def prepare(code, photo, render_path, train=None):
     """What both edgematch and crops.py need: the photo at the render's size, the render, its
     outline and camera, the region where edges count, the screens' mask, both images' edges,
@@ -124,7 +142,7 @@ def prepare(code, photo, render_path, train=None):
     screens = np.zeros(alpha.shape, np.uint8)
     face_box = None
     if train:
-        sc = Scene(scene_for(train, os.path.join(ROOT, "out", "match", train)))
+        sc = Scene(fresh_scene(code, train))
         face = sc.f["face"]
         for scr in face["screens"]:
             pts = on_face(sc, scr)
