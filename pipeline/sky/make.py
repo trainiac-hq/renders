@@ -159,7 +159,7 @@ def tunnel():
     # Round the train's length: 0 is level on the near side, 90 overhead, 180 level on the far side.
     a = np.degrees(np.arctan2(z, y))
     lum = np.full((H, W), 0.012, np.float32)
-    lum[(a > 8) & (a < 62)] = 0.25  # the near platform's ceiling, pale metal panels lit by the lamps
+    lum[(a > 8) & (a < 62)] = 0.12  # the near platform's ceiling, metal panels lit by the lamps
     lum[(a > 125) & (a < 172)] = 0.06  # the far platform's
     # Lamps 2.1 m over the cab's middle, every 1.25 m out from it; the far side's lower and fewer. They're behind
     # diffusers 30 cm wide, brightest down their middle, so paint mirrors them as soft bands, not hard lines.
@@ -175,7 +175,9 @@ def tunnel():
     lum[(a <= -150) | (a > 172)] = 0.04  # across the tracks, the far platform's face
     weight = np.cos(up) * (math.pi / H) * (2 * math.pi / W)
     front = float((lum * np.clip(-x, 0, None) * weight).sum())
-    lum *= math.pi / front
+    # A little under a white card's light: the photo's white reads light grey, and the near side, nearer the
+    # lamps than the front is, mustn't burn out.
+    lum *= 0.75 * math.pi / front
     print(f"the front gets {front:.3f} before scaling; the near side {float((lum * np.clip(y, 0, None) * weight).sum()) / math.pi:.2f} of that")
     write_hdr(__file__.replace("make.py", "tunnel.hdr"), (lum[..., None] * np.array([1.0, 0.98, 0.93], np.float32)).astype(np.float32))
 
