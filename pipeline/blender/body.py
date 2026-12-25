@@ -1403,7 +1403,9 @@ def front_details(face, p, collection):
             lone(gasket(f"screen gasket{k}", screen, place, p.rubber, radius=0.013), screen, face["screens"])
     for k, g in enumerate(face.get("grooves") or []):
         place, cuts = target(g)
-        groove(f"face groove{k}", g, place, 0.012, 0.012, p.rubber, cuts)
+        # A gap between two panels is painted inside, and the light makes it dark.
+        depth, inside = (0.03, p.body) if face.get("panelGaps") else (0.012, p.rubber)
+        groove(f"face groove{k}", g, place, 0.012, depth, inside, cuts)
     if own:
         room = let_in(pillar(own, p, 0.3), collection)
         bpy.data.objects.remove(room, do_unlink=True)
