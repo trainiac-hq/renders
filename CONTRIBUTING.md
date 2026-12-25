@@ -216,6 +216,9 @@ Beside each is its nudge: how much it moves when the same render is shifted
 isn't a gain if the extra edges rise by more than theirs.
 
 Start with small close-up crops: faults barely show on a whole train.
+For edges, prefer sharp photos in bright, even daylight, without deep shadows,
+glare or blur, and check the photo's own edges by eye before relying on them.
+If a photo changes, score the old and new model again on the new one.
 
 `out/score/<train>/` (`quick/` under it with `--quick`) has, per image,
 `-compare.png` (photo and render), `-heat.png` (where they differ),
