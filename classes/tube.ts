@@ -57,7 +57,7 @@ type FaceSpec = {
   pillar?: { outline: Shape; front: [number, number][] };
   valance?: Face['valance'];
   wipers?: { pivot: number[]; tip: number[]; blade?: number[][]; mirror?: boolean }[];
-  number?: { text: string; m: number; y: number; height: number; color?: string; weight?: 'regular' | 'light' };
+  number?: { text: string; m: number; y: number; height: number; color?: string; weight?: 'regular' | 'light' | 'bold' };
   lampStyle?: Face['lampStyle'];
   lampRim?: Face['lampRim'];
   lampBack?: string;

@@ -19,7 +19,7 @@ import os
 import bmesh
 import bpy
 import numpy as np
-from mathutils import Vector
+from mathutils import Matrix, Vector
 from mathutils.bvhtree import BVHTree
 from mathutils.geometry import delaunay_2d_cdt
 from mathutils.interpolate import poly_3d_calc
@@ -1986,7 +1986,12 @@ def number(spec, p):
     curve.align_x = "CENTER"
     curve.align_y = "CENTER"
     curve.extrude = 0.0008
-    if spec.get("weight") == "light":
+    if spec.get("weight") == "bold":
+        # The heavy plain sans most British fronts carry (700142, 333008, 222006): Arial Bold where the system has it.
+        path = "/System/Library/Fonts/Supplemental/Arial Bold.ttf"
+        if os.path.exists(path):
+            curve.font = bpy.data.fonts.load(path, check_existing=True)
+    elif spec.get("weight") == "light":
         # A plain sans lighter than the default face: Arial where the system has it, as drawn.
         # Thinned as well it came out a hairline, where 450082's figures have strokes an eighth of their height.
         path = "/System/Library/Fonts/Supplemental/Arial.ttf"
@@ -2002,13 +2007,18 @@ def number(spec, p):
         obj.location = place((z, y), -0.002)
         dz, dy = 0.0, (place((z, y + 0.01), 0).x - place((z, y - 0.01), 0).x) / 0.02
     else:
-        obj.location = on_front_normal((z, y), -0.004)
+        # On the skin as it's built, which stands ahead of the drawn nose where a bumper does (the 333's),
+        # turned as the drawn nose is: slopes taken off the built skin's facets are rough.
         dz, dy = surface_slope(y, z)
+        obj.location = Vector((face_x(z, y), z, y)) - Vector((1.0, -dz, -dy)).normalized() * 0.004
     # Text lies in its local XY plane facing +Z: turn it to face forward
-    # (-X), reading across the train from the viewer's left.
+    # (-X), reading across the train from the viewer's left. Its figures stand
+    # up the face as the surface goes, with nothing across in them, as they're
+    # stuck on: square to the surface they'd lean wherever the face turns aside.
     outward = -Vector((1.0, -dz, -dy)).normalized()
+    up = Vector((dy, 0.0, 1.0)).normalized()
     obj.rotation_mode = "QUATERNION"
-    obj.rotation_quaternion = outward.to_track_quat("Z", "Y")
+    obj.rotation_quaternion = Matrix((up.cross(outward), up, outward)).transposed().to_quaternion()
     return link(obj)
 
 
