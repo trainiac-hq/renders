@@ -129,6 +129,60 @@ def lights(gear):
     world(by)
 
 
+class view_light:
+    """A view's own daylight and ground, for one that's matched to a photo: its spec's `light` ({sky: "overcast" |
+    "sun", sunAt, sunUp, sun, skyLight, skyTurn, exposure}, what isn't said as for any sun or overcast render) and
+    `ground` (the hex the floor sends back and the glass and paint mirror). A view with neither is lit as the run is."""
+
+    KEYS = {"sunAt": "SUN_AT", "sunUp": "SUN_UP", "sun": "SUN", "skyLight": "SKY_LIGHT", "skyTurn": "SKY_TURN"}
+
+    def __init__(self, view):
+        spec = VIEW.get(view, {})
+        self.light, self.ground = spec.get("light"), spec.get("ground")
+
+    def __enter__(self):
+        scene = bpy.context.scene
+        self.undo = []
+        if self.light:
+            names = globals()
+            keep = {k: names[k] for k in ("LIGHT", *self.KEYS.values())}
+            names["LIGHT"] = "sun" if self.light.get("sky") == "sun" else "sky"
+            names.update({self.KEYS[k]: v for k, v in self.light.items() if k in self.KEYS})
+            hidden = [o for o in scene.objects if o.type == "LIGHT" and not o.hide_render]
+            for o in hidden:
+                o.hide_render = True
+            world_was, exposure_was = scene.world, scene.view_settings.exposure
+            before = set(bpy.data.objects)
+            lights([])
+            new = set(bpy.data.objects) - before
+            scene.view_settings.exposure = self.light.get("exposure", 0.0)
+
+            def back():
+                for o in new:
+                    bpy.data.objects.remove(o, do_unlink=True)
+                for o in hidden:
+                    o.hide_render = False
+                scene.world, scene.view_settings.exposure = world_was, exposure_was
+                names.update(keep)
+
+            self.undo.append(back)
+        floor = [o for o in scene.objects if o.is_shadow_catcher]
+        if self.ground and floor:
+            colour = next(n for n in floor[0].data.materials[0].node_tree.nodes if n.type == "BSDF_DIFFUSE").inputs["Color"]
+            was, seen = tuple(colour.default_value), floor[0].visible_glossy
+            colour.default_value = srgb(self.ground)
+            floor[0].visible_glossy = True
+
+            def back_ground():
+                colour.default_value, floor[0].visible_glossy = was, seen
+
+            self.undo.append(back_ground)
+
+    def __exit__(self, *exc):
+        for back in reversed(self.undo):
+            back()
+
+
 def light_up(objects):
     """Lets objects made after the lights (logos) be lit by them too."""
     for obj in objects:
