@@ -480,6 +480,34 @@ beside the others (`BOGIES` in `pipeline/blender/gear.py`, `typed_coupler`
 in `pipeline/blender/body.py`). `landmarks.py` reads the axle-end covers'
 offset from the type, so camera matches stay right.
 
+`dellner`, `scharfenberg` and `light-rail` are one cone-and-cup head
+(`pipeline/blender/couplerhead.py`) at the sizes in `model/couplers.ts`,
+sized by contour. A class that has measured its own says so in
+`model.gear.head`: any of the plate, cone, cup and spacing sizes, and the
+electrical `box` if it carries one on top. A spec that sets `gear.head` must
+also set `gear.coupler` to one of those three. The side `fitting`, the lower
+`tab`, the arm's `lever: 'bare'` end and the `plate` grey are a class's to
+ask for, where its own photograph shows them.
+
+To do: check connectors against each class's own photographs.
+
+- Shared head (fittings, tab, plate tone, box): 171 185 195 196 197 220 221
+  222 231 331 333 334 345 350 360 375 376 377 378 379 380 385 387 444 450
+  458 700 701 707 710 717 720 730 745 755 756 777 KISS LINT41 MQ B07; 175,
+  180 and 397 are typed for it but draw none yet.
+- B07's plate grey, the rust at its edges and its air port's brass.
+- 717's plate is brown where its photograph's is grey with rust.
+- 195: the box belongs on top, as photographed, but the nose's lower edge is
+  in its way.
+- 331: the box belongs on top, as photographed, but the nose's lower edge is
+  in its way.
+- 385: the box belongs on top, as photographed, but the nose's lower edge is
+  in its way.
+- 220, 221, 222: the box belongs on top, as photographed; not yet checked
+  against the nose, since they don't build in Blender (`pocket_gear` in
+  `pipeline/blender/ends.py` finds no recess).
+- Then the plain block: 139 230 398 399 484 `generic`.
+
 A bogie whose side has been measured is a file of its own,
 `model/bogies/<name>.json`: the outline of its frame, its axleboxes,
 springs, dampers and whatever else shows, in metres from its middle
