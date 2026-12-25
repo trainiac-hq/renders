@@ -512,38 +512,6 @@
     },
     {
      "kind": "label",
-     "x": 6.75,
-     "y": 1.65,
-     "w": 0.22,
-     "h": 0.11,
-     "color": "#57A987"
-    },
-    {
-     "kind": "label",
-     "x": 10.75,
-     "y": 1.65,
-     "w": 0.22,
-     "h": 0.11,
-     "color": "#57A987"
-    },
-    {
-     "kind": "label",
-     "x": 6.75,
-     "y": 1.5,
-     "w": 0.16,
-     "h": 0.15,
-     "color": "#2A3363"
-    },
-    {
-     "kind": "label",
-     "x": 10.75,
-     "y": 1.5,
-     "w": 0.16,
-     "h": 0.15,
-     "color": "#2A3363"
-    },
-    {
-     "kind": "label",
      "x": 2.68,
      "y": 2.95,
      "w": 0.07,
@@ -1709,6 +1677,38 @@
      ],
      "height": 0.25,
      "car": "next"
+    },
+    {
+     "logo": "XR-exit",
+     "at": [
+      6.75,
+      1.63
+     ],
+     "height": 0.08
+    },
+    {
+     "logo": "XR-exit",
+     "at": [
+      10.75,
+      1.63
+     ],
+     "height": 0.08
+    },
+    {
+     "logo": "XR-handle",
+     "at": [
+      6.75,
+      1.5
+     ],
+     "height": 0.15
+    },
+    {
+     "logo": "XR-handle",
+     "at": [
+      10.75,
+      1.5
+     ],
+     "height": 0.15
     }
    ],
    "hazardY": [
@@ -1774,7 +1774,8 @@
   "face.pockets": "The wiper's tray under the screen, a black box let into the face: m -0.26 to 0.26, y 1.73 to 1.98; in it the motor's black housing, m ±0.218, y 1.81 to 1.94, that the pivot comes out of (345041 square on, 223 px a metre at the lamps, 216 up between the glass's foot and top). Sure to 2 cm",
   "model.livery.branding.XR-dest (2026-12-25)": "345042 (refs, Elizabeth-Line-Class-345-EMU, p042): an orange dot-matrix display reading 'Paddington' behind the top of the windscreen, in the middle, its text about 0.07 m tall and its middle about 0.12 m under the glass's top (3.28 m). Laid in the cab 6 cm behind the glass. Redrawn from p042 matched to the render's camera: the text is about 0.38 m wide and 0.10 m tall from the P's top to the g's tail, bold and narrow (set in Arial Narrow Bold on a 22-dot grid), and stands just under the glass's top edge (centre 3.31 m); the panel stands upright 6 cm behind the glass.",
   "model.livery.hazardPitch (2026-12-25)": "345042 (refs, p042), zoomed: on each leaf's meeting edge a yellow strip with black teeth whose bases run along the seam and whose tips reach its outer edge, about 0.052 m apart (29 px, the door's 2 m being about 1120 px), the right leaf's half a tooth on from the left's; it was drawn as two plain stripes, black and yellow.",
-  "model.livery.branding.XR-door-warning (2026-12-25)": "345042 (refs, p042), zoomed: the pale plates on each leaf beside the seam are yellow warning labels, a black triangle with '!' over lines of black text; drawn as that artwork on the leaf (they were plain plates of #E8DFA0), where the plates were."
+  "model.livery.branding.XR-door-warning (2026-12-25)": "345042 (refs, p042), zoomed: the pale plates on each leaf beside the seam are yellow warning labels, a black triangle with '!' over lines of black text; drawn as that artwork on the leaf (they were plain plates of #E8DFA0), where the plates were.",
+  "model.livery.branding.XR-exit, XR-handle (2026-12-25)": "345042 (refs, p042), zoomed: the green plate on the blue between the doors is an emergency exit sign (green, white border, white lines, running figure and arrow), and the dark plate under it is an access panel painted blue with a dark edge and a dark window in it showing a light handle; drawn as that artwork where the plain plates were. The sign is as wide as the panel under it and about half as tall (0.08 m), just above it."
  },
  "views": {
   "match-p042": {
