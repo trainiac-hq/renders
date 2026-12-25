@@ -1,0 +1,178 @@
+{
+ "photo": "p111",
+ "size": [
+  3840,
+  2560
+ ],
+ "fit": [
+  "door0-front-top",
+  "door0-front-bottom",
+  "door0-rear-top",
+  "door1-front-top",
+  "door1-front-bottom",
+  "w1-top-front",
+  "w1-top-rear"
+ ],
+ "holdout": [
+  "door0-rear-bottom",
+  "w1-bottom-rear",
+  "lamp0-head",
+  "lamp1-head"
+ ],
+ "rmsFit": 8.8,
+ "outliers": [],
+ "focalPx": 7466.7,
+ "principal": [
+  1920.0,
+  1280.0
+ ],
+ "k1": 0.0,
+ "fitErrors": {
+  "door0-front-top": {
+   "px": 3.88,
+   "cm": 1.34,
+   "projected": [
+    1805.6,
+    1271.0
+   ]
+  },
+  "door0-front-bottom": {
+   "px": 7.48,
+   "cm": 2.57,
+   "projected": [
+    1795.6,
+    1808.1
+   ]
+  },
+  "door0-rear-top": {
+   "px": 5.11,
+   "cm": 1.84,
+   "projected": [
+    1743.0,
+    1280.0
+   ]
+  },
+  "door1-front-top": {
+   "px": 11.09,
+   "cm": 6.0,
+   "projected": [
+    1232.6,
+    1353.7
+   ]
+  },
+  "door1-front-bottom": {
+   "px": 8.27,
+   "cm": 4.47,
+   "projected": [
+    1225.4,
+    1695.8
+   ]
+  },
+  "w1-top-front": {
+   "px": 0.94,
+   "cm": 0.35,
+   "projected": [
+    1680.9,
+    1417.9
+   ]
+  },
+  "w1-top-rear": {
+   "px": 15.88,
+   "cm": 6.13,
+   "projected": [
+    1615.9,
+    1421.5
+   ]
+  }
+ },
+ "heldOut": {
+  "door0-rear-bottom": {
+   "px": 9.73,
+   "cm": 3.48,
+   "projected": [
+    1733.2,
+    1795.8
+   ]
+  },
+  "w1-bottom-rear": {
+   "px": 5.57,
+   "cm": 2.15,
+   "projected": [
+    1607.8,
+    1571.3
+   ]
+  },
+  "lamp0-head": {
+   "px": 123.15,
+   "cm": 31.21,
+   "projected": [
+    3287.7,
+    1652.0
+   ]
+  },
+  "lamp1-head": {
+   "px": 20.77,
+   "cm": 5.14,
+   "projected": [
+    2544.9,
+    1729.1
+   ]
+  }
+ },
+ "conditioning": {
+  "flatness": 0.0049,
+  "offPlane": 3,
+  "faceSigmaCm": {
+   "lamp0-head": 8.89,
+   "lamp0-tail": 8.97,
+   "lamp1-head": 4.94,
+   "lamp1-tail": 4.39,
+   "nose-tip": 7.76
+  },
+  "faceScored": false
+ },
+ "notScored": [
+  "lamp0-head",
+  "lamp1-head"
+ ],
+ "worstHeldOutCm": 3.48,
+ "ok": true,
+ "camera": {
+  "matrix": [
+   [
+    -0.2212255383371741,
+    -0.028604170924324192,
+    -0.9748030891380879,
+    -17.10374119078071
+   ],
+   [
+    -0.9710890536213127,
+    -0.08547372674379423,
+    0.22289076242273945,
+    6.515406185969101
+   ],
+   [
+    -0.08969565833578862,
+    0.9959297382055918,
+    -0.008868226059943718,
+    2.6631760513849367
+   ],
+   [
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ]
+  ],
+  "lens": 70.0,
+  "shift": [
+   0.0,
+   0.0
+  ],
+  "size": [
+   1600,
+   1067
+  ],
+  "k1": 0.0
+ }
+}
