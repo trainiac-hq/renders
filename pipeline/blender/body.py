@@ -1403,8 +1403,8 @@ def front_details(face, p, collection):
         raised(k, r, face, p)
     # Recesses cut back into the face (the coupler's, between the skirts).
     for k, r in enumerate(face.get("recesses") or []):
-        # Dark grey inside, as the castings and the recess's own primer are, not the paint's black.
-        cutter(f"recess{k}", r["outline"], on_face, r["depth"], p.recess, p.recess, collection)
+        # A plain dark grey inside, untinted, as the castings and the recess's own primer are, not the paint's black.
+        cutter(f"recess{k}", r["outline"], on_face, r["depth"], p.corridor, p.corridor, collection)
         if r["depth"] > 0.25:
             # A recess deep enough to stand in has a rounded lip round its mouth, and a ledge along its floor.
             rim(f"recess lip{k}", r["outline"], 0.03, 0.012, p.black)
@@ -1732,7 +1732,11 @@ def lamp(face, k, p):
     style, housing = face.get("lampStyle") or "recessed", lamp_housing(face, k)
     for i, (kind, rim, r, back) in enumerate(lamp_plan(face, k)[1]):
         n, c, x = f"{k}{i}", rim.yz, rim.x
-        if kind == "head":
+        if style == "glazed" and face.get("glazedLens") == "frosted":
+            # Behind a frosted lens of its own, each alike when they're off: nothing inside shows through (345042).
+            disc(f"lamp lens{n}", c, r, x, x + LENS, p.diffuser)
+            body, material, x = "lamp body", p.black, x + LENS
+        elif kind == "head":
             head_lamp(n, c, r * 0.86 if style == "glazed" else r, x, p)
             body, material, x = "lamp body", p.black if style == "glazed" else lamp_materials(face, p)[0], x + r * DISH_DEPTH + DISH_THICK
         elif style == "glazed":
