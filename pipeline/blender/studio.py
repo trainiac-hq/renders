@@ -38,10 +38,12 @@ SKY_LEVEL = float(os.environ.get("TRAIN_SKY_LEVEL", "0.30"))
 # "studio": soft lamps light the train and the sky is only mirrored; "sky": one overcast sky (sky/overcast.hdr, made
 # by sky/make.py) lights everything and is what everything mirrors. It's scaled so that a white side gives back its
 # paint's albedo; SKY_LIGHT is how much more or less light than that there is.
-LIGHT = os.environ.get("TRAIN_LIGHT", "sky")
+LIGHT = os.environ.get("TRAIN_LIGHT", "sun")
 SKY_LIGHT = float(os.environ.get("TRAIN_SKY_LIGHT", "1.0"))
-# "sun": a clear day, as the train cards' midday.py had it for the 345's photo: a blue sky and the sun, from SUN_AT
-# degrees round from the train's +X towards +Y and SUN_UP over the horizon, SUN times as bright as the sky's scale.
+# "sun", the default: a clear day, as the train cards' midday.py had it for the 345's photo: a blue sky and the sun, from
+# SUN_AT degrees round from the train's +X towards +Y and SUN_UP over the horizon, SUN times as bright as the sky's
+# scale. Under one overcast sky gloss black mirrors that sky and goes grey, and a windscreen goes pale; in the sun
+# they're black and dark, and the cab shows through, as in photos.
 SUN_AT = float(os.environ.get("TRAIN_SUN_AT", "200"))
 SUN_UP = float(os.environ.get("TRAIN_SUN_UP", "50"))
 SUN = float(os.environ.get("TRAIN_SUN", "4.4"))
@@ -1075,3 +1077,31 @@ def id_check(out):
     for k, v in keep.items():
         setattr(scene.cycles, k, v)
     scene.render.filter_size, scene.view_settings.view_transform = keep_filter, keep_transform
+
+
+# --- The model on its own ----------------------------------------------------------------------
+
+
+def save_model(path):
+    """Saves the train as it would be rendered, for a scene of its own elsewhere: every modifier applied, what only
+    cut or measured it and the floor gone, its pictures packed in. Beside it, <path>.json has its extent and its
+    width."""
+    scene = bpy.context.scene
+    depsgraph = bpy.context.evaluated_depsgraph_get()
+    gone = [o for o in scene.objects if o.hide_render or o.is_shadow_catcher]
+    # Every mesh is evaluated before any changes, while what cuts it is still there.
+    made = {o: bpy.data.meshes.new_from_object(o.evaluated_get(depsgraph), preserve_all_data_layers=True, depsgraph=depsgraph)
+            for o in scene.objects if o.type == "MESH" and o.modifiers and o not in gone}
+    for obj, mesh in made.items():
+        obj.modifiers.clear()
+        obj.data = mesh
+    placed = {o: o.matrix_world.copy() for o in scene.objects if o not in gone}
+    for obj in gone:
+        bpy.data.objects.remove(obj, do_unlink=True)
+    for obj, matrix in placed.items():
+        obj.matrix_world = matrix
+    for light in [o for o in scene.objects if o.type == "LIGHT"]:
+        bpy.data.objects.remove(light, do_unlink=True)
+    bpy.ops.file.pack_all()
+    bpy.ops.wm.save_as_mainfile(filepath=path)
+    json.dump({"extent": SCENE["extent"], "width": SCENE["width"]}, open(f"{path}.json", "w"))

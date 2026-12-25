@@ -1,0 +1,35 @@
+{
+ "class": "IC2",
+ "subject": "IC2, Lokaltog",
+ "refs": {
+  "nyk1145": {
+   "file": "refs/Nykobing-Falster-station-2025-2.jpg",
+   "author": "Smiley.toerist",
+   "licence": "CC BY-SA 4.0",
+   "date": "2025-09-12",
+   "kind": "photo",
+   "unit": "1145",
+   "view": "front three-quarter, near side, close"
+  },
+  "fs1103": {
+   "file": "refs/LJ-FS-1103-at-Nykobing-Falster.jpg",
+   "author": "Yux07",
+   "licence": "CC BY-SA 4.0",
+   "date": "2025-05-07",
+   "kind": "photo",
+   "unit": "FS 1103",
+   "view": "front three-quarter, far side"
+  },
+  "nakskov": {
+   "file": "refs/Nakskov-2024-1.jpg",
+   "author": "Smiley.toerist",
+   "licence": "CC BY-SA 4.0",
+   "date": "2024-07-17",
+   "kind": "photo",
+   "unit": "FS 1142",
+   "view": "side, from behind"
+  }
+ },
+ "crops": {},
+ "samples": {}
+}
