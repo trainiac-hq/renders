@@ -22,50 +22,6 @@
    "view": "three-quarter, the far side receding left",
    "light": "sun, high, from the left"
   },
-  "close-a": {
-   "file": "refs/close-a.jpg",
-   "commons": "https://commons.wikimedia.org/wiki/File:Croydon_tram_2563_at_Wellesley_Road_stop.jpg",
-   "author": "srfurley",
-   "licence": "Public domain",
-   "date": "2021-04-14",
-   "kind": "photo",
-   "unit": "2563",
-   "view": "crop of w",
-   "light": "overcast"
-  },
-  "close-b": {
-   "file": "refs/close-b.jpg",
-   "commons": "https://commons.wikimedia.org/wiki/File:Croydon_tram_2563_at_Wellesley_Road_stop.jpg",
-   "author": "srfurley",
-   "licence": "Public domain",
-   "date": "2021-04-14",
-   "kind": "photo",
-   "unit": "2563",
-   "view": "crop of w",
-   "light": "overcast"
-  },
-  "close-c": {
-   "file": "refs/close-c.jpg",
-   "commons": "https://commons.wikimedia.org/wiki/File:Tramlink_(26078062093).jpg",
-   "author": "Peter Trimming",
-   "licence": "CC BY 2.0",
-   "date": "2016-04-27",
-   "kind": "photo",
-   "unit": "2563",
-   "view": "crop of m",
-   "light": "sun, high, from the left"
-  },
-  "close-d": {
-   "file": "refs/close-d.jpg",
-   "commons": "https://commons.wikimedia.org/wiki/File:Tramlink_(26078062093).jpg",
-   "author": "Peter Trimming",
-   "licence": "CC BY 2.0",
-   "date": "2016-04-27",
-   "kind": "photo",
-   "unit": "2563",
-   "view": "crop of m",
-   "light": "sun, high, from the left"
-  },
   "b": {
    "file": "refs/2555-at-Beckenham-Junction.jpg",
    "commons": "https://commons.wikimedia.org/wiki/File:2555_at_Beckenham_Junction.jpg",
@@ -75,39 +31,6 @@
    "kind": "photo",
    "unit": "2555",
    "view": "three-quarter, the far side receding left",
-   "light": "sun, low"
-  },
-  "close-e": {
-   "file": "refs/close-e.jpg",
-   "commons": "https://commons.wikimedia.org/wiki/File:2555_at_Beckenham_Junction.jpg",
-   "author": "train_photos",
-   "licence": "CC BY-SA 2.0",
-   "date": "",
-   "kind": "photo",
-   "unit": "2555",
-   "view": "crop of b",
-   "light": "sun, low"
-  },
-  "close-f": {
-   "file": "refs/close-f.jpg",
-   "commons": "https://commons.wikimedia.org/wiki/File:2555_at_Beckenham_Junction.jpg",
-   "author": "train_photos",
-   "licence": "CC BY-SA 2.0",
-   "date": "",
-   "kind": "photo",
-   "unit": "2555",
-   "view": "crop of b",
-   "light": "sun, low"
-  },
-  "close-g": {
-   "file": "refs/close-g.jpg",
-   "commons": "https://commons.wikimedia.org/wiki/File:2555_at_Beckenham_Junction.jpg",
-   "author": "train_photos",
-   "licence": "CC BY-SA 2.0",
-   "date": "",
-   "kind": "photo",
-   "unit": "2555",
-   "view": "crop of b",
    "light": "sun, low"
   }
  }
