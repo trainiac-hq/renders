@@ -1,0 +1,86 @@
+{
+ "class": "MF",
+ "subject": "DSB IC3, class MF, in the grey and navy it has carried since 2002 to 2007",
+ "refs": {
+  "holstebro": {
+   "file": "refs/DSB-IC3-75-at-Holstebro-Station-01.jpg",
+   "commons": "https://commons.wikimedia.org/wiki/File:DSB_IC3_75_at_Holstebro_Station_01.jpg",
+   "author": "Leif Jørgensen",
+   "licence": "CC BY-SA 4.0",
+   "date": "2026-07-31",
+   "kind": "photo",
+   "unit": "MF 5075",
+   "view": "three-quarter of the cab end, sun"
+  },
+  "herning": {
+   "file": "refs/DSB-IC3-18-at-Herning-Station-01.jpg",
+   "commons": "https://commons.wikimedia.org/wiki/File:DSB_IC3_18_at_Herning_Station_01.jpg",
+   "author": "Leif Jørgensen",
+   "licence": "CC BY-SA 4.0",
+   "date": "2026-06-12",
+   "kind": "photo",
+   "unit": "MF 5018",
+   "view": "near head-on, overcast"
+  },
+  "roskilde": {
+   "file": "refs/DSB-IC3-89-at-Roskilde-Station.jpg",
+   "commons": "https://commons.wikimedia.org/wiki/File:DSB_IC3_89_at_Roskilde_Station.jpg",
+   "author": "Leif Jørgensen",
+   "licence": "CC BY-SA 4.0",
+   "date": "2025-11-08",
+   "kind": "photo",
+   "unit": "MF 5089",
+   "view": "near head-on, overcast"
+  },
+  "ferry05": {
+   "file": "refs/Eisenbahnf-hre-Schleswig-Holstein-05.jpg",
+   "commons": "https://commons.wikimedia.org/wiki/File:Eisenbahnf%C3%A4hre_Schleswig-Holstein_05.jpg",
+   "author": "EveryPicture",
+   "licence": "CC BY-SA 4.0",
+   "date": "2011",
+   "kind": "photo",
+   "unit": "MF",
+   "view": "square-on side of the cab end, on a ferry"
+  },
+  "ferry07": {
+   "file": "refs/Eisenbahnf-hre-Schleswig-Holstein-07.jpg",
+   "commons": "https://commons.wikimedia.org/wiki/File:Eisenbahnf%C3%A4hre_Schleswig-Holstein_07.jpg",
+   "author": "EveryPicture",
+   "licence": "CC BY-SA 4.0",
+   "date": "2011",
+   "kind": "photo",
+   "unit": "MF",
+   "view": "the surround three-quarter, on a ferry"
+  },
+  "k57": {
+   "file": "refs/DSB-IC3-57-at-K-benhavn-H-01.jpg",
+   "commons": "https://commons.wikimedia.org/wiki/File:DSB_IC3_57_at_K%C3%B8benhavn_H_01.jpg",
+   "author": "Leif Jørgensen",
+   "licence": "CC BY-SA 4.0",
+   "date": "2025-06-27",
+   "kind": "photo",
+   "unit": "MF 5057",
+   "view": "driving car, three-quarter side"
+  },
+  "k93": {
+   "file": "refs/DSB-IC3-93-at-K-benhavn-H.jpg",
+   "commons": "https://commons.wikimedia.org/wiki/File:DSB_IC3_93_at_K%C3%B8benhavn_H.jpg",
+   "author": "Leif Jørgensen",
+   "licence": "CC BY-SA 4.0",
+   "date": "2025-06-27",
+   "kind": "photo",
+   "unit": "MF 5293",
+   "view": "side of the other driving car and the middle car"
+  },
+  "odense": {
+   "file": "refs/Odense-station-2026-11.jpg",
+   "commons": "https://commons.wikimedia.org/wiki/File:Odense_station_2026_11.jpg",
+   "author": "Smiley.toerist",
+   "licence": "CC BY-SA 4.0",
+   "date": "2026-05-27",
+   "kind": "photo",
+   "unit": "MF 5242",
+   "view": "three-quarter, hard sun"
+  }
+ }
+}

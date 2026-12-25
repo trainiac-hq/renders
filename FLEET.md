@@ -409,3 +409,18 @@ which cites the MTA. "Shared" means that the line has other classes too.
 | SMART | SMART | DMU | all of it |
 | VTA light rail | VTA | 900 | all of it |
 | Capitol Corridor | CCJPA | CALCAR | all of it, at the end that isn't the locomotive |
+
+## Denmark: DSB's IC3 and IR4, December 2026
+
+| Class | What runs | Livery drawn | Sources |
+|---|---|---|---|
+| MF (IC3) | 96 sets of 3 cars, InterCity, InterCityLyn and some regional lines | grey with navy window band; one set (MF 51) is red | [da.wikipedia](https://da.wikipedia.org/wiki/IC3), [danskejernbaner.dk](https://danskejernbaner.dk/vis.materiel_type.php?MATERIEL_TYPE_ID=102), Commons photos of 2026 |
+| ER (IR4) | 43 sets of 4 cars, on the electrified lines | DSB's red, refoiled from 2021; some sets were still grey in 2026 (ER 19 and 06) | [da.wikipedia](https://da.wikipedia.org/wiki/IR4), [jernbanen.dk forum](https://www.jernbanen.dk/forum/index.php?mode=thread&id=161159), Commons photos of 2026 |
+
+The Øresundståg's X31K (Skånetrafiken, operator SKANETRAFIKEN) is a first draft: the IC3's cab
+scaled to its 2.97 m width, its driving car flattened from one photograph. The middle
+car's doors and windows are placed by eye (classes/X31K/spec.json, `trace`).
+
+DSB's Vectron (class EB) with a double-deck coach is a first draft, placed by eye from
+photographs. The two share one 2.9 m section, the locomotive's lower roof being its car's
+`crown` (classes/EB/spec.json, `trace`).

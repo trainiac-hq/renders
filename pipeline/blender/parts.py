@@ -527,6 +527,11 @@ def fittings(p):
         if max(n, strips, slices) > 1:
             done = k + max(n, strips, slices)
         want = part.get("sides", "both")
+        if "text" in part:
+            # Flat, so it isn't given back with the rest: nothing's cut to it, it isn't cut to anything, and it has no bracket or light.
+            for s in {"both": (-1, 1), "near": (-1,), "far": (1,)}[want]:
+                words(f"part{k}", part, s, material(p, part["color"]))
+            continue
         # The near side, the one the hero view sees, is negative across.
         for s in {"both": (-1, 1), "near": (-1,), "far": (1,), "across": (0,)}[want]:
             # Steps of something round are drawn as that.
@@ -539,6 +544,27 @@ def fittings(p):
                 obj["one side"] = True
             made.append(obj)
     return made
+
+
+def words(name, part, side, mat):
+    """Lettering standing upright on one side, reading left to right to whoever looks at that side."""
+    curve = bpy.data.curves.new(name, "FONT")
+    # A font's size is its line's, about this much more than its capitals are high.
+    curve.body, curve.size = part["text"], part["height"] * 1.35
+    curve.align_x, curve.align_y = "CENTER", "CENTER"
+    flat = bpy.data.objects.new(name, curve)
+    mesh = bpy.data.meshes.new_from_object(flat)
+    bpy.data.objects.remove(flat, do_unlink=True)
+    # Text lies flat facing up: stood on its edge it faces the near side, and turned about, the far one.
+    mesh.transform(Matrix.Rotation(math.pi / 2, 4, "X"))
+    if side > 0:
+        mesh.transform(Matrix.Rotation(math.pi, 4, "Z"))
+    x, y, z = part["at"]
+    mesh.transform(Matrix.Translation((x, side * z, y)))
+    mesh.materials.clear()
+    mesh.materials.append(mat)
+    obj = bpy.data.objects.new(name, mesh)
+    link(obj)
 
 
 def fitting(p, name, part, s):
