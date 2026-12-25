@@ -2394,7 +2394,7 @@ COUPLER_TYPES = {
     "bsi": (0.32, True),
     "tightlock": (0.28, False),
     "wedgelock": (0.56, False),
-    "tomlinson": (0.33, True),
+    "tomlinson": (0.29, True),
 }
 
 
