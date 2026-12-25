@@ -1579,8 +1579,8 @@
      "y": 1.385
     },
     {
-     "m": 0.1,
-     "y": 1.95
+     "m": 0.31,
+     "y": 1.94
     }
    ]
   },
@@ -1775,7 +1775,7 @@
   "face.pockets.sockets": "345042, 345041: a round socket either side of the coupler's recess in the bumper, about 0.08 across, its middle 0.84 out and 0.84 up",
   "face.lampUnits": "345041 square on: two big round lamps stacked in each pod at m 0.65, the tail (its red LEDs smaller, in a round housing nearly as big as the head lamp's) at y 1.74, r 0.095; the head lamp at y 1.53, r 0.108",
   "face.lineBoxes.panel": "345041: the black middle panel the wiper tray and grille are in, its seams at m ±0.47 down from the screen's foot (1.97) to the bumper's top (1.32)",
-  "face.screws": "345041: a screw head either side of the grille at m ±0.38, y 1.385, and two at the wiper tray's top corners"
+  "face.screws": "345041: a screw head either side of the grille at m ±0.38, y 1.385, and one either side of the wiper tray, just out from its top corners"
  },
  "views": {
   "match-p042": {
