@@ -659,6 +659,8 @@ def build(p):
     for car, x, view in fronts:
         NOSE_AT[:] = x, car
         front_details(view, p, cuts[car])
+        if materials.GLASS == "clear":
+            cab_hollow(view, p, cuts[car])
 
     for k, c in enumerate(FEATURES.get("cutaways", [])):
         cutaway(k, c, p, cuts[c["car"]])
@@ -1425,14 +1427,15 @@ def front_details(face, p, collection):
         raised(k, r, face, p)
     for k, t in enumerate(face.get("trims") or []):
         # A strip of bright metal laid on the skin, following it.
-        cover(f"trim{k}", spaced(t["outline"], 0.03), on_face, -t["proud"], -CLEAR, p.steel_bright)
+        # Let in, so it stands its own height proud wherever the skin there isn't quite the face's surface.
+        let_in(cover(f"trim{k}", spaced(t["outline"], 0.03), on_face, -t["proud"], 0.006, p.steel_bright), collection)
     # Recesses cut back into the face (the coupler's, between the skirts).
     for k, r in enumerate(face.get("recesses") or []):
         # A plain dark grey inside, untinted, as the castings and the recess's own primer are, not the paint's black.
         cutter(f"recess{k}", r["outline"], on_face, r["depth"], p.cave, p.cave, collection)
         if r["depth"] > 0.25:
             # A recess deep enough to stand in has a rounded lip round its mouth.
-            rim(f"recess lip{k}", r["outline"], 0.03, 0.012, p.black)
+            rim(f"recess lip{k}", r["outline"], 0.016, 0.006, p.black)
     # Lamp clusters: a housing cut straight back into the body, for what `lamp` puts in it.
     for k in range(len(face["lamps"])):
         lamp_cut(face, k, p, collection)
@@ -1478,61 +1481,142 @@ def front_details(face, p, collection):
         gangway_door(face["gangway"], face.get("gangwayMount", "surround") == "surround", p, collection)
 
 
-def cab_inside(face):
-    """What's seen through a clear windscreen, as the train cards' 345 had it: a floor, a dark desk under the glass with
-    papers on it and a hood over its screens, the driver's seat on the left, and the cab's pale back wall, which fills
-    the car from side to side and floor to roof, so nothing further back shows through. Each stands on the floor or
-    meets the car's skin, as a real one is fixed. Only light that comes in by the glass lights them."""
+def cab_plan(face):
+    """Where a cab behind a clear windscreen is: how high its desk's top is, where the desk begins under the glass and
+    where it ends, how high the floor is and where the back wall is."""
+    pts = [on_face(q, PANE_DEPTH) for line in face["screens"] for q in line]
+    top = min(v.z for v in pts) - 0.03
+    front = max(face_x(y, z) for y in np.linspace(-(HALF - 0.2), HALF - 0.2, 13) for z in (top - 0.35, top)) + 0.06
+    back = max(max(v.x for v in pts) + 1.2, front + 2.0)
+    return top, front, front + 0.8, max(H["bottom"] + 0.12, top - 1.05), back
+
+
+# How thick the cab's walls and glass are, along a line out from its middle.
+CAB_WALL = 0.07
+
+
+def inside_outline(q, line):
+    """Whether a point is within a closed outline."""
+    a, b = np.array(line, float).T
+    c, d = np.roll(a, 1), np.roll(b, 1)
+    crosses = (b > q[1]) != (d > q[1])
+    return bool(np.count_nonzero(crosses & (q[0] < (c - a) * (q[1] - b) / np.where(d == b, 1e-9, d - b) + a)) % 2)
+
+
+def cab_hollow(face, p, collection):
+    """The cab is a room in the car, cut out of it: the car's own section all the way back from the glass to the back
+    wall, CAB_WALL in from its skin, over the desk's top under the glass and over the floor behind the desk. What's cut
+    takes the cab's colours, and behind glass it's the glass's back."""
     if not face.get("screens"):
         return
-    pts = [on_face(q, PANE_DEPTH) for line in face["screens"] for q in line]
-    low, high = min(v.z for v in pts), max(v.z for v in pts)
-    top = low - 0.03
+    top, front, desk_end, floor, back = cab_plan(face)
     car = NOSE_AT[1]
-    shell = skin(car, cut=True)
+    shell = skin(car)
+
+    def highest(x):
+        hit = shell.ray_cast(Vector((x, 0.0, H["roof"] + 1.0)), Vector((0.0, 0.0, -1.0)))[0]
+        return hit.z if hit is not None else 0.0
 
     def wall(x, z):
-        """How far out the inside of the skin is, at x along and z up: the nearer side of the two."""
         out = []
         for side in (1, -1):
             hit = shell.ray_cast(Vector((x, 0.0, z)), Vector((0.0, side, 0.0)))[0]
             out.append(abs(hit.y) if hit is not None else HALF)
         return min(out)
 
-    front = max(face_x(y, z) for y in np.linspace(-(HALF - 0.2), HALF - 0.2, 13) for z in (top - 0.35, top)) + 0.06
-    back = max(max(v.x for v in pts) + 1.2, front + 2.0)
-    floor = max(H["bottom"] + 0.12, top - 1.05)
+    x = front - 0.3
+    while highest(x) - top < 0.12 + CAB_WALL:
+        x += 0.01
+    stations = [(x, top)]
+    while x < desk_end - 0.02:
+        x = min(x + 0.02, desk_end)
+        stations.append((x, top))
+    stations += [(desk_end + 0.002, floor)]
+    x = desk_end + 0.002
+    while x < back - 0.05:
+        x = min(x + 0.1, back)
+        stations.append((x, floor))
+    angles = np.radians(np.arange(0, 360, 5))
+    rings = []
+    for x, low in stations:
+        mid = (low + highest(x)) / 2
+        ring = []
+        for a in angles:
+            d = Vector((0.0, math.cos(a), math.sin(a)))
+            hit = shell.ray_cast(Vector((x, 0.0, mid)), d)[0]
+            r = max(0.01, (hit - Vector((x, 0.0, mid))).length - CAB_WALL) if hit is not None else 0.5
+            y, z = r * math.cos(a), mid + r * math.sin(a)
+            if z < low:
+                y, z = math.copysign(min(abs(y), wall(x, low) - CAB_WALL), y), low
+            ring.append(Vector((x, y, z)))
+        rings.append(ring)
+    n = len(angles)
+    verts = [v for ring in rings for v in ring]
+    faces = [tuple(range(n))[::-1], tuple(range((len(rings) - 1) * n, len(rings) * n))]
+    faces += [(k * n + i, k * n + (i + 1) % n, (k + 1) * n + (i + 1) % n, (k + 1) * n + i) for k in range(len(rings) - 1) for i in range(n)]
+    lining = materials.cab_material("cab lining", "#B4B4B0", 0.7)
+    kinds = [materials.cab_material("cab desk", "#3E4648", 0.6), materials.cab_material("cab floor", "#4A4C4E", 0.8), lining, materials.glass_back()]
+    clear_panes = [pane for pane in FEATURES["panes"] if max(q[0] for q in pane) < cab_door_front()]
+    which = [2, 2]
+    for f in faces[2:]:
+        c = sum((verts[i] for i in f), Vector()) / len(f)
+        normal = (verts[f[1]] - verts[f[0]]).cross(verts[f[3]] - verts[f[0]])
+        if abs(c.z - top) < 0.002 and c.x < desk_end + 0.001:
+            which.append(0)
+        elif abs(c.z - floor) < 0.002:
+            which.append(1)
+        elif c.x < desk_end and c.z > top + 0.01 and any(inside_outline((c.y, c.z), line) for line in face["screens"]):
+            which.append(3)
+        elif any(inside_outline((c.x, c.z), pane) for pane in clear_panes) and abs(normal.y) > abs(normal.z):
+            which.append(3)
+        else:
+            which.append(2)
+    obj = mesh_from("cab hollow", verts, faces, kinds, which, smooth=False)
+    bm = bmesh.new()
+    bm.from_mesh(obj.data)
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    bmesh.ops.triangulate(bm, faces=[f for f in bm.faces if len(f.verts) > 4])
+    bm.to_mesh(obj.data)
+    bm.free()
+    obj.hide_render = True
+    obj.display_type = "WIRE"
+    return link(obj, collection)
+
+
+def cab_inside(face):
+    """What's in the cab that cab_hollow cut, as the train cards' 345 had it: a hood over the desk's screens and papers
+    on it, and the driver's seat on the left. Each stands on the desk or the floor. Only light that comes in by the
+    glass lights them."""
+    if not face.get("screens"):
+        return
+    top, front, _, floor, _ = cab_plan(face)
+    shell = skin(NOSE_AT[1], cut=True)
+
+    def wall(x, z):
+        """How far out the cab's side is, at x along and z up: the nearer side of the two."""
+        out = []
+        for side in (1, -1):
+            hit = shell.ray_cast(Vector((x, 0.0, z)), Vector((0.0, side, 0.0)))[0]
+            out.append(abs(hit.y) if hit is not None else HALF)
+        return min(out)
+
     gap = 0.0005
-    side = lambda x0, x1, z0, z1: min(wall(x, z) for x in np.linspace(x0, x1, 5) for z in np.linspace(z0, z1, 4)) - gap
-    lining = materials.cab_material("cab floor", "#4A4C4E", 0.8)
-    half = side(front, back, floor - 0.04, floor)
-    box("cab floor", front, back, -half, half, floor - 0.04, floor, lining, bevel=0.0)
-    desk = materials.cab_material("cab desk", "#3E4648", 0.6)
-    half = side(front, front + 0.8, floor, top)
-    box("cab desk", front, front + 0.8, -half, half, floor + gap, top, desk, bevel=0.0)
     box("cab hood", front + 0.4, front + 0.62, -0.42, 0.42, top + gap, top + 0.13, materials.cab_material("cab dark", "#08090A", 0.6), bevel=0.02)
     paper = materials.cab_material("cab paper", "#B9B7B0", 0.9)
     for k, (dx, dy, w, d) in enumerate(((0.10, 0.62, 0.21, 0.15), (0.18, -0.62, 0.25, 0.18))):
-        box(f"cab paper{k}", front + dx, front + dx + d, dy - w / 2, dy + w / 2, top + gap, top + 0.003, paper, bevel=0.0)
+        box(f"cab paper{k}", front + dx, front + dx + d, dy - w / 2, dy + w / 2, top + gap, top + 0.003, paper, bevel=0.0)["one side"] = True
     cloth = materials.cab_material("cab seat", "#171B24", 0.95)
+    half = min(wall(x, z) for x in np.linspace(front + 0.9, front + 1.4, 3) for z in (floor + 0.05, top))
     y, x = -half * 0.45, front + 1.15
-    box("cab seat post", x - 0.08, x + 0.08, y - 0.08, y + 0.08, floor + gap, top - 0.45, materials.cab_material("cab seat frame", "#0C0D0E", 0.5), bevel=0.01)
-    box("cab seat", x - 0.25, x + 0.25, y - 0.25, y + 0.25, top - 0.45 + gap, top - 0.32, cloth, bevel=0.04)
-    box("cab seat back", x + 0.25 + gap, x + 0.37, y - 0.24, y + 0.24, top - 0.45 + gap, top + 0.30, cloth, bevel=0.04)
-    box("cab seat head", x + 0.27, x + 0.36, y - 0.14, y + 0.14, top + 0.30 + gap, top + 0.52, cloth, bevel=0.03)
-    # The back wall: the car's own cross-section there, found by looking out from its middle every 5 degrees.
-    mid = (floor + H["cantrail"]) / 2
-    ring = []
-    for a in np.radians(np.arange(0, 360, 5)):
-        d = Vector((0.0, math.cos(a), math.sin(a)))
-        hit = shell.ray_cast(Vector((back, 0.0, mid)), d)[0]
-        r = (hit - Vector((back, 0.0, mid))).length - 0.002 if hit is not None else 1.0
-        y_, z_ = r * math.cos(a), mid + r * math.sin(a)
-        ring.append((y_, max(z_, floor)))
-    verts = [Vector((back + t, y_, z_)) for t in (0.0, 0.04) for y_, z_ in ring]
-    n = len(ring)
-    faces = [tuple(range(n))[::-1], tuple(range(n, 2 * n))] + [(i, (i + 1) % n, n + (i + 1) % n, n + i) for i in range(n)]
-    made("cab wall", verts, faces, [materials.cab_material("cab wall", "#B4B4B0", 0.7)])
+    # The driver sits on one side, so the seat is only there.
+    seat = [
+        box("cab seat post", x - 0.08, x + 0.08, y - 0.08, y + 0.08, floor + gap, top - 0.45, materials.cab_material("cab seat frame", "#0C0D0E", 0.5), bevel=0.01),
+        box("cab seat", x - 0.25, x + 0.25, y - 0.25, y + 0.25, top - 0.45 + gap, top - 0.32, cloth, bevel=0.04),
+        box("cab seat back", x + 0.25 + gap, x + 0.37, y - 0.24, y + 0.24, top - 0.45 + gap, top + 0.30, cloth, bevel=0.04),
+        box("cab seat head", x + 0.27, x + 0.36, y - 0.14, y + 0.14, top + 0.30 + gap, top + 0.52, cloth, bevel=0.03),
+    ]
+    for part in seat:
+        part["one side"] = True
 
 
 def front_fittings(face, p):
@@ -1791,12 +1875,12 @@ def lamp(face, k, p):
     glass = p.lamp_glass if style == "glazed" else p.cover
     cover(f"lamp cover{k}", moved(housing, -GLASS_EDGE), into_lamp(face, k), GLASS_IN, GLASS_IN + GLASS_THICK, glass, p.unseen)
     if style == "glazed":
-        # A thin raised lip of the body's colour round it.
+        # A thin raised lip round it, of the body's colour, or black where its rim is (it's in a black mask).
         turns = [math.radians(15 * a) for a in range(7)]
         profile = [(CLEAR, -CLEAR), *((CLEAR + LIP_RISE * (1 - math.cos(a)), -LIP_RISE * math.sin(a)) for a in turns[1:]),
                    *((LIP_WIDTH - LIP_RISE * (1 - math.cos(a)), -LIP_RISE * math.sin(a)) for a in turns[:0:-1]), (LIP_WIDTH, -CLEAR)]
         line = followed(housing, on_face)
-        ring(f"lamp surround{k}", [[square_to_face(q, t) for q in spread(line, d)] for d, t in profile], p.body)
+        ring(f"lamp surround{k}", [[square_to_face(q, t) for q in spread(line, d)] for d, t in profile], p.black if face.get("lampRim") == "black" else p.body)
 
 
 def head_lamp(n, c, r, rim, p):

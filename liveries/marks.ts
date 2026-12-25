@@ -124,6 +124,15 @@ const MADE: Record<string, Made> = {
       { outlines: [20, 21], fill: '#E94B27', scale: 0.73, at: [-192.981, 0] },
     ],
   },
+  // The front's: the wordmark with the triangle as tall as it, raised by half of that, at its right (390141 and 390008, head on).
+  'VT-front': {
+    from: 'VT',
+    view: '0 0 192 86',
+    pieces: [
+      { outlines: [...run(0, 7), ...run(9, 19)], fill: '#F2F2F2', scale: 0.35, at: [0, -2.59] },
+      { outlines: [20, 21], fill: '#F2F2F2', scale: 0.333, at: [7.6, 5] },
+    ],
+  },
   'VT-text': {
     from: 'VT',
     view: '0 0 910 56',

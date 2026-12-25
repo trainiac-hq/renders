@@ -353,7 +353,8 @@ def typed(p, kind, x, y, back):
     electrical = SCENE["gear"].get("electrical", COUPLER_TYPES[kind][1])
     h = face / 2
     colour = SCENE["gear"]["couplerColour"]
-    head = p.named(f"matte:{colour}") if colour else p.coupler
+    # The coupler's bare metal, or its own colour where it has one.
+    metal = p.named(f"matte:{colour}") if colour else p.coupler
     parts = shank(p, x, back, x - 0.14, y, 0.075)
     if kind in ("dellner", "scharfenberg"):
         # A dark cast head behind a bare metal face that's wider than it's tall, its corners well rounded, with
@@ -362,9 +363,11 @@ def typed(p, kind, x, y, back):
         front, wide, high, hole = x - 0.385, 0.205, 0.155, 0.082
         holes = [(0.098, y + 0.01), (-0.098, y + 0.01)]
         head = box("coupler", x - 0.345, x - 0.12, -wide + 0.03, wide - 0.03, y - high + 0.025, y + high - 0.025, p.under, bevel=0)
-        plate_ = plate("coupler", [(-wide, y - high), (wide, y - high), (wide, y + high), (-wide, y + high)], front, x - 0.335, head, radius=0.085, bevel=0.008, axis="x")
-        cutters = [pin("hole", (front - 0.01, z, c), (front + (0.12 if z < 0 else 0.03), z, c), hole, head) for z, c in holes]
-        parts.append(fit(weld("coupler", [head, plate_]), *cutters))
+        # Only its face is bare metal, a thin plate; behind that the head's a dark casting of the same shape.
+        plate_ = plate("coupler", [(-wide, y - high), (wide, y - high), (wide, y + high), (-wide, y + high)], front, front + 0.016, metal, radius=0.085, bevel=0.005, axis="x")
+        cast = plate("coupler", [(-wide + 0.006, y - high + 0.006), (wide - 0.006, y - high + 0.006), (wide - 0.006, y + high - 0.006), (-wide + 0.006, y + high - 0.006)], front + 0.012, x - 0.3, p.under, radius=0.08, bevel=0.01, axis="x")
+        cutters = [pin("hole", (front - 0.01, z, c), (front + (0.12 if z < 0 else 0.03), z, c), hole, metal) for z, c in holes]
+        parts.append(fit(weld("coupler", [head, cast, plate_]), *cutters))
         for obj in cutters:
             bpy.data.objects.remove(obj, do_unlink=True)
         # The cone stands out of the shallow opening; the funnel's is deep, into the head behind.
@@ -385,19 +388,19 @@ def typed(p, kind, x, y, back):
         parts.append(box("coupler", x - 0.35, x - 0.12, -0.42, 0.42, y - 0.12, y + 0.12, p.under, bevel=0.02))
         for side in (-1, 1):
             z0, z1 = sorted((side * 0.28, side * 0.45))
-            parts.append(box("coupler", x - 0.4, x - 0.3, z0, z1, y - h, y + h, head, bevel=0.02))
+            parts.append(box("coupler", x - 0.4, x - 0.3, z0, z1, y - h, y + h, metal, bevel=0.02))
             parts.append(box("coupler", x - 0.403, x - 0.398, side * 0.365 - 0.025, side * 0.365 + 0.025, y - 0.08, y + 0.02, p.named("paint:#E3B52C"), bevel=0))
-        parts.append(box("coupler", x - 0.41, x - 0.32, -0.23, 0.23, y - h + 0.02, y + h - 0.02, head, bevel=0.035))
+        parts.append(box("coupler", x - 0.41, x - 0.32, -0.23, 0.23, y - h + 0.02, y + h - 0.02, metal, bevel=0.035))
         line = softened([(0, 0.08), (0.04, 0.08), (0.05, 0.045), (0.1, 0.035)], 0.008)
-        parts.append(turned("coupler", (x - 0.4, 0.1, y), (x - 0.5, 0.1, y), line, head))
+        parts.append(turned("coupler", (x - 0.4, 0.1, y), (x - 0.5, 0.1, y), line, metal))
         parts.append(pin("coupler", (x - 0.418, -0.1, y), (x - 0.4, -0.1, y), 0.085, p.black))
     elif kind == "bsi":
         # A block of dull metal under a plate, on its face a hook and, beside it, the hole that another's goes into.
         dull = p.named("matte:#5E5F5C")
         parts.append(box("coupler", x - 0.345, x - 0.12, -h * 0.9, h * 0.9, y - h * 0.8, y + h * 0.72, dull, bevel=0.018))
         # It's under the rounding of the block's top.
-        parts.append(box("coupler", x - 0.365, x - 0.18, -h * 1.08, h * 1.08, y + h * 0.72 - 0.02, y + h * 0.95, head, bevel=0.01))
-        parts.append(box("coupler", x - 0.445, x - 0.34, h * 0.28, h * 0.68, y - 0.055, y + 0.055, head, bevel=0.016))
+        parts.append(box("coupler", x - 0.365, x - 0.18, -h * 1.08, h * 1.08, y + h * 0.72 - 0.02, y + h * 0.95, metal, bevel=0.01))
+        parts.append(box("coupler", x - 0.445, x - 0.34, h * 0.28, h * 0.68, y - 0.055, y + 0.055, metal, bevel=0.016))
         parts.append(pin("coupler", (x - 0.347, -h * 0.42, y - 0.005), (x - 0.33, -h * 0.42, y - 0.005), 0.065, p.black))
         parts.append(pin("coupler", (x - 0.35, -h * 0.42, y - 0.005), (x - 0.34, -h * 0.42, y - 0.005), 0.028, dull))
     else:
@@ -405,7 +408,7 @@ def typed(p, kind, x, y, back):
         parts.append(box("coupler", x - 0.34, x - 0.12, -h, h, y - h * 0.85, y + h * 0.85, p.under, bevel=0.03))
         parts.append(pin("coupler", (x - 0.375, h * 0.55, y - h), (x - 0.375, h * 0.55, y + h), 0.055, p.under))
         parts.append(box("coupler", x - 0.42, x - 0.32, -h, -h * 0.4, y - h * 0.6, y + h * 0.6, p.under, bevel=0.02))
-        parts.append(box("coupler", x - 0.3, x - 0.06, -0.17, 0.17, y - h - 0.17, y - h * 0.8, head, bevel=0.04))
+        parts.append(box("coupler", x - 0.3, x - 0.06, -0.17, 0.17, y - h - 0.17, y - h * 0.8, metal, bevel=0.04))
     if electrical:
         # The electrical head on its slide below.
         parts.append(box("coupler", x - 0.36, x - 0.1, -h * 0.9, h * 0.9, y - h - 0.17, y - h - 0.03, p.black, bevel=0.02))
