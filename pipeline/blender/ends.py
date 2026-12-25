@@ -302,12 +302,12 @@ def typed(p, kind, x, y, back):
         # (345049 close up). The funnel is a hole: the face is a frame round it, and the head behind it stops short.
         front, back, deep = x - 0.385, x - 0.345, x - 0.29
         lip = 0.035
-        parts.append(box("coupler", x - 0.35, x - 0.12, 0.0005, h - 0.02, y - h + 0.03, y + h - 0.03, p.under, bevel=0))
-        parts.append(box("coupler", deep, x - 0.12, -h + 0.02, 0.0015, y - h + 0.03, y + h - 0.03, p.under, bevel=0))
-        square = lambda a, b, c, d: [Vector((a, c)), Vector((b, c)), Vector((b, d)), Vector((a, d))]
-        parts.append(plate("coupler", square(0.0, h, y - h, y + h), front, back, p.coupler, radius=0.03, bevel=0.006, axis="x"))
-        for a, b, c, d in ((-h, 0.001, y + h - lip, y + h), (-h, 0.001, y - h, y - h + lip), (-h, -h + lip, y - h + lip - 0.001, y + h - lip + 0.001)):
-            parts.append(plate("coupler", square(a, b, c, d), front - 0.0004, deep + 0.004, p.coupler, radius=0.012, bevel=0.004, axis="x"))
+        # No two of them have faces nearly in one place, which a union can't settle.
+        parts.append(box("coupler", x - 0.35, x - 0.12, -0.012, h - 0.02, y - h + 0.03, y + h - 0.03, p.under, bevel=0))
+        parts.append(box("coupler", deep, x - 0.12, -h + 0.02, -0.006, y - h + 0.03, y + h - 0.03, p.under, bevel=0))
+        parts.append(box("coupler", front, back, -0.012, h, y - h, y + h, p.coupler, bevel=0.012))
+        for a, b, c, d in ((-h + 0.0015, 0.0, y + h - lip, y + h - 0.0015), (-h + 0.0015, 0.0, y - h + 0.0015, y - h + lip), (-h + 0.0015, -h + lip, y - h + lip - 0.007, y + h - lip + 0.007)):
+            parts.append(box("coupler", front + 0.0015, deep + 0.006, a, b, c, d, p.coupler, bevel=0.006))
         line = softened([(0, 0.072), (0.025, 0.072), (0.09, 0.034), (0.11, 0.014), (0.115, 0.0)], 0.01)
         parts.append(turned("coupler", (front + 0.004, h * 0.5, y + h * 0.08), (front - 0.111, h * 0.5, y + h * 0.08), line, p.under))
         parts.append(pin("coupler", (front - 0.004, h * 0.12, y - h + 0.03), (front + 0.002, h * 0.12, y - h + 0.03), 0.016, p.rubber))
