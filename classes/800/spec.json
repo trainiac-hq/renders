@@ -4399,7 +4399,7 @@
    "coat": 0.012,
    "brakeDust": "#6A5644",
    "spots": 0.8,
-   "saloon": 1.2
+   "saloon": 1.8
   },
   "GR": {
    "body": "#DCDEE0",
@@ -10117,51 +10117,22 @@
       -16,
       -14,
       0,
-      5.2
+      4.7
      ],
      "color": "#4E4640",
-     "what": "the buildings and canopy posts behind the near platform, up to the canopy: what the photo's side mirrors dark"
+     "what": "the buildings and canopy posts behind the near platform: what the photo's side mirrors dark, with only a thin streak of sky between them and the canopy"
     },
     {
      "box": [
       -80,
       160,
-      -16,
+      -14,
       -4.5,
-      5.2,
-      5.6
+      5.0,
+      5.5
      ],
-     "color": "#3C3830",
-     "image": {
-      "file": "classes/800/match/p311-canopy.png",
-      "x": [
-       12,
-       30
-      ],
-      "y": [
-       -3.9,
-       -6.85
-      ],
-      "fade": [
-       -5.0,
-       -10.0,
-       0.2
-      ]
-     },
-     "what": "the near platform's canopy, seen from under it: its ochre rafters and the dark between them, as the photo's top right shows them (laid flat from the photo by its solved camera), its edge 3.5 m over the platform and running back over the buildings; the side and the windows mirror it"
-    },
-    {
-     "box": [
-      -80,
-      160,
-      -4.62,
-      -4.5,
-      4.4,
-      5.2
-     ],
-     "color": "#9E9172",
-     "glow": true,
-     "what": "the canopy's cream valance along its edge, facing the train, as bright as the photo shows it (taken from it): the side mirrors it as pale streaks above the windows"
+     "color": "#77756E",
+     "what": "the near platform's canopy, seen from under it: grey sheeting on yellow girders"
     },
     {
      "box": [
