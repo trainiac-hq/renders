@@ -3,7 +3,7 @@
 Judged by eye at commit 9a76add (lamp close-up details still rendering). Front: [East Croydon tram 2024 02.jpg](https://commons.wikimedia.org/wiki/File:East_Croydon_tram_2024_02.jpg) (2024-03-28). Side: [East Croydon Tramlink 2026-07-26.jpg](https://commons.wikimedia.org/wiki/File:East_Croydon_Tramlink_2026-07-26.jpg) (2026-07-26).
 Not listed, as neither shows them: wheels, bogies, the couplers under their covers, the offside.
 
-32 of 54 parts right. The previous list lumped parts together, so its count does not compare.
+31 of 55 parts right. The previous list lumped parts together, so its count does not compare.
 
 | part | status | photo | what's wrong |
 |---|---|---|---|
@@ -34,7 +34,7 @@ Not listed, as neither shows them: wheels, bogies, the couplers under their cove
 | Small amber lamps low on the nose | right | front |  |
 | Lamp on the roof above the screen | right | front |  |
 | Red marker lamps at the roof corners | right | side |  |
-| Mirror heads | right | front |  |
+| Mirror heads | wrong | front, side | drawn pale, narrow and upright; 2549 shows a wider dark angled head with a yellow marker (rebuilt, not yet rendered) |
 | Mirror arms | right | front |  |
 | Mirror mounts, green | right | front |  |
 | Cab side windows | wrong | side | glass on the skin, no seal or recess |
@@ -55,6 +55,7 @@ Not listed, as neither shows them: wheels, bogies, the couplers under their cove
 | White paint | wrong | front | warmer than the photo's cool grey |
 | Livery stripes and curves | right | side |  |
 | Roof casing | right | front |  |
+| Round pale disc on the cab roof | wrong | side | not yet rendered (2549: about 42 cm across, 1.43 m back) |
 | Roof louvres behind the cab | wrong | front | dark strips, not slots |
 | Pantograph | right | front, side |  |
 | Joint between the sections | wrong | side | a wedge of colour where there are black bellows |
