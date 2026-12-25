@@ -1416,11 +1416,8 @@ def front_details(face, p, collection):
         # A plain dark grey inside, untinted, as the castings and the recess's own primer are, not the paint's black.
         cutter(f"recess{k}", r["outline"], on_face, r["depth"], p.corridor, p.corridor, collection)
         if r["depth"] > 0.25:
-            # A recess deep enough to stand in has a rounded lip round its mouth, and a ledge along its floor.
+            # A recess deep enough to stand in has a rounded lip round its mouth.
             rim(f"recess lip{k}", r["outline"], 0.03, 0.012, p.black)
-            z0, z1, y0, _ = bounds(r["outline"])
-            ledge = [(z0 + 0.06, y0 - 0.02), (z1 - 0.06, y0 - 0.02), (z1 - 0.06, y0 + 0.035), (z0 + 0.06, y0 + 0.035)]
-            let_in(cover(f"recess ledge{k}", spaced(ledge, 0.03), on_face, -0.02, r["depth"] * 0.8, p.black), collection)
     # Lamp clusters: a housing cut straight back into the body, for what `lamp` puts in it.
     for k in range(len(face["lamps"])):
         lamp_cut(face, k, p, collection)
