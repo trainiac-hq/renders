@@ -343,7 +343,7 @@ def catcher_material():
     # back as much as the sky's own ground does.
     ground = g.node("ShaderNodeBsdfDiffuse")
     if LIGHT == "sky":
-        ground.inputs["Color"].default_value = (0.208, 0.2, 0.188, 1)
+        ground.inputs["Color"].default_value = (0.125, 0.12, 0.113, 1)
     g.link(ground.outputs[0], mix.inputs[2])
     output(g, mix.outputs[0])
     return m

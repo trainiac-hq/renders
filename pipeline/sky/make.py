@@ -3,7 +3,7 @@
     python3 -I pipeline/sky/make.py <overcast_soil_puresky_4k.hdr>
 
 Its clouds are kept, but how bright it is by height is the standard overcast sky's (CIE): three times as bright overhead
-as at the horizon. Below the horizon is ground that sends back a fifth of the light it gets. It's scaled so that an
+as at the horizon. Below the horizon is ground that sends back an eighth of the light it gets, as ballast and dark ground do. It's scaled so that an
 upright side facing the horizon gets as much light as a white card would need to look its own colour: a paint's albedo
 is then what the camera sees of it, before exposure."""
 
@@ -12,7 +12,7 @@ import sys
 
 import numpy as np
 
-GROUND = 0.2
+GROUND = 0.12
 W, H = 2048, 1024
 
 
