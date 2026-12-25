@@ -1412,7 +1412,15 @@ def front_fittings(face, p):
 def face_handle(k, h, p):
     """A grab handle across the face: one round bar bent from the face out and along and back, its feet on the face."""
     a, b, out, r = tuple(h["from"]), tuple(h["to"]), h["out"], 0.013
-    foot = lambda v: Vector((face_x(v.y, v.z) - CLEAR, v.y, v.z))
+    # On a long nose the front's skin is laid over the body (cladding.py): the feet stand on that.
+    laid = bpy.data.objects.get("nose skin")
+    laid = laid and BVHTree.FromObject(laid, bpy.context.evaluated_depsgraph_get())
+
+    def foot(v):
+        hit = laid and laid.ray_cast(Vector((NOSE_AT[0] - 3, v.y, v.z)), Vector((1, 0, 0)))[0]
+        x = face_x(v.y, v.z) if not hit else min(hit.x, face_x(v.y, v.z))
+        return Vector((x - CLEAR, v.y, v.z))
+
     line = bent([square_to_face(a, 0.0), square_to_face(a, -out), square_to_face(b, -out), square_to_face(b, 0.0)], min(2.5 * r, out * 0.8))
     obj = bar(f"face handle{k}", line, r, p.steel_bright, start=foot, end=foot)
     mirrored = any(abs(o["from"][0] + h["from"][0]) < 0.003 and abs(o["from"][1] - h["from"][1]) < 0.003 for o in FEATURES["face"].get("handles") or [])
