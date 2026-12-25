@@ -28,7 +28,7 @@ GRIME = srgb("#3A3228")
 BRAKE_DUST = srgb("#403D39")
 
 
-def weathered(g, colour, z, amount=1.0):
+def weathered(g, colour, z, amount=1.0, dusty=True):
     """Colour with the dirt a train in service carries: grime rising from the
     solebar, dirt settled in joints and corners, a little roof staining.
     Grime only darkens (a DARKEN mix): paint darker than the grime itself,
@@ -53,6 +53,8 @@ def weathered(g, colour, z, amount=1.0):
     roof = g.smoothstep(z, H["cantrail"] - 0.05, H["cantrail"] + 0.2)
     stain = g.math("MULTIPLY", roof, g.math("MULTIPLY", g.noise(1.2, stretch=(4.0, 1.0, 1.0), detail=5), 0.35 * amount))
     colour = g.mix(colour, GRIME, stain, blend="DARKEN")
+    if dusty:
+        colour = dust(g, colour, z, amount)
     if WEAR:
         # The train cards' wear.paint: no paint is one colour all over. It's blotchy at a few sizes and washed down in
         # streaks, and a thin film of dust lies over all of it, black included, thickest low down.
@@ -67,6 +69,22 @@ def weathered(g, colour, z, amount=1.0):
         film = g.math("ADD", 0.02, g.math("ADD", g.math("MULTIPLY", low, 0.10), g.math("MULTIPLY", wash, 0.03)))
         colour = g.mix(scaled.outputs[0], srgb("#7A736A"), g.math("MULTIPLY", film, WEAR))
     return colour, g.math("ADD", grime, crevice)
+
+
+def dust(g, colour, z, amount=1.0):
+    """Brake and track dust settles on everything low down and at the front, in patches. Over black it's what shows
+    most: a bumper in service is a dusty dark grey, never black."""
+    if not DUST:
+        return colour
+    low = g.math("SUBTRACT", 1.0, g.smoothstep(z, H["bottom"] - 0.1, H["bottom"] + 1.1))
+    low_front = g.math("MAXIMUM", low, g.math("SUBTRACT", 1.0, g.smoothstep(g.position()["X"], 0.0, 3.0)))
+    patches = g.math("MULTIPLY", low_front, g.math("ADD", 0.5, g.math("MULTIPLY", g.noise(3.0, detail=6, roughness=0.6), 0.8)))
+    return g.mix(colour, DUST_COLOUR, g.math("MULTIPLY", g.math("ADD", 0.02, g.math("MULTIPLY", patches, 0.12)), DUST * amount))
+
+
+# How much brake and track dust a train carries, 0 to 1, and its colour.
+DUST = float(os.environ.get("TRAIN_DUST", "0"))
+DUST_COLOUR = srgb("#7A736A")
 
 
 # How much of the train cards' paint wear (blotches, streaks, a film of dust) a train has, 0 to 1.
@@ -183,7 +201,7 @@ def body(head_on=False):
     colour = g.mix(colour, srgb(c["gangway"]), gangway)
     colour = g.mix(colour, (0.02, 0.02, 0.022, 1), g.math("MULTIPLY", seams, 0.5))
     unweathered = colour
-    colour, dirt = weathered(g, colour, pos["Z"])
+    colour, dirt = weathered(g, colour, pos["Z"], dusty=False)
 
     # Satin paint: rough, with a little variation from panel to panel.
     variation = g.math("MULTIPLY", g.math("SUBTRACT", g.noise(0.8, detail=2), 0.5), 0.12)
@@ -214,11 +232,14 @@ def body(head_on=False):
         least = g.math("MINIMUM", split.outputs[0], g.math("MINIMUM", split.outputs[1], split.outputs[2]))
         # Black is dark and grey: a dark green or a navy is paint, however dark.
         grey = g.math("SUBTRACT", 1.0, g.smoothstep(g.math("DIVIDE", g.math("SUBTRACT", most, least), g.math("MAXIMUM", most, 0.001)), 0.25, 0.45))
-        black = g.math("MULTIPLY", g.math("MULTIPLY", g.math("SUBTRACT", 1.0, g.smoothstep(most, 0.03, 0.06)), grey), on_nose)
+        # A bumper is paint, though: the glass is from the solebar up.
+        up = g.smoothstep(pos["Z"], H["bottom"] + 0.2, H["bottom"] + 0.3)
+        black = g.math("MULTIPLY", g.math("MULTIPLY", g.math("MULTIPLY", g.math("SUBTRACT", 1.0, g.smoothstep(most, 0.03, 0.06)), grey), on_nose), up)
         colour = g.mix(colour, (0.006, 0.006, 0.007, 1), black)
         rough = g.mixf(rough, 0.2, black)
         coat["Coat Weight"] = g.math("MAXIMUM", coat["Coat Weight"], black)
         coat["Coat Roughness"] = g.mixf(coat["Coat Roughness"], 0.012, black)
+    colour = dust(g, colour, pos["Z"])
     paint = principled(g, **{"Base Color": as_paint(g, colour), "Roughness": rough, "Specular IOR Level": 0.2, "Normal": normal_out, **coat})
     if SCENE.get("steel"):
         # Where the body's colour is its steel's, there's no paint on it.
@@ -379,6 +400,11 @@ def glass_shader(g, normal=None, colour=None):
 BLACK_GLASS = os.environ.get("TRAIN_BLACK_GLASS", "1") == "1"
 # "clear": a windscreen is thin clear glass with the cab behind it (the train cards' glass); "dark": the old opaque dark glass.
 GLASS = os.environ.get("TRAIN_GLASS", "clear")
+# How much of a windscreen wipers have smeared at the most, and how far that blurs what it mirrors.
+SMEAR = float(os.environ.get("TRAIN_SMEAR", "0.7"))
+SMEAR_ROUGH = float(os.environ.get("TRAIN_SMEAR_ROUGH", "0.25"))
+# How thick the film of dirt in the smear is: what of the light on it it scatters.
+FILM = float(os.environ.get("TRAIN_FILM", "0.04"))
 
 
 def mirrors(g, normal):
@@ -403,9 +429,18 @@ def clear_screen(name="glass", tint=(0.80, 0.86, 0.83)):
     wave.inputs["Strength"].default_value = 1.0
     wave.inputs["Distance"].default_value = 0.0012
     g.link(g.math("ADD", g.noise(1.0, detail=0.4), g.math("MULTIPLY", g.noise(2.6, detail=0.0), 0.14)), wave.inputs["Height"])
-    shine = g.node("ShaderNodeBsdfGlossy")
-    shine.inputs["Roughness"].default_value = 0.0
-    g.link(wave.outputs["Normal"], shine.inputs["Normal"])
+    sharp = g.node("ShaderNodeBsdfGlossy")
+    sharp.inputs["Roughness"].default_value = 0.0
+    g.link(wave.outputs["Normal"], sharp.inputs["Normal"])
+    # Wipers leave a smear across the glass, so where it is, what's mirrored is blurred: the sun in it is a wide glare.
+    smeared = g.node("ShaderNodeBsdfGlossy")
+    smeared.inputs["Roughness"].default_value = SMEAR_ROUGH
+    smeared_where = g.smoothstep(g.noise(2.0, stretch=(1, 4, 1), detail=6, roughness=0.65), 0.35, 0.75)
+    smear = g.math("MULTIPLY", smeared_where, SMEAR)
+    shine = g.node("ShaderNodeMixShader")
+    g.link(smear, shine.inputs[0])
+    g.link(sharp.outputs[0], shine.inputs[1])
+    g.link(smeared.outputs[0], shine.inputs[2])
     mix = g.node("ShaderNodeMixShader")
     g.link(mirrors(g, wave.outputs["Normal"]), mix.inputs[0])
     g.link(through.outputs[0], mix.inputs[1])
@@ -414,7 +449,8 @@ def clear_screen(name="glass", tint=(0.80, 0.86, 0.83)):
     film = g.node("ShaderNodeBsdfDiffuse")
     film.inputs["Color"].default_value = srgb("#B7AE9F")
     last = g.node("ShaderNodeMixShader")
-    g.link(g.math("MULTIPLY", g.math("ADD", 0.35, cloud), 0.03), last.inputs[0])
+    # The smear is a film of dirt too, milky where the sun is on it.
+    g.link(g.math("ADD", g.math("MULTIPLY", g.math("ADD", 0.35, cloud), 0.03), g.math("MULTIPLY", g.math("ADD", 0.3, smeared_where), FILM)), last.inputs[0])
     g.link(mix.outputs[0], last.inputs[1])
     g.link(film.outputs[0], last.inputs[2])
     output(g, last.outputs[0])
@@ -562,6 +598,13 @@ def pane():
     # What's drawn behind it is seen from outside only: from inside the train, through a clear windscreen, it's dark.
     g.link(g.math("SUBTRACT", 1.0, g.node("ShaderNodeNewGeometry").outputs["Backfacing"]), glazed.inputs["Emission Strength"])
     output(g, glazed.outputs[0])
+    return m
+
+
+def lens_off(name):
+    """Frosted glass over an unlit lamp: neutral pale grey, with a smooth glossy face over the frosting."""
+    m, g = new_material(name)
+    output(g, principled(g, **{"Base Color": srgb("#BDBFC0"), "Roughness": 0.45, "Specular IOR Level": 0.5, "Coat Weight": 1.0, "Coat Roughness": 0.06, "Coat IOR": 1.5}).outputs[0])
     return m
 
 
@@ -810,6 +853,10 @@ class Palette:
         self.seam = plain("seam", srgb("#1C1A17"), roughness=0.8)
         # An unlit LED tail lamp behind its frosted cover: pale, faintly pink.
         self.diffuser = plain("led diffuser", srgb("#D6C3BB"), roughness=0.35, specular=0.6)
+        # An unlit lamp behind a frosted glass lens of its own: neutral pale grey, glossy over its frosting (345042).
+        self.lens_off = lens_off("lamp lens off")
+        # Inside a coupler's cave: castings and primer, a rough dark grey with no tint.
+        self.cave = plain("coupler cave", srgb("#26282A"), roughness=0.85, specular=0.3)
         self.led = led_cluster("led cluster")
         # A glazed lamp's parts (body.glazed_lamp).
         self.recess = plain("lamp recess", srgb("#3C444C"), roughness=0.5)

@@ -179,6 +179,8 @@ export type Face = {
    */
   /** Panels standing `depth` proud of the face, with holes where the pockets, grilles and screws inside them are: the black middle of an Aventra's front. */
   raised?: { outline: Pt[]; depth: number }[];
+  /** Bright metal strips laid on the face, `proud` metres out: the trim along an Aventra's bumper top. */
+  trims?: { outline: Pt[]; proud: number }[];
   /** Screw heads on the face, domed, `r` across (default 0.012). */
   screws?: { at: readonly [number, number]; r?: number }[];
   roofLamps?: { at: readonly [number, number]; r: number; lens?: readonly [number, number]; rim?: number; housing?: readonly [number, number]; out?: number; color?: string }[];
