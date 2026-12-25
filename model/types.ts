@@ -315,8 +315,8 @@ export type RoofItem =
  * A fitting modelled on its own, placed in metres on its car: x back from
  * the car's front, y up from the rail, z out from the centre line. On both
  * sides unless `sides` says otherwise; `across` runs a box from one side to
- * the other. Its colour is a hex, one after `matte:` for paint that doesn't
- * shine (a roof's), or a material: 'under', 'black', 'rubber', 'metal',
+ * the other. Its colour is a hex, one after `matte:` for paint that doesn't shine, one after `cab:` for something dull inside a cab (a blind),
+ * or a material: 'under', 'black', 'rubber', 'metal',
  * 'bright' (polished), 'steel' (stainless), 'glass', 'clear' (glass one sees
  * through), 'body'.
  */

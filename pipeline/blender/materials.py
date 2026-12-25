@@ -947,6 +947,11 @@ class Palette:
             if name not in self._paints:
                 self._paints[name] = matte(name, srgb(name[len("matte:"):]))
             return self._paints[name]
+        if name.startswith("cab:"):
+            # Something in a cab, seen through its windscreen (a blind, say): plain and dull, with no paint's dirt on it.
+            if name not in self._paints:
+                self._paints[name] = cab_material(name, name[len("cab:"):], 0.9)
+            return self._paints[name]
         if name.startswith("grille:"):
             # A painted plate with round holes: grille:<their pitch, metres>:<the bars' colour>.
             if name not in self._paints:
