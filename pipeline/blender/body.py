@@ -1471,7 +1471,8 @@ def cab_plan(face):
     """Where a cab behind a clear windscreen is: how high its desk's top is, where the desk begins under the glass and
     where it ends, how high the floor is and where the back wall is."""
     pts = [on_face(q, PANE_DEPTH) for line in face["screens"] for q in line]
-    top = min(v.z for v in pts) - 0.03
+    # A desk's top is well under the glass, as a driver's is, so what's outside it doesn't throw sharp shadows on it.
+    top = min(v.z for v in pts) - 0.15
     front = max(face_x(y, z) for y in np.linspace(-(HALF - 0.2), HALF - 0.2, 13) for z in (top - 0.35, top)) + 0.06
     back = max(max(v.x for v in pts) + 1.2, front + 2.0)
     return top, front, front + 0.8, max(H["bottom"] + 0.12, top - 1.05), back
@@ -1541,7 +1542,7 @@ def cab_hollow(face, p, collection):
     faces = [tuple(range(n))[::-1], tuple(range((len(rings) - 1) * n, len(rings) * n))]
     faces += [(k * n + i, k * n + (i + 1) % n, (k + 1) * n + (i + 1) % n, (k + 1) * n + i) for k in range(len(rings) - 1) for i in range(n)]
     lining = materials.cab_material("cab lining", "#B4B4B0", 0.7)
-    kinds = [materials.cab_material("cab desk", "#3E4648", 0.6), materials.cab_material("cab floor", "#4A4C4E", 0.8), lining, materials.glass_back()]
+    kinds = [materials.cab_material("cab desk", "#2C3133", 0.6), materials.cab_material("cab floor", "#4A4C4E", 0.8), lining, materials.glass_back()]
     clear_panes = [pane for pane in FEATURES["panes"] if max(q[0] for q in pane) < cab_door_front()]
     which = [2, 2]
     for f in faces[2:]:
