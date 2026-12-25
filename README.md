@@ -94,9 +94,8 @@ found to `out/publish/edges.json`.
   glass mirror (`pipeline/sky/overcast.hdr`, made by `pipeline/sky/make.py`;
   `world` in `pipeline/blender/studio.py`). It's three times as bright overhead
   as at the horizon, over dark ground, and scaled so that a white side comes out
-  as its paint: no paint sends back more than 70% of the light. A dark train gets
-  a little more light than a white one, so each shows on a black screen and on a
-  white one. Windscreens are thin clear glass with a cab behind them. Each sheet
+  as its paint: no paint sends back more than 70% of the light. It's exposed for
+  the sky, so a dark train stays as dark as it is. Windscreens are thin clear glass with a cab behind them. Each sheet
   of a side is dished and leans its own way, so what it mirrors wanders, and the
   roof is dull. `TRAIN_LIGHT=studio TRAIN_GLASS=dark TRAIN_WHITE=0` gives the old
   studio. What's black on a nose is black glass. Its head lamps are off, as

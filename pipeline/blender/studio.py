@@ -38,6 +38,12 @@ SKY_LEVEL = float(os.environ.get("TRAIN_SKY_LEVEL", "0.30"))
 # paint's albedo; SKY_LIGHT is how much more or less light than that there is.
 LIGHT = os.environ.get("TRAIN_LIGHT", "sky")
 SKY_LIGHT = float(os.environ.get("TRAIN_SKY_LIGHT", "1.0"))
+# "sun": a clear day, as the train cards' midday.py had it for the 345's photo: a blue sky and the sun, from SUN_AT
+# degrees round from the train's +X towards +Y and SUN_UP over the horizon, SUN times as bright as the sky's scale.
+SUN_AT = float(os.environ.get("TRAIN_SUN_AT", "215"))
+SUN_UP = float(os.environ.get("TRAIN_SUN_UP", "45"))
+SUN = float(os.environ.get("TRAIN_SUN", "4.0"))
+SKY_BLUE = float(os.environ.get("TRAIN_SKY_BLUE", "0.45"))
 OVERCAST = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "sky", os.environ.get("TRAIN_OVERCAST", "overcast.hdr"))
 
 
@@ -77,6 +83,9 @@ def collect(name, objects):
 
 def exposure():
     """How much more or less light a train gets for how dark its paint is, as a photographer would expose it: a dark green one would be lost on a black screen, a white one burn out."""
+    if LIGHT != "studio":
+        # Under one sky a photographer exposes for the sky, not the paint: a dark green stays dark, as in the photos.
+        return 1.0
     dark = min(1.0, max(0.0, math.log(SCENE["lightness"] / 0.6) / math.log(0.05 / 0.6)))
     return 0.92 + 0.38 * dark
 
@@ -98,6 +107,14 @@ def lights(gear):
         over = area("overhead", (mid, 0, 12), (mid, 0, 0), (60, 10), OVERHEAD * by)
         for light in (key, fill, rim, over):
             light.light_linking.receiver_collection = lit
+    if LIGHT == "sun":
+        a, e = math.radians(SUN_AT), math.radians(SUN_UP)
+        d = bpy.data.lights.new("sun", "SUN")
+        d.energy, d.color, d.angle = SUN, (1.0, 0.95, 0.87), math.radians(0.53)
+        o = bpy.data.objects.new("sun", d)
+        o.rotation_mode = "QUATERNION"
+        o.rotation_quaternion = (-Vector((math.cos(e) * math.cos(a), math.cos(e) * math.sin(a), math.sin(e)))).to_track_quat("-Z", "Y")
+        link(o)
     if LIGHT == "studio":
         low = sun("low", (-0.62, -0.76, 0.16), GEAR_LIGHT, 24)
         low.light_linking.receiver_collection = under
@@ -175,6 +192,11 @@ def world(by=1.0):
         """0 up to a, 1 from b to c, 0 from d."""
         return g.math("MULTIPLY", g.smoothstep(value, a, b), g.math("SUBTRACT", 1.0, g.smoothstep(value, c, d)))
 
+    if LIGHT == "sun":
+        # A blue sky, paler at the horizon, over dull ground (midday.py's).
+        c = sky([(-1.0, (0.20, 0.19, 0.17)), (-0.02, (0.20, 0.19, 0.17)), (0.0, (0.52, 0.66, 0.84)), (0.26, (0.22, 0.41, 0.78)), (1.0, (0.10, 0.22, 0.56))])
+        g.link(background(c, SKY_BLUE), g.node("ShaderNodeOutputWorld").inputs[0])
+        return
     if LIGHT == "sky":
         # One sky: what lights the train is what it mirrors, as bright as a photographer would expose it for its paint.
         img = bpy.data.images.load(OVERCAST)
@@ -342,7 +364,7 @@ def catcher_material():
     # What Cycles gives a surface with no material, as the floor had before; under the sky it's ground, which sends
     # back as much as the sky's own ground does.
     ground = g.node("ShaderNodeBsdfDiffuse")
-    if LIGHT == "sky":
+    if LIGHT in ("sky", "sun"):
         ground.inputs["Color"].default_value = (0.125, 0.12, 0.113, 1)
     g.link(ground.outputs[0], mix.inputs[2])
     output(g, mix.outputs[0])
