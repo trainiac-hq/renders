@@ -101,7 +101,7 @@ def scenes(code):
     for name, scene in found.items():
         if "of" in scene:
             whole = found[scene["of"]]
-            found[name] = {**{k: v for k, v in whole.items() if k not in ("regions", "crop", "held")}, **scene, "view": f"match-{name}"}
+            found[name] = {**{k: v for k, v in whole.items() if k not in ("regions", "crop", "held", "source")}, **scene, "view": f"match-{name}"}
     # A "source" is only there for close-ups to be cut from.
     return [(n, s) for n, s in found.items() if not s.get("source")]
 
