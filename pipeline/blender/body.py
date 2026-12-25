@@ -742,6 +742,14 @@ def raised(k, r, face, p):
     paint = p.named(f"paint:{r['color']}") if r.get("color") else p.black
     lift = r.get("lift", 0.0)
     panel = cover(f"raised panel{k}", spaced(line, 0.03), on_face, -r["depth"], -max(lift, CLEAR), paint)
+    # A screw down a hole in the panel has walls in shade, which the light here doesn't darken by itself.
+    for n, screw in enumerate(face.get("screws") or []):
+        at = tuple(screw["at"])
+        if screw.get("color") and inside([at]):
+            sleeve = cover(f"screw hole{k}.{n}", circle(at, screw["r"] + 0.0029, 16), on_face, 0.0008 - r["depth"], -CLEAR, p.named(f"paint:{screw['color']}"))
+            bore = cover("bore", circle(at, screw["r"] + 0.0012, 16), on_face, -r["depth"] - 0.02, 0.02, paint)
+            fit(sleeve, bore)
+            bpy.data.objects.remove(bore, do_unlink=True)
     holes = [moved(o["outline"], 0.004) for o in face.get("pockets") or [] if inside(o["outline"])]
     holes += [moved(o, 0.004) for o in face.get("grilles") or [] if inside(o)]
     holes += [circle(tuple(s["at"]), s["r"] + 0.003, 16) for s in face.get("screws") or [] if inside([tuple(s["at"])])]
