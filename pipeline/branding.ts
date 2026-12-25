@@ -40,6 +40,8 @@ export type BrandingPlace = {
   /** On the front, how far behind the glass or skin it stands. */
   behind?: number;
   glow?: number;
+  views?: string[];
+  notViews?: string[];
 };
 
 /** The artwork's width over its height, from its viewBox (or width and height). */
@@ -94,8 +96,9 @@ export function placeBranding(art: ClassArt, form: Form, livery: Livery, dir: st
       bad.push(`${(item as Branding).logo} (${k}): no logos/${(item as Branding).logo}.svg`);
       return;
     }
-    const { name, w, what } = found;
     const b: Omit<Branding, 'logo'> = item;
+    const { name, w } = found;
+    const what = { ...found.what, views: b.views, notViews: b.notViews };
     const on = b.on ?? 'side';
     const rotate = b.rotate ?? 0;
     if (on === 'flank') {

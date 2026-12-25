@@ -1243,6 +1243,24 @@ def id_check(out):
 # --- The model on its own ----------------------------------------------------------------------
 
 
+def grey(path):
+    """Renders the train from the camera set, in one grey with no paint and no floor, to judge its shape by."""
+    scene = bpy.context.scene
+    for obj in scene.objects:
+        if obj.is_shadow_catcher:
+            obj.hide_render = True
+    scene.render.engine = "BLENDER_WORKBENCH"
+    shading = scene.display.shading
+    shading.light, shading.color_type, shading.single_color = "STUDIO", "SINGLE", (0.55, 0.55, 0.55)
+    # Creases and joints darkened, or a shallow one is lost in the one colour.
+    shading.show_cavity, shading.cavity_type = True, "BOTH"
+    shading.cavity_valley_factor = shading.curvature_ridge_factor = shading.curvature_valley_factor = 2
+    scene.display.render_aa = "16"
+    scene.view_settings.view_transform, scene.view_settings.exposure = "Standard", 0
+    scene.render.filepath = path
+    bpy.ops.render.render(write_still=True)
+
+
 def save_model(path):
     """Saves the train as it would be rendered, for a scene of its own elsewhere: every modifier applied, what only
     cut or measured it and the floor gone, its pictures packed in. Beside it, <path>.json has its extent and its

@@ -231,7 +231,15 @@ export type Face = {
   /** The `grooves` are gaps between panels, not rubber seals: their walls are the paint of the front round them. */
   panelGaps?: boolean;
   /** What a clear windscreen shows beyond the cab's desk and seat: boxes [x0, x1, y0, y1, z0, z1] placed as a fitting's, z across from one side to the other. */
-  cabin?: readonly { box: readonly [number, number, number, number, number, number]; color: string; bevel?: number }[];
+  cabin?: readonly (
+    | ({ box: readonly [number, number, number, number, number, number]; color: string; bevel?: number } & PerView)
+    /** A board of square dots facing ahead, as one thing: cells are [column, row] from z0 (across, going down as columns go on) and h0 (up, going down). */
+    | ({ dots: { x: number; z0: number; h0: number; pitch: number; size: number; cells: readonly (readonly [number, number])[] }; color: string } & PerView)
+  )[];
+  /** How far a clear windscreen sits behind the skin (m), where it isn't the usual. */
+  screenDepth?: number;
+  /** The face grooves' width and depth (m), where they aren't the usual 12 mm square. */
+  grooveSize?: readonly [number, number];
   /** With the glazed style: the tail lamp's LEDs in two rings round a dark middle on a dark board, lit one by one rather than the whole board glowing (717023), not a honeycomb. */
   ledPattern?: 'rings';
   /** Each glazed lamp behind a frosted lens of its own, all alike when off. */
@@ -355,12 +363,15 @@ export type RoofItem =
  * A fitting modelled on its own, placed in metres on its car: x back from
  * the car's front, y up from the rail, z out from the centre line. On both
  * sides unless `sides` says otherwise; `across` runs a box from one side to
- * the other. Its colour is a hex, one after `matte:` for paint that doesn't shine (a roof's), one after `cab:` for
- * something dull inside a cab (a blind), `glow:<hex>:<strength>` for one that's lit, or a material: 'under', 'black', 'rubber', 'metal',
+ * the other. Its colour is a hex, one after `matte:` for paint that doesn't shine (a roof's), one after `cab:` for something dull inside a cab
+ * (a blind), `glow:<hex>:<strength>` for one that's lit, or a material: 'under', 'black', 'rubber', 'metal',
  * 'bright' (polished), 'steel' (stainless), 'glass', 'pane' (a side window's), 'clear' (glass one sees
  * through), 'body'.
  */
-export type Part = { color: string; sides?: 'both' | 'near' | 'far' | 'across' } & (
+/** For what a train carries in one photo and not another: the only render views it's in, or those it's left out of. */
+export type PerView = { views?: string[]; notViews?: string[] };
+
+export type Part = { color: string; sides?: 'both' | 'near' | 'far' | 'across' } & PerView & (
   | { box: readonly [x0: number, x1: number, y0: number, y1: number, z0: number, z1: number]; bevel?: number }
   /** A rail or pipe of radius r along points, its bends rounded. */
   | { rod: (readonly [x: number, y: number, z: number])[]; r: number }
@@ -424,6 +435,8 @@ export type Car = {
   gap?: number;
   /** A cab of its own, the leading car's again: at its front where it leads another tram coupled behind the first, or turned round at its rear. */
   cabAt?: 'front' | 'rear';
+  /** Fine gaps between the sides' panels, [x, foot, top]: cut into the car's own paint, so their shade comes from the light. */
+  slots?: (readonly [number, number, number])[];
   /** What's cut away of it, right across: round its bogies, under its cab. The outline of each as the side sees it, its corners rounded by `radius`; `within`, only so far out from the centre line; `along`, its outline is as the front sees it, [z out from the centre line, y], on each side, from one place along the car to another; the colour of the cut, a hex, a livery's part by name (its underframe's unless it says), or `body` for whatever's painted there. */
   cutaways?: { outline: (readonly [number, number])[]; radius?: number; within?: number; along?: readonly [number, number]; color?: string }[];
   doors: Door[];
@@ -573,7 +586,7 @@ export type ClassArt = {
    * gangway between them. Black rubber bellows three quarters as wide as
    * the body by default.
    */
-  between?: 'none' | { inset: number; lo: number; hi: number; shoulder: number; color?: string };
+  between?: 'none' | { inset: number; lo: number; hi: number; shoulder: number; color?: string; pitch?: number; depth?: number };
   /** How strong the fine specks of road dirt are on the paint, 1 as on most trains and 0 none. */
   roadSpecks?: number;
   /** Hex colours for what's otherwise drawn black, where a train's isn't: the seals of its doors, side windows and windscreen, the blocks and recess lips on its front, and a lamp cluster's joint line and housing. */
@@ -666,6 +679,17 @@ export type Form = {
   plan?: Pt[];
   /** Plans at heights, where the front isn't as broad low down as it is higher up: the one at any height is between those drawn above and below it. */
   plans?: { y: number; plan: Pt[] }[];
+  /** How far the front is drawn forward off its plan, the weight at a height times the distance (m) out from the middle. */
+  flatten?: { height: (readonly [number, number])[]; across: (readonly [number, number])[] };
+  /**
+   * A front of flat faces meeting at creases, stood on or let into its
+   * profile. Each crease runs out from the middle as [z, height, x], the
+   * creases from the lowest up; x is where the profile's x would be. `edge`
+   * is how far across the faces reach, [height, z], and `round` the radius
+   * their creases and sides are eased over. `tab` is a raised middle piece,
+   * with its own x by height and half its width, [height, z].
+   */
+  facets?: { creases: (readonly (readonly [number, number, number])[])[]; edge: (readonly [number, number])[]; round: number; tab?: { x: (readonly [number, number])[]; half: (readonly [number, number])[] } };
   /**
    * The front's middle set back between its sides (a panel between two
    * bumpers): how deep and how far out from the centre line, by height, as
@@ -898,7 +922,7 @@ export type Lettering = {
  * placed and sized by measured numbers (a class's spec.json), modelled in
  * Blender from the SVG's own curves so it stays sharp at any size.
  */
-export type Branding = {
+export type Branding = PerView & {
   /** The artwork: a file in logos/, without `.svg` (`GW`, `GW-wordmark`). */
   logo: string;
   /**

@@ -68,6 +68,8 @@ type FaceSpec = {
   lampMargin?: number;
   lampGlow?: number;
   headLens?: Face['headLens'];
+  screenDepth?: number;
+  grooveSize?: readonly [number, number];
   glassDirt?: number;
   panelGaps?: boolean;
   cabin?: Face['cabin'];
@@ -77,7 +79,7 @@ type FaceSpec = {
   headlamps?: Face['headlamps'];
 };
 
-type CarSpec = Pick<Car, 'gap' | 'cabAt' | 'cutaways' | 'hoppers' | 'fittings' | 'buttons' | 'handrails' | 'blisters' | 'bare' | 'open' | 'hung' | 'wells' | 'crown'> & {
+type CarSpec = Pick<Car, 'gap' | 'cabAt' | 'cutaways' | 'slots' | 'hoppers' | 'fittings' | 'buttons' | 'handrails' | 'blisters' | 'bare' | 'open' | 'hung' | 'wells' | 'crown'> & {
   length: number;
   doors: (Omit<Door, 'x'> & { x: number })[];
   /** Window glass, [from, to] along the car, or with heights of its own. */
@@ -181,6 +183,8 @@ function faceOf(f: FaceSpec, across: ReturnType<typeof acrossFace>): Face {
       lampUnits.push(l.units.map((x) => ({ kind: x.kind, at: at([s * x.m, x.y]), r: x.r, ...(x.lit ? { lit: true } : {}) })));
     }
   }
+  // Dropped as on main, where nothing reads them: passing them on would change the VARIO's build.
+  void [f.screenDepth, f.grooveSize];
   return {
     depth: 1.5,
     bottom: 0.4,

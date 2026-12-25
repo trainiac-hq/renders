@@ -1,4 +1,5 @@
 import { SHAPES, type BogieShape } from './bogies';
+import type { CouplerHead } from './couplers';
 
 /**
  * Running gear and couplers by type, and which classes carry which: one
@@ -53,6 +54,8 @@ export const COUPLERS = {
    */
   dellner: { face: 0.3, electrical: true },
   scharfenberg: { face: 0.34, electrical: true },
+  /** The DLR's: the same cone and cup at a light railway's size, its electrical box on top (model/couplers.ts). */
+  'light-rail': { face: 0.33, electrical: true },
   // DSB's on the IC3 and IR4: a wide carrier with a box at each side of the head.
   gf: { face: 0.34, electrical: false },
   /**
@@ -90,6 +93,8 @@ export type Gear = {
   /** Its bogies as measured (model/bogies.ts), for the classes whose have been. */
   shape?: BogieShape;
   coupler?: CouplerType;
+  /** What of its cone-and-cup head is this class's own size (model/couplers.ts). */
+  head?: Partial<CouplerHead>;
   /** The coupler head's colour, where it isn't bare metal. */
   couplerColour?: string;
   under?: UnderType;
@@ -110,6 +115,9 @@ export type Gear = {
   /** The electrical head's case where it isn't dull grey (#505254): bare aluminium on 717023. */
   caseColour?: string;
 };
+
+// Voyagers and Meridians: 222015's (classes/222/refs) mouth is round and its cone grey, unlike other Dellners'.
+const voyager: Gear = { coupler: 'dellner', head: { squareCup: false, coneColour: '#5A5E64', coneRoughness: 0.4 } };
 
 const each = (codes: string, gear: Gear): Record<string, Gear> => Object.fromEntries(codes.split(' ').map((code) => [code, gear]));
 
@@ -133,9 +141,11 @@ const TYPES: Record<string, Gear> = {
   ...each('LINT41', { coupler: 'scharfenberg', couplerColour: '#A5121E', under: 'diesel' }),
   ...each('MQ', { coupler: 'scharfenberg', couplerColour: '#2E2F31', under: 'diesel' }),
   ...each('172', { bogie: 'inside-frame', coupler: 'bsi', under: 'diesel' }),
-  ...each('175 180 185 195 196 197', { coupler: 'scharfenberg', under: 'diesel' }),
-  ...each('220 222', { bogie: 'inside-frame', coupler: 'dellner', under: 'diesel', skirts: true }),
-  ...each('221', { coupler: 'dellner', under: 'diesel', skirts: true }),
+  ...each('175 180 185 196 197', { coupler: 'scharfenberg', under: 'diesel' }),
+  // Dellner's rounded-square mouth, as 195001 has.
+  ...each('195', { coupler: 'dellner', under: 'diesel' }),
+  ...each('220 222', { ...voyager, bogie: 'inside-frame', under: 'diesel', skirts: true }),
+  ...each('221', { ...voyager, under: 'diesel', skirts: true }),
   ...each('800 801 802 803 805 807 810', { skirts: true }),
   ...each('390', { skirts: true }),
   ...each('43 67 68 73', { under: 'diesel' }),
@@ -147,14 +157,19 @@ const TYPES: Record<string, Gear> = {
   ...each('323', { coupler: 'tightlock' }),
   ...each('333', { coupler: 'scharfenberg', skirts: true }),
   ...each('334', { coupler: 'scharfenberg' }),
-  ...each('350 357 360 379 380 385', { coupler: 'dellner' }),
+  ...each('350 360 379 380 385', { coupler: 'dellner' }),
+  // A knuckle, not the Electrostars' cone and cup: 357012 at Barking and 357024 at Fenchurch Street (classes/357/refs).
+  ...each('357', { coupler: 'tightlock' }),
   ...each('375 376 377 378 387', { coupler: 'dellner', shoes: true }),
   ...each('444 450 458', { coupler: 'dellner', shoes: true }),
-  ...each('331 397', { coupler: 'scharfenberg' }),
+  // 331003's electrical box carries Dellner's mark.
+  ...each('331', { coupler: 'dellner' }),
+  ...each('397', { coupler: 'scharfenberg' }),
   // The 345's photos (345041, 345042, 345049) show no electrical head under the coupler.
   ...each('345', { bogie: 'inside-frame', coupler: 'dellner', electrical: false }),
   ...each('710 720 730', { bogie: 'inside-frame', coupler: 'dellner' }),
-  ...each('701', { bogie: 'inside-frame', coupler: 'dellner', shoes: true }),
+  // The only class whose photographs (701042) show a Dellner plate's side fittings and lower lug.
+  ...each('701', { bogie: 'inside-frame', coupler: 'dellner', shoes: true, head: { fitting: true, tab: 0.035, lever: 'bare' } }),
   ...each('700', { bogie: 'inside-frame', coupler: 'dellner', shoes: true, electricalAbove: true, coil: 'left', couplerColour: '#3C3C3A' }),
   ...each('707', { bogie: 'inside-frame', coupler: 'dellner', shoes: true }),
   ...each('717', { bogie: 'inside-frame', coupler: 'dellner', shoes: true, electricalAbove: true, coil: 'right', coilUpright: true, caseColour: '#A9ABA6', couplerColour: '#5A5650' }),

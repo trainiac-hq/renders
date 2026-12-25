@@ -9,6 +9,7 @@ import { atlas, decals, type Decals } from './decals';
 import { type BrandingPlace, placeBranding } from './branding';
 import type { BogieShape } from '../model/bogies';
 import { BOGIES, COUPLERS, type BogieType, type CouplerType, type UnderType } from '../model/gear';
+import { headOf, type CouplerHead } from '../model/couplers';
 import { checkBodyside } from './bodyside';
 import { checkFrontFeatures, checkFrontLines, checkSeams } from './frontface';
 import { carsOf, nextStartOf, otherCabs } from './layout';
@@ -28,7 +29,7 @@ export type SceneFile = {
   wheelbase: number;
   /** The bogies, those of one kind together: a locomotive's coach has its own. */
   bogieSets: { centres: number[]; wheel: number; wheelbase: number; bogie: BogieType; shape: BogieShape | null }[];
-  cars: { x0: number; length: number; nose: boolean; tail: boolean; /** Nothing is seen below its sides. */ bare: boolean; /** One sees through beside what hangs there. */ open: boolean; /** How much it's drawn in across once built (Car.width); 1 as a rule. */ squeeze: number; mesh: string; vertices: number; quads: number; tris: number }[];
+  cars: { x0: number; length: number; nose: boolean; tail: boolean; /** Its front has facets (Form.facets), shaded crisply. */ crisp?: boolean; /** Nothing is seen below its sides. */ bare: boolean; /** One sees through beside what hangs there. */ open: boolean; /** How much it's drawn in across once built (Car.width); 1 as a rule. */ squeeze: number; mesh: string; vertices: number; quads: number; tris: number }[];
   bogies: number[];
   /** How high the floor over the bogies is. */
   floor: number;
@@ -90,7 +91,7 @@ export type SceneFile = {
   /** Logos and wordmarks, their SVGs beside scene.json (branding.ts). */
   branding: BrandingPlace[];
   /** Bogie, coupler and underframe types (model/gear.ts), how far out the bogie's axle-end covers stand, and third-rail shoes. */
-  gear: { bogie: BogieType; coupler: CouplerType; axlebox: number; under: UnderType; shoes: boolean; skirts: boolean; unguarded: boolean; electrical: boolean; electricalAbove: boolean; coil: 'left' | 'right' | null; coilUpright: boolean; caseColour: string | null; couplerColour: string | null };
+  gear: { bogie: BogieType; coupler: CouplerType; axlebox: number; under: UnderType; shoes: boolean; skirts: boolean; unguarded: boolean; electrical: boolean; electricalAbove: boolean; coil: 'left' | 'right' | null; coilUpright: boolean; caseColour: string | null; couplerColour: string | null; head: CouplerHead | null };
   /** Fittings (model/types.ts Part), x along the train. */
   parts: Part[];
   /** A snowplough (model/types.ts Plough), its x from the nose tip and colour resolved; null for none. */
@@ -123,6 +124,8 @@ export type Features = {
   handrails: { x: number; span: readonly [number, number]; w: number; out: number; color: string; slot?: number }[];
   /** Sides carried lower between the bogies (Car.sills), along the train. */
   sills: { x0: number; x1: number; foot: number; color: string }[];
+  /** Gaps between the sides' panels (Car.slots), along the train. */
+  slots?: { car: number; x: number; y0: number; y1: number }[];
   /** What's cut away of the cars (Car.cutaways), along the train. */
   cutaways: { car: number; outline: [number, number][]; radius: number; within: number | null; along: [number, number] | null; color: string }[];
   doors: DoorPlace[];
@@ -357,6 +360,7 @@ export function features(art: ClassArt, form: Form, livery: Livery): Features {
     blisters: cars.flatMap(([car, x0]) => (car.blisters ?? []).map((b) => ({ ...b, x: x0 + b.x, color: `paint:${colourOf(livery, b.color)}` }))),
     handrails: cars.flatMap(([car, x0]) => (car.handrails ?? []).map((r) => ({ ...r, x: x0 + r.x, color: `paint:${colourOf(livery, r.color)}` }))),
     sills: cars.flatMap(([car, x0]) => (car.sills ?? []).map((l) => ({ x0: x0 + l.from, x1: x0 + l.to, foot: l.foot, color: `paint:${colourOf(livery, l.color)}` }))),
+    ...(cars.some(([car]) => car.slots) ? { slots: cars.flatMap(([car, x0], i) => (car.slots ?? []).map(([x, y0, y1]) => ({ car: i, x: x0 + x, y0, y1 }))) } : {}),
     cutaways: cars.flatMap(([car, x0], i) =>
       (car.cutaways ?? []).map((c) => ({
         car: i,
@@ -409,6 +413,8 @@ export function features(art: ClassArt, form: Form, livery: Livery): Features {
       ...((face ?? form.front)?.glassDirt !== undefined ? { glassDirt: (face ?? form.front)?.glassDirt } : {}),
       ...((face ?? form.front)?.cabin ? { cabin: (face ?? form.front)?.cabin } : {}),
       ...((face ?? form.front)?.panelGaps ? { panelGaps: true } : {}),
+      ...(face?.screenDepth !== undefined ? { screenDepth: face.screenDepth } : {}),
+      ...(face?.grooveSize ? { grooveSize: face.grooveSize } : {}),
       ...((face ?? form.front)?.ledPattern ? { ledPattern: (face ?? form.front)?.ledPattern } : {}),
       ...((face ?? form.front)?.headLens ? { headLens: (face ?? form.front)?.headLens } : {}),
       ...((face ?? form.front)?.lampMargin ? { lampMargin: (face ?? form.front)?.lampMargin } : {}),
@@ -463,7 +469,8 @@ function along(part: Part, dx: number): Part {
 
 /** The coupler, its shank short where the valance ends close behind the face and would not hide it. */
 function couplerOf(art: ClassArt, tip: Pt): SceneFile['coupler'] {
-  const at = art.nose.couplerHeight !== undefined ? inPocket(art, art.nose.couplerHeight) : art.nose.coupler ?? inPocket(art) ?? (art.nose.face && !art.nose.buffers ? { y: Math.max(0.55, tip[1] - 0.15), x: tip[0] } : null);
+  const above = headOf(art.gear)?.above;
+  const at = art.nose.couplerHeight !== undefined ? inPocket(art, art.nose.couplerHeight) : art.nose.coupler ?? inPocket(art, above) ?? (art.nose.face && !art.nose.buffers ? { y: above ?? Math.max(0.55, tip[1] - 0.15), x: tip[0] } : null);
   const chin = art.nose.face ? art.form?.chin : undefined;
   return at && { ...at, back: chin && chin.to <= 1.25 ? 0.25 : 0.6 };
 }
@@ -534,7 +541,7 @@ export function prepare(art: ClassArt, livery: Livery, dir: string): SceneFile {
     checkFaces(mesh, name);
     writeMesh(join(dir, name), mesh);
     const { width } = all[i][0];
-    return { ...car, squeeze: width ? width / form.width : 1, mesh: name, vertices: mesh.vertices.length / 3, quads: mesh.quads.length / 4, tris: mesh.tris.length / 3 };
+    return { ...car, ...(form.facets && (car.nose || car.tail) ? { crisp: true } : {}), squeeze: width ? width / form.width : 1, mesh: name, vertices: mesh.vertices.length / 3, quads: mesh.quads.length / 4, tris: mesh.tris.length / 3 };
   });
 
   checkBodyside(art, form);
@@ -707,6 +714,7 @@ export function prepare(art: ClassArt, livery: Livery, dir: string): SceneFile {
       coil: art.gear?.coil ?? null,
       coilUpright: art.gear?.coilUpright ?? false,
       caseColour: art.gear?.caseColour ?? null,
+      head: headOf(art.gear),
     },
     antenna: form.antenna === undefined ? null : typeof form.antenna === 'number' ? { at: form.antenna, r: 0.09, lamp: false } : { at: form.antenna.at, r: form.antenna.r ?? 0.09, lamp: !!form.antenna.lamp },
   };

@@ -117,11 +117,177 @@ does not. The 377, 323 and 800 were done this way, and every class should be.
    measuring the face's points with it, separates a face error from a
    side error. `test_match.py` checks the solver on a synthetic camera.
 
+8. **Draw the lines.** Trace on the photo the lines the model has to match,
+   then lay the same lines over the render. Do it for every shape and crease,
+   above all where the photo has no clear edge for the score to compare: a
+   crease in one colour of paint, a panel behind glass.
+
+   - Trace outlines, creases, corners, panel gaps, and the tops and bottoms
+     of letters. For anything regular, such as the dots of a destination
+     display, fit its grid to the photo and draw the grid's outline.
+   - Use a sharp, well-lit photo with a solved camera. Zoom in (`pick.py`
+     draws a pixel grid) and give points in the photo's own pixels at full
+     size. A line is solid where the photo shows the edge and dashed where
+     you infer it.
+   - Something set back behind an opening, as a display behind glass, can be
+     partly hidden by the surround. Where it disappears is the surround's edge:
+     name it so, and don't measure from it. Take each edge only from photos
+     that really show it, fit one shape to all the views together (photos from
+     opposite sides usually show both ends), and read how deep it sits from how
+     much is hidden.
+   - Have someone else look at the lines on the photo before you build to
+     them.
+   - Lay them over the grey render from the same camera, then the painted
+     one. Measure how far the model is from each line, fix the largest first,
+     and repeat on a second photo, so the shape isn't fitted to one view.
+
+   The lines go in `classes/<code>/lines/<photo>.json`, `<photo>` being the
+   camera's name. `classes/CR4000/lines/front.json` is one:
+
+   ```jsonc
+   { "crop": [952, 748, 1050, 820],            // optional, in photo pixels
+     "lines": [
+       { "name": "lamp plate, outline",
+         "points": [[965, 760], [991, 763]],   // in photo pixels, full size
+         "inferred": true,                     // optional: dashed
+         "x": 0.1,                             // optional: metres back from the nose tip
+         "ours": [[800, 640], [826, 643]] }    // optional: the same edge on the render
+     ] }
+   ```
+
+   ```sh
+   python3 scripts/accuracy/lines.py CR4000 front      # the lines on the photo, to check them
+   bun scripts/render-all.ts --only CR4000-TM --views match-front --grey
+   python3 scripts/accuracy/lines.py CR4000 front new=out/grey/CR4000-TM-match-front.png
+   ```
+
+   The sheet goes to `out/lines/`: photo, each render with the lines, and the
+   last render without. Add `old=<render>` for the model before your change.
+   For distances in cm, trace the same edge on the last render as `ours`, in
+   its pixels; they're listed largest first. `x` says how deep the line is
+   (`y`, how far across, for a line on a side), which the scale depends on.
+
+   ![A photo of a tram's nose with its creases traced in pink, the lines over grey renders of the old and new model, and the new model alone](docs/drawing-lines.jpg)
+
+   This example's lines were laid by hand over square-on views, with no solved
+   camera, and following them misled us about the lower panel's width. Solve
+   the camera wherever you can; where you can't, use a sheet to see shapes,
+   never to measure.
+
 Geometry the pipeline checks for every class (`pipeline/bodyside.ts`):
 every door (with a cab door's grab rails) and window must lie on the flat
 of the bodyside, clear of the nose's corner and the car ends; the check
 names the feature and how far it reaches. A long nose's own cab window,
 which sits on the curve by design, is marked `glazingOnNose`.
+
+## Shape, then paint
+
+Get the shape right in plain grey, with no paint. Then paint, then score.
+This section comes from three light-rail trains (VARIO, CR4000, B92).
+
+- **Build it as it's built.** Before modelling a part, find out how the real
+  one is made and fixed on, from sharp close-ups and any documents: which
+  piece is in front, what overlaps what, what's flush and what's recessed.
+  Then model those pieces. A windscreen pane, say, can be bigger than its
+  opening, so that its dark border is behind the glass, not a frame on top.
+  What you find goes in the class's own files.
+- **Look at it grey.** `--grey` renders the model in one colour, with creases
+  darkened, to `out/grey/`, from any view, a photo's camera included:
+
+  ```sh
+  bun scripts/render-all.ts --only CR4000-TM --views match-front,match-side --grey
+  ```
+
+- **Work in centimetres.** List how far each feature is from where the solved
+  photos put it, and work down from the largest. Trust them over an overlay on
+  an unsolved photo. A remark made by eye says what to measure, not what to
+  change: enlarging the B92's glass on one, without its surround, covered the
+  window frames.
+- **Suspect the picking.** When one feature measures far out, check that each
+  point is on the same edge in the photo and the model: glass measured against
+  its surround showed 8 cm of error that wasn't there.
+- **Move a part with what surrounds it.**
+
+### Depth
+
+Raised or sunk shows in two photos from opposite sides. In a hole, the wall
+you see is on the far side from the camera; on something that sticks out, the
+side you see is the near one. Either changes sides between the two photos. A
+dark line or disc painted where depth belongs looks right from one angle only.
+
+To measure how deep:
+
+1. Take two photos of the same vehicle standing still, from places at least
+   1/8 of the distance apart, ideally 1/4 (a metre or more at 4 to 8 m).
+   10 cm apart at 8 m gave about 15 cm of error.
+2. Solve both cameras ("Camera match").
+3. In `classes/<code>/depth/<name>.json`, pick the same points in both: three
+   or more on a flat reference beside the part, such as the number panel, and
+   the ones to measure. If you know a true distance between two, give it as
+   the scale.
+
+   ```jsonc
+   { "views": ["a", "b"],                          // the solved cameras
+     "points": { "p1": [[812, 640], [1204, 655]] },  // a point in each photo
+     "plane": ["p1", "p2", "p3"],
+     "scale": [["p1", "p2"], 0.52] }               // optional, metres
+   ```
+
+4. `python3 scripts/accuracy/depth.py <code> <name>` lists how far each point
+   stands out of the plane, and how far its two sight lines miss.
+5. Repeat with other points, and write down a range.
+
+A good set of photos gives about 1 to 1.5 cm. That figure comes from two cameras
+refined together on many matched points. Two cameras solved separately can do
+worse, so distrust a point whose sight lines miss by as much as its depth.
+
+### Lost parts
+
+Before each set of pictures, check that nothing has gone missing. A score can
+improve when a part is lost: B92's pale window frames made few edges against
+its hazy glass.
+
+```sh
+python scripts/lost-parts.py B92           # against where the branch left origin/main
+python scripts/lost-parts.py B92 <commit>  # against an earlier state of your own
+```
+
+It needs the Python packages under "Set up" below. It lists what has gone or
+shrunk on the front and among the cars' parts, deliberate changes too, so read
+each line. It reads `spec.json` alone, not the code, and can't see a change of
+colour.
+
+### Comparison pictures
+
+Put photo, old model and new side by side from the same camera, for at least
+two photos, and add close-ups. Compare new with old as well as with the photo,
+and list what got worse: VARIO's new nose hid half a lamp that the old one
+showed whole. A picture you share carries each photo's author and licence, as
+the score's `-comparison.png` (below) does.
+
+### When it's done
+
+- Every difference the photos can show (about 2 cm on a solved photo) is gone,
+  or listed with why it stays.
+- Nothing `lost-parts.py` reports is unexplained.
+- Nothing looks worse than the old model in the comparison pictures.
+- A photo kept out of all fitting and tracing (the score's `held`) agrees too.
+
+### One part, start to finish
+
+CR4000's headlight plate, rebuilt on the `train-cr4000` branch:
+
+- **How it's built:** a raised plate on the white panel, a hole in it for each
+  lamp, and each lens set back in its hole.
+- **Lines:** the plate's outline and the three holes, traced on the front photo
+  (`classes/CR4000/lines/front.json`).
+- **Depth:** from the wall seen in two photos from opposite sides, each through
+  its solved camera (visible width over the pixels one metre of depth moves):
+  plate 15 to 30 mm proud, built at 20; lamps 20 to 45 mm behind its face,
+  built at 30 to 45.
+- **Grey:** the plate reads as a step all round and the lamps sit in holes.
+- **Painted:** judged by eye against the photos, as the score can't tell a
+  raised plate from a slot cut round it.
 
 ## Scoring against photographs
 
@@ -181,7 +347,8 @@ python scripts/score.py CR4000-TM --quick
 5. **Close-ups.** `{"of": "<name>", "crop": [x0, y0, x1, y1]}` in its own
    file. The script writes the close-up's view into `spec.json`; commit it.
    `"held": true` keeps an image out of the average, to check the model isn't
-   being fitted to the set.
+   being fitted to the set. Keep that photo out of measuring and tracing too,
+   and check against it at the end.
 
    Where the full-size photo is sharper than the copy kept, give the close-up
    its own crop of it, which lamps and signs need:
@@ -244,7 +411,8 @@ It depends on the size of the nudge, so one run's ratio can be far off it.
 
 - A missing pantograph shows clearly in WHOLE on one full photo, weakly on
   the other.
-- Black lines drawn where real gaps belong are not caught at all.
+- Black lines drawn where real gaps belong are not caught at all: check them
+  as under "Depth" above.
 - Nothing no photo shows.
 
 Judge the rest by eye. A table in `classes/<code>/score/parts.md`, one row a
@@ -306,10 +474,39 @@ export const GEAR = {
 Add your classes when you have photos of their gear (cite them in the
 spec.json `trace`); a class not in the table gets the generic ones. A type's
 numbers are nominal: if your drawings disagree, refine the type (it is
-shared) or add one, with the Blender builder beside the others
-(`BOGIES` in `pipeline/blender/gear.py`, `typed_coupler` in
-`pipeline/blender/body.py`). `landmarks.py` reads the axle-end covers'
+shared) or add one. A part many trains share, as a coupler is, is fixed once
+here, from photos of each make, not in each class. Put the Blender builder
+beside the others (`BOGIES` in `pipeline/blender/gear.py`, `typed_coupler`
+in `pipeline/blender/body.py`). `landmarks.py` reads the axle-end covers'
 offset from the type, so camera matches stay right.
+
+`dellner`, `scharfenberg` and `light-rail` are one cone-and-cup head
+(`pipeline/blender/couplerhead.py`) at the sizes in `model/couplers.ts`,
+sized by contour. A class that has measured its own says so in
+`model.gear.head`: any of the plate, cone, cup and spacing sizes, and the
+electrical `box` if it carries one on top. A spec that sets `gear.head` must
+also set `gear.coupler` to one of those three. The side `fitting`, the lower
+`tab`, the arm's `lever: 'bare'` end and the `plate` grey are a class's to
+ask for, where its own photograph shows them.
+
+To do: check connectors against each class's own photographs.
+
+- Shared head (fittings, tab, plate tone, box): 171 185 195 196 197 220 221
+  222 231 331 333 334 345 350 360 375 376 377 378 379 380 385 387 444 450
+  458 700 701 707 710 717 720 730 745 755 756 777 KISS LINT41 MQ B07; 175,
+  180 and 397 are typed for it but draw none yet.
+- B07's plate grey, the rust at its edges and its air port's brass.
+- 717's plate is brown where its photograph's is grey with rust.
+- 195: the box belongs on top, as photographed, but the nose's lower edge is
+  in its way.
+- 331: the box belongs on top, as photographed, but the nose's lower edge is
+  in its way.
+- 385: the box belongs on top, as photographed, but the nose's lower edge is
+  in its way.
+- 220, 221, 222: the box belongs on top, as photographed; not yet checked
+  against the nose, since they don't build in Blender (`pocket_gear` in
+  `pipeline/blender/ends.py` finds no recess).
+- Then the plain block: 139 230 398 399 484 `generic`.
 
 A bogie whose side has been measured is a file of its own,
 `model/bogies/<name>.json`: the outline of its frame, its axleboxes,
@@ -444,3 +641,7 @@ source in `trace` (the 800 is the worked example: `classes/800/spec.json`
 - [ ] reference photos fetched, SOURCES.md complete
 - [ ] checklist written, items marked honestly
 - [ ] renders of the cab end (`close`) and `hero` attached to the PR, beside a photo
+- [ ] each photo view in `spec.json` checked for test lights or scene changes
+      left in (they once reached main)
+- [ ] shared code changed: two or three other classes that use it rendered,
+      before and after

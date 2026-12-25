@@ -1,0 +1,212 @@
+{
+ "photo": "m",
+ "size": [
+  3696,
+  2464
+ ],
+ "fit": [
+  "lamp1-head",
+  "lamp0-head",
+  "plate-far-top",
+  "plate-near-top",
+  "plate-far-bottom",
+  "strip-near-top",
+  "vanishing",
+  "marker-far",
+  "joint0-front",
+  "joint0-rear",
+  "joint1-front"
+ ],
+ "holdout": [
+  "plate-near-bottom",
+  "strip-far-top",
+  "joint1-rear"
+ ],
+ "rmsFit": 6.23,
+ "outliers": [],
+ "distortion": "k1 kept: it improves the held-out points",
+ "focalPx": 6284.6,
+ "principal": [
+  1848.0,
+  1232.0
+ ],
+ "k1": 0.1569,
+ "fitErrors": {
+  "lamp1-head": {
+   "px": 2.88,
+   "cm": 0.57,
+   "projected": [
+    2343.9,
+    1741.8
+   ]
+  },
+  "lamp0-head": {
+   "px": 12.05,
+   "cm": 2.43,
+   "projected": [
+    2717.9,
+    1741.2
+   ]
+  },
+  "plate-far-top": {
+   "px": 9.24,
+   "cm": 1.82,
+   "projected": [
+    2396.1,
+    1701.7
+   ]
+  },
+  "plate-near-top": {
+   "px": 2.48,
+   "cm": 0.5,
+   "projected": [
+    2678.7,
+    1701.9
+   ]
+  },
+  "plate-far-bottom": {
+   "px": 7.55,
+   "cm": 1.49,
+   "projected": [
+    2414.5,
+    1787.0
+   ]
+  },
+  "strip-near-top": {
+   "px": 4.24,
+   "cm": 0.88,
+   "projected": [
+    2851.6,
+    1699.2
+   ]
+  },
+  "vanishing": {
+   "px": 2.25,
+   "cm": 17.02,
+   "projected": [
+    -649.4,
+    1802.8
+   ]
+  },
+  "marker-far": {
+   "px": 5.98,
+   "cm": 1.26,
+   "projected": [
+    1865.0,
+    581.9
+   ]
+  },
+  "joint0-front": {
+   "px": 2.21,
+   "cm": 0.62,
+   "projected": [
+    1089.4,
+    1804.3
+   ]
+  },
+  "joint0-rear": {
+   "px": 3.68,
+   "cm": 1.07,
+   "projected": [
+    1024.6,
+    1804.6
+   ]
+  },
+  "joint1-front": {
+   "px": 6.88,
+   "cm": 2.72,
+   "projected": [
+    579.6,
+    1807.4
+   ]
+  }
+ },
+ "heldOut": {
+  "plate-near-bottom": {
+   "px": 3.8,
+   "cm": 0.76,
+   "projected": [
+    2668.8,
+    1785.9
+   ]
+  },
+  "strip-far-top": {
+   "px": 17.53,
+   "cm": 3.47,
+   "projected": [
+    2082.7,
+    1698.7
+   ]
+  },
+  "joint1-rear": {
+   "px": 10.32,
+   "cm": 4.19,
+   "projected": [
+    546.4,
+    1807.7
+   ]
+  }
+ },
+ "conditioning": {
+  "flatness": 0.0046,
+  "offPlane": 7,
+  "faceSigmaCm": {
+   "lamp0-head": 0.54,
+   "lamp1-head": 0.57,
+   "screen0-top-near": 1.33,
+   "screen0-top-far": 0.99,
+   "screen0-bottom-near": 0.76,
+   "screen0-bottom-far": 0.63,
+   "nose-tip": 0.57,
+   "plate-near-top": 0.52,
+   "plate-far-top": 0.54,
+   "plate-near-bottom": 0.54,
+   "plate-far-bottom": 0.56,
+   "strip-near-top": 0.72,
+   "strip-far-top": 0.65,
+   "marker-far": 1.12
+  },
+  "faceScored": true
+ },
+ "notScored": [],
+ "worstHeldOutCm": 4.19,
+ "ok": true,
+ "camera": {
+  "matrix": [
+   [
+    -0.36862000319834004,
+    -0.08444119762808319,
+    -0.9257369914750035,
+    -11.061238798608649
+   ],
+   [
+    -0.929552930846033,
+    0.025859958299716157,
+    0.3677806565227267,
+    5.895695527456291
+   ],
+   [
+    -0.007116319105173369,
+    0.9960928404018734,
+    -0.08802506065048435,
+    0.8115490636454981
+   ],
+   [
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ]
+  ],
+  "lens": 61.21387013032753,
+  "shift": [
+   0.0,
+   0.0
+  ],
+  "size": [
+   1600,
+   1067
+  ],
+  "k1": 0.15693159331794318
+ }
+}

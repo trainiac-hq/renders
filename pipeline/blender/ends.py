@@ -7,6 +7,7 @@ import bpy
 import numpy as np
 from mathutils import Matrix, Vector
 
+import couplerhead
 from body import COUPLER_TYPES, box, lofted, rounded_rect, side_plated
 from built import train
 from common import H, SCENE, half_width, leant, nose_x_clamped, report, srgb
@@ -186,7 +187,7 @@ def section_bellows(a, b, own, p):
 
     # From one car's end to the other's, just off each.
     a, b = a + 0.0006, b - 0.0006
-    train().put(concertina(outline, a, b, a, b, max(3, round((b - a) / 0.075)), 0.045, mat))
+    train().put(concertina(outline, a, b, a, b, max(3, round((b - a) / own.get("pitch", 0.075))), own.get("depth", 0.045), mat))
 
 
 # --- Under the nose ------------------------------------------------------------------------------
@@ -202,8 +203,8 @@ def hung_from(x, z, y=0.0):
     return min(hits) if hits else None
 
 
-def standing(y):
-    """Where the back of an opening in the face is, at a height on the middle of it, if there's one there."""
+def opening(y):
+    """The pocket or recess in the face at a height on the middle of it, if there's one there."""
     face = SCENE["features"].get("face") or {}
     for hole in (*(face.get("pockets") or []), *(face.get("recesses") or [])):
         line, inside = hole["outline"], False
@@ -211,8 +212,14 @@ def standing(y):
             if (ya > y) != (yb > y) and za + (y - ya) / (yb - ya) * (zb - za) > 0:
                 inside = not inside
         if inside:
-            return nose_x_clamped(y, 0.0) + hole["depth"]
+            return hole
     return None
+
+
+def standing(y):
+    """Where the back of an opening in the face is, at a height on the middle of it, if there's one there."""
+    hole = opening(y)
+    return nose_x_clamped(y, 0.0) + hole["depth"] if hole else None
 
 
 def shank(p, x, back, front, z, r):
@@ -285,7 +292,7 @@ def coupler(p):
         face, _ = COUPLER_TYPES[kind]
         electrical = SCENE["gear"].get("electrical", COUPLER_TYPES[kind][1])
         # What's under it is clear of the rails.
-        below = electrical and not SCENE["gear"].get("electricalAbove")
+        below = electrical and not SCENE["gear"].get("electricalAbove") and not (SCENE["gear"].get("head") or {}).get("box")
         parts = typed(p, kind, x, max(y, 0.35 + face / 2 + 0.17) if below else y, cp["back"])
     # Each has its hook on one side, or its pocket, and another's goes on it.
     made = weld("coupler", parts)
@@ -296,13 +303,12 @@ def coupler(p):
 
 
 def pocket_gear(p, x, y):
-    """What's in an open recess round an automatic coupler, as 345042 shows it close up: the draw gear at the
+    """What's in an open pocket or recess round an automatic coupler, as 345042 shows it close up: the draw gear at the
     back that the bar goes into, the arm under the bar that keeps it in the middle, an air pipe and its cock
     along one side, a cable in a loop from the roof of the recess round to the head on the other, and the
     brackets the pipes are held by."""
-    face = SCENE["features"]["face"]
     wall = standing(y)
-    hole = next(r["outline"] for r in face["recesses"] if min(q[1] for q in r["outline"]) <= y <= max(q[1] for q in r["outline"]))
+    hole = opening(y)["outline"]
     lo, hi = min(q[1] for q in hole), max(q[1] for q in hole)
     half = max(abs(q[0]) for q in hole)
     front = x - 0.385
@@ -380,33 +386,9 @@ def typed(p, kind, x, y, back):
     # The coupler's bare metal, or its own colour where it has one.
     metal = p.named(f"matte:{colour}") if colour else p.coupler
     parts = shank(p, x, back, x - 0.14, y, 0.075)
-    if kind in ("dellner", "scharfenberg"):
-        # A dark cast head behind a bare metal face that's wider than it's tall, its corners well rounded, with
-        # two round openings side by side: in one a cone stands, the other's the funnel that another's cone goes
-        # into, and an air port under them (345049 and 345042 close up).
-        front, wide, high, hole = x - 0.385, 0.205, 0.155, 0.082
-        holes = [(0.098, y + 0.01), (-0.098, y + 0.01)]
-        head = box("coupler", x - 0.345, x - 0.12, -wide + 0.03, wide - 0.03, y - high + 0.025, y + high - 0.025, p.under, bevel=0)
-        # Only its face is bare metal, a thin plate; behind that the head's a dark casting of the same shape.
-        plate_ = plate("coupler", [(-wide, y - high), (wide, y - high), (wide, y + high), (-wide, y + high)], front, front + 0.016, metal, radius=0.085, bevel=0.005, axis="x")
-        cast = plate("coupler", [(-wide + 0.006, y - high + 0.006), (wide - 0.006, y - high + 0.006), (wide - 0.006, y + high - 0.006), (-wide + 0.006, y + high - 0.006)], front + 0.012, x - 0.3, p.under, radius=0.08, bevel=0.01, axis="x")
-        cutters = [pin("hole", (front - 0.01, z, c), (front + (0.12 if z < 0 else 0.03), z, c), hole, metal) for z, c in holes]
-        parts.append(fit(weld("coupler", [head, cast, plate_]), *cutters))
-        for obj in cutters:
-            bpy.data.objects.remove(obj, do_unlink=True)
-        # The cone stands out of the shallow opening; the funnel's is deep, into the head behind.
-        z, c = holes[0]
-        # A big round-nosed cone, nearly as wide as its opening (345042).
-        line = softened([(0, hole - 0.006), (0.04, hole - 0.006), (0.09, 0.06), (0.12, 0.035), (0.135, 0.0)], 0.012)
-        parts.append(turned("coupler", (front + 0.02, z, c), (front - 0.11, z, c), line, p.under))
-        parts.append(pin("coupler", (front - 0.004, 0.0, y - high + 0.035), (front + 0.003, 0.0, y - high + 0.035), 0.016, p.rubber))
-        # The hook's bar across each opening, a little in from the face, and its lever out at the side.
-        for z, c in holes:
-            parts.append(box("coupler", front + 0.03, front + 0.06, z - hole - 0.004, z + hole + 0.004, c - 0.016, c + 0.016, p.under, bevel=0.004))
-        # The hook's pivot, an upright pin on the head's side, and its arm reaching forward past the plate.
-        parts.append(pin("coupler", (front + 0.08, -wide - 0.035, y - 0.075), (front + 0.08, -wide - 0.035, y + 0.075), 0.032, p.under))
-        parts.append(box("coupler", front + 0.045, x - 0.16, -wide - 0.05, -wide + 0.03, y - 0.03, y + 0.04, p.under, bevel=0.01))
-        parts.append(box("coupler", front - 0.02, front + 0.06, -wide - 0.075, -wide - 0.035, y - 0.022, y + 0.022, p.under, bevel=0.008))
+    sized = SCENE["gear"].get("head")
+    if sized:
+        parts += couplerhead.build(p, sized, x - 0.385, x - 0.12, y, colour)
     elif kind == "tomlinson":
         # A pale head, its face square with rounded corners: on one side a round disc with a notch across it, on the
         # other a deep opening, nearly square, that another's disc goes into, an air port between them low down, and
@@ -460,10 +442,12 @@ def typed(p, kind, x, y, back):
         for side in (-1, 1):
             parts.append(box("coupler", x - 0.373, x - 0.369, side * 0.1 - 0.035, side * 0.1 + 0.035, y - h - 0.13, y - h - 0.05, p.named("paint:#E8C62E"), bevel=0))
             parts.append(box("coupler", x - 0.375, x - 0.371, side * 0.1 - 0.01, side * 0.1 + 0.01, y - h - 0.115, y - h - 0.065, p.black, bevel=0))
-    elif electrical and SCENE["gear"].get("electricalAbove") and kind in ("dellner", "scharfenberg"):
+    elif electrical and sized and sized.get("box"):
+        parts += couplerhead.top_box(p, sized, x - 0.385, y)
+    elif electrical and SCENE["gear"].get("electricalAbove") and sized:
         # The electrical head rides over the mechanical one on a bracket, as a Desiro City's does (700121, 700142):
         # a dull grey box as wide as the face plate, a cover over its front with two warning signs and a label.
-        lo = y + 0.155 + 0.02
+        lo = y + sized["height"] / 2 + 0.02
         hi = lo + 0.13
         case = p.named(f"matte:{SCENE['gear'].get('caseColour') or '#505254'}")
         parts.append(box("coupler", x - 0.3, x - 0.16, -0.06, 0.06, y + 0.1, lo + 0.01, p.under, bevel=0.006))
@@ -472,6 +456,8 @@ def typed(p, kind, x, y, back):
         for z in (-0.12, 0.12):
             parts.append(box("coupler", x - 0.3715, x - 0.368, z - 0.03, z + 0.03, (lo + hi) / 2 - 0.028, (lo + hi) / 2 + 0.028, p.named("paint:#E3B52C"), bevel=0))
         parts.append(box("coupler", x - 0.3715, x - 0.368, -0.035, 0.035, (lo + hi) / 2 - 0.015, (lo + hi) / 2 + 0.015, p.named("paint:#E6E6E2"), bevel=0))
+    elif electrical and sized:
+        parts += couplerhead.under_box(p, x - 0.385, y - h - 0.03)
     elif electrical:
         # The electrical head on its slide below.
         parts.append(box("coupler", x - 0.36, x - 0.1, -h * 0.9, h * 0.9, y - h - 0.17, y - h - 0.03, p.black, bevel=0.02))
