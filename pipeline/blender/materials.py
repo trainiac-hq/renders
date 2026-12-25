@@ -278,6 +278,8 @@ SHEET = (1.25, 0.85, 0.0011, 0.003, 0.0012, 0.00006)
 SHEETS = os.environ.get("TRAIN_SHEETS", "0") == "1"
 COAT_IOR = float(os.environ.get("TRAIN_COAT_IOR", "1.65"))
 COAT_ROUGH = float(os.environ.get("TRAIN_COAT_ROUGH", "0.03"))
+# How much duller the coat is on the roof, 0 to 1.
+ROOF_DULL = float(os.environ.get("TRAIN_ROOF_DULL", "0"))
 
 
 def lacquer(g, dirt):
@@ -290,6 +292,11 @@ def lacquer(g, dirt):
         # Never one shine all over: a little rougher here, smoother there, and finer than that too.
         rough = g.math("MULTIPLY", COAT_ROUGH, g.math("ADD", 0.7, g.math("MULTIPLY", g.noise(1.3, detail=5, roughness=0.6), 0.6)))
         rough = g.math("ADD", rough, g.math("MULTIPLY", g.noise(60.0, detail=3), 0.006))
+        if ROOF_DULL:
+            # A roof isn't washed or polished, and the sky it faces would make a mirror of it: its coat is worn and dull.
+            roof = g.math("MULTIPLY", g.smoothstep(g.position()["Z"], H["cantrail"] + 0.08, H["cantrail"] + 0.4), ROOF_DULL)
+            dull = g.math("ADD", dull, g.math("MULTIPLY", roof, 0.6))
+            rough = g.math("ADD", rough, g.math("MULTIPLY", roof, 0.2))
     else:
         ripple = g.node("ShaderNodeBump")
         ripple.inputs["Strength"].default_value = 1.0
