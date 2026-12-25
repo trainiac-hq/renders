@@ -1158,7 +1158,9 @@
   "face.number": "On the near side (image right on p254, p258, p265, where the close view puts m < 0): centre 352 px right of the face centre on p254 (0.93 m at 378.6 px/m), 0.44 m under the yellow's top, letters 45 px (0.11 m) high.",
   "liveries.SR.branding": "The ScotRail logo (logos/SR.svg: saltire of dots, 'ScotRail', 'Scotland's Railway'; the bodyside vinyl is the same layout in one colour, a trace off p258 squared up gives an ink box of aspect 2.96 against the artwork's 2.89), between doors 1 and 2 below the windows, saltire towards the cab on the near side (p258) and turned round on the far side (p304, on the 320). Cab car: its extremes on p258 through the bodyside homography (window-frame corners, rms 3 px) run 8.96..11.25 m, so 2.29 m wide, centre x 10.10; 'ScotRail' 1.33..1.74 m, centre y 1.53. The lettering reads 0.41 m tall, and the saltire 0.86-0.95 m tall (p258 trace squared up; its faint end dots read short): 0.90 m high, with `width` 2.29 because the vinyl is squatter than the artwork (aspect 2.54 against 2.89; the lettering 0.34 m at that height against 0.41 read). A trace from a side-on photo would settle it (none on Commons; p258's is too foreshortened to trace cleanly). Second car: carried mid-car too (p304, on the 320's MSO and TSO), placed in the middle of the gap between its doors at the same height; not measured. Colour: the white of the saltire dots (p258: lettering 198,201,204 beside the cab dots 214,219,223).",
   "cab.hung": "Shields-Scotrail-320309.JPG (the 320’s; the same driving trailer underneath). Sure to not measured on a 318",
-  "cab.roof": "318258 at Glasgow Central; 318265 at Dalmuir. Sure to 0.3 m along"
+  "cab.roof": "318258 at Glasgow Central; 318265 at Dalmuir. Sure to 0.3 m along",
+  "views.match-p265.light (2026-12-25)": "From the photo's light as evidence.json notes it ('bright overcast'): overcast or under a roof.",
+  "views.match-p258.light (2026-12-25)": "From the photo's light as evidence.json notes it ('station roof'): overcast or under a roof."
  },
  "views": {
   "match-p265": {
@@ -1196,7 +1198,10 @@
    "size": [
     1600,
     1067
-   ]
+   ],
+   "light": {
+    "sky": "overcast"
+   }
   },
   "match-p265-flat": {
    "matrix": [
@@ -1271,7 +1276,10 @@
    "size": [
     1600,
     1067
-   ]
+   ],
+   "light": {
+    "sky": "overcast"
+   }
   },
   "match-p258-flat": {
    "matrix": [

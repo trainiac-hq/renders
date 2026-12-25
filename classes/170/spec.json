@@ -7480,7 +7480,8 @@
   "liveries.EM (2026-11-29)": "170505 (Lincoln), 170418, 170533: one aubergine #4D2340, a grey roof, grey doors, a black ribbon, the orange line, two thin lines along the side either side of EMR REGIONAL.",
   "cab.hung": "170101 at Bromford Bridge, side on (Red-Green-machines-170101*). Sure to 0.04 m along, 0.03 m up",
   "cab.roof": "170101 square on (Red-Green-machines*), its outline laid flat from 0 to 18.5 m at 200 px a metre; 168216 at Hatton and 170115 at Lea Marston from above for what they are. Sure to 0.2 m along, 0.02 m up",
-  "variants.XC.nose": "170101 at Bromford Bridge, left, solved and laid flat: CrossCountry's alone have the deep skirt, the cab's steps let into it. Sure to 0.03 m"
+  "variants.XC.nose": "170101 at Bromford Bridge, left, solved and laid flat: CrossCountry's alone have the deep skirt, the cab's steps let into it. Sure to 0.03 m",
+  "views.match-x113.light (2026-12-25)": "From the photo's light as evidence.json notes it ('station roof, diffuse'): overcast or under a roof."
  },
  "views": {
   "match-x113": {
@@ -7518,7 +7519,10 @@
    "size": [
     1600,
     1067
-   ]
+   ],
+   "light": {
+    "sky": "overcast"
+   }
   },
   "match-x113-flat": {
    "matrix": [

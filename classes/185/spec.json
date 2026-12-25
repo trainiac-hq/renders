@@ -2331,7 +2331,8 @@
   "model.livery": "185135 (the hero's own side, first class end) fitted through its doors, and the diagram: four navy rays from low on the nose, cab blue ahead of the first, pale blue between the first two, mid blue to the windows, silver under the third, purple under the fourth. Cab side window 0.68 to 1.18 m (driver's side only); no window between the cab door and door 1 at this end. Dome and valance dark grey, door leaves grey-blue with pale edges, dark panels round the windows. 185119 for the blues in daylight.",
   "cab.hung": "185135 at Hull Paragon (185135-Hull-Paragon-121024.jpg, 3840); 185145 (Siemens-Class-185-Desiro-3-car-DMU.jpg). Sure to 0.08 m along to 12 m, 0.2 m behind it, 0.03 m up",
   "cab.roof": "185135 at Hull, left, solved (185135-Hull-Paragon-121024.jpg); 185125 at Cleethorpes against the sky; 185145 (Siemens-Class-185-Desiro-3-car-DMU.jpg). Sure to 0.3 m along, 0.03 m up",
-  "nose.profile (corners)": "185135 at Hull, left, solved and laid flat; 185119, 185125 and three more: dark ribbed boxes under the front. Sure to 0.04 m"
+  "nose.profile (corners)": "185135 at Hull, left, solved and laid flat; 185119, 185125 and three more: dark ribbed boxes under the front. Sure to 0.04 m",
+  "views.match-p135.light (2026-12-25)": "From the photo's light as evidence.json notes it ('overcast'): overcast or under a roof."
  },
  "views": {
   "match-p135": {
@@ -2369,7 +2370,10 @@
    "size": [
     1280,
     665
-   ]
+   ],
+   "light": {
+    "sky": "overcast"
+   }
   },
   "match-p135-flat": {
    "matrix": [

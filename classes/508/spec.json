@@ -1002,7 +1002,10 @@
   "face.handedness": "Every asymmetric front feature was measured with m positive to the right as seen from the front (507014 p014), but the pipeline's m is +Y, the train's right, which is left as seen: the first close render put the number left and the roundel right, against every photo (p014, p009a, p009t, p108, p112, p138w: roundel left, number, destination display and wiper right). 2026-10-06: the non-mirrored dark parts, shapes, number and wiper negated and the roundel's u taken as 1 - u.",
   "face.markers": "Marker lenses r 0.075 (as large as the 0.083 housing allows once filleted): on p009a, p009t and p014 the white disc fills the whole housing; the render's 0.07 lens in a black ring read small in the face pairs.",
   "face.gangwaySides": "The dark strips beside the gangway door narrowed to 0.05 m (were 0.087 / 0.094): the face pairs on p009a and p009t show thin dark seams, and the render's strips read as a heavy black frame round the door.",
-  "livery.ME.face508": "508108's face is amber, not the 507s' yellow: samples.json yellow-108 balanced #CC8701 (against the platform's white line), and in the same photo its door leaves stay yellow (#8F7036 raw, hue 40 deg against the face's 34 deg). The face pairs on match-p108 showed the render's #EBC23C far lighter; doors kept #EBC23C."
+  "livery.ME.face508": "508108's face is amber, not the 507s' yellow: samples.json yellow-108 balanced #CC8701 (against the platform's white line), and in the same photo its door leaves stay yellow (#8F7036 raw, hue 40 deg against the face's 34 deg). The face pairs on match-p108 showed the render's #EBC23C far lighter; doors kept #EBC23C.",
+  "views.match-p112.light (2026-12-25)": "From the photo's light as evidence.json notes it ('hazy sun'): hazy sun: the run's sun, softer.",
+  "views.match-p138w.light (2026-12-25)": "From the photo's light as evidence.json notes it ('overcast'): overcast or under a roof.",
+  "views.match-p108.light (2026-12-25)": "From the photo's light as evidence.json notes it ('overcast'): overcast or under a roof."
  },
  "views": {
   "match-p112": {
@@ -1040,7 +1043,11 @@
    "size": [
     1600,
     1088
-   ]
+   ],
+   "light": {
+    "sky": "sun",
+    "sun": 2.5
+   }
   },
   "match-p112-flat": {
    "matrix": [
@@ -1115,7 +1122,10 @@
    "size": [
     1600,
     1067
-   ]
+   ],
+   "light": {
+    "sky": "overcast"
+   }
   },
   "match-p138w-flat": {
    "matrix": [
@@ -1190,7 +1200,10 @@
    "size": [
     1600,
     1067
-   ]
+   ],
+   "light": {
+    "sky": "overcast"
+   }
   },
   "match-p108-flat": {
    "matrix": [

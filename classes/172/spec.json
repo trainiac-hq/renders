@@ -2025,7 +2025,8 @@
   "liveries.LM (2026-11-29)": "172217 (sun), 172220 (Snow Hill) and West-Midlands-Trains-Class-172-2.png (29.1 px/m): the 730's plum and orange, orange to a zigzag edge at 4.3 m with diamonds at 4.64 and 5.02 and the same reversed at the car ends, black bays of windows, orange doors with tall narrow windows, a black gangway frame with a gold door, grey bumper.",
   "cab.hung": "172217 from a bridge (Class-172-2-Turbostar-DMU-55123809886-.jpg); 172218 at Leamington, side on (LT-No-12-Sarah-Siddons-and-172218*); 172 at Gospel Oak, the exhaust (Overground-Class172*). Sure to 0.3 m along between the bogies, 0.05 m up; the steps, the exhaust and the first bogie 0.1 m",
   "cab.roof": "172 from above, left (Class-172-2-Turbostar-DMU-55123809886-.jpg), camera solved, put on the roof's arc. Sure to 0.4 m along, 0.03 m up",
-  "heights.window": "172220, solved at 1.4 px and laid flat; the 170, the same body, agrees. Sure to 0.02 m up, 0.04 m along"
+  "heights.window": "172220, solved at 1.4 px and laid flat; the 170, the same body, agrees. Sure to 0.02 m up, 0.04 m along",
+  "views.match-pwor.light (2026-12-25)": "From the photo's light as evidence.json notes it ('overcast'): overcast or under a roof."
  },
  "views": {
   "match-pwor": {
@@ -2063,7 +2064,10 @@
    "size": [
     1600,
     1067
-   ]
+   ],
+   "light": {
+    "sky": "overcast"
+   }
   },
   "match-pwor-flat": {
    "matrix": [

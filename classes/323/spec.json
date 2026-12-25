@@ -977,7 +977,8 @@
   "face.vertical": "Camera match on p214 (side-only camera, rms 5.2 px; then a search of the lamps' height in the full solve, rms 20.6 -> 12.6 px at +0.25 m) put the lamps 0.25 m higher than the first face reading. That reading had anchored pcov's vertical scale on the yellow's foot taken as 0.99 m (the bodyside's bottom), but the front valance is taller (the diagram's nose column has the valance from 1.54 m). Every face height re-scaled from the roof: y' = 3.769 - 0.896 (3.769 - y), which puts the lamp centres at 1.44 m and the valance top at 1.28 m",
   "liveryNT (2026-11-29)": "323236 (Manchester Piccadilly, 18 August 2026) and 323220: the face's yellow round the corner to 0.56 m, a grey dome over an orange line, a light grey roof, a near-black valance, navy doors with yellow marks by the joint, the navy cab end's rear edge curving down and forward ahead of the first doors, the n roundels behind the cab door and NORTHERN between the doors; windows with a hopper bar in thin light frames.",
   "cab.hung": "323214-Aston-crop-.jpg; Northern-Trains-class-323.jpg (the raft’s depth). Sure to 0.12 m along, 0.03 m up",
-  "cab.roof": "323214 at Aston. Sure to 0.2 m along"
+  "cab.roof": "323214 at Aston. Sure to 0.2 m along",
+  "views.match-p214.light (2026-12-25)": "From the photo's light as evidence.json notes it ('overcast'): overcast or under a roof."
  },
  "views": {
   "ref-214": {
@@ -1035,7 +1036,10 @@
    "size": [
     1600,
     982
-   ]
+   ],
+   "light": {
+    "sky": "overcast"
+   }
   },
   "match-p214-flat": {
    "matrix": [

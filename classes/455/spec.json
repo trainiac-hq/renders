@@ -1322,7 +1322,8 @@
   "liveries.SW.branding": "SWR wordmark (arrow + 'South Western Railway', white vinyl) on each car between doors 1 and 2. Cab car: p864 1D fit puts it at 8.70..11.70 m, pvx at 8.43..11.27 -> centre 10.0, length 3.0 m; its box 0.357 m high there (p864: the S's cap height 59 px = 0.30 m at 194 px/m, the box 1.2 times that); centre y 1.49 (p864 1.49, pvx 1.50). MSO: between its doors, centred (p864). Artwork: logos/SW-wordmark.svg.",
   "face.heights": "2026-10-06: every face height moved by y' = 1.167 + 0.93 (y - 0.897). Camera matches on p864 and p701 both put the face 0.24-0.32 m higher relative to the bodyside windows than p861's anchor (red band foot = 0.897) gave; the p864 horizons agree (windows: camera 2.47 m above rail, old face 2.2 m) and so does the leading wheel. With this map p861's roof ridge reads 3.78 (published 3.77). Across (z) left as measured. The y values in face.* traces above are the pre-correction ones. Below the red band (now 1.123..1.371) the face is the dark headstock and buffer beam down to 0.85 (f-panel-861, p864, p701): a #2E3033 shape, so the lifted red band does not leave a deep red skirt (the 06:30 render showed one).",
   "cab.hung": "20220912-SWR-455864.jpg. Sure to 0.1 m along, 0.03 m up",
-  "cab.roof": "455864. Sure to 0.3 m along"
+  "cab.roof": "455864. Sure to 0.3 m along",
+  "views.match-p701.light (2026-12-25)": "From the photo's light as evidence.json notes it ('overcast, evening'): overcast or under a roof."
  },
  "elevation": {
   "colours": {
@@ -1639,7 +1640,10 @@
    "size": [
     1600,
     1067
-   ]
+   ],
+   "light": {
+    "sky": "overcast"
+   }
   },
   "match-p701-flat": {
    "matrix": [

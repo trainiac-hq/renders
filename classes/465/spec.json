@@ -1390,7 +1390,9 @@
   "face.pockets": "The coupler opening between the bumper blocks (p014: m ±0.66, from under the beam 1.164 down past the blocks' foot) is a void, not a painted black panel: cut 0.28 m back into the face (the blocks stand 0.29 m proud, dia profile), dark inside, the coupler and drawgear in it. The render showed a flat black block on the yellow (review, 2026-10-06, on the 465035 sheet).",
   "liveries.SE (2026-11-29)": "465033 (Elmstead Woods, May 2025), 465175, 465035; 466025, 466040, 466015: door blue a pale lilac; the navy foot begins in a fine halftone (465) or a dozen thin lines (466) that slope down to a point at the cab door; the white cab side ends on the floor line over a dark step panel; door windows round-ended, about 0.4 by 1.05 m.",
   "cab.hung": "British-Rail-Class-465-465173-Meopham-Station.jpg. Sure to 0.15 m along, 0.03 m up",
-  "cab.roof": "465035 at London Bridge (the cab’s end, nearly side on); 465173 at Meopham; 465175 from in front; 465164 at Victoria (Southeastern-Class-465-No-164). Sure to 0.2 m along, 0.02 m up"
+  "cab.roof": "465035 at London Bridge (the cab’s end, nearly side on); 465173 at Meopham; 465175 from in front; 465164 at Victoria (Southeastern-Class-465-No-164). Sure to 0.2 m along, 0.02 m up",
+  "views.match-p173.light (2026-12-25)": "From the photo's light as evidence.json notes it ('overcast'): overcast or under a roof.",
+  "views.match-p035.light (2026-12-25)": "From the photo's light as evidence.json notes it ('station canopy, even'): overcast or under a roof."
  },
  "views": {
   "match-p173": {
@@ -1428,7 +1430,10 @@
    "size": [
     1600,
     957
-   ]
+   ],
+   "light": {
+    "sky": "overcast"
+   }
   },
   "match-p173-flat": {
    "matrix": [
@@ -1503,7 +1508,10 @@
    "size": [
     1600,
     1066
-   ]
+   ],
+   "light": {
+    "sky": "overcast"
+   }
   },
   "match-p035-flat": {
    "matrix": [

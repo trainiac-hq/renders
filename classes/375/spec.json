@@ -2029,7 +2029,11 @@
   "liveries.SE.shapes.doorTop": "The band runs on over door 1's leaves, their tops maroon above the window top (p802, p629, p805; the elevation check 'car 2 door 1 top maroon'): drawn over the doors (layer 'doors').",
   "liveries.SE colours (2026-11-29)": "One Southeastern palette on every class: navy #24305F from 375624 (St Leonards, August 2025), 376017 and 376016 against the yellow front and the white lettering; doors #57B3DC. The glazing between doors is one black ribbon (375624, 376016).",
   "cab.hung": "375-308-at-Faversham-Kent-21-February-2026.jpg. Sure to 0.05 m along and 0.03 m up (three cameras solved; the depths from where they agree)",
-  "cab.roof": "377-side-on.jpg (, the other side, 0.02 m); 377317 at Portsmouth & Southsea from above, this side; 377208-roof-5Y63-Blackfriars-to-Grove-Park-CSD (six, from straight above and side on). Sure to 0.05 m along on the 377; the others by their doors"
+  "cab.roof": "377-side-on.jpg (, the other side, 0.02 m); 377317 at Portsmouth & Southsea from above, this side; 377208-roof-5Y63-Blackfriars-to-Grove-Park-CSD (six, from straight above and side on). Sure to 0.05 m along on the 377; the others by their doors",
+  "views.match-p814.light (2026-12-25)": "From the photo's light as evidence.json notes it ('wet overcast, tail lit'): overcast or under a roof.",
+  "views.match-p622.light (2026-12-25)": "From the photo's light as evidence.json notes it ('overcast'): overcast or under a roof.",
+  "views.match-p814side.light (2026-12-25)": "From the photo's light as evidence.json notes it ('wet overcast, tail lit'): overcast or under a roof.",
+  "views.match-p622side.light (2026-12-25)": "From the photo's light as evidence.json notes it ('overcast'): overcast or under a roof."
  },
  "pairs": [
   {
@@ -2345,7 +2349,10 @@
    "size": [
     1600,
     981
-   ]
+   ],
+   "light": {
+    "sky": "overcast"
+   }
   },
   "match-p814-flat": {
    "matrix": [
@@ -2420,7 +2427,10 @@
    "size": [
     1600,
     971
-   ]
+   ],
+   "light": {
+    "sky": "overcast"
+   }
   },
   "match-p622-flat": {
    "matrix": [
@@ -2495,7 +2505,10 @@
    "size": [
     1600,
     981
-   ]
+   ],
+   "light": {
+    "sky": "overcast"
+   }
   },
   "match-p814side-flat": {
    "matrix": [
@@ -2570,7 +2583,10 @@
    "size": [
     1600,
     971
-   ]
+   ],
+   "light": {
+    "sky": "overcast"
+   }
   },
   "match-p622side-flat": {
    "matrix": [

@@ -2681,7 +2681,8 @@
   "livery (2026-11-29)": "350123 (Crewe), 350373 and 350109 (Watford Junction, March 2026): a near-white body, dark blue-green and a clear mid green, a black dome and black round the screens, door windows straight-sided from the windows' foot to above their tops.",
   "desiro_x": "cab car moved along by review/desiro_x.py (three photographs; the drawing and the first joint fit had door 1 0.55 m and door 2 1.0 m too far back)",
   "cab.hung": "350123-departing-Crewe-2022.jpg (camera from its two bogies). Sure to 0.1 m along (0.04 between the things), 0.03 m up; how far in from this photograph and 450031 together",
-  "cab.roof": "450028 at Fratton (the cab’s unit side on; far behind it a 444 side on); 450031 at Clapham Junction; 350123 leaving Crewe; 444010 at Vauxhall. Sure to 0.1 m along, 0.02 m up"
+  "cab.roof": "450028 at Fratton (the cab’s unit side on; far behind it a 444 side on); 450031 at Clapham Junction; 350123 leaving Crewe; 444010 at Vauxhall. Sure to 0.1 m along, 0.02 m up",
+  "views.match-p113.light (2026-12-25)": "From the photo's light as evidence.json notes it ('sun behind'): sun behind the train, ahead of the camera."
  },
  "views": {
   "match-p031side": {
@@ -2944,7 +2945,12 @@
    "size": [
     1600,
     1067
-   ]
+   ],
+   "light": {
+    "sky": "sun",
+    "sunAt": 22.2,
+    "sunUp": 30
+   }
   },
   "match-p113-flat": {
    "matrix": [
