@@ -162,6 +162,8 @@ export type Face = {
   shapes?: { pts: Pt[]; color: string; radius?: number; wraps?: boolean; over?: boolean }[];
   /** Wipers as parked, pivot to tip; by default one up each screen's outer edge. The blade, where it doesn't lie along the arm; the arm's elbow, where it's bent on its way from the pivot to the tip; `pantograph` where it's two rods side by side. */
   wipers?: { pivot: readonly [number, number]; tip: readonly [number, number]; blade?: readonly [readonly [number, number], readonly [number, number]]; elbow?: readonly [number, number]; pantograph?: boolean }[];
+  /** Marker lamps standing proud of the face or the dome over it, each round, its middle at [u, y], its lens of radius r, in a housing `rim` wider and standing `out` off the skin (0.03 and 0.045 if not said). */
+  roofLamps?: { at: readonly [number, number]; r: number; rim?: number; out?: number }[];
   /** Grab handles across the face, from end to end as [u, y], each on a post at its ends standing `out` metres off the face (0.06 if not said). */
   handles?: { from: readonly [number, number]; to: readonly [number, number]; out?: number }[];
   /**

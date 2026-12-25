@@ -173,6 +173,7 @@ export function desiroGangway(spec: { model: unknown }, family: ClassArt['family
     ],
     number: { text: f.number.text, at: at(f.number.m, f.number.y), height: f.number.height, both: true, ...(f.number.weight ? { weight: f.number.weight } : {}) },
     lampRim: 'black',
+    ...(f.roofLamp ? { roofLamps: [{ at: at(f.roofLamp.m, f.roofLamp.y), r: f.roofLamp.r }] } : {}),
   };
   return {
     family,
