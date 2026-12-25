@@ -2487,6 +2487,7 @@ def swept(name, path, ups, section, material):
 COUPLER_TYPES = {
     "dellner": (0.3, True),
     "scharfenberg": (0.34, True),
+    "light-rail": (0.33, True),
     "gf": (0.34, False),
     "bsi": (0.32, True),
     "tightlock": (0.28, False),

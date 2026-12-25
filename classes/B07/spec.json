@@ -28,7 +28,20 @@
   "articulated": true,
   "gear": {
    "bogie": "inside-frame",
-   "coupler": "none"
+   "coupler": "light-rail",
+   "head": {
+    "width": 0.43,
+    "height": 0.275,
+    "spacing": 0.236,
+    "cone": 0.19,
+    "cup": 0.19,
+    "box": {
+     "width": 0.42,
+     "height": 0.13,
+     "colour": "#1B1C1F",
+     "signs": true
+    }
+   }
   },
   "cab": {
    "length": 13.788,
@@ -8539,271 +8552,6 @@
     },
     {
      "box": [
-      -0.32,
-      0.3,
-      0.6,
-      0.76,
-      -0.16,
-      0.16
-     ],
-     "color": "#1C1D1F",
-     "sides": "across",
-     "bevel": 0.03
-    },
-    {
-     "box": [
-      -0.36,
-      -0.3,
-      0.515,
-      0.79,
-      -0.216,
-      0.216
-     ],
-     "color": "#8C99A3",
-     "sides": "across",
-     "bevel": 0.012
-    },
-    {
-     "box": [
-      -0.35,
-      -0.3,
-      0.735,
-      0.79,
-      0.21,
-      0.262
-     ],
-     "color": "#8C99A3",
-     "bevel": 0.006
-    },
-    {
-     "rod": [
-      [
-       -0.355,
-       0.652,
-       0.118
-      ],
-      [
-       -0.375,
-       0.652,
-       0.118
-      ]
-     ],
-     "r": 0.102,
-     "color": "#7E8B95",
-     "sides": "far"
-    },
-    {
-     "rod": [
-      [
-       -0.355,
-       0.652,
-       0.118
-      ],
-      [
-       -0.41,
-       0.652,
-       0.118
-      ]
-     ],
-     "r": 0.084,
-     "color": "#8794A0",
-     "sides": "far"
-    },
-    {
-     "rod": [
-      [
-       -0.355,
-       0.652,
-       0.118
-      ],
-      [
-       -0.44,
-       0.652,
-       0.118
-      ]
-     ],
-     "r": 0.056,
-     "color": "#8F9CA7",
-     "sides": "far"
-    },
-    {
-     "rod": [
-      [
-       -0.355,
-       0.652,
-       0.118
-      ],
-      [
-       -0.46,
-       0.652,
-       0.118
-      ]
-     ],
-     "r": 0.028,
-     "color": "#95A2AD",
-     "sides": "far"
-    },
-    {
-     "rod": [
-      [
-       -0.35,
-       0.652,
-       0.118
-      ],
-      [
-       -0.363,
-       0.652,
-       0.118
-      ]
-     ],
-     "r": 0.108,
-     "color": "#6F7B85",
-     "sides": "near"
-    },
-    {
-     "rod": [
-      [
-       -0.35,
-       0.652,
-       0.118
-      ],
-      [
-       -0.365,
-       0.652,
-       0.118
-      ]
-     ],
-     "r": 0.096,
-     "color": "#1A1C1F",
-     "sides": "near"
-    },
-    {
-     "disc": [
-      -0.36,
-      0.552,
-      0.0
-     ],
-     "r": 0.026,
-     "depth": 0.01,
-     "faces": "front",
-     "color": "#4B5157"
-    },
-    {
-     "rod": [
-      [
-       -0.35,
-       0.52,
-       0.02
-      ],
-      [
-       -0.37,
-       0.47,
-       0.07
-      ],
-      [
-       -0.4,
-       0.4,
-       0.14
-      ]
-     ],
-     "r": 0.026,
-     "color": "#8C99A3",
-     "sides": "near"
-    },
-    {
-     "box": [
-      -0.36,
-      -0.12,
-      0.832,
-      0.962,
-      -0.21,
-      0.21
-     ],
-     "color": "#16171A",
-     "sides": "across",
-     "bevel": 0.016
-    },
-    {
-     "box": [
-      -0.3,
-      -0.14,
-      0.79,
-      0.835,
-      0.06,
-      0.09
-     ],
-     "color": "#5B5F63",
-     "bevel": 0.005
-    },
-    {
-     "box": [
-      -0.364,
-      -0.356,
-      0.905,
-      0.955,
-      0.105,
-      0.185
-     ],
-     "color": "#E2A93A",
-     "bevel": 0.002
-    },
-    {
-     "prism": [
-      [
-       0.125,
-       0.855
-      ],
-      [
-       0.175,
-       0.855
-      ],
-      [
-       0.15,
-       0.895
-      ]
-     ],
-     "axis": "x",
-     "from": -0.364,
-     "to": -0.356,
-     "color": "#E0C93E",
-     "bevel": 0.001
-    },
-    {
-     "prism": [
-      [
-       -0.05,
-       0.945
-      ],
-      [
-       0.0,
-       0.922
-      ],
-      [
-       0.05,
-       0.945
-      ],
-      [
-       0.05,
-       0.89
-      ],
-      [
-       0.0,
-       0.913
-      ],
-      [
-       -0.05,
-       0.89
-      ]
-     ],
-     "axis": "x",
-     "from": -0.364,
-     "to": -0.356,
-     "sides": "across",
-     "color": "#E6E7E8",
-     "bevel": 0.001
-    },
-    {
-     "box": [
       0.72,
       3.2,
       3.4,
@@ -16603,8 +16351,8 @@
     ]
    ],
    "coupler": {
-    "x": 0.0,
-    "y": 0.65
+    "x": 0.025,
+    "y": 0.652
    }
   },
   "form": {
@@ -18826,7 +18574,8 @@
   },
   "lay": "looked at for its dimensions and its lines; no part of it is copied into this repository",
   "lengths": "lay: 28.000 m over the ends of the underframe, which the red nose passes by 0.035 m at each end (x is from the nose); bogies 4.000, 14.000 and 24.000 m, wheelbase 2.05, wheels 0.740 new; doors centred 4.240 and 10.710 m; windows 1.30 m over their frames, 0.205 apart and 0.210 from the doors. Its elevation drawn at 1:25, read to 3 mm. pF, the car square on in fog, gave the doors at 4.265 and 10.708 before the drawing was found.",
-  "heights": "lay: floor 1.023, roof 3.436, aerials 3.490 (wp: 3.51), coupler 0.65. Its elevation has worn wheels and its front view new ones, 0.035 to 0.043 m apart; the model is between them, the elevation raised 0.02 m.",
+  "gear.head": "lay: the plate 0.515 to 0.79 and 0.43 wide, cone and cup 0.236 apart and 0.19 across, the box's top 0.962, its face 0.36 ahead of the nose tip; car 123 at Shadwell (CC BY-SA 2.0) has the black box with its yellow labels",
+  "heights": "lay: floor 1.023, roof 3.436, aerials 3.490 (wp: 3.51), coupler 0.652. Its elevation has worn wheels and its front view new ones, 0.035 to 0.043 m apart; the model is between them, the elevation raised 0.02 m.",
   "form.section": "lay: 2.532 m over the sides, 2.500 at the front and 2.650 over the doors' leaves, which run outside (wp gives 2.65 as the width); how the side leans in is from pH, 1.25 m out to 1.75 up and 1.18 at 3.1",
   "nose.profile": "lay, its elevation",
   "form.hollow": "pH, pA, pM, pE and pP solved together (1 to 2 cm): the black face stands 5 cm behind the red pillars at the foot, 12 cm at 2.8 m",

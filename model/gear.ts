@@ -1,4 +1,5 @@
 import { SHAPES, type BogieShape } from './bogies';
+import type { CouplerHead } from './couplers';
 
 /**
  * Running gear and couplers by type, and which classes carry which: one
@@ -53,6 +54,8 @@ export const COUPLERS = {
    */
   dellner: { face: 0.3, electrical: true },
   scharfenberg: { face: 0.34, electrical: true },
+  /** The DLR's: the same cone and cup at a light railway's size, its electrical box on top (model/couplers.ts). */
+  'light-rail': { face: 0.33, electrical: true },
   // DSB's on the IC3 and IR4: a wide carrier with a box at each side of the head.
   gf: { face: 0.34, electrical: false },
   /**
@@ -90,6 +93,8 @@ export type Gear = {
   /** Its bogies as measured (model/bogies.ts), for the classes whose have been. */
   shape?: BogieShape;
   coupler?: CouplerType;
+  /** What of its cone-and-cup head is this class's own size (model/couplers.ts). */
+  head?: Partial<CouplerHead>;
   /** The coupler head's colour, where it isn't bare metal. */
   couplerColour?: string;
   under?: UnderType;

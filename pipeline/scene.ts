@@ -9,6 +9,7 @@ import { atlas, decals, type Decals } from './decals';
 import { type BrandingPlace, placeBranding } from './branding';
 import type { BogieShape } from '../model/bogies';
 import { BOGIES, COUPLERS, type BogieType, type CouplerType, type UnderType } from '../model/gear';
+import { headOf, type CouplerHead } from '../model/couplers';
 import { checkBodyside } from './bodyside';
 import { checkFrontFeatures, checkFrontLines, checkSeams } from './frontface';
 import { carsOf, nextStartOf, otherCabs } from './layout';
@@ -89,7 +90,7 @@ export type SceneFile = {
   /** Logos and wordmarks, their SVGs beside scene.json (branding.ts). */
   branding: BrandingPlace[];
   /** Bogie, coupler and underframe types (model/gear.ts), how far out the bogie's axle-end covers stand, and third-rail shoes. */
-  gear: { bogie: BogieType; coupler: CouplerType; axlebox: number; under: UnderType; shoes: boolean; skirts: boolean; unguarded: boolean; electrical: boolean; electricalAbove: boolean; coil: boolean; couplerColour: string | null };
+  gear: { bogie: BogieType; coupler: CouplerType; axlebox: number; under: UnderType; shoes: boolean; skirts: boolean; unguarded: boolean; electrical: boolean; electricalAbove: boolean; coil: boolean; couplerColour: string | null; head: CouplerHead | null };
   /** Fittings (model/types.ts Part), x along the train. */
   parts: Part[];
   /** A snowplough (model/types.ts Plough), its x from the nose tip and colour resolved; null for none. */
@@ -450,7 +451,8 @@ function along(part: Part, dx: number): Part {
 
 /** The coupler, its shank short where the valance ends close behind the face and would not hide it. */
 function couplerOf(art: ClassArt, tip: Pt): SceneFile['coupler'] {
-  const at = art.nose.couplerHeight !== undefined ? inPocket(art, art.nose.couplerHeight) : art.nose.coupler ?? inPocket(art) ?? (art.nose.face && !art.nose.buffers ? { y: Math.max(0.55, tip[1] - 0.15), x: tip[0] } : null);
+  const above = headOf(art.gear)?.above;
+  const at = art.nose.couplerHeight !== undefined ? inPocket(art, art.nose.couplerHeight) : art.nose.coupler ?? inPocket(art, above) ?? (art.nose.face && !art.nose.buffers ? { y: above ?? Math.max(0.55, tip[1] - 0.15), x: tip[0] } : null);
   const chin = art.nose.face ? art.form?.chin : undefined;
   return at && { ...at, back: chin && chin.to <= 1.25 ? 0.25 : 0.6 };
 }
@@ -691,6 +693,7 @@ export function prepare(art: ClassArt, livery: Livery, dir: string): SceneFile {
       electrical: art.gear?.electrical ?? (COUPLERS[art.gear?.coupler ?? 'generic'] as { electrical?: boolean } | undefined)?.electrical ?? false,
       electricalAbove: art.gear?.electricalAbove ?? false,
       coil: art.gear?.coil ?? false,
+      head: headOf(art.gear),
     },
     antenna: form.antenna === undefined ? null : typeof form.antenna === 'number' ? { at: form.antenna, r: 0.09, lamp: false } : { at: form.antenna.at, r: form.antenna.r ?? 0.09, lamp: !!form.antenna.lamp },
   };
