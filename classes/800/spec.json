@@ -4399,7 +4399,7 @@
    "coat": 0.012,
    "brakeDust": "#6A5644",
    "spots": 0.8,
-   "saloon": 0.6
+   "saloon": 1.2
   },
   "GR": {
    "body": "#DCDEE0",
@@ -10133,6 +10133,18 @@
      ],
      "color": "#7A6A3C",
      "what": "the near platform's canopy, seen from under it: dark boarding between its beams, its edge 3.5 m over the platform and running back over the buildings, as the photo's top right shows"
+    },
+    {
+     "box": [
+      -80,
+      160,
+      -4.62,
+      -4.5,
+      4.4,
+      5.3
+     ],
+     "color": "#D6CDB4",
+     "what": "the canopy's cream valance along its edge, facing the train: the photo's side mirrors it as pale streaks above the windows"
     },
     {
      "box": [
