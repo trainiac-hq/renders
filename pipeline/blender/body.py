@@ -1615,8 +1615,15 @@ def cab_inside(face):
     for k, (dx, dy, w, d) in enumerate(((0.10, 0.62, 0.21, 0.15), (0.18, -0.62, 0.25, 0.18))):
         box(f"cab paper{k}", front + dx, front + dx + d, dy - w / 2, dy + w / 2, top + gap, top + 0.003, paper, bevel=0.0)["one side"] = True
     cloth = materials.cab_material("cab seat", "#171B24", 0.95)
-    half = min(wall(x, z) for x in np.linspace(front + 0.9, front + 1.4, 3) for z in (floor + 0.05, top))
-    y, x = -half * 0.45, front + 1.15
+    x = front + 1.15
+    # As far to the side as the room is wide there, all the way up the seat.
+    half = min(wall(x_, z) for x_ in np.linspace(x - 0.25, x + 0.37, 4) for z in np.linspace(top - 0.45, top + 0.52, 5))
+    y = -min(half * 0.45, half - 0.3)
+    # It stands on what's under it, which is the floor if the room is as built.
+    under = [shell.ray_cast(Vector((x + dx, y + dy, top - 0.46)), Vector((0.0, 0.0, -1.0)))[0] for dx in (-0.08, 0.08) for dy in (-0.08, 0.08)]
+    if y > -0.2 or any(hit is None for hit in under) or top - 0.45 - max(hit.z for hit in under) < 0.1:
+        return
+    floor = max(hit.z for hit in under)
     # The driver sits on one side, so the seat is only there.
     seat = [
         box("cab seat post", x - 0.08, x + 0.08, y - 0.08, y + 0.08, floor + gap, top - 0.45, materials.cab_material("cab seat frame", "#0C0D0E", 0.5), bevel=0.01),
