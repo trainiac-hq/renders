@@ -535,7 +535,7 @@ def antenna(a, p):
     top = caster(lambda o: first_x(o) < x)
     place = lambda q, t: top(Vector((*q, H["roof"] + 1)), Vector((0, 0, -1)))[0] - Vector((0, 0, t))
     # Its middle, out to 0.72 of its width, is the lens where it's a lamp.
-    dome("antenna", (x, 0.0), (r, r), place, 0.025 * r / 0.09, 0.01 * r / 0.09, p.black, lens=(0.72, p.led) if a["lamp"] else None)
+    dome("antenna", (x, 0.0), (r, r), place, 0.025 * r / 0.09, 0.01 * r / 0.09, p.black, lens=(0.72, p.lens_off) if a["lamp"] else None)
 
 
 def dome(name, c, half, place, out, sunk, material, around=48, rings=12, lens=None):
