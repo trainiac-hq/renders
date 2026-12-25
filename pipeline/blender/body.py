@@ -1647,18 +1647,21 @@ def cab_seen(face, shell):
                 if not inside_outline(q, inner):
                     continue
                 looked += 1
-                at, seen = Vector((face_x(*q) - 0.2, *q)), []
+                skin_x = face_x(*q)
+                at, seen, depth = Vector((skin_x - 0.2, *q)), [], 0.0
                 for _ in range(6):
                     hit, _n, k, _d = tree.ray_cast(at, Vector((1, 0, 0)), 4.0)
                     if hit is None:
                         break
                     seen.append(kind[k])
+                    depth = hit.x - skin_x
                     if not kind[k].startswith("glass"):
                         break
                     at = hit + Vector((1e-4, 0, 0))
                 last, why = (seen[-1] if seen else "nothing"), None
                 if not any(k.startswith("glass back") for k in seen):
-                    why = "the room's wall up against the glass" if last.startswith("cab") else last
+                    # Well back from the glass, the room's own wall or ceiling is simply what's seen of the cab.
+                    why = ("the room's wall up against the glass" if depth < 2.5 * CAB_WALL else None) if last.startswith("cab") else last
                 elif not last.startswith("cab"):
                     why = last
                 why = "the skin left behind it" if why and why.startswith("glass") else why
