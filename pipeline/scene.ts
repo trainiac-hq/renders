@@ -8,7 +8,7 @@ import { check, checked, contain, densify, fillet, findings, fitLamps, frontShap
 import { atlas, decals, type Decals } from './decals';
 import { type BrandingPlace, placeBranding } from './branding';
 import type { BogieShape } from '../model/bogies';
-import { BOGIES, type BogieType, type CouplerType, type UnderType } from '../model/gear';
+import { BOGIES, COUPLERS, type BogieType, type CouplerType, type UnderType } from '../model/gear';
 import { checkBodyside } from './bodyside';
 import { checkFrontFeatures, checkFrontLines, checkSeams } from './frontface';
 import { carsOf, nextStartOf, otherCabs } from './layout';
@@ -399,9 +399,38 @@ function along(part: Part, dx: number): Part {
 
 /** The coupler, its shank short where the valance ends close behind the face and would not hide it. */
 function couplerOf(art: ClassArt, tip: Pt): SceneFile['coupler'] {
-  const at = art.nose.coupler ?? (art.nose.face && !art.nose.buffers ? { y: Math.max(0.55, tip[1] - 0.15), x: tip[0] } : null);
+  const at = art.nose.coupler ?? inPocket(art) ?? (art.nose.face && !art.nose.buffers ? { y: Math.max(0.55, tip[1] - 0.15), x: tip[0] } : null);
   const chin = art.nose.face ? art.form?.chin : undefined;
   return at && { ...at, back: chin && chin.to <= 1.25 ? 0.25 : 0.6 };
+}
+
+/**
+ * Where a coupler stands that a class hasn't measured, when its face has a
+ * pocket under it for one (Face.recesses): in the pocket, low enough for its
+ * heads to clear the pocket's foot, its face flush with the front at that
+ * height, as on 345 042 and 700 129 in their photos. Below the pocket and well ahead
+ * of the face, as it had been, it stood on nothing.
+ */
+function inPocket(art: ClassArt): { x: number; y: number } | null {
+  const pocket = art.nose.face?.recesses?.[0];
+  const kind = art.gear?.coupler ?? 'generic';
+  if (!pocket || kind === 'none' || art.nose.buffers) return null;
+  const { face, electrical } = COUPLERS[kind] as { face?: number; electrical?: boolean };
+  const lo = Math.min(...pocket.outline.map((p) => p[1]));
+  // The electrical head hangs 0.17 m under the coupler's head (blender/ends.py typed).
+  const y = lo + (electrical ? (face ?? 0.3) / 2 + 0.17 : (face ?? 0.3) / 2) + 0.01;
+  // The front at that height, from the side profile's lower part.
+  const profile = art.nose.profile;
+  let front = profile[0][0];
+  for (let i = 0; i + 1 < profile.length; i++) {
+    const [[x0, y0], [x1, y1]] = [profile[i], profile[i + 1]];
+    if ((y0 - y) * (y1 - y) <= 0 && y0 !== y1) {
+      front = x0 + ((x1 - x0) * (y - y0)) / (y1 - y0);
+      break;
+    }
+  }
+  // The head's face is 0.385 m ahead of where its coupler is said to meet the face.
+  return { x: front + 0.385, y };
 }
 
 function writeMesh(path: string, mesh: Mesh) {
