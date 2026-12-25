@@ -123,6 +123,53 @@ of the bodyside, clear of the nose's corner and the car ends; the check
 names the feature and how far it reaches. A long nose's own cab window,
 which sits on the curve by design, is marked `glazingOnNose`.
 
+## Shape, then paint
+
+Get the shape right in plain grey, with no paint. Then paint, then score.
+This section comes from three light-rail trains (VARIO, CR4000, B92).
+
+- **Build it as it's built.** Before modelling a part, find out how the real
+  one is made and fixed on, from sharp close-ups and any documents: which
+  piece is in front, what overlaps what, what's flush and what's recessed.
+  Then model those pieces. A windscreen pane, say, can be bigger than its
+  opening, so that its dark border is behind the glass, not a frame on top.
+  What you find goes in the class's own files.
+- **Grey views.** Render the model in one grey from the photos' cameras. There
+  is no script for this yet.
+- **Depth.** Tell raised from sunken with two photos from opposite sides. In a
+  hole, the wall you see is on the far side from the camera; on something that
+  sticks out, the side you see is the near one. Either changes sides between
+  the two photos. A dark line or disc painted where depth belongs looks right
+  from one angle only.
+- **Work in centimetres.** List how far each feature is from where the solved
+  photos put it, and work down from the largest. Trust them over an overlay on
+  an unsolved photo. A remark made by eye says what to measure, not what to
+  change: enlarging the B92's glass on one, without its surround, covered the
+  window frames.
+- **Move a part with what surrounds it.**
+
+### Lost parts
+
+Before each set of pictures, check that nothing has gone missing. A score can
+improve when a part is lost: B92's pale window frames made few edges against
+its hazy glass.
+
+```sh
+python scripts/lost-parts.py B92           # against where the branch left origin/main
+python scripts/lost-parts.py B92 <commit>  # against an earlier state of your own
+```
+
+It needs the Python packages under "Set up" below. It lists what has gone or
+shrunk on the front and among the cars' parts, deliberate changes too, so read
+each line. It reads `spec.json` alone, not the code, and can't see a change of
+colour.
+
+### Comparison pictures
+
+Put photo, old model and new side by side from the same camera, for at least
+two photos, and add close-ups. A picture you share carries each photo's author
+and licence, as the score's `-comparison.png` (below) does.
+
 ## Scoring against photographs
 
 `scripts/score.py` renders a class in the cameras and light of a set of its
@@ -244,7 +291,8 @@ It depends on the size of the nudge, so one run's ratio can be far off it.
 
 - A missing pantograph shows clearly in WHOLE on one full photo, weakly on
   the other.
-- Black lines drawn where real gaps belong are not caught at all.
+- Black lines drawn where real gaps belong are not caught at all: check depth
+  as in "Shape, then paint".
 - Nothing no photo shows.
 
 Judge the rest by eye. A table in `classes/<code>/score/parts.md`, one row a
