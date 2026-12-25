@@ -4,6 +4,9 @@
     python scripts/score.py CR4000-TM [--out out/score/CR4000-TM] [--renders <dir>] [--threads 6]
     python scripts/score.py CR4000-TM --baseline [ref]     # the model at ref, in today's scenes
 
+Once there's a baseline, each run also writes <scene>-comparison.png: photo, old model, new model and heatmap,
+framed alike, with both scores and the photo's credit.
+
 Needs NumPy, Pillow and opencv-python-headless, and BLENDER for the renders.
 
 Each scene is classes/<code>/score/<name>.json, frozen once it has a baseline:
@@ -40,7 +43,7 @@ import tempfile
 
 import cv2
 import numpy as np
-from PIL import Image, ImageDraw
+from PIL import Image, ImageDraw, ImageFont
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 # The render settings, part of each scene: a change to them needs a new baseline.
@@ -164,6 +167,43 @@ def pictures(out, name, photo, render, diff, mask):
     save(np.concatenate([photo, render], axis=1), f"{name}-compare.png")
 
 
+def comparison(path, code, train, name, scene, mask, now, was, out, base_out):
+    """One picture for someone who doesn't know the train: the photo, the model before, the model now and where
+    the two still differ, all framed alike, with both scores and the photo's credit."""
+    ys, xs = np.nonzero(mask)
+    pad = int(0.08 * (xs.max() - xs.min()))
+    box = (max(0, xs.min() - pad), max(0, ys.min() - pad), min(mask.shape[1], xs.max() + pad), min(mask.shape[0], ys.max() + pad))
+    wide = 900
+    high = round(wide * (box[3] - box[1]) / (box[2] - box[0]))
+
+    def panel(file, side=None):
+        im = Image.open(file).convert("RGB")
+        if side == "left":
+            im = im.crop((0, 0, im.width // 2, im.height))
+        return im.crop(box).resize((wide, high), Image.LANCZOS)
+
+    head, label, foot, gap = 112, 40, 76, 8
+    sheet = Image.new("RGB", (2 * wide + gap, head + 2 * (label + high) + foot), (20, 20, 22))
+    d = ImageDraw.Draw(sheet)
+    big, mid, small = (ImageFont.load_default(size=n) for n in (32, 24, 19))
+    white, grey = (240, 240, 240), (170, 170, 175)
+    d.text((16, 12), f"{train}, photo scene \"{name}\": difference from the photo {was:.2f} before, {now:.2f} now", font=big, fill=white)
+    d.text((16, 56), "Lower is better (0 would be identical to the photo). It compares colour and edges, pixel by pixel, on the train only.", font=small, fill=grey)
+    d.text((16, 82), "The last panel shows where the new model still differs: dark blue is close, green and yellow further off, red furthest.", font=small, fill=grey)
+    panels = [("1. Real photo", panel(os.path.join(out, f"{name}-compare.png"), "left")),
+              (f"2. Old model ({was:.2f})", panel(os.path.join(base_out, f"{name}-render.png"))),
+              (f"3. New model ({now:.2f})", panel(os.path.join(out, f"{name}-render.png"))),
+              ("4. Where 3 differs from 1", panel(os.path.join(out, f"{name}-heat.png")))]
+    for i, (text, im) in enumerate(panels):
+        x, y = (i % 2) * (wide + gap), head + (i // 2) * (label + high)
+        d.text((x + 16, y + 6), text, font=mid, fill=white)
+        sheet.paste(im, (x, y + label))
+    evidence = json.load(open(os.path.join(ROOT, "classes", code, "evidence.json")))["refs"][scene["ref"]]
+    d.text((16, sheet.height - foot + 12), f"Photo: {evidence['author']}, {evidence['licence']}, {evidence['date']}. {evidence['commons']}", font=small, fill=grey)
+    d.text((16, sheet.height - foot + 40), "Cropped to the train; panel 4 overlays colours on it. Models: plain backdrop, exposure and colour cast matched to the photo. This picture is shared under the photo's licence.", font=small, fill=grey)
+    sheet.save(path)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("train")
@@ -190,6 +230,7 @@ def main():
             command += ["--threads", args.threads]
         subprocess.run(command, cwd=ROOT, env={**os.environ, **RENDER}, check=True)
     result = {"model": model, "scenes": {}}
+    masks = {}
     for name, scene in all_scenes:
         photo, render, mask, regions = load(code, scene, os.path.join(renders, f"{args.train}-{scene['view']}.png"))
         render, gain = evened(photo, render, mask)
@@ -206,13 +247,20 @@ def main():
             parts["rest"] = {"difference": round(float(diff[rest].mean()), 2), "share": round(float(rest.sum() / mask.sum()), 3)}
         result["scenes"][name] = {"scene": version(code, scene), "difference": round(float(diff[mask].mean()), 3), "regions": parts, "gain": [round(float(g), 3) for g in gain]}
         pictures(out, name, photo, render, diff, mask)
+        masks[name] = mask
     result["overall"] = max(s["difference"] for s in result["scenes"].values())
     json.dump(result, open(os.path.join(out, "score.json"), "w"), indent=1)
     base_path = os.path.join(default, "baseline", "score.json")
     base = json.load(open(base_path)) if args.baseline is None and os.path.exists(base_path) else None
+    if base and base["model"] != git("rev-parse", "--short", git("merge-base", "HEAD", "origin/main")):
+        print(f"the baseline is of {base['model']}, not what was last merged from origin/main: run --baseline")
+        base = None
     for name, s in result["scenes"].items():
         was = base and base["scenes"].get(name)
         note = "" if not was else f" (baseline {was['difference']:.3f})" if was["scene"] == s["scene"] else " (baseline is of another scene version: run --baseline)"
+        if was and was["scene"] == s["scene"]:
+            scene = dict(all_scenes)[name]
+            comparison(os.path.join(out, f"{name}-comparison.png"), code, args.train, name, scene, masks[name], s["difference"], was["difference"], out, os.path.dirname(base_path))
         print(f"{name} [scene {s['scene']}]: {s['difference']:.3f}{note}  " + "  ".join(f"{r} {v['difference']:.1f}" for r, v in s["regions"].items()))
     print(f"overall (the worse): {result['overall']:.3f}, model {model}")
 
