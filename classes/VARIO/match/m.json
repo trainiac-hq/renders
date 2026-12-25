@@ -1,0 +1,117 @@
+{
+ "focalPx": "exif",
+ "ref": "m",
+ "side": "far",
+ "modelFace": {
+  "plate-near-top": [
+   -0.314,
+   0.974
+  ],
+  "plate-far-top": [
+   0.314,
+   0.974
+  ],
+  "plate-near-bottom": [
+   -0.282,
+   0.807
+  ],
+  "plate-far-bottom": [
+   0.282,
+   0.807
+  ],
+  "strip-near-top": [
+   -0.868,
+   0.984
+  ],
+  "strip-far-top": [
+   0.868,
+   0.984
+  ],
+  "marker-far": [
+   1.022,
+   3.342
+  ]
+ },
+ "model": {
+  "win-front-top": [
+   2.89,
+   2.5
+  ],
+  "win-front-bottom": [
+   2.89,
+   1.12
+  ],
+  "win-rear-top": [
+   6.06,
+   2.5
+  ],
+  "win-rear-bottom": [
+   6.06,
+   1.12
+  ]
+ },
+ "points": {
+  "win-front-top": [
+   1465,
+   1085
+  ],
+  "win-front-bottom": [
+   1465,
+   1672
+  ],
+  "win-rear-top": [
+   1106,
+   1198
+  ],
+  "win-rear-bottom": [
+   1106,
+   1695
+  ],
+  "lamp1-head": [
+   2341,
+   1742
+  ],
+  "lamp0-head": [
+   2706,
+   1743
+  ],
+  "plate-far-top": [
+   2405,
+   1704
+  ],
+  "plate-near-top": [
+   2680,
+   1704
+  ],
+  "plate-far-bottom": [
+   2422,
+   1788
+  ],
+  "plate-near-bottom": [
+   2672,
+   1788
+  ],
+  "strip-near-top": [
+   2848,
+   1697
+  ],
+  "strip-far-top": [
+   2100,
+   1696
+  ],
+  "door0-rear-top": [
+   1487,
+   1070
+  ],
+  "door0-rear-bottom": [
+   1487,
+   2008
+  ]
+ },
+ "holdout": [
+  "plate-near-bottom",
+  "strip-far-top",
+  "door0-rear-top",
+  "win-front-bottom"
+ ]
+}

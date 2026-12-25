@@ -1,0 +1,217 @@
+{
+ "photo": "m",
+ "size": [
+  3696,
+  2464
+ ],
+ "fit": [
+  "win-front-top",
+  "win-rear-top",
+  "win-rear-bottom",
+  "lamp1-head",
+  "lamp0-head",
+  "plate-far-top",
+  "plate-near-top",
+  "plate-far-bottom",
+  "strip-near-top",
+  "door0-rear-bottom"
+ ],
+ "holdout": [
+  "win-front-bottom",
+  "plate-near-bottom",
+  "strip-far-top",
+  "door0-rear-top"
+ ],
+ "rmsFit": 12.02,
+ "outliers": [
+  "win-rear-top",
+  "win-rear-bottom"
+ ],
+ "focalPx": 5133.3,
+ "principal": [
+  1848.0,
+  1232.0
+ ],
+ "k1": 0.0,
+ "fitErrors": {
+  "win-front-top": {
+   "px": 11.86,
+   "cm": 2.85,
+   "projected": [
+    1453.2,
+    1086.3
+   ]
+  },
+  "win-rear-top": {
+   "px": 19.54,
+   "cm": 5.81,
+   "projected": [
+    1114.0,
+    1215.8
+   ]
+  },
+  "win-rear-bottom": {
+   "px": 14.21,
+   "cm": 4.18,
+   "projected": [
+    1111.5,
+    1681.9
+   ]
+  },
+  "lamp1-head": {
+   "px": 12.04,
+   "cm": 2.34,
+   "projected": [
+    2352.1,
+    1746.6
+   ]
+  },
+  "lamp0-head": {
+   "px": 11.82,
+   "cm": 2.38,
+   "projected": [
+    2717.6,
+    1740.5
+   ]
+  },
+  "plate-far-top": {
+   "px": 2.03,
+   "cm": 0.4,
+   "projected": [
+    2403.8,
+    1705.7
+   ]
+  },
+  "plate-near-top": {
+   "px": 2.03,
+   "cm": 0.41,
+   "projected": [
+    2680.0,
+    1702.0
+   ]
+  },
+  "plate-far-bottom": {
+   "px": 3.56,
+   "cm": 0.69,
+   "projected": [
+    2423.0,
+    1791.4
+   ]
+  },
+  "strip-near-top": {
+   "px": 9.88,
+   "cm": 2.07,
+   "projected": [
+    2838.2,
+    1695.6
+   ]
+  },
+  "door0-rear-bottom": {
+   "px": 17.81,
+   "cm": 4.19,
+   "projected": [
+    1472.1,
+    1998.3
+   ]
+  }
+ },
+ "heldOut": {
+  "win-front-bottom": {
+   "px": 15.12,
+   "cm": 3.6,
+   "projected": [
+    1453.8,
+    1661.8
+   ]
+  },
+  "plate-near-bottom": {
+   "px": 1.82,
+   "cm": 0.36,
+   "projected": [
+    2671.5,
+    1786.3
+   ]
+  },
+  "strip-far-top": {
+   "px": 15.21,
+   "cm": 2.98,
+   "projected": [
+    2088.0,
+    1705.3
+   ]
+  },
+  "door0-rear-top": {
+   "px": 24.46,
+   "cm": 5.85,
+   "projected": [
+    1464.0,
+    1061.5
+   ]
+  }
+ },
+ "conditioning": {
+  "flatness": 0.1891,
+  "offPlane": 6,
+  "faceSigmaCm": {
+   "lamp0-head": 1.12,
+   "lamp1-head": 1.13,
+   "screen0-top-near": 2.86,
+   "screen0-top-far": 2.67,
+   "screen0-bottom-near": 1.59,
+   "screen0-bottom-far": 1.56,
+   "nose-tip": 1.04,
+   "plate-near-top": 1.06,
+   "plate-far-top": 1.07,
+   "plate-near-bottom": 1.05,
+   "plate-far-bottom": 1.06,
+   "strip-near-top": 1.53,
+   "strip-far-top": 1.5,
+   "marker-far": 2.98
+  },
+  "faceScored": false
+ },
+ "notScored": [
+  "plate-near-bottom",
+  "strip-far-top"
+ ],
+ "worstHeldOutCm": 5.85,
+ "ok": true,
+ "camera": {
+  "matrix": [
+   [
+    -0.38847839118284966,
+    -0.09539363686272666,
+    -0.9165067340887829,
+    -8.765434616662455
+   ],
+   [
+    -0.9213360828849043,
+    0.024043678212926592,
+    0.3880228394209465,
+    5.224913529377359
+   ],
+   [
+    -0.014978716843755199,
+    0.9951492127234465,
+    -0.09723004914952509,
+    0.9360776242630146
+   ],
+   [
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ]
+  ],
+  "lens": 50.00000000000001,
+  "shift": [
+   0.0,
+   0.0
+  ],
+  "size": [
+   1600,
+   1067
+  ],
+  "k1": 0.0
+ }
+}

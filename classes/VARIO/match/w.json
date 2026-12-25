@@ -1,0 +1,84 @@
+{
+ "ref": "w",
+ "side": "near",
+ "modelFace": {
+  "plate-near-top": [
+   -0.314,
+   0.974
+  ],
+  "plate-far-top": [
+   0.314,
+   0.974
+  ],
+  "plate-near-bottom": [
+   -0.282,
+   0.807
+  ],
+  "plate-far-bottom": [
+   0.282,
+   0.807
+  ],
+  "strip-near-top": [
+   -0.868,
+   0.984
+  ],
+  "strip-far-top": [
+   0.868,
+   0.984
+  ],
+  "marker-far": [
+   1.022,
+   3.342
+  ]
+ },
+ "points": {
+  "lamp1-head": [
+   997,
+   1179
+  ],
+  "lamp0-head": [
+   1272,
+   1191
+  ],
+  "plate-far-top": [
+   1023,
+   1156
+  ],
+  "plate-near-top": [
+   1231,
+   1164
+  ],
+  "plate-far-bottom": [
+   1030,
+   1214
+  ],
+  "plate-near-bottom": [
+   1218,
+   1222
+  ],
+  "strip-near-top": [
+   1439,
+   1166
+  ],
+  "strip-far-top": [
+   875,
+   1144
+  ],
+  "door0-front-top": [
+   1675,
+   680
+  ],
+  "door0-front-bottom": [
+   1672,
+   1331
+  ],
+  "door0-rear-top": [
+   1725,
+   700
+  ]
+ },
+ "holdout": [
+  "plate-near-bottom",
+  "strip-far-top"
+ ]
+}

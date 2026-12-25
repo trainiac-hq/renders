@@ -15,5 +15,5 @@ read and the photographs looked at and measured.
 | [06.08.24 Arena 2556 (53907882145).jpg](https://commons.wikimedia.org/wiki/File:06.08.24_Arena_2556_%2853907882145%29.jpg) | Phil Richards | CC BY-SA 2.0 | looked at |
 | [Stadler Rail Variobahn Tram at Reeves Corner, Croydon (geograph 2916581).jpg](https://commons.wikimedia.org/wiki/File:Stadler_Rail_Variobahn_Tram_at_Reeves_Corner,_Croydon_%28geograph_2916581%29.jpg) | Peter Trimming | CC BY-SA 2.0 | looked at |
 | [East Croydon Tramlink 2026-07-26.jpg](https://commons.wikimedia.org/wiki/File:East_Croydon_Tramlink_2026-07-26.jpg) | Aubrey | CC BY-SA 4.0 | looked at |
-| [Tramlink (26078062093).jpg](https://commons.wikimedia.org/wiki/File:Tramlink_%2826078062093%29.jpg) | Peter Trimming | CC BY 2.0 | looked at: doors, bodyside panels, the bogie, the cab end |
 | [Stadler Variobahn Tram.jpg](https://commons.wikimedia.org/wiki/File:Stadler_Variobahn_Tram.jpg) | Samson Ng | CC BY-SA 4.0 | looked at: the whole side, roof covers, door kit, pantograph |
+| [Tramlink (26078062093).jpg](https://commons.wikimedia.org/wiki/File:Tramlink_(26078062093).jpg) | Peter Trimming (Flickr, Geograph) from Croydon, England | CC BY 2.0 | yes |
