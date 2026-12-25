@@ -188,7 +188,8 @@ export type Face = {
    * `housing`, standing `out` off the skin (0.045), black or of a livery colour.
    */
   /** Panels standing `depth` proud of the face, with holes where the pockets, grilles and screws inside them are: the black middle of an Aventra's front. */
-  raised?: { outline: Pt[]; depth: number; color?: string }[];
+  /** `lift`: it stands on a spacer that far off the face, set in from its edge, so a shadow lies under that. */
+  raised?: { outline: Pt[]; depth: number; color?: string; lift?: number }[];
   /** Joints too fine to show as more than a line: round a panel let flush into the face. */
   hairlines?: Pt[][];
   /** Bright metal strips laid on the face, `proud` metres out: the trim along an Aventra's bumper top. */
@@ -196,7 +197,7 @@ export type Face = {
   /** Rounded edges standing `rise` proud round a plate laid on the face, `width` wide, outside its outline. */
   lips?: { outline: Pt[]; width: number; rise: number; color: string }[];
   /** Screw heads on the face, domed, `r` across (default 0.012). */
-  screws?: { at: readonly [number, number]; r?: number }[];
+  screws?: { at: readonly [number, number]; r?: number; color?: string }[];
   roofLamps?: { at: readonly [number, number]; r: number; lens?: readonly [number, number]; rim?: number; housing?: readonly [number, number]; out?: number; color?: string; /** A housing with square sides and rounded corners, not round. */ square?: boolean }[];
   /** Grab handles across the face, from end to end as [u, y], each on a post at its ends standing `out` metres off the face (0.06 if not said). */
   handles?: { from: readonly [number, number]; to: readonly [number, number]; out?: number }[];

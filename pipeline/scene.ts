@@ -144,8 +144,8 @@ export type Features = {
     /** Wipers as parked, pivot to tip, [z, y]. */
     wipers: { pivot: [number, number]; tip: [number, number]; blade?: [[number, number], [number, number]]; elbow?: [number, number]; pantograph?: boolean; heavy?: number; washer?: number; hose?: [number, number][] }[];
     handles: { from: [number, number]; to: [number, number]; out: number }[];
-    screws: { at: [number, number]; r: number }[];
-    raised: { outline: [number, number][]; depth: number; color?: string }[];
+    screws: { at: [number, number]; r: number; color?: string }[];
+    raised: { outline: [number, number][]; depth: number; color?: string; lift?: number }[];
     hairlines: [number, number][][];
     trims: { outline: [number, number][]; proud: number }[];
     lips: { outline: [number, number][]; width: number; rise: number; color: string }[];
@@ -385,8 +385,8 @@ export function features(art: ClassArt, form: Form, livery: Livery): Features {
       wipers: wipers(face ?? form.front, faceWidth),
       lips: (face?.lips ?? []).map((l) => ({ outline: frontShape(l.outline, faceWidth, RADIUS.fitting, 'plate edge'), width: l.width, rise: l.rise, color: l.color })),
       trims: (face?.trims ?? []).map((r) => ({ outline: frontShape(r.outline, faceWidth, RADIUS.fitting, 'trim'), proud: r.proud })),
-      raised: (face?.raised ?? []).map((r) => ({ outline: frontShape(r.outline, faceWidth, RADIUS.fitting, 'raised panel'), depth: r.depth, ...(r.color ? { color: r.color } : {}) })),
-      screws: ((face ?? form.front)?.screws ?? []).map((s) => ({ at: [(s.at[0] - 0.5) * 2 * faceWidth(s.at[1]), s.at[1]] as [number, number], r: s.r ?? 0.012 })),
+      raised: (face?.raised ?? []).map((r) => ({ outline: frontShape(r.outline, faceWidth, RADIUS.fitting, 'raised panel'), depth: r.depth, ...(r.color ? { color: r.color } : {}), ...(r.lift ? { lift: r.lift } : {}) })),
+      screws: ((face ?? form.front)?.screws ?? []).map((s) => ({ at: [(s.at[0] - 0.5) * 2 * faceWidth(s.at[1]), s.at[1]] as [number, number], r: s.r ?? 0.012, ...(s.color ? { color: s.color } : {}) })),
       roofLamps: ((face ?? form.front)?.roofLamps ?? []).map((l) => ({ at: [(l.at[0] - 0.5) * 2 * faceWidth(l.at[1]), l.at[1]] as [number, number], r: l.r, rim: l.rim ?? 0.03, out: l.out ?? 0.045, ...(l.lens ? { lens: l.lens } : {}), ...(l.housing ? { housing: l.housing } : {}), ...(l.color ? { color: l.color } : {}), ...(l.square ? { square: true } : {}) })),
       handles: ((face ?? form.front)?.handles ?? []).map((h) => {
         const at = ([u, y]: readonly [number, number]): [number, number] => [(u - 0.5) * 2 * faceWidth(y), y];

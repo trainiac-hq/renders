@@ -56,8 +56,8 @@ type FaceSpec = {
   pockets?: (Shape & { depth: number; color?: string })[];
   blocks?: (Shape & { depth: number; ribs?: number })[];
   lips?: (Shape & { width: number; rise: number; color: string })[];
-  raised?: (Shape & { depth: number; color?: string })[];
-  screws?: { at: number[]; r?: number }[];
+  raised?: (Shape & { depth: number; color?: string; lift?: number })[];
+  screws?: { at: number[]; r?: number; color?: string }[];
   pillar?: { outline: Shape; front: [number, number][] };
   valance?: Face['valance'];
   wipers?: { pivot: number[]; tip: number[]; blade?: number[][]; mirror?: boolean }[];
@@ -66,6 +66,7 @@ type FaceSpec = {
   lampRim?: Face['lampRim'];
   lampBack?: string;
   lampMargin?: number;
+  lampGlow?: number;
   headLens?: Face['headLens'];
   glassDirt?: number;
   panelGaps?: boolean;
@@ -194,8 +195,8 @@ function faceOf(f: FaceSpec, across: ReturnType<typeof acrossFace>): Face {
     grilles: all(f.grilles),
     lines: (f.lines ?? []).map((l) => across.line(l.map(toPt))),
     pockets: (f.pockets ?? []).flatMap((k) => outlines(k).map((pts) => ({ outline: u(pts), depth: k.depth, ...(k.color ? { color: k.color } : {}) }))),
-    raised: (f.raised ?? []).flatMap((k) => outlines(k).map((pts) => ({ outline: u(pts), depth: k.depth, ...(k.color ? { color: k.color } : {}) }))),
-    screws: (f.screws ?? []).map((s) => ({ at: at(s.at), ...(s.r !== undefined ? { r: s.r } : {}) })),
+    raised: (f.raised ?? []).flatMap((k) => outlines(k).map((pts) => ({ outline: u(pts), depth: k.depth, ...(k.color ? { color: k.color } : {}), ...(k.lift ? { lift: k.lift } : {}) }))),
+    screws: (f.screws ?? []).map((s) => ({ at: at(s.at), ...(s.r !== undefined ? { r: s.r } : {}), ...(s.color ? { color: s.color } : {}) })),
     lips: (f.lips ?? []).flatMap((l) => outlines(l).map((pts) => ({ outline: u(pts), width: l.width, rise: l.rise, color: l.color }))),
     blocks: (f.blocks ?? []).flatMap((b) => outlines(b).map((pts) => ({ outline: u(pts), depth: b.depth, ...(b.ribs ? { ribs: b.ribs } : {}) }))),
     ...(f.pillar ? { pillar: { outline: u(outlines(f.pillar.outline)[0]), front: f.pillar.front } } : {}),
@@ -212,6 +213,7 @@ function faceOf(f: FaceSpec, across: ReturnType<typeof acrossFace>): Face {
     ...(f.lampBack ? { lampBack: f.lampBack } : {}),
     ...(f.headLens ? { headLens: f.headLens } : {}),
     ...(f.lampMargin !== undefined ? { lampMargin: f.lampMargin } : {}),
+    ...(f.lampGlow !== undefined ? { lampGlow: f.lampGlow } : {}),
     ...(f.glassDirt !== undefined ? { glassDirt: f.glassDirt } : {}),
     ...(f.cabin ? { cabin: f.cabin } : {}),
     ...(f.panelGaps ? { panelGaps: f.panelGaps } : {}),

@@ -740,7 +740,8 @@ def raised(k, r, face, p):
     own is that paint, its edges rounded."""
     line, inside = r["outline"], lambda o: holds(r["outline"], o)
     paint = p.named(f"paint:{r['color']}") if r.get("color") else p.black
-    panel = cover(f"raised panel{k}", spaced(line, 0.03), on_face, -r["depth"], -CLEAR, paint)
+    lift = r.get("lift", 0.0)
+    panel = cover(f"raised panel{k}", spaced(line, 0.03), on_face, -r["depth"], -max(lift, CLEAR), paint)
     holes = [moved(o["outline"], 0.004) for o in face.get("pockets") or [] if inside(o["outline"])]
     holes += [moved(o, 0.004) for o in face.get("grilles") or [] if inside(o)]
     holes += [circle(tuple(s["at"]), s["r"] + 0.003, 16) for s in face.get("screws") or [] if inside([tuple(s["at"])])]
@@ -752,6 +753,13 @@ def raised(k, r, face, p):
         panel = fit(panel, cutter)
         bpy.data.objects.remove(cutter, do_unlink=True)
         panel.name = f"raised panel{k}"
+    if lift:
+        spacer = cover(f"raised spacer{k}", spaced(offset(line if signed_area(line) > 0 else line[::-1], -lift), 0.03), on_face, -lift - CLEAR, -CLEAR, paint)
+        if holes:
+            cutter = joined("holes", [cover("hole", spaced(o, 0.02), on_face, -r["depth"] - 0.02, 0.02, paint) for o in holes])
+            spacer = fit(spacer, cutter)
+            bpy.data.objects.remove(cutter, do_unlink=True)
+            spacer.name = f"raised spacer{k}"
     if r.get("color"):
         ease = panel.modifiers.new("ease", "BEVEL")
         ease.width, ease.segments, ease.limit_method, ease.angle_limit = 0.008, 4, "ANGLE", math.radians(40)
@@ -1444,7 +1452,7 @@ def front_details(face, p, collection):
         groove(f"face groove{k}", g, place, 0.012, depth, inside, cuts)
     for k, g in enumerate(face.get("hairlines") or []):
         place, cuts = target(g)
-        groove(f"face hairline{k}", g, place, 0.004, 0.006, p.front, cuts)
+        groove(f"face hairline{k}", g, place, 0.003, 0.003, p.front, cuts)
     if own:
         room = let_in(pillar(own, p, 0.3), collection)
         bpy.data.objects.remove(room, do_unlink=True)
@@ -1784,7 +1792,8 @@ def front_fittings(face, p):
         # A flat round head on the face: standing_on puts its back on the skin, however it curves there.
         # Its front stands clear of the skin all round even where that slopes, and its back reaches the skin.
         rise = max(abs(face_x(at[0], at[1] + d) - x) for d in (-s["r"], s["r"]))
-        bar(f"screw{k}", [Vector((x + 0.004 + 2 * rise, *at)), Vector((x - 0.004 - rise, *at))], s["r"], p.steel, sides=16, start=standing_on())
+        metal = p.named(f"paint:{s['color']}") if s.get("color") else p.steel
+        bar(f"screw{k}", [Vector((x + 0.004 + 2 * rise, *at)), Vector((x - 0.004 - rise, *at))], s["r"], metal, sides=16, start=standing_on())
 
 
 def standing_on():
@@ -2058,7 +2067,7 @@ def head_lamp(n, c, r, rim, p, lens=None, lit=False):
     lenses do; "clear": behind clear glass, its bowl faceted so it catches the light from all round (materials.faceted)."""
     deep = r * DISH_DEPTH
     bowl = [(r * t, rim + deep * (1 - t * t)) for t in (j / 8 for j in range(9))]
-    lathe(f"reflector{n}", c, [*bowl, (r, rim + deep + DISH_THICK), (0.0, rim + deep + DISH_THICK)], [p.faceted if lens in ("clear", "domed") else p.chrome])
+    lathe(f"reflector{n}", c, [*bowl, (r, rim + deep + DISH_THICK), (0.0, rim + deep + DISH_THICK)], [p.faceted if lens == "clear" else p.chrome])
     if lens == "domed":
         # A lens bulging ahead of the bowl, in a thin rubber seal.
         cap = [(r * t, rim - CLEAR - DOME * r * (1 - t * t)) for t in (j / 8 for j in range(9))]
