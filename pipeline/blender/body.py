@@ -1579,9 +1579,16 @@ def roof_lamp(k, l, p):
     ring = [(at[0] + w / 2 * math.cos(a), at[1] + h / 2 * math.sin(a)) for a in (math.tau * i / 16 for i in range(16))]
     nose = min(face_x(*q) for q in [at, *ring]) - out
     centre = lambda x: Vector((x, at[0], at[1]))
-    body = bar(f"roof lamp{k}", [centre(face_x(*at) + 0.01), centre(nose)], (w / 2, h / 2), shell, sides=40, start=standing_on(), across=(0, 1, 0))
+    from forms import bar as flat_bar  # forms is built on this module
+
+    if l.get("square"):
+        # A housing with square sides and well-rounded corners (700121's): its back goes in as far as the skin is
+        # anywhere behind it, so that none of it stands off a dome that slopes away above.
+        back = max(face_x(*q) for q in [at, *ring]) + 0.01
+        body = flat_bar(f"roof lamp{k}", centre(back), centre(nose), h, w, shell, bevel=min(w, h) * 0.3)
+    else:
+        body = bar(f"roof lamp{k}", [centre(face_x(*at) + 0.01), centre(nose)], (w / 2, h / 2), shell, sides=40, start=standing_on(), across=(0, 1, 0))
     if l.get("lens"):
-        from forms import bar as flat_bar  # forms is built on this module
 
         # An oblong lens, upright, its face a little proud of the housing's.
         lens = flat_bar(f"roof lamp lens{k}", centre(nose + 0.006), centre(nose - 0.003), lens_h, lens_w, p.led, bevel=0.004)

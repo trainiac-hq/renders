@@ -273,7 +273,7 @@ type CityModel = typeof spec700.model & {
     /** One on each side of a door, instead of `wiper`. */
     wipers?: { pivot: number[]; tip: number[]; blade?: number[][]; elbow?: number[]; pantograph?: boolean }[];
     /** The marker lamp on the dome over the screen: its middle [m, y], a round lens of radius r or an oblong `lens` [w, h], in a `housing` [w, h] of a colour (hex). */
-    roofLamp?: { m: number; y: number; r: number; lens?: number[]; housing?: number[]; color?: string };
+    roofLamp?: { m: number; y: number; r: number; lens?: number[]; housing?: number[]; color?: string; square?: boolean };
     /**
      * The orange line over the screen as it curves down to the cab's sides: its middle, right half, [m, y] from the
      * centre line out, its width the `topLine`'s. The dark dome above it follows it down. A straight line if not said.
@@ -435,6 +435,7 @@ export function desiroCity(spec: { model: unknown }, family: ClassArt['family'] 
               ...(f.roofLamp.lens ? { lens: f.roofLamp.lens as unknown as [number, number] } : {}),
               ...(f.roofLamp.housing ? { housing: f.roofLamp.housing as unknown as [number, number] } : {}),
               ...(f.roofLamp.color ? { color: `paint:${f.roofLamp.color}` } : {}),
+              ...(f.roofLamp.square ? { square: true } : {}),
             },
           ],
         }

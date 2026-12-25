@@ -1045,12 +1045,17 @@
    "roofLamp": {
     "m": 0.0,
     "y": 3.58,
-    "r": 0.075,
-    "housing": [
-     0.26,
-     0.22
+    "r": 0.07,
+    "lens": [
+     0.17,
+     0.13
     ],
-    "color": "#A9ADB0"
+    "housing": [
+     0.27,
+     0.21
+    ],
+    "color": "#A9ADB0",
+    "square": true
    },
    "topLinePath": [
     [
