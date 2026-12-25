@@ -8,6 +8,7 @@ import specSA from './SA/spec.json';
 import specSE from './SE/spec.json';
 import specLINT41 from './LINT41/spec.json';
 import specMQ from './MQ/spec.json';
+import specIC2 from './IC2/spec.json';
 
 // Denmark's trains, built from their measured specs (classes/<code>/spec.json)
 // with the same builder as the diesels.
@@ -49,3 +50,6 @@ export const classLINT41: ClassArt = { ...artFromSpec(specLINT41 as unknown as D
 
 /** Siemens's Desiro Classic, class MQ: two diesel cars on a shared middle bogie, Arriva's in Jutland and now DSB Vores Tog's. */
 export const classMQ: ClassArt = { ...artFromSpec(specMQ as unknown as DmuSpec, 'other', 'DSB'), articulated: true, sharedWheelbase: specMQ.model.sharedWheelbase };
+
+/** The IC2: the IC3's two-car sister from Randers, each car on its own bogies, all Lokaltog's now. */
+export const classIC2: ClassArt = { ...artFromSpec(specIC2 as unknown as DmuSpec, 'other', 'LOKALTOG'), gap: 0.6 };
