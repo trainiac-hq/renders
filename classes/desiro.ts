@@ -288,7 +288,6 @@ type CityModel = typeof spec700.model & {
     /** Lamps under the pod's smoked glass (Face.lampStyle 'glazed'): an LED tail cluster, a chrome headlamp. */
     lampStyle?: 'recessed' | 'flush' | 'glazed';
     glazedTail?: 'red';
-    glazedLip?: 'body' | 'black';
     /** The centre panel's outline, right half, from its foot on the centre line round to its top. */
     panelSeam?: number[][];
     /** Where the mask or the yellow is narrower at its foot than its top: the half-width there. */
@@ -448,7 +447,6 @@ export function desiroCity(spec: { model: unknown }, family: ClassArt['family'] 
     lampRim: 'black',
     ...(f.lampStyle ? { lampStyle: f.lampStyle } : {}),
     ...(f.glazedTail ? { glazedTail: f.glazedTail } : {}),
-    ...(f.glazedLip ? { glazedLip: f.glazedLip } : {}),
   };
   return {
     family,

@@ -7,94 +7,83 @@
   "height": 3648
  },
  "focalPx": "exif",
- "note": "390141, three-quarter front from the train's right. Door 1 corners on the bodyside; face features as mirrored pairs (facesolve).",
+ "note": "390141, three-quarter front from the train's right. Door 0's corners, car 0's rear door and its first saloon window on the bodyside, and the dome's marker lamp on the centre line.",
  "points": {
-  "d1f-top": [
-   1791.7,
-   1275
+  "door0-front-top": [
+   1808,
+   1274
   ],
-  "d1f-bot": [
-   1791.7,
-   1790.7
+  "door0-front-bottom": [
+   1800,
+   1802
   ],
-  "d1r-top": [
-   1740.7,
-   1275
+  "door0-rear-top": [
+   1748,
+   1279
   ],
-  "d1r-bot": [
-   1740.7,
-   1790.7
+  "door0-rear-bottom": [
+   1742,
+   1800
+  ],
+  "door1-front-top": [
+   1238,
+   1344
+  ],
+  "door1-front-bottom": [
+   1224,
+   1704
+  ],
+  "w1-top-front": [
+   1680,
+   1418
+  ],
+  "w1-top-rear": [
+   1601,
+   1427
+  ],
+  "w1-bottom-rear": [
+   1612,
+   1575
+  ],
+  "lamp0-head": [
+   3177,
+   1706
+  ],
+  "lamp1-head": [
+   2553,
+   1710
   ]
  },
  "model": {
-  "d1f-top": [
-   8.52,
-   2.94
+  "w1-top-front": [
+   9.93,
+   2.48
   ],
-  "d1f-bot": [
-   8.52,
-   1.06
+  "w1-top-rear": [
+   11.25,
+   2.48
   ],
-  "d1r-top": [
-   9.67,
-   2.94
-  ],
-  "d1r-bot": [
-   9.67,
-   1.06
+  "w1-bottom-rear": [
+   11.25,
+   1.908
   ]
  },
- "holdout": [],
- "facePairs": {
-  "headlamp": {
-   "far": [
-    2553.6,
-    1707.1
-   ],
-   "near": [
-    3178.6,
-    1703.6
-   ]
-  },
-  "podInnerTip": {
-   "far": [
-    2671.4,
-    1778.6
-   ],
-   "near": [
-    3125.0,
-    1778.6
-   ]
-  },
-  "chinBottomCorner": {
-   "far": [
-    2642.9,
-    2092.9
-   ],
-   "near": [
-    3171.4,
-    2078.6
-   ]
-  },
-  "chinTopCorner": {
-   "far": [
-    2635.7,
-    1782.1
-   ],
-   "near": [
-    3164.3,
-    1778.6
-   ]
-  }
+ "holdout": [
+  "door0-rear-bottom",
+  "w1-bottom-rear",
+  "lamp0-head",
+  "lamp1-head"
+ ],
+ "readings": {
+  "door*": "the seam round each door opening, zoomed 2x and brightened; door1 is car 0's rear door, by the gangway, its edges soft",
+  "w1-*": "where the first saloon window's straight edges would meet, 3x zoom",
+  "lamp*-head": "centre of the round headlamp's lens, 3x zoom; held out, because the face is what's being checked",
+  "centreLine": "the middle of the marker lamp on the dome, above the screen (a white cluster in 390008's head-on photo)"
  },
- "faceCentre": {
-  "marker": [
-   2632.1,
-   1096.4
-  ],
-  "latch": [
-   2953.6,
-   2042.9
+ "centreLine": [
+  [
+   2635,
+   1111
   ]
- }
+ ]
 }

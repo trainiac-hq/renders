@@ -531,9 +531,13 @@ def front_at(b, side, points):
     centre, n = hit
     if n.x > 0:
         n = -n
-    # Level, whichever way the face turns there.
+    # Level, whichever way the face turns there; and up the face in a plane straight along the train, so that
+    # seen head-on its uprights are upright even where the face both leans back and turns aside (the 720's
+    # number, at the corner of a raked face, had leant like italics).
     across = Vector((0.0, 0.0, 1.0)).cross(n).normalized()
-    up = n.cross(across)
+    up = Vector((n.z, 0.0, -n.x)).normalized()
+    if up.z < 0:
+        up = -up
     out, missed = [], 0
     for x, y in points:
         # In metres from the centre, turned as placed.
