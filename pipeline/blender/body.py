@@ -686,6 +686,36 @@ def alike(outlines):
     return out
 
 
+GRILLE_PROUD, GRILLE_PITCH, GRILLE_HOLE, GRILLE_DEEP = 0.012, 0.032, 0.0105, 0.008  # A grille of round holes: 345041 close up.
+
+
+def grille(k, outline, boss, material):
+    """A perforated grille: a panel standing a little proud of the face, rows of round holes let into it, offset
+    row to row, none within `boss` of its middle, where a badge goes."""
+    panel = cover(f"face grille{k}", spaced(outline, 0.03), on_face, -GRILLE_PROUD, -CLEAR, material)
+    z0, z1, y0, y1 = bounds(outline)
+    mid = ((z0 + z1) / 2, (y0 + y1) / 2)
+    edge = GRILLE_HOLE + 0.018
+    holes = []
+    rows = int((y1 - y0 - 2 * edge) / (GRILLE_PITCH * 0.87)) + 1
+    for i in range(rows):
+        y = y0 + edge + i * GRILLE_PITCH * 0.87
+        z = z0 + edge + (GRILLE_PITCH / 2 if i % 2 else 0.0)
+        while z <= z1 - edge:
+            if math.dist((z, y), mid) > boss + GRILLE_HOLE + 0.006 and holds(outline, [(z, y)]) and all(holds(outline, [q]) for q in circle((z, y), edge, 8)):
+                holes.append(bar("hole", [on_face((z, y), -GRILLE_PROUD - 0.01), on_face((z, y), -GRILLE_PROUD + GRILLE_DEEP)], GRILLE_HOLE, material, sides=16))
+            z += GRILLE_PITCH
+    if not holes:
+        return panel
+    from forms import joined  # forms is built on this module
+
+    cutter = joined("holes", holes)
+    out = fit(panel, cutter)
+    bpy.data.objects.remove(cutter, do_unlink=True)
+    out.name = f"face grille{k}"
+    return out
+
+
 def lone(obj, line, outlines):
     """Says so if a part of the front that's on one side has none like it on the other; `line` is its outline, of these."""
     z0, z1, *ys = bounds(line)
@@ -1346,7 +1376,7 @@ def front_details(face, p, collection):
     # Grilles on a flat face: a perforated panel just proud of the paint.
     for k, gr in enumerate(face.get("grilles") or []):
         bars = p.face_grille_at(sum(q[0] for q in gr) / len(gr), sum(q[1] for q in gr) / len(gr))
-        lone(cover(f"face grille{k}", spaced(gr, 0.03), on_face, -0.002, -CLEAR, bars), gr, face["grilles"])
+        lone(grille(k, gr, face.get("grilleBoss") or 0.0, bars), gr, face["grilles"])
     # Recesses cut back into the face (the coupler's, between the skirts).
     for k, r in enumerate(face.get("recesses") or []):
         cutter(f"recess{k}", r["outline"], on_face, r["depth"], p.black, p.black, collection)

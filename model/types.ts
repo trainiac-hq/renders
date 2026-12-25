@@ -143,6 +143,8 @@ export type Face = {
   // What only the rendered art shows:
   /** Perforated metal grilles: vents, horns. */
   grilles?: Pt[][];
+  /** A plain disc this wide (radius, metres) in the middle of each grille, with no holes, where a badge is put on it. */
+  grilleBoss?: number;
   /** Lines of livery colour this wide (metres) along a path, as round a windscreen's top. */
   /**
    * The path the livery's line at the cantrail takes over a long nose, u

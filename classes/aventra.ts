@@ -53,6 +53,8 @@ type FaceSpec = {
   lampUnits?: { kind: 'head' | 'tail'; m: number; y: number; r: number }[];
   tailLens?: Face['tailLens'];
   grilles?: Box[];
+  /** The plain disc in the middle of each grille that the badge is on. */
+  grilleBoss?: number;
   /** Panel seams and mouldings, right half, mirrored (open paths). */
   lines?: Pt[][];
   /** Seams across the centre line (closed boxes). */
@@ -121,6 +123,7 @@ export function aventraFace(f: FaceSpec): Face {
     screens: [...(f.screen ? [u(boxPts(f.screen))] : []), ...(f.screens ?? []).flatMap((b) => both(boxPts(b)))],
     lights: [...f.pods.flatMap((b) => both(boxPts(b))), ...(f.podPaths ?? []).flatMap((p) => both(p))],
     grilles: (f.grilles ?? []).map((b) => u(boxPts(b))),
+    ...(f.grilleBoss ? { grilleBoss: f.grilleBoss } : {}),
     lines: [
       ...(f.lines ?? []).flatMap((l) => [u(open(l)), u(open(l).map((p) => [-p[0], p[1]] as Pt))]),
       ...(f.lineBoxes ?? []).map((b) => {

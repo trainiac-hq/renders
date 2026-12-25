@@ -1556,7 +1556,8 @@
      "r": 0.015,
      "depth": 0.024
     }
-   ]
+   ],
+   "grilleBoss": 0.065
   },
   "livery": {
    "white": "#E8E8E8",
@@ -1742,7 +1743,8 @@
   "livery (2026-11-29)": "345049 (low three-quarter) and 345041 (Seven Kings, October 2025): the unit number white on the black skirt ahead of the cab door; the orange line goes on over the dark dome; hazard zigzags black on yellow at the doors' joint; cab side window a quarter circle whose foot slopes down to the rear; roof hatches all but flush.",
   "cab.hung": "Westbourne-Park-MTR-345065-and-345038-in-the-turnback-sidings.JPG. Sure to 0.08 m along, 0.03 m up (one photograph, 30 degrees off square; what hangs in deeper may be 0.1 further back)",
   "face.shapes (2026-12-25)": "The orange line along the top of the screen frame was drawn but the black mask covered it, so only its ends showed (night3/close0/345-XR-close.png against 345041 and 345049, both with the line over the dark dome): it is now marked to lie over the mask.",
-  "face.pockets": "The wiper's tray under the screen, a black box let into the face: m -0.26 to 0.26, y 1.73 to 1.98; in it the motor's black housing, m ±0.218, y 1.81 to 1.94, that the pivot comes out of (345041 square on, 223 px a metre at the lamps, 216 up between the glass's foot and top). Sure to 2 cm"
+  "face.pockets": "The wiper's tray under the screen, a black box let into the face: m -0.26 to 0.26, y 1.73 to 1.98; in it the motor's black housing, m ±0.218, y 1.81 to 1.94, that the pivot comes out of (345041 square on, 223 px a metre at the lamps, 216 up between the glass's foot and top). Sure to 2 cm",
+  "face.grilleBoss": "The roundel sits on a plain disc in the grille's middle, the holes round it (345041, 345042): about 0.13 across"
  },
  "views": {
   "match-p042": {

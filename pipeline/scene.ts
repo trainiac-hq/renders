@@ -81,7 +81,7 @@ export type SceneFile = {
   /** Logos and wordmarks, their SVGs beside scene.json (branding.ts). */
   branding: BrandingPlace[];
   /** Bogie, coupler and underframe types (model/gear.ts), how far out the bogie's axle-end covers stand, and third-rail shoes. */
-  gear: { bogie: BogieType; coupler: CouplerType; axlebox: number; under: UnderType; shoes: boolean; skirts: boolean; unguarded: boolean };
+  gear: { bogie: BogieType; coupler: CouplerType; axlebox: number; under: UnderType; shoes: boolean; skirts: boolean; unguarded: boolean; electrical: boolean };
   /** Fittings (model/types.ts Part), x along the train. */
   parts: Part[];
   /** A snowplough (model/types.ts Plough), its x from the nose tip and colour resolved; null for none. */
@@ -120,6 +120,7 @@ export type Features = {
     /** A gangway standing out ahead of the face: its frame's outline ([z, y]) and how far forward it comes. */
     recesses: { outline: [number, number][]; depth: number }[];
     grilles: [number, number][][];
+    grilleBoss: number;
     gangwayFrame: { outline: [number, number][]; depth: number; seams: number[]; color: string | null; lower?: { to: number; color: string }; bellows?: string; rake?: number; door?: number } | null;
     /** A unit number on the front: its text, where its middle is ([z, y]), its height. */
     number: { text: string; at: [number, number]; height: number; color?: string; both?: boolean; weight?: 'regular' | 'light' } | null;
@@ -345,6 +346,7 @@ export function features(art: ClassArt, form: Form, livery: Livery): Features {
       gangway: face?.gangway ? frontShape(face.gangway, faceWidth, RADIUS.door, 'gangway door') : null,
       // A flat face's grilles (a long nose lays its own as decals).
       grilles: (face?.grilles ?? []).map((g) => frontShape(g, faceWidth, RADIUS.fitting, 'face grille')),
+      grilleBoss: face?.grilleBoss ?? 0,
       recesses: (face?.recesses ?? []).map((r) => ({ outline: frontShape(r.outline, faceWidth, RADIUS.door, 'front recess'), depth: r.depth })),
       gangwayFrame: face?.gangwayFrame
         ? { outline: frontShape(face.gangwayFrame.outline, faceWidth, RADIUS.door, 'gangway frame'), depth: face.gangwayFrame.depth, seams: face.gangwayFrame.seams ?? [], color: face.gangwayFrame.color ?? null, ...(face.gangwayFrame.lower ? { lower: face.gangwayFrame.lower } : {}), ...(face.gangwayFrame.bellows ? { bellows: face.gangwayFrame.bellows } : {}), ...(face.gangwayFrame.rake ? { rake: face.gangwayFrame.rake } : {}), ...(face.gangwayFrame.door ? { door: face.gangwayFrame.door } : {}) }
@@ -422,7 +424,8 @@ function inPocket(art: ClassArt): { x: number; y: number } | null {
   const pocket = art.nose.face?.recesses?.[0];
   const kind = art.gear?.coupler ?? 'generic';
   if (!pocket || kind === 'none' || art.nose.buffers) return null;
-  const { face, electrical } = COUPLERS[kind] as { face?: number; electrical?: boolean };
+  const { face } = COUPLERS[kind] as { face?: number };
+  const electrical = art.gear?.electrical ?? (COUPLERS[kind] as { electrical?: boolean }).electrical;
   const lo = Math.min(...pocket.outline.map((p) => p[1]));
   // The electrical head hangs 0.17 m under the coupler's head (blender/ends.py typed).
   const y = lo + (electrical ? (face ?? 0.3) / 2 + 0.17 : (face ?? 0.3) / 2) + 0.01;
@@ -630,6 +633,7 @@ export function prepare(art: ClassArt, livery: Livery, dir: string): SceneFile {
       shoes: art.gear?.shoes ?? false,
       skirts: art.gear?.skirts ?? false,
       unguarded: art.gear?.unguarded ?? false,
+      electrical: art.gear?.electrical ?? (COUPLERS[art.gear?.coupler ?? 'generic'] as { electrical?: boolean } | undefined)?.electrical ?? false,
     },
     antenna: form.antenna ?? null,
   };
