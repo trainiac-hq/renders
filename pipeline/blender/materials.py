@@ -496,8 +496,9 @@ def studded(name, colour):
     return m
 
 
-def grille(name, bars="#7A7F85", scale=70.0):
-    """Perforated metal: bars catching the light between rows of holes onto a black void."""
+def grille(name, bars="#7A7F85", scale=70.0, painted=False):
+    """Perforated metal: bars catching the light between rows of holes onto a black void. `painted`: its bars are
+    painted, so they're no longer bare metal."""
     m, g = new_material(name)
     holes = g.node("ShaderNodeTexVoronoi", feature="F1")
     holes.inputs["Scale"].default_value = scale
@@ -508,7 +509,7 @@ def grille(name, bars="#7A7F85", scale=70.0):
     bump = g.node("ShaderNodeBump", invert=True)
     bump.inputs["Strength"].default_value = 0.6
     g.link(hole, bump.inputs["Height"])
-    output(g, principled(g, **{"Base Color": base, "Metallic": g.mixf(0.85, 0.0, hole), "Roughness": g.mixf(0.3, 0.9, hole),
+    output(g, principled(g, **{"Base Color": base, "Metallic": g.mixf(0.0 if painted else 0.85, 0.0, hole), "Roughness": g.mixf(0.45 if painted else 0.3, 0.9, hole),
                                "Normal": bump.outputs["Normal"]}).outputs[0])
     return m
 
@@ -611,6 +612,31 @@ def unseen(name):
     return m
 
 
+def face_paint(z, y):
+    """The colour a flat face is painted at (z across, y up), as the body's material has it there: the front view's
+    own colour over the face's, then its panel and its dark parts. Linear RGBA."""
+    c, dom = SCENE["colours"], SCENE["textures"]["front"]
+
+    def at(name):
+        img = bpy.data.images.load(os.path.join(SRC, name), check_existing=True)
+        w, h = img.size
+        i = min(w - 1, max(0, int((z - dom["x0"]) / (dom["x1"] - dom["x0"]) * w)))
+        j = min(h - 1, max(0, int((y - dom["y0"]) / (dom["y1"] - dom["y0"]) * h)))
+        k = (j * w + i) * 4
+        return img.pixels[k : k + 4]
+
+    def over(a, b, t):
+        return tuple(a[n] * (1 - t) + b[n] * t for n in range(3)) + (1.0,)
+
+    paint = srgb(c["face"])
+    fa = at("front-albedo.png")
+    paint = over(paint, fa, fa[3])
+    fn = at("front-nose.png")
+    if c.get("panel") and c["panel"] != "none":
+        paint = over(paint, srgb(c["panel"]), fn[0])
+    return over(paint, srgb(c["dark"]), max(fn[1], fn[3]))
+
+
 def kept(colour):
     """How much of a measured colour under the floor is kept: half of a dusty brown, so that not all of it is one brown, and all of what's painted or rusty."""
     parts = [int(colour.lstrip("#")[i : i + 2], 16) for i in (0, 2, 4)]
@@ -659,8 +685,8 @@ class Palette:
         self.lens = lens("lamp lens")
         self.module = lamp_module("lamp module")
         self.grille = grille("grille")
-        # A flat face's mesh grille: black, its bars only a little lighter than the mask round it.
-        self.face_grille = grille("face grille", bars="#3E4146", scale=90.0)
+        # A flat face's mesh grille is painted as the face round it is (black on a 345, orange on a 710): face_grille_at.
+        self._face_grilles = {}
         self.surround = plain("surround", srgb(c["dark"]), roughness=0.45)
         self.tail_lamp = tail_lamp("tail lamp lens")
         self.steel_bright = plain("handrail", (0.7, 0.71, 0.72, 1), roughness=0.25, metallic=1.0)
@@ -680,6 +706,14 @@ class Palette:
         self.bellows = plain("bellows", srgb("#2C2D2F"), roughness=0.8, specular=0.3)
         self.gangway_door = paint("gangway door", srgb(c["gangway"]))
         self._paints = {}
+
+    def face_grille_at(self, z, y):
+        """The perforated grille for that place on a flat face, its bars in the face's paint there."""
+        lin = face_paint(z, y)
+        hexed = "#" + "".join("%02X" % round(255 * min(1.0, v * 12.92 if v <= 0.0031308 else 1.055 * v ** (1 / 2.4) - 0.055)) for v in lin[:3])
+        if hexed not in self._face_grilles:
+            self._face_grilles[hexed] = grille(f"face grille {hexed}", bars=hexed, scale=90.0, painted=True)
+        return self._face_grilles[hexed]
 
     def cased(self, colour):
         """A case under the floor in a colour of its own, which is as it looks in the open: it hangs in the train's shade."""

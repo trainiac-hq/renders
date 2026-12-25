@@ -27,7 +27,7 @@ FILL = float(os.environ.get("TRAIN_FILL", "3500"))
 RIM = float(os.environ.get("TRAIN_RIM", "2000"))
 OVERHEAD = float(os.environ.get("TRAIN_OVERHEAD", "3800"))
 # What the paint and glass mirror: a photograph all round (Poly Haven's, CC0), or "studio", the drawn one. How it's
-# turned (degrees, its open side to the near side), and how bright it is just over the horizon.
+# turned (degrees: at 135 its open side faces both the cab and the near side), and how bright it is just over the horizon.
 SKY = os.environ.get("TRAIN_SKY", "studio")
 if SKY not in ("studio",) and not os.path.isabs(SKY):
     SKY = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "sky", SKY)
