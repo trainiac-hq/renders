@@ -346,9 +346,17 @@ def pocket_gear(p, x, y):
         # A coiled spring across one side, from the recess's wall to the head's side, at the head's height: what holds
         # the head straight when it's not coupled (on the left on 700121 and 700142, the right on 717023).
         sign = 1 if SCENE["gear"]["coil"] == "left" else -1
-        a, b, r, turns = sign * (half - 0.02), sign * 0.24, 0.042, 9
+        r, turns = 0.042, 9
+        if SCENE["gear"].get("coilUpright"):
+            # From high on the recess's side wall down and in to the head's side (717023).
+            a, b = Vector((front + 0.2, sign * (half - 0.07), hi - 0.06)), Vector((front + 0.2, sign * 0.26, y - 0.05))
+        else:
+            a, b = Vector((front + 0.2, sign * (half - 0.02), y)), Vector((front + 0.2, sign * 0.24, y))
+        along = (b - a).normalized()
+        u = Vector((1, 0, 0))
+        v = along.cross(u).normalized()
         steps = turns * 16
-        helix = [Vector((front + 0.2 + r * math.cos(t * math.tau / 16), a + (b - a) * t / steps, y + r * math.sin(t * math.tau / 16))) for t in range(steps + 1)]
+        helix = [a + (b - a) * (t / steps) + u * (r * math.cos(t * math.tau / 16)) + v * (r * math.sin(t * math.tau / 16)) for t in range(steps + 1)]
         put(tube("coil", helix, 0.007, p.metal))
     # A rod from the bar behind the head back across to the recess's far wall.
     put(pin("support rod", (x - 0.06, -0.03, y - 0.02), (wall + 0.03, far + 0.05, y - 0.06), 0.018, p.under))
@@ -457,7 +465,7 @@ def typed(p, kind, x, y, back):
         # a dull grey box as wide as the face plate, a cover over its front with two warning signs and a label.
         lo = y + 0.155 + 0.02
         hi = lo + 0.13
-        case = p.named("matte:#505254")
+        case = p.named(f"matte:{SCENE['gear'].get('caseColour') or '#505254'}")
         parts.append(box("coupler", x - 0.3, x - 0.16, -0.06, 0.06, y + 0.1, lo + 0.01, p.under, bevel=0.006))
         parts.append(box("coupler", x - 0.355, x - 0.1, -0.21, 0.21, lo, hi, case, bevel=0.012))
         parts.append(box("coupler", x - 0.37, x - 0.35, -0.195, 0.195, lo + 0.012, hi - 0.012, case, bevel=0.005))

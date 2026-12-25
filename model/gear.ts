@@ -105,6 +105,10 @@ export type Gear = {
   electricalAbove?: boolean;
   /** A coiled spring across one side of the recess, from its wall to the coupler's head (a Desiro City's): on the viewer's left or right, facing the front. */
   coil?: 'left' | 'right';
+  /** The coil hanging from the recess's roof down to the head's side rather than across at its height (717023). */
+  coilUpright?: boolean;
+  /** The electrical head's case where it isn't dull grey (#505254): bare aluminium on 717023. */
+  caseColour?: string;
 };
 
 const each = (codes: string, gear: Gear): Record<string, Gear> => Object.fromEntries(codes.split(' ').map((code) => [code, gear]));
@@ -153,7 +157,7 @@ const TYPES: Record<string, Gear> = {
   ...each('701', { bogie: 'inside-frame', coupler: 'dellner', shoes: true }),
   ...each('700', { bogie: 'inside-frame', coupler: 'dellner', shoes: true, electricalAbove: true, coil: 'left', couplerColour: '#3C3C3A' }),
   ...each('707', { bogie: 'inside-frame', coupler: 'dellner', shoes: true }),
-  ...each('717', { bogie: 'inside-frame', coupler: 'dellner', shoes: true, electricalAbove: true, coil: 'right', couplerColour: '#4A4A48' }),
+  ...each('717', { bogie: 'inside-frame', coupler: 'dellner', shoes: true, electricalAbove: true, coil: 'right', coilUpright: true, caseColour: '#A9ABA6', couplerColour: '#5A5650' }),
   ...each('484', { shoes: true }),
   ...each('230', { under: 'diesel' }),
   ...each('395', { skirts: true, shoes: true }),
