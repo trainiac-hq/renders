@@ -1490,6 +1490,16 @@ def inside_outline(q, line):
     return bool(np.count_nonzero(crosses & (q[0] < (c - a) * (q[1] - b) / np.where(d == b, 1e-9, d - b) + a)) % 2)
 
 
+def near_outline(q, line, by):
+    """Whether a point is within a closed outline or within `by` of it."""
+    if inside_outline(q, line):
+        return True
+    a, b = np.array(line, float), np.roll(np.array(line, float), 1, axis=0)
+    ab, aq = b - a, np.array(q, float) - a
+    t = np.clip((aq * ab).sum(1) / np.maximum((ab * ab).sum(1), 1e-12), 0, 1)
+    return bool((np.hypot(*(aq - ab * t[:, None]).T) < by).any())
+
+
 def cab_hollow(face, p, collection):
     """The cab is a room in the car, cut out of it: the car's own section all the way back from the glass to the back
     wall, CAB_WALL in from its skin, over the desk's top under the glass and over the floor behind the desk. What's cut
@@ -1532,10 +1542,24 @@ def cab_hollow(face, p, collection):
             d = Vector((0.0, math.cos(a), math.sin(a)))
             hit = shell.ray_cast(Vector((x, 0.0, mid)), d)[0]
             r = max(0.01, (hit - Vector((x, 0.0, mid))).length - CAB_WALL) if hit is not None else 0.5
-            y, z = r * math.cos(a), mid + r * math.sin(a)
-            if z < low:
-                y, z = math.copysign(min(abs(y), wall(x, low) - CAB_WALL), y), low
-            ring.append(Vector((x, y, z)))
+
+            def at(r):
+                y, z = r * math.cos(a), mid + r * math.sin(a)
+                if z < low:
+                    y, z = math.copysign(min(abs(y), wall(x, low) - CAB_WALL), y), low
+                return y, z
+
+            # The front is CAB_WALL ahead of the room too, however upright it is: in until it is.
+            if face_x(*at(r)) + CAB_WALL > x:
+                inner, outer = 0.0, r
+                for _ in range(10):
+                    r = (inner + outer) / 2
+                    inner, outer = (r, outer) if face_x(*at(r)) + CAB_WALL <= x else (inner, r)
+                r = max(0.005, inner)
+            ring.append(Vector((x, *at(r))))
+        # Not yet: so near the front there's hardly room for anything.
+        if not rings and max(v.z for v in ring) - min(v.z for v in ring) < 0.3:
+            continue
         rings.append(ring)
     n = len(angles)
     verts = [v for ring in rings for v in ring]
@@ -1544,25 +1568,23 @@ def cab_hollow(face, p, collection):
     lining = materials.cab_material("cab lining", "#B4B4B0", 0.7)
     kinds = [materials.cab_material("cab desk", "#2C3133", 0.6), materials.cab_material("cab floor", "#4A4C4E", 0.8), lining, materials.glass_back()]
     clear_panes = [pane for pane in FEATURES["panes"] if max(q[0] for q in pane) < cab_door_front()]
-    which = [2, 2]
-    for f in faces[2:]:
-        c = sum((verts[i] for i in f), Vector()) / len(f)
-        normal = (verts[f[1]] - verts[f[0]]).cross(verts[f[3]] - verts[f[0]])
-        if abs(c.z - top) < 0.002 and c.x < desk_end + 0.001:
-            which.append(0)
-        elif abs(c.z - floor) < 0.002:
-            which.append(1)
-        elif c.x < desk_end and c.z > top + 0.01 and any(inside_outline((c.y, c.z), line) for line in face["screens"]):
-            which.append(3)
-        elif any(inside_outline((c.x, c.z), pane) for pane in clear_panes) and abs(normal.y) > abs(normal.z):
-            which.append(3)
-        else:
-            which.append(2)
-    obj = mesh_from("cab hollow", verts, faces, kinds, which, smooth=False)
+    obj = mesh_from("cab hollow", verts, faces, kinds, [2] * len(faces), smooth=False)
     bm = bmesh.new()
     bm.from_mesh(obj.data)
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
-    bmesh.ops.triangulate(bm, faces=[f for f in bm.faces if len(f.verts) > 4])
+    bmesh.ops.triangulate(bm, faces=bm.faces[:])
+    for f in bm.faces:
+        c, zs = f.calc_center_median(), [v.co.z for v in f.verts]
+        if max(abs(z - top) for z in zs) < 0.002 and c.x < desk_end + 0.001:
+            f.material_index = 0
+        elif max(abs(z - floor) for z in zs) < 0.002:
+            f.material_index = 1
+        # What's seen through the glass is the glass's back: all of the room's front that's near the skin and anywhere
+        # near the windscreen or a clear side window, so no edge of it shows.
+        elif c.x < face_x(c.y, c.z) + 2.5 * CAB_WALL and any(near_outline((c.y, c.z), line, 0.15) for line in face["screens"]):
+            f.material_index = 3
+        elif any(near_outline((c.x, c.z), pane, 0.15) for pane in clear_panes) and abs(f.normal.y) > 0.5:
+            f.material_index = 3
     bm.to_mesh(obj.data)
     bm.free()
     obj.hide_render = True
