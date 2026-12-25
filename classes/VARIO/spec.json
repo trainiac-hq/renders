@@ -18286,8 +18286,7 @@
     "sun": 4.4,
     "skyLight": 1,
     "exposure": 0
-   },
-   "ground": "#6E665E"
+   }
   },
   "match-m-flat": {
    "matrix": [
