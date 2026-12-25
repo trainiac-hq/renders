@@ -35,9 +35,9 @@ def rubbed(name, clean, grease, mouths):
     for y, z, r in mouths:
         dy, dz = g.math("SUBTRACT", at["Y"], y), g.math("SUBTRACT", at["Z"], z)
         out = g.math("SUBTRACT", g.math("SQRT", g.math("ADD", g.math("MULTIPLY", dy, dy), g.math("MULTIPLY", dz, dz))), r)
-        near = g.math("MAXIMUM", near, g.math("SUBTRACT", 1.0, g.smoothstep(out, 0.0, 0.02)))
-    streaked = g.math("MULTIPLY", near, g.math("MULTIPLY", g.smoothstep(g.noise(16.0, detail=4), 0.3, 0.7), 0.75), clamp=True)
-    scuffed = g.smoothstep(g.noise(7.0, detail=8, roughness=0.75), 0.5, 0.8)
+        near = g.math("MAXIMUM", near, g.math("SUBTRACT", 1.0, g.smoothstep(out, 0.0, 0.007)))
+    streaked = g.math("MULTIPLY", near, g.math("MULTIPLY", g.smoothstep(g.noise(45.0, detail=4), 0.35, 0.65), 0.8), clamp=True)
+    scuffed = g.smoothstep(g.noise(30.0, detail=6, roughness=0.7), 0.62, 0.72)
     base = g.mix(g.mix(srgb(clean), srgb("#7F807C"), scuffed), srgb(grease), streaked)
     rough = g.math("SUBTRACT", 0.55, g.math("MULTIPLY", streaked, 0.25))
     output(g, principled(g, **{"Base Color": base, "Roughness": rough, "Metallic": 0.3}).outputs[0])
@@ -118,10 +118,11 @@ def build(p, head, front, back, y, colour):
         cone_metal = own or cast_metal(f"coupler cast cone {head['coneColour']}", head["coneColour"], "#6F7B83")
         bore = cast_metal("coupler cast bore", "#8E9DA8", "#707B82")
     else:
-        cone_metal = own or worn(f"coupler cone {head['coneColour']}", head["coneColour"], "#46453F", roughness=0.55, metallic=0.25)
-        bore = worn("coupler bore", "#9A9D9F", "#57534C", roughness=0.45, metallic=0.1)
+        rough = head.get("coneRoughness", 0.5)
+        cone_metal = own or worn(f"coupler cone {head['coneColour']}", head["coneColour"], "#3A3834", roughness=rough, metallic=0.45, scale=14.0)
+        bore = p.named("matte:#141516")
     lip = own or worn("coupler lip", "#A0A3A5", "#6A665E", roughness=0.4, metallic=0.4)
-    hook = worn(f"coupler hook {head['pinColour']}", head["pinColour"], "#4A453C", roughness=0.4, metallic=0.7, scale=30.0)
+    hook = worn(f"coupler hook {head['pinColour']}", head["pinColour"], "#4A453C" if cast else "#8D8F90", roughness=0.3, metallic=0.8, scale=30.0)
 
     depth = head["cupDepth"]
     corner = head["corner"]
@@ -131,12 +132,17 @@ def build(p, head, front, back, y, colour):
     body = weld("coupler", [block, skin])
     # A lip, then a funnel closing to a rounded floor.
     funnel = softened([(0.0, rp + 0.006), (0.03, rp + 0.006), (0.043, rp - 0.004), (0.03 + 0.55 * depth, rp * 0.86), (0.03 + 0.83 * depth, rp * 0.68), (0.03 + depth, rp * 0.34), (0.03 + depth, 0.0)], 0.014)
-    cup = turned("hole", (front - 0.03, -s, y), (front + 1, -s, y), funnel, [lip, bore], lambda d, r: 0 if d < 0.075 else 1, sides=56)
+    square = head.get("squareCup")
+    if square:
+        mouth = [(-s - rp, y - rp), (-s + rp, y - rp), (-s + rp, y + rp), (-s - rp, y + rp)]
+        cup = plate("hole", mouth, front - 0.03, front + depth, bore, radius=rp * 0.62, bevel=0.012, axis="x")
+    else:
+        cup = turned("hole", (front - 0.03, -s, y), (front + 1, -s, y), funnel, [lip, bore], lambda d, r: 0 if d < 0.075 else 1, sides=56)
     seat = turned("hole", (front - 0.01, s, y), (front + 1, s, y), [(0.0, rc + 0.006), (0.022, rc + 0.006)], bore, sides=56)
     parts = [fit(body, cup, seat)]
     for cutter in (cup, seat):
         bpy.data.objects.remove(cutter, do_unlink=True)
-    lined(parts[0], front, ((-s, y, rp + 0.008, lip, bore), (s, y, rc + 0.008, bore, bore)))
+    lined(parts[0], front, ((-s, y, rp * (1.35 if square else 1.0) + 0.008, bore if square else lip, bore), (s, y, rc + 0.008, bore, bore)))
 
     # The cone, slotted towards the cup for the hook that stands in it.
     ahead = max(d for d, _ in cone_line(head)) - 0.012
@@ -146,16 +152,19 @@ def build(p, head, front, back, y, colour):
     slot = box("hole", front - ahead - 0.02, front - 0.008, s - rc - 0.02, s + 0.014, y - 0.019, y + 0.019, bore, bevel=0.005)
     stepped = head.get("stepped")
     at = front - ahead * 0.55
-    across = s - rc * (0.38 if stepped else 0.22)
-    slots = [slot]
+    across = s - rc * (0.38 if stepped else 0.3)
+    if not stepped:
+        at = front - ahead * 0.78
+    slots = [slot, box("hole", front - ahead - 0.03, front - 0.008, across - 0.026, across + 0.022, y - 0.034, y + 0.034, bore, bevel=0.003)]
     if stepped:
+        bpy.data.objects.remove(slots.pop(), do_unlink=True)
         slots = [box("hole", front - ahead - 0.02, front - 0.008, s - rc - 0.02, s + 0.04, y - 0.012, y + 0.012, bore, bevel=0.003),
                  box("hole", front - ahead - 0.02, front - 0.008, across - 0.022, across + 0.022, y - 0.034, y + 0.034, bore, bevel=0.003)]
         bpy.data.objects.remove(slot, do_unlink=True)
     parts.append(fit(cone, *slots))
     for cutter in slots:
         bpy.data.objects.remove(cutter, do_unlink=True)
-    parts.append(pin("coupler", (at, across, y - 0.036), (at, across, y + 0.036), 0.018 if stepped else 0.015, hook))
+    parts.append(pin("coupler", (at, across, y - 0.036), (at, across, y + 0.036), 0.018 if stepped else 0.02, hook))
     if stepped:
         # The latch: a casting from the wall by the cone, tapering to a hooked eye past the cup's middle, lighter than the cup behind it.
         steel = cast_metal("coupler cast latch", "#94A1AA", "#767F86")
@@ -167,9 +176,19 @@ def build(p, head, front, back, y, colour):
         parts.append(plate("coupler", claw, front + 0.038, front + 0.058, steel, radius=0.006, bevel=0.004, axis="x"))
         parts.append(pin("coupler", (front + 0.02, eye, y), (front + 0.03, eye, y), 0.01, p.under))
     else:
-        # The hook's plate reaching into the cup from the side by the cone.
-        parts.append(box("coupler", front + 0.038, front + 0.072, -s + rp * 0.08, -s + rp + 0.012, y - 0.011, y + 0.011, hook, bevel=0.003))
-        parts.append(pin("coupler", (front + 0.052, -s + rp * 0.12, y - 0.018), (front + 0.052, -s + rp * 0.12, y + 0.018), 0.012, hook))
+        # The latch: a bar from the roller across into the cup, and the eye it meets there, barely lit.
+        parts.append(box("coupler", at - 0.006, at + 0.012, -s + rp * 0.55, across, y - 0.008, y + 0.008, hook, bevel=0.003))
+        parts.append(box("coupler", front + 0.045, front + 0.07, -s + rp * 0.1, -s + rp * 1.3, y - 0.01, y + 0.01, p.under, bevel=0.003))
+    if head.get("fitting"):
+        white = p.named("matte:#C9CBC7")
+        edge = head["width"] / 2
+        parts.append(box("coupler", front + 0.012, front + 0.07, edge - 0.008, edge + 0.028, y - 0.035, y + 0.04, white, bevel=0.006))
+        parts.append(pin("coupler", (front + 0.04, edge + 0.02, y), (front + 0.04, edge + 0.052, y), 0.017, white))
+    if head.get("bolts"):
+        for dy in (-1, 1):
+            for dz in (-1, 1):
+                c, z = dy * (head["width"] / 2 - 0.022), y + dz * (head["height"] / 2 - 0.022)
+                parts.append(pin("coupler", (front + 0.004, c, z), (front - 0.006, c, z), 0.01, p.metal))
 
     # The air port between them, low down, a bolt either side of it.
     low = y - head["height"] / 2 + 0.033

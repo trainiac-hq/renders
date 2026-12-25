@@ -19,6 +19,14 @@ export type CouplerHead = {
   cup: number;
   cupDepth: number;
   coneColour: string;
+  /** Low for a polished cone. */
+  coneRoughness?: number;
+  /** The mouth a rounded square, not a circle. */
+  squareCup?: boolean;
+  /** A white fitting standing off the cone's side of the plate. */
+  fitting?: boolean;
+  /** A bolt at each corner of the plate. */
+  bolts?: boolean;
   pinColour: string;
   /** The centre's height above the rail, for a class that doesn't say where its coupler is. */
   above?: number;
@@ -44,11 +52,11 @@ export type CouplerHead = {
 };
 
 /**
- * Heavy rail. No free drawing of the face (EN 16019 is paid for), so all of
- * it is judged from photographs: the width is what was drawn before it, read
- * against the wheels and track; the proportions are from head-on shots of
- * 222015 (classes/222/refs) and 701042 (classes/701/refs); the cone's length
- * from 345049 (classes/345/refs).
+ * Heavy rail, both makes. No free drawing of the face (EN 16019 is paid for),
+ * so all of it is judged from photographs: the width is what was drawn before
+ * it, read against the wheels and track; the proportions are from head-on
+ * shots of 222015 (classes/222/refs) and 701042 (classes/701/refs); the cone's
+ * length from 345049 (classes/345/refs).
  */
 const mainline: CouplerHead = {
   width: 0.41,
@@ -61,10 +69,23 @@ const mainline: CouplerHead = {
   cup: 0.176,
   cupDepth: 0.14,
   coneColour: '#74787B',
-  pinColour: '#5C6063',
+  pinColour: '#BEC2C6',
   lever: true,
   tab: 0.035,
 };
+
+/**
+ * Dellner's face: a rounded-square mouth, black inside, beside a dark glossy
+ * cone, and a white fitting on the cone's side. As on 701042, 720535, 710267
+ * and 385018 (their refs).
+ */
+const dellner: CouplerHead = { ...mainline, coneColour: '#1E2023', coneRoughness: 0.22, squareCup: true, fitting: true };
+
+/**
+ * Scharfenberg's: a round mouth, a grey cone and a squarer plate bolted at its
+ * corners. As on 185121, 334015, 334006 and 175006 (their refs).
+ */
+const scharfenberg: CouplerHead = { ...mainline, corner: 0.022, coneColour: '#77818A', coneRoughness: 0.42, bolts: true };
 
 /**
  * Light rail, as the DLR's. The plate (480 x 330 mm), the centres 227 mm
@@ -106,8 +127,8 @@ const lightRail: CouplerHead = {
 
 /** Which coupler types are this shape, and at what size. */
 export const HEADS: Partial<Record<string, CouplerHead>> = {
-  dellner: mainline,
-  scharfenberg: mainline,
+  dellner,
+  scharfenberg,
   'light-rail': lightRail,
 };
 
