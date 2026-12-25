@@ -149,8 +149,8 @@ const TYPES: Record<string, Gear> = {
   ...each('MQ', { coupler: 'scharfenberg', couplerColour: '#2E2F31', under: 'diesel' }),
   ...each('172', { bogie: 'inside-frame', coupler: 'bsi', under: 'diesel' }),
   ...each('175 180 185 196 197', { coupler: 'scharfenberg', under: 'diesel' }),
-  // Its electrical box is on top, as on 195016.
-  ...each('195', { coupler: 'scharfenberg', under: 'diesel', ...boxOnTop }),
+  // Dellner's rounded-square mouth, as 195001 has, with the box on top as on 195016.
+  ...each('195', { coupler: 'dellner', under: 'diesel', ...boxOnTop }),
   ...each('220 222', { ...voyager, bogie: 'inside-frame', under: 'diesel', skirts: true }),
   ...each('221', { ...voyager, under: 'diesel', skirts: true }),
   ...each('800 801 802 803 805 807 810', { skirts: true }),
