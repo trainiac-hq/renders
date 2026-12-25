@@ -1493,7 +1493,6 @@
   "liveries.SE colours (2026-11-29)": "One Southeastern palette on every class: navy #24305F from 375624 (St Leonards, August 2025), 376017 and 376016 against the yellow front and the white lettering; doors #57B3DC. The glazing between doors is one black ribbon (375624, 376016).",
   "cab.hung": "376010-at-London-Bridge-181125-54933055739-.jpg; 376026-376031-London-Bridge-September-18th-2025.jpg. Sure to 0.15 m along (the 377's order exactly; placed from the bogie, which is sure), 0.04 m up",
   "cab.roof": "376016 at Wandsworth Road (the other side); Class-376-Electrostar-EMU (this side). Sure to 0.3 m along (the lids lie over the doors as on the 377)",
-  "views.match-p016.light (2026-12-25)": "From the photo's light as evidence.json notes it ('overcast'): overcast or under a roof.",
   "views.match-p035.light (2026-12-25)": "From the photo's light as evidence.json notes it ('sun from behind camera, headlamps lit'): sun from behind the camera.",
   "views.match-p016side.light (2026-12-25)": "From the photo's light as evidence.json notes it ('overcast'): overcast or under a roof."
  },
@@ -1573,10 +1572,7 @@
    "size": [
     1600,
     1066
-   ],
-   "light": {
-    "sky": "overcast"
-   }
+   ]
   },
   "match-p016-flat": {
    "matrix": [
