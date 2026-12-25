@@ -410,7 +410,9 @@ SMEAR_ROUGH = float(os.environ.get("TRAIN_SMEAR_ROUGH", "0.25"))
 # What of the light on it a windscreen's sun coating mirrors, head on.
 SCREEN_COAT = float(os.environ.get("TRAIN_SCREEN_COAT", "0"))
 # How thick the film of dirt in the smear is: what of the light on it it scatters.
-FILM = float(os.environ.get("TRAIN_FILM", "0.02"))
+FILM = float(os.environ.get("TRAIN_FILM", "0.03"))
+# And how thick the haze of dirt all over it is.
+HAZE = float(os.environ.get("TRAIN_HAZE", "0.008"))
 
 
 def mirrors(g, normal):
@@ -425,7 +427,7 @@ def mirrors(g, normal):
     return g.math("DIVIDE", g.math("MULTIPLY", f, 2.0), g.math("ADD", f, 1.0), clamp=True)
 
 
-def clear_screen(name="glass", tint=(0.80, 0.86, 0.83)):
+def clear_screen(name="glass", tint=(0.74, 0.81, 0.80)):
     """A windscreen as the train cards have it: thin clear glass, a little green, that mirrors with hard edges over what's
     behind it. It isn't quite flat, so what it mirrors swims a little, and there's a thin film of dirt on it in clouds."""
     m, g = new_material(name)
@@ -456,8 +458,9 @@ def clear_screen(name="glass", tint=(0.80, 0.86, 0.83)):
     film = g.node("ShaderNodeBsdfDiffuse")
     film.inputs["Color"].default_value = srgb("#B7AE9F")
     last = g.node("ShaderNodeMixShader")
-    # The smear is a film of dirt too, milky where the sun is on it.
-    g.link(g.math("ADD", g.math("MULTIPLY", g.math("ADD", 0.35, cloud), 0.03), g.math("MULTIPLY", g.math("ADD", 0.3, smeared_where), FILM)), last.inputs[0])
+    # A thin haze all over, as on the train cards, and the smear is a film of dirt too, in streaks that are milky where
+    # the sun is on them. Much more than this and the glass goes pale, and the cab can't be seen through it.
+    g.link(g.math("ADD", g.math("MULTIPLY", g.math("ADD", 0.35, cloud), HAZE), g.math("MULTIPLY", smeared_where, FILM)), last.inputs[0])
     g.link(mix.outputs[0], last.inputs[1])
     g.link(film.outputs[0], last.inputs[2])
     output(g, last.outputs[0])
