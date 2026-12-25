@@ -592,6 +592,8 @@ export type Form = {
   setback: (readonly [number, number])[];
   /** The plan between centre line and sides: 2 is round, more is a flatter front with tighter corners. One for the whole nose, or by height as [y, squareness]: a flat face under a round dome. */
   squareness: number | (readonly [number, number])[];
+  /** How much of the half-width the plan's curve takes, by height as [y, fraction]: past it the front stands at its full setback, so a skirt under the face can be narrower than the car. 1 when not given. */
+  span?: (readonly [number, number])[];
   /**
    * The plan drawn, where it isn't `squareness`'s curve (a front of flat
    * panels): how much of `setback` the front stands back, 0 to 1, at each
