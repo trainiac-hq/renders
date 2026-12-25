@@ -239,8 +239,12 @@ def body(head_on=False):
         rough = g.mixf(rough, 0.2, black)
         coat["Coat Weight"] = g.math("MAXIMUM", coat["Coat Weight"], black)
         coat["Coat Roughness"] = g.mixf(coat["Coat Roughness"], 0.012, black)
+        # Only its smooth face mirrors: under it there's nothing that shines, or the bright sky's blur would make it grey.
+        shine = g.mixf(0.2, 0.0, black)
+    else:
+        shine = 0.2
     colour = dust(g, colour, pos["Z"])
-    paint = principled(g, **{"Base Color": as_paint(g, colour), "Roughness": rough, "Specular IOR Level": 0.2, "Normal": normal_out, **coat})
+    paint = principled(g, **{"Base Color": as_paint(g, colour), "Roughness": rough, "Specular IOR Level": shine, "Normal": normal_out, **coat})
     if SCENE.get("steel"):
         # Where the body's colour is its steel's, there's no paint on it.
         ss = image(g, "side-steel.png", side_uv)
