@@ -156,6 +156,7 @@ export type Features = {
     lampColour?: string;
     screenColour?: string;
     lampDim: boolean;
+    tailLit: boolean;
     screenRoughness: number | null;
     glazedTail?: 'red';
     glazedLens?: 'frosted';
@@ -392,6 +393,7 @@ export function features(art: ClassArt, form: Form, livery: Livery): Features {
       lampColour: (face ?? form.front)?.lampColour,
       screenColour: (face ?? form.front)?.screenColour,
       lampDim: (face ?? form.front)?.lampDim ?? false,
+      tailLit: (face ?? form.front)?.tailLit ?? false,
       screenRoughness: (face ?? form.front)?.screenRoughness ?? null,
       ...((face ?? form.front)?.glazedTail ? { glazedTail: (face ?? form.front)?.glazedTail } : {}),
       ...((face ?? form.front)?.glazedLens ? { glazedLens: (face ?? form.front)?.glazedLens } : {}),

@@ -1899,7 +1899,8 @@ def lamp_materials(face, p):
     if own:
         return own, own
     if style == "glazed":
-        return p.recess, p.recess
+        back = p.named(f"paint:{face['lampBack']}") if face.get("lampBack") else p.recess
+        return back, back
     if style == "flush":
         return p.black, p.black
     return p.named(f"paint:{face['lampBack']}") if face.get("lampBack") else p.metal, p.black if face.get("lampRim") == "black" else p.chrome
@@ -1940,8 +1941,11 @@ def lamp(face, k, p):
         elif style == "glazed":
             # A round board of LEDs in a bright ring, behind a red lens of its own where it has one.
             red, board = face.get("glazedTail") == "red", x + r * LED_SIZE + 0.004
+            # Lit at the rear when the scene says so; a tail lamp of red LEDs ('led') shows them red through a clear
+            # cover, and `tailLit` has them lit at the front too, as BART's are.
             lit = TAILLAMPS_ON and not NOSE_AT[0] and kind == "tail"
-            leds(f"leds{n}", c, r, board - CLEAR, p.tail_lit if lit else p.tail if red else p.led_dot)
+            front_lit = kind == "tail" and face.get("tailLit")
+            leds(f"leds{n}", c, r, board - CLEAR, p.tail_lit if lit else p.lit_red if front_lit else p.tail if red else p.led_red if kind == "tail" and face.get("tailLens") == "led" else p.led_dot)
             disc(f"led board{n}", c, r * 0.93, board, board + 0.004, p.tail_glow if lit else p.led_board)
             if red:
                 disc(f"tail lens{n}", c, r, x, x + 0.003, p.red_lens, p.unseen)
@@ -2437,6 +2441,7 @@ COUPLER_TYPES = {
     "bsi": (0.32, True),
     "tightlock": (0.28, False),
     "wedgelock": (0.56, False),
+    "tomlinson": (0.29, True),
 }
 
 
