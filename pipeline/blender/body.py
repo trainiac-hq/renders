@@ -883,8 +883,11 @@ def side_fittings(p):
             for side in (-1, 1):
                 place = on_side(side, f["inset"]) if f["inset"] else on_skin(side)
                 at = (x, f["y"])
-                bar(f"button ring{k}", [place(at, -on), place(at, -on - THICK["button"] * 0.6)], r, p.named(f"paint:{f['color']}"), sides=40)
-                bar(f"button face{k}", [place(at, -on - THICK["button"] * 0.6 - CLEAR), place(at, -on - THICK["button"])], r * 0.7, p.black, sides=32)
+                # Its back clear of the side all round, which leans and bows away from where its middle is.
+                rim = [(x + r * math.cos(a), f["y"] + r * math.sin(a)) for a in (math.tau * i / 24 for i in range(24))]
+                lift = on + CLEAR + max(0.0, *(abs(place(q, 0.0).y) - abs(place(at, 0.0).y) for q in rim))
+                bar(f"button ring{k}", [place(at, -lift), place(at, -lift - THICK["button"] * 0.6)], r, p.named(f"paint:{f['color']}"), sides=40)
+                bar(f"button face{k}", [place(at, -lift - THICK["button"] * 0.6 - CLEAR), place(at, -lift - THICK["button"])], r * 0.7, p.black, sides=32)
             lying.append((xs, ys, on + THICK["button"]))
             continue
         lying.append((xs, ys, max(side_plate(f"{f['kind']}{k}", xs, ys, side, THICK[f["kind"]], p.named(f"paint:{f['color']}"), on=on, **lies) for side in (-1, 1))))
