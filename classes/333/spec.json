@@ -501,15 +501,23 @@
      0.13
     ],
     [
-     0.24,
-     0.14
+     0.3,
+     0.13
     ],
     [
-     0.13,
+     0.02,
+     0.15
+    ],
+    [
+     0.0,
      0.36
     ],
     [
-     0.03,
+     0.04,
+     0.42
+    ],
+    [
+     0.02,
      0.55
     ],
     [
@@ -596,8 +604,16 @@
      0.3
     ],
     [
+     2.9,
+     0.42
+    ],
+    [
      3.3,
-     0.35
+     0.62
+    ],
+    [
+     3.6,
+     0.85
     ]
    ],
    "squareness": 4,
@@ -619,7 +635,7 @@
      ],
      "y": [
       0.1,
-      1.72
+      1.69
      ],
      "r": 0
     }
@@ -631,7 +647,7 @@
       1.24
      ],
      "y": [
-      1.82,
+      1.69,
       3.26
      ],
      "r": [
@@ -649,8 +665,8 @@
       1.1
      ],
      "y": [
-      1.92,
-      3.1
+      1.76,
+      3.05
      ],
      "r": [
       0.05,
@@ -735,33 +751,51 @@
    "wipers": [
     {
      "pivot": [
-      0.35,
-      1.86
+      0.44,
+      1.71
      ],
      "tip": [
-      0.12,
-      2.75
+      0.19,
+      2.3
      ],
+     "blade": [
+      [
+       0.2,
+       1.86
+      ],
+      [
+       0.06,
+       2.66
+      ]
+     ],
+     "pantograph": true,
      "mirror": true
     }
    ],
    "recesses": [
     {
      "m": [
-      -0.62,
-      0.62
+      -0.72,
+      0.72
      ],
      "y": [
-      0.45,
-      1.15
+      0.42,
+      1.12
      ],
      "r": [
       0.1,
-      0.14,
-      0.14,
+      0.12,
+      0.12,
       0.1
      ],
      "depth": 0.35
+    }
+   ],
+   "roofLamps": [
+    {
+     "m": 0,
+     "y": 3.5,
+     "r": 0.06
     }
    ]
   },
@@ -1139,7 +1173,10 @@
   "cab.roof": "333014 at Leeds. Sure to 0.3 m along, 0.02 m up",
   "liveries.NT.number.weight (2026-12-25)": "333008 and 333014 (refs): the figures are a heavy plain sans in black.",
   "liveries.NT.number.m (2026-12-25)": "333008 (refs): the figures' middle sits under the right pod's outer half, 0.22 m outboard of its middle (m -1.0); rendered at -0.85 they sat under its inner half (night3/333-number-before-after.png).",
-  "form.setback.bumper": "333008 near head-on: the yellow bumper's blocks have square corners all the way up to its top, and the face above rounds off a little more going up. The corners had stood 0.35 back at 0.9 but 0.22 at 1.1, which pinched the bumper in under the lamps and left a dent with a crease in it (helper 3's audit); now 0.22 from the foot to 1.1, then easing back"
+  "form.setback.bumper": "333008 near head-on: the yellow bumper's blocks have square corners all the way up to its top, and the face above rounds off a little more going up. The corners had stood 0.35 back at 0.9 but 0.22 at 1.1, which pinched the bumper in under the lamps and left a dent with a crease in it (helper 3's audit); now 0.22 from the foot to 1.1, then easing back",
+  "face.333008": "333008 near head-on, measured at 240 px a metre on a 1.3x enlargement, from the lamps' middles (1.4 m): the yellow comes up to 1.69 with a crisp line, the glass's black gasket on it; the clear glass from 1.76 to 3.05; the coupler's opening m ±0.72, 0.42 to 1.12, its corners rounded; the wipers two pantograph arms each, from pivots at m ±0.44 just above the yellow to the blade's carrier at m 0.19, 2.3, the blades from m 0.2, 1.86 up to m 0.06, 2.66; a round marker lamp on the dome's middle above the orange line, about 0.12 across",
+  "form.setback.dome": "333008, 333014: the black cab is a dome, its corners rounding back more and more above the screen (0.42 behind the centre line at 2.9, 0.62 at 3.3, 0.85 at 3.6), not a box with flat sides",
+  "nose.profile.lip": "333008: under the coupler's opening the bumper's foot stands forward as a flat ledge, its top at 0.36, with a small step back of 4 cm above it"
  },
  "views": {},
  "pairs": []

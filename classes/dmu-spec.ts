@@ -52,7 +52,9 @@ export type FaceSpec = {
   recesses?: (FaceItem & { depth: number })[];
   shapes?: FaceItem[];
   number?: { text: string; m: number; y: number; height: number; color?: string; both?: boolean; weight?: 'regular' | 'light' | 'bold' };
-  wipers?: { pivot: readonly [number, number]; tip: readonly [number, number]; mirror?: boolean }[];
+  wipers?: { pivot: readonly [number, number]; tip: readonly [number, number]; blade?: readonly [readonly [number, number], readonly [number, number]]; elbow?: readonly [number, number]; pantograph?: boolean; mirror?: boolean }[];
+  /** Marker lamps standing proud of the dome, [m, y] (`Face.roofLamps`). */
+  roofLamps?: { m: number; y: number; r: number; color?: string }[];
   /** Grab handles across the face, [m, y] at each end, and the other side's the same mirrored with `mirror`. */
   handles?: { from: readonly [number, number]; to: readonly [number, number]; mirror?: boolean; out?: number }[];
   lampRim?: Face['lampRim'];
@@ -186,9 +188,17 @@ function faceOf(f: FaceSpec, livery?: LiverySpec): Face {
   const whole = own?.text !== undefined && own.m !== undefined && own.y !== undefined && own.height !== undefined ? { ...own, text: own.text, m: own.m, y: own.y, height: own.height } : undefined;
   const number = f.number ? { ...f.number, ...own } : whole;
   const wipers = (f.wipers ?? []).flatMap((w) => {
-    const one = (s: number) => ({ pivot: u([[s * w.pivot[0], w.pivot[1]]])[0] as [number, number], tip: u([[s * w.tip[0], w.tip[1]]])[0] as [number, number] });
+    const at = (s: number, q: readonly [number, number]) => u([[s * q[0], q[1]]])[0] as [number, number];
+    const one = (s: number) => ({
+      pivot: at(s, w.pivot),
+      tip: at(s, w.tip),
+      ...(w.blade ? { blade: [at(s, w.blade[0]), at(s, w.blade[1])] as const } : {}),
+      ...(w.elbow ? { elbow: at(s, w.elbow) } : {}),
+      ...(w.pantograph ? { pantograph: true } : {}),
+    });
     return w.mirror ? [one(1), one(-1)] : [one(1)];
   });
+  const roofLamps = (f.roofLamps ?? []).map((l) => ({ at: u([[l.m, l.y]])[0] as [number, number], r: l.r, ...(l.color ? { color: l.color } : {}) }));
   const handles = (f.handles ?? []).flatMap((h) => {
     const one = (s: number) => ({ from: u([[s * h.from[0], h.from[1]]])[0] as [number, number], to: u([[s * h.to[0], h.to[1]]])[0] as [number, number], ...(h.out ? { out: h.out } : {}) });
     return h.mirror ? [one(1), one(-1)] : [one(1)];
@@ -214,6 +224,7 @@ function faceOf(f: FaceSpec, livery?: LiverySpec): Face {
     ...(shapes.length ? { shapes } : {}),
     ...(wipers.length ? { wipers } : {}),
     ...(handles.length ? { handles } : {}),
+    ...(roofLamps.length ? { roofLamps } : {}),
     ...(number ? { number: { text: number.text, at: u([[number.m, number.y]])[0] as [number, number], height: number.height, color: number.color, both: number.both, ...(number.weight ? { weight: number.weight } : {}) } } : {}),
     ...(f.lampRim ? { lampRim: f.lampRim } : {}),
     ...(f.lampStyle ? { lampStyle: f.lampStyle } : {}),
