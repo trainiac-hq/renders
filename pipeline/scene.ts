@@ -143,7 +143,7 @@ export type Features = {
     lampBack: string | null;
     glazedTail?: 'red';
     glazedLens?: 'frosted';
-    headLens?: 'frosted';
+    headLens?: 'frosted' | 'clear';
     gangwayMount: 'surround' | 'flush';
     /** The front's middle set back between its sides, where that's cut (Form.hollow): half its width and its depth, row by row from its foot. */
     hollow: { rows: { y: number; half: number; depth: number }[]; ease: number } | null;

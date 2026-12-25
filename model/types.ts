@@ -220,8 +220,12 @@ export type Face = {
   glazedLens?: 'frosted';
   /** The tail lamp unlit: a red lens (the default) or a clear diffuser over LEDs. */
   tailLens?: 'red' | 'clear';
-  /** The headlamp behind a lens of its own that reads pale and even when it's off, not a bare chrome bowl with its bulb: a Pendolino's (the frosted lenses' look, materials.lens_off). */
-  headLens?: 'frosted';
+  /**
+   * The headlamp behind a lens of its own: `frosted` reads pale and even when it's off (the 345's frosted lenses'
+   * look, materials.lens_off); `clear` is clear glass over a bright, finely faceted reflector, as a Pendolino's is.
+   * By default it's a bare chrome bowl with its bulb.
+   */
+  headLens?: 'frosted' | 'clear';
   /**
    * Which way a cluster puts its headlamp: towards the corner (the default)
    * or the centre line; in an upright housing, on top (the default) or,

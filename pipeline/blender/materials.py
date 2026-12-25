@@ -684,6 +684,20 @@ def grille(name, bars="#7A7F85", scale=70.0, painted=False):
     return m
 
 
+def faceted(name):
+    """A headlamp's reflector of many small facets: bright metal whose facets each catch the light from somewhere
+    else, so the bowl reads bright all over rather than mirroring what's right in front of it."""
+    m, g = new_material(name)
+    cells = g.node("ShaderNodeTexVoronoi", feature="F1")
+    cells.inputs["Scale"].default_value = 160.0
+    g.link(g.node("ShaderNodeNewGeometry").outputs["Position"], cells.inputs["Vector"])
+    bump = g.node("ShaderNodeBump")
+    bump.inputs["Strength"].default_value = 0.5
+    g.link(cells.outputs["Distance"], bump.inputs["Height"])
+    output(g, principled(g, **{"Base Color": (0.93, 0.93, 0.94, 1), "Metallic": 1.0, "Roughness": 0.2, "Normal": bump.outputs["Normal"]}).outputs[0])
+    return m
+
+
 def lens(name):
     """A lamp's polished reflector bowl seen through its clear cover: bright
     chrome under a glossy glass coat, a little milky."""
@@ -832,6 +846,7 @@ class Palette:
         self.metal = plain("metal", srgb("#2C2E31"), roughness=0.4, metallic=0.7)
         self.coupler = plain("coupler face", srgb("#A9ABAC"), roughness=0.5, metallic=0.35, grime=0.3)
         self.chrome = plain("reflector", (0.8, 0.8, 0.82, 1), roughness=0.12, metallic=1.0)
+        self.faceted = faceted("faceted reflector")
         self.under = plain("under", srgb(c["under"]), roughness=0.6, specular=0.4, grime=0.6)
         self.lid = plain("under lid", srgb(c["under"]), roughness=0.55, specular=0.4, grime=0.4)
         self.frame = plain("bogie", srgb("#2E2E2E"), roughness=0.55, specular=0.4, grime=0.6)

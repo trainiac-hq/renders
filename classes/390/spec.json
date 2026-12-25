@@ -1395,8 +1395,8 @@
       ],
       "blade": [
        [
-        0.45,
-        2.25
+        0.46,
+        2.275
        ],
        [
         0.725,
@@ -1736,8 +1736,9 @@
         1
        ]
       ],
-      "color": "#2C2E33",
-      "over": true
+      "color": "#4A4D55",
+      "over": true,
+      "radius": 0.08
      }
     ],
     "lines": [
@@ -1971,7 +1972,8 @@
      "bars": "#1E1F23"
     },
     "tailLens": "clear",
-    "headLens": "frosted"
+    "headLens": "clear",
+    "clearScreens": 1
    },
    "side": {
     "bars": [
@@ -2005,7 +2007,7 @@
  },
  "liveries": {
   "VT": {
-   "body": "#284770",
+   "body": "#173646",
    "dark": "#2E3041",
    "white": "#E6E8E8",
    "orange": "#DD4A30",
@@ -2283,7 +2285,9 @@
   "form.front.panel (2026-12-25)": "The yellow's outer edge, back-projected from 390141 (p111): it runs up at 0.80 to 0.82 of the width from the foot (0.535 m) to the lamp pod, and past the pod's top up the mask's edge to a point at 0.84 and 2.25 m. Before it reached 0.92 of the width, so yellow showed outside the pods where the photo is blue.",
   "nose.glazing (2026-12-25)": "The cab side window, back-projected onto the nose from 390141 (p111): a leaning teardrop from 2.22 to 2.88 m back and 2.265 to 2.935 m up, its top at the rear. Before it reached 2.06 m forward and was fuller at its foot.",
   "liveries.VT.branding front (2026-12-25)": "The mark on the nose, back-projected from 390141 (p111): the wordmark with its triangle spans 0.53 m across, from 0.375 m on the far side to 0.155 m on the near, and 1.64 to 1.86 m up, so its middle is 0.11 m to the far side of the centre line (0.54 of the width) at 1.75 m. Its triangle is as tall as the two lines of words and raised by about half of that, at their right (VT-front). Before, the side's mark was used, whose big triangle left the words a third of their size.",
-  "form.front details (2026-12-25, later)": "390141 (p111) close up: the words on the nose are on a slightly paler grey plate (0.44 to 0.65 of the width, 1.62 to 1.815 m up), painted over the mask; screw heads run a few centimetres inside the mask's lower edge about 0.2 m apart; the grilles are black plates with round holes about 35 mm apart; the headlamp is a clear lens over its reflector and the lamp beside it a clear cover over LEDs, with no red showing unlit; each wiper has two rods side by side, and the first carries a washer box about two thirds of the way along its blade; the dome's marker lamp is about 0.23 m across with a pale lens in a black rim (390008 shows it lit white)."
+  "form.front details (2026-12-25, later)": "390141 (p111) close up: the words on the nose are on a slightly paler grey plate (0.44 to 0.65 of the width, 1.62 to 1.815 m up), painted over the mask; screw heads run a few centimetres inside the mask's lower edge about 0.2 m apart; the grilles are black plates with round holes about 35 mm apart; the headlamp is a clear lens over its reflector and the lamp beside it a clear cover over LEDs, with no red showing unlit; each wiper has two rods side by side, and the first carries a washer box about two thirds of the way along its blade; the dome's marker lamp is about 0.23 m across with a pale lens in a black rim (390008 shows it lit white).",
+  "liveries.VT.body (2026-12-25, later)": "#173646, a dark petrol teal: 390047 at Glasgow Central under an even, overcast sky reads #274250 to #2D4C5E on the cheek once its yellow is scaled to #F4CB2A, and 390141 (p111) in sun reads darker and bluer, about #102440. Before, #284770 rendered far too bright and blue beside p111.",
+  "form.front headLens and grilles (2026-12-25, later)": "390001 at Euston, close: the headlamp is clear glass over a bright faceted reflector; the grilles are black plates with round holes in staggered rows (390047 too), not slots."
  },
  "views": {
   "match-p111": {
