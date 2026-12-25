@@ -350,7 +350,10 @@ export type RoofItem =
  * 'bright' (polished), 'steel' (stainless), 'glass', 'pane' (a side window's), 'clear' (glass one sees
  * through), 'body'.
  */
-export type Part = { color: string; sides?: 'both' | 'near' | 'far' | 'across' } & (
+/** For what a train carries in one photo and not another: the only render views it's in, or those it's left out of. */
+export type PerView = { views?: string[]; notViews?: string[] };
+
+export type Part = { color: string; sides?: 'both' | 'near' | 'far' | 'across' } & PerView & (
   | { box: readonly [x0: number, x1: number, y0: number, y1: number, z0: number, z1: number]; bevel?: number }
   /** A rail or pipe of radius r along points, its bends rounded. */
   | { rod: (readonly [x: number, y: number, z: number])[]; r: number }
@@ -890,7 +893,7 @@ export type Lettering = {
  * placed and sized by measured numbers (a class's spec.json), modelled in
  * Blender from the SVG's own curves so it stays sharp at any size.
  */
-export type Branding = {
+export type Branding = PerView & {
   /** The artwork: a file in logos/, without `.svg` (`GW`, `GW-wordmark`). */
   logo: string;
   /**

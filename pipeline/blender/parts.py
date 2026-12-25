@@ -18,7 +18,7 @@ import forms
 from forms import mirrored
 from body import WHOLE, box, cut_out, link, mesh_from, on_skin, rows_of
 from built import flush, ragged, squared, train
-from common import FEATURES, H, SCENE, nose_x_clamped, report
+from common import FEATURES, H, SCENE, nose_x_clamped, per_view, report
 from materials import emissive, srgb
 from shapes import CLEAR, CORNER, bar, bent, block, carried, framed, lofted, plate, ring, rounded as rounded_line, rounded_bar, stretched
 from solid import Shape, evened, faults, fit, shared, volume, weld
@@ -549,6 +549,7 @@ def fittings(p):
                 obj = fitting(p, f"part{k}", part, s)
             if want in ("near", "far"):
                 obj["one side"] = True
+            per_view(obj, part)
             made.append(obj)
     return made
 

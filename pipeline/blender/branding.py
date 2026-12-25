@@ -19,7 +19,7 @@ from mathutils.bvhtree import BVHTree
 from mathutils.geometry import delaunay_2d_cdt, interpolate_bezier
 
 from body import out_at
-from common import FEATURES, SCENE, SRC, half_width, leant, report
+from common import FEATURES, SCENE, SRC, half_width, leant, per_view, report
 from materials import paint
 from common import srgb
 from shapes import CORNER, apart, caster, first_x, made, within
@@ -405,6 +405,7 @@ def build():
                 points = rested(points, faces, -1 if side == "near" else 1)
             obj = film(f"branding {k} {on if on == 'front' else side}", points, [over + layer for layer in layers], stack, faces, mats, index)
             obj["drawn"] = [c for v in corners for c in obj.data.vertices[v].co]
+            per_view(obj, b)
             # What reads from left to right on one side isn't what's on the other.
             if len(b["sides"]) == 1 and (on != "front" or abs(cx) > 0.003) or b["far"] == "reads" and not even(flat):
                 obj["one side"] = True
