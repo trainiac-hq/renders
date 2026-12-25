@@ -4398,7 +4398,8 @@
    ],
    "coat": 0.012,
    "brakeDust": "#6A5644",
-   "spots": 0.8
+   "spots": 0.8,
+   "saloon": 1.8
   },
   "GR": {
    "body": "#DCDEE0",
@@ -10116,10 +10117,10 @@
       -16,
       -14,
       0,
-      3.4
+      4.7
      ],
      "color": "#4E4640",
-     "what": "the low buildings behind the near platform, under the canopy: what the photo's side mirrors dark, with the sky's streaks above them"
+     "what": "the buildings and canopy posts behind the near platform: what the photo's side mirrors dark, with only a thin streak of sky between them and the canopy"
     },
     {
      "box": [
