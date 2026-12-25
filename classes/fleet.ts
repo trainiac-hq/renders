@@ -178,6 +178,7 @@ export const fleet: Record<string, ClassArt> = {
   X31K: runs(danish.classX31K, ['SKANETRAFIKEN']),
   // Denmark's local railways' diesels.
   LINT41: runs(danish.classLINT41, ['LOKALTOG', 'DSB']),
+  MQ: runs(danish.classMQ, ['DSB']),
   // London's own railways, by the names their stock goes by: the Underground's (LT).
   1972: runs(tube.class1972, ['LT']),
   1973: runs(tube.class1973, ['LT']),

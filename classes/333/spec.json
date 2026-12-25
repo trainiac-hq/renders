@@ -607,15 +607,15 @@
     ],
     [
      2.4,
-     3.4
+     4
     ],
     [
      3.0,
-     2.6
+     3.2
     ],
     [
      3.4,
-     2.1
+     2.4
     ],
     [
      3.7,
@@ -681,52 +681,52 @@
     {
      "pts": [
       [
-       1.22,
-       1.56
+       1.245,
+       1.555
       ],
       [
-       1.18,
-       1.635
+       1.205,
+       1.622
       ],
       [
-       1.07,
+       1.097,
+       1.672
+      ],
+      [
+       0.95,
        1.69
       ],
       [
-       0.92,
-       1.71
+       0.802,
+       1.672
       ],
       [
-       0.77,
-       1.69
+       0.695,
+       1.622
       ],
       [
-       0.66,
-       1.635
+       0.655,
+       1.555
       ],
       [
-       0.62,
-       1.56
+       0.695,
+       1.488
       ],
       [
-       0.66,
-       1.485
+       0.802,
+       1.438
       ],
       [
-       0.77,
-       1.43
+       0.95,
+       1.42
       ],
       [
-       0.92,
-       1.41
+       1.097,
+       1.438
       ],
       [
-       1.07,
-       1.43
-      ],
-      [
-       1.18,
-       1.485
+       1.205,
+       1.487
       ]
      ],
      "mirror": true
@@ -736,15 +736,15 @@
     "units": [
      {
       "kind": "head",
-      "m": 0.9,
-      "y": 1.56,
+      "m": 0.91,
+      "y": 1.565,
       "r": 0.085
      },
      {
       "kind": "tail",
-      "m": 1.11,
-      "y": 1.56,
-      "r": 0.065
+      "m": 1.13,
+      "y": 1.58,
+      "r": 0.06
      }
     ],
     "order": "head inboard"
@@ -803,19 +803,14 @@
    "recesses": [
     {
      "m": [
-      -0.74,
-      0.74
+      -0.7,
+      0.7
      ],
      "y": [
-      0.6,
+      0.42,
       1.29
      ],
-     "r": [
-      0.1,
-      0.12,
-      0.12,
-      0.1
-     ],
+     "r": 0.15,
      "depth": 0.35
     }
    ],
@@ -869,67 +864,69 @@
    "valance": {
     "plan": [
      [
-      0,
+      0.08,
       0
      ],
      [
-      0,
-      0.95
-     ],
-     [
-      0.02,
-      1.1
-     ],
-     [
       0.08,
-      1.19
+      1.0
      ],
      [
-      0.18,
-      1.225
+      0.1,
+      1.12
      ],
      [
-      0.3,
-      1.235
+      0.15,
+      1.21
      ],
      [
-      0.45,
-      1.235
+      0.23,
+      1.28
+     ],
+     [
+      0.36,
+      1.33
+     ],
+     [
+      0.55,
+      1.355
      ]
     ],
     "lo": 0.2,
     "lip": 1.12,
     "hi": 1.135,
-    "tuck": 0.03,
+    "tuck": 0.05,
     "color": "#F3B70F",
     "outline": [
      [
-      0,
+      -0.2,
       0.2
      ],
      [
-      1.3,
+      1.45,
       0.2
      ],
      [
-      1.3,
-      1.2
+      1.45,
+      1.3
      ],
      [
-      0.74,
-      1.2
+      0.7,
+      1.3
      ],
      [
-      0.74,
-      0.6
+      0.7,
+      0.42
      ],
      [
-      0,
-      0.6
+      -0.2,
+      0.42
      ]
     ],
-    "radius": 0.06
-   }
+    "radius": 0.15
+   },
+   "lampStyle": "glazed",
+   "tailLens": "clear"
   },
   "closure": {
    "kind": "panel",
@@ -1312,7 +1309,10 @@
   "face.p008 (2026-12-25)": "From 333008 (p008, front) and 333014 (p014), by proportion of the glass's height, which both agree on: glass 1.82-3.2 under the orange line, a 0.03 yellow strip under the black frame, then the lamp ovals (0.62-1.22 across, 0.3 high) with the head lamp in the middle and the tail outboard; the skirt's top flat at 1.13, 0.27 ahead of the face; the opening 0.53-1.28, cut up into the face above the skirt's top. Squareness by height: the face is flat at the lamps and the dome round. The skirt's corners stand 0.5 back, as far as the face's sides above it, so it reads as a box of its own; the dome rises nearly upright to 3.6 before it turns back, as the photos show it big above the orange line.",
   "liveries.NT.number.y (2026-12-25)": "On 333008 and 333014 the number is on the face under the near lamp's oval, above the opening's top, not on the skirt.",
   "face.p008 dome and frame (2026-12-25)": "On 333008 the black runs out to the face's edges round the glass, the orange line is the bodyside's (3.345) going across the front, and the dome above it is dark navy. The yellow has joints either side of the middle panel (m 0.6) and near the corners, and one along its foot at 1.36.",
-  "face.valance (2026-12-25)": "The skirt is a part of its own (Face.valance), as on 333008: 1.22 either side, narrower than the car, its front 0.27 ahead of the face, its top flat at 1.12-1.135, with the opening across it (0.6 up to its top) and its foot tucked under. The shell's face comes straight down behind it."
+  "face.valance (2026-12-25)": "The skirt is a part of its own (Face.valance), as on 333008: one tub, its front 0.19 ahead of the face, its top flat at 1.12-1.135, its corners flat to 1.0 either side, then rounding back to the car's sides, with the opening across it (0.6 up, its sides straight) and its foot tucked under. The shell's face comes straight down behind it.",
+  "face.lamps (2026-12-25)": "333008's ovals are clear glass over a black recess: a bright LED headlamp and a small clear LED tail lamp behind it.",
+  "face.p008 edges (2026-12-25)": "From the edge match on 333008 (scripts/accuracy/edgematch.py), each pixel cast back onto the shell along the solved camera: the lamp ovals run 0.655-1.245 across and 1.42-1.69 up, the head lamp at 0.91, the tail at 1.13; the far side stood in too far beside the glass, so the face is squarer there (4 up to 2.4, 3.2 at 3.0).",
+  "face.opening (2026-12-25)": "The opening, from the edge match on 333008 cast back along the solved camera: 0.7 either side, from 0.42 (big rounded corners at its foot) up to 1.29, so the band of skirt under it is only 0.2 deep."
  },
  "views": {
   "match-p008": {
