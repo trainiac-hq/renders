@@ -183,8 +183,8 @@ export type Decals = {
 const ORDER = { panel: 0, /** Painted areas over the panel: a valance along the bottom. */ shape: 1, dark: 2, grille: 3, stripe: 4, frame: 5, glass: 6, bar: 7 } as const;
 /** How far apart the surface is measured: closely upwards, for where it's nearly level. */
 const [DS, DY] = [0.02, 0.004];
-/** How wide a panel joint is. */
-const JOINT = 0.008;
+/** How wide a panel joint is: a hairline, as on the real thing (345042). */
+const JOINT = 0.004;
 /** How wide the lip is that stands out round a glazed lamp (blender/body.py). */
 const LIP = 0.015;
 

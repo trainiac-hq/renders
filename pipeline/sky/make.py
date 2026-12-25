@@ -9,13 +9,14 @@ upright side facing the horizon gets as much light as a white card would need to
 is then what the camera sees of it, before exposure."""
 
 import math
+import os
 import sys
 
 import numpy as np
 
 GROUND = 0.12
 # How much of a clear sky is cloud, 0 to 1.
-CLOUD = float(__import__("os").environ.get("CLOUD", "0.45"))
+CLOUD = float(__import__("os").environ.get("CLOUD", "0.7"))
 W, H = 2048, 1024
 
 
@@ -141,7 +142,7 @@ def clear():
     px[~sky] = np.array([1.04, 1.0, 0.94], np.float32) * GROUND * on_ground / math.pi
     px *= math.pi / on_ground
     print(f"white floor gets {on_ground:.3f} before scaling")
-    write_hdr(__file__.replace("make.py", "clear.hdr"), px.astype(np.float32))
+    write_hdr(__file__.replace("make.py", os.environ.get("OUT", "clear.hdr")), px.astype(np.float32))
 
 
 if len(sys.argv) > 2 and sys.argv[1] == "clear":

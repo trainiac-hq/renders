@@ -359,9 +359,11 @@ def typed(p, kind, x, y, back):
         front, wide, high, hole = x - 0.385, 0.205, 0.155, 0.082
         holes = [(0.098, y + 0.01), (-0.098, y + 0.01)]
         head = box("coupler", x - 0.345, x - 0.12, -wide + 0.03, wide - 0.03, y - high + 0.025, y + high - 0.025, p.under, bevel=0)
-        plate_ = plate("coupler", [(-wide, y - high), (wide, y - high), (wide, y + high), (-wide, y + high)], front, x - 0.335, p.coupler, radius=0.085, bevel=0.008, axis="x")
+        # Only its face is bare metal, a thin plate; behind that the head's a dark casting of the same shape.
+        plate_ = plate("coupler", [(-wide, y - high), (wide, y - high), (wide, y + high), (-wide, y + high)], front, front + 0.016, p.coupler, radius=0.085, bevel=0.005, axis="x")
+        cast = plate("coupler", [(-wide + 0.006, y - high + 0.006), (wide - 0.006, y - high + 0.006), (wide - 0.006, y + high - 0.006), (-wide + 0.006, y + high - 0.006)], front + 0.012, x - 0.3, p.under, radius=0.08, bevel=0.01, axis="x")
         cutters = [pin("hole", (front - 0.01, z, c), (front + (0.12 if z < 0 else 0.03), z, c), hole, p.coupler) for z, c in holes]
-        parts.append(fit(weld("coupler", [head, plate_]), *cutters))
+        parts.append(fit(weld("coupler", [head, cast, plate_]), *cutters))
         for obj in cutters:
             bpy.data.objects.remove(obj, do_unlink=True)
         # The cone stands out of the shallow opening; the funnel's is deep, into the head behind.
