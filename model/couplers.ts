@@ -35,6 +35,8 @@ export type CouplerHead = {
    * brackets; `flat` where its front is square, not sloped back with a lug.
    */
   box?: { width: number; height: number; colour: string; base?: string; lift?: number; flat?: boolean };
+  /** The silver ribbed box of the mainline, carried over the plate instead of under it. */
+  ribbed?: boolean;
   /** How far a lug reaches down under the air port. */
   tab?: number;
   /** The hook's pivot and lever, on the far side from the cone. */

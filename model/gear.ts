@@ -117,6 +117,8 @@ export type Gear = {
 };
 
 // Voyagers and Meridians carry their electrical box on top, under a yellow cover: 222015 and 222104 (classes/222/refs), 220023, 221142.
+// A silver electrical box over the head, as on 195016, 331003 and 385018.
+const boxOnTop: Gear = { electricalAbove: true, head: { ribbed: true } };
 const voyager: Gear = { coupler: 'dellner', electricalAbove: true, head: { box: { width: 0.4, height: 0.12, colour: '#D9A21C', base: '#B98A18' } } };
 
 const each = (codes: string, gear: Gear): Record<string, Gear> => Object.fromEntries(codes.split(' ').map((code) => [code, gear]));
@@ -141,7 +143,8 @@ const TYPES: Record<string, Gear> = {
   ...each('LINT41', { coupler: 'scharfenberg', couplerColour: '#A5121E', under: 'diesel' }),
   ...each('MQ', { coupler: 'scharfenberg', couplerColour: '#2E2F31', under: 'diesel' }),
   ...each('172', { bogie: 'inside-frame', coupler: 'bsi', under: 'diesel' }),
-  ...each('175 180 185 195 196 197', { coupler: 'scharfenberg', under: 'diesel' }),
+  ...each('175 180 185 196 197', { coupler: 'scharfenberg', under: 'diesel' }),
+  ...each('195', { coupler: 'scharfenberg', under: 'diesel', ...boxOnTop }),
   ...each('220 222', { ...voyager, bogie: 'inside-frame', under: 'diesel', skirts: true }),
   ...each('221', { ...voyager, under: 'diesel', skirts: true }),
   ...each('800 801 802 803 805 807 810', { skirts: true }),
@@ -155,12 +158,15 @@ const TYPES: Record<string, Gear> = {
   ...each('323', { coupler: 'tightlock' }),
   ...each('333', { coupler: 'scharfenberg', skirts: true }),
   ...each('334', { coupler: 'scharfenberg' }),
-  ...each('350 360 379 380 385', { coupler: 'dellner' }),
+  ...each('350 360 379 380', { coupler: 'dellner' }),
+  ...each('385', { coupler: 'dellner', ...boxOnTop }),
   // A knuckle, not the Electrostars' cone and cup: 357012 at Barking and 357024 at Fenchurch Street (classes/357/refs).
   ...each('357', { coupler: 'tightlock' }),
   ...each('375 376 377 378 387', { coupler: 'dellner', shoes: true }),
   ...each('444 450 458', { coupler: 'dellner', shoes: true }),
-  ...each('331 397', { coupler: 'scharfenberg' }),
+  // 331003's electrical box carries Dellner's mark.
+  ...each('331', { coupler: 'dellner', ...boxOnTop }),
+  ...each('397', { coupler: 'scharfenberg' }),
   // The 345's photos (345041, 345042, 345049) show no electrical head under the coupler.
   ...each('345', { bogie: 'inside-frame', coupler: 'dellner', electrical: false }),
   ...each('710 720 730', { bogie: 'inside-frame', coupler: 'dellner' }),
