@@ -32,16 +32,16 @@ SUPERSAMPLE = int(os.environ.get("BANNER_SUPERSAMPLE", "2"))
 SPACING = float(os.environ.get("BANNER_SPACING", "3.6"))
 # The camera: how far it's turned from looking straight up the tracks (degrees, to the left), how far it is from the
 # middle of the row of noses, how high above the rails, and how much room is left round the row (a share of the width).
-AZIMUTH = float(os.environ.get("BANNER_AZIMUTH", "28"))
-DISTANCE = float(os.environ.get("BANNER_DISTANCE", "62"))
-HEIGHT = float(os.environ.get("BANNER_HEIGHT", "2.6"))
+AZIMUTH = float(os.environ.get("BANNER_AZIMUTH", "35"))
+DISTANCE = float(os.environ.get("BANNER_DISTANCE", "50"))
+HEIGHT = float(os.environ.get("BANNER_HEIGHT", "2.4"))
 MARGIN = float(os.environ.get("BANNER_MARGIN", "0.04"))
-FOOT = float(os.environ.get("BANNER_FOOT", "0.12"))
+FOOT = float(os.environ.get("BANNER_FOOT", "0.24"))
 # How much of the train behind its nose has to be in the picture.
 SEEN = 14.0
 # Where the trains stand along their tracks: not quite in line, as trains at a terminus stop short of the buffers by
 # different amounts. Metres back from the line, repeating.
-STOPS = (0.0, 1.4, 0.5, 2.1, 0.9, 0.2, 1.7, 0.6, 1.2, 0.0, 2.4, 0.8, 0.3, 1.5)
+STOPS = (0.0, 0.7, 0.3, 1.0, 0.5, 0.1, 0.8, 0.3, 0.6, 0.0, 0.4, 0.9, 0.2, 0.6)
 
 # How the rails, sleepers and ballast are, as studio.ground has them: the rail head on 0, the gauge, the sleepers' pitch.
 GAUGE_HEAD = 0.7175 + 0.035
