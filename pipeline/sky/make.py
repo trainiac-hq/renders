@@ -14,6 +14,8 @@ import sys
 import numpy as np
 
 GROUND = 0.12
+# How much of a clear sky is cloud, 0 to 1.
+CLOUD = float(__import__("os").environ.get("CLOUD", "0.45"))
 W, H = 2048, 1024
 
 
@@ -111,6 +113,28 @@ def clear():
     t = (t * t * (3 - 2 * t))[:, None, None]
     sky = up > 0
     px[sky] = (px * t + haze * (1 - t))[sky]
+    if CLOUD:
+        # Broken white cumulus overhead, as on the day of the 345's photo, with hard edges (the train cards' photo.overhead):
+        # it's what a raked windscreen mirrors. Laid on a flat ceiling, so it thins out towards the horizon.
+        rng = np.random.default_rng(5)
+        n = 1024
+        f = np.hypot(np.fft.fftfreq(n)[:, None] * n, np.fft.rfftfreq(n)[None, :] * n)
+        amp = np.where(f >= 2, np.maximum(f, 1) ** -1.7, 0)
+        field = np.fft.irfft2(amp * np.exp(1j * rng.uniform(0, 2 * math.pi, f.shape)), s=(n, n))
+        field = (field - field.mean()) / field.std()
+        turn = (np.arange(W) + 0.5) / W * 2 * math.pi
+        el = np.radians(np.maximum(up, 3.0))[:, None]
+        cu, cv = np.cos(turn)[None, :] / np.tan(el), np.sin(turn)[None, :] / np.tan(el)
+        i = (np.mod(cu * 0.18, 1.0) * n).astype(int) % n
+        j = (np.mod(cv * 0.18, 1.0) * n).astype(int) % n
+        v = field[j, i]
+        edge = np.clip((v - np.quantile(field, 1 - CLOUD)) / 0.35, 0, 1)
+        edge = edge * edge * (3 - 2 * edge)
+        fade = np.clip((up - 6) / 20, 0, 1)[:, None]
+        much = (edge * fade)[..., None]
+        lum = px @ np.array([0.2126, 0.7152, 0.0722], np.float32)
+        white = np.array([1.0, 1.0, 1.02], np.float32) * (np.quantile(lum[up > 20], 0.97) * 1.1)
+        px[:] = px * (1 - much) + white * much
     weight = np.cos(np.radians(up)) * (math.pi / H) * (2 * math.pi / W)
     lum = px @ np.array([0.2126, 0.7152, 0.0722], np.float32)
     on_ground = float((lum[sky] * (np.sin(np.radians(up[sky])) * weight[sky])[:, None]).sum())
