@@ -298,6 +298,34 @@ class Roof:
         for x in (x0 + 0.03, x1 - 0.03):
             self.put(insulator(x, y, roof_height(z, top) - 0.02, top + up - 0.012, 0.045, p.insulator), abs(y) > 0.003)
 
+    def raised_pantograph(self, x, top, head):
+        """A single-arm pantograph up at the wire: a stout post leaning forward to its knee, and from there a frame
+        widening back up to the collector head, whose contact strips are `head` above the rail."""
+        p = self.p
+        for sx in (-0.55, 0.55):
+            for y in (-0.36, 0.36):
+                self.put(insulator(x + sx, y, roof_height(y, top) - 0.03, top + 0.14, 0.06, p.insulator))
+        self.put(box("pan base", x - 0.75, x + 0.75, -0.44, 0.44, top + 0.14, top + 0.22, p.metal, bevel=0.012))
+        rise = head - top
+        foot, knee, neck = (x + 0.50, 0.0, top + 0.26), (x - 0.42, 0.0, top + 0.42 * rise), (x + 0.12, head - 0.16)
+        parts = [pin("pantograph", foot, knee, 0.065, p.black), pin("pantograph", (foot[0] - 0.55, 0, foot[2]), (knee[0] + 0.12, 0, knee[2] - 0.10), 0.022, p.black),
+                 pin("pantograph", (knee[0], -0.17, knee[2]), (knee[0], 0.17, knee[2]), 0.05, p.black), pin("pantograph", (foot[0], -0.34, foot[2]), (foot[0], 0.34, foot[2]), 0.05, p.metal),
+                 pin("pantograph", (neck[0], -0.52, neck[1]), (neck[0], 0.52, neck[1]), 0.032, p.black)]
+        for s in (-1, 1):
+            low, high = (knee[0], s * 0.13, knee[2]), (neck[0], s * 0.50, neck[1])
+            parts.append(pin("pantograph", low, high, 0.032, p.black))
+            # The frame's cross brace, corner to corner.
+            parts.append(pin("pantograph", low, (neck[0], -s * 0.50, neck[1]), 0.011, p.black))
+            strip = neck[0] + s * 0.17
+            parts.append(box("pantograph", strip - 0.028, strip + 0.028, -0.72, 0.72, head - 0.045, head, p.black, bevel=0.008))
+            for y in (-0.40, 0.40):
+                parts.append(pin("pantograph", (neck[0], y, neck[1]), (strip, y, head - 0.03), 0.016, p.black))
+            # The horns, curving down off each end.
+            for side in (-1, 1):
+                bend = [(strip, side * 0.70, head - 0.025), (strip, side * 0.86, head - 0.045), (strip, side * 0.97, head - 0.11), (strip, side * 1.01, head - 0.20)]
+                parts += [pin("pantograph", a, b, 0.018, p.black) for a, b in zip(bend, bend[1:])]
+        self.put(weld("pantograph", parts))
+
     def pantograph(self, x, top):
         """A single-arm pantograph, lowered."""
         p = self.p
@@ -342,6 +370,8 @@ def build(p, built):
             r.lump(item, top)
         elif item["kind"] == "wire":
             r.wire(x0, x1, item["z"], top, item["h"])
+        elif item["kind"] == "pantograph" and "head" in item:
+            r.raised_pantograph(x0, top, item["head"])
         elif item["kind"] == "pantograph":
             r.pantograph(x0, top)
         elif item["kind"] == "dome":

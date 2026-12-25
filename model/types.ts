@@ -282,7 +282,8 @@ export type Door = {
 export type Windows = readonly [from: number, to: number, count: number, heights?: readonly [number, number]];
 
 export type RoofItem =
-  | { kind: 'pantograph'; x: number }
+  /** Lowered, or with `head` (its contact strips' height above the rail) up at the wire. */
+  | { kind: 'pantograph'; x: number; head?: number }
   /** `x` is its front edge; `h` how far it stands above the roof's line (0.17 m unless measured). */
   | { kind: 'pod' | 'exhaust' | 'dome'; x: number; w: number; h?: number }
   /** A casing along the middle of the roof, `h` over its crown, with rows of slots low on its sides and grilles flush with its top, each [from, to] along the car. */
