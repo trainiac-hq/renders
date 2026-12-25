@@ -755,6 +755,8 @@ export type Livery = {
   steel?: readonly string[];
   /** How rough its clear coat is, where that isn't the usual 0.03: a fleet that is washed and polished often mirrors more sharply. */
   coat?: number;
+  /** The colour of the brake dust over its running gear, where it isn't the usual grey brown: rust brown on a fleet whose discs shed it. */
+  brakeDust?: string;
   bands?: Band[];
   swooshes?: Swoosh[];
   /** A dark band around the bodyside windows, whatever their height on the class. */

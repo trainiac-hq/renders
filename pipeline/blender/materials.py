@@ -25,7 +25,7 @@ INSIDE = float(os.environ.get("TRAIN_INSIDE", "1.0"))
 LAMPS = float(os.environ.get("TRAIN_LAMPS", "2.5"))
 GRIME = srgb("#3A3228")
 # What running gear is the colour of, whatever it was painted: brake dust.
-BRAKE_DUST = srgb("#403D39")
+BRAKE_DUST = srgb(SCENE.get("brakeDust") or "#403D39")
 
 
 def weathered(g, colour, z, amount=1.0, dusty=True):
