@@ -1583,7 +1583,9 @@ def cab_hollow(face, p, collection):
     faces = [tuple(range(n))[::-1], tuple(range((len(rings) - 1) * n, len(rings) * n))]
     faces += [(k * n + i, k * n + (i + 1) % n, (k + 1) * n + (i + 1) % n, (k + 1) * n + i) for k in range(len(rings) - 1) for i in range(n)]
     lining = materials.cab_material("cab lining", CAB_LINING, 0.7)
-    kinds = [materials.cab_material("cab desk", "#3E4648", 0.6), materials.cab_material("cab floor", "#3A3C3E", 0.8), lining, materials.glass_back()]
+    # The desk and the back wall are pale, as in photos: through the glass they're what shows the cab is there.
+    kinds = [materials.cab_material("cab desk", "#6A6F72", 0.6), materials.cab_material("cab floor", "#3A3C3E", 0.8), lining, materials.glass_back(),
+             materials.cab_material("cab back wall", "#8E908C", 0.8)]
     clear_panes = [pane for pane in FEATURES["panes"] if max(q[0] for q in pane) < cab_door_front()]
     obj = mesh_from("cab hollow", verts, faces, kinds, [2] * len(faces), smooth=False)
     bm = bmesh.new()
@@ -1602,6 +1604,8 @@ def cab_hollow(face, p, collection):
             f.material_index = 3
         elif any(near_outline((c.x, c.z), pane, 0.15) for pane in clear_panes) and abs(f.normal.y) > 0.5:
             f.material_index = 3
+        elif c.x > desk_end + 0.5 and abs(f.normal.x) > 0.7:
+            f.material_index = 4
     bm.to_mesh(obj.data)
     bm.free()
     obj.hide_render = True
