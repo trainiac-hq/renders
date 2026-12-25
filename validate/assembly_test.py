@@ -186,6 +186,9 @@ def make():
         for k, x in enumerate((2.2, 2.8)):
             add(f"handrail foot {k}" + e, box(x - 0.015, x + 0.015, *side_y(s, 0.06), 1.48, 1.52), "trim")
         add("handrail" + e, tube((2.2, s * (HALF + GAP + 0.06 + GAP + 0.015), 1.5), (2.8, s * (HALF + GAP + 0.06 + GAP + 0.015), 1.5), 0.015), "rod")
+        # A grab rail bent from one piece, its legs into the side.
+        y_in, y_out = s * (HALF + GAP), s * (HALF + 0.05)
+        add("grab rail" + e, bent([(3.2, y_in, 2.0), (3.2, y_out, 2.0), (3.6, y_out, 2.0), (3.6, y_in, 2.0)], 0.012), "rod")
         # A box on the roof.
         add("roof box" + e, box(1.0, 2.0, *sorted((s * 0.2, s * 0.8)), 2.7 + GAP, 2.9), "roof")
 
@@ -262,6 +265,7 @@ broken("floats", "two parts hold each other, and nothing holds them")(lambda: bo
 broken("floats", "one of a part's pieces has come away")(lambda: both(lambda s, e: edit("roof box" + e, lambda bm: box(3.0, 3.1, *sorted((s * 0.2, s * 0.3)), 3.0, 3.1, bm=bm) and None)))
 # Lines that end nowhere.
 broken("ends", "a pipe stops short of its bracket")(lambda: both(lambda s, e: replace("pipe" + e, tube((1.03 + GAP, s * 0.95, 0.22), (2.5, s * 0.95, 0.22), 0.02))))
+broken("ends", "a grab rail's legs stop short of the side")(lambda: both(lambda s, e: replace("grab rail" + e, bent([(3.2, s * (HALF + 0.02), 2.0), (3.2, s * (HALF + 0.05), 2.0), (3.6, s * (HALF + 0.05), 2.0), (3.6, s * (HALF + 0.02), 2.0)], 0.012))))
 broken("ends", "a handrail runs on past its foot")(lambda: both(lambda s, e: replace("handrail" + e, tube((2.2, s * (HALF + GAP + 0.06 + GAP + 0.015), 1.5), (3.2, s * (HALF + GAP + 0.06 + GAP + 0.015), 1.5), 0.015))))
 broken("ends", "a cable hangs from the roof box and goes nowhere")(lambda: both(lambda s, e: add("cable" + e, tube((2.0 + GAP, s * 0.5, 2.8), (2.6, s * 0.5, 2.8), 0.008), "rod")))
 # How it looks.

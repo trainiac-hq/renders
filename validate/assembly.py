@@ -113,6 +113,16 @@ class Thing:
         used = np.unique(self.f)
         return [used[lab[used] == k] for k in np.unique(lab[used])]
 
+    def piece_bvh(self, p):
+        """A tree of one piece's faces, for how near another piece of the same part comes to its surface, not only its corners."""
+        if not hasattr(self, "_piece_trees"):
+            self._piece_trees = {}
+        key = (int(p[0]), len(p))
+        if key not in self._piece_trees:
+            f = self.f[np.isin(self.f, p).all(1)]
+            self._piece_trees[key] = BVHTree.FromPolygons(self.v.tolist(), f.tolist())
+        return self._piece_trees[key]
+
     def volume(self):
         a, b, c = (self.v[self.f[:, k]] - self.v.mean(0) for k in range(3))
         return float(np.einsum("ij,ij->", a, np.cross(b, c)) / 6)
@@ -333,7 +343,8 @@ def _floating(things, nodes, say):
                 continue
             a, b = nodes[i], nodes[j]
             if a[0] is b[0]:
-                near = np.sqrt(((a[1][:, None] - b[1][None]) ** 2).sum(2)).min() < HELD
+                tree = a[0].piece_bvh(b[5])
+                near = np.sqrt(((a[1][:, None] - b[1][None]) ** 2).sum(2)).min() < HELD or any(tree.find_nearest(Vector(w), HELD)[0] is not None for w in a[1])
             else:
                 # Corners near the other, or faces that meet: two big faces can touch where neither has a corner.
                 near = any(b[0].bvh().find_nearest(Vector(w), HELD)[0] is not None for w in a[1]) or any(a[0].bvh().find_nearest(Vector(w), HELD)[0] is not None for w in b[1]) or bool(a[0].bvh().overlap(b[0].bvh()))
@@ -366,12 +377,18 @@ def _ends(things, nodes, say):
         # Only what's long and thin.
         if length < 6 * across or length < 0.05:
             continue
+        # How far each corner is from its line: a post or a foot of the same piece stands out from it.
+        out = np.linalg.norm((w - c) - along[:, None] * axis[None], axis=1)
+        usual = np.median(out)
         for end, sign in ((along.min(), 1), (along.max(), -1)):
             tip = w[np.abs(along - end) < max(across * 1.5, 0.004)]
+            # Or a post of the same piece, near its end, that stands out from its line to what holds it.
+            post = w[(np.abs(along - end) < max(across * 3, 0.03)) & (out > usual + 0.005)]
+            tip = np.concatenate([tip, post]) if len(post) else tip
             others = [u for u in things if u is not t and (u.lo - MEETS < tip.max(0)).all() and (tip.min(0) < u.hi + MEETS).all()]
             own = [q for q in nodes if q[0] is t and q[5] is not p]
             met = any(u.bvh().find_nearest(Vector(q), MEETS)[0] is not None for u in others for q in tip[:: max(1, len(tip) // 24)])
-            met = met or any(np.sqrt(((tip[:, None] - q[1][None]) ** 2).sum(2)).min() < MEETS for q in own)
+            met = met or any(t.piece_bvh(q[5]).find_nearest(Vector(c), MEETS)[0] is not None for q in own for c in tip[:: max(1, len(tip) // 24)])
             if not met:
                 say("ends", f"{t.name} ends in the air, at {', '.join(f'{x:.2f}' for x in tip.mean(0))}", t, at=[tip.mean(0)])
 
