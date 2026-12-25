@@ -1003,7 +1003,8 @@
     "y": 1.91,
     "height": 0.165,
     "weight": "bold",
-    "spacing": 1.12
+    "spacing": 1.12,
+    "color": "matte:#141414"
    },
    "wiper": {
     "pivot": [

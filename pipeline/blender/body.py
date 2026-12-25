@@ -2241,7 +2241,9 @@ def number(spec, p):
         path = next((f for f in ("/System/Library/Fonts/Supplemental/Arial.ttf", "C:/Windows/Fonts/arial.ttf") if os.path.exists(f)), None)
         if path:
             curve.font = bpy.data.fonts.load(path, check_existing=True)
-    curve.materials.append(p.named(f"paint:{spec['color']}") if spec.get("color") else p.white)
+    # A colour after `matte:` is a vinyl that doesn't shine, so it stays dark under a bright lamp.
+    colour = spec.get("color")
+    curve.materials.append((p.named(colour) if colour.startswith("matte:") else p.named(f"paint:{colour}")) if colour else p.white)
     obj = bpy.data.objects.new("number", curve)
     # Stuck on as a film, it casts no shadow: standing clear of the skin as it does, a low sun would throw one.
     obj.visible_shadow = False
