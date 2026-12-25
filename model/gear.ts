@@ -94,6 +94,8 @@ export type Gear = {
   electrical?: boolean;
   /** The electrical head rides over the mechanical one, not under it, as on Siemens' Desiro City (700121, 700142). */
   electricalAbove?: boolean;
+  /** The coupler's face plate's colour where it isn't bare grey metal: a dirty cast grey (700142). */
+  couplerFace?: string;
 };
 
 const each = (codes: string, gear: Gear): Record<string, Gear> => Object.fromEntries(codes.split(' ').map((code) => [code, gear]));
@@ -131,7 +133,7 @@ const TYPES: Record<string, Gear> = {
   ...each('345', { bogie: 'inside-frame', coupler: 'dellner', electrical: false }),
   ...each('710 720 730', { bogie: 'inside-frame', coupler: 'dellner' }),
   ...each('701', { bogie: 'inside-frame', coupler: 'dellner', shoes: true }),
-  ...each('700', { bogie: 'inside-frame', coupler: 'dellner', shoes: true, electricalAbove: true }),
+  ...each('700', { bogie: 'inside-frame', coupler: 'dellner', shoes: true, electricalAbove: true, couplerFace: '#5E5F5D' }),
   ...each('707', { bogie: 'inside-frame', coupler: 'dellner', shoes: true }),
   ...each('717', { bogie: 'inside-frame', coupler: 'dellner', shoes: true }),
   ...each('484', { shoes: true }),
