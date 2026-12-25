@@ -177,7 +177,10 @@ function faceOf(f: FaceSpec, livery?: LiverySpec): Face {
       })
     : undefined;
   const closed = (p: Pt[]) => [...p, p[0]];
-  const number = f.number ? { ...f.number, ...livery?.number } : undefined;
+  // A livery may carry the whole number where the face has none of its own (the 333's).
+  const own = livery?.number;
+  const whole = own?.text !== undefined && own.m !== undefined && own.y !== undefined && own.height !== undefined ? { ...own, text: own.text, m: own.m, y: own.y, height: own.height } : undefined;
+  const number = f.number ? { ...f.number, ...own } : whole;
   const wipers = (f.wipers ?? []).flatMap((w) => {
     const one = (s: number) => ({ pivot: u([[s * w.pivot[0], w.pivot[1]]])[0] as [number, number], tip: u([[s * w.tip[0], w.tip[1]]])[0] as [number, number] });
     return w.mirror ? [one(1), one(-1)] : [one(1)];
