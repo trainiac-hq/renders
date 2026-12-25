@@ -162,12 +162,12 @@ def tunnel():
     lum[(a > 8) & (a < 62)] = 0.10  # the near platform's ceiling, bright metal panels
     lum[(a > 125) & (a < 172)] = 0.06  # the far platform's
     # Lamps 2.1 m over the cab's middle, every 1.25 m out from it; the far side's lower and fewer. They're behind
-    # diffusers half a metre wide, brightest down their middle, so paint mirrors them as soft bands, not hard lines.
+    # diffusers 30 cm wide, brightest down their middle, so paint mirrors them as soft bands, not hard lines.
     def lamp(centre, half, peak):
         off = np.abs(a - centre) / half
         np.maximum(lum, np.where(off < 1, peak * (0.5 + 0.5 * np.cos(math.pi * off)), 0), out=lum)
     for d in np.arange(2.4, 14, 1.25):
-        lamp(math.degrees(math.atan2(2.1, d)), math.degrees(0.5 / math.hypot(2.1, d)), 4.5)
+        lamp(math.degrees(math.atan2(2.1, d)), math.degrees(0.3 / math.hypot(2.1, d)), 7.5)
     for d in np.arange(4.0, 12, 1.4):
         lamp(180 - math.degrees(math.atan2(1.6, d)), math.degrees(0.4 / math.hypot(1.6, d)), 2.1)
     lum[(a < 0) & (a > -24)] = 0.12  # the near platform's grey floor, far off

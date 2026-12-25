@@ -456,7 +456,7 @@ def typed(p, kind, x, y, back):
         # a dull grey box as wide as the face plate, a cover over its front with two warning signs and a label.
         lo = y + 0.155 + 0.02
         hi = lo + 0.13
-        case = p.named("matte:#6F6D68")
+        case = p.named("matte:#5A5853")
         parts.append(box("coupler", x - 0.3, x - 0.16, -0.06, 0.06, y + 0.1, lo + 0.01, p.under, bevel=0.006))
         parts.append(box("coupler", x - 0.355, x - 0.1, -0.21, 0.21, lo, hi, case, bevel=0.012))
         parts.append(box("coupler", x - 0.37, x - 0.35, -0.195, 0.195, lo + 0.012, hi - 0.012, case, bevel=0.005))

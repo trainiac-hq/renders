@@ -151,7 +151,7 @@ const TYPES: Record<string, Gear> = {
   ...each('345', { bogie: 'inside-frame', coupler: 'dellner', electrical: false }),
   ...each('710 720 730', { bogie: 'inside-frame', coupler: 'dellner' }),
   ...each('701', { bogie: 'inside-frame', coupler: 'dellner', shoes: true }),
-  ...each('700', { bogie: 'inside-frame', coupler: 'dellner', shoes: true, electricalAbove: true, coil: true, couplerColour: '#4A4A48' }),
+  ...each('700', { bogie: 'inside-frame', coupler: 'dellner', shoes: true, electricalAbove: true, coil: true, couplerColour: '#3C3C3A' }),
   ...each('707', { bogie: 'inside-frame', coupler: 'dellner', shoes: true }),
   ...each('717', { bogie: 'inside-frame', coupler: 'dellner', shoes: true }),
   ...each('484', { shoes: true }),
