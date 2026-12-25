@@ -529,14 +529,18 @@ def halved(verts, quads):
     return quads[np.arange(len(quads))[:, None, None], ways[second.astype(int)]].reshape(-1, 3)
 
 
-def antenna(x, p):
-    """A small aerial dome on the nose's top, x back from the tip."""
+def antenna(a, p):
+    """A small aerial dome on the nose's top, `at` back from the tip and `r` across; with `lamp`, a marker lamp's pale lens in a black rim."""
+    x, r = a["at"], a["r"]
     top = caster(lambda o: first_x(o) < x)
-    dome("antenna", (x, 0.0), (0.09, 0.09), lambda q, t: top(Vector((*q, H["roof"] + 1)), Vector((0, 0, -1)))[0] - Vector((0, 0, t)), 0.025, 0.01, p.black)
+    place = lambda q, t: top(Vector((*q, H["roof"] + 1)), Vector((0, 0, -1)))[0] - Vector((0, 0, t))
+    # Its middle, out to 0.72 of its width, is the lens where it's a lamp.
+    dome("antenna", (x, 0.0), (r, r), place, 0.025 * r / 0.09, 0.01 * r / 0.09, p.black, lens=(0.72, p.led) if a["lamp"] else None)
 
 
-def dome(name, c, half, place, out, sunk, material, around=48, rings=12):
-    """The top of an egg that's sunk in a surface so far: `half` as wide each way, and `out` from the surface at its middle."""
+def dome(name, c, half, place, out, sunk, material, around=48, rings=12, lens=None):
+    """The top of an egg that's sunk in a surface so far: `half` as wide each way, and `out` from the surface at its middle.
+    `lens`: (how much of its width, material) its middle is made of instead."""
     rim = math.acos(sunk / (out + sunk))
     ring_at = lambda a, t: [place((c[0] + half[0] * math.sin(a) * math.cos(b), c[1] + half[1] * math.sin(a) * math.sin(b)), -t) for b in (math.tau * i / around for i in range(around))]
     turns = [rim * k / rings for k in range(1, rings + 1)]
@@ -545,7 +549,14 @@ def dome(name, c, half, place, out, sunk, material, around=48, rings=12):
     last = len(verts) - 1
     faces = [(0, 1 + i, 1 + (i + 1) % around) for i in range(around)] + [(last, last - around + (i + 1) % around, last - around + i) for i in range(around)]
     faces += [(k + i, k + (i + 1) % around, k + around + (i + 1) % around, k + around + i) for k in range(1, last - around, around) for i in range(around)]
-    return made(name, verts, faces, [material])
+    if not lens:
+        return made(name, verts, faces, [material])
+    # The top fan and the rings over it that lie within the lens's width: the outer loops (turns) go out as sin(a) does.
+    inner = sum(1 for a in turns if math.sin(a) <= lens[0] + 1e-9)
+    which = [1] * around + [1 if (j // around) < inner - 1 else 0 for j in range(len(faces) - 2 * around)] + [0] * around
+    # faces are: the top fan, the bottom fan, then the rings in order; put the bottom fan's indices last to match.
+    order = faces[:around] + faces[2 * around :] + faces[around : 2 * around]
+    return made(name, verts, order, [material, lens[1]], which)
 
 
 def grab_rails(k, door, p):
@@ -1485,7 +1496,8 @@ def cab_plan(face):
     """Where a cab behind a clear windscreen is: how high its desk's top is, where the desk begins under the glass and
     where it ends, how high the floor is and where the back wall is."""
     pts = [on_face(q, PANE_DEPTH) for line in face["screens"] for q in line]
-    top = min(v.z for v in pts) - 0.03
+    # A desk's top is well under the glass, as a driver's is, so what's outside it doesn't throw sharp shadows on it.
+    top = min(v.z for v in pts) - 0.25
     front = max(face_x(y, z) for y in np.linspace(-(HALF - 0.2), HALF - 0.2, 13) for z in (top - 0.35, top)) + 0.06
     back = max(max(v.x for v in pts) + 1.2, front + 2.0)
     return top, front, front + 0.8, max(H["bottom"] + 0.12, top - 1.05), back
@@ -1501,6 +1513,16 @@ def inside_outline(q, line):
     c, d = np.roll(a, 1), np.roll(b, 1)
     crosses = (b > q[1]) != (d > q[1])
     return bool(np.count_nonzero(crosses & (q[0] < (c - a) * (q[1] - b) / np.where(d == b, 1e-9, d - b) + a)) % 2)
+
+
+def near_outline(q, line, by):
+    """Whether a point is within a closed outline or within `by` of it."""
+    if inside_outline(q, line):
+        return True
+    a, b = np.array(line, float), np.roll(np.array(line, float), 1, axis=0)
+    ab, aq = b - a, np.array(q, float) - a
+    t = np.clip((aq * ab).sum(1) / np.maximum((ab * ab).sum(1), 1e-12), 0, 1)
+    return bool((np.hypot(*(aq - ab * t[:, None]).T) < by).any())
 
 
 def cab_hollow(face, p, collection):
@@ -1545,37 +1567,49 @@ def cab_hollow(face, p, collection):
             d = Vector((0.0, math.cos(a), math.sin(a)))
             hit = shell.ray_cast(Vector((x, 0.0, mid)), d)[0]
             r = max(0.01, (hit - Vector((x, 0.0, mid))).length - CAB_WALL) if hit is not None else 0.5
-            y, z = r * math.cos(a), mid + r * math.sin(a)
-            if z < low:
-                y, z = math.copysign(min(abs(y), wall(x, low) - CAB_WALL), y), low
-            ring.append(Vector((x, y, z)))
+
+            def at(r):
+                y, z = r * math.cos(a), mid + r * math.sin(a)
+                if z < low:
+                    y, z = math.copysign(min(abs(y), wall(x, low) - CAB_WALL), y), low
+                return y, z
+
+            # The front is CAB_WALL ahead of the room too, however upright it is: in until it is.
+            if face_x(*at(r)) + CAB_WALL > x:
+                inner, outer = 0.0, r
+                for _ in range(10):
+                    r = (inner + outer) / 2
+                    inner, outer = (r, outer) if face_x(*at(r)) + CAB_WALL <= x else (inner, r)
+                r = max(0.005, inner)
+            ring.append(Vector((x, *at(r))))
+        # Not yet: so near the front there's hardly room for anything.
+        if not rings and max(v.z for v in ring) - min(v.z for v in ring) < 0.3:
+            continue
         rings.append(ring)
     n = len(angles)
     verts = [v for ring in rings for v in ring]
     faces = [tuple(range(n))[::-1], tuple(range((len(rings) - 1) * n, len(rings) * n))]
     faces += [(k * n + i, k * n + (i + 1) % n, (k + 1) * n + (i + 1) % n, (k + 1) * n + i) for k in range(len(rings) - 1) for i in range(n)]
     lining = materials.cab_material("cab lining", "#B4B4B0", 0.7)
-    kinds = [materials.cab_material("cab desk", "#3E4648", 0.6), materials.cab_material("cab floor", "#4A4C4E", 0.8), lining, materials.glass_back()]
+    kinds = [materials.cab_material("cab desk", "#2C3133", 0.6), materials.cab_material("cab floor", "#4A4C4E", 0.8), lining, materials.glass_back()]
     clear_panes = [pane for pane in FEATURES["panes"] if max(q[0] for q in pane) < cab_door_front()]
-    which = [2, 2]
-    for f in faces[2:]:
-        c = sum((verts[i] for i in f), Vector()) / len(f)
-        normal = (verts[f[1]] - verts[f[0]]).cross(verts[f[3]] - verts[f[0]])
-        if abs(c.z - top) < 0.002 and c.x < desk_end + 0.001:
-            which.append(0)
-        elif abs(c.z - floor) < 0.002:
-            which.append(1)
-        elif c.x < desk_end and c.z > top + 0.01 and any(inside_outline((c.y, c.z), line) for line in face["screens"]):
-            which.append(3)
-        elif any(inside_outline((c.x, c.z), pane) for pane in clear_panes) and abs(normal.y) > abs(normal.z):
-            which.append(3)
-        else:
-            which.append(2)
-    obj = mesh_from("cab hollow", verts, faces, kinds, which, smooth=False)
+    obj = mesh_from("cab hollow", verts, faces, kinds, [2] * len(faces), smooth=False)
     bm = bmesh.new()
     bm.from_mesh(obj.data)
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
-    bmesh.ops.triangulate(bm, faces=[f for f in bm.faces if len(f.verts) > 4])
+    bmesh.ops.triangulate(bm, faces=bm.faces[:])
+    for f in bm.faces:
+        c, zs = f.calc_center_median(), [v.co.z for v in f.verts]
+        if max(abs(z - top) for z in zs) < 0.002 and c.x < desk_end + 0.001:
+            f.material_index = 0
+        elif max(abs(z - floor) for z in zs) < 0.002:
+            f.material_index = 1
+        # What's seen through the glass is the glass's back: all of the room's front that's near the skin and anywhere
+        # near the windscreen or a clear side window, so no edge of it shows.
+        elif c.x < face_x(c.y, c.z) + 2.5 * CAB_WALL and any(near_outline((c.y, c.z), line, 0.15) for line in face["screens"]):
+            f.material_index = 3
+        elif any(near_outline((c.x, c.z), pane, 0.15) for pane in clear_panes) and abs(f.normal.y) > 0.5:
+            f.material_index = 3
     bm.to_mesh(obj.data)
     bm.free()
     obj.hide_render = True
@@ -1606,8 +1640,15 @@ def cab_inside(face):
     for k, (dx, dy, w, d) in enumerate(((0.10, 0.62, 0.21, 0.15), (0.18, -0.62, 0.25, 0.18))):
         box(f"cab paper{k}", front + dx, front + dx + d, dy - w / 2, dy + w / 2, top + gap, top + 0.003, paper, bevel=0.0)["one side"] = True
     cloth = materials.cab_material("cab seat", "#171B24", 0.95)
-    half = min(wall(x, z) for x in np.linspace(front + 0.9, front + 1.4, 3) for z in (floor + 0.05, top))
-    y, x = -half * 0.45, front + 1.15
+    x = front + 1.15
+    # As far to the side as the room is wide there, all the way up the seat.
+    half = min(wall(x_, z) for x_ in np.linspace(x - 0.25, x + 0.37, 4) for z in np.linspace(top - 0.45, top + 0.52, 5))
+    y = -min(half * 0.45, half - 0.3)
+    # It stands on what's under it, which is the floor if the room is as built.
+    under = [shell.ray_cast(Vector((x + dx, y + dy, top - 0.46)), Vector((0.0, 0.0, -1.0)))[0] for dx in (-0.08, 0.08) for dy in (-0.08, 0.08)]
+    if y > -0.2 or any(hit is None for hit in under) or top - 0.45 - max(hit.z for hit in under) < 0.1:
+        return
+    floor = max(hit.z for hit in under)
     # The driver sits on one side, so the seat is only there.
     seat = [
         box("cab seat post", x - 0.08, x + 0.08, y - 0.08, y + 0.08, floor + gap, top - 0.45, materials.cab_material("cab seat frame", "#0C0D0E", 0.5), bevel=0.01),
@@ -1632,7 +1673,7 @@ def front_fittings(face, p):
     if face["wipers"]:
         met = caster(lambda o: abs(first_x(o) - NOSE_AT[0]) < 3)
         for k, w in enumerate(face["wipers"]):
-            parts = wiper(k, w["pivot"], w["tip"], w.get("blade"), face["screens"], met, p, elbow=w.get("elbow"), pantograph=w.get("pantograph", False), heavy=w.get("heavy", 1.0))
+            parts = wiper(k, w["pivot"], w["tip"], w.get("blade"), face["screens"], met, p, elbow=w.get("elbow"), pantograph=w.get("pantograph", False), heavy=w.get("heavy", 1.0), washer=w.get("washer"))
             mirrored = lambda v: all(abs(a[0] + b[0]) < 0.003 and abs(a[1] - b[1]) < 0.003 for a, b in ((v["pivot"], w["pivot"]), (v["tip"], w["tip"])))
             if not any(mirrored(v) for v in face["wipers"]):
                 for obj in parts:
@@ -1856,7 +1897,7 @@ def lamp(face, k, p):
             disc(f"lamp lens{n}", c, r * LENS_OF_BOWL, x, x + LENS, p.lens_off)
             body, material, x = "lamp body", p.black, x + LENS
         elif kind == "head":
-            head_lamp(n, c, r * 0.86 if style == "glazed" else r, x, p)
+            head_lamp(n, c, r * 0.86 if style == "glazed" else r, x, p, frosted=face.get("headLens") == "frosted")
             body, material, x = "lamp body", p.black if style == "glazed" else lamp_materials(face, p)[0], x + r * DISH_DEPTH + DISH_THICK
         elif style == "glazed":
             # A round board of LEDs in a bright ring, behind a red lens of its own where it has one.
@@ -1883,11 +1924,16 @@ def lamp(face, k, p):
         ring(f"lamp surround{k}", [[square_to_face(q, t) for q in spread(line, d)] for d, t in profile], p.black if face.get("lampRim") == "black" else p.body)
 
 
-def head_lamp(n, c, r, rim, p):
-    """A head lamp: a shallow chrome bowl with the bulb at its middle, lit if HEADLAMPS_ON, and then only the leading cab's."""
+def head_lamp(n, c, r, rim, p, frosted=False):
+    """A head lamp: a shallow chrome bowl with the bulb at its middle, lit if HEADLAMPS_ON, and then only the leading cab's.
+    `frosted`: behind a lens of its own across its rim that reads pale and even when off, as the 345's frosted lenses do."""
     deep = r * DISH_DEPTH
     bowl = [(r * t, rim + deep * (1 - t * t)) for t in (j / 8 for j in range(9))]
     lathe(f"reflector{n}", c, [*bowl, (r, rim + deep + DISH_THICK), (0.0, rim + deep + DISH_THICK)], [p.chrome])
+    if frosted and (NOSE_AT[0] or not HEADLAMPS_ON):
+        # Off, nothing inside shows through it: the lens sits just ahead of the bowl's rim.
+        disc(f"head lens{n}", c, r * LENS_OF_BOWL, rim - LENS - CLEAR, rim - CLEAR, p.lens_off)
+        return
     seat = rim + deep * (1 - BEAM * BEAM) - CLEAR
     if NOSE_AT[0] or not HEADLAMPS_ON:
         # Off, as most photos have them: the bulb is only a pale thing at the middle of the chrome.
@@ -2226,10 +2272,12 @@ ARM, BOSS, BOSS_HIGH = 0.008, 0.02, 0.018
 BLADE = ((-0.001, 0.0), (0.001, 0.0), (0.0015, 0.005), (0.005, 0.007), (0.005, 0.012), (-0.005, 0.012), (-0.005, 0.007), (-0.0015, 0.005))
 
 
+# A washer box on a blade: how long, wide and high (m): 390141 close up.
+WASHER = (0.17, 0.03, 0.022)
 PANTOGRAPH = 0.035  # How far apart a pantograph wiper's two rods are (m): 345042 close up.
 
 
-def wiper(k, pivot, tip, blade, screens, met, p, steps=24, elbow=None, pantograph=False, heavy=1.0):
+def wiper(k, pivot, tip, blade, screens, met, p, steps=24, elbow=None, pantograph=False, heavy=1.0, washer=None):
     """A parked wiper: the boss that it turns on, an arm from that over whatever's
     in the way, bent at its `elbow` where it has one, and a blade on the glass,
     along the arm unless it's given. `met` says what's first met on the way to the front."""
@@ -2255,6 +2303,10 @@ def wiper(k, pivot, tip, blade, screens, met, p, steps=24, elbow=None, pantograp
         a -= 1
     while b < steps and abs(glass[b + 1] - glass[b]) < 0.008:
         b += 1
+    if b - a < steps // 4 and runs:
+        # The glass's offsets jump at every step (a screen's edge it lies across): it lies along all the glass it's over.
+        run = max(runs, key=len)
+        a, b = run[0], run[-1]
     if blade:
         # A measured blade is as long as it was measured, over the glass all the way: straight from the top of
         # one thing it passes to the next, as it's stiff, not down into every dip in the glass's edge.
@@ -2302,6 +2354,14 @@ def wiper(k, pivot, tip, blade, screens, met, p, steps=24, elbow=None, pantograp
         twin = [q + aside * (1 - max(0.0, i - bent_at) / (steps - bent_at)) for i, q in enumerate(way)]
         parts.append(bar("arm", [on_front_normal(q, -float(t)) for q, t in zip(twin, out)], arm_r, p.metal, sides=20))
         parts.append(bar("boss", [on_front_normal(twin[0], -foot), on_front_normal(twin[0], -(float(out[0]) + arm_r + 0.003))], boss_r * 0.8, p.metal, sides=32))
+    if washer is not None:
+        # The washer's box on the blade's carrier, `washer` of the way along it: WASHER long, standing on the blade.
+        i = round(washer * (len(line) - 1))
+        reach = max(1, round(WASHER[0] / 2 / ((line[-1] - line[0]).length / max(1, len(line) - 1))))
+        span = range(max(0, i - reach), min(len(line), i + reach + 1))
+        top = max(glass[j] for j in span) + section[4][1]
+        box = ((-WASHER[1] / 2, 0.0), (WASHER[1] / 2, 0.0), (WASHER[1] / 2, WASHER[2]), (-WASHER[1] / 2, WASHER[2]))
+        parts.append(swept("washer", [on_front_normal(line[j], -top) for j in span], [on_front_normal(line[j], -1) - on_front_normal(line[j], 0) for j in span], box, p.black))
     return [fitted.tidied(rubber), fitted.tidied(weld(f"wiper arm{k}", parts))]
 
 

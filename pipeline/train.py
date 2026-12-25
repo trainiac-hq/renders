@@ -134,9 +134,14 @@ laid = [o for o in bpy.data.objects if o not in before]
 narrow_cars(laid, set())
 studio.light_up(laid)
 write_report()
+surroundings = []
 for view in VIEWS:
     stage(f"rendering {view}")
+    for obj in surroundings:
+        bpy.data.objects.remove(obj, do_unlink=True)
     cam = studio.camera(view)
+    surroundings = studio.around(view)
+    studio.place_bank(cam, view)
     w, h = scene.render.resolution_x, scene.render.resolution_y
     path = f"{OUT}-{view}.png"
     lamps = studio.glows(cam, body.HEADS)

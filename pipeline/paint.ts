@@ -410,7 +410,8 @@ export function paint(art: ClassArt, form: Form, livery: Livery): Textures {
     screen: (view?.screens ?? []).map((p) => ({ d: onFront(p, RADIUS.window, 'front screen') })),
     lamp: (view?.lights ?? []).map((p) => ({ d: onFront(p, RADIUS.fitting, 'front lamp') })),
     gangway: view?.gangway ? [{ d: onFront(view.gangway, RADIUS.door, 'gangway door') }] : [],
-    lines: (view?.lines ?? []).map((p) => ({ d: frontLine(p, 'front joint'), stroke: 0.03 * FRONT_PPM })),
+    // A joint's a hairline: 6 mm painted, the darkening and the bump in it a little wider (345042).
+    lines: (view?.lines ?? []).map((p) => ({ d: frontLine(p, 'front joint'), stroke: 0.006 * FRONT_PPM })),
   };
   // Painted areas in colours of their own: a line of the livery across a
   // face, say. A long nose's are laid on as decals too, and this is what shows
