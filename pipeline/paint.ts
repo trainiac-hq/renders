@@ -425,6 +425,12 @@ export function paint(art: ClassArt, form: Form, livery: Livery): Textures {
   const sideMasks = layers.map((k) => n(form.front ? [] : sideNose[k]));
   // A long nose's features are modelled as decals, so leave its paint plain.
   const frontMasks = layers.map((k) => f(form.front ? [] : frontLayers[k]));
+  // A face's shapes marked `over` are painted over its mask and panel: they come out of those masks.
+  const over = form.front ? [] : (face?.shapes ?? []).filter((sh) => sh.over);
+  if (over.length) {
+    const cut = f(over.map((sh) => ({ d: onFront(sh.pts, sh.radius ?? RADIUS.livery, 'front shape', true) })));
+    for (const m of frontMasks.slice(0, 2)) for (let i = 0; i < m.length; i++) m[i] = Math.round((m[i] * (255 - cut[i])) / 255);
+  }
   const toSide = (mask: Uint8Array, into: Uint8Array) => {
     for (let j = 0; j < noseDomain.height; j++) {
       const y = noseDomain.y1 - (j + 0.5) / NOSE_PPM;

@@ -9752,14 +9752,22 @@
       1.315
      ],
      [
-      -0.29,
-      1.31
+      -0.3,
+      1.305
+     ],
+     [
+      -0.274,
+      1.303
      ]
     ],
     [
      [
-      0.29,
-      1.31
+      0.274,
+      1.303
+     ],
+     [
+      0.3,
+      1.305
      ],
      [
       0.5,
@@ -12851,7 +12859,8 @@
   "left off": "the Muni logo and the agency's web address, which are the agency's: those places are plain",
   "order": "the B end leads, so that the pantograph, which is over the A end, stands further back; it is drawn at the height of the wire in the subway",
   "heroReach": "framed on 25 m of train, as a class of 20 m cars is: one LRV and the front of another, as K, L, M, N and T trains run",
-  "unsure": "the roof's equipment but for its outline in ds; the dome's corners, good to 4 cm; the pantograph's arms"
+  "unsure": "the roof's equipment but for its outline in ds; the dome's corners, good to 4 cm; the pantograph's arms",
+  "face.lines": "The joint under the windscreen is the top of the black lower mask, and it runs from the mask's edge in to the side of the raised box that holds the MUNI badge, on each side (2087A on 3rd Street at 16th Street). On the night of 24 December 2026 both ends were carried the last 1.5 cm onto that box's side."
  },
  "views": {
   "look": {

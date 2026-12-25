@@ -156,9 +156,10 @@ export type Face = {
    * one would blunt a small shape. `wraps`: the shape carries on round the
    * corner as the side's paint (a bumper, a cheek colour); validation then
    * checks the side wears it there at the same height (pipeline/paint.ts,
-   * corner paint).
+   * corner paint). `over`: the shape is painted over the face's mask and
+   * panel rather than hidden under them (a livery line across a black mask).
    */
-  shapes?: { pts: Pt[]; color: string; radius?: number; wraps?: boolean }[];
+  shapes?: { pts: Pt[]; color: string; radius?: number; wraps?: boolean; over?: boolean }[];
   /** Wipers as parked, pivot to tip; by default one up each screen's outer edge. The blade, where it doesn't lie along the arm. */
   wipers?: { pivot: readonly [number, number]; tip: readonly [number, number]; blade?: readonly [readonly [number, number], readonly [number, number]] }[];
   /**
@@ -755,6 +756,8 @@ export type Livery = {
   branding?: Branding[];
   /** The unit's number where its sides carry it. */
   numbers?: Lettering[];
+  /** The face's number as this operator's unit carries it, where the class's face has one: the same unit as `numbers`. */
+  frontNumber?: string;
 };
 
 /**

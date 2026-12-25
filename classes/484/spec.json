@@ -1245,36 +1245,20 @@
     {
      "pts": [
       [
-       0.388,
-       3.047
+       0.369,
+       1.995
       ],
       [
-       0.369,
-       2.03
-      ]
-     ]
-    },
-    {
-     "pts": [
+       0.388,
+       3.1
+      ],
       [
        -0.388,
-       3.047
+       3.1
       ],
       [
        -0.369,
-       2.03
-      ]
-     ]
-    },
-    {
-     "pts": [
-      [
-       -0.365,
-       3.1
-      ],
-      [
-       0.365,
-       3.1
+       1.995
       ]
      ]
     }
@@ -1904,7 +1888,8 @@
   "model.face": "484003 at Ryde Esplanade (112 mm, nearly head-on): 525 px to the metre from the body's foot (1.0) to the crown (3.63), which makes the foot 2.81 wide; z from half the distance between left and right.",
   "model.nose.profile": "The diagram's nose (a corner 0.1 deep) and the front's own curve; the crown's set-back 0.3-0.5 by eye. In plan the front bows 0.1 m (b484.py, with 484005: 0.1 ahead at 0.37 out, 0.07 at 0.67, 0.035 at 0.98, 0 at 1.13-1.33) and stands within 3 cm of upright from the yellow to the screens' tops.",
   "liveries.IL": "Slash on the left side (10.07, 3.20) to (8.245, 1.33), on the right (8.44, 3.20) to (10.23, 1.33): the same way round the train, so the second car's slopes back. Strip's top 1.33. South Western's palette (#1B2840, #D5D8DD, #EED348, #2BA3DC as the 450); 484005 in sun shows the navy brighter (#0A2850).",
-  "cab.hung": "SWR-484-003-Ryde-Esplanade.jpg. Sure to 0.3 m along, 0.05 m up"
+  "cab.hung": "SWR-484-003-Ryde-Esplanade.jpg. Sure to 0.3 m along, 0.05 m up",
+  "face.lines": "The lines are the edge of the black door between the windscreens (484003 at Ryde Esplanade). On the night of 24 December 2026 they were made one outline: its sides now meet its top, where they had stopped 5 cm short, and run down to the top of the yellow, where they had stopped 3.5 cm above it."
  },
  "views": {},
  "pairs": []

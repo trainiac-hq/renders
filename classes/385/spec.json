@@ -1020,9 +1020,9 @@
     }
    ],
    "number": {
-    "text": "385032",
+    "text": "385 032",
     "m": -0.837,
-    "y": 3.36,
+    "y": 3.42,
     "height": 0.105,
     "color": "#D4D6D8",
     "both": true
@@ -2176,7 +2176,8 @@
   "model.face": "H's outlines laid on the face's plane (x = 0.508 + 0.55 (z - 0.663) + 0.1 (y - 2.2)).",
   "liveries.SR": "Shapes read off G and B on the side's plane (dot rows 0.1145 m apart; light blue 0.084 m rows, 0.191 m pitch, staggered). G's dots are used over B's for the cab (B's are 0.3 m further forward at the foot, where H agrees with G). Colours balanced on the white dots (#EDEDEB): navy H #313A68, #212953, cowl #1D2451 and the 318's and 320's #242B5E, which is used; light blue G #4B90CD and #548EC7; doors G #D3D0CE at the top to #A19789, drawn as the 318's #B9BCC1; yellow G #E4A852, H #FFAE21, drawn #F2B705; roof and the front above the screens G #4F545D (front-facing). The green cycle header and the pale blue outline are 385032's (2026); the other end of each unit carries a cyan one for the accessible toilet.",
   "cab.hung": "Glasgow-Central-ScotRail-385016-arriving-from-Edinburgh.JPG. Sure to 0.12 m along, 0.03 m up",
-  "cab.roof": "385016 at Glasgow Central (the front half); 385112 on the Forth viaduct at Stirling (the whole skyline, side on, 13.75 px a metre). Sure to 0.3 m along"
+  "cab.roof": "385016 at Glasgow Central (the front half); 385112 on the Forth viaduct at Stirling (the whole skyline, side on, 13.75 px a metre). Sure to 0.3 m along",
+  "face.number": "385018 at Haymarket and 385016 at Glasgow Central (refs) both carry the number with a space, '385 018', '385 016', in white on the dark grey above the screen; so '385 032'. Raised from 3.36 to 3.42 m: rendered close up (night3/after1/385-SR-close.png) the figures sat on the orange line, where on 385018 they stand clear above it by about a third of their height."
  },
  "views": {},
  "pairs": []

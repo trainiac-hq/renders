@@ -1062,15 +1062,19 @@
    "lines": [
     [
      [
-      0.45,
-      1.87
+      0.452,
+      1.889
      ],
      [
       0.456,
-      1.265
+      1.25
      ]
     ],
     [
+     [
+      0.285,
+      1.887
+     ],
      [
       0.47,
       1.887
@@ -1082,6 +1086,10 @@
      [
       1.08,
       1.85
+     ],
+     [
+      1.386,
+      1.84
      ]
     ]
    ],
@@ -1625,7 +1633,8 @@
   "livery (2026-11-29)": "710268 (sun, three-quarter from the side) and 710375 (Kensal Green, March 2026): everything below the orange line round the cab is blue to the skirt's foot; each car end white for about 0.45 m between the orange line and the cantrail; an orange line at the cantrail; black zigzags on the doors' meeting edges; mid grey roof with low casings. The pantograph stands on the third car from one end, so neither of the first two cars shows one (LO-Class-710-1-w-pantograph.png).",
   "solved (2026-11-29)": "710267, 710375, 710268, 710270 as cameras together (0.5 to 3 cm): lamps z 0.66, 1.704 and 1.533; pod corners (0.82, 1.80) and (0.533, 1.364); grille holes z 0.254, 1.383-1.585; seams 0.455 at 1.247 and 1.889; orange line over the screen meets the pillar at z 0.95, 3.28; stripes and hood on the nose from 710268 and 710270.",
   "cab.hung": "London-Overground-Class-710-Aventra-EMU-710268.jpg. Sure to 0.15 m along, 0.03 m up (strongly oblique; the faces taken at 1.2 to 1.26 out)",
-  "cab.roof": "710268. Sure to 0.3 m along, 0.02 m up"
+  "cab.roof": "710268. Sure to 0.3 m along, 0.02 m up",
+  "face.lines": "Its ends were put on what they run between on the night of 24 December 2026, from the photo of 710 270 close up. The seam under the windscreen's surround runs from the wiper's box right out to the face's edge, where it had stopped 30 cm short, and the upright seam beside the lamp hangs from it and runs down to the top of the blue."
  },
  "views": {}
 }

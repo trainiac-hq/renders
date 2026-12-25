@@ -566,12 +566,20 @@
     {
      "pts": [
       [
+       0.2055,
+       3.305
+      ],
+      [
        0.204,
        3.2
       ],
       [
        0.18,
        1.46
+      ],
+      [
+       0.18,
+       1.43
       ]
      ]
     }
@@ -1839,7 +1847,8 @@
   "model.nose.profile": "The drawing's centre line, bumper at 1.215 up foremost; plan from its plan view (flat to 1.1 out, 0.18 back at 1.243, 0.33 at 1.30, 0.69 at 1.374, 1.07 at the side), which Q 1.05 with squareness 8 follows within 0.05.",
   "model.face": "Hoylake and James Street: black 1.10 either side, orange line 3.305-3.34, door on the train's right (m < 0) with its joint at 0.18, the driver's screen on the left with a V foot, lamp bars and the broken light strip.",
   "liveries.ME": "Birkenhead North and Hoylake on the side's surface, which agree within 5 cm: band 1.66-2.82 (2.74 over the first window), yellow's lower rear edge (3.12, 1.66) (2.63, 1.27) (2.08, 0.955) (1.83, 0.736), black cab panel (2.84, 3.17) (0.66, 3.165) (0.25, 1.45) (1.36, 1.37), silver bars 1.14-1.23, foot strip 0.736-0.955. Colours: no white in those photographs; yellow from 777012's overcast side (#E7BE3E to #F0C84E) and the audit's #F2C517; the grey under the band fades darker downwards (#8B8583 to #5C5857), drawn as two steps.",
-  "cab.hung": "Birkenhead-North-Depot-Merseyrail-777012.JPG; Hoylake-Merseyrail-777023-West-Kirby-service.JPG. Sure to 0.3 m along"
+  "cab.hung": "Birkenhead-North-Depot-Merseyrail-777012.JPG; Hoylake-Merseyrail-777023-West-Kirby-service.JPG. Sure to 0.3 m along",
+  "face.lines": "The line is the joint down the side of the door in the front (777023 at Liverpool Central). On the night of 24 December 2026 it was carried up to the orange line under the roof and down onto the corner of the black bar under the lamps, which starts at the same place: it had stopped 10 cm below the one and 3 cm above the other."
  },
  "views": {},
  "pairs": []

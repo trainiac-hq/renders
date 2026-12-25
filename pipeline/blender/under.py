@@ -5,6 +5,7 @@ what's there already, so what's put up first is whole and the next fills in roun
 import math
 
 import bpy
+import numpy as np
 
 from bogies import GAUGE, shape_of, toned
 from body import box, link, lofted
@@ -503,8 +504,9 @@ class Under:
         n = 0 if SCENE["features"]["sills"] or SCENE["cars"][0].get("bare") or SCENE["cars"][0].get("open") else max(1, round((b - a - 2 * reach) / 1.3))
         for k in range(n):
             x0, x1 = (a + reach + (b - a - 2 * reach) * (k + t) / n for t in (0, 1))
-            # A hair off what else may end at the same places.
-            self.behind("core", x0 + 0.0013, x1 - 0.0053, -0.6187, 0.6187, top - deep[k % len(deep)] + 0.0009, top - 0.134, self.p.frame)
+            # A hair off what else may end at the same places, and up to the floor that holds it: it had hung 13 cm under it, held by nothing.
+            # Its top a hair under the cases' tops, which are at DECK too.
+            self.behind("core", x0 + 0.0013, x1 - 0.0053, -0.6187, 0.6187, top - deep[k % len(deep)] + 0.0009, DECK - 0.0007, self.p.frame)
         return (a + reach, b - reach, HALF - 0.4) if n else None
 
     def pipes(self, a, b, y):
@@ -518,8 +520,29 @@ class Under:
                 at = a
                 for x0, x1 in [*way, (b, b)]:
                     if x0 - at > 0.12:
-                        self.b.put(pin("pipe", (at + 0.001, side * y, z), (x0 - 0.001, side * y, z), r, self.p.metal))
+                        made = self.b.put(pin("pipe", (at + 0.001, side * y, z), (x0 - 0.001, side * y, z), r, self.p.metal))
+                        if made:
+                            # An end that nothing's at is held by a hanger from the floor, or it'd stop in the air:
+                            # what was in its way may only have been in the way of its box, and not of it.
+                            for end, way_in in ((at + 0.001, 1), (x0 - 0.001, -1)):
+                                if not self.meets_end((end, side * y, z), r, made):
+                                    self.hanger(end, way_in, side * y, z, r)
                     at = max(at, x1)
+
+    def meets_end(self, tip, r, own):
+        """Whether something other than the pipe is at its end: within a few millimetres of the round of its end face."""
+        from mathutils import Vector
+        spots = [Vector((tip[0], tip[1] + r * math.cos(t), tip[2] + r * math.sin(t))) for t in (k * math.pi / 4 for k in range(8))] + [Vector(tip)]
+        near = lambda s: (s.lo - 0.01 < np.array(tip) + r).all() and (np.array(tip) - r < s.hi + 0.01).all()
+        trees = [s.tree for s in self.b.shapes if s.obj is not own and near(s)] + [o.tree for o, _ in self.b.bodies if near(o)]
+        return any(tree.find_nearest(q, 0.005)[0] is not None for tree in trees for q in spots)
+
+    def hanger(self, x, way_in, y, z, r):
+        """A strap from the floor down to just over a pipe's end."""
+        x0, x1 = sorted((x, x + way_in * 0.03))
+        top = self.b.floor(x, y)
+        if top > z + r + 0.02:
+            self.b.put(box("pipe hanger", x0, x1, y - r * 0.7, y + r * 0.7, z + r + 0.0006, top + 0.03, self.p.metal, bevel=0), small=True)
 
 
 def build(p, built):
