@@ -327,6 +327,7 @@ To do: check connectors against each class's own photographs.
   458 700 701 707 710 717 720 730 745 755 756 777 KISS LINT41 MQ B07; 175,
   180 and 397 are typed for it but draw none yet.
 - B07's plate grey, the rust at its edges and its air port's brass.
+- 717's plate is brown where its photograph's is grey with rust.
 - Then the plain block: 139 230 398 399 484 `generic`.
 
 A bogie whose side has been measured is a file of its own,

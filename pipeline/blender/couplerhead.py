@@ -102,7 +102,7 @@ def cone_line(head):
 
 
 def build(p, head, front, back, y, colour):
-    """`back` is where its shank takes over, `colour` paints its metal where it isn't bare."""
+    """`back` is where its shank takes over, `colour` paints its face plate where it isn't bare."""
     own = p.named(f"matte:{colour}") if colour else None
     s = head["spacing"] / 2
     rc, rp = head["cone"] / 2, head["cup"] / 2
@@ -116,13 +116,13 @@ def build(p, head, front, back, y, colour):
         face = rubbed(f"coupler plate {tone} {s:.3f} {rc:.3f} {y:.3f}", tone, "#34322D", mouths)
     if cast:
         # Painted, so the cone and the cup are one even tone, not patchy metal.
-        cone_metal = own or cast_metal(f"coupler cast cone {head['coneColour']}", head["coneColour"], "#6A7277")
+        cone_metal = cast_metal(f"coupler cast cone {head['coneColour']}", head["coneColour"], "#6A7277")
         bore = cast_metal("coupler cast bore", "#828B91", "#686F74")
     else:
         rough = head.get("coneRoughness", 0.5)
-        cone_metal = own or worn(f"coupler cone {head['coneColour']}", head["coneColour"], "#3A3834", roughness=rough, metallic=0.45, scale=14.0)
+        cone_metal = worn(f"coupler cone {head['coneColour']}", head["coneColour"], "#3A3834", roughness=rough, metallic=0.45, scale=14.0)
         bore = p.named("matte:#141516")
-    lip = own or worn("coupler lip", "#A0A3A5", "#6A665E", roughness=0.4, metallic=0.4)
+    lip = worn("coupler lip", "#A0A3A5", "#6A665E", roughness=0.4, metallic=0.4)
     hook = worn(f"coupler hook {head['pinColour']}", head["pinColour"], "#4A453C" if cast else "#8D8F90", roughness=0.3, metallic=0.8, scale=30.0)
 
     depth = head["cupDepth"]
