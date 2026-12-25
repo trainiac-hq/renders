@@ -1399,7 +1399,7 @@ def front_fittings(face, p):
     if face["wipers"]:
         met = caster(lambda o: abs(first_x(o) - NOSE_AT[0]) < 3)
         for k, w in enumerate(face["wipers"]):
-            parts = wiper(k, w["pivot"], w["tip"], w.get("blade"), face["screens"], met, p)
+            parts = wiper(k, w["pivot"], w["tip"], w.get("blade"), face["screens"], met, p, heavy=w.get("heavy", 1.0))
             mirrored = lambda v: all(abs(a[0] + b[0]) < 0.003 and abs(a[1] - b[1]) < 0.003 for a, b in ((v["pivot"], w["pivot"]), (v["tip"], w["tip"])))
             if not any(mirrored(v) for v in face["wipers"]):
                 for obj in parts:
@@ -1576,9 +1576,10 @@ def head_lamp(n, c, r, rim, p):
     if NOSE_AT[0]:
         return
     seat = rim + deep * (1 - BEAM * BEAM) - CLEAR
-    disc(f"beam{n}", c, r * BEAM, max(rim, seat - 0.003), seat, p.lit)
+    disc(f"beam{n}", c, r * BEAM, max(rim, seat - 0.003), seat, p.lit_in(SCENE["features"]["face"].get("lampColour")))
     glass, inside = on_front_normal(c, 0.0), on_front_normal(c, 0.05)
-    HEADS.append((Vector((rim, *c)), glass, (glass - inside).normalized(), r))
+    # The glow is drawn in lamp radii (studio.glows), so a dimmer lamp is given a smaller one.
+    HEADS.append((Vector((rim, *c)), glass, (glass - inside).normalized(), r * SCENE["features"]["face"]["lampGlow"]))
 
 
 def lathe(name, c, profile, materials, which=None, segments=48):
@@ -1862,6 +1863,8 @@ def number(spec, p):
         if os.path.exists(path):
             curve.font = bpy.data.fonts.load(path, check_existing=True)
         curve.offset = -0.045 * spec["height"]
+    if spec.get("weight") == "bold":
+        curve.offset = 0.022 * spec["height"]
     curve.materials.append(p.named(f"paint:{spec['color']}") if spec.get("color") else p.white)
     obj = bpy.data.objects.new("number", curve)
     z, y = spec["at"]
@@ -1887,10 +1890,12 @@ ARM, BOSS, BOSS_HIGH = 0.008, 0.02, 0.018
 BLADE = ((-0.001, 0.0), (0.001, 0.0), (0.0015, 0.005), (0.005, 0.007), (0.005, 0.012), (-0.005, 0.012), (-0.005, 0.007), (-0.0015, 0.005))
 
 
-def wiper(k, pivot, tip, blade, screens, met, p, steps=24):
+def wiper(k, pivot, tip, blade, screens, met, p, heavy=1.0, steps=24):
     """A parked wiper: the boss that it turns on, an arm from that over whatever's
     in the way, and a blade on the glass, along the arm unless it's given. `met`
     says what's first met on the way to the front."""
+    arm_r, boss_r, boss_high = ARM * heavy, BOSS * heavy, BOSS_HIGH * heavy
+    section = [(a * heavy, b * heavy) for a, b in BLADE]
     pivot, tip = Vector(pivot), Vector(tip)
     lo, hi = (Vector(q) for q in blade) if blade else (pivot.lerp(tip, 0.12 / (tip - pivot).length), tip)
 
@@ -1912,7 +1917,7 @@ def wiper(k, pivot, tip, blade, screens, met, p, steps=24):
     while b < steps and abs(glass[b + 1] - glass[b]) < 0.008:
         b += 1
     line, glass = line[a : b + 1], [g + CLEAR for g in glass[a : b + 1]]
-    rubber = swept(f"wiper blade{k}", [on_front_normal(q, -g) for q, g in zip(line, glass)], [on_front_normal(q, -1) - on_front_normal(q, 0) for q in line], BLADE, p.rubber)
+    rubber = swept(f"wiper blade{k}", [on_front_normal(q, -g) for q, g in zip(line, glass)], [on_front_normal(q, -1) - on_front_normal(q, 0) for q in line], section, p.rubber)
 
     # The arm, to the blade's middle, or where it's given.
     end = min(range(len(line)), key=lambda i: (line[i] - (tip if blade else line[len(line) // 2])).length)
@@ -1920,18 +1925,18 @@ def wiper(k, pivot, tip, blade, screens, met, p, steps=24):
     highest = []
     for q in way:
         near = min(range(len(line)), key=lambda i: (line[i] - q).length)
-        on = glass[near] + BLADE[4][1] if (line[near] - q).length < 0.02 else -1.0
-        highest.append(max(over(q, ARM + 0.002), on) + ARM + 0.001)
-    foot = over(pivot, BOSS) + CLEAR
-    highest[0] = max(highest[0], foot + BOSS_HIGH)
+        on = glass[near] + section[4][1] if (line[near] - q).length < 0.02 else -1.0
+        highest.append(max(over(q, arm_r + 0.002), on) + arm_r + 0.001)
+    foot = over(pivot, boss_r) + CLEAR
+    highest[0] = max(highest[0], foot + boss_high)
     # Straight from the top of one thing to the top of the next.
     taut = [0]
     while taut[-1] < steps:
         i = taut[-1]
         taut.append(max(range(i + 1, steps + 1), key=lambda j: ((highest[j] - highest[i]) / (j - i), j)))
     out = np.interp(range(steps + 1), taut, [highest[i] for i in taut])
-    arm = bar("arm", [on_front_normal(q, -float(t)) for q, t in zip(way, out)], ARM, p.metal, sides=20)
-    boss = bar("boss", [on_front_normal(pivot, -foot), on_front_normal(pivot, -(float(out[0]) + ARM + 0.003))], BOSS, p.metal, sides=32)
+    arm = bar("arm", [on_front_normal(q, -float(t)) for q, t in zip(way, out)], arm_r, p.metal, sides=20)
+    boss = bar("boss", [on_front_normal(pivot, -foot), on_front_normal(pivot, -(float(out[0]) + arm_r + 0.003))], boss_r, p.metal, sides=32)
     return [fitted.tidied(rubber), fitted.tidied(weld(f"wiper arm{k}", [arm, boss]))]
 
 
@@ -1957,6 +1962,7 @@ def swept(name, path, ups, section, material):
 COUPLER_TYPES = {
     "dellner": (0.3, True),
     "scharfenberg": (0.34, True),
+    "gf": (0.34, False),
     "bsi": (0.32, True),
     "tightlock": (0.28, False),
     "wedgelock": (0.56, False),

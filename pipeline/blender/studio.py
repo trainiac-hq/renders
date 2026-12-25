@@ -16,6 +16,8 @@ from common import DEBUG, SCENE, TRACK, Graph, new_material, output, principled,
 # How bright the sky all round, the light on the running gear, the floor's own sky, and what is mirrored are: a haze over the
 # horizon, the strip lamp along the near side, the pale wall behind and the lamp by the cab. And the lights themselves.
 AMBIENT = float(os.environ.get("TRAIN_AMBIENT", "0.34"))
+# Pictures to look at closely (render-all --scale): every view this many times its usual size.
+SCALE = int(os.environ.get("TRAIN_SCALE", "1"))
 GEAR_LIGHT = float(os.environ.get("TRAIN_GEAR_LIGHT", "1.8"))
 FLOOR_SKY = float(os.environ.get("TRAIN_FLOOR_SKY", "30000"))
 REFLECTION = float(os.environ.get("TRAIN_REFLECTION", "0.32"))
@@ -298,7 +300,7 @@ def set_shadow_fade(width, height, margin=0):
     for edge, fade in SHADOW_FADE_PX.items():
         full = (width if edge in ("left", "right") else height) + 2 * margin
         m.node_tree.nodes[f"fade {edge} start"].outputs[0].default_value = margin / full
-        m.node_tree.nodes[f"fade {edge} end"].outputs[0].default_value = (margin + fade) / full
+        m.node_tree.nodes[f"fade {edge} end"].outputs[0].default_value = (margin + fade * SCALE) / full
 
 
 class overscan:
@@ -737,7 +739,7 @@ def camera(view):
     spec = VIEW[view]
     if "matrix" in spec:
         from mathutils import Matrix
-        w, h = SIZES[view]
+        w, h = (side * SCALE for side in SIZES[view])
         scene.render.resolution_x, scene.render.resolution_y = w, h
         scene.render.resolution_percentage = 100
         data = bpy.data.cameras.new(view)
@@ -750,7 +752,7 @@ def camera(view):
         obj.matrix_world = Matrix(spec["matrix"])
         scene.camera = obj
         return obj
-    w, h = SIZES[view]
+    w, h = (side * SCALE for side in SIZES[view])
     scene.render.resolution_x, scene.render.resolution_y = w, h
     scene.render.resolution_percentage = 100
     data = bpy.data.cameras.new(view)

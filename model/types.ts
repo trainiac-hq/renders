@@ -33,6 +33,8 @@ export type Nose = {
   face?: Face;
   /** Height of the buffers, on a locomotive: they stand at x 0, ahead of the cab. */
   buffers?: number;
+  /** Their heads, where they're rectangles and not the usual ovals: metres wide and high. */
+  bufferHeads?: { width: number; height: number };
   /**
    * Where the coupler's head meets the face (x back from the tip, its
    * centre's height), where a class measures it; by default it sits under
@@ -159,13 +161,13 @@ export type Face = {
    * corner paint).
    */
   shapes?: { pts: Pt[]; color: string; radius?: number; wraps?: boolean }[];
-  /** Wipers as parked, pivot to tip; by default one up each screen's outer edge. The blade, where it doesn't lie along the arm. */
-  wipers?: { pivot: readonly [number, number]; tip: readonly [number, number]; blade?: readonly [readonly [number, number], readonly [number, number]] }[];
+  /** Wipers as parked, pivot to tip; by default one up each screen's outer edge. The blade, where it doesn't lie along the arm; `heavy` makes the arm, boss and blade that many times as thick. */
+  wipers?: { pivot: readonly [number, number]; tip: readonly [number, number]; blade?: readonly [readonly [number, number], readonly [number, number]]; heavy?: number }[];
   /**
    * A unit number: its text, the middle of it as [u, y], and its height;
    * white unless `color` says otherwise, and on both sides with `both`.
    */
-  number?: { text: string; at: readonly [number, number]; height: number; color?: string; both?: boolean; weight?: 'regular' | 'light' };
+  number?: { text: string; at: readonly [number, number]; height: number; color?: string; both?: boolean; weight?: 'regular' | 'light' | 'bold' };
   /**
    * The panel stands this proud of the body (metres), a moulding of its
    * own: the nose cone of a Hitachi, say.
@@ -186,6 +188,12 @@ export type Face = {
   lampBack?: string;
   /** With the glazed style: the tail lamp's LEDs behind a red lens of its own (unlit it reads red), rather than a pale LED board. */
   glazedTail?: 'red';
+  /** How much of the usual glow a lit head lamp has round it, where it's dimmer than most in photos (1 by default). */
+  lampGlow?: number;
+  /** The headlamps' light where it isn't white. */
+  lampColour?: string;
+  /** The windscreen's glass where it isn't the side windows'. */
+  screenColour?: string;
   /** The tail lamp unlit: a red lens (the default) or a clear diffuser over LEDs. */
   tailLens?: 'red' | 'clear';
   /**
@@ -263,7 +271,8 @@ export type Door = {
 export type Windows = readonly [from: number, to: number, count: number, heights?: readonly [number, number]];
 
 export type RoofItem =
-  | { kind: 'pantograph'; x: number }
+  /** `raised`: how far above the roof its head stands, at the wire; it's folded down unless that's said. */
+  | { kind: 'pantograph'; x: number; raised?: number }
   /** `x` is its front edge; `h` how far it stands above the roof's line (0.17 m unless measured). */
   | { kind: 'pod' | 'exhaust' | 'dome'; x: number; w: number; h?: number }
   /** A casing along the middle of the roof, `h` over its crown, with rows of slots low on its sides and grilles flush with its top, each [from, to] along the car. */
@@ -302,6 +311,8 @@ export type Part = { color: string; sides?: 'both' | 'near' | 'far' | 'across' }
   | { sheet: (readonly [number, number])[]; out: number; radius?: number }
   /** A round boss: its centre, radius and thickness, facing sideways or forwards. */
   | { disc: readonly [x: number, y: number, z: number]; r: number; depth: number; faces: 'side' | 'front' }
+  /** Lettering standing on a side where the body's own can't reach (a number on a fitting): where its middle is, `z` out from the centre line, and how high its capitals are. */
+  | { text: string; at: readonly [x: number, y: number, z: number]; height: number; sides?: 'both' | 'near' | 'far' }
 );
 
 /**
@@ -342,6 +353,8 @@ export type Hung = {
 
 export type Car = {
   length: number;
+  /** How wide this car is, where it's narrower than `Form.width`: it's built as wide as the rest, then drawn in across, its bogies aside. */
+  width?: number;
   /** How far behind the car ahead it is, where that isn't as far as the others are (`ClassArt.gap`). */
   gap?: number;
   /** A cab of its own, the leading car's again: at its front where it leads another tram coupled behind the first, or turned round at its rear. */
@@ -449,10 +462,11 @@ export type ClassArt = {
    * have), a moulding the car behind carries forward to within `gap` metres
    * of the car ahead, or bellows of another colour, `half` as wide as the
    * body, between the heights in `span`, that stop `clear` metres short of
-   * a locomotive ahead. `color` is a hex, a livery's part by name, or for a
+   * a locomotive ahead. Bellows have cables slung beside them unless `cables`
+   * is false. `color` is a hex, a livery's part by name, or for a
    * moulding 'paint': the car's own paint goes on across it.
    */
-  closure?: { kind: 'panel' | 'moulding' | 'bellows'; color: string; gap?: number; notice?: boolean; half?: number; span?: readonly [number, number]; clear?: number };
+  closure?: { kind: 'panel' | 'moulding' | 'bellows'; color: string; gap?: number; notice?: boolean; half?: number; span?: readonly [number, number]; clear?: number; cables?: boolean };
   /**
    * A facet on the car ends' sides that leans in towards the joint between
    * the cars: over how long, and how far it is in from the widest of the
@@ -585,7 +599,7 @@ export type Form = {
    * [y, metres], with walls `ease` metres wide. `cut`: the walls are too
    * steep for the shell's mesh to follow, so it's cut into the shell.
    */
-  hollow?: { depth: (readonly [number, number])[]; half: (readonly [number, number])[]; ease: number; cut?: boolean; /** Twice the rings across the front, so that the step keeps to an edge that curves. */ fine?: boolean };
+  hollow?: { depth: (readonly [number, number])[]; half: (readonly [number, number])[]; ease: number; cut?: boolean; /** Twice the rings across the front, so that the step keeps to an edge that curves. */ fine?: boolean; /** Its floor, however deep, takes the face's paint and shapes, not the side's. */ painted?: boolean };
   /**
    * How the glass is set: in rubber gaskets, recessed, as on older stock,
    * or bonded flush with a black border, as on most built since the 1990s.
@@ -623,6 +637,8 @@ export type Form = {
    * and a long nose's sweeps up to the first wheel.
    */
   chin?: { to: number; ramp: number };
+  /** The cab end is a rubber moulding this far back from the tip: satin, with no clear coat to mirror the studio. */
+  moulding?: number;
   /** An aerial on the nose's top, this far back from the tip. */
   antenna?: number;
 };
@@ -743,6 +759,10 @@ export type Livery = {
   /** Roof equipment (pods, domes), when it isn't the roof's colour. */
   roofKit?: string;
   glass?: string;
+  /** How bright the saloon's windows are, what shows through them and what they reflect: 1, or less for near-black glass. */
+  saloon?: number;
+  /** How strongly the saloon's windows mirror the sky and the ground, the upper deck's most: none unless it says, 1 as a bright day. */
+  mirror?: number;
   /**
    * Marks on the bodyside: a logo or wordmark as SVG content in its own
    * viewBox, fitted into a box in metres (x along the car, y up from the

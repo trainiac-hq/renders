@@ -1,0 +1,165 @@
+{
+ "photo": "n01",
+ "size": [
+  2560,
+  1920
+ ],
+ "fit": [
+  "door0-front-top",
+  "door0-front-bottom",
+  "door1-front-top",
+  "door1-rear-top",
+  "door1-rear-bottom",
+  "lamp1-head"
+ ],
+ "holdout": [
+  "door0-rear-top",
+  "door1-front-bottom",
+  "lamp0-head"
+ ],
+ "rmsFit": 7.45,
+ "outliers": [
+  "door0-front-bottom"
+ ],
+ "focalPx": 1849.0,
+ "principal": [
+  1280.0,
+  960.0
+ ],
+ "k1": 0.0,
+ "fitErrors": {
+  "door0-front-top": {
+   "px": 10.11,
+   "cm": 6.9,
+   "projected": [
+    1168.0,
+    958.7
+   ]
+  },
+  "door0-front-bottom": {
+   "px": 12.03,
+   "cm": 8.08,
+   "projected": [
+    1177.7,
+    1298.7
+   ]
+  },
+  "door1-front-top": {
+   "px": 3.84,
+   "cm": 3.46,
+   "projected": [
+    1508.4,
+    1000.7
+   ]
+  },
+  "door1-rear-top": {
+   "px": 2.81,
+   "cm": 2.75,
+   "projected": [
+    1595.3,
+    1007.3
+   ]
+  },
+  "door1-rear-bottom": {
+   "px": 3.54,
+   "cm": 3.43,
+   "projected": [
+    1603.3,
+    1247.3
+   ]
+  },
+  "lamp1-head": {
+   "px": 7.11,
+   "cm": 5.01,
+   "projected": [
+    782.0,
+    1200.1
+   ]
+  }
+ },
+ "heldOut": {
+  "door0-rear-top": {
+   "px": 7.81,
+   "cm": 5.58,
+   "projected": [
+    1230.3,
+    964.2
+   ]
+  },
+  "door1-front-bottom": {
+   "px": 2.6,
+   "cm": 2.31,
+   "projected": [
+    1516.2,
+    1262.3
+   ]
+  },
+  "lamp0-head": {
+   "px": 2.86,
+   "cm": 1.85,
+   "projected": [
+    969.8,
+    1215.9
+   ]
+  }
+ },
+ "conditioning": {
+  "flatness": 0.2321,
+  "offPlane": 4,
+  "faceSigmaCm": {
+   "lamp0-head": 3.5,
+   "lamp0-tail": 3.45,
+   "lamp1-head": 4.6,
+   "lamp1-tail": 4.37,
+   "screen0-top-near": 3.7,
+   "screen0-top-far": 4.79,
+   "screen0-bottom-near": 3.41,
+   "screen0-bottom-far": 4.54,
+   "nose-tip": 4.11
+  },
+  "faceScored": false
+ },
+ "notScored": [
+  "lamp0-head"
+ ],
+ "worstHeldOutCm": 5.58,
+ "ok": true,
+ "camera": {
+  "matrix": [
+   [
+    0.5694448332712532,
+    -0.05396588557665336,
+    -0.8202562191502129,
+    -8.669086264320738
+   ],
+   [
+    -0.8218701095304818,
+    -0.017724307763544035,
+    -0.5693991323971762,
+    -9.420696312546346
+   ],
+   [
+    0.016189654753212268,
+    0.9983854626887505,
+    -0.054445963769053245,
+    2.736198367888841
+   ],
+   [
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ]
+  ],
+  "lens": 26.001571698057614,
+  "shift": [
+   0.0,
+   0.0
+  ],
+  "size": [
+   1600,
+   1200
+  ],
+  "k1": 0.0
+ }
+}

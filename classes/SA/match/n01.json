@@ -1,0 +1,53 @@
+{
+ "ref": "n01",
+ "focalPx": "exif",
+ "side": "near",
+ "points": {
+  "door0-front-top": [
+   1164,
+   968
+  ],
+  "door0-front-bottom": [
+   1186,
+   1290
+  ],
+  "door0-rear-top": [
+   1230,
+   972
+  ],
+  "door1-front-top": [
+   1512,
+   1002
+  ],
+  "door1-front-bottom": [
+   1515,
+   1260
+  ],
+  "door1-rear-top": [
+   1598,
+   1008
+  ],
+  "door1-rear-bottom": [
+   1600,
+   1246
+  ],
+  "lamp0-head": [
+   970,
+   1213
+  ],
+  "lamp1-head": [
+   775,
+   1199
+  ]
+ },
+ "holdout": [
+  "door0-rear-top",
+  "door1-front-bottom",
+  "lamp0-head"
+ ],
+ "readings": {
+  "door0": "the rounded corners of the cab door's seam",
+  "door1": "the corners of the pale passenger door",
+  "lamp": "the centre of each lit headlamp"
+ }
+}

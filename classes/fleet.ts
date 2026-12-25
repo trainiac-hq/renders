@@ -1,6 +1,7 @@
 import * as america from './america';
 import * as bremu from './bremu';
 import * as civity from './civity';
+import * as danish from './danish';
 import * as desiro from './desiro';
 import * as diesel from './diesel';
 import * as electric from './electric';
@@ -165,6 +166,13 @@ export const fleet: Record<string, ClassArt> = {
   TYPE7: runs(america.classType7, ['MBTA']),
   TYPE8: runs(america.classType8, ['MBTA']),
   TYPE9: runs(america.classType9, ['MBTA']),
+  // Denmark's: DSB's S-tog.
+  EB: runs(danish.classEB, ['DSB']),
+  ER: runs(danish.classER, ['DSB']),
+  SA: runs(danish.classSA, ['DSB']),
+  MF: runs(danish.classMF, ['DSB']),
+  // And Skånetrafiken's trains over the Øresund bridge.
+  X31K: runs(danish.classX31K, ['SKANETRAFIKEN']),
   // London's own railways, by the names their stock goes by: the Underground's (LT).
   1972: runs(tube.class1972, ['LT']),
   1973: runs(tube.class1973, ['LT']),

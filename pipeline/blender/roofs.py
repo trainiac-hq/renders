@@ -74,6 +74,10 @@ def across(z0, z1, top, turn=1.6):
     return [*out, (fine[-1], up[-1])]
 
 
+# How far above the roof a folded pantograph's head is.
+FOLDED = 0.685
+
+
 def raised(line, by):
     """A line across the roof with every place on it moved out of the roof by so much."""
     out = []
@@ -293,34 +297,49 @@ class Roof:
         for x in (x0 + 0.06, x1 - 0.06):
             self.put(insulator(x, y, roof_height(z, top) - 0.02, top + up - 0.012, 0.045, p.insulator), abs(y) > 0.003)
 
-    def pantograph(self, x, top):
-        """A single-arm pantograph, lowered."""
+    def pantograph(self, x, top, head_height=None):
+        """A single-arm pantograph, lowered unless `head_height` says how far above the roof its head stands."""
         p = self.p
         for sx in (-0.75, 0.75):
             for y in (-0.36, 0.36):
                 self.put(insulator(x + sx, y, roof_height(y, top) - 0.03, top + 0.12, 0.055, p.insulator))
         self.put(box("pan base", x - 0.95, x + 0.95, -0.42, 0.42, top + 0.12, top + 0.18, p.metal, bevel=0.012))
-        low, elbow, head = (x - 0.6, top + 0.225), (x + 0.3, top + 0.48), (x - 0.31, top + 0.685)
+        up = FOLDED if head_height is None else head_height
+        low, head = (x - 0.6, top + 0.225), (x - 0.31, top + up)
+        if head_height is None:
+            elbow = (x + 0.3, top + 0.48)
+        else:
+            # Raised, its elbow goes further back as it opens, about half way up to the head.
+            elbow = (x + 0.7, top + 0.225 + 0.48 * (up - 0.225))
         parts = [pin("pantograph", (low[0], -0.36, low[1]), (low[0], 0.36, low[1]), 0.035, p.metal), pin("pantograph", (elbow[0], -0.16, elbow[1]), (elbow[0], 0.16, elbow[1]), 0.034, p.metal), pin("pantograph", (elbow[0], 0, elbow[1]), (head[0], 0, head[1]), 0.022, p.metal)]
         for s in (-1, 1):
             parts.append(box("pantograph", low[0] - 0.06, low[0] + 0.06, s * 0.27, s * 0.34, top + 0.18, low[1], p.metal, bevel=0.006))
             parts.append(pin("pantograph", (low[0], s * 0.3, low[1]), (elbow[0], s * 0.12, elbow[1]), 0.028, p.metal))
             # The two strips that run along the wire, and the horns at their ends.
-            parts.append(box("pantograph", head[0] - 0.05 * s - 0.025, head[0] - 0.05 * s + 0.025, -0.85, 0.85, top + 0.67, top + 0.71, p.black, bevel=0.008))
-            parts.append(box("pantograph", head[0] - 0.06, head[0] + 0.06, s * 0.38, s * 0.42, top + 0.675, top + 0.7, p.metal, bevel=0.004))
-            parts.append(box("pantograph", head[0] - 0.074, head[0] + 0.074, s * 0.82, s * 0.852, top + 0.672, top + 0.708, p.metal, bevel=0.004))
-            parts.append(pin("pantograph", (head[0], s * 0.84, top + 0.692), (head[0], s * 0.98, top + 0.62), 0.012, p.metal))
-        parts.append(box("pantograph", head[0] - 0.06, head[0] + 0.06, -0.03, 0.03, top + 0.665, top + 0.7, p.metal, bevel=0.004))
+            parts.append(box("pantograph", head[0] - 0.05 * s - 0.025, head[0] - 0.05 * s + 0.025, -0.85, 0.85, top + up - 0.015, top + up + 0.025, p.black, bevel=0.008))
+            parts.append(box("pantograph", head[0] - 0.06, head[0] + 0.06, s * 0.38, s * 0.42, top + up - 0.01, top + up + 0.015, p.metal, bevel=0.004))
+            parts.append(box("pantograph", head[0] - 0.074, head[0] + 0.074, s * 0.82, s * 0.852, top + up - 0.013, top + up + 0.023, p.metal, bevel=0.004))
+            parts.append(pin("pantograph", (head[0], s * 0.84, top + up + 0.007), (head[0], s * 0.98, top + up - 0.065), 0.012, p.metal))
+        parts.append(box("pantograph", head[0] - 0.06, head[0] + 0.06, -0.03, 0.03, top + up - 0.02, top + up + 0.015, p.metal, bevel=0.004))
         self.put(weld("pantograph", parts))
+
+
+def one_sided(item):
+    """Whether something on the roof is on one side of it only."""
+    if item["kind"] == "drum":
+        return bool(item.get("z"))
+    if not item.get("near"):
+        return False
+    # One placed at a height, or between two places across that are both off the middle.
+    return bool(item.get("y")) or isinstance(item.get("z"), list) and item["z"][0] > 0
 
 
 def build(p, built):
     r = Roof(p, built)
     # The highest first: what's lower is cut to it, and not it to that.
     # And what's on one side only last of all, or that side of the rest would be another shape.
-    single = lambda q: bool(q.get("near")) and isinstance(q.get("z"), list) and q["z"][0] > 0 or bool(q.get("near") and q.get("y")) or q["kind"] == "drum" and bool(q.get("z"))
     heights = []
-    for k, item in sorted(enumerate(SCENE["roof"]), key=lambda q: (single(q[1]), -q[1].get("top", H["roof"]) - q[1].get("h", 0.17))):
+    for k, item in sorted(enumerate(SCENE["roof"]), key=lambda q: (one_sided(q[1]), -q[1].get("top", H["roof"]) - q[1].get("h", 0.17))):
         # Each stands a hair higher than the last: two faces in the same place can't be cut from each other. But not than what's on it.
         if "h" in item:
             on = [h for a, b, at, was, h in heights if a < item["x"] + item.get("w", 0) and b > item["x"] and at == item.get("top") and was > item["h"]]
@@ -338,7 +357,7 @@ def build(p, built):
         elif item["kind"] == "wire":
             r.wire(x0, x1, item["z"], top, item["h"])
         elif item["kind"] == "pantograph":
-            r.pantograph(x0, top)
+            r.pantograph(x0, top, item.get("raised"))
         elif item["kind"] == "dome":
             r.put(sphere("dome", ((x0 + x1) / 2, 0, top - 0.05), 1, p.kit, scale=((x1 - x0) / 2, 0.6, 0.2)))
             for side in (-1, 1):
