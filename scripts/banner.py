@@ -58,7 +58,7 @@ SUN_AT = float(os.environ.get("BANNER_SUN_AT", "145"))
 SUN_UP = float(os.environ.get("BANNER_SUN_UP", "24"))
 SUN = float(os.environ.get("TRAIN_SUN", "4.4"))
 SUN_COLOUR = (1.0, 0.93, 0.82)
-SKY_BLUE = float(os.environ.get("BANNER_SKY", "0.3"))
+SKY_BLUE = float(os.environ.get("BANNER_SKY", "0.15"))
 # How much dust and haze is in the air, as the sky texture counts it: 1 is an ordinary day.
 HAZE = float(os.environ.get("BANNER_HAZE", "1.0"))
 # How many sprigs of leaves fill each cubic metre of a tree's crown.
@@ -194,7 +194,8 @@ def ballast_material():
     links.new(gap, bump.inputs["Height"])
     bsdf = nodes.new("ShaderNodeBsdfPrincipled")
     links.new(base, bsdf.inputs["Base Color"])
-    links.new(ramp(nodes, links, noise(nodes, links, 3.0, detail=3), 0.2, 0.8), bsdf.inputs["Roughness"])
+    # Broken stone is rough all over: it mirrors nothing, however the sky is.
+    bsdf.inputs["Roughness"].default_value = 0.95
     links.new(bump.outputs["Normal"], bsdf.inputs["Normal"])
     links.new(bsdf.outputs[0], nodes.new("ShaderNodeOutputMaterial").inputs["Surface"])
     return m
@@ -512,7 +513,7 @@ def render():
     scene.render.filter_size = 1.2
     scene.view_settings.view_transform = "Khronos PBR Neutral"
     scene.view_settings.look = "None"
-    scene.view_settings.exposure = float(os.environ.get("BANNER_EXPOSURE", "0"))
+    scene.view_settings.exposure = float(os.environ.get("BANNER_EXPOSURE", "0.15"))
     w, h = round(SIZE[0] * SCALE), round(SIZE[1] * SCALE)
     scene.render.resolution_x, scene.render.resolution_y = w * SUPERSAMPLE, h * SUPERSAMPLE
     scene.render.resolution_percentage = 100
