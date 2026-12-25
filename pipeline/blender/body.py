@@ -530,12 +530,12 @@ def halved(verts, quads):
 
 
 def antenna(a, p):
-    """A small aerial dome on the nose's top, `at` back from the tip and `r` across; with `lamp`, a marker lamp's pale lens in a black rim."""
+    """A small aerial dome on the nose's top, `at` back from the tip and `r` across; with `lamp`, a marker lamp's grey lens in a black rim."""
     x, r = a["at"], a["r"]
     top = caster(lambda o: first_x(o) < x)
     place = lambda q, t: top(Vector((*q, H["roof"] + 1)), Vector((0, 0, -1)))[0] - Vector((0, 0, t))
     # Its middle, out to 0.72 of its width, is the lens where it's a lamp.
-    dome("antenna", (x, 0.0), (r, r), place, 0.025 * r / 0.09, 0.01 * r / 0.09, p.black, lens=(0.72, p.led) if a["lamp"] else None)
+    dome("antenna", (x, 0.0), (r, r), place, 0.025 * r / 0.09, 0.01 * r / 0.09, p.black, lens=(0.72, p.named("paint:#4B4F57")) if a["lamp"] else None)
 
 
 def dome(name, c, half, place, out, sunk, material, around=48, rings=12, lens=None):
@@ -1590,7 +1590,7 @@ def cab_hollow(face, p, collection):
     verts = [v for ring in rings for v in ring]
     faces = [tuple(range(n))[::-1], tuple(range((len(rings) - 1) * n, len(rings) * n))]
     faces += [(k * n + i, k * n + (i + 1) % n, (k + 1) * n + (i + 1) % n, (k + 1) * n + i) for k in range(len(rings) - 1) for i in range(n)]
-    lining = materials.cab_material("cab lining", SCENE["features"]["face"].get("cabLining") or "#B4B4B0", 0.7)
+    lining = materials.cab_material(f"cab lining {face['cabLining']}", face["cabLining"], 0.7)
     kinds = [materials.cab_material("cab desk", "#2C3133", 0.6), materials.cab_material("cab floor", "#4A4C4E", 0.8), lining, materials.glass_back()]
     clear_panes = [pane for pane in FEATURES["panes"] if max(q[0] for q in pane) < cab_door_front()]
     obj = mesh_from("cab hollow", verts, faces, kinds, [2] * len(faces), smooth=False)
@@ -1673,7 +1673,7 @@ def front_fittings(face, p):
     if face["wipers"]:
         met = caster(lambda o: abs(first_x(o) - NOSE_AT[0]) < 3)
         for k, w in enumerate(face["wipers"]):
-            parts = wiper(k, w["pivot"], w["tip"], w.get("blade"), face["screens"], met, p, elbow=w.get("elbow"), pantograph=w.get("pantograph", False), heavy=w.get("heavy", 1.0), washer=w.get("washer"))
+            parts = wiper(k, w["pivot"], w["tip"], w.get("blade"), face["screens"], met, p, elbow=w.get("elbow"), pantograph=w.get("pantograph", False), heavy=w.get("heavy", 1.0), washer=w.get("washer"), hose=w.get("hose"))
             mirrored = lambda v: all(abs(a[0] + b[0]) < 0.003 and abs(a[1] - b[1]) < 0.003 for a, b in ((v["pivot"], w["pivot"]), (v["tip"], w["tip"])))
             if not any(mirrored(v) for v in face["wipers"]):
                 for obj in parts:
@@ -1907,7 +1907,7 @@ def lamp(face, k, p):
             disc(f"lamp lens{n}", c, r * LENS_OF_BOWL, x, x + LENS, p.lens_off)
             body, material, x = "lamp body", p.black, x + LENS
         elif kind == "head":
-            head_lamp(n, c, r * 0.86 if style == "glazed" else r, x, p, frosted=face.get("headLens") == "frosted")
+            head_lamp(n, c, r * 0.86 if style == "glazed" else r, x, p, lens=face.get("headLens"))
             body, material, x = "lamp body", p.black if style == "glazed" else lamp_materials(face, p)[0], x + r * DISH_DEPTH + DISH_THICK
         elif style == "glazed":
             # A round board of LEDs in a bright ring, behind a red lens of its own where it has one.
@@ -1940,13 +1940,17 @@ def lamp(face, k, p):
         ring(f"lamp surround{k}", [[square_to_face(q, t) for q in spread(line, d)] for d, t in profile], p.black if face.get("lampRim") == "black" else p.body)
 
 
-def head_lamp(n, c, r, rim, p, frosted=False):
+def head_lamp(n, c, r, rim, p, lens=None):
     """A head lamp: a shallow chrome bowl with the bulb at its middle, lit if HEADLAMPS_ON, and then only the leading cab's.
-    `frosted`: behind a lens of its own across its rim that reads pale and even when off, as the 345's frosted lenses do."""
+    `lens` "frosted": behind a lens of its own across its rim that reads pale and even when off, as the 345's frosted
+    lenses do; "clear": behind clear glass, its bowl faceted so it catches the light from all round (materials.faceted)."""
     deep = r * DISH_DEPTH
     bowl = [(r * t, rim + deep * (1 - t * t)) for t in (j / 8 for j in range(9))]
-    lathe(f"reflector{n}", c, [*bowl, (r, rim + deep + DISH_THICK), (0.0, rim + deep + DISH_THICK)], [p.chrome])
-    if frosted and (NOSE_AT[0] or not HEADLAMPS_ON):
+    lathe(f"reflector{n}", c, [*bowl, (r, rim + deep + DISH_THICK), (0.0, rim + deep + DISH_THICK)], [p.faceted if lens == "clear" else p.chrome])
+    if lens == "clear":
+        # The glass sits just ahead of the bowl's rim.
+        disc(f"head lens{n}", c, r, rim - LENS - CLEAR, rim - CLEAR, p.lamp_glass)
+    if lens == "frosted" and (NOSE_AT[0] or not HEADLAMPS_ON):
         # Off, nothing inside shows through it: the lens sits just ahead of the bowl's rim.
         disc(f"head lens{n}", c, r * LENS_OF_BOWL, rim - LENS - CLEAR, rim - CLEAR, p.lens_off)
         return
@@ -2295,10 +2299,12 @@ BLADE = ((-0.001, 0.0), (0.001, 0.0), (0.0015, 0.005), (0.005, 0.007), (0.005, 0
 
 # A washer box on a blade: how long, wide and high (m): 390141 close up.
 WASHER = (0.17, 0.03, 0.022)
+# How thick a wiper's washer hose is (radius, m), and how much it rounds its bends.
+HOSE, HOSE_BEND = 0.0045, 0.05
 PANTOGRAPH = 0.035  # How far apart a pantograph wiper's two rods are (m): 345042 close up.
 
 
-def wiper(k, pivot, tip, blade, screens, met, p, steps=24, elbow=None, pantograph=False, heavy=1.0, washer=None):
+def wiper(k, pivot, tip, blade, screens, met, p, steps=24, elbow=None, pantograph=False, heavy=1.0, washer=None, hose=None):
     """A parked wiper: the boss that it turns on, an arm from that over whatever's
     in the way, bent at its `elbow` where it has one, and a blade on the glass,
     along the arm unless it's given. `met` says what's first met on the way to the front."""
@@ -2383,6 +2389,16 @@ def wiper(k, pivot, tip, blade, screens, met, p, steps=24, elbow=None, pantograp
         top = max(glass[j] for j in span) + section[4][1]
         box = ((-WASHER[1] / 2, 0.0), (WASHER[1] / 2, 0.0), (WASHER[1] / 2, WASHER[2]), (-WASHER[1] / 2, WASHER[2]))
         parts.append(swept("washer", [on_front_normal(line[j], -top) for j in span], [on_front_normal(line[j], -1) - on_front_normal(line[j], 0) for j in span], box, p.black))
+    if hose:
+        # The washer's hose: out of the boss's top, then lying loose over the face through the places given, to where it goes in.
+        way = [pivot, *(Vector(q) for q in hose)]
+        dense = [a.lerp(b, i / max(1, round((b - a).length / 0.01))) for a, b in zip(way, way[1:]) for i in range(max(1, round((b - a).length / 0.01)))] + [way[-1]]
+        lift = [over(q, HOSE) + HOSE + CLEAR for q in dense]
+        lift[0] = float(out[0]) + arm_r
+        # It sags from the boss to the face over its first few centimetres, not straight down.
+        for i in range(1, min(6, len(lift))):
+            lift[i] = max(lift[i], lift[0] + (lift[min(6, len(lift) - 1)] - lift[0]) * i / 6)
+        parts.append(bar("hose", bent([on_front_normal(q, -h) for q, h in zip(dense, lift)], HOSE_BEND), HOSE, p.rubber, sides=12))
     return [fitted.tidied(rubber), fitted.tidied(weld(f"wiper arm{k}", parts))]
 
 
