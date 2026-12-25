@@ -125,18 +125,25 @@ which sits on the curve by design, is marked `glazingOnNose`.
 
 ## Scoring against photographs
 
-`python scripts/score.py <train>` renders a class in two photographs' own
-cameras, light and ground, and scores each: how the train looks, part by part,
-plus how far its outline is out. Lower is better, and the worse of the two
-scenes is the train's. It writes heatmaps and side-by-sides to
-`out/score/<train>/` and needs NumPy, Pillow and opencv-python-headless, and
+`python scripts/score.py <train>` renders a class in the cameras, light and
+ground of a set of its photographs: two whole-train ones and close-ups cut from
+them or from others. Each image is scored alone, for how the train looks part by
+part plus how far its outline is out; the train's score is their average, lower
+is better, and the worst image is named. A gain counts only if the average
+improves and no image gets clearly worse. Heatmaps and side-by-sides go to
+`out/score/<train>/`. It needs NumPy, Pillow and opencv-python-headless, and
 `BLENDER`. `--baseline` scores the model as last merged from origin/main, in
-today's scenes; after that each run also writes a comparison picture per scene.
+today's scenes; after that each run also writes a comparison picture per image.
 `--quick` renders grainy and faster, and its scores only compare with each
-other. A scene is a camera solved by `match.py` (above), the view's `light` and
+other. `--held` adds the images kept out of the set.
+
+A scene is a camera solved by `match.py` (above), the view's `light` and
 `ground` in `spec.json` `views`, and `classes/<code>/score/<name>.json`
-(scripts/score.py says each field). Trace the train's outline closely: the
-outline score counts anything 5 px out.
+(scripts/score.py says each field). A close-up is just
+`{"of": "<scene>", "crop": [x0, y0, x1, y1]}`, and the script writes its view
+into `spec.json`. Trace the train's outline closely: the outline score counts
+anything 5 px out. `classes/<code>/score/parts.md` judges by eye what no image
+shows well.
 
 ## Adding a livery
 

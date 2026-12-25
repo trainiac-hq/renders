@@ -29,11 +29,15 @@ Each scene is classes/<code>/score/<name>.json, frozen once it has a baseline:
      "train": [[[x, y], ...]],          # polygons round the train, in the photo's own pixels
      "hidden": [[[x, y], ...]],         # what stands in front of it, or isn't to be scored
      "tolerant": [[[x, y], ...]],       # where the outline may differ by more (the pantograph)
-     "closeups": {"<name>": [x0, y0, x1, y1]},  # saved large, photo beside render, to judge shapes by
+     "crop": [x0, y0, x1, y1],          # a close-up: only this part of the photo, at the photo's own resolution
+     "of": "<name>",                    # and the scene whose ref, view, polygons and backdrop it takes
+     "held": true,                      # kept out of the set, scored with --held to see the set isn't overfitted
      "regions": {"<name>": [polygons]}, # where each pixel's difference is counted too: the first that holds it
      "backdrop": {"sky": "#hex", "ground": "#hex", "horizon": y}}
 
-A scene's difference is its appearance plus its outline; lower is better, and a train's is the worse of its scenes'.
+Each class has a set of images: two whole-train photographs and close-ups of its intricate parts. Each is scored
+alone; the train's score is their plain average, and the worst is named. A gain counts only if the average improves
+and no image gets clearly worse. An image's difference is its appearance plus its outline; lower is better.
 Appearance: each pixel's edges (strength and direction, counted most), hue and (counted less) brightness, against
 the closest pixel within SHIFT, averaged in each region and then the regions equally, so a lamp counts as much as
 a whole side. Before that the render's train (never the backdrop) takes the photo's exposure and, within CAST, its
@@ -79,6 +83,8 @@ LEVEL = (0.5, 2.0)
 CAST = 1.1
 # Outline pixels let by, and more about the pantograph.
 SLACK = 5
+# An image this much worse than the baseline's undoes a gain in the average.
+CLEARLY = 0.5
 WIRE_SLACK = 30
 
 
@@ -90,15 +96,57 @@ def scenes(code):
     paths = sorted(glob.glob(os.path.join(ROOT, "classes", code, "score", "*.json")))
     if not paths:
         raise SystemExit(f"no scenes in classes/{code}/score")
-    return [(os.path.splitext(os.path.basename(p))[0], json.load(open(p))) for p in paths]
+    found = {os.path.splitext(os.path.basename(p))[0]: json.load(open(p)) for p in paths}
+    for name, scene in found.items():
+        if "of" in scene:
+            whole = found[scene["of"]]
+            found[name] = {**{k: v for k, v in whole.items() if k not in ("regions", "crop", "held")}, **scene, "view": f"match-{name}"}
+    return list(found.items())
+
+
+def solved(code, scene):
+    """match.py's solve of the scene's photograph."""
+    of = scene.get("of")
+    view = json.load(open(os.path.join(ROOT, "classes", code, "score", f"{of}.json")))["view"] if of else scene["view"]
+    return json.load(open(os.path.join(ROOT, "classes", code, "match", view.removeprefix("match-") + ".solved.json")))
+
+
+def lens_bend(code, scene):
+    """(k1, camera matrix in the photo's pixels): renders have straight lines, so the photo is straightened."""
+    s = solved(code, scene)
+    f, (cx, cy) = s["focalPx"], s["principal"]
+    return s.get("k1", 0.0), np.array([[f, 0, cx], [0, f, cy], [0, 0, 1]], np.float64)
+
+
+def crop_cameras(code, found):
+    """Writes each close-up's view into spec.json: the whole photo's camera, framed on the crop."""
+    path = os.path.join(ROOT, "classes", code, "spec.json")
+    text = open(path).read()
+    spec = json.loads(text)
+    changed = False
+    for name, scene in found:
+        if "crop" not in scene:
+            continue
+        x0, y0, x1, y1 = scene["crop"]
+        _, k = lens_bend(code, scene)
+        whole = spec["views"][json.load(open(os.path.join(ROOT, "classes", code, "score", f"{scene['of']}.json")))["view"]]
+        w, h = x1 - x0, y1 - y0
+        view = {**whole, "lens": k[0, 0] / w * 36.0, "shift": [(w / 2 - (k[0, 2] - x0)) / w, ((k[1, 2] - y0) - h / 2) / w], "size": [w, h]}
+        if spec["views"].get(scene["view"]) != view:
+            spec["views"][scene["view"]] = view
+            changed = True
+            print(f"wrote {scene['view']} into {path}: commit it")
+    if changed:
+        open(path, "w").write(json.dumps(spec, indent=1, ensure_ascii=False) + ("\n" if text.endswith("\n") else ""))
 
 
 def version(code, scene):
     """Which scene a score is from."""
     spec = json.load(open(os.path.join(ROOT, "classes", code, "spec.json")))
     view = spec.get("views", {}).get(scene["view"])
-    scored = {k: v for k, v in scene.items() if k != "closeups"}
-    what = json.dumps([METRIC, scored, view, RENDER, BLUR, SHIFT, CAP, EDGE_WEIGHT, LIGHTNESS_WEIGHT, LEVEL, CAST, SLACK, WIRE_SLACK], sort_keys=True)
+    # The scene's code too: a stored baseline lit by older code isn't compared with.
+    drawn = [open(os.path.join(ROOT, "pipeline", f)).read() for f in ("train.py", os.path.join("blender", "studio.py"))]
+    what = json.dumps([drawn, METRIC, scene, lens_bend(code, scene)[0], view, RENDER, BLUR, SHIFT, CAP, EDGE_WEIGHT, LIGHTNESS_WEIGHT, LEVEL, CAST, SLACK, WIRE_SLACK], sort_keys=True)
     return hashlib.sha256(what.encode()).hexdigest()[:8]
 
 
@@ -141,25 +189,38 @@ def filled(polygons, size, scale):
 def load(code, scene, render_path):
     base = os.path.join(ROOT, "classes", code)
     evidence = json.load(open(os.path.join(base, "evidence.json")))
-    photo = Image.open(os.path.join(base, evidence["refs"][scene["ref"]]["file"])).convert("RGB")
+    photo = np.asarray(Image.open(os.path.join(base, evidence["refs"][scene["ref"]]["file"])).convert("RGB"))
+    k1, k = lens_bend(code, scene)
+    bend = np.array([k1, 0, 0, 0, 0])
+    if k1:
+        photo = cv2.undistort(photo, k, bend)
+    height, width = photo.shape[:2]
+    x0, y0, x1, y1 = scene.get("crop", [0, 0, width, height])
+    photo = Image.fromarray(photo[y0:y1, x0:x1])
     render = Image.open(render_path).convert("RGBA")
     size, scale = render.size, render.size[0] / photo.width
     photo = np.asarray(photo.resize(size, Image.LANCZOS), np.float32) / 255
     r = np.asarray(render, np.float32) / 255
     b = scene["backdrop"]
     back = np.empty_like(photo)
-    horizon = int(b["horizon"] * scale)
+    horizon = int(np.clip((b["horizon"] - y0) * scale, 0, size[1]))
     back[:horizon], back[horizon:] = rgb(b["sky"]), rgb(b["ground"])
-    hidden = filled(scene.get("hidden", []), size, scale)
-    mask = filled(scene["train"], size, scale) & ~hidden
-    regions = {n: filled(p, size, scale) for n, p in scene.get("regions", {}).items()}
+
+    def area(polygons):
+        if k1 and polygons:
+            polygons = [cv2.undistortPoints(np.float64(p).reshape(-1, 1, 2), k, bend, P=k).reshape(-1, 2) for p in polygons]
+        return filled([[(x - x0, y - y0) for x, y in p] for p in polygons], size, scale)
+
+    hidden = area(scene.get("hidden", []))
+    mask = area(scene["train"]) & ~hidden
+    regions = {n: area(p) for n, p in scene.get("regions", {}).items()}
     # Where the train itself is in the render, without its shadow.
     train = np.asarray(Image.open(render_path.removesuffix(".png") + "-train.png").convert("RGBA"))[..., 3] > 127
     render, gain = evened(photo, r[..., :3], mask, train)
     # The scene's blocks stay as rendered.
     render = np.where(train[..., None], render, r[..., :3]).astype(np.float32)
     alpha = r[..., 3:]
-    missing, extra = outline(train, mask, hidden, filled(scene.get("tolerant", []), size, scale))
+    missing, extra = outline(train, mask, hidden, area(scene.get("tolerant", [])))
     return photo, render * alpha + back * (1 - alpha), mask, regions, missing, extra, gain
 
 
@@ -228,23 +289,6 @@ def pictures(out, name, photo, render, diff, mask, missing, extra):
     save(np.concatenate([photo, render], axis=1), f"{name}-compare.png")
 
 
-def closeups(out, name, scene):
-    """<scene>-close-<area>.png for each named area: the photo and the render at the same place, enlarged."""
-    pair = Image.open(os.path.join(out, f"{name}-compare.png"))
-    wide = pair.width // 2
-    evidence = json.load(open(os.path.join(ROOT, "classes", scene["code"], "evidence.json")))["refs"][scene["ref"]]
-    photo = Image.open(os.path.join(ROOT, "classes", scene["code"], evidence["file"])).convert("RGB")
-    k = wide / photo.width
-    for area, box in scene.get("closeups", {}).items():
-        x0, y0, x1, y1 = box
-        size = (800, round(800 * (y1 - y0) / (x1 - x0)))
-        sheet = Image.new("RGB", (2 * size[0] + 10, size[1]), (20, 20, 22))
-        sheet.paste(photo.crop(box).resize(size, Image.LANCZOS), (0, 0))
-        drawn = (wide + round(x0 * k), round(y0 * k), wide + round(x1 * k), round(y1 * k))
-        sheet.paste(pair.crop(drawn).resize(size, Image.LANCZOS), (size[0] + 10, 0))
-        sheet.save(os.path.join(out, f"{name}-close-{area}.png"))
-
-
 def checklist(code):
     """(parts right, parts listed) from the class's parts.md, or None."""
     path = os.path.join(ROOT, "classes", code, "score", "parts.md")
@@ -301,6 +345,7 @@ def main():
     ap.add_argument("--threads")
     ap.add_argument("--baseline", nargs="?", const="", metavar="ref")
     ap.add_argument("--quick", action="store_true")
+    ap.add_argument("--held", action="store_true", help="also the images kept out of the set")
     args = ap.parse_args()
     code = args.train.rsplit("-", 1)[0]
     default = os.path.join(ROOT, "out", "score", args.train)
@@ -309,7 +354,8 @@ def main():
         default = os.path.join(default, "quick")
     out = os.path.abspath(args.out or (os.path.join(default, "baseline") if args.baseline is not None else default))
     os.makedirs(out, exist_ok=True)
-    all_scenes = scenes(code)
+    all_scenes = [(n, s) for n, s in scenes(code) if args.held or not s.get("held")]
+    crop_cameras(code, all_scenes)
     renders = args.renders or os.path.join(out, "renders")
     model = git("describe", "--always", "--dirty")
     if args.baseline is not None:
@@ -341,8 +387,9 @@ def main():
                                   "outline": {"missing": off[0], "extra": off[1]}, "regions": parts, "gain": [round(float(g), 3) for g in gain]}
         pictures(out, name, photo, render, diff, mask, missing, extra)
         masks[name] = mask
-        closeups(out, name, {**scene, "code": code})
-    result["overall"] = max(s["difference"] for s in result["scenes"].values())
+    in_set = {n: s["difference"] for n, s in result["scenes"].items() if not dict(all_scenes)[n].get("held")}
+    result["average"] = round(float(np.mean(list(in_set.values()))), 3)
+    result["worst"] = max(in_set, key=in_set.get)
     json.dump(result, open(os.path.join(out, "score.json"), "w"), indent=1)
     base_path = os.path.join(default, "baseline", "score.json")
     base = json.load(open(base_path)) if args.baseline is None and os.path.exists(base_path) else None
@@ -356,7 +403,14 @@ def main():
             scene = dict(all_scenes)[name]
             comparison(os.path.join(out, f"{name}-comparison.png"), code, args.train, name, scene, masks[name], s["difference"], was["difference"], out, os.path.dirname(base_path))
         print(f"{name} [scene {s['scene']}]: {s['difference']:.3f}{note} = appearance {s['appearance']:.3f} + outline {s['outline']['missing']:.2f} missing + {s['outline']['extra']:.2f} extra\n    " + "  ".join(f"{r} {v['difference']:.1f}" for r, v in s["regions"].items()))
-    print(f"overall (the worse): {result['overall']:.3f}, model {model}")
+    held = [n for n, s in result["scenes"].items() if n not in in_set]
+    print(f"average of {len(in_set)} images: {result['average']:.3f}, worst {result['worst']} ({in_set[result['worst']]:.3f}), model {model}"
+          + (f"; held out: {', '.join(held)}" if held else ""))
+    if base and all(base["scenes"].get(n, {}).get("scene") == result["scenes"][n]["scene"] for n in in_set):
+        was = float(np.mean([base["scenes"][n]["difference"] for n in in_set]))
+        worse = [f"{n} +{in_set[n] - base['scenes'][n]['difference']:.2f}" for n in in_set if in_set[n] - base["scenes"][n]["difference"] > CLEARLY]
+        verdict = "a gain" if result["average"] < was and not worse else "not a gain"
+        print(f"baseline average {was:.3f}: {verdict}" + (f", clearly worse: {', '.join(worse)}" if worse else ""))
 
 
 if __name__ == "__main__":
