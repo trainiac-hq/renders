@@ -207,6 +207,8 @@ export type Face = {
   glazedTail?: 'red';
   /** How dirty a clear windscreen is, 1 as most are and 0 wiped clean. */
   glassDirt?: number;
+  /** What a clear windscreen shows beyond the cab's desk and seat: boxes [x0, x1, y0, y1, z0, z1] placed as a fitting's, z across from one side to the other. */
+  cabin?: readonly { box: readonly [number, number, number, number, number, number]; color: string; bevel?: number }[];
   /** Each glazed lamp behind a frosted lens of its own, all alike when off. */
   glazedLens?: 'frosted';
   /** The tail lamp unlit: a red lens (the default) or a clear diffuser over LEDs. */
