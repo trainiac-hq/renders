@@ -305,7 +305,11 @@ def pocket_gear(p, x, y):
     half = max(abs(q[0]) for q in hole)
     front = x - 0.385
     into = wall + 0.04
-    put = train().put
+    def put(obj, **k):
+        # Pipes and cables go along one side; none of it has a twin.
+        obj["one side"] = True
+        train().put(obj, **k)
+
     # The draw gear: a cast block on the back wall, the bar going into it.
     put(box("draw gear", wall - 0.13, into, -0.17, 0.17, y - 0.13, y + 0.11, p.under, bevel=0.02))
     # The arm under the bar, from the floor of the recess up to it.
@@ -343,8 +347,8 @@ def typed(p, kind, x, y, back):
         # A dark cast head behind a bare metal face that's wider than it's tall, its corners well rounded, with
         # two round openings side by side: in one a cone stands, the other's the funnel that another's cone goes
         # into, and an air port under them (345049 and 345042 close up).
-        front, wide, high, hole = x - 0.385, 0.18, 0.13, 0.068
-        holes = [(0.088, y + 0.01), (-0.088, y + 0.01)]
+        front, wide, high, hole = x - 0.385, 0.205, 0.155, 0.082
+        holes = [(0.098, y + 0.01), (-0.098, y + 0.01)]
         head = box("coupler", x - 0.345, x - 0.12, -wide + 0.03, wide - 0.03, y - high + 0.025, y + high - 0.025, p.under, bevel=0)
         plate_ = plate("coupler", [(-wide, y - high), (wide, y - high), (wide, y + high), (-wide, y + high)], front, x - 0.335, p.coupler, radius=0.085, bevel=0.008, axis="x")
         cutters = [pin("hole", (front - 0.01, z, c), (front + (0.12 if z < 0 else 0.03), z, c), hole, p.coupler) for z, c in holes]
@@ -353,7 +357,8 @@ def typed(p, kind, x, y, back):
             bpy.data.objects.remove(obj, do_unlink=True)
         # The cone stands out of the shallow opening; the funnel's is deep, into the head behind.
         z, c = holes[0]
-        line = softened([(0, hole - 0.004), (0.03, hole - 0.004), (0.1, 0.034), (0.125, 0.014), (0.13, 0.0)], 0.01)
+        # A big round-nosed cone, nearly as wide as its opening (345042).
+        line = softened([(0, hole - 0.006), (0.04, hole - 0.006), (0.09, 0.06), (0.12, 0.035), (0.135, 0.0)], 0.012)
         parts.append(turned("coupler", (front + 0.02, z, c), (front - 0.11, z, c), line, p.under))
         parts.append(pin("coupler", (front - 0.004, 0.0, y - high + 0.035), (front + 0.003, 0.0, y - high + 0.035), 0.016, p.rubber))
         # The hook's bar across each opening, a little in from the face, and its lever out at the side.
