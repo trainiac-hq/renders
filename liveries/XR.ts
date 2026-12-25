@@ -44,8 +44,8 @@ function elizabeth345(): Livery {
     // The roundel on the grille, measured: the spec's model.livery.branding.
     branding: l.branding as unknown as Livery['branding'],
     doors: l.white,
-    // The hazard zigzag on the leaves' meeting edges: black blobs on yellow.
-    doorStripes: [{ from: 0, to: l.hazardHalf / 2, lo: l.hazardY[0], hi: l.hazardY[1], color: '#1A1A1A' }, { from: l.hazardHalf / 2, to: l.hazardHalf + 0.025, lo: l.hazardY[0], hi: l.hazardY[1], color: l.hazard }],
+    // The hazard sawtooth on the leaves' meeting edges (345042): black teeth from the seam into yellow, the two leaves half a tooth apart.
+    doorStripes: [{ from: 0, to: l.hazardHalf + 0.005, lo: l.hazardY[0], hi: l.hazardY[1], color: l.hazard, teeth: { pitch: l.hazardPitch, color: '#1A1A1A' } }],
     swooshes: [
       // The cab end's purple: a concave front edge sweeping down and forward, back to the cab door's rear edge.
       { points: [[pf[0][0], below, 1], ...at(pf.slice(1, -1)), [pf[pf.length - 1][0], f(l.purpleTop), 1], [l.cabPurpleBlue, f(l.purpleTop), 1], [l.cabPurpleFoot, below, 1]], color: l.purple },
