@@ -215,7 +215,7 @@ export type Face = {
    * a honeycomb LED cluster with its emitters, a chrome headlamp reflector.
    */
   lampStyle?: 'recessed' | 'flush' | 'glazed';
-  /** A recessed housing's back painted this colour (the panel's yellow behind a clear cover); by default bare metal. */
+  /** A recessed or glazed housing's back painted this colour (the panel's yellow behind a clear cover, a pale grey behind a glazed one); by default bare metal, or dark when glazed. */
   lampBack?: string;
   /** With the glazed style: the tail lamp's LEDs behind a red lens of its own (unlit it reads red), rather than a pale LED board. */
   glazedTail?: 'red';
@@ -231,6 +231,8 @@ export type Face = {
   tailLens?: 'red' | 'clear' | 'led';
   /** Head lamps lit low, with no glow round them, where photos show them dim. */
   lampDim?: boolean;
+  /** The tail lamps lit red on the leading cab too, as BART's are in every photo of one coming in. */
+  tailLit?: boolean;
   /** How rough the windscreen is, so what it reflects is spread soft; left out, a mirror. */
   screenRoughness?: number;
   /**
