@@ -1709,6 +1709,281 @@
        ]
       ],
       "color": "#C9A400"
+     },
+     {
+      "pts": [
+       [
+        0.438,
+        1.62,
+        1
+       ],
+       [
+        0.648,
+        1.62,
+        1
+       ],
+       [
+        0.648,
+        1.815,
+        1
+       ],
+       [
+        0.438,
+        1.815,
+        1
+       ]
+      ],
+      "color": "#3C3F47"
+     },
+     {
+      "pts": [
+       [
+        0.5575000000000001,
+        1.538,
+        1
+       ],
+       [
+        0.5625,
+        1.538,
+        1
+       ],
+       [
+        0.5625,
+        1.5519999999999998,
+        1
+       ],
+       [
+        0.5575000000000001,
+        1.5519999999999998,
+        1
+       ]
+      ],
+      "color": "#8A8D93"
+     },
+     {
+      "pts": [
+       [
+        0.43749999999999994,
+        1.538,
+        1
+       ],
+       [
+        0.44249999999999995,
+        1.538,
+        1
+       ],
+       [
+        0.44249999999999995,
+        1.5519999999999998,
+        1
+       ],
+       [
+        0.43749999999999994,
+        1.5519999999999998,
+        1
+       ]
+      ],
+      "color": "#8A8D93"
+     },
+     {
+      "pts": [
+       [
+        0.6275000000000001,
+        1.598,
+        1
+       ],
+       [
+        0.6325,
+        1.598,
+        1
+       ],
+       [
+        0.6325,
+        1.6119999999999999,
+        1
+       ],
+       [
+        0.6275000000000001,
+        1.6119999999999999,
+        1
+       ]
+      ],
+      "color": "#8A8D93"
+     },
+     {
+      "pts": [
+       [
+        0.3675,
+        1.598,
+        1
+       ],
+       [
+        0.3725,
+        1.598,
+        1
+       ],
+       [
+        0.3725,
+        1.6119999999999999,
+        1
+       ],
+       [
+        0.3675,
+        1.6119999999999999,
+        1
+       ]
+      ],
+      "color": "#8A8D93"
+     },
+     {
+      "pts": [
+       [
+        0.6925,
+        1.6980000000000002,
+        1
+       ],
+       [
+        0.6974999999999999,
+        1.6980000000000002,
+        1
+       ],
+       [
+        0.6974999999999999,
+        1.712,
+        1
+       ],
+       [
+        0.6925,
+        1.712,
+        1
+       ]
+      ],
+      "color": "#8A8D93"
+     },
+     {
+      "pts": [
+       [
+        0.30250000000000005,
+        1.6980000000000002,
+        1
+       ],
+       [
+        0.30750000000000005,
+        1.6980000000000002,
+        1
+       ],
+       [
+        0.30750000000000005,
+        1.712,
+        1
+       ],
+       [
+        0.30250000000000005,
+        1.712,
+        1
+       ]
+      ],
+      "color": "#8A8D93"
+     },
+     {
+      "pts": [
+       [
+        0.7425,
+        1.8330000000000002,
+        1
+       ],
+       [
+        0.7474999999999999,
+        1.8330000000000002,
+        1
+       ],
+       [
+        0.7474999999999999,
+        1.847,
+        1
+       ],
+       [
+        0.7425,
+        1.847,
+        1
+       ]
+      ],
+      "color": "#8A8D93"
+     },
+     {
+      "pts": [
+       [
+        0.2525,
+        1.8330000000000002,
+        1
+       ],
+       [
+        0.2575,
+        1.8330000000000002,
+        1
+       ],
+       [
+        0.2575,
+        1.847,
+        1
+       ],
+       [
+        0.2525,
+        1.847,
+        1
+       ]
+      ],
+      "color": "#8A8D93"
+     },
+     {
+      "pts": [
+       [
+        0.7825000000000001,
+        2.0429999999999997,
+        1
+       ],
+       [
+        0.7875,
+        2.0429999999999997,
+        1
+       ],
+       [
+        0.7875,
+        2.057,
+        1
+       ],
+       [
+        0.7825000000000001,
+        2.057,
+        1
+       ]
+      ],
+      "color": "#8A8D93"
+     },
+     {
+      "pts": [
+       [
+        0.21249999999999997,
+        2.0429999999999997,
+        1
+       ],
+       [
+        0.21749999999999997,
+        2.0429999999999997,
+        1
+       ],
+       [
+        0.21749999999999997,
+        2.057,
+        1
+       ],
+       [
+        0.21249999999999997,
+        2.057,
+        1
+       ]
+      ],
+      "color": "#8A8D93"
      }
     ],
     "lines": [
@@ -2150,7 +2425,8 @@
   "form.front.wipers (2026-12-25)": "390141 (p111) back-projected: the first wiper turns on a pivot under the glass at 0.284 of the width, 1.995 m up, and its blade lies from about 0.45, 2.25 m to 0.725, 2.435 m, rising across the screen; the second turns at 0.70, 2.08 m and lies up the screen's side to 0.77, 2.72 m.",
   "form.front.panel (2026-12-25)": "The yellow's outer edge, back-projected from 390141 (p111): it runs up at 0.80 to 0.82 of the width from the foot (0.535 m) to the lamp pod, and past the pod's top up the mask's edge to a point at 0.84 and 2.25 m. Before it reached 0.92 of the width, so yellow showed outside the pods where the photo is blue.",
   "nose.glazing (2026-12-25)": "The cab side window, back-projected onto the nose from 390141 (p111): a leaning teardrop from 2.22 to 2.88 m back and 2.265 to 2.935 m up, its top at the rear. Before it reached 2.06 m forward and was fuller at its foot.",
-  "liveries.VT.branding front (2026-12-25)": "The mark on the nose, back-projected from 390141 (p111): the wordmark with its triangle spans 0.53 m across, from 0.375 m on the far side to 0.155 m on the near, and 1.64 to 1.86 m up, so its middle is 0.11 m to the far side of the centre line (0.54 of the width) at 1.75 m. Its triangle is as tall as the two lines of words and raised by about half of that, at their right (VT-front). Before, the side's mark was used, whose big triangle left the words a third of their size."
+  "liveries.VT.branding front (2026-12-25)": "The mark on the nose, back-projected from 390141 (p111): the wordmark with its triangle spans 0.53 m across, from 0.375 m on the far side to 0.155 m on the near, and 1.64 to 1.86 m up, so its middle is 0.11 m to the far side of the centre line (0.54 of the width) at 1.75 m. Its triangle is as tall as the two lines of words and raised by about half of that, at their right (VT-front). Before, the side's mark was used, whose big triangle left the words a third of their size.",
+  "form.front.shapes plate and screws (2026-12-25)": "390141 (p111): the words on the nose sit on a slightly paler grey plate (0.44 to 0.65 of the width, 1.62 to 1.815 m up), and a row of bright screw heads runs a few centimetres inside the black mask's lower edge, about 0.2 m apart."
  },
  "views": {
   "match-p111": {
