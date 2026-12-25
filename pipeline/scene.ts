@@ -344,7 +344,7 @@ export function features(art: ClassArt, form: Form, livery: Livery): Features {
     doors: layout.doors,
     fittings: fittings(livery, cars, layout),
     face: {
-      screens: (face?.screens ?? []).map((p) => frontShape(p, faceWidth, RADIUS.window, 'windscreen')),
+      screens: (face?.screens ?? form.front?.screens.slice(0, form.front.clearScreens ?? 0) ?? []).map((p) => frontShape(p, faceWidth, RADIUS.window, 'windscreen')),
       lamps: lampShapes,
       lampUnits,
       number: (face ?? form.front)?.number ? { ...(face ?? form.front)!.number!, ...(livery.frontNumber ? { text: livery.frontNumber } : {}), at: across([[(face ?? form.front)!.number!.at[0], (face ?? form.front)!.number!.at[1]]])[0] } : null,
@@ -497,7 +497,7 @@ export function prepare(art: ClassArt, livery: Livery, dir: string): SceneFile {
     const hw = noseHalfWidth(art, form);
     const across = (pts: Pt[]): Poly => pts.map(([u, y]) => [(u - 0.5) * 2 * hw(Math.min(y, art.heights.cantrail)), y] as [number, number]);
     // A long nose's windscreens are laid on, not in the face's features: take them from its drawing.
-    const screens = feats.face.screens.length ? feats.face.screens : (form.front?.screens ?? []).map(across);
+    const screens = feats.face.screens.length && !feats.face.laidOn ? feats.face.screens : (form.front?.screens ?? []).map(across);
     checkFrontFeatures({ ...feats.face, screens });
     checkFrontLines(art, form, across);
     checkSeams(form.front ?? art.nose.face, { ...feats.face, screens }, across, (y) => hw(Math.min(y, art.heights.cantrail)), art.heights.roof, !form.front);

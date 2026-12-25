@@ -335,13 +335,15 @@ export function decals(art: ClassArt, form: Form, paints: Livery): Decals | null
       if (!ok) throw new Error('cantrail line: does not meet the bodyside line cleanly');
     }
   }
-  for (const screen of front.screens) {
+  for (const [k, screen] of front.screens.entries()) {
     const glass = fitting(screen, a.fromFront, RADIUS.window, 'windscreen');
     // A screen set in a dark panel (a camera's, say) stays inside it.
     const parent = darks.find((d) => inside(d, centroid(glass)));
     if (parent) contain(glass, parent, MARGIN.window, 'screen in its panel');
     else addBand(offset(glass, 0.04), glass, ORDER.frame, 'frame');
-    addFill(glass, ORDER.glass, 'glass');
+    // One cut through the nose and glazed (body.py) is a hole in the skin.
+    if (k < (front.clearScreens ?? 0)) holes.push(glass);
+    else addFill(glass, ORDER.glass, 'glass');
   }
   for (const pane of art.nose.glazing ?? []) {
     for (const glass of bothSides(fitting(pane, a.fromSide, RADIUS.window, 'cab window'))) {

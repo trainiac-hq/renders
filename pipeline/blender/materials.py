@@ -618,8 +618,9 @@ def lens_off(name):
     return m
 
 
-def plain(name, colour, roughness=0.6, metallic=0.0, specular=0.5, grime=0.0, saturation=0.5):
-    """A plain material, dirtied towards the rails by `grime`, which leaves it `saturation` of its colour."""
+def plain(name, colour, roughness=0.6, metallic=0.0, specular=0.5, grime=0.0, saturation=0.5, coat=0.0):
+    """A plain material, dirtied towards the rails by `grime`, which leaves it `saturation` of its colour, under a clear
+    coat as glossy as the body's where `coat` is given (its weight)."""
     m, g = new_material(name)
     base = colour
     if grime:
@@ -641,8 +642,9 @@ def plain(name, colour, roughness=0.6, metallic=0.0, specular=0.5, grime=0.0, sa
         g.link(base, grey.inputs["Color"])
         base = grey.outputs[0]
     variation = g.math("ADD", roughness, g.math("MULTIPLY", g.math("SUBTRACT", g.noise(4.0), 0.5), 0.1))
+    lacquered = {"Coat Weight": coat, "Coat Roughness": g.math("ADD", COAT_ROUGH, g.math("MULTIPLY", g.noise(1.3, detail=5, roughness=0.6), 0.02)), "Coat IOR": COAT_IOR} if coat else {}
     output(g, principled(g, **{"Base Color": base, "Roughness": variation, "Metallic": metallic,
-                               "Specular IOR Level": specular}).outputs[0])
+                               "Specular IOR Level": specular, **lacquered}).outputs[0])
     return m
 
 
@@ -855,7 +857,8 @@ class Palette:
         self.grille = grille("grille")
         # A flat face's mesh grille is painted as the face round it is (black on a 345, orange on a 710): face_grille_at.
         self._face_grilles = {}
-        self.surround = plain("surround", srgb(c["dark"]), roughness=0.45)
+        # The dark round a windscreen is painted and lacquered like the rest of the cab: it mirrors as the body does.
+        self.surround = plain("surround", srgb(c["dark"]), roughness=0.45, coat=1.0)
         self.tail_lamp = tail_lamp("tail lamp lens")
         self.steel_bright = plain("handrail", (0.7, 0.71, 0.72, 1), roughness=0.25, metallic=1.0)
         self.steel = steel("steel", srgb("#B7B9BB"))
@@ -888,10 +891,11 @@ class Palette:
         return self._face_grilles[hexed]
 
     def cased(self, colour):
-        """A case under the floor in a colour of its own, which is as it looks in the open: it hangs in the train's shade."""
+        """A case under the floor in a colour of its own. It's its paint's colour: the train's shade over it comes from the
+        light (it was darkened by 0.55 here before, as if the shade were in the paint, and came out dark grey in sun)."""
         name = f"case {colour}"
         if name not in self._paints:
-            self._paints[name] = plain(name, tuple(v * 0.55 for v in srgb(colour)[:3]) + (1,), roughness=0.7, specular=0.3, grime=0.25, saturation=kept(colour))
+            self._paints[name] = plain(name, srgb(colour), roughness=0.7, specular=0.3, grime=0.25, saturation=kept(colour))
         return self._paints[name]
 
     def lump(self, colour):
