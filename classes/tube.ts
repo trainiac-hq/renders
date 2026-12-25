@@ -61,6 +61,7 @@ type FaceSpec = {
   lampStyle?: Face['lampStyle'];
   lampRim?: Face['lampRim'];
   lampBack?: string;
+  glassDirt?: number;
   tailLens?: Face['tailLens'];
   headlamps?: Face['headlamps'];
 };
@@ -193,6 +194,7 @@ function faceOf(f: FaceSpec, across: ReturnType<typeof acrossFace>): Face {
     ...(f.lampStyle ? { lampStyle: f.lampStyle } : {}),
     ...(f.lampRim ? { lampRim: f.lampRim } : {}),
     ...(f.lampBack ? { lampBack: f.lampBack } : {}),
+    ...(f.glassDirt !== undefined ? { glassDirt: f.glassDirt } : {}),
     ...(f.tailLens ? { tailLens: f.tailLens } : {}),
     ...(f.headlamps ? { headlamps: f.headlamps } : {}),
   };

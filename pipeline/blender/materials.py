@@ -423,6 +423,7 @@ def clear_screen(name="glass", tint=(0.80, 0.86, 0.83)):
     """A windscreen as the train cards have it: thin clear glass, a little green, that mirrors with hard edges over what's
     behind it. It isn't quite flat, so what it mirrors swims a little, and there's a thin film of dirt on it in clouds."""
     m, g = new_material(name)
+    dirt = FEATURES["face"].get("glassDirt", 1.0)
     through = g.node("ShaderNodeBsdfTransparent")
     through.inputs["Color"].default_value = (*tint, 1)
     wave = g.node("ShaderNodeBump")
@@ -436,7 +437,7 @@ def clear_screen(name="glass", tint=(0.80, 0.86, 0.83)):
     smeared = g.node("ShaderNodeBsdfGlossy")
     smeared.inputs["Roughness"].default_value = SMEAR_ROUGH
     smeared_where = g.smoothstep(g.noise(2.0, stretch=(1, 4, 1), detail=6, roughness=0.65), 0.35, 0.75)
-    smear = g.math("MULTIPLY", smeared_where, SMEAR)
+    smear = g.math("MULTIPLY", smeared_where, SMEAR * dirt)
     shine = g.node("ShaderNodeMixShader")
     g.link(smear, shine.inputs[0])
     g.link(sharp.outputs[0], shine.inputs[1])
@@ -450,7 +451,8 @@ def clear_screen(name="glass", tint=(0.80, 0.86, 0.83)):
     film.inputs["Color"].default_value = srgb("#B7AE9F")
     last = g.node("ShaderNodeMixShader")
     # The smear is a film of dirt too, milky where the sun is on it.
-    g.link(g.math("ADD", g.math("MULTIPLY", g.math("ADD", 0.35, cloud), 0.03), g.math("MULTIPLY", g.math("ADD", 0.3, smeared_where), FILM)), last.inputs[0])
+    film_much = g.math("ADD", g.math("MULTIPLY", g.math("ADD", 0.35, cloud), 0.03), g.math("MULTIPLY", g.math("ADD", 0.3, smeared_where), FILM))
+    g.link(g.math("MULTIPLY", film_much, dirt), last.inputs[0])
     g.link(mix.outputs[0], last.inputs[1])
     g.link(film.outputs[0], last.inputs[2])
     output(g, last.outputs[0])
