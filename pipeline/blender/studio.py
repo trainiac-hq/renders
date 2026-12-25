@@ -146,8 +146,8 @@ class view_light:
     """A view's own daylight and ground, for one that's matched to a photo: its spec's `light` ({sky: "overcast" |
     "sun", sunAt, sunUp, sun, skyLight, skyTurn, exposure}, what isn't said as for any sun or overcast render) and
     `ground` (the hex the floor sends back and the glass and paint mirror), and `surround` (the hex of the buildings
-    or trees about, which only glass and paint mirror) up to `surroundUp` degrees. A view with none of these is lit
-    as the run is."""
+    or trees about, which only glass and paint mirror) up to `surroundUp` degrees, and `blocks` (plain boxes standing
+    about, [x0, x1, y0, y1, z0, z1, hex]: platforms, canopies). A view with none of these is lit as the run is."""
 
     KEYS = {"sunAt": "SUN_AT", "sunUp": "SUN_UP", "sun": "SUN", "skyLight": "SKY_LIGHT", "skyTurn": "SKY_TURN"}
 
@@ -155,6 +155,7 @@ class view_light:
         spec = VIEW.get(view, {})
         self.light, self.ground = spec.get("light"), spec.get("ground")
         self.surround, self.surround_up = spec.get("surround"), spec.get("surroundUp", 15.0)
+        self.blocks = spec.get("blocks", [])
 
     def __enter__(self):
         scene = bpy.context.scene
@@ -204,10 +205,43 @@ class view_light:
                 colour.default_value, floor[0].visible_glossy = was, seen
 
             self.undo.append(back_ground)
+        if self.blocks:
+            self.undo.append(standing_blocks(scene, self.blocks))
 
     def __exit__(self, *exc):
         for back in reversed(self.undo):
             back()
+
+
+def standing_blocks(scene, blocks):
+    """Puts plain matt boxes round the train, which shade it and show in what it mirrors. Returns what takes them away."""
+    made, paints = [], {}
+    for *ends, colour in blocks:
+        if colour not in paints:
+            paints[colour] = bpy.data.materials.new(f"block {colour}")
+            paints[colour].use_nodes = True
+            g = Graph(paints[colour].node_tree)
+            g.nodes.clear()
+            diffuse = g.node("ShaderNodeBsdfDiffuse")
+            diffuse.inputs["Color"].default_value = srgb(colour)
+            g.link(diffuse.outputs[0], g.node("ShaderNodeOutputMaterial").inputs[0])
+        x0, x1, y0, y1, z0, z1 = ends
+        mesh = bpy.data.meshes.new("block")
+        mesh.from_pydata([(x, y, z) for x in (x0, x1) for y in (y0, y1) for z in (z0, z1)], [],
+                         [(0, 1, 3, 2), (4, 6, 7, 5), (0, 4, 5, 1), (2, 3, 7, 6), (0, 2, 6, 4), (1, 5, 7, 3)])
+        mesh.materials.append(paints[colour])
+        made.append(bpy.data.objects.new("block", mesh))
+        scene.collection.objects.link(made[-1])
+
+    def back():
+        for o in made:
+            mesh = o.data
+            bpy.data.objects.remove(o, do_unlink=True)
+            bpy.data.meshes.remove(mesh)
+        for m in paints.values():
+            bpy.data.materials.remove(m)
+
+    return back
 
 
 def mirrored_surround(scene, colour, up):
