@@ -1430,14 +1430,18 @@ def roof_lamp(k, l, p):
     lens_w, lens_h = l.get("lens") or (2 * r, 2 * r)
     w, h = l.get("housing") or (lens_w + 2 * rim, lens_h + 2 * rim)
     shell = p.named(l["color"]) if l.get("color") else p.black
-    body = bar(f"roof lamp{k}", [square_to_face(at, 0.0), square_to_face(at, -out)], (w / 2, h / 2), shell, sides=40, start=standing_on(), across=(0, 1, 0))
+    # It points ahead, along the train, whatever the skin's slope: its sides go straight back to it, so none of them goes into it.
+    ring = [(at[0] + w / 2 * math.cos(a), at[1] + h / 2 * math.sin(a)) for a in (math.tau * i / 16 for i in range(16))]
+    nose = min(face_x(*q) for q in [at, *ring]) - out
+    centre = lambda x: Vector((x, at[0], at[1]))
+    body = bar(f"roof lamp{k}", [centre(face_x(*at) + 0.01), centre(nose)], (w / 2, h / 2), shell, sides=40, start=standing_on(), across=(0, 1, 0))
     if l.get("lens"):
         from forms import bar as flat_bar  # forms is built on this module
 
         # An oblong lens, upright, its face a little proud of the housing's.
-        lens = flat_bar(f"roof lamp lens{k}", square_to_face(at, -out + 0.006), square_to_face(at, -out - 0.003), lens_h, lens_w, p.led, bevel=0.004)
+        lens = flat_bar(f"roof lamp lens{k}", centre(nose + 0.006), centre(nose - 0.003), lens_h, lens_w, p.led, bevel=0.004)
     else:
-        lens = bar(f"roof lamp lens{k}", [square_to_face(at, -out + 0.006), square_to_face(at, -out - 0.004)], r, p.led, sides=40, domed=True)
+        lens = bar(f"roof lamp lens{k}", [centre(nose + 0.006), centre(nose - 0.004)], r, p.led, sides=40, domed=True)
     obj = weld(f"roof lamp{k}", [body, lens])
     if abs(at[0]) > 0.003:
         obj["one side"] = True
@@ -1974,8 +1978,14 @@ def wiper(k, pivot, tip, blade, screens, met, p, steps=24, elbow=None, pantograp
     while b < steps and abs(glass[b + 1] - glass[b]) < 0.008:
         b += 1
     if blade:
-        # A measured blade is as long as it was measured, on the glass all the way.
+        # A measured blade is as long as it was measured, over the glass all the way: straight from the top of
+        # one thing it passes to the next, as it's stiff, not down into every dip in the glass's edge.
         a, b = 0, steps
+        taut = [0]
+        while taut[-1] < steps:
+            i = taut[-1]
+            taut.append(max(range(i + 1, steps + 1), key=lambda j: ((glass[j] - glass[i]) / (j - i), j)))
+        glass = [float(g) for g in np.interp(range(steps + 1), taut, [glass[i] for i in taut])]
     line, glass = line[a : b + 1], [g + CLEAR for g in glass[a : b + 1]]
     rubber = swept(f"wiper blade{k}", [on_front_normal(q, -g) for q, g in zip(line, glass)], [on_front_normal(q, -1) - on_front_normal(q, 0) for q in line], BLADE, p.rubber)
 
