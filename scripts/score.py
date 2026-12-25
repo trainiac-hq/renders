@@ -31,6 +31,7 @@ Each scene is classes/<code>/score/<name>.json, frozen once it has a baseline:
      "tolerant": [[[x, y], ...]],       # where the outline may differ by more (the pantograph)
      "crop": [x0, y0, x1, y1],          # a close-up: only this part of the photo, at the photo's own resolution
      "of": "<name>",                    # and the scene whose ref, view, polygons and backdrop it takes
+     "source": true,                    # not scored itself: only close-ups are cut from it
      "held": true,                      # kept out of the set, scored with --held to see the set isn't overfitted
      "regions": {"<name>": [polygons]}, # where each pixel's difference is counted too: the first that holds it
      "backdrop": {"sky": "#hex", "ground": "#hex", "horizon": y}}
@@ -101,7 +102,8 @@ def scenes(code):
         if "of" in scene:
             whole = found[scene["of"]]
             found[name] = {**{k: v for k, v in whole.items() if k not in ("regions", "crop", "held")}, **scene, "view": f"match-{name}"}
-    return list(found.items())
+    # A "source" is only there for close-ups to be cut from.
+    return [(n, s) for n, s in found.items() if not s.get("source")]
 
 
 def solved(code, scene):

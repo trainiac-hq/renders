@@ -21,6 +21,28 @@
    "unit": "2548",
    "view": "three-quarter, nose left, the near side its whole length",
    "light": "evening, flat"
+  },
+  "trees": {
+   "file": "refs/Tramlink-geograph-8167248.jpg",
+   "commons": "https://commons.wikimedia.org/wiki/File:Tramlink_-_geograph.org.uk_-_8167248.jpg",
+   "author": "Peter Trimming",
+   "licence": "CC BY-SA 2.0",
+   "date": "2025-10-07",
+   "kind": "photo",
+   "unit": "2552",
+   "view": "three-quarter, nose right, two sections; sharp",
+   "light": "low sun and shade, among trees"
+  },
+  "held": {
+   "file": "refs/Tramlink-geograph-7947902.jpg",
+   "commons": "https://commons.wikimedia.org/wiki/File:Tramlink_-_geograph.org.uk_-_7947902.jpg",
+   "author": "Peter Trimming",
+   "licence": "CC BY-SA 2.0",
+   "date": "2024-12-28",
+   "kind": "photo",
+   "unit": "2545",
+   "view": "nose on, head lamps lit; held out of modelling",
+   "light": "dull, wet"
   }
  }
 }
