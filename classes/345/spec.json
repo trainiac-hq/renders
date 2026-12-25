@@ -444,40 +444,52 @@
     [
      [
       0.99,
-      2.71
+      2.72
      ],
      [
-      1.19,
-      2.93
+      1.15,
+      2.895
      ],
      [
-      1.33,
+      1.3,
+      3.045
+     ],
+     [
+      1.41,
+      3.145
+     ],
+     [
+      1.52,
+      3.185
+     ],
+     [
+      1.62,
+      3.165
+     ],
+     [
+      1.665,
       3.1
      ],
      [
-      1.47,
-      3.2
+      1.665,
+      2.65
      ],
      [
-      1.6,
-      3.225
-     ],
-     [
-      1.71,
-      3.17
-     ],
-     [
-      1.72,
-      2.85
-     ],
-     [
-      1.68,
-      2.53,
+      1.62,
+      2.51,
       1
      ],
      [
-      1.0,
-      2.57
+      1.14,
+      2.525
+     ],
+     [
+      0.975,
+      2.56
+     ],
+     [
+      0.965,
+      2.64
      ]
     ]
    ],
@@ -1922,7 +1934,8 @@
   "face.lines (2026-12-25)": "The grey cheek line traced on 345042 (match-p042), cast back onto the shell: from the mask at 1.91 out to 1.27 at 1.77 and down the corner at 1.34-1.375 to the bumper's top. It had stood 0.1 in from the corner.",
   "nose.profile.bumper (2026-12-25)": "The bumper's foot from the edge match on 345042, cast back along the solved camera: its front edge turns under at about 0.53-0.56, 0.06-0.08 higher than it was, and the coupler's opening ends at 0.6.",
   "cab.hung.feet (2026-12-25)": "On 345042 (match-p042) the ballast shows under the cases between 6.4 and 12 from about 0.5 up (each case's foot cast back along the solved camera: 0.47-0.57), not from 0.25-0.36 as drawn.",
-  "face.screen.foot (2026-12-25)": "345042 crop at the near windscreen's foot, cast back along match-p042: the glass's side stands at 0.81 out down to 2.13 and turns into its foot (2.04-2.05) in a tight corner, about 0.04 round; the black band beside it is only the mask's 0.1. It had a 0.12 corner from 0.79."
+  "face.screen.foot (2026-12-25)": "345042 crop at the near windscreen's foot, cast back along match-p042: the glass's side stands at 0.81 out down to 2.13 and turns into its foot (2.04-2.05) in a tight corner, about 0.04 round; the black band beside it is only the mask's 0.1. It had a 0.12 corner from 0.79.",
+  "cab.glazing (2026-12-25 crop)": "The cab's side window again, from the near cab side window's crop of 345042 at the new lighting, 14 points round its dark glass cast back onto the shell along match-p042: its rear edge upright at 1.665 (it was 1.71-1.72), its top 3.185 (3.225), its foot 2.50-2.525 (2.53-2.57), and its lower front corner rounded from 2.64 down to 2.56 at 0.965-0.975."
  },
  "views": {
   "match-p042": {
