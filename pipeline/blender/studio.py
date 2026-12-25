@@ -834,7 +834,8 @@ def around(view):
         m, g = new_material(f"around{k}")
         output(g, principled(g, **{"Base Color": srgb(part["color"]), "Roughness": part.get("roughness", 0.85)}).outputs[0])
         obj = box(f"around{k}", x0, x1, y0, y1, z0, z1, m, bevel=0.0)
-        obj.visible_camera = False
+        # Nor does the floor, which only keeps the train's shadow for the photo: they cast none on it.
+        obj.visible_camera = obj.visible_shadow = False
         made.append(obj)
     return made
 
