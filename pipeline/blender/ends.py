@@ -316,8 +316,8 @@ def pocket_gear(p, x, y):
     put(box("centring arm", front + 0.16, front + 0.22, -0.05, 0.05, lo - 0.03, y - 0.06, p.under, bevel=0.008))
     # An air pipe along the viewer's left, its cock at the front with a handle.
     side, tall = half - 0.16, y + 0.17
-    put(pin("air pipe", (into, side, tall), (front + 0.1, side, tall), 0.022, p.under))
-    cock = [box("air cock", front + 0.04, front + 0.12, side - 0.035, side + 0.035, tall - 0.035, tall + 0.035, p.under, bevel=0.008),
+    put(pin("air pipe", (into, side, tall), (front + 0.1, side, tall), 0.022, p.metal))
+    cock = [box("air cock", front + 0.04, front + 0.12, side - 0.035, side + 0.035, tall - 0.035, tall + 0.035, p.metal, bevel=0.008),
             pin("air cock", (front + 0.085, side, tall + 0.03), (front + 0.085, side - 0.1, tall + 0.09), 0.009, p.under),
             pin("air cock", (front + 0.06, side, tall), (front + 0.11, side, tall), 0.026, p.under)]
     put(weld("air cock", cock))

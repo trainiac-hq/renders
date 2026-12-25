@@ -1403,7 +1403,14 @@ def front_details(face, p, collection):
         raised(k, r, face, p)
     # Recesses cut back into the face (the coupler's, between the skirts).
     for k, r in enumerate(face.get("recesses") or []):
-        cutter(f"recess{k}", r["outline"], on_face, r["depth"], p.black, p.black, collection)
+        # Dark grey inside, as the castings and the recess's own primer are, not the paint's black.
+        cutter(f"recess{k}", r["outline"], on_face, r["depth"], p.recess, p.recess, collection)
+        if r["depth"] > 0.25:
+            # A recess deep enough to stand in has a rounded lip round its mouth, and a ledge along its floor.
+            rim(f"recess lip{k}", r["outline"], 0.03, 0.012, p.black)
+            z0, z1, y0, _ = bounds(r["outline"])
+            ledge = [(z0 + 0.06, y0 - 0.02), (z1 - 0.06, y0 - 0.02), (z1 - 0.06, y0 + 0.035), (z0 + 0.06, y0 + 0.035)]
+            let_in(cover(f"recess ledge{k}", spaced(ledge, 0.03), on_face, -0.02, r["depth"] * 0.8, p.black), collection)
     # Lamp clusters: a housing cut straight back into the body, for what `lamp` puts in it.
     for k in range(len(face["lamps"])):
         lamp_cut(face, k, p, collection)
@@ -1621,6 +1628,15 @@ def lamp_housing(face, k):
     first = max(range(len(line)), key=lambda i: line[i])
     line = spaced(offset(loosened(line[first:] + line[:first], 0.014), bigger), 0.03, 0.0001)
     return [(side * z, y) for z, y in line]
+
+
+def rim(name, outline, width, rise, material):
+    """A rounded lip standing `rise` proud of the face round an opening's mouth, `width` wide, from its edge out."""
+    turns = [math.radians(15 * a) for a in range(7)]
+    profile = [(CLEAR, -CLEAR), *((CLEAR + rise * (1 - math.cos(a)), -rise * math.sin(a)) for a in turns[1:]),
+               *((width - rise * (1 - math.cos(a)), -rise * math.sin(a)) for a in turns[:0:-1]), (width, -CLEAR)]
+    line = followed(outline, on_face)
+    return ring(name, [[square_to_face(q, t) for q in spread(line, d)] for d, t in profile], material)
 
 
 def spread(line, d):
