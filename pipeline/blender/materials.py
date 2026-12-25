@@ -275,11 +275,11 @@ def sheets(g):
 # A sheet's length and height, how deep it's dished and how far it leans (m, m, m, slope), and how high the long
 # waves and the ripples are (m). TRAIN_SHEETS=0 for the old ripple alone.
 SHEET = (1.25, 0.85, 0.0011, 0.003, 0.0012, 0.00006)
-SHEETS = os.environ.get("TRAIN_SHEETS", "0") == "1"
+SHEETS = os.environ.get("TRAIN_SHEETS", "1") == "1"
 COAT_IOR = float(os.environ.get("TRAIN_COAT_IOR", "1.65"))
 COAT_ROUGH = float(os.environ.get("TRAIN_COAT_ROUGH", "0.03"))
 # How much duller the coat is on the roof, 0 to 1.
-ROOF_DULL = float(os.environ.get("TRAIN_ROOF_DULL", "0"))
+ROOF_DULL = float(os.environ.get("TRAIN_ROOF_DULL", "1"))
 
 
 def lacquer(g, dirt):
