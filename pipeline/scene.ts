@@ -157,6 +157,7 @@ export type Features = {
     screenRoughness: number | null;
     glazedTail?: 'red';
     glazedLens?: 'frosted';
+    ledPattern?: 'rings';
     headLens?: 'frosted' | 'clear';
     cabLining: string;
     gangwayMount: 'surround' | 'flush';
@@ -394,6 +395,7 @@ export function features(art: ClassArt, form: Form, livery: Livery): Features {
       screenRoughness: (face ?? form.front)?.screenRoughness ?? null,
       ...((face ?? form.front)?.glazedTail ? { glazedTail: (face ?? form.front)?.glazedTail } : {}),
       ...((face ?? form.front)?.glazedLens ? { glazedLens: (face ?? form.front)?.glazedLens } : {}),
+      ...((face ?? form.front)?.ledPattern ? { ledPattern: (face ?? form.front)?.ledPattern } : {}),
       ...((face ?? form.front)?.headLens ? { headLens: (face ?? form.front)?.headLens } : {}),
       cabLining: (face ?? form.front)?.cabLining ?? '#B4B4B0',
       gangwayMount: face?.gangwayMount ?? 'surround',

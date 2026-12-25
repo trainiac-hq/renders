@@ -219,6 +219,8 @@ export type Face = {
   lampBack?: string;
   /** With the glazed style: the tail lamp's LEDs behind a red lens of its own (unlit it reads red), rather than a pale LED board. */
   glazedTail?: 'red';
+  /** With the glazed style: the tail lamp's LEDs in two rings round a dark middle on a dark board, lit one by one rather than the whole board glowing (717023), not a honeycomb. */
+  ledPattern?: 'rings';
   /** Each glazed lamp behind a frosted lens of its own, all alike when off. */
   glazedLens?: 'frosted';
   /** How much of the usual glow a lit head lamp has round it, where it's dimmer than most in photos (1 by default). */

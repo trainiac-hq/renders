@@ -313,6 +313,8 @@ type CityModel = typeof spec700.model & {
     /** Lamps under the pod's smoked glass (Face.lampStyle 'glazed'): an LED tail cluster, a chrome headlamp. */
     lampStyle?: 'recessed' | 'flush' | 'glazed';
     glazedTail?: 'red';
+    /** Face.tailLens: 'led' for red LEDs seen through a clear cover. */
+    tailLens?: 'red' | 'clear' | 'led';
     /** Face.ledPattern: the tail LEDs in rings. */
     ledPattern?: 'rings';
     /** The pods' back seen through their smoked glass (Face.lampBack). */
@@ -512,6 +514,7 @@ export function desiroCity(spec: { model: unknown }, family: ClassArt['family'] 
         }
       : {}),
     ...(f.cabLining ? { cabLining: f.cabLining } : {}),
+    ...(f.tailLens ? { tailLens: f.tailLens } : {}),
     ...(f.ledPattern ? { ledPattern: f.ledPattern } : {}),
     ...(f.lampBack ? { lampBack: f.lampBack } : {}),
     ...(f.screws ? { screws: f.screws.flatMap((sc) => [1, -1].map((side) => ({ at: at(side * sc.at[0], sc.at[1]), ...(sc.r ? { r: sc.r } : {}) }))) } : {}),
