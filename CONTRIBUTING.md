@@ -367,7 +367,10 @@ coupler, running gear, parts or logos) and draws it in grey in `out/body/`.
 A class can name groups of parts as components (`cab.components`, or a file of
 `components.json` beside its spec, picked up where it exists). Each part is written
 like any other, but is built after the fittings and never cut to fit them, so
-a change to a component is drawn again alone by `--quick`.
+a change to a component is drawn again alone by `--quick`. Lettering (`text`)
+can't be a component, only one of the car's `parts`. The side paint is the
+underframe's colour between two cars, so a `body`-coloured part run past a
+car's end needs a livery shape painted under it there.
 
 ## Scoring against photographs
 
