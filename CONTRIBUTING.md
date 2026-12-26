@@ -515,7 +515,8 @@ These came with them, and any class can use them (`model/types.ts` has each):
   the colours that are bare stainless steel, not paint;
 - `form.plans`: the front's plan where it isn't the same at every height;
 - a part that's a `hull` is the solid stretched round some points. A part's
-  colour can be `matte:` and a hex, for a roof that doesn't shine, or `clear`,
+  colour can be `matte:` and a hex, for a roof that doesn't shine, `satin:` and a hex, for
+  rubber with a soft shine, or `clear`,
   for glass one sees through;
 - `sign` in a piece of branding: it's on a sign that stands off the side;
 - `gauge` in a bogie's file: rails that aren't 1.435 m apart.

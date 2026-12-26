@@ -33,7 +33,7 @@ def material(p, colour):
         return named[colour]
     if colour.startswith("glow:"):
         return glow(*colour.split(":")[1:])
-    return p.named(colour if colour.startswith(("matte:", "cab:")) else f"paint:{colour}")
+    return p.named(colour if colour.startswith(("matte:", "cab:", "satin:")) else f"paint:{colour}")
 
 
 @functools.cache
