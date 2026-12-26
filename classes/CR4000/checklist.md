@@ -42,9 +42,9 @@ nose correction didn't move. Scores from before and after aren't comparable.
 
 ## Left to do
 
-- The roof louvre: on 2552 it is bigger and nearer the windscreen, with leaning sides.
-- The door stickers: small printed ones, not solid blocks.
-- The side destination sign: one a side, at that side's right-hand end.
 - The bumper's end: the real one turns the corner with its own angled piece and a seam.
 - The cab side window's front edge is left where it is: the `front` (2540) and `day` (2547)
   cameras put it about 15 cm apart, which is more likely the camera match than the trams.
+- Unsure: which side the rear cab's roof vent is on. It's taken to be the same cab as the front
+  turned round (vent on the driver's right); no photo tells the two ends apart. 2548 shows one
+  cab with none on its driver's left.
