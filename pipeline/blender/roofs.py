@@ -309,7 +309,7 @@ class Roof:
                 self.put(insulator(x + sx, y, roof_height(y, top) - 0.03, top + 0.14, 0.06, p.insulator))
         self.put(box("pan base", x - 0.75, x + 0.75, -0.44, 0.44, top + 0.14, top + 0.22, p.metal, bevel=0.012))
         rise = head - top
-        foot, knee, neck = (x + 0.35, 0.0, top + 0.26), (x - 0.42, 0.0, top + 0.42 * rise), (x + 0.55, head - 0.16)
+        foot, knee, neck = (x + 0.65, 0.0, top + 0.26), (x - 0.42, 0.0, top + 0.55 * rise), (x + 1.0, head - 0.16)
         parts = [pin("pantograph", foot, knee, 0.065, p.black), pin("pantograph", (foot[0] - 0.55, 0, foot[2]), (knee[0] + 0.12, 0, knee[2] - 0.10), 0.022, p.black),
                  pin("pantograph", (knee[0], -0.17, knee[2]), (knee[0], 0.17, knee[2]), 0.05, p.black), pin("pantograph", (foot[0], -0.34, foot[2]), (foot[0], 0.34, foot[2]), 0.05, p.metal),
                  pin("pantograph", (neck[0], -0.47, neck[1]), (neck[0], 0.47, neck[1]), 0.032, p.black)]
