@@ -516,8 +516,29 @@ def load_shell(car, material):
     verts = np.stack([v[:, 0], v[:, 2], v[:, 1]], axis=1)
     obj = mesh_from(car["mesh"], verts, [*map(tuple, halved(verts, q).tolist()), *map(tuple, t.tolist())], [material])
     # A faceted front's creases are a few narrow faces: left soft, their shading runs out in teeth over the flat faces beside them.
-    obj.data.set_sharp_from_angle(angle=math.radians(14 if car.get("crisp") else 50))
+    folds = car.get("folds", {})
+    if not folds.get("only"):
+        obj.data.set_sharp_from_angle(angle=math.radians(14 if car.get("crisp") else 50))
+    if folds:
+        sharpen(obj.data, folds, car["mesh"])
     return link(obj)
+
+
+def sharpen(me, folds, name):
+    """Leaves the edges running along a car's named folds sharp (Car.folds)."""
+    co = [v.co for v in me.vertices]
+    ends = [(co[a], co[b]) for a, b in (e.vertices for e in me.edges)]
+    runs = [(f"height {h}", lambda p, h=h: abs(p.z - h) < 1e-3) for h in folds.get("y", ())]
+    if "centre" in folds:
+        runs.append(("the centre line", lambda p: abs(p.y) < 1e-4 and p.z < folds["centre"]))
+    if not runs:
+        raise ValueError(f"{name}: `folds` names no heights and no centre line")
+    for what, on in runs:
+        found = [i for i, (a, b) in enumerate(ends) if on(a) and on(b)]
+        if not found:
+            raise ValueError(f"{name}: no edges to fold along {what}")
+        for i in found:
+            me.edges[i].use_edge_sharp = True
 
 
 def halved(verts, quads):

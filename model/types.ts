@@ -430,6 +430,12 @@ export type Hung = {
 export type Car = {
   /** Its creases are shaded crisply, as a faceted front's are. */
   crisp?: boolean;
+  /**
+   * Folds the car's shell is shaded sharp along, however shallow: heights on
+   * the section, and the centre line up to `centre`. With `only`, nothing else
+   * of the shell is sharp, whatever its angle.
+   */
+  folds?: { y?: number[]; centre?: number; only?: boolean };
   length: number;
   /** How wide this car is, where it's narrower than `Form.width`: it's built as wide as the rest, then drawn in across, its bogies aside. */
   width?: number;
