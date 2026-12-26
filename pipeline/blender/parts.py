@@ -361,20 +361,46 @@ def sheet(name, pts, side, out, mat, radius=0.0, columns=14):
     return plate(name, lambda _: rows, on_skin(side), -out, -CLEAR, mat)
 
 
-def looped(name, path, radius, mat, sides=20):
+def looped(name, path, radius, mat, sides=20, lip=None, band=None):
     """A rod that comes round to where it started, as a gasket round a window does, or a frame."""
     pts = [Vector(q) for q in path[:-1]]
     turns = [(c - a).angle(b - c, 0.0) for a, c, b in zip(pts[-1:] + pts[:-1], pts, pts[1:] + pts[:1])]
     # A frame's corners are bent round, as a bar's are, and a gasket's curve has twice as many places as it's given by, or its corners show.
-    pts = round_corners(pts, 2.5 * radius) if max(turns) > 0.6 else smoothed([tuple(q) for q in path[:-1]], set(), 2)
+    pts = round_corners(pts, (1.0 if band else 2.5) * radius) if max(turns) > 0.6 else smoothed([tuple(q) for q in path[:-1]], set(), 2)
     faces = sum((a.cross(b) for a, b in zip(pts, pts[1:] + pts[:1])), Vector()).normalized()
     loops = []
+    if lip:
+        centre = sum(pts, Vector()) / len(pts)
+        faces *= math.copysign(1, faces.y * centre.y)
+        section = lipped(radius, *lip)
+    if band:
+        # It stands out of whichever it's on, the front or a side.
+        centre = sum(pts, Vector()) / len(pts)
+        faces *= math.copysign(1, -faces.x if abs(faces.x) > abs(faces.y) else faces.y * centre.y)
+        section = flat_band(radius, band)
     for before, at, after in zip(pts[-1:] + pts[:-1], pts, pts[1:] + pts[:1]):
         along = (after - before).normalized()
         out = (faces - along * faces.dot(along)).normalized()
         up = along.cross(out)
+        if lip or band:
+            up *= math.copysign(1, up.dot(at - centre))
+            loops.append([at + up * u + out * z for u, z in section])
+            continue
         loops.append([at + (out * math.cos(t) + up * math.sin(t)) * radius for t in (math.tau * k / sides for k in range(sides))])
     return ring(name, loops, mat)
+
+
+def lipped(radius, reach, rise):
+    """A window seal's section as [outward, proud] pairs: round outside, and inside a lip that comes down to the glass at `reach` in, `rise` above the line, with no groove where they meet."""
+    outer = [(radius * math.cos(t), radius * math.sin(t)) for t in (math.pi / 2 - math.pi * k / 16 for k in range(17))]
+    inner = [(-reach * k / 12, radius - (radius - rise) * (k / 12) ** 2) for k in range(12, 0, -1)]
+    return outer + [(-reach, -radius)] + inner
+
+
+def flat_band(half, rise):
+    """A screwed-on plate's section as [outward, proud] pairs: `half` to each side of its line, flat, `rise` proud, its edges eased."""
+    ease = 0.6 * rise
+    return [(half, -rise), (half, rise - ease), (half - ease, rise), (ease - half, rise), (-half, rise - ease), (-half, -rise)]
 
 
 def round_corners(pts, radius, step=15.0):
@@ -599,7 +625,7 @@ def fitting(p, name, part, s):
         # One that comes back to where it started, or goes on past it, is a ring.
         round_ = next((m for m in range(1, 4) if len(path) > m + 3 and all(math.dist(path[i], path[i - m]) < 1e-3 for i in range(m))), 0)
         loop = path[: len(path) - round_ + 1] if round_ else None
-        rod = (lambda q: looped(name, loop, q, mat)) if loop else (lambda q: bar(name, bent(path, 2.5 * q) if roomy(path, q) else curved_by(path), q, mat, sides=20))
+        rod = (lambda q: looped(name, loop, q, mat, lip=part.get("lip"), band=part.get("band"))) if loop else (lambda q: bar(name, bent(path, 2.5 * q) if roomy(path, q) else curved_by(path), q, mat, sides=20))
         obj = rod(r)
         AGAIN[obj] = [lambda: rod(r * 1.02), lambda: rod(r * 0.97)]
         return obj
