@@ -29,7 +29,7 @@ export type SceneFile = {
   wheelbase: number;
   /** The bogies, those of one kind together: a locomotive's coach has its own. */
   bogieSets: { centres: number[]; wheel: number; wheelbase: number; bogie: BogieType; shape: BogieShape | null }[];
-  cars: { x0: number; length: number; nose: boolean; tail: boolean; /** Its front has facets (Form.facets), shaded crisply. */ crisp?: boolean; /** Car.folds. */ folds?: Car['folds']; /** Nothing is seen below its sides. */ bare: boolean; /** One sees through beside what hangs there. */ open: boolean; /** How much it's drawn in across once built (Car.width); 1 as a rule. */ squeeze: number; mesh: string; vertices: number; quads: number; tris: number }[];
+  cars: { x0: number; length: number; nose: boolean; tail: boolean; /** Its front has facets (Form.facets), shaded crisply. */ crisp?: boolean; /** Car.folds. */ folds?: Car['folds']; /** Car.cuts. */ cuts?: Car['cuts']; /** Nothing is seen below its sides. */ bare: boolean; /** One sees through beside what hangs there. */ open: boolean; /** How much it's drawn in across once built (Car.width); 1 as a rule. */ squeeze: number; mesh: string; vertices: number; quads: number; tris: number }[];
   bogies: number[];
   /** How high the floor over the bogies is. */
   floor: number;
@@ -541,7 +541,7 @@ export function prepare(art: ClassArt, livery: Livery, dir: string): SceneFile {
     checkFaces(mesh, name);
     writeMesh(join(dir, name), mesh);
     const { width } = all[i][0];
-    return { ...car, ...((form.facets && form.facets.crisp !== false && (car.nose || car.tail)) || all[i][0].crisp ? { crisp: true } : {}), ...(all[i][0].folds ? { folds: all[i][0].folds } : {}), squeeze: width ? width / form.width : 1, mesh: name, vertices: mesh.vertices.length / 3, quads: mesh.quads.length / 4, tris: mesh.tris.length / 3 };
+    return { ...car, ...((form.facets && form.facets.crisp !== false && (car.nose || car.tail)) || all[i][0].crisp ? { crisp: true } : {}), ...(all[i][0].folds ? { folds: all[i][0].folds } : {}), ...(all[i][0].cuts ? { cuts: all[i][0].cuts } : {}), squeeze: width ? width / form.width : 1, mesh: name, vertices: mesh.vertices.length / 3, quads: mesh.quads.length / 4, tris: mesh.tris.length / 3 };
   });
 
   checkBodyside(art, form);

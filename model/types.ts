@@ -436,6 +436,13 @@ export type Car = {
    * of the shell is sharp, whatever its angle.
    */
   folds?: { y?: number[]; centre?: number; only?: boolean };
+  /**
+   * Flat faces sliced off the car's shell, hard round their edges: each the
+   * plane through three points [x from the car's front, y, z across], what's
+   * beyond it from the car's middle taken away. `both`: its mirror image on the
+   * other side too. See CONTRIBUTING.md.
+   */
+  cuts?: { through: [readonly [number, number, number], readonly [number, number, number], readonly [number, number, number]]; both?: boolean }[];
   /** The height above which `crown` draws the section down; a little under the cantrail otherwise. */
   crownFrom?: number;
   length: number;

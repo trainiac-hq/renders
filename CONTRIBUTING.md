@@ -208,6 +208,21 @@ This section comes from three light-rail trains (VARIO, CR4000, B92).
   its surround showed 8 cm of error that wasn't there.
 - **Move a part with what surrounds it.**
 
+### Flat faces: `folds`, `facets` or `cuts`
+
+A hard edge on a shell comes three ways:
+
+- A car's `folds` keep sharp an edge the shell already has, along a height of
+  its section or its centre line.
+- A form's `facets` build a whole front out of flat faces and creases.
+- A car's `cuts` slice a flat face off the finished shell, where neither can
+  put an edge: a panel that runs on into a rounded front, or a roof that slopes
+  down to it. Draw the section full (beyond the face you want), then cut it
+  back. Each cut is three points on the face, [x from the car's front, y, z
+  across]; `both` mirrors it. A cut that misses the body, or goes more than
+  20 cm into it, fails the build. A rounded corner can't be followed by one
+  flat face, so use a cut for each straight run of it.
+
 ### Depth
 
 Raised or sunk shows in two photos from opposite sides. In a hole, the wall

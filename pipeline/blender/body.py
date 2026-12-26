@@ -521,7 +521,49 @@ def load_shell(car, material):
         obj.data.set_sharp_from_angle(angle=math.radians(14 if car.get("crisp") else 50))
     if folds:
         sharpen(obj.data, folds, car["mesh"])
+    if car.get("cuts"):
+        slice_off(obj.data, car["cuts"], car["x0"], car["mesh"])
     return link(obj)
+
+
+# The furthest a cut may stand inside the skin it takes off (metres): more, and a number in it is wrong.
+DEEPEST_CUT = 0.2
+
+
+def slice_off(me, cuts, x0, name):
+    """Takes off a shell what stands beyond each of a car's cuts (Car.cuts),
+    and closes it with a flat face, hard round its edge."""
+    bm = bmesh.new()
+    bm.from_mesh(me)
+    for i, cut in enumerate(cuts):
+        for side in (1, -1) if cut.get("both") else (1,):
+            a, b, c = (Vector((x0 + x, side * z, y)) for x, y, z in cut["through"])
+            normal = (b - a).cross(c - a)
+            what = f"{name}: cut {i}{' (its mirror image)' if side < 0 else ''}"
+            if normal.length < 1e-6:
+                raise ValueError(f"{what}: its three points are in a line")
+            normal.normalize()
+            # What goes is whatever's on the far side from the middle of the car.
+            lo, hi = (Vector([f(v.co[k] for v in bm.verts) for k in range(3)]) for f in (min, max))
+            if normal.dot((lo + hi) / 2 - a) > 0:
+                normal.negate()
+            deepest = max(normal.dot(v.co - a) for v in bm.verts)
+            if deepest < 1e-4:
+                raise ValueError(f"{what}: it misses the body")
+            if deepest > DEEPEST_CUT:
+                raise ValueError(f"{what}: it would take {deepest:.2f} m off the body, and a cut takes no more than {DEEPEST_CUT}")
+            open_before = sum(e.is_boundary for e in bm.edges)
+            result = bmesh.ops.bisect_plane(bm, geom=[*bm.verts, *bm.edges, *bm.faces], plane_co=a, plane_no=normal, clear_outer=True, dist=1e-5)
+            rim = [e for e in result["geom_cut"] if isinstance(e, bmesh.types.BMEdge) and e.is_valid and e.is_boundary]
+            made = bmesh.ops.holes_fill(bm, edges=rim, sides=0)["faces"]
+            if sum(e.is_boundary for e in bm.edges) > open_before:
+                raise ValueError(f"{what}: what it leaves open can't be closed")
+            for f in bmesh.ops.triangulate(bm, faces=made)["faces"]:
+                f.smooth = False
+            for e in rim:
+                e.smooth = False
+    bm.to_mesh(me)
+    bm.free()
 
 
 def sharpen(me, folds, name):
