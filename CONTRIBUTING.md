@@ -223,6 +223,10 @@ A hard edge on a shell comes three ways:
   20 cm into it, fails the build. A rounded corner can't be followed by one
   flat face, so use a cut for each straight run of it.
 
+A vent or other hollow in a side is a car's `pockets`: each an outline the side
+sees, sunk and dark inside, its floor sloped by giving a depth at its foot and
+its top. They're cut with the body's other openings.
+
 ### Depth
 
 Raised or sunk shows in two photos from opposite sides. In a hole, the wall

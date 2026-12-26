@@ -443,6 +443,11 @@ export type Car = {
    * other side too. See CONTRIBUTING.md.
    */
   cuts?: { through: [readonly [number, number, number], readonly [number, number, number], readonly [number, number, number]]; both?: boolean }[];
+  /**
+   * Openings sunk into a side, dark inside, such as a vent's between its slats: the outline [x, y] as the side sees
+   * it, every level crossing it twice, and how deep it goes at its foot and its top, which slopes its floor.
+   */
+  pockets?: { outline: (readonly [number, number])[]; depth: readonly [foot: number, top: number]; sides?: 'both' | 'near' | 'far' }[];
   /** The height above which `crown` draws the section down; a little under the cantrail otherwise. */
   crownFrom?: number;
   length: number;

@@ -29,7 +29,7 @@ import cladding
 import fitted
 import materials
 from common import FEATURES, H, HALF, NOSE_AT, SCENE, SRC, half_width, leaf_width, leant, nose_x, nose_x_clamped, per_view, report, side_z, srgb
-from shapes import CLEAR, CORNER, bar, bent, block, carried, caster, first_x, lofted as loft, loosened, made, moved, oblong, plate, ring, shrunk, spaced, tightest, width_at, within
+from shapes import CLEAR, CORNER, bar, bent, block, carried, caster, first_x, lofted as loft, loosened, made, moved, oblong, plate, ring, rounded, shrunk, spaced, tightest, width_at, within
 from solid import cross, free_mesh, evened, fit, weld
 
 GASKET = FEATURES["glazing"] == "gasket"
@@ -744,6 +744,10 @@ def build(p):
     for k, c in enumerate(FEATURES.get("cutaways", [])):
         cutaway(k, c, p, cuts[c["car"]])
 
+    for i, car in enumerate(SCENE["cars"]):
+        for k, q in enumerate(car.get("pockets", [])):
+            pocket(f"pocket{i}.{k}", car["x0"], q, p.black, cuts[i])
+
     for shell, collection in zip(shells, cuts):
         if collection.objects:
             cut_out(shell, collection, p.body)
@@ -758,6 +762,21 @@ def build(p):
             cab_seen(view, shells[car])
     NOSE_AT[:] = 0.0, 0
     return shells
+
+
+def pocket(name, x0, q, material, collection):
+    """An opening sunk into a side (Car.pockets)."""
+    outline = rounded([(x0 + x, y) for x, y in q["outline"]], 0.004)
+    ys = [y for _, y in outline]
+    lo, hi, (foot, top) = min(ys), max(ys), q["depth"]
+    if hi - lo <= 0:
+        raise ValueError(f"{name}: a pocket's outline has no height")
+    if min(foot, top) <= 0:
+        raise ValueError(f"{name}: a pocket's depth at its foot and at its top must both be more than 0, not {foot} and {top}")
+    for side in {"both": (-1, 1), "near": (-1,), "far": (1,)}[q.get("sides", "both")]:
+        place = on_skin(side)
+        sloped = lambda at, t: place(at, t * (foot + (top - foot) * (at[1] - lo) / (hi - lo)) / top if t > 0 else t)
+        cutter_rows(name, outline, sloped, top, material, material, collection, PITCH)
 
 
 def alike(outlines):
