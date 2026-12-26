@@ -16,6 +16,13 @@ Status: `todo`, `partial`, `done`.
 | 8 | Livery | Lime green, grey, dark band, green line, blue foot | done |
 | 9 | Marks | Roundel, numbers, destinations | done (drawn here) |
 
+## Glazing
+
+All glass is bonded flush (`glazing: bonded`, the pipeline's default), with no rubber and nothing standing out: on 2540, 2541
+and 2545 glass and black band read as one surface. The windows that open have a slim flat frame a few millimetres proud,
+made here as parts. The saloon's glass is clear with a simple inside behind it (`form.clearSaloon`), compared with
+the painted picture on 2026-12-26 and chosen as closer to the photographs.
+
 ## Known differences: the headlight clusters
 
 Left as they are (2026-12-25), for if they're wanted later. Against `refs/close/lamps.jpg`:
@@ -44,6 +51,7 @@ nose correction didn't move. Scores from before and after aren't comparable.
 
 - The paint's shine coat was tested off (2026-12-26): it doesn't show in the app's views, so it's left as it is.
 - The headlamps are accepted as they are (2026-12-26).
+- Interiors (the dashboard's shape and slope, the seats, the cab) are parked (2026-12-26).
 - The cab side window's front edge is left where it is: the `front` (2540) and `day` (2547)
   cameras put it about 15 cm apart, which is more likely the camera match than the trams.
 - Unsure: which side the rear cab's roof vent is on. It's taken to be the same cab as the front
