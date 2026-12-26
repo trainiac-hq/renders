@@ -248,6 +248,8 @@ class Web:
 
     def __init__(self, built, root):
         self.nodes, self.up, self.held, self.bodies = [], [], set(), [own for own, _ in built.bodies]
+        # Each node's box, together: nearly every pair of pieces is told apart by these.
+        self.lo, self.hi = np.empty((0, 3)), np.empty((0, 3))
         for own, _ in built.bodies:
             self.held.add(self.take(own)[0])
         for s in built.shapes:
@@ -274,8 +276,11 @@ class Web:
             self.up.append(i)
             mine.append(i)
             a = self.nodes[i]
-            for j, b in enumerate(self.nodes[:i]):
-                if b[0] is s or (a[2] - TOUCH > b[3]).any() or (b[2] - TOUCH > a[3]).any() or self.top(i) == self.top(j):
+            apart = (a[2] - TOUCH > self.hi).any(1) | (self.lo - TOUCH > a[3]).any(1)
+            self.lo, self.hi = np.vstack([self.lo, a[2]]), np.vstack([self.hi, a[3]])
+            for j in np.nonzero(~apart)[0].tolist():
+                b = self.nodes[j]
+                if b[0] is s or self.top(i) == self.top(j):
                     continue
                 near = lambda pts, t: any(t.tree.find_nearest(Vector(p), TOUCH)[0] is not None for p in pts)
                 if all(near(a[k], b[0]) or near(b[k], a[0]) for k in (1, 4, 5)):
