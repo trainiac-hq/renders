@@ -952,7 +952,7 @@ export type Branding = PerView & {
   /**
    * On a car's bodyside (the default), on a passenger door's leaf (placed as
    * on a side), on the front, or on the nose's flank: placed as on a side
-   * ([x, y] on the leading car) but laid onto the curved nose ahead of the
+   * ([x, y] on its car) but laid onto the curved nose ahead of the
    * flat bodyside, each point dropped onto it from the side.
    */
   on?: 'side' | 'door' | 'front' | 'flank';

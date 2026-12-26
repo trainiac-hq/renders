@@ -100,12 +100,16 @@ export function placeBranding(art: ClassArt, form: Form, livery: Livery, dir: st
     const what = { ...found.what, views: b.views, notViews: b.notViews };
     const on = b.on ?? 'side';
     const rotate = b.rotate ?? 0;
+    if (on !== 'front' && !cars[carIndex(b.car)]) {
+      bad.push(`${name}: there's no car ${b.car}`);
+      return;
+    }
     if (on === 'flank') {
-      // On the nose's curve, ahead of the flat side: on the leading car, between skirt and cantrail.
-      const [cx, cy] = b.at;
+      // On the nose's curve, ahead of the flat side: between skirt and cantrail.
+      const [, x0] = cars[carIndex(b.car)];
+      const [cx, cy] = [x0 + b.at[0], b.at[1]];
       const box = corners(cx, cy, w, b.height, rotate);
       const ys = box.map((p) => p[1]);
-      if (carIndex(b.car) !== 0) bad.push(`${name}: a flank logo goes on the leading car`);
       if (Math.min(...ys) < h.bottom - 0.3 || Math.max(...ys) > h.cantrail) bad.push(`${name} runs off the nose's flank`);
       const sides = b.sides === 'near' ? ['near'] : b.sides === 'far' ? ['far'] : ['near', 'far'];
       out.push({ ...what, on, at: [cx, cy], height: b.height, rotate, color: b.color ?? null, sides: sides as ('near' | 'far')[], far: b.far ?? 'reads' });
