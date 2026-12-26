@@ -1003,8 +1003,19 @@ def cut_out(shell, cutters, paint):
     shell.modifiers.clear()
     shell.data = me
     skin = BVHTree.FromPolygons(whole.points.tolist(), [whole.corner[a : a + n].tolist() for a, n in zip(whole.start, whole.count)])
-    me.normals_split_custom_set([tuple(n) for n in shading_from(whole, Faces(me), skin)])
-    check_shading(shell.name, me, skin, paint)
+    UNSHADED[shell.name] = shell, whole, skin, paint
+
+
+# The shells that have been cut and not yet shaded: one may be cut again, and only what it ends up as is shaded.
+UNSHADED = {}
+
+
+def shade_cuts():
+    for name, (shell, whole, skin, paint) in UNSHADED.items():
+        me = shell.data
+        me.normals_split_custom_set([tuple(n) for n in shading_from(whole, Faces(me), skin)])
+        check_shading(name, me, skin, paint)
+    UNSHADED.clear()
 
 
 def mended(me, near=0.0):

@@ -127,6 +127,7 @@ def build():
     low += gear.build(palette)
     bogie_objects = set(bpy.data.objects) - before
     low += parts.build(palette)
+    body.shade_cuts()
     narrow_cars(list(bpy.data.objects), bogie_objects)
     studio.ground()
 

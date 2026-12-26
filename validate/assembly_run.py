@@ -38,6 +38,7 @@ body.buffers(palette)
 body.plough(palette)
 gear.build(palette)
 parts.build(palette)
+body.shade_cuts()
 print(f"assembly: built in {time.time() - T0:.0f} s", flush=True)
 
 kinds = {car["mesh"]: "frame" for car in SCENE["cars"]}
