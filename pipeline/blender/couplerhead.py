@@ -44,7 +44,7 @@ def rubbed(name, clean, grease, mouths):
     return m
 
 
-def cast_metal(name, clean, mouths=()):
+def cast_metal(name, clean, mouths=(), roughness=0.6, metallic=0.3, scuff="#8E908B"):
     """A painted casting, clean, scuffed pale round the mouths where the other plate bears."""
     m = bpy.data.materials.get(name)
     if m:
@@ -57,8 +57,8 @@ def cast_metal(name, clean, mouths=()):
         out = g.math("SUBTRACT", g.math("SQRT", g.math("ADD", g.math("MULTIPLY", dy, dy), g.math("MULTIPLY", dz, dz))), r)
         near = g.math("MAXIMUM", near, g.math("SUBTRACT", 1.0, g.smoothstep(out, 0.0, 0.028)))
     scuffed = g.math("MULTIPLY", near, g.smoothstep(g.noise(24.0, detail=4), 0.35, 0.65), clamp=True)
-    base = g.mix(srgb(clean), srgb("#8E908B"), scuffed)
-    output(g, principled(g, **{"Base Color": base, "Roughness": 0.6, "Metallic": 0.3}).outputs[0])
+    base = g.mix(srgb(clean), srgb(scuff), scuffed)
+    output(g, principled(g, **{"Base Color": base, "Roughness": roughness, "Metallic": metallic}).outputs[0])
     return m
 
 
@@ -79,6 +79,8 @@ def lined(obj, front, mouths):
 
 def outline(head, y, inset=0.0):
     w, h = head["width"] / 2 - inset, head["height"] / 2 - inset
+    if head.get("outline"):
+        return [(u * w, y + v * h) for u, v in head["outline"]]
     return [(-w, y - h), (w, y - h), (w, y + h), (-w, y + h)]
 
 
@@ -102,22 +104,28 @@ def build(p, head, front, back, y, colour, nose):
     s = head["spacing"] / 2
     rc, rp = head["cone"] / 2, head["cup"] / 2
     mouths, cast = ((s, y, rc + 0.006), (-s, y, rp + 0.006)), head.get("cast")
+    # A casting with a lip of its own is in service, not scuffed pale.
+    finish = {k: cast[k] for k in ("roughness", "metallic") if k in cast} if cast else {}
+    if cast and "lip" in cast:
+        finish["scuff"] = cast["colour"]
     if own:
         face = own
     elif cast:
-        face = cast_metal(f"coupler cast {s:.3f} {y:.3f}", cast["colour"], mouths)
+        face = cast_metal(f"coupler cast {s:.3f} {y:.3f}", cast["colour"], mouths, **finish)
     else:
         tone = head.get("plate") or "#999DA1"
         face = rubbed(f"coupler plate {tone} {s:.3f} {rc:.3f} {y:.3f}", tone, "#34322D", mouths)
     if cast:
         # Painted, so the cone and the cup are one even tone, not patchy metal.
-        cone_metal = cast_metal(f"coupler cast cone {head['coneColour']}", head["coneColour"])
-        bore = cast_metal("coupler cast bore", "#828B91")
+        cone_metal = cast_metal(f"coupler cast cone {head['coneColour']}", head["coneColour"], **finish)
+        bore = p.named(f"matte:{cast['bore']}") if "bore" in cast else cast_metal("coupler cast bore", "#828B91")
     else:
         rough = head.get("coneRoughness", 0.5)
         cone_metal = worn(f"coupler cone {head['coneColour']}", head["coneColour"], "#3A3834", roughness=rough, metallic=0.45, scale=14.0)
         bore = p.named("matte:#141516")
     lip = worn("coupler lip", "#A0A3A5", "#6A665E", roughness=0.4, metallic=0.4)
+    if cast and "lip" in cast:
+        lip = cast_metal("coupler cast lip", cast["lip"], **finish)
     hook = worn(f"coupler hook {head['pinColour']}", head["pinColour"], "#4A453C" if cast else "#8D8F90", roughness=0.3, metallic=0.8, scale=30.0)
 
     depth = head["cupDepth"]

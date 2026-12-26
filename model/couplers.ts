@@ -47,8 +47,17 @@ export type CouplerHead = {
   handle?: boolean;
   /** Square tabs standing out of the plate's sides at its upper corners. */
   ears?: { width: number; height: number };
+  /** The face plate where it isn't a rectangle, round its edge: [across, up] as shares of half its width and height. */
+  outline?: [number, number][];
   /** A painted casting for the plate, where it isn't the mainline's paler paint; a head with one is drawn clean. */
-  cast?: { colour: string };
+  cast?: {
+    colour: string;
+    /** Inside the cup and the cone's slots, and the ring round the cup's mouth, where they aren't the usual pale paint and bare metal. */
+    bore?: string;
+    lip?: string;
+    roughness?: number;
+    metallic?: number;
+  };
   /** The cone's slot stepped round a thick roller, and a cast bar in the cup. */
   stepped?: boolean;
 };
