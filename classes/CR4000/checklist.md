@@ -39,3 +39,12 @@ nose correction didn't move. Scores from before and after aren't comparable.
   Low confidence: ten fixed points, and the face's depth is uncertain to 6 cm.
 - `held`: focal length was 4673 px; EXIF's 147 mm makes it 15876. Bumper screws added.
 - `trees`: its lens was right; only the screen corners are dropped.
+
+## Left to do
+
+- The roof louvre: on 2552 it is bigger and nearer the windscreen, with leaning sides.
+- The door stickers: small printed ones, not solid blocks.
+- The side destination sign: one a side, at that side's right-hand end.
+- The bumper's end: the real one turns the corner with its own angled piece and a seam.
+- The cab side window's front edge is left where it is: the `front` (2540) and `day` (2547)
+  cameras put it about 15 cm apart, which is more likely the camera match than the trams.
