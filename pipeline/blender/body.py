@@ -888,7 +888,7 @@ def glazing(p, cuts):
         if any(abs(centre - d["x"]) < d["w"] / 2 for d in hung):
             continue
         car = car_of(centre)
-        depth = PANE_DEPTH + next((d["set"] for d in let_in if abs(centre - d["x"]) < d["w"] / 2), 0.0)
+        depth = FEATURES.get("paneDepth", PANE_DEPTH) + next((d["set"] for d in let_in if abs(centre - d["x"]) < d["w"] / 2), 0.0)
         # A window in a door that stands in from the side stands in with it.
         inset = max((d["recess"] for d in FEATURES["doors"] if abs(centre - d["x"]) < d["w"] / 2 and d["lo"] < y < d["hi"]), default=0.0)
         framed = FEATURES["frame"] and FEATURES["framed"][k]
@@ -923,7 +923,8 @@ BAR_DEPTH, BAR_OUT = 0.024, 0.004
 
 def window_bars(edges, material):
     """The bars across windows that open, from one side of the opening to the other; `edges` is how far into each pane's opening what's round it reaches."""
-    over = max(-BAR_OUT, PANE_DEPTH - BAR_DEPTH)
+    deep = FEATURES.get("paneDepth", PANE_DEPTH)
+    over = max(-BAR_OUT, deep - BAR_DEPTH)
     there = []
     for k, (x0, x1, y0, y1) in enumerate(FEATURES["bars"]):
         x, y = (x0 + x1) / 2, (y0 + y1) / 2
@@ -936,7 +937,7 @@ def window_bars(edges, material):
         y0 = max([y0, *(t + CLEAR for l, r, f, t in there if l < x < r and f <= y0 < t)])
         there.append((x0, x1, y0, y1))
         for side in (-1, 1):
-            plate(f"window bar{k}", oblong(x0, x1, y0, y1), on_side(side), over, PANE_DEPTH - CLEAR, material, ease=0.004)
+            plate(f"window bar{k}", oblong(x0, x1, y0, y1), on_side(side), over, deep - CLEAR, material, ease=0.004)
 
 
 # How far apart the rows are of a floor that follows the side.
@@ -1841,7 +1842,8 @@ def cab_hollow(face, p, collection):
             # The room's front, however far back it is: where it faces the glass, the glass is all that's there. A flat
             # front's is one wide cap, whose middle can be far from its corners, so it's looked at all over.
             f.material_index = 3
-        elif any(near_outline([(c.x, c.z)], pane, 0.15) for pane in clear_panes) and abs(f.normal.y) > 0.5:
+        elif any(near_outline([(c.x, c.z)], pane, 0.15) for pane in clear_panes) and (abs(f.normal.y) > 0.5 or "paneDepth" in FEATURES):
+            # Where the glass is set forward, the room's front beside a side window shows through it too.
             f.material_index = 3
         elif c.x > desk_end + 0.5 and abs(f.normal.x) > 0.7:
             f.material_index = 4

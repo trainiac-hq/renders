@@ -112,6 +112,7 @@ export type Features = {
   /** How strongly the saloon's glass mirrors the day (Livery.mirror). */
   mirror?: number;
   glazing: 'gasket' | 'bonded';
+  paneDepth?: number;
   panes: [number, number][][];
   /** Bars across opening windows ([x0, x1, y0, y1]), and the windows' metal frames, if they have them. */
   bars: [number, number, number, number][];
@@ -351,6 +352,7 @@ export function features(art: ClassArt, form: Form, livery: Livery): Features {
   });
   return {
     glazing: form.glazing ?? 'bonded',
+    ...(form.paneDepth !== undefined ? { paneDepth: form.paneDepth } : {}),
     panes: layout.panes.map((p) =>
       Array.isArray(p) ? shape(p, RADIUS.window, 'cab window') : roundRect(p.x0, p.y0, p.x1, p.y1, Math.max(p.r, 0.03), 'window'),
     ),

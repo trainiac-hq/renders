@@ -730,6 +730,8 @@ export type Form = {
    * or bonded flush with a black border, as on most built since the 1990s.
    */
   glazing?: 'gasket' | 'bonded';
+  /** How far behind the side the windows' glass sits (metres), where it isn't as `glazing` has it: nearly nothing for glass all but level with its seal. */
+  paneDepth?: number;
   /** Its sides are long aluminium extrusions running the car's length, not sheets on frames: what they mirror runs straight along them, with only long gentle waves. */
   extruded?: boolean;
   /** Windows set in metal frames (aluminium, say) instead of rubber: the frame's colour and how wide it shows (metres). */
