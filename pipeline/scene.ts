@@ -535,7 +535,7 @@ export function prepare(art: ClassArt, livery: Livery, dir: string): SceneFile {
   const all = carsOf(art);
   const behind = all.slice(1);
   const more = all.slice(2);
-  const cars = all.map(([c, x0], i) => ({ x0, length: c.length, nose: i === 0 || c.cabAt === 'front', tail: !!art.single || c.cabAt === 'rear', wells: c.wells, crown: c.crown, bare: !!c.bare, open: !!c.open })).map((car, i) => {
+  const cars = all.map(([c, x0], i) => ({ x0, length: c.length, nose: i === 0 || c.cabAt === 'front', tail: !!art.single || c.cabAt === 'rear', wells: c.wells, crown: c.crown, crownFrom: c.crownFrom, bare: !!c.bare, open: !!c.open })).map((car, i) => {
     const mesh = shell(art, form, car, firstWheel);
     const name = `car${i}`;
     checkFaces(mesh, name);

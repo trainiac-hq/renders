@@ -11,7 +11,7 @@ import type { ClassArt, Form, Heights, Pt } from '../model/types';
 
 /** Where a car's shell starts and ends, along the train. */
 /** `tail`: its rear end is its nose turned round. */
-export type ShellCar = { x0: number; length: number; nose: boolean; tail?: boolean; wells?: readonly (readonly [number, number])[]; crown?: readonly (readonly [number, number])[] };
+export type ShellCar = { x0: number; length: number; nose: boolean; tail?: boolean; wells?: readonly (readonly [number, number])[]; crown?: readonly (readonly [number, number])[]; crownFrom?: number };
 
 const WELL_RAMP = 0.5;
 /** How far under the cantrail a well starts pressing the section down. */
@@ -863,8 +863,9 @@ export function shell(art: ClassArt, form: Form, car: ShellCar, firstWheel: numb
         // A nose that goes on past the start of a well goes down into it.
         return roofAt(h, car.wells ?? [], x, undefined, car.wells?.some(([a]) => a < noseEnd! + 0.1) ? -Infinity : noseEnd);
       };
+  if (car.crownFrom !== undefined && !car.crown) throw new Error('crownFrom: the car has no crown for it to start');
   const remapTop = (y: number, top: number) => {
-    const from = h.cantrail - WELL_BAND;
+    const from = car.crownFrom ?? h.cantrail - WELL_BAND;
     if (top === h.roof || y <= from) return y;
     return from + ((y - from) * (top - from)) / (h.roof - from);
   };

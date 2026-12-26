@@ -436,6 +436,8 @@ export type Car = {
    * of the shell is sharp, whatever its angle.
    */
   folds?: { y?: number[]; centre?: number; only?: boolean };
+  /** The height above which `crown` draws the section down; a little under the cantrail otherwise. */
+  crownFrom?: number;
   length: number;
   /** How wide this car is, where it's narrower than `Form.width`: it's built as wide as the rest, then drawn in across, its bogies aside. */
   width?: number;
