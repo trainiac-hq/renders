@@ -12,6 +12,9 @@ read and the photographs looked at and measured.
 | [B92 Stock No 52 Limehouse DLR station 2024-08-16.jpg](https://commons.wikimedia.org/wiki/File:B92_Stock_No_52_Limehouse_DLR_station_2024-08-16.jpg) | Tom Page | CC BY-SA 2.0 | the face, the bumper and coupler |
 | [DLR 04 and 65 - Heron Quays.jpg](https://commons.wikimedia.org/wiki/File:DLR_04_and_65_-_Heron_Quays.jpg) | SmoIchopper | CC BY 2.0 | the side, put on the drawing by its windows: the waves |
 | [DLR Unit 49 - SRA.jpg](https://commons.wikimedia.org/wiki/File:DLR_Unit_49_-_SRA.jpg) | SmoIchopper | CC BY 2.0 | looked at |
+| [79 &59, London City Airport, October 7th 2025.jpg](https://commons.wikimedia.org/wiki/File:79_%2659,_London_City_Airport,_October_7th_2025.jpg) | Southsea_Matt | CC BY-SA 4.0 | the face, the bumper, the coupler, colours |
+| [Docklands Light Railway car 50 at South Quay 2024-07-17.jpg](https://commons.wikimedia.org/wiki/File:Docklands_Light_Railway_car_50_at_South_Quay_2024-07-17.jpg) | Tom Page | CC BY-SA 2.0 | under the bumper, how the corners run into the sides |
+| [Docklands Light Railway 73.jpg](https://commons.wikimedia.org/wiki/File:Docklands_Light_Railway_73.jpg) | tompagenet | CC BY-SA 2.0 | the same |
 
 The B90 and the B2K are made like it and wear the same paint; this stands for
 all three. The layout drawing says it may not be copied: its dimensions were
