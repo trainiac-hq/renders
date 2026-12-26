@@ -9,6 +9,9 @@ export type DrawnSpec = {
   livery: Record<'body' | 'roof' | 'under' | 'doors' | 'face' | 'surround', string> & {
     steel?: string[];
     glass?: string;
+    saloon?: number;
+    mirror?: number;
+    brakeDust?: string;
     /** Where the roof's own colour starts, over the body's, and that colour. */
     roofTop?: (number | string)[];
     shapes: Shape[];
@@ -58,6 +61,9 @@ export function drawn({ model: m, livery: l }: DrawnSpec): Livery {
     roof: l.roof,
     ...(l.steel ? { steel: l.steel } : {}),
     ...(l.glass ? { glass: l.glass } : {}),
+    ...(l.saloon !== undefined ? { saloon: l.saloon } : {}),
+    ...(l.mirror !== undefined ? { mirror: l.mirror } : {}),
+    ...(l.brakeDust ? { brakeDust: l.brakeDust } : {}),
     under: l.under,
     doors: l.doors,
     face: l.face,
