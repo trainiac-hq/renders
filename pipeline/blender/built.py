@@ -11,7 +11,7 @@ from mathutils import Vector
 from body import WHOLE, box, link
 from common import SCENE
 from forms import mirrored, pin
-from solid import Shape, baked, common, corners, faults, fit, pieces, shared, triangles, volume
+from solid import Shape, baked, common, corners, cross, faults, fit, pieces, shared, triangles, volume
 
 # Two parts touch that are nearer than this, and this much of one may be in another (cubic centimetres): what rounding makes of it.
 TOUCH, ROUNDING = 0.005, 0.1
@@ -342,7 +342,7 @@ def ragged(s, near_it=True):
     # What counts is what the checker counts (kit/check.py `_jagged`).
     flat, least, tooth, turned, deep, (slight, most, ratio, off) = (0.88, 0.0015, 0.085, 0.38, 0.002, (0.11, 0.87, 2.1, 0.0023)) if near_it else (0.9, 0.002, 0.08, 0.42, 0.0025, (0.12, 0.85, 2.0, 0.0025))
     v, f = s.v, s.f
-    n = np.cross(v[f[:, 1]] - v[f[:, 0]], v[f[:, 2]] - v[f[:, 0]])
+    n = cross(v[f[:, 1]] - v[f[:, 0]], v[f[:, 2]] - v[f[:, 0]])
     n /= np.maximum(np.linalg.norm(n, axis=1), 1e-15)[:, None]
     faces, near = {}, {}
     for k, t in enumerate(f.tolist()):
@@ -363,7 +363,7 @@ def ragged(s, near_it=True):
                 if p in (b, q) or q == a:
                     continue
                 x, z = v[a] - v[p], v[q] - v[b]
-                c, d = np.cross(x, y), np.cross(y, z)
+                c, d = cross(x, y), cross(y, z)
                 lx, lz, lc, ld = (np.linalg.norm(w) for w in (x, z, c, d))
                 # The way on, in the same plane.
                 if min(lx, lz) < 1e-6 or min(lc, ld) < 1e-12 or abs(c @ d) < flat * lc * ld:

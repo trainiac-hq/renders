@@ -30,7 +30,7 @@ import fitted
 import materials
 from common import FEATURES, H, HALF, NOSE_AT, SCENE, SRC, half_width, leaf_width, leant, nose_x, nose_x_clamped, per_view, report, side_z, srgb
 from shapes import CLEAR, CORNER, bar, bent, block, carried, caster, first_x, lofted as loft, loosened, made, moved, oblong, plate, ring, shrunk, spaced, tightest, width_at, within
-from solid import free_mesh, evened, fit, weld
+from solid import cross, free_mesh, evened, fit, weld
 
 GASKET = FEATURES["glazing"] == "gasket"
 # How far the glass sits below the body's surface.
@@ -1058,7 +1058,7 @@ def mended(me, near=0.0):
 
 def heights(three):
     """How high each of some triangles is, stood on its longest side."""
-    return np.linalg.norm(np.cross(three[:, 1] - three[:, 0], three[:, 2] - three[:, 0]), axis=1) / np.maximum(np.linalg.norm(np.roll(three, -1, 1) - three, axis=2).max(1), 1e-12)
+    return np.linalg.norm(cross(three[:, 1] - three[:, 0], three[:, 2] - three[:, 0]), axis=1) / np.maximum(np.linalg.norm(np.roll(three, -1, 1) - three, axis=2).max(1), 1e-12)
 
 
 def without_specks(points, three, of, kind):

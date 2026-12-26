@@ -119,6 +119,13 @@ def _unshaded(me):
             me.attributes.remove(me.attributes[name])
 
 
+def cross(a, b):
+    """np.cross of 3-vectors or rows of them, to the bit: it spends far longer on its arguments than on so few numbers."""
+    (x, y, z), (u, v, w) = a.T, b.T
+    out = np.array((y * w - z * v, z * u - x * w, x * v - y * u))
+    return out if out.ndim == 1 else np.ascontiguousarray(out.T)
+
+
 def triangles(me):
     """A mesh's corners, and which three of them each of its triangles has."""
     me.calc_loop_triangles()
