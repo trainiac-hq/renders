@@ -40283,7 +40283,18 @@
      4.44,
      2.655
     ],
-    "height": 0.325
+    "height": 0.325,
+    "sides": "far"
+   },
+   {
+    "logo": "TM-side-CR4000",
+    "at": [
+     9.508,
+     2.655
+    ],
+    "height": 0.325,
+    "car": 2,
+    "sides": "near"
    },
    {
     "logo": "TM-no-2545",
