@@ -804,7 +804,12 @@ function levelled({ vertices, quads, tris }: Mesh, corners: Map<number, Corner>,
   /** A face as triangles, from whichever of its corners makes the least thin ones. */
   const fan = (f: number[]) => {
     const ways = f.map((_, k) => Array.from({ length: f.length - 2 }, (_, i) => [f[k], f[(k + i + 1) % f.length], f[(k + i + 2) % f.length]]));
-    return ways.reduce((a, b) => (thinnest(b) > thinnest(a) ? b : a));
+    let [best, width] = [ways[0], thinnest(ways[0])];
+    for (const way of ways.slice(1)) {
+      const other = thinnest(way);
+      if (other > width) [best, width] = [way, other];
+    }
+    return best;
   };
   const done = faces.flatMap((f) => (split.has(f) && f.length > 3 ? fan(f) : [f]));
   return { vertices: out, quads: done.filter((f) => f.length === 4).flat(), tris: done.filter((f) => f.length === 3).flat() };
