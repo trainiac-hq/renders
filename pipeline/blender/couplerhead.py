@@ -44,8 +44,8 @@ def rubbed(name, clean, grease, mouths):
     return m
 
 
-def cast_metal(name, clean, weathered, mouths=(), top=None):
-    """Worn painted casting: weathered in broad patches, scuffed pale round the mouths where the other plate bears, stained brown under `top`."""
+def cast_metal(name, clean, mouths=()):
+    """A painted casting, clean, scuffed pale round the mouths where the other plate bears."""
     m = bpy.data.materials.get(name)
     if m:
         return m
@@ -56,13 +56,8 @@ def cast_metal(name, clean, weathered, mouths=(), top=None):
         dy, dz = g.math("SUBTRACT", at["Y"], y), g.math("SUBTRACT", at["Z"], z)
         out = g.math("SUBTRACT", g.math("SQRT", g.math("ADD", g.math("MULTIPLY", dy, dy), g.math("MULTIPLY", dz, dz))), r)
         near = g.math("MAXIMUM", near, g.math("SUBTRACT", 1.0, g.smoothstep(out, 0.0, 0.028)))
-    base = g.mix(srgb(clean), srgb(weathered), g.smoothstep(g.noise(8.0, detail=4, roughness=0.6), 0.4, 0.66))
     scuffed = g.math("MULTIPLY", near, g.smoothstep(g.noise(24.0, detail=4), 0.35, 0.65), clamp=True)
-    base = g.mix(base, srgb("#8E908B"), scuffed)
-    if top is not None:
-        high = g.smoothstep(at["Z"], top - 0.06, top)
-        stained = g.smoothstep(g.noise(20.0, detail=6, roughness=0.7), 0.4, 0.66)
-        base = g.mix(base, srgb("#6B5A49"), g.math("MULTIPLY", high, g.math("MULTIPLY", stained, 0.55), clamp=True))
+    base = g.mix(srgb(clean), srgb("#8E908B"), scuffed)
     output(g, principled(g, **{"Base Color": base, "Roughness": 0.6, "Metallic": 0.3}).outputs[0])
     return m
 
@@ -110,14 +105,14 @@ def build(p, head, front, back, y, colour, nose):
     if own:
         face = own
     elif cast:
-        face = cast_metal(f"coupler cast {s:.3f} {y:.3f}", cast["colour"], cast["grime"], mouths, y + head["height"] / 2)
+        face = cast_metal(f"coupler cast {s:.3f} {y:.3f}", cast["colour"], mouths)
     else:
         tone = head.get("plate") or "#999DA1"
         face = rubbed(f"coupler plate {tone} {s:.3f} {rc:.3f} {y:.3f}", tone, "#34322D", mouths)
     if cast:
         # Painted, so the cone and the cup are one even tone, not patchy metal.
-        cone_metal = cast_metal(f"coupler cast cone {head['coneColour']}", head["coneColour"], "#6A7277")
-        bore = cast_metal("coupler cast bore", "#828B91", "#686F74")
+        cone_metal = cast_metal(f"coupler cast cone {head['coneColour']}", head["coneColour"])
+        bore = cast_metal("coupler cast bore", "#828B91")
     else:
         rough = head.get("coneRoughness", 0.5)
         cone_metal = worn(f"coupler cone {head['coneColour']}", head["coneColour"], "#3A3834", roughness=rough, metallic=0.45, scale=14.0)
@@ -253,9 +248,10 @@ def top_box(p, head, front, y):
     mid = z0 + size["height"] * 0.55
     x0, x1 = front - 0.02, front + 0.15
     # Dirt shows brown on a yellow cover and only as a dulling on a black one.
-    stain = "#5A4A26" if srgb(size["colour"])[0] > 0.2 else "#2E2D2B"
+    # A cast head is drawn clean, as the DLR's cleanest are.
+    stain = size["colour"] if head.get("cast") else "#5A4A26" if srgb(size["colour"])[0] > 0.2 else "#2E2D2B"
     paint = worn(f"coupler box {size['colour']}", size["colour"], stain, roughness=0.45, metallic=0.0, scale=9.0)
-    dark = worn(f"coupler box base {size.get('base')}", size.get("base", "#4B4640"), "#2A2825", roughness=0.6, metallic=0.2)
+    dark = worn(f"coupler box base {size.get('base')}", size.get("base", "#4B4640"), size.get("base", "#4B4640") if head.get("cast") else "#2A2825", roughness=0.6, metallic=0.2)
     upper = [(x0, mid), (x1, mid), (x1, z1), (x0, z1)] if flat else [(x0, mid), (x1, mid), (x1, z1), (x0 + 0.06, z1), (x0, mid + 0.028)]
     parts = [plate("coupler", [(x0, z0), (x1, z0), (x1, mid), (x0, mid)], -w + 0.025, w - 0.025, dark, radius=0.006, bevel=0.004),
              plate("coupler", upper, -w + 0.025, w - 0.025, paint, radius=0.008, bevel=0.004)]

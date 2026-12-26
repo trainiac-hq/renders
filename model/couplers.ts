@@ -47,8 +47,8 @@ export type CouplerHead = {
   handle?: boolean;
   /** Square tabs standing out of the plate's sides at its upper corners. */
   ears?: { width: number; height: number };
-  /** Worn cast metal for the plate, where it isn't the mainline's paler paint. */
-  cast?: { colour: string; grime: string };
+  /** A painted casting for the plate, where it isn't the mainline's paler paint; a head with one is drawn clean. */
+  cast?: { colour: string };
   /** The cone's slot stepped round a thick roller, and a cast bar in the cup. */
   stepped?: boolean;
 };
@@ -104,7 +104,8 @@ const scharfenberg: CouplerHead = { ...mainline, corner: 0.022, coneColour: '#77
  * from those photographs.
  *
  * The metal is judged from the same three, balanced to their whites: a mid
- * grey plate, faintly stained brown under the box, over blue-grey paint.
+ * grey plate over blue-grey paint. It's drawn clean, as the stains on a
+ * head in photos differ from unit to unit.
  */
 const lightRail: CouplerHead = {
   width: 0.48,
@@ -122,7 +123,7 @@ const lightRail: CouplerHead = {
   box: { width: 0.48, height: 0.155, colour: '#D2A01C', base: '#474C55' },
   tab: 0.035,
   handle: true,
-  cast: { colour: '#8A8A86', grime: '#79756C' },
+  cast: { colour: '#8A8A86' },
   cables: true,
   stepped: true,
 };
