@@ -258,6 +258,8 @@ export type Face = {
   tailLit?: boolean;
   /** How rough the windscreen is, so what it reflects is spread soft; left out, a mirror. */
   screenRoughness?: number;
+  /** How much of the usual the windscreen mirrors, where photos show it dark with little of the sky in it (1 by default). */
+  screenMirror?: number;
   /**
    * The headlamp behind a lens of its own: `frosted` reads pale and even when it's off (the 345's frosted lenses'
    * look, materials.lens_off); `clear` is clear glass over a bright, finely faceted reflector, as a Pendolino's is.

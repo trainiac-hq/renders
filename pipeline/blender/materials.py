@@ -446,10 +446,11 @@ def mirrors(g, normal):
     return g.math("DIVIDE", g.math("MULTIPLY", f, 2.0), g.math("ADD", f, 1.0), clamp=True)
 
 
-def clear_screen(name="glass", tint=(0.74, 0.81, 0.80), roughness=0.0):
+def clear_screen(name="glass", tint=(0.74, 0.81, 0.80), roughness=0.0, mirror=1.0):
     """A windscreen as the train cards have it: thin clear glass, a little green, that mirrors with hard edges over what's
     behind it. It isn't quite flat, so what it mirrors swims a little, and there's a thin film of dirt on it in clouds.
-    `roughness` spreads what it mirrors, where a photo shows a windscreen's reflections soft."""
+    `roughness` spreads what it mirrors, where a photo shows a windscreen's reflections soft; `mirror` is how much of
+    that it has, where one shows them weak."""
     m, g = new_material(name)
     dirt = FEATURES["face"].get("glassDirt", 1.0)
     through = g.node("ShaderNodeBsdfTransparent")
@@ -472,7 +473,8 @@ def clear_screen(name="glass", tint=(0.74, 0.81, 0.80), roughness=0.0):
     g.link(smeared.outputs[0], shine.inputs[2])
     mix = g.node("ShaderNodeMixShader")
     # A windscreen coated against the sun mirrors more than plain glass (TRAIN_SCREEN_COAT); plain is the default.
-    g.link(g.math("ADD", SCREEN_COAT, g.math("MULTIPLY", mirrors(g, wave.outputs["Normal"]), 1 - SCREEN_COAT)), mix.inputs[0])
+    share = g.math("ADD", SCREEN_COAT, g.math("MULTIPLY", mirrors(g, wave.outputs["Normal"]), 1 - SCREEN_COAT))
+    g.link(share if mirror == 1 else g.math("MULTIPLY", share, mirror), mix.inputs[0])
     g.link(through.outputs[0], mix.inputs[1])
     g.link(shine.outputs[0], mix.inputs[2])
     cloud = g.smoothstep(g.noise(3.2, detail=7, roughness=0.7), 0.30, 0.80)
@@ -489,10 +491,10 @@ def clear_screen(name="glass", tint=(0.74, 0.81, 0.80), roughness=0.0):
     return m
 
 
-def glass(name="glass", roughness=None):
-    """A windscreen's glass; `roughness`, where it's given, spreads what it mirrors."""
+def glass(name="glass", roughness=None, mirror=1.0):
+    """A windscreen's glass; `roughness`, where it's given, spreads what it mirrors, and `mirror` weakens it."""
     if GLASS == "clear":
-        return clear_screen(name, roughness=roughness or 0.0)
+        return clear_screen(name, roughness=roughness or 0.0, mirror=mirror)
     m, g = new_material(name)
     output(g, glass_shader(g, roughness=roughness or 0.015).outputs[0])
     return m

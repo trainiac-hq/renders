@@ -1611,7 +1611,9 @@ def front_details(face, p, collection):
     # Windscreens and the gangway door's window, set in gaskets, with wipers.
     round_it = face.get("bowed") or any(bowed(q, on_face) for q in face["screens"])
     rough = face["screenRoughness"]
-    pane = materials.glass("windscreen", rough) if rough else p.glass
+    mirror = face.get("screenMirror", 1)
+    # Still "glass" by name where only its mirror is weaker: the sky bank is aimed at it and the cab is looked for through it.
+    pane = materials.glass("glass.screen", rough, mirror) if mirror != 1 else materials.glass("windscreen", rough) if rough else p.glass
     for k, screen in enumerate(face["screens"]):
         place, cuts = target(screen)
         cut = cutter_grid if round_it and place is on_face else cutter
