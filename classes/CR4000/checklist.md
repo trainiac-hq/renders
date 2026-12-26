@@ -42,7 +42,6 @@ nose correction didn't move. Scores from before and after aren't comparable.
 
 ## Left to do
 
-- The bumper's end: the real one turns the corner with its own angled piece and a seam.
 - The cab side window's front edge is left where it is: the `front` (2540) and `day` (2547)
   cameras put it about 15 cm apart, which is more likely the camera match than the trams.
 - Unsure: which side the rear cab's roof vent is on. It's taken to be the same cab as the front
