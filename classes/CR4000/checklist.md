@@ -51,5 +51,4 @@ nose correction didn't move. Scores from before and after aren't comparable.
   the pipeline repeats the front's face only on a later cab facing the same way. Neither of the
   app's views shows it, so it's left.
 - The rear cab's side lamps and door rails differ from the front's: out of the app's views too.
-- The cab's side creases about 22 cm behind the cab joint; on the real tram (2548, 2552) it
   bends at the joint.
