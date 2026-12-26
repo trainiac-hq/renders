@@ -62,3 +62,4 @@ nose correction didn't move. Scores from before and after aren't comparable.
   app's views shows it, so it's left.
 - The rear cab's side lamps and door rails differ from the front's: out of the app's views too.
   bends at the joint.
+- Door decals follow 2545 (2026-12-26). The yellow zigzag strips and red sticker are gone: 2545, 2540 and 2541 don't show them, though 2552 does. The pale plate by the meeting edge is seen on 2545 only.
