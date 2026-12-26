@@ -47,3 +47,9 @@ nose correction didn't move. Scores from before and after aren't comparable.
 - Unsure: which side the rear cab's roof vent is on. It's taken to be the same cab as the front
   turned round (vent on the driver's right); no photo tells the two ends apart. 2548 shows one
   cab with none on its driver's left.
+- The rear end's face is blank (no windscreen, sign, number, lamp panels, seams or cab inside):
+  the pipeline repeats the front's face only on a later cab facing the same way. Neither of the
+  app's views shows it, so it's left.
+- The rear cab's side lamps and door rails differ from the front's: out of the app's views too.
+- The cab's side creases about 22 cm behind the cab joint; on the real tram (2548, 2552) it
+  bends at the joint.
