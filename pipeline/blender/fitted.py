@@ -12,7 +12,7 @@ from mathutils import Vector
 from mathutils.bvhtree import BVHTree
 
 from shapes import CORNER
-from solid import distinct, evened, straightened, pieces
+from solid import free_mesh, distinct, evened, straightened, pieces
 
 # How far apart two fitted parts are: too little to see, and more than rounding moves them. The others are for trying again.
 GAP, *GAPS = 0.0004, 0.0006, 0.0009, 0.0013, 0.0018
@@ -232,7 +232,7 @@ def carver(t, gap):
     me.vertices.foreach_get("co", v)
     me.loop_triangles.foreach_get("vertices", f)
     room.v, room.t = v.reshape(-1, 3), f.reshape(-1, 3)
-    bpy.data.meshes.remove(me)
+    free_mesh(me)
     # Not for what's hollow or bent, which takes up much less room than that.
     if not 0 < room.volume < 1.35 * t.volume:
         return obj
@@ -262,7 +262,7 @@ def baked(objects, good=None):
     for obj, me in done:
         me = whole(mended(divided(mended(me, FINE)))) if len(me.polygons) else me
         if good and len(me.polygons) and not good(me):
-            bpy.data.meshes.remove(me)
+            free_mesh(me)
             continue
         out[obj] = bool(len(me.polygons))
         if not out[obj]:

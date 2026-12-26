@@ -30,7 +30,7 @@ import fitted
 import materials
 from common import FEATURES, H, HALF, NOSE_AT, SCENE, SRC, half_width, leaf_width, leant, nose_x, nose_x_clamped, per_view, report, side_z, srgb
 from shapes import CLEAR, CORNER, bar, bent, block, carried, caster, first_x, lofted as loft, loosened, made, moved, oblong, plate, ring, shrunk, spaced, tightest, width_at, within
-from solid import evened, fit, weld
+from solid import free_mesh, evened, fit, weld
 
 GASKET = FEATURES["glazing"] == "gasket"
 # How far the glass sits below the body's surface.
@@ -1041,7 +1041,7 @@ def mended(me, near=0.0):
         out.materials.append(m)
     out.polygons.foreach_set("material_index", kind[of])
     out.shade_smooth()
-    bpy.data.meshes.remove(me)
+    free_mesh(me)
     return out
 
 

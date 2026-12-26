@@ -71,6 +71,11 @@ def _bench():
     return scene.collection, scene.view_layers[0]
 
 
+def free_mesh(me):
+    """Frees a mesh that nothing uses. Without the search for who does, which takes longer than most of what a mesh is made for."""
+    bpy.data.meshes.remove(me, do_unlink=False)
+
+
 def _evaluated(obj):
     """What an object on the bench comes out as."""
     _, layer = _bench()
@@ -244,13 +249,13 @@ def _combined(name, first, others, operation, keep, clear=0.0):
         if wrong < least:
             best, least = neat, wrong
         else:
-            bpy.data.meshes.remove(neat)
+            free_mesh(neat)
     if least and least != (0, 0) and operation != "INTERSECT" and os.environ.get("TRAIN_SOLIDS"):
         print("SOLID", name, operation, "with", [o.name for o in others], "leaves", least)
     for copy in (made, *stand):
         mesh = copy.data
         bpy.data.objects.remove(copy, do_unlink=True)
-        bpy.data.meshes.remove(mesh)
+        free_mesh(mesh)
     bpy.data.collections.remove(beside)
     _unshaded(best)
     best.name = name
@@ -330,7 +335,7 @@ def common(a, b):
     """What of two solids is in the same place: its corners and triangles."""
     me = _combined("both", a, [b], "INTERSECT", False)
     v, f = triangles(me)
-    bpy.data.meshes.remove(me)
+    free_mesh(me)
     return v, f
 
 
@@ -369,7 +374,7 @@ class Shape:
         # What's cut out of others for it: itself.
         self.obj = self.whole = obj
         v, f = triangles(me)
-        bpy.data.meshes.remove(me)
+        free_mesh(me)
         # Corners in the same place are one.
         _, first, back = np.unique(np.round(v, 5), axis=0, return_index=True, return_inverse=True)
         self.v, f = v[first], back.ravel()[f]

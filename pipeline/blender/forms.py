@@ -9,7 +9,7 @@ import numpy as np
 from mathutils import Matrix, Vector
 
 from body import box, link, lofted, rims
-from solid import baked, evened, weighted
+from solid import baked, free_mesh, evened, weighted
 
 # How far a curve turns at each of its corners (degrees), so as to look like one.
 TURN = 11.0
@@ -187,7 +187,7 @@ def joined(name, objects):
     for obj in objects:
         me = baked(obj)
         bm.from_mesh(me)
-        bpy.data.meshes.remove(me)
+        free_mesh(me)
     materials = list(objects[0].data.materials)
     for obj in objects:
         bpy.data.objects.remove(obj, do_unlink=True)
