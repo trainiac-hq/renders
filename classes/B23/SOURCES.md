@@ -19,3 +19,11 @@ read and the photographs looked at and measured.
 | [Docklands Light Railway B23 stock at Stratford - 2025-08-02.jpg](https://commons.wikimedia.org/wiki/File:Docklands_Light_Railway_B23_stock_at_Stratford_-_2025-08-02.jpg) | Tom Page | CC BY-SA 4.0 | looked at |
 | [New DLR stock 04.jpg](https://commons.wikimedia.org/wiki/File:New_DLR_stock_04.jpg) | HJ Mitchell | CC BY 4.0 | looked at |
 | [New DLR stock 08.jpg](https://commons.wikimedia.org/wiki/File:New_DLR_stock_08.jpg) | HJ Mitchell | CC BY 4.0 | looked at |
+| [DLR B23 Unit 209 at Stratford in October 2025 06.jpg](https://commons.wikimedia.org/wiki/File:DLR_B23_Unit_209_at_Stratford_in_October_2025_06.jpg) | Sunil060902 | CC BY-SA 4.0 | camera solved: coupler height, cases, car ends and their numbers, the join (209) |
+| [Docklands Light Railway type B23 at Corella, Spain 10.jpg](https://commons.wikimedia.org/wiki/File:Docklands_Light_Railway_type_B23_at_Corella,_Spain_10.jpg) | tompagenet | CC BY-SA 2.0 | the coupler head, the lamps and the silver strip |
+| [Docklands Light Railway type B23 at Corella, Spain 17.jpg](https://commons.wikimedia.org/wiki/File:Docklands_Light_Railway_type_B23_at_Corella,_Spain_17.jpg) | tompagenet | CC BY-SA 2.0 | cases, air tanks and their dark paint |
+| [CAF Beasain 11.jpg](https://commons.wikimedia.org/wiki/File:CAF_Beasain_11.jpg) | tompagenet | CC BY-SA 2.0 | the lower front and the coupler |
+| [CAF Beasain 16.jpg](https://commons.wikimedia.org/wiki/File:CAF_Beasain_16.jpg) | tompagenet | CC BY-SA 2.0 | the silver strip on the moulding |
+| [B23 stock B23231 at Poplar station 2026-03-28.jpg](https://commons.wikimedia.org/wiki/File:B23_stock_B23231_at_Poplar_station_2026-03-28.jpg) | Tom Page | CC BY-SA 4.0 | colours, windows, the join (231) |
+| [B23 stock B23238 at Canning Town station 2026-04-19 - 03.jpg](https://commons.wikimedia.org/wiki/File:B23_stock_B23238_at_Canning_Town_station_2026-04-19_-_03.jpg) | Tom Page | CC BY-SA 4.0 | colours, windows, the join (238) |
+| [B23 stock B23238 at Canning Town station 2026-04-19 - 06.jpg](https://commons.wikimedia.org/wiki/File:B23_stock_B23238_at_Canning_Town_station_2026-04-19_-_06.jpg) | Tom Page | CC BY-SA 4.0 | the connector's colour, the small lamps, the moulding's lower ends (238) |
