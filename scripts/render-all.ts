@@ -1,13 +1,14 @@
 // Renders the trains in 3D with Blender:
 //
-//   bun scripts/render-all.ts [--only 800-GW,390-VT] [--out out/renders] [--views hero,plate] [--track] [--force] [--threads 4] [--scale 3] [--grey] [--quick [--crop 0,0,0.5,1]]
+//   bun scripts/render-all.ts [--only 800-GW,390-VT] [--out out/renders] [--views hero,plate] [--track] [--force] [--threads 4] [--scale 3] [--grey [--body]] [--quick] [--crop 0,0,0.5,1]
 //
 // Views: hero, plate, close, corner, side, face, top, elevation (the flat
 // side the accuracy checks measure) and any a class's spec.json adds.
 //
 // --quick is for trying changes (CONTRIBUTING.md): it builds each --only train
 // once, keeps the scene, then draws only what has changed into it, at low
-// quality, in out/quick. --crop x0,y0,x1,y1 renders that part of each view.
+// quality, in out/quick. --grey --body builds the body alone and draws it in
+// grey, in out/body. With either, --crop x0,y0,x1,y1 renders that part of each view.
 //
 // For each class and operator it writes the scene (shells, textures,
 // scene.json) to a work directory, then runs Blender headless on it.
@@ -38,6 +39,14 @@ process.env.TRAIN_SCALE = scale;
 // The shape alone, in one grey: in a folder of its own, so it's never taken for a render.
 const grey = process.argv.includes('--grey');
 if (grey) Object.assign(process.env, { TRAIN_GREY: '1', TRAIN_QUICK: '1' });
+// The body without what's put on it, to try its shape.
+const body = process.argv.includes('--body');
+if (body) {
+  if (!grey) throw new Error('--body needs --grey');
+  process.env.TRAIN_BODY = '1';
+  // A shape half tried fails checks, and is still to be looked at.
+  process.env.TRAIN_STRICT ??= '0';
+}
 const quick = process.argv.includes('--quick');
 const crop = arg('crop');
 if (quick) {
@@ -46,9 +55,9 @@ if (quick) {
   process.env.TRAIN_QUICK ??= '1';
   process.env.TRAIN_SAMPLES ??= '24';
   process.env.TRAIN_SUPERSAMPLE ??= '1';
-  if (crop) process.env.TRAIN_CROP = crop;
-} else if (crop) throw new Error('--crop needs --quick');
-const out = resolve(arg('out') ?? join(import.meta.dir, '..', 'out', quick ? 'quick' : grey ? 'grey' : scale === '1' ? 'renders' : 'large'));
+} else if (crop && !body) throw new Error('--crop needs --quick or --body');
+if (crop) process.env.TRAIN_CROP = crop;
+const out = resolve(arg('out') ?? join(import.meta.dir, '..', 'out', quick ? 'quick' : body ? 'body' : grey ? 'grey' : scale === '1' ? 'renders' : 'large'));
 const force = process.argv.includes('--force');
 const only = arg('only')?.split(',');
 const views = (arg('views') ?? 'hero,plate').split(',');
@@ -61,7 +70,7 @@ const threads = arg('threads') ?? process.env.BLENDER_THREADS;
 /** Everything a render is made with, whatever the train: the pipeline's own code and the samples. */
 const machinery = (() => {
   const root = join(import.meta.dir, '..');
-  const hash = createHash('sha256').update(`${process.env.TRAIN_SAMPLES ?? ''} ${process.env.TRAIN_SCALE}${grey ? ' grey' : ''}`);
+  const hash = createHash('sha256').update(`${process.env.TRAIN_SAMPLES ?? ''} ${process.env.TRAIN_SCALE}${grey ? ' grey' : ''}${body ? ' body' : ''}`);
   for (const pattern of ['pipeline/**/*.ts', 'pipeline/**/*.py', 'model/*.ts']) {
     for (const file of [...new Bun.Glob(pattern).scanSync(root)].filter((f) => !f.endsWith('.test.ts')).sort()) hash.update(file).update(readFileSync(join(root, file)));
   }
@@ -71,7 +80,7 @@ const machinery = (() => {
 const todo = combinations()
   .map(({ classCode, operator, key }) => ({ classCode, operator, name: key }))
   .filter((c) => !only || only.includes(c.name))
-  .filter((c) => quick || force || !views.every((v) => existsSync(join(out, `${c.name}-${v}.png`))) || stale(c));
+  .filter((c) => quick || body || force || !views.every((v) => existsSync(join(out, `${c.name}-${v}.png`))) || stale(c));
 
 /**
  * Whether anything a train is made from has changed since it was rendered:

@@ -8,8 +8,8 @@ transparent background and a soft contact shadow, and beside it
 `elevation` view is the flat, unlit side the accuracy checks measure.
 TRAIN_TRACK=track stands the train on a short length of track;
 TRAIN_SAMPLES sets the sample count; TRAIN_QUICK leaves out the checks that
-take a render of their own; TRAIN_GREY renders in one grey with no paint; TRAIN_VIEWS adds views (a class's spec.json
-`views`); TRAIN_BLEND=<path> saves the built train there instead of
+take a render of their own; TRAIN_GREY renders in one grey with no paint; TRAIN_BODY builds the body with nothing put
+on it; TRAIN_VIEWS adds views (a class's spec.json `views`); TRAIN_BLEND=<path> saves the built train there instead of
 rendering it. The parts are in blender/; logos and wordmarks
 (blender/branding.py) are added after the ID check, since the body
 showing between their letters is meant.
@@ -117,6 +117,10 @@ def build():
     stage("building the model")
     palette = Palette()
     body.build(palette)
+    if os.environ.get("TRAIN_BODY"):
+        body.shade_cuts()
+        narrow_cars(list(bpy.data.objects), set())
+        return
     body.bellows(palette)
     before = set(bpy.data.objects)
     body.coupler(palette)
@@ -171,7 +175,8 @@ for view in VIEWS:
     cam = studio.camera(view)
     if os.environ.get("TRAIN_GREY"):
         studio.write_camera(cam, f"{OUT}-{view}.camera.json")
-        studio.grey(f"{OUT}-{view}.png")
+        with studio.cropped(CROP):
+            studio.grey(f"{OUT}-{view}{'-crop' if CROP else ''}.png")
         continue
     surroundings = studio.around(view)
     studio.place_bank(cam, view)

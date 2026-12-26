@@ -319,6 +319,16 @@ slow checks left out; `TRAIN_SAMPLES`, `TRAIN_SUPERSAMPLE` and `TRAIN_QUICK`
 still apply). Finished pictures and scores come from a normal full build,
 without `--quick`.
 
+To try the body's shape, `--quick` won't do, as it needs a full build for that:
+
+```sh
+bun scripts/render-all.ts --only CR4000-TM --views match-front --grey --body
+```
+
+It builds the body alone, with its openings cut and nothing put on it (no
+coupler, running gear, parts or logos) and draws it in grey in `out/body/`.
+`--crop` works here too. Failed checks are listed but don't stop it.
+
 ## Scoring against photographs
 
 `scripts/score.py` renders a class in the cameras and light of a set of its
