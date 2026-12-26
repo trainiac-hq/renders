@@ -395,7 +395,7 @@ export type Part = { color: string; sides?: 'both' | 'near' | 'far' | 'across' }
   /** A round boss: its centre, radius and thickness, facing sideways or forwards. */
   | { disc: readonly [x: number, y: number, z: number]; r: number; depth: number; faces: 'side' | 'front' }
   /** Lettering standing on a side where the body's own can't reach (a number on a fitting): where its middle is, `z` out from the centre line, and how high its capitals are. */
-  | { text: string; at: readonly [x: number, y: number, z: number]; height: number; sides?: 'both' | 'near' | 'far' }
+  | { text: string; at: readonly [x: number, y: number, z: number]; height: number; /** Of the typeface's own width (1), where the figures are condensed. */ width?: number; sides?: 'both' | 'near' | 'far' }
 );
 
 /**

@@ -589,6 +589,7 @@ def words(name, part, side, mat):
     flat = bpy.data.objects.new(name, curve)
     mesh = bpy.data.meshes.new_from_object(flat)
     bpy.data.objects.remove(flat, do_unlink=True)
+    mesh.transform(Matrix.Scale(part.get("width", 1.0), 4, (1, 0, 0)))
     # Text lies flat facing up: stood on its edge it faces the near side, and turned about, the far one.
     mesh.transform(Matrix.Rotation(math.pi / 2, 4, "X"))
     if side > 0:
