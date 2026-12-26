@@ -507,6 +507,9 @@ def box(name, x0, x1, y0, y1, z0, z1, material, bevel=0.03):
 
 # --- The shells --------------------------------------------------------------------------
 
+# Each shell with cuts, as it was before them.
+UNCUT = {}
+
 
 def load_shell(car, material):
     base = os.path.join(SRC, car["mesh"])
@@ -522,6 +525,7 @@ def load_shell(car, material):
     if folds:
         sharpen(obj.data, folds, car["mesh"])
     if car.get("cuts"):
+        UNCUT[car["mesh"]] = obj.data.copy()
         slice_off(obj.data, car["cuts"], car["x0"], car["mesh"])
     return link(obj)
 
@@ -1023,10 +1027,10 @@ WHOLE = {}
 
 
 @functools.cache
-def skin(car, cut=False):
-    """A car's skin, for finding where it is: as it was before anything was cut out of it, or after."""
+def skin(car, cut=False, uncut=False):
+    """A car's skin, for finding where it is: as it was before anything was cut out of it, or after; `uncut`, before its `cuts` too."""
     name = SCENE["cars"][car]["mesh"]
-    me = bpy.data.objects[name].data if cut else WHOLE[name]
+    me = bpy.data.objects[name].data if cut else UNCUT.get(name, WHOLE[name]) if uncut else WHOLE[name]
     return BVHTree.FromPolygons([v.co[:] for v in me.vertices], [f.vertices[:] for f in me.polygons])
 
 
@@ -1626,7 +1630,8 @@ def cab_plan(face):
     pts = [on_face(q, PANE_DEPTH) for line in face["screens"] for q in line]
     # A desk's top is well under the glass, as a driver's is, so what's outside it doesn't throw sharp shadows on it.
     top = min(v.z for v in pts) - 0.25
-    front = max(face_x(y, z) for y in np.linspace(-(HALF - 0.2), HALF - 0.2, 13) for z in (top - 0.35, top)) + 0.06
+    # Cuts trim the body's corners, which mustn't move the room and leave what stands in it inside the wall.
+    front = max(face_x(y, z, uncut=True) for y in np.linspace(-(HALF - 0.2), HALF - 0.2, 13) for z in (top - 0.35, top)) + 0.06
     back = max(max(v.x for v in pts) + 1.2, front + 2.0)
     return top, front, front + 0.8, max(H["bottom"] + 0.12, top - 1.05), back
 
@@ -2464,9 +2469,9 @@ def on_front_normal(q, t):
     return Vector((x, z, y)) + inward * t
 
 
-def face_x(z, y):
+def face_x(z, y, uncut=False):
     """How far back the skin of the front that's being built is."""
-    hit = skin(NOSE_AT[1]).ray_cast(Vector((NOSE_AT[0] - 3, z, y)), Vector((1, 0, 0)))[0]
+    hit = skin(NOSE_AT[1], uncut=uncut).ray_cast(Vector((NOSE_AT[0] - 3, z, y)), Vector((1, 0, 0)))[0]
     return nose_x_clamped(y, z) if hit is None else hit.x
 
 
