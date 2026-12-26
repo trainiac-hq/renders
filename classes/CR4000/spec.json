@@ -14650,6 +14650,17 @@
      "to": 10.685,
      "color": "#E5E2D8",
      "bevel": 0.0002
+    },
+    {
+     "text": "New Addington",
+     "at": [
+      4.44,
+      2.632,
+      1.2905
+     ],
+     "height": 0.08,
+     "color": "glow:#F5762A:1",
+     "sides": "far"
     }
    ],
    "folds": {
@@ -25377,6 +25388,17 @@
       "to": 8.411,
       "color": "#E5E2D8",
       "bevel": 0.0002
+     },
+     {
+      "text": "New Addington",
+      "at": [
+       9.508,
+       2.632,
+       1.2905
+      ],
+      "height": 0.08,
+      "color": "glow:#F5762A:1",
+      "sides": "near"
      }
     ],
     "cabAt": "rear",
