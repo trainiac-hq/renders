@@ -15,6 +15,9 @@ read and the photographs looked at and measured.
 | [79 &59, London City Airport, October 7th 2025.jpg](https://commons.wikimedia.org/wiki/File:79_%2659,_London_City_Airport,_October_7th_2025.jpg) | Southsea_Matt | CC BY-SA 4.0 | the face, the bumper, the coupler, colours |
 | [Docklands Light Railway car 50 at South Quay 2024-07-17.jpg](https://commons.wikimedia.org/wiki/File:Docklands_Light_Railway_car_50_at_South_Quay_2024-07-17.jpg) | Tom Page | CC BY-SA 2.0 | under the bumper, how the corners run into the sides |
 | [Docklands Light Railway 73.jpg](https://commons.wikimedia.org/wiki/File:Docklands_Light_Railway_73.jpg) | tompagenet | CC BY-SA 2.0 | the same |
+| [Bombardier B92 Stock EMU.jpg](https://commons.wikimedia.org/wiki/File:Bombardier_B92_Stock_EMU.jpg) | Samson Ng . D201@EAL | CC BY-SA 4.0 | the roof, the joint |
+| [50, 48 & 04, Lewisham, September 30th 2025.jpg](https://commons.wikimedia.org/wiki/File:50,_48_%26_04,_Lewisham,_September_30th_2025.jpg) | Southsea_Matt | CC BY 4.0 | the roof |
+| [90, 49 & 87, Lewisham, September 18th 2025.jpg](https://commons.wikimedia.org/wiki/File:90,_49_%26_87,_Lewisham,_September_18th_2025.jpg) | Southsea_Matt | CC BY-SA 4.0 | the roof |
 
 The B90 and the B2K are made like it and wear the same paint; this stands for
 all three. The layout drawing says it may not be copied: its dimensions were

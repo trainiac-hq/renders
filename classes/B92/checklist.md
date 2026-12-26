@@ -12,7 +12,7 @@ Status: `todo`, `partial`, `done`.
 | 4 | Body section | Straight sides leaning in, the skirt under a gap | done |
 | 5 | Doors | Hung outside on a track under their gear's cover, round-cornered windows, tape, button | done |
 | 6 | Windows | Round-cornered in rubber, alloy hoppers | done |
-| 7 | Articulation | A round cover between the halves, painted as they are | done (its curve nominal) |
+| 7 | Articulation | Each half's sides run out flush, painted, to one narrow black gap with dark gangway inside (cars 50, 73, 56) | done (gap width read by eye) |
 | 8 | Livery | Red with the blue wave, the pillars by the face red over blue | done (2 cm) |
 | 9 | Marks | Roundels, numbers, web address | done (drawn here) |
 | 10 | Bogies and cases | Inside frames, one boxed row of cases | partial (nominal shapes) |
@@ -28,3 +28,5 @@ Settled, so not to be raised again:
 - Lamp units: bezel plate, clear cover, two lamps and six screws, read on cars 45 and 73; car 50 agrees on the outline.
 
 Cab-side hatch: one closed frame 27 mm wide, flap face level with it; the 5 mm it stands out is judged from the highlights on cars 50 and 73, not measured.
+
+Window seals stay black: the pale edge in photos is the same rubber catching the light (car 50 close up is dark with a bright line on the lower edge only), so it is not a second ridge or a metal rim.
