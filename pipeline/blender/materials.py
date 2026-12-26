@@ -642,8 +642,48 @@ def mirrored_day(g, colour, pos, up, lo, strength):
     return g.mix(colour, MIRROR_SKY, g.math("MULTIPLY", sky, g.math("MULTIPLY", g.math("ADD", 0.35, g.math("MULTIPLY", upper, 0.65)), strength)), blend="ADD")
 
 
+def clear_pane():
+    """A saloon window one sees through: tinted, mirroring the day. From inside the train it's the daylight outside,
+    which is what makes the far side's windows."""
+    m, g = new_material("pane")
+    albedo_of(g, srgb(SCENE["colours"]["glass"]))
+    geo = g.node("ShaderNodeNewGeometry")
+    pos = g.node("ShaderNodeSeparateXYZ")
+    g.link(geo.outputs["Position"], pos.inputs[0])
+    clear = g.node("ShaderNodeBsdfTransparent")
+    clear.inputs["Color"].default_value = (0.105, 0.105, 0.102, 1)
+    gloss = g.node("ShaderNodeBsdfPrincipled")
+    gloss.inputs["Base Color"].default_value = (0, 0, 0, 1)
+    gloss.inputs["Roughness"].default_value = 0.02
+    gloss.inputs["IOR"].default_value = 1.5
+    lo, hi = H["window"]
+    up = g.math("DIVIDE", g.math("SUBTRACT", pos.outputs["Z"], lo), hi - lo)
+    g.link(mirrored_day(g, (0.0, 0.0, 0.0, 1), pos, up, pos.outputs["Z"], 0.05), gloss.inputs["Emission Color"])
+    gloss.inputs["Emission Strength"].default_value = 1.0
+    front = g.node("ShaderNodeAddShader")
+    g.link(clear.outputs[0], front.inputs[0])
+    g.link(gloss.outputs[0], front.inputs[1])
+    day = g.node("ShaderNodeEmission")
+    day.inputs["Color"].default_value = (0.075, 0.074, 0.070, 1)
+    side = g.node("ShaderNodeMixShader")
+    g.link(geo.outputs["Backfacing"], side.inputs[0])
+    g.link(front.outputs[0], side.inputs[1])
+    g.link(day.outputs[0], side.inputs[2])
+    output(g, side.outputs[0])
+    return m
+
+
+def inside_paint(name, colour, glow):
+    """Something inside a clear saloon, which gets no daylight of its own: it glows a little with its own colour."""
+    m, g = new_material(name)
+    output(g, principled(g, **{"Base Color": srgb(colour), "Roughness": 0.6, "Emission Color": srgb(colour), "Emission Strength": glow}).outputs[0])
+    return m
+
+
 def pane():
     """A saloon window: dark glass, what's dimly behind it and what it mirrors."""
+    if FEATURES.get("clearSaloon"):
+        return clear_pane()
     m, g = new_material("pane")
     albedo_of(g, srgb(SCENE["colours"]["glass"]))
     glazed = glass_shader(g, colour=(0.002, 0.002, 0.003, 1))

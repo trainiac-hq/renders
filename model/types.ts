@@ -733,6 +733,8 @@ export type Form = {
   glazing?: 'gasket' | 'bonded';
   /** How far behind the side the windows' glass sits (metres), where it isn't as `glazing` has it: nearly nothing for glass all but level with its seal. */
   paneDepth?: number;
+  /** The saloon's glass is clear, with a simple inside behind it (floor, seats, poles, the far side's windows), not a picture of one painted on the glass. */
+  clearSaloon?: boolean;
   /** Its sides are long aluminium extrusions running the car's length, not sheets on frames: what they mirror runs straight along them, with only long gentle waves. */
   extruded?: boolean;
   /** Windows set in metal frames (aluminium, say) instead of rubber: the frame's colour and how wide it shows (metres). */

@@ -711,6 +711,8 @@ def build(p):
         bpy.context.scene.collection.children.link(c)
     glazing(p, cuts)
     doors(p, cuts)
+    if FEATURES.get("clearSaloon"):
+        saloon_inside()
     for k, rail in enumerate(FEATURES.get("handrails", [])):
         if rail.get("slot"):
             w, (lo, hi) = rail["slot"] / 2, rail["span"]
@@ -874,6 +876,56 @@ def painted(p, part, otherwise):
 
 def sealed(p, otherwise=None):
     return recoloured("seal", otherwise or p.rubber, p.rubbery)
+
+
+def saloon_inside():
+    """What clear saloon glass shows, placed by the class's own doors and saloon windows: a floor, a seat under each
+    bay of a window (none where they stand along the sides) and poles and rails by the doors. The cab has its own."""
+    floor = materials.inside_paint("inside floor", "#2E3136", 0.2)
+    seat = materials.inside_paint("inside seat", "#2B3A66", 2.5)
+    rest = materials.inside_paint("inside headrest", "#CFC4AA", 1.0)
+    pole = materials.inside_paint("inside pole", "#F2B705", 2.4)
+    faint = materials.inside_paint("inside far pole", "#8A7020", 0.9)
+    doors = [d for d in FEATURES["doors"] if not d.get("cab")]
+    panes = [bounds(q) for q, saloon in zip(FEATURES["panes"], FEATURES["framed"]) if saloon]
+    if not panes:
+        return
+    deck = min((d["lo"] for d in doors), default=H["window"][0] - 1.1) + 0.1
+    # How far out the seats reach, clear of the sides.
+    out = HALF - 0.2
+    spans = {}
+    for k, (x0, x1, sill, _) in enumerate(panes):
+        a, b = spans.get(car_of((x0 + x1) / 2), (x0, x1))
+        spans[car_of((x0 + x1) / 2)] = (min(a, x0), max(b, x1))
+        if SCENE["along"]:
+            continue
+        # An upper deck's seats stand on its own floor.
+        foot = max(deck, sill - 1.0)
+        bays = max(1, round((x1 - x0) / 0.85))
+        for j in range(bays):
+            x = x0 + (x1 - x0) * (j + 0.5) / bays
+            for s in (-1, 1):
+                box(f"inside seat{k}.{j}.{s}", x - 0.07, x + 0.07, s * 0.45, s * out, foot, sill + 0.12, seat, 0.05)
+                for i, (u, v) in enumerate(((0.52, 0.74), (0.82, 1.04))):
+                    box(f"inside headrest{k}.{j}.{s}.{i}", x - 0.08, x + 0.08, s * u * out / 1.12, s * v * out / 1.12, sill + 0.05, sill + 0.24, rest, 0.04)
+    for c, (a, b) in spans.items():
+        box(f"inside floor{c}", a, b, -out, out, deck - 0.05, deck, floor, 0)
+    # The partition behind each cab, or its clear windows would show the seats.
+    for c, car in enumerate(SCENE["cars"]):
+        for x, there in ((car["x0"] + 1.9, car["nose"]), (car["x0"] + car["length"] - 1.9, car["tail"])):
+            if there:
+                box(f"inside partition{c}.{x:.0f}", x - 0.02, x + 0.02, -HALF + 0.1, HALF - 0.1, deck, max(q[3] for q in panes), floor, 0)
+    top, hand = max(q[3] for q in panes) - 0.05, min(q[2] for q in panes) + 0.4
+    for k, door in enumerate(doors):
+        # The one seen through the doorway's glass.
+        for s in (-1, 1):
+            x = door["x"] + door["w"] / 4
+            cylinder(f"inside doorway pole{k}.{s}", (x, s * out / 2, deck), (x, s * out / 2, top), 0.017, faint, 12)
+        for way in (-1, 1):
+            x = door["x"] + way * (door["w"] / 2 + 0.12)
+            for s in (-1, 1):
+                cylinder(f"inside pole{k}.{way}.{s}", (x, s * out / 2, deck), (x, s * out / 2, top), 0.024, pole, 12)
+                cylinder(f"inside rail{k}.{way}.{s}", (x, s * out, hand), (x + way * 0.6, s * out, hand), 0.022, pole, 10)
 
 
 def glazing(p, cuts):

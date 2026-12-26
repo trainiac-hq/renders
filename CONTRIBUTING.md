@@ -594,6 +594,10 @@ The generic ones are for the classes that have none.
 
 ## The small things on the sides
 
+Where the saloon shows, `"clearSaloon": true` in `form` makes the side windows real tinted glass with a simple inside
+behind them, placed by the class's doors and windows, instead of the picture painted on the glass. It's off unless a
+class asks for it.
+
 Only what a photograph shows, where it shows it: somebody who rides the
 train would see a guess.
 
