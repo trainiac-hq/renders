@@ -337,6 +337,11 @@ def flush(s, others):
     return False
 
 
+def dots(a, b):
+    """Of rows, rounded as `@` rounds one pair (np.vecdot would need numpy 2, which an older Blender hasn't)."""
+    return (a * b).sum(1)
+
+
 def ragged(s, near_it=True):
     """Whether a part that's been cut came out ragged, or near it: with an edge that goes in and out, and in and out again, or a curve that's all corners."""
     # What counts is what the checker counts (kit/check.py `_jagged`).
@@ -344,35 +349,39 @@ def ragged(s, near_it=True):
     v, f = s.v, s.f
     n = cross(v[f[:, 1]] - v[f[:, 0]], v[f[:, 2]] - v[f[:, 0]])
     n /= np.maximum(np.linalg.norm(n, axis=1), 1e-15)[:, None]
-    faces, near = {}, {}
-    for k, t in enumerate(f.tolist()):
-        for i in range(3):
-            faces.setdefault(tuple(sorted((t[i], t[(i + 1) % 3]))), []).append(k)
-    sharp = [e for e, of in faces.items() if len(of) == 2 and n[of[0]] @ n[of[1]] < 0.94]
-    for a, b in sharp:
-        near.setdefault(a, []).append(b)
-        near.setdefault(b, []).append(a)
-    teeth, corners = set(), set()
-    for a, b in sharp:
-        y = v[b] - v[a]
-        long = np.linalg.norm(y)
-        if long < least or len(near[a]) > 5 or len(near[b]) > 5:
-            continue
-        for p in near[a]:
-            for q in near[b]:
-                if p in (b, q) or q == a:
-                    continue
-                x, z = v[a] - v[p], v[q] - v[b]
-                c, d = cross(x, y), cross(y, z)
-                lx, lz, lc, ld = (np.linalg.norm(w) for w in (x, z, c, d))
-                # The way on, in the same plane.
-                if min(lx, lz) < 1e-6 or min(lc, ld) < 1e-12 or abs(c @ d) < flat * lc * ld:
-                    continue
-                tx, tz = np.arctan2(lc, x @ y), np.arctan2(ld, z @ y)
-                if c @ d < 0 and long < tooth and min(tx, tz) > turned and min(lc / lx, ld / lz) > deep:
-                    teeth.add((a, b))
-                if c @ d > 0 and slight < min(tx, tz) and max(tx, tz) < most and 1 / ratio < tx / tz < ratio and long * (tx + tz) / 16 > off:
-                    corners.add((a, b))
+    ends, edge, many = np.unique(np.sort(f[:, [0, 1, 1, 2, 2, 0]].reshape(-1, 2), axis=1), axis=0, return_inverse=True, return_counts=True)
+    of = np.argsort(edge.ravel(), kind="stable") // 3
+    first = (np.cumsum(many) - many)[many == 2]
+    a, b = ends[many == 2][dots(n[of[first]], n[of[first + 1]]) < 0.94].T
+    # Where each corner's sharp edges go.
+    from_, to = np.concatenate([a, b]), np.concatenate([b, a])
+    by = np.argsort(from_, kind="stable")
+    from_, to = from_[by], to[by]
+    count = np.bincount(from_, minlength=len(v))
+    near = np.full((len(v), 5), -1)
+    nth = np.arange(len(from_)) - (np.cumsum(count) - count)[from_]
+    near[from_[nth < 5], nth[nth < 5]] = to[nth < 5]
+    y = v[b] - v[a]
+    long = np.sqrt(dots(y, y))
+    good = ~(long < least) & (count[a] <= 5) & (count[b] <= 5)
+    a, b, y, long = a[good], b[good], y[good], long[good]
+    p, q = np.broadcast_arrays(near[a][:, :, None], near[b][:, None, :])
+    e, i, j = np.nonzero((p >= 0) & (q >= 0) & (p != b[:, None, None]) & (p != q) & (q != a[:, None, None]))
+    p, q, y = p[e, i, j], q[e, i, j], y[e]
+    x, z = v[a[e]] - v[p], v[q] - v[b[e]]
+    c, d = cross(x, y), cross(y, z)
+    lx, lz, lc, ld = (np.sqrt(dots(w, w)) for w in (x, z, c, d))
+    cd = dots(c, d)
+    # The way on, in the same plane.
+    level = ~(np.minimum(lx, lz) < 1e-6) & ~(np.minimum(lc, ld) < 1e-12) & ~(np.abs(cd) < flat * lc * ld)
+    e, x, y, z, lx, lz, lc, ld, cd = (w[level] for w in (e, x, y, z, lx, lz, lc, ld, cd))
+    tx, tz = np.arctan2(lc, dots(x, y)), np.arctan2(ld, dots(z, y))
+    long = long[e]
+    tooth_at = (cd < 0) & (long < tooth) & (np.minimum(tx, tz) > turned) & (np.minimum(lc / lx, ld / lz) > deep)
+    with np.errstate(divide="ignore", invalid="ignore"):
+        corner = (cd > 0) & (slight < np.minimum(tx, tz)) & (np.maximum(tx, tz) < most) & (1 / ratio < tx / tz) & (tx / tz < ratio) & (long * (tx + tz) / 16 > off)
+    teeth = set(zip(a[e[tooth_at]].tolist(), b[e[tooth_at]].tolist()))
+    corners = np.unique(e[corner])
     at = {}
     for e in teeth:
         for w in e:

@@ -1168,27 +1168,35 @@ def without_slivers(points, three, of):
         key, owner = key[order], np.tile(np.arange(len(three)), 3)[order]
         done, joined = set(), set()
 
-        def along(p, q):
-            """Which faces have an edge from one corner to another."""
-            side = min(p, q) * len(points) + max(p, q)
-            return owner[np.searchsorted(key, side) : np.searchsorted(key, side, "right")].tolist()
+        def side(p, q):
+            return np.minimum(p, q) * len(points) + np.maximum(p, q)
+
+        def among(p, q):
+            """Where in `owner` the faces with an edge from one corner to another are."""
+            return np.searchsorted(key, side(p, q)), np.searchsorted(key, side(p, q), "right")
 
         def runs(f, p, q):
             """Whether a face goes round from one corner to another."""
             return any((three[f, i], three[f, (i + 1) % 3]) == (p, q) for i in range(3))
 
-        for t in thin.tolist():
-            k = int(long[t].argmax())
-            a, b, c = (int(three[t, (k + i) % 3]) for i in range(3))
-            there = [f for f in along(a, b) if f != t]
-            if len(there) != 1 or {t, there[0]} & done or height[there[0]] < SLIVER or not runs(there[0], b, a):
+        # All but whether a face has been turned already is the same for one as for all at once.
+        a, b, c = three[thin[:, None], (long[thin].argmax(1)[:, None] + np.arange(3)) % 3].T
+        lo, hi = among(a, b)
+        total = np.concatenate([[0], np.cumsum(owner)])
+        itself = (side(three[thin], np.roll(three[thin], -1, 1)) == side(a, b)[:, None]).sum(1)
+        there = np.where(hi - lo - itself == 1, total[hi] - total[lo] - itself * thin, 0)
+        those = three[there]
+        d = those[np.arange(len(thin)), ((those != a[:, None]) & (those != b[:, None])).argmax(1)]
+        lo_cd, hi_cd = among(c, d)
+        lowest = heights(points[np.stack([b, c, d, c, a, d], 1).reshape(-1, 3)]).reshape(-1, 2).min(1)
+        may = (hi - lo - itself == 1) & (height[there] >= SLIVER) & (lo_cd == hi_cd) & ~(lowest < 1.01 * height[thin])
+        may &= ((those == b[:, None]) & (np.roll(those, -1, 1) == a[:, None])).any(1)
+
+        for t, f, a, b, c, d in np.stack([thin, there, a, b, c, d], 1)[may].tolist():
+            if {t, f} & done or frozenset((c, d)) in joined:
                 continue
-            d = next(v for v in three[there[0]].tolist() if v not in (a, b))
-            # Unless that'd be no better.
-            if along(c, d) or frozenset((c, d)) in joined or min(heights(points[[(b, c, d), (c, a, d)]])) < 1.01 * height[t]:
-                continue
-            three[t], three[there[0]], of[t] = (b, c, d), (c, a, d), of[there[0]]
-            done |= {t, there[0]}
+            three[t], three[f], of[t] = (b, c, d), (c, a, d), of[f]
+            done |= {t, f}
             joined.add(frozenset((c, d)))
         # And the same of one that's folded back over the next.
         facing = np.cross(corner[:, 1] - corner[:, 0], corner[:, 2] - corner[:, 0])
@@ -1207,7 +1215,7 @@ def without_slivers(points, three, of):
             new = np.array([(d, b, c), (a, d, c)])
             way = np.cross(points[new[:, 1]] - points[new[:, 0]], points[new[:, 2]] - points[new[:, 0]]) @ facing[big]
             off = abs((points[d] - points[a]) @ facing[big]) / size[big]
-            if along(c, d) or frozenset((c, d)) in joined or way.min() <= 0 or off > SLIVER:
+            if np.less(*among(c, d)) or frozenset((c, d)) in joined or way.min() <= 0 or off > SLIVER:
                 continue
             three[[f, g]], of[small] = new, of[big]
             done |= {f, g}
