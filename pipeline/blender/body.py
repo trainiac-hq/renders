@@ -1667,14 +1667,19 @@ def inside_outline(q, line):
     return bool(np.count_nonzero(crosses & (q[0] < (c - a) * (q[1] - b) / np.where(d == b, 1e-9, d - b) + a)) % 2)
 
 
-def near_outline(q, line, by):
-    """Whether a point is within a closed outline or within `by` of it."""
-    if inside_outline(q, line):
+def near_outline(points, line, by):
+    """Whether any of some points is within a closed outline or within `by` of it."""
+    # All at once: a point at a time, the cab's room spent far longer making arrays than working on them.
+    q = np.array(points, float)[:, None]
+    a = np.array(line, float)
+    b = np.roll(a, 1, axis=0)
+    (x, y), (u, v) = a.T, b.T
+    crosses = (y > q[..., 1]) != (v > q[..., 1])
+    if (np.count_nonzero(crosses & (q[..., 0] < (u - x) * (q[..., 1] - y) / np.where(v == y, 1e-9, v - y) + x), axis=1) % 2).any():
         return True
-    a, b = np.array(line, float), np.roll(np.array(line, float), 1, axis=0)
-    ab, aq = b - a, np.array(q, float) - a
-    t = np.clip((aq * ab).sum(1) / np.maximum((ab * ab).sum(1), 1e-12), 0, 1)
-    return bool((np.hypot(*(aq - ab * t[:, None]).T) < by).any())
+    ab, aq = b - a, q - a
+    t = np.clip((aq * ab).sum(2) / np.maximum((ab * ab).sum(1), 1e-12), 0, 1)
+    return bool((np.hypot(*np.moveaxis(aq - ab * t[..., None], 2, 0)) < by).any())
 
 
 def spread_over(f, n=6):
@@ -1767,13 +1772,13 @@ def cab_hollow(face, p, collection):
             f.material_index = 1
         # What's seen through the glass is the glass's back: all of the room's front that's near the skin and anywhere
         # near the windscreen or a clear side window, so no edge of it shows.
-        elif c.x < face_x(c.y, c.z) + 2.5 * CAB_WALL and any(near_outline((c.y, c.z), line, 0.15) for line in face["screens"]):
+        elif c.x < face_x(c.y, c.z) + 2.5 * CAB_WALL and any(near_outline([(c.y, c.z)], line, 0.15) for line in face["screens"]):
             f.material_index = 3
-        elif f.normal.x < -0.5 and any(near_outline((q.y, q.z), line, 0.15) for q in spread_over(f) for line in face["screens"]):
+        elif f.normal.x < -0.5 and any(near_outline([(q.y, q.z) for q in spread_over(f)], line, 0.15) for line in face["screens"]):
             # The room's front, however far back it is: where it faces the glass, the glass is all that's there. A flat
             # front's is one wide cap, whose middle can be far from its corners, so it's looked at all over.
             f.material_index = 3
-        elif any(near_outline((c.x, c.z), pane, 0.15) for pane in clear_panes) and abs(f.normal.y) > 0.5:
+        elif any(near_outline([(c.x, c.z)], pane, 0.15) for pane in clear_panes) and abs(f.normal.y) > 0.5:
             f.material_index = 3
         elif c.x > desk_end + 0.5 and abs(f.normal.x) > 0.7:
             f.material_index = 4
