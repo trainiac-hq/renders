@@ -501,11 +501,16 @@ To do: check connectors against each class's own photographs.
   in its way.
 - 331: the box belongs on top, as photographed, but the nose's lower edge is
   in its way.
-- 385: the box belongs on top, as photographed, but the nose's lower edge is
-  in its way.
+- 385: the box with the warning signs is above the coupler in the photograph
+  and ours is below; on top, the nose's lower edge is in its way.
 - 220, 221, 222: the box belongs on top, as photographed; not yet checked
-  against the nose, since they don't build in Blender (`pocket_gear` in
-  `pipeline/blender/ends.py` finds no recess).
+  against the nose.
+- 376, 385, 710, 720: in the photographs the coupler sits in an open recess in
+  the front, dark all round it. Ours comes straight out of closed bodywork,
+  which is why the nose reaches into the cup (1.5 to 8 cm behind the face).
+  The dark floor in the cup only covers for that; the real fix is the opening.
+- 360: the nose cuts away the upper part of the head, as it did before the
+  shared head; in the photographs it stands whole, clear below the front.
 - Then the plain block: 139 230 398 399 484 `generic`.
 
 A bogie whose side has been measured is a file of its own,

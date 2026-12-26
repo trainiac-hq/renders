@@ -222,6 +222,13 @@ def standing(y):
     return nose_x_clamped(y, 0.0) + hole["depth"] if hole else None
 
 
+def nose_within(front, across, z, r):
+    """How far along the body first stands behind a round mouth in a face at `front`, or nothing."""
+    spots = [(across, z), *((across + r * math.cos(t), z + r * math.sin(t)) for t in (math.tau * k / 8 for k in range(8)))]
+    hits = [h[0].x for a, v in spots for h in (own.tree.ray_cast(Vector((front, a, v)), Vector((1, 0, 0)), 1.0) for own, _ in train().bodies) if h[0] is not None]
+    return min(hits, default=None)
+
+
 def shank(p, x, back, front, z, r):
     """The bar behind a coupler's head: to the back of the opening that it stands in, or to where its end isn't inside the body, the pocket that hangs it from there."""
     if standing(z) is not None:
@@ -388,7 +395,7 @@ def typed(p, kind, x, y, back):
     parts = shank(p, x, back, x - 0.14, y, 0.075)
     sized = SCENE["gear"].get("head")
     if sized:
-        parts += couplerhead.build(p, sized, x - 0.385, x - 0.12, y, colour)
+        parts += couplerhead.build(p, sized, x - 0.385, x - 0.12, y, colour, nose_within(x - 0.385, -sized["spacing"] / 2, y, sized["cup"] / 2))
     elif kind == "tomlinson":
         # A pale head, its face square with rounded corners: on one side a round disc with a notch across it, on the
         # other a deep opening, nearly square, that another's disc goes into, an air port between them low down, and

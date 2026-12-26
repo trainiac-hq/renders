@@ -101,8 +101,8 @@ def cone_line(head):
     return line
 
 
-def build(p, head, front, back, y, colour):
-    """`back` is where its shank takes over, `colour` paints its face plate where it isn't bare."""
+def build(p, head, front, back, y, colour, nose):
+    """`back` is where its shank takes over, `colour` paints its face plate where it isn't bare, `nose` is where the body stands behind its cup."""
     own = p.named(f"matte:{colour}") if colour else None
     s = head["spacing"] / 2
     rc, rp = head["cone"] / 2, head["cup"] / 2
@@ -144,6 +144,14 @@ def build(p, head, front, back, y, colour):
     for cutter in (cup, seat):
         bpy.data.objects.remove(cutter, do_unlink=True)
     lined(parts[0], front, ((-s, y, rp * (1.35 if square else 1.0) + 0.008, bore if square else lip, bore), (s, y, rc + 0.008, bore, bore)))
+    # A nose that stands inside the cup cuts its bore away, leaving paint to be seen down the mouth.
+    if nose is not None and nose < front + 0.03 + depth:
+        deep, wide = max(front + 0.006, nose - 0.004), rp + 0.004
+        if square:
+            floor = [(-s - wide, y - wide), (-s + wide, y - wide), (-s + wide, y + wide), (-s - wide, y + wide)]
+            parts.append(plate("coupler", floor, deep, deep + 0.003, bore, radius=rp * 0.62, bevel=0, axis="x"))
+        else:
+            parts.append(pin("coupler", (deep, -s, y), (deep + 0.003, -s, y), wide, bore))
 
     # The cone, slotted towards the cup for the hook that stands in it.
     ahead = max(d for d, _ in cone_line(head)) - 0.012
