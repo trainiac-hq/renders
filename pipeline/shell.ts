@@ -948,7 +948,16 @@ export function shell(art: ClassArt, form: Form, car: ShellCar, firstWheel: numb
     }
     return hi;
   };
-  const capAt = (y: number, z: number): [number, number] => {
+  // Cutting along levels asks after the same corners at every level. Where one is rests only on what's fixed above, so it can be kept.
+  const placed = new Map<number, Map<number, readonly [number, number]>>();
+  const capAt = (y: number, z: number) => {
+    let row = placed.get(y);
+    if (!row) placed.set(y, (row = new Map()));
+    let at = row.get(z);
+    if (!at) row.set(z, (at = placeAt(y, z)));
+    return at;
+  };
+  const placeAt = (y: number, z: number): [number, number] => {
     if (!deep) return [front(y, z), car.nose ? remapBottom(y, n.lowest) : y];
     const at = remapBottom(y, footAcross(y, z));
     return [n.P(at) + n.Q(at) * n.plan(acrossAt(y, z), at) + n.hollow(at, z), at];
