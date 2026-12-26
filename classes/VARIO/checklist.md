@@ -18,11 +18,18 @@ Status: `todo`, `partial`, `done`.
 
 ## Left to do
 
-- Upper panel: the sloped corners meet the flat middle along diagonals, about 0.21 m out at the top and 0.24 m at the bottom. Ours are upright, with a small dark nick on one. Cutting the mesh along the diagonal left saw-teeth.
 - From the side (2555) a black strip shows tucked under the bumper's edge. It is the underside, not a slot; the photo is dark there too but shows less of a shape.
 - Sign frame outline.
-- Colours and marks set from one photo could be dirt, wear, shade or glare: check each against a clean tram in a second photo, the dark skirt first.
+- Colours and marks set from one photo could be dirt, wear, shade or glare: check each against a clean tram in a second photo.
 - Full-quality build and scores.
+- Pale block behind the right of the windscreen: the pale panels behind the far cab side window (`face.cabin`, z about 0.9) seen from inside.
+- Sign: ours is yellow-orange; most photos show orange-red.
+- Desk: one grey moulded dome across the cab with a vented hump on the driver's far side; ours is hard to make out.
+- Under the windscreen: the raised middle of the upper panel should end in diagonals, not upright notches.
+- Panel lines on the green roof edge (the cars' `slots`) show more than the real ones.
+- Roof boxes went from light grey to near black; which is right is not checked.
+
+Settled: the skirt is black (2026-12-26); where a photo shows it grey, that is wet and sun.
 
 ## Destination sign
 
