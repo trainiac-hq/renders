@@ -547,16 +547,20 @@ function facetsOf(form: Form, P: (y: number) => number) {
 /** A front's plan as drawn (Form.plan), both ways; and where it bends, as some levels of a measure of it. */
 type Plan = { at: (u: number, y: number) => number; across: (f: number, y: number) => number; bends: { measure: (u: number, y: number) => number; levels: number[] } };
 
+/** A column of a table: an array, or one whose entries are worked out as they're read. */
+type Column = { length: number; at: (i: number) => number | undefined };
+
 /** A table's value for keys that go up, and the number of the entry that's just before it. */
-function readOff(keys: number[], values: number[], key: number): { value: number; entry: number } {
+function readOff(keys: Column, values: Column, key: number): { value: number; entry: number } {
   let [a, b] = [0, keys.length - 1];
   while (b - a > 1) {
     const mid = (a + b) >> 1;
-    if (keys[mid] < key) a = mid;
+    if (keys.at(mid)! < key) a = mid;
     else b = mid;
   }
-  const t = Math.min(1, Math.max(0, (key - keys[a]) / (keys[b] - keys[a] || 1)));
-  return { value: values[a] + (values[b] - values[a]) * t, entry: a + t };
+  const [from, to, low, high] = [keys.at(a)!, keys.at(b)!, values.at(a)!, values.at(b)!];
+  const t = Math.min(1, Math.max(0, (key - from) / (to - from || 1)));
+  return { value: low + (high - low) * t, entry: a + t };
 }
 
 /** A front's plans at heights (Form.plans): each point of one runs straight to the same point of the next, if that has as many; `width` is the car's, and `setback` how far back its corners are. */
@@ -568,24 +572,26 @@ function plansOf(drawn: { y: number; plan: Pt[] }[], width: number, setback: (y:
   });
   const same = read.findIndex((p) => p.u.length !== read[0].u.length);
   // Asked of one height after another, many times each.
-  let here = { ...read[0], y: Number.NaN };
-  const rowAt = (y: number) => {
+  let here: { y: number; u: Column; v: Column } = { ...read[0], y: Number.NaN };
+  const rowAt = (y: number): { u: Column; v: Column } => {
     if (y === here.y) return here;
     const k = read.findIndex((p) => p.y >= y);
     const [lo, hi] = k < 0 ? [read[read.length - 1], read[read.length - 1]] : [read[Math.max(0, k - 1)], read[k]];
     // One plan, or past the first or last of them: there's nothing to mix.
     if (lo === hi) return lo;
     const t = Math.min(1, Math.max(0, (y - lo.y) / (hi.y - lo.y || 1)));
-    const mix = (p: number[], q: number[]) => p.map((v, i) => v + (q[i] - v) * t);
-    const u = lo.u.length === hi.u.length ? mix(lo.u, hi.u) : lo.u;
-    here = { y, u, v: mix(lo.v, lo.u.length === hi.u.length ? hi.v : lo.u.map((q) => readOff(hi.u, hi.v, q).value)) };
+    // Only a few of a row's entries are read at a height, so none is mixed until it is.
+    const mix = (p: number[], q: (i: number) => number): Column => ({ length: p.length, at: (i) => p[i] + (q(i) - p[i]) * t });
+    const paired = lo.u.length === hi.u.length;
+    const u = paired ? mix(lo.u, (i) => hi.u[i]) : lo.u;
+    here = { y, u, v: mix(lo.v, paired ? (i) => hi.v[i] : (i) => readOff(hi.u, hi.v, lo.u[i]).value) };
     return here;
   };
   const clamped = (f: number) => Math.min(1, Math.max(0, f));
   // Where each bends, as how far out the same point of the middle one is.
   const alike = read.slice(0, same < 0 ? undefined : same);
   const middle = alike[alike.length >> 1].u.map((u) => (u * width) / 2);
-  const measure = ({ u, v }: { u: number[]; v: number[] }, at: number) => {
+  const measure = ({ u, v }: { u: Column; v: Column }, at: number) => {
     const { entry } = readOff(u, v, clamped(at));
     const k = Math.min(middle.length - 2, Math.floor(entry));
     return middle[k] + (middle[k + 1] - middle[k]) * (entry - k);
