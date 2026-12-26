@@ -42,6 +42,11 @@
    side by side at the same scale, and say what you compared. Judge left
    and right on the unmirrored photo.
 
+   Before building any part, look at how the real one is made, on at least two
+   units: which pieces it has, what sits in or on what, what stands out and what
+   is flush, and what moves. Write that in two or three lines, then model those
+   pieces; a flap set in a frame isn't an outline drawn on the side.
+
 5. **Check and render.**
 
    ```sh
