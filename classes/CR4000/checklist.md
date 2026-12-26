@@ -42,6 +42,8 @@ nose correction didn't move. Scores from before and after aren't comparable.
 
 ## Left to do
 
+- The paint's shine coat was tested off (2026-12-26): it doesn't show in the app's views, so it's left as it is.
+- The headlamps are accepted as they are (2026-12-26).
 - The cab side window's front edge is left where it is: the `front` (2540) and `day` (2547)
   cameras put it about 15 cm apart, which is more likely the camera match than the trams.
 - Unsure: which side the rear cab's roof vent is on. It's taken to be the same cab as the front
