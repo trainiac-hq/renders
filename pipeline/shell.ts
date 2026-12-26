@@ -410,7 +410,11 @@ function bendsOf(front: (y: number) => number, known: number[], bend: typeof BEN
   const out: number[] = [];
   const clear = (y: number) => out.every((level) => Math.abs(level - y) >= bend.apart);
   // The sharpest corners first, each in the middle of its turn.
-  const within = (y: number) => turns.flatMap((t, j) => (t > 0 && Math.abs(ys[j] - y) < bend.apart / 2 ? [[ys[j], t]] : []));
+  const within = (y: number) => {
+    const some: number[][] = [];
+    for (let j = 0; j < turns.length; j++) if (turns[j] > 0 && Math.abs(ys[j] - y) < bend.apart / 2) some.push([ys[j], turns[j]]);
+    return some;
+  };
   const total = (some: number[][]) => some.reduce((a, [, t]) => a + t, 0);
   const corners = ys.map(within).filter((some) => total(some) > bend.corner);
   for (const some of corners.sort((p, q) => total(q) - total(p))) {
@@ -501,8 +505,10 @@ export function noseOf(art: ClassArt, form: Form) {
 
 /** A table read straight from entry to entry, and held past its ends. */
 function straight(table: readonly (readonly [number, number])[], x: number): number {
-  const i = table.findIndex(([at]) => at >= x);
-  if (i <= 0) return table[i < 0 ? table.length - 1 : 0][1];
+  let i = 0;
+  while (i < table.length && !(table[i][0] >= x)) i++;
+  if (i === 0) return table[0][1];
+  if (i === table.length) return table[i - 1][1];
   const [[a, p], [b, q]] = [table[i - 1], table[i]];
   return p + ((q - p) * (x - a)) / Math.max(1e-9, b - a);
 }
@@ -567,6 +573,8 @@ function plansOf(drawn: { y: number; plan: Pt[] }[], width: number, setback: (y:
     if (y === here.y) return here;
     const k = read.findIndex((p) => p.y >= y);
     const [lo, hi] = k < 0 ? [read[read.length - 1], read[read.length - 1]] : [read[Math.max(0, k - 1)], read[k]];
+    // One plan, or past the first or last of them: there's nothing to mix.
+    if (lo === hi) return lo;
     const t = Math.min(1, Math.max(0, (y - lo.y) / (hi.y - lo.y || 1)));
     const mix = (p: number[], q: number[]) => p.map((v, i) => v + (q[i] - v) * t);
     const u = lo.u.length === hi.u.length ? mix(lo.u, hi.u) : lo.u;
@@ -626,7 +634,8 @@ export function hollowRows(form: Form): { y: number; half: number; depth: number
 export function noseHalfWidth(art: ClassArt, form: Form): (y: number) => number {
   const sec = noseSection(art, form);
   const h = art.heights;
-  const lowest = noseOf(art, form).lowest;
+  // noseOf's `lowest`, without building the rest of the nose: the classes call this as they load.
+  const lowest = Math.min(h.bottom, ...climb(art.nose.profile, 64).map((p) => p[1]));
   return (y) =>
     sec.halfWidth(y >= h.bottom + FOOT_BAND || lowest >= h.bottom ? y : h.bottom + ((y - lowest) * FOOT_BAND) / (h.bottom + FOOT_BAND - lowest));
 }

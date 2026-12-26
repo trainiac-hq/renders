@@ -1,6 +1,6 @@
 import spec458 from '../classes/458/spec.json';
 import type { Livery, Pt, Swoosh } from '../model/types';
-import { climb, frontAt } from '../model/curve';
+import { climb, frontOf } from '../model/curve';
 import { fracOf } from '../model/spec';
 import spec444 from '../classes/444/spec.json';
 import spec450 from '../classes/450/spec.json';
@@ -58,7 +58,8 @@ export function swrDesiro(spec: DesiroSpec): Livery {
   const sampled = climb(profile, 64);
   const ys = sampled.map((p) => p[1]);
   const [pLo, pHi] = [Math.min(...ys), Math.max(...ys)];
-  const noseFront = (y: number) => frontAt(sampled, Math.min(pHi - 1e-4, Math.max(pLo + 1e-4, y)), profile[profile.length - 1][0]);
+  const noseAt = frontOf(sampled, profile[profile.length - 1][0]);
+  const noseFront = (y: number) => noseAt(Math.min(pHi - 1e-4, Math.max(pLo + 1e-4, y)));
   const setback = Math.max(...spec.model.form.setback.map(([, q]) => q));
   const sideways = (y: number) => noseFront(y) + 0.9 * setback;
   const c = l.crescent;
