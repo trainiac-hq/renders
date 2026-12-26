@@ -348,6 +348,11 @@ It builds the body alone, with its openings cut and nothing put on it (no
 coupler, running gear, parts or logos) and draws it in grey in `out/body/`.
 `--crop` works here too. Failed checks are listed but don't stop it.
 
+A class can name groups of parts as components (`cab.components`, or a file of
+`components.json` beside its spec, picked up where it exists). Each part is written
+like any other, but is built after the fittings and never cut to fit them, so
+a change to a component is drawn again alone by `--quick`.
+
 ## Scoring against photographs
 
 `scripts/score.py` renders a class in the cameras and light of a set of its

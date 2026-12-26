@@ -687,6 +687,7 @@ export function prepare(art: ClassArt, livery: Livery, dir: string): SceneFile {
     features: feats,
     decals: nose && { areas: nose.areas, holes: nose.holes, joints: nose.joints, joint: nose.joint, rise: nose.rise, surface: nose.surface },
     branding: placeBranding(art, form, livery, dir),
+    ...(art.cab.components ? { components: art.cab.components } : {}),
     parts: [...(art.cab.parts ?? []), ...behind.flatMap(([c, x0]) => (c.parts ?? []).map((part) => along(part, x0)))],
     plough: art.plough
       ? {

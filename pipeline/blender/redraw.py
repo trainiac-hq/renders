@@ -9,10 +9,12 @@ from mathutils import Vector
 
 import body
 import branding
+import components
 import fitted
 import materials
 import studio
 from common import FEATURES, NOSE_AT, SCENE
+from materials import Palette
 
 # Further than a build's fitting reaches to cut a part back from what it meets, or to shorten or nudge it (fitted.py).
 CLEAR = 0.01
@@ -38,6 +40,12 @@ def draw(what, narrow_cars):
     studio.BANK_AT[:] = [nodes[node].inputs[i] for node, i in kept["bank"]]
     if "cab" in what:
         cab(kept["cabin"], narrow_cars)
+    if "components" in what:
+        remove("component ")
+        before = set(bpy.data.objects)
+        made = components.build(Palette())
+        narrow_cars([o for o in bpy.data.objects if o not in before], set())
+        studio.light_up(made)
     if "branding" in what:
         marks(narrow_cars)
 

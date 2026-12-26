@@ -1,4 +1,5 @@
 import type { Car, ClassArt, Door, Face, Form, LampSpot, Part, Pt, RoofItem, Windows } from '../model/types';
+import { existsSync, readFileSync } from 'node:fs';
 import { sample } from '../model/curve';
 import { peanut, rrect } from '../model/shapes';
 import { besides, mirror } from '../model/spec';
@@ -65,6 +66,7 @@ type FaceSpec = {
   lampStyle?: Face['lampStyle'];
   lampRim?: Face['lampRim'];
   lampBack?: string;
+  cabLining?: Face['cabLining'];
   lampMargin?: number;
   lampGlow?: number;
   headLens?: Face['headLens'];
@@ -79,7 +81,7 @@ type FaceSpec = {
   headlamps?: Face['headlamps'];
 };
 
-type CarSpec = Pick<Car, 'gap' | 'cabAt' | 'cutaways' | 'slots' | 'hoppers' | 'fittings' | 'buttons' | 'handrails' | 'blisters' | 'bare' | 'open' | 'hung' | 'wells' | 'crown' | 'crownFrom' | 'crisp' | 'folds'> & {
+type CarSpec = Pick<Car, 'gap' | 'cabAt' | 'cutaways' | 'slots' | 'hoppers' | 'fittings' | 'buttons' | 'handrails' | 'blisters' | 'bare' | 'open' | 'hung' | 'wells' | 'crown' | 'crownFrom' | 'crisp' | 'folds' | 'components'> & {
   length: number;
   doors: (Omit<Door, 'x'> & { x: number })[];
   /** Window glass, [from, to] along the car, or with heights of its own. */
@@ -212,6 +214,7 @@ function faceOf(f: FaceSpec, across: ReturnType<typeof acrossFace>): Face {
       }),
     ),
     ...(f.number ? { number: { text: f.number.text, at: at([f.number.m, f.number.y]), height: f.number.height, ...(f.number.color ? { color: f.number.color } : {}), ...(f.number.weight ? { weight: f.number.weight } : {}) } } : {}),
+    ...(f.cabLining ? { cabLining: f.cabLining } : {}),
     ...(f.lampStyle ? { lampStyle: f.lampStyle } : {}),
     ...(f.lampRim ? { lampRim: f.lampRim } : {}),
     ...(f.lampBack ? { lampBack: f.lampBack } : {}),
@@ -249,6 +252,13 @@ function allRead<R>(spec: TubeSpec, build: (spec: TubeSpec) => R): R {
   const unread = reads.flatMap(({ where, of, got }) => Object.keys(of).filter((k) => !got.has(k)).map((k) => where + k));
   if (unread.length) throw new Error(`class spec settings that nothing reads: ${[...new Set(unread)].join(', ')}`);
   return built;
+}
+
+/** A class's spec, with the components it keeps in a file of its own beside it, where it has one. */
+function kept(name: string, model: unknown): TubeSpec {
+  const spec = model as TubeSpec;
+  const file = `${import.meta.dir}/${name}/components.json`;
+  return existsSync(file) ? { ...spec, cab: { ...spec.cab, components: JSON.parse(readFileSync(file, 'utf8')) } } : spec;
 }
 
 /** A train built from its measured spec. */
@@ -290,44 +300,44 @@ function assembled(m: TubeSpec, family: ClassArt['family']): ClassArt {
 }
 
 /** The Bakerloo line's 1972 Stock (classes/1972/spec.json). */
-export const class1972: ClassArt = tube(spec1972.model as unknown as TubeSpec, 'tube');
+export const class1972: ClassArt = tube(kept('1972', spec1972.model), 'tube');
 
 /** The Piccadilly line's 1973 Stock (classes/1973/spec.json). */
-export const class1973: ClassArt = tube(spec1973.model as unknown as TubeSpec, 'tube');
+export const class1973: ClassArt = tube(kept('1973', spec1973.model), 'tube');
 
 /** The Central line's 1992 Stock (classes/1992/spec.json). */
-export const class1992: ClassArt = tube(spec1992.model as unknown as TubeSpec, 'tube');
+export const class1992: ClassArt = tube(kept('1992', spec1992.model), 'tube');
 
 /** The Waterloo & City line's 1992 Stock: the same cars, refurbished and painted apart (classes/1992WC/spec.json). */
-export const class1992WC: ClassArt = tube(spec1992wc.model as unknown as TubeSpec, 'tube');
+export const class1992WC: ClassArt = tube(kept('1992WC', spec1992wc.model), 'tube');
 
 /** The Northern line's 1995 Stock (classes/1995/spec.json) and the Jubilee's 1996 (classes/1996/spec.json): one shape. */
-export const class1995: ClassArt = tube(spec1995.model as unknown as TubeSpec, 'tube');
-export const class1996: ClassArt = tube(spec1996.model as unknown as TubeSpec, 'tube');
+export const class1995: ClassArt = tube(kept('1995', spec1995.model), 'tube');
+export const class1996: ClassArt = tube(kept('1996', spec1996.model), 'tube');
 
 /** The Victoria line's 2009 Stock as measured (classes/2009/spec.json). */
-export const class2009: ClassArt = tube(spec2009.model as unknown as TubeSpec, 'tube');
+export const class2009: ClassArt = tube(kept('2009', spec2009.model), 'tube');
 
 /** The Piccadilly line's 2024 Stock (classes/2024/spec.json), not yet in passenger service. */
-export const class2024: ClassArt = tube(spec2024.model as unknown as TubeSpec, 'tube');
+export const class2024: ClassArt = tube(kept('2024', spec2024.model), 'tube');
 
 /** London Trams' CR4000 (classes/CR4000/spec.json). */
-export const classCR4000: ClassArt = tube(specCR4000.model as unknown as TubeSpec, 'other');
+export const classCR4000: ClassArt = tube(kept('CR4000', specCR4000.model), 'other');
 
 /** London Trams' Variobahn (classes/VARIO/spec.json). */
-export const classVario: ClassArt = tube(specVario.model as unknown as TubeSpec, 'other');
+export const classVario: ClassArt = tube(kept('VARIO', specVario.model), 'other');
 
 /** The Docklands Light Railway's B23 (classes/B23/spec.json). */
-export const classB23: ClassArt = tube(specB23.model as unknown as TubeSpec, 'other');
+export const classB23: ClassArt = tube(kept('B23', specB23.model), 'other');
 
 /** The Docklands Light Railway's B92, and the B90 and B2K (classes/B92/spec.json). */
-export const classB92: ClassArt = tube(specB92.model as unknown as TubeSpec, 'other');
+export const classB92: ClassArt = tube(kept('B92', specB92.model), 'other');
 
 /** The Docklands Light Railway's B07 (classes/B07/spec.json). */
-export const classB07: ClassArt = tube(specB07.model as unknown as TubeSpec, 'other');
+export const classB07: ClassArt = tube(kept('B07', specB07.model), 'other');
 
 /** The Circle, District and Hammersmith & City lines' S7 as measured (classes/S7/spec.json). */
-export const classS7: ClassArt = tube(specS7.model as unknown as TubeSpec, 'tube');
+export const classS7: ClassArt = tube(kept('S7', specS7.model), 'tube');
 
 /** The Metropolitan line's S8: the S7 outside, with a car more (classes/S8/spec.json). */
-export const classS8: ClassArt = tube(specS8.model as unknown as TubeSpec, 'tube');
+export const classS8: ClassArt = tube(kept('S8', specS8.model), 'tube');

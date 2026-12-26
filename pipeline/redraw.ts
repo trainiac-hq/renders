@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
+import { copyFileSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { isDeepStrictEqual } from 'node:util';
 
@@ -13,7 +13,7 @@ import { defaultForm } from './shell';
 // would take most of the time the kept scene saves. blender/redraw.py refuses
 // what only the scene can show.
 
-export type Part = 'cab' | 'branding';
+export type Part = 'cab' | 'branding' | 'components';
 
 type Json = Record<string, any>;
 
@@ -31,6 +31,7 @@ export function builtFrom(art: ClassArt, livery: Livery, blender: string, env: R
   const binary = statSync(blender);
   const copy = JSON.parse(JSON.stringify({ art, livery }, exact)) as { art: Json; livery: Json };
   delete copy.art.nose.face?.cabin;
+  delete copy.art.cab?.components;
   delete copy.art.form?.front?.cabin;
   delete copy.livery.branding;
   delete copy.livery.numbers;
@@ -57,13 +58,17 @@ const logos = (dir: string) => readdirSync(dir).filter((f) => f.startsWith('logo
 /** Writes into `dir` the kept scene.json with its cab and branding as they are now, and says which of them that changes. */
 export function redrawn(kept: string, dir: string, art: ClassArt, livery: Livery): Part[] {
   mkdirSync(dir, { recursive: true });
+  // The materials of a component drawn again are made from the textures, as in a build.
+  for (const png of readdirSync(kept).filter((f) => f.endsWith('.png'))) copyFileSync(join(kept, png), join(dir, png));
   const scene = JSON.parse(readFileSync(join(kept, 'scene.json'), 'utf8')) as Json;
-  const was = { cab: scene.features.face.cabin, branding: [scene.branding, logos(kept)] };
+  const was = { components: scene.components, cab: scene.features.face.cabin, branding: [scene.branding, logos(kept)] };
   const cabin = (art.nose.face ?? art.form?.front)?.cabin;
   if (cabin) scene.features.face.cabin = cabin;
   else delete scene.features.face.cabin;
+  if (art.cab.components) scene.components = art.cab.components;
+  else delete scene.components;
   scene.branding = placeBranding(art, art.form ?? defaultForm, livery, dir);
   writeFileSync(join(dir, 'scene.json'), JSON.stringify(scene, null, 1));
-  const now = JSON.parse(JSON.stringify({ cab: cabin, branding: [scene.branding, logos(dir)] }));
-  return (['cab', 'branding'] as const).filter((part) => !isDeepStrictEqual(was[part], now[part]));
+  const now = JSON.parse(JSON.stringify({ components: art.cab.components, cab: cabin, branding: [scene.branding, logos(dir)] }));
+  return (['cab', 'branding', 'components'] as const).filter((part) => !isDeepStrictEqual(was[part], now[part]));
 }

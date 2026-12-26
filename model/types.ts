@@ -512,6 +512,8 @@ export type Car = {
   open?: boolean;
   /** A loco or power car with no passenger windows: louvres instead. */
   louvres?: (readonly [number, number])[];
+  /** Named groups of parts built as written, after the fittings, and drawn again alone by --quick (pipeline/blender/components.py). */
+  components?: Readonly<Record<string, readonly Part[]>>;
   /** Fittings of its own: steps, rails, sole bars, equipment cases where measured. */
   parts?: Part[];
 };

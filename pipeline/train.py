@@ -31,6 +31,7 @@ from mathutils import Matrix, Vector  # noqa: E402
 
 import body  # noqa: E402
 import branding  # noqa: E402
+import components  # noqa: E402
 import gear  # noqa: E402
 import parts  # noqa: E402
 import redraw  # noqa: E402
@@ -131,6 +132,8 @@ def build():
     low += gear.build(palette)
     bogie_objects = set(bpy.data.objects) - before
     low += parts.build(palette)
+    # After the fittings, which are cut to what they meet: a component is left as it's written.
+    low += components.build(palette)
     body.shade_cuts()
     narrow_cars(list(bpy.data.objects), bogie_objects)
     studio.ground()
