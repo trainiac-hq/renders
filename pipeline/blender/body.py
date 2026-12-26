@@ -1083,6 +1083,16 @@ def shade_cuts():
     UNSHADED.clear()
 
 
+def same_places(points):
+    """np.unique's first of each row of `points`, and which each row is, without sorting them as records."""
+    order = np.lexsort(points.T[::-1])
+    new = np.ones(len(points), bool)
+    new[1:] = (points[order[1:]] != points[order[:-1]]).any(1)
+    number = np.empty(len(points), np.int64)
+    number[order] = np.cumsum(new) - 1
+    return order[new], number
+
+
 def mended(me, near=0.0):
     """A cut mesh as triangles, without what a cut can leave: corners nearer each other than rounding can tell apart, or than `near`, pairs of faces back to back, and faces with no height."""
     me.calc_loop_triangles()
@@ -1099,20 +1109,25 @@ def mended(me, near=0.0):
                 number[close] = i
         first = np.arange(len(points))
     else:
-        _, first, number = np.unique(np.round(points.astype(float), 5), axis=0, return_index=True, return_inverse=True)
+        first, number = same_places(np.round(points.astype(float), 5))
     three = number.ravel()[three]
     good = (three[:, 0] != three[:, 1]) & (three[:, 1] != three[:, 2]) & (three[:, 2] != three[:, 0])
     three, of, kind = three[good], of[good], column(me.polygons, "material_index")
+    if len(points) ** 3 >= 2**63:
+        raise ValueError(f"{me.name}: {len(points)} corners are too many to number three of them in 64 bits")
     for turn in (False, True):
         if turn:
             three, of = without_specks(points[first].astype(float), three, of, kind[of])
             without_slivers(points[first].astype(float), three, of)
-        _, same, many = np.unique(np.sort(three, axis=1), axis=0, return_inverse=True, return_counts=True)
-        alone = many[same.ravel()] != 2
+        a, b, c = np.sort(three, axis=1).T
+        # One number for each three corners: np.unique of rows takes many times as long.
+        _, same, many = np.unique((a * len(points) + b) * len(points) + c, return_inverse=True, return_counts=True)
+        alone = many[same] != 2
         three, of = three[alone], of[alone]
     used, three = np.unique(three, return_inverse=True)
     out = bpy.data.meshes.new(me.name)
-    out.from_pydata(points[first[used]].tolist(), [], three.reshape(-1, 3).tolist())
+    # Not flat first only to be made smooth below.
+    out.from_pydata(points[first[used]].tolist(), [], three.reshape(-1, 3).tolist(), shade_flat=False)
     for m in me.materials:
         out.materials.append(m)
     out.polygons.foreach_set("material_index", kind[of])
@@ -1121,9 +1136,22 @@ def mended(me, near=0.0):
     return out
 
 
+def lengths(v):
+    """np.linalg.norm along the last axis of 3-vectors, to the bit, in a fraction of the time."""
+    x, y, z = v[..., 0], v[..., 1], v[..., 2]
+    return np.sqrt(x * x + y * y + z * z)
+
+
+def sides(three):
+    """How long each side of each of some triangles is, and how high each is, stood on its longest."""
+    a, b, c = three[:, 0], three[:, 1], three[:, 2]
+    ab, bc, ca = lengths(b - a), lengths(c - b), lengths(a - c)
+    return (ab, bc, ca), lengths(cross(b - a, c - a)) / np.maximum(np.maximum(np.maximum(ab, bc), ca), 1e-12)
+
+
 def heights(three):
     """How high each of some triangles is, stood on its longest side."""
-    return np.linalg.norm(cross(three[:, 1] - three[:, 0], three[:, 2] - three[:, 0]), axis=1) / np.maximum(np.linalg.norm(np.roll(three, -1, 1) - three, axis=2).max(1), 1e-12)
+    return sides(three)[1]
 
 
 def without_specks(points, three, of, kind):
@@ -1166,7 +1194,7 @@ def without_specks(points, three, of, kind):
         near = [set(three[list(around(v))].ravel().tolist()) - {a, b} for v in (a, b)]
         rest = list(around(b) - both)
         new = np.where(three[rest] == b, a, three[rest])
-        was, will = (np.cross(points[q[:, 1]] - points[q[:, 0]], points[q[:, 2]] - points[q[:, 0]]) for q in (three[rest], new))
+        was, will = (cross(points[q[:, 1]] - points[q[:, 0]], points[q[:, 2]] - points[q[:, 0]]) for q in (three[rest], new))
         if len(near[0] & near[1]) != 2 or ((was * will).sum(1) <= 0)[heights(points[three[rest]]) > SPECK].any():
             continue
         three[rest] = new
@@ -1181,18 +1209,39 @@ def without_specks(points, three, of, kind):
 
 def without_slivers(points, three, of):
     """Divides each face that has no height, and the one along its longest side, the other way: there's no telling which way such a face is turned, and what it's next to is shaded as if it were turned that way too."""
-    for _ in range(10):
-        corner = points[three]
-        long, height = np.linalg.norm(np.roll(corner, -1, 1) - corner, axis=2), heights(corner)
-        thin = np.nonzero(height < SLIVER)[0]
-        ends = np.sort(np.concatenate([three[:, [0, 1]], three[:, [1, 2]], three[:, [2, 0]]]).astype(np.int64), axis=1)
-        key = ends[:, 0] * len(points) + ends[:, 1]
-        order = np.argsort(key)
-        key, owner = key[order], np.tile(np.arange(len(three)), 3)[order]
-        done, joined = set(), set()
+    faces, base = len(three), len(points)
+    if base * base * faces >= 2**63:
+        raise ValueError(f"{faces} faces on {base} corners are too many to number their edges in 64 bits")
 
-        def side(p, q):
-            return np.minimum(p, q) * len(points) + np.maximum(p, q)
+    def side(p, q):
+        """One number for an edge."""
+        return np.minimum(p, q).astype(np.int64) * base + np.maximum(p, q)
+
+    def measures(which):
+        """Each of some faces' sides, height, the way it faces and how large that is, and its edges, each with whose it is in the same number."""
+        three_ = three[which]
+        corner = points[three_]
+        long, height = sides(corner)
+        facing = cross(corner[:, 1] - corner[:, 0], corner[:, 2] - corner[:, 0])
+        return np.stack(long, 1), height, facing, lengths(facing), (side(three_, np.roll(three_, -1, 1)) * faces + which[:, None]).ravel()
+
+    long, height, facing, size, edges = measures(np.arange(faces))
+    edges.sort()
+    done = set()
+    for _ in range(10):
+        # A pass turns a few faces in hundreds of thousands, so only those are measured again.
+        if done:
+            changed = np.array(sorted(done))
+            long[changed], height[changed], facing[changed], size[changed], theirs = measures(changed)
+            was = np.zeros(faces, bool)
+            was[changed] = True
+            edges = edges[~was[edges % faces]]
+            theirs.sort()
+            edges = np.insert(edges, np.searchsorted(edges, theirs), theirs)
+        thin = np.nonzero(height < SLIVER)[0]
+        key, owner = np.divmod(edges, faces)
+        three_then = three.copy()
+        done, joined = set(), set()
 
         def among(p, q):
             """Where in `owner` the faces with an edge from one corner to another are."""
@@ -1222,24 +1271,36 @@ def without_slivers(points, three, of):
             done |= {t, f}
             joined.add(frozenset((c, d)))
         # And the same of one that's folded back over the next.
-        facing = np.cross(corner[:, 1] - corner[:, 0], corner[:, 2] - corner[:, 0])
-        size = np.linalg.norm(facing, axis=1)
-        two = np.nonzero(key[1:] == key[:-1])[0]
-        back = two[(facing[owner[two]] * facing[owner[two + 1]]).sum(1) < -0.9 * size[owner[two]] * size[owner[two + 1]]]
-        for f, g in zip(owner[back].tolist(), owner[back + 1].tolist()):
-            big, small = (f, g) if size[f] > size[g] else (g, f)
-            if {f, g} & done or set(three[f].tolist()) == set(three[g].tolist()):
-                continue
-            d = next(v for v in three[small].tolist() if v not in three[big])
-            k = next(i for i in range(3) if three[big, i] not in three[small])
-            c, a, b = (int(three[big, (k + i) % 3]) for i in range(3))
-            if not runs(small, b, a):
-                continue
-            new = np.array([(d, b, c), (a, d, c)])
-            way = np.cross(points[new[:, 1]] - points[new[:, 0]], points[new[:, 2]] - points[new[:, 0]]) @ facing[big]
-            off = abs((points[d] - points[a]) @ facing[big]) / size[big]
-            if np.less(*among(c, d)) or frozenset((c, d)) in joined or way.min() <= 0 or off > SLIVER:
-                continue
+        def folded():
+            two = np.nonzero(key[1:] == key[:-1])[0]
+            f, g = owner[two], owner[two + 1]
+            a, b = facing[f], facing[g]
+            return two, two[a[:, 0] * b[:, 0] + a[:, 1] * b[:, 1] + a[:, 2] * b[:, 2] < -0.9 * size[f] * size[g]]
+
+        def turns():
+            """The pairs of them to divide the other way, as `three` and `done` are when each is come to."""
+            for f, g in zip(owner[back].tolist(), owner[back + 1].tolist()):
+                big, small = (f, g) if size[f] > size[g] else (g, f)
+                if {f, g} & done or set(three[f].tolist()) == set(three[g].tolist()):
+                    continue
+                d = next(v for v in three[small].tolist() if v not in three[big])
+                k = next(i for i in range(3) if three[big, i] not in three[small])
+                c, a, b = (int(three[big, (k + i) % 3]) for i in range(3))
+                if not runs(small, b, a):
+                    continue
+                new = np.array([(d, b, c), (a, d, c)])
+                way = cross(points[new[:, 1]] - points[new[:, 0]], points[new[:, 2]] - points[new[:, 0]]) @ facing[big]
+                off = abs((points[d] - points[a]) @ facing[big]) / size[big]
+                if np.less(*among(c, d)) or frozenset((c, d)) in joined or way.min() <= 0 or off > SLIVER:
+                    continue
+                yield f, g, big, small, new, c, d
+
+        two, back = folded()
+        # Which of an edge's two faces comes first matters to what's done with them: it's as argsort had it, which is only asked where that shows.
+        if (np.diff(two) == 1).any() or (size[owner[back]] == size[owner[back + 1]]).any() or next(turns(), None):
+            owner = np.tile(np.arange(faces), 3)[np.argsort(side(three_then, np.roll(three_then, -1, 1)).T.ravel())]
+            two, back = folded()
+        for f, g, big, small, new, c, d in turns():
             three[[f, g]], of[small] = new, of[big]
             done |= {f, g}
             joined.add(frozenset((c, d)))
