@@ -289,6 +289,36 @@ CR4000's headlight plate, rebuilt on the `train-cr4000` branch:
 - **Painted:** judged by eye against the photos, as the score can't tell a
   raised plate from a slot cut round it.
 
+## Trying a change without a full build
+
+```sh
+bun scripts/render-all.ts --only VARIO-TfL --views match-w --quick
+```
+
+The first run builds the train and keeps its scene in `out/quick/scenes/`.
+Run it again after a change and it draws only what changed into that scene,
+and renders in about a minute. `--crop 0.3,0.5,0.6,0.9` renders just that part of
+each view (left, top, right, bottom, as fractions of the frame), without the
+soft shadow edge or lamp glow.
+
+It redraws two things:
+
+- what's in the cab (`face.cabin`, in the classes `classes/tube.ts` builds,
+  VARIO and CR4000 among them);
+- logos, wordmarks and numbers (`branding` and `numbers`).
+
+It also follows a change to a view's camera. It refuses everything else: the
+run stops, says what changed and draws nothing. That covers windows, doors,
+the face's openings and lamps, paint, roof kit, outside `parts`, and the code
+in `pipeline/blender/`. It also refuses a cab change where a thing that moved
+or changed is against an outside part, as a build cuts that part round it.
+`--force` builds and keeps the scene afresh.
+
+Quick pictures are only for trying things (24 samples, no supersampling, the
+slow checks left out; `TRAIN_SAMPLES`, `TRAIN_SUPERSAMPLE` and `TRAIN_QUICK`
+still apply). Finished pictures and scores come from a normal full build,
+without `--quick`.
+
 ## Scoring against photographs
 
 `scripts/score.py` renders a class in the cameras and light of a set of its

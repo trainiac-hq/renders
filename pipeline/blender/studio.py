@@ -645,6 +645,23 @@ def set_shadow_fade(width, height, margin=0):
         m.node_tree.nodes[f"fade {edge} end"].outputs[0].default_value = (margin + fade * SCALE) / full
 
 
+class cropped:
+    """Renders only `box` of the frame ([x0, y0, x1, y1] in fractions of it from its top left), or all of it for None."""
+
+    def __init__(self, box):
+        self.box = box
+
+    def __enter__(self):
+        r = bpy.context.scene.render
+        if self.box:
+            x0, y0, x1, y1 = self.box
+            r.use_border, r.use_crop_to_border = True, True
+            r.border_min_x, r.border_max_x, r.border_min_y, r.border_max_y = x0, x1, 1 - y1, 1 - y0
+
+    def __exit__(self, *exc):
+        bpy.context.scene.render.use_border = False
+
+
 class overscan:
     """Widens the render by `margin` pixels all round without moving or
     scaling anything in it: the camera sees the same picture with a border."""

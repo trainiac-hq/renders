@@ -13,6 +13,11 @@ take a render of their own; TRAIN_GREY renders in one grey with no paint; TRAIN_
 rendering it. The parts are in blender/; logos and wordmarks
 (blender/branding.py) are added after the ID check, since the body
 showing between their letters is meant.
+
+TRAIN_KEEP=<path> saves the scene there before rendering it. Run on that
+saved .blend with TRAIN_REDRAW=cab,branding (or none), it draws only those
+again instead of building (blender/redraw.py). TRAIN_CROP=x0,y0,x1,y1
+renders only that part of each view, to <out-prefix>-<view>-crop.png.
 """
 
 import os
@@ -28,15 +33,19 @@ import body  # noqa: E402
 import branding  # noqa: E402
 import gear  # noqa: E402
 import parts  # noqa: E402
+import redraw  # noqa: E402
 import studio  # noqa: E402
 import json  # noqa: E402
 
 from common import OUT, REPORT, SAMPLES, SCENE, VIEWS  # noqa: E402
 from materials import Palette  # noqa: E402
 
+REDRAW = os.environ.get("TRAIN_REDRAW")
+CROP = [float(v) for v in os.environ["TRAIN_CROP"].split(",")] if os.environ.get("TRAIN_CROP") else None
 scene = bpy.context.scene
-for obj in list(bpy.data.objects):
-    bpy.data.objects.remove(obj, do_unlink=True)
+if not REDRAW:
+    for obj in list(bpy.data.objects):
+        bpy.data.objects.remove(obj, do_unlink=True)
 
 scene.render.engine = "CYCLES"
 prefs = bpy.context.preferences.addons["cycles"].preferences
@@ -96,23 +105,6 @@ def write_report():
         raise SystemExit("validation failed: see " + f"{OUT}-validate.json")
 
 
-stage("building the model")
-palette = Palette()
-body.build(palette)
-body.bellows(palette)
-before = set(bpy.data.objects)
-body.coupler(palette)
-body.buffers(palette)
-body.plough(palette)
-low = [o for o in bpy.data.objects if o not in before]
-before = set(bpy.data.objects)
-low += gear.build(palette)
-bogie_objects = set(bpy.data.objects) - before
-low += parts.build(palette)
-narrow_cars(list(bpy.data.objects), bogie_objects)
-studio.ground()
-
-
 def still_exists(obj):
     """Whether something is still there: what's put on after it may have been made one with it."""
     try:
@@ -121,19 +113,43 @@ def still_exists(obj):
         return False
 
 
-# Skirts stand out at the body's side, in its light.
-studio.lights([o for o in filter(still_exists, low) if not o.name.startswith("skirt") or o.name.startswith("skirt floor")])
-# Geometry checks first; the gap check renders an ID pass of the cab end.
-stage("checking for gaps")
-if not os.environ.get("TRAIN_QUICK"):
-    studio.id_check(OUT)
-# Logos after the ID pass: the body shows through their lettering by design.
-stage("laying on logos")
-before = set(bpy.data.objects)
-branding.build()
-laid = [o for o in bpy.data.objects if o not in before]
-narrow_cars(laid, set())
-studio.light_up(laid)
+def build():
+    stage("building the model")
+    palette = Palette()
+    body.build(palette)
+    body.bellows(palette)
+    before = set(bpy.data.objects)
+    body.coupler(palette)
+    body.buffers(palette)
+    body.plough(palette)
+    low = [o for o in bpy.data.objects if o not in before]
+    before = set(bpy.data.objects)
+    low += gear.build(palette)
+    bogie_objects = set(bpy.data.objects) - before
+    low += parts.build(palette)
+    narrow_cars(list(bpy.data.objects), bogie_objects)
+    studio.ground()
+
+    # Skirts stand out at the body's side, in its light.
+    studio.lights([o for o in filter(still_exists, low) if not o.name.startswith("skirt") or o.name.startswith("skirt floor")])
+    # Geometry checks first; the gap check renders an ID pass of the cab end.
+    stage("checking for gaps")
+    if not os.environ.get("TRAIN_QUICK"):
+        studio.id_check(OUT)
+    # Logos after the ID pass: the body shows through their lettering by design.
+    stage("laying on logos")
+    before = set(bpy.data.objects)
+    branding.build()
+    laid = [o for o in bpy.data.objects if o not in before]
+    narrow_cars(laid, set())
+    studio.light_up(laid)
+
+
+if REDRAW:
+    stage("drawing again")
+    redraw.draw(REDRAW.split(","), narrow_cars)
+else:
+    build()
 write_report()
 surroundings = []
 if os.environ.get("TRAIN_BLEND"):
@@ -141,6 +157,9 @@ if os.environ.get("TRAIN_BLEND"):
     stage("saving the model")
     studio.save_model(os.environ["TRAIN_BLEND"])
     VIEWS = []
+if os.environ.get("TRAIN_KEEP"):
+    stage("keeping the scene")
+    redraw.keep(os.environ["TRAIN_KEEP"])
 for view in VIEWS:
     stage(f"rendering {view}")
     for obj in surroundings:
@@ -156,14 +175,19 @@ for view in VIEWS:
     surroundings = studio.around(view)
     studio.place_bank(cam, view)
     w, h = scene.render.resolution_x, scene.render.resolution_y
-    path = f"{OUT}-{view}.png"
+    path = f"{OUT}-{view}{'-crop' if CROP else ''}.png"
     # A view that switches the head lamps off has no halo round them either.
     lamps = studio.glows(cam, [] if "lit lamp" in studio.VIEW.get(view, {}).get("switch", {}) else body.HEADS)
     scene.render.filepath = path
     studio.write_camera(cam, f"{OUT}-{view}.camera.json")
     if view == "elevation" or studio.VIEW.get(view, {}).get("flat"):
         # Measured, not looked at: flat paint colours, no supersampling.
-        with studio.flat_albedo():
+        with studio.flat_albedo(), studio.cropped(CROP):
+            bpy.ops.render.render(write_still=True)
+        continue
+    if CROP:
+        # No soft shadow edge or lamp glow: studio.finish works on the whole frame.
+        with studio.view_light(view), studio.cropped(CROP):
             bpy.ops.render.render(write_still=True)
         continue
     with studio.view_light(view), studio.overscan(cam, studio.OVERSCAN_PX):

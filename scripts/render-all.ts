@@ -1,9 +1,13 @@
 // Renders the trains in 3D with Blender:
 //
-//   bun scripts/render-all.ts [--only 800-GW,390-VT] [--out out/renders] [--views hero,plate] [--track] [--force] [--threads 4] [--scale 3] [--grey]
+//   bun scripts/render-all.ts [--only 800-GW,390-VT] [--out out/renders] [--views hero,plate] [--track] [--force] [--threads 4] [--scale 3] [--grey] [--quick [--crop 0,0,0.5,1]]
 //
 // Views: hero, plate, close, corner, side, face, top, elevation (the flat
 // side the accuracy checks measure) and any a class's spec.json adds.
+//
+// --quick is for trying changes (CONTRIBUTING.md): it builds each --only train
+// once, keeps the scene, then draws only what has changed into it, at low
+// quality, in out/quick. --crop x0,y0,x1,y1 renders that part of each view.
 //
 // For each class and operator it writes the scene (shells, textures,
 // scene.json) to a work directory, then runs Blender headless on it.
@@ -18,6 +22,7 @@ import { basename, join, resolve } from 'node:path';
 import { artFor, combinations } from '../resolve';
 import { mark } from '../liveries/marks';
 import { prepareIsolated } from '../pipeline/isolated';
+import { builtFrom, changed, redrawn } from '../pipeline/redraw';
 import { look } from '../validate/look';
 
 const BLENDER = process.env.BLENDER ?? '/Applications/Blender.app/Contents/MacOS/Blender';
@@ -33,7 +38,17 @@ process.env.TRAIN_SCALE = scale;
 // The shape alone, in one grey: in a folder of its own, so it's never taken for a render.
 const grey = process.argv.includes('--grey');
 if (grey) Object.assign(process.env, { TRAIN_GREY: '1', TRAIN_QUICK: '1' });
-const out = resolve(arg('out') ?? join(import.meta.dir, '..', 'out', grey ? 'grey' : scale === '1' ? 'renders' : 'large'));
+const quick = process.argv.includes('--quick');
+const crop = arg('crop');
+if (quick) {
+  // A folder of its own, so a quick picture is never taken for a render.
+  if (!arg('only') || arg('out') || grey || scale !== '1') throw new Error('--quick needs --only, and takes no --out, --grey or --scale');
+  process.env.TRAIN_QUICK ??= '1';
+  process.env.TRAIN_SAMPLES ??= '24';
+  process.env.TRAIN_SUPERSAMPLE ??= '1';
+  if (crop) process.env.TRAIN_CROP = crop;
+} else if (crop) throw new Error('--crop needs --quick');
+const out = resolve(arg('out') ?? join(import.meta.dir, '..', 'out', quick ? 'quick' : grey ? 'grey' : scale === '1' ? 'renders' : 'large'));
 const force = process.argv.includes('--force');
 const only = arg('only')?.split(',');
 const views = (arg('views') ?? 'hero,plate').split(',');
@@ -56,7 +71,7 @@ const machinery = (() => {
 const todo = combinations()
   .map(({ classCode, operator, key }) => ({ classCode, operator, name: key }))
   .filter((c) => !only || only.includes(c.name))
-  .filter((c) => force || !views.every((v) => existsSync(join(out, `${c.name}-${v}.png`))) || stale(c));
+  .filter((c) => quick || force || !views.every((v) => existsSync(join(out, `${c.name}-${v}.png`))) || stale(c));
 
 /**
  * Whether anything a train is made from has changed since it was rendered:
@@ -100,7 +115,7 @@ function progress(name: string, stage: string, text: string): string {
   return (last = `${name} ${stage} [${'#'.repeat(filled)}${'-'.repeat(30 - filled)}] ${Math.round((done / total) * 100)}%${left ? ` ${left} left` : ''}`);
 }
 
-async function blender(dir: string, prefix: string, classCode: string | null): Promise<void> {
+async function blender(dir: string, prefix: string, { classCode, operator }: { classCode: string | null; operator: string | null }): Promise<void> {
   // A view another class's spec defines is skipped for this one.
   const own = specViews(classCode);
   const these = views.filter((v) => BUILT_IN.has(v) || v in own);
@@ -109,16 +124,42 @@ async function blender(dir: string, prefix: string, classCode: string | null): P
   const lit = (v: string) => (own[v] as { lamps?: string } | undefined)?.lamps === 'on';
   const off = these.filter((v) => !lit(v));
   const on = these.filter(lit);
-  if (off.length || !on.length) await run(dir, prefix, off, own, {});
-  if (on.length) await run(dir, prefix, on, own, { TRAIN_HEADLAMPS: 'on' });
+  const render = (these: string[], extra: Record<string, string>) => (quick ? runKept(prefix, these, own, extra, artFor(classCode, operator)) : run(dir, prefix, these, own, extra));
+  if (off.length || !on.length) await render(off, {});
+  if (on.length) await render(on, { TRAIN_HEADLAMPS: 'on' });
 }
 
-function run(dir: string, prefix: string, these: string[], own: Record<string, unknown>, extra: Record<string, string>): Promise<void> {
+/** A --quick run: in the scene kept for this train, once there is one, drawing again only what has changed. */
+async function runKept(prefix: string, these: string[], own: Record<string, unknown>, extra: Record<string, string>, { art, livery }: ReturnType<typeof artFor>): Promise<void> {
+  const name = basename(prefix);
+  // Head lamps are lit as a train is built, so lit ones are a scene of their own.
+  const kept = join(out, 'scenes', extra.TRAIN_HEADLAMPS ? `${name}-lamps` : name);
+  const [work, blend, record] = [join(kept, 'work'), join(kept, 'scene.blend'), join(kept, 'built-from.json')];
+  for (const view of these) rmSync(`${prefix}-${view}${crop ? '-crop' : ''}.png`, { force: true });
+  const now = builtFrom(art, livery, BLENDER, { ...process.env, TRAIN_TRACK: track ? 'track' : 'none', ...extra });
+  if (!force && existsSync(record)) {
+    const full = changed(JSON.parse(readFileSync(record, 'utf8')), now);
+    if (full.length) throw new Error(`Error: ${name} needs a full build (add --force): ${full.join(', ')} changed`);
+    const dir = join(kept, 'now');
+    rmSync(dir, { recursive: true, force: true });
+    const parts = redrawn(work, dir, art, livery);
+    console.log(`${name}: drawing again ${parts.join(' and ') || 'nothing'}`);
+    return run(dir, prefix, these, own, extra, { blend, env: { TRAIN_REDRAW: parts.join(',') || 'none' } });
+  }
+  console.log(`${name}: no scene kept, so building it in full`);
+  rmSync(kept, { recursive: true, force: true });
+  // The scene reads its textures from here when it's opened again.
+  await prepareIsolated(name, work);
+  await run(work, prefix, these, own, extra, { env: { TRAIN_KEEP: blend } });
+  writeFileSync(record, JSON.stringify(now));
+}
+
+function run(dir: string, prefix: string, these: string[], own: Record<string, unknown>, extra: Record<string, string>, scene: { blend?: string; env?: Record<string, string> } = {}): Promise<void> {
   return new Promise((done, fail) => {
     const script = join(import.meta.dir, '..', 'pipeline', 'train.py');
-    const child = spawn(BLENDER, ['-b', '--factory-startup', '--log', 'render', '--log-level', 'info', ...(threads ? ['-t', threads] : []), '--python-exit-code', '1', '--python', script, '--', dir, prefix, ...these], {
+    const child = spawn(BLENDER, ['-b', '--factory-startup', ...(scene.blend ? [scene.blend] : []), '--log', 'render', '--log-level', 'info', ...(threads ? ['-t', threads] : []), '--python-exit-code', '1', '--python', script, '--', dir, prefix, ...these], {
       stdio: ['ignore', 'pipe', 'pipe'],
-      env: { ...process.env, TRAIN_TRACK: track ? 'track' : 'none', TRAIN_VIEWS: JSON.stringify(own), ...extra },
+      env: { ...process.env, TRAIN_TRACK: track ? 'track' : 'none', TRAIN_VIEWS: JSON.stringify(own), ...extra, ...scene.env },
     });
     let log = '';
     // Blender's output, as it comes, in <prefix>.log: `tail -f` it to follow a render. A second run (lit lamps) adds to it.
@@ -135,7 +176,9 @@ function run(dir: string, prefix: string, these: string[], own: Record<string, u
     child.stderr.on('data', take);
     child.on('exit', (code) => {
       if (process.stderr.isTTY) process.stderr.write('\r\x1b[K');
-      code === 0 ? done() : fail(new Error(`blender failed for ${prefix}:\n${log.slice(-4000)}`));
+      // blender/redraw.py's own refusal, of what only the scene shows.
+      const refused = log.match(/^needs a full build.*$/m)?.[0];
+      code === 0 ? done() : fail(new Error(refused ? `Error: ${basename(prefix)} ${refused}` : `blender failed for ${prefix}:\n${log.slice(-4000)}`));
     });
   });
 }
@@ -152,9 +195,9 @@ async function worker() {
     rmSync(`${prefix}-validate.json`, { force: true });
     try {
       // In a child process: resvg's memory is only handed back when it exits.
-      await prepareIsolated(job.name, dir);
-      await blender(dir, prefix, job.classCode);
-      writeFileSync(`${prefix}.inputs`, inputsOf(job));
+      if (!quick) await prepareIsolated(job.name, dir);
+      await blender(dir, prefix, job);
+      if (!quick) writeFileSync(`${prefix}.inputs`, inputsOf(job));
     } catch (e) {
       failures.push(job.name);
       console.log(`${job.name} FAILED: ${(e as Error).message.split('\n').filter((l) => /FAILED|Error/.test(l)).slice(0, 3).join(' / ')}`);
@@ -162,10 +205,11 @@ async function worker() {
       // One validation report per train: the checks made here and in Blender.
       const read = (path: string) => (existsSync(path) ? (JSON.parse(readFileSync(path, 'utf8')) as Finding[]) : []);
       const hero = `${prefix}-hero.png`;
-      const report = [...read(join(dir, 'validate.json')), ...read(`${prefix}-validate.json`), ...(!failures.includes(job.name) && views.includes('hero') && !grey && process.env.TRAIN_SCALE === '1' && existsSync(hero) ? look(hero) : [])];
+      const report = [...read(join(dir, 'validate.json')), ...read(`${prefix}-validate.json`), ...(!failures.includes(job.name) && views.includes('hero') && !grey && !quick && process.env.TRAIN_SCALE === '1' && existsSync(hero) ? look(hero) : [])];
       if (report.length) writeFileSync(`${prefix}-validate.json`, JSON.stringify(report, null, 1));
       const failed = report.filter((r) => !r.ok);
-      console.log(`${job.name} validation: ${report.length - failed.length}/${report.length} passed${failed.map((f) => `
+      // A --quick run that drew nothing again has no checks to report.
+      if (report.length || !quick) console.log(`${job.name} validation: ${report.length - failed.length}/${report.length} passed${failed.map((f) => `
   FAILED ${f.check}: ${f.name}: ${f.detail}`).join('')}`);
       if (!keep && !failures.includes(job.name)) rmSync(dir, { recursive: true, force: true });
     }

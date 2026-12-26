@@ -1757,6 +1757,19 @@ def dot_board(name, board, material):
     return link(mesh_from(name, verts, faces, [material], smooth=False))
 
 
+def cabin(face):
+    """A class's own things in the cab (Face.cabin). A fitting can't stand here: it would be cut away as inside the body."""
+    for k, thing in enumerate(face.get("cabin") or []):
+        kind, colour, *strength = ["", thing["color"]] if thing["color"].startswith("#") else thing["color"].split(":")
+        shade = materials.emissive(f"cab glow{k}", srgb(colour), float(strength[0])) if kind == "glow" else materials.cab_material(f"cab thing{k}", colour, 0.8)
+        if "dots" in thing:
+            obj = dot_board(f"cab thing{k}", thing["dots"], shade)
+        else:
+            x0, x1, z0, z1, y0, y1 = thing["box"]
+            obj = box(f"cab thing{k}", x0, x1, y0, y1, z0, z1, shade, bevel=thing.get("bevel", 0.0))
+        per_view(obj, thing)
+
+
 def cab_inside(face):
     """What's in the cab that cab_hollow cut, as the train cards' 345 had it: a hood over the desk's screens and papers
     on it, and the driver's seat on the left. Each stands on the desk or the floor. Only light that comes in by the
@@ -1780,16 +1793,7 @@ def cab_inside(face):
     for k, (dx, dy, w, d) in enumerate(((0.10, 0.62, 0.21, 0.15), (0.18, -0.62, 0.25, 0.18))):
         box(f"cab paper{k}", front + dx, front + dx + d, dy - w / 2, dy + w / 2, top + gap, top + 0.003, paper, bevel=0.0)["one side"] = True
     cloth = materials.cab_material("cab seat", "#171B24", 0.95)
-    # A class's own things. A fitting can't stand here: it would be cut away as inside the body.
-    for k, thing in enumerate(face.get("cabin") or []):
-        kind, colour, *strength = ["", thing["color"]] if thing["color"].startswith("#") else thing["color"].split(":")
-        shade = materials.emissive(f"cab glow{k}", srgb(colour), float(strength[0])) if kind == "glow" else materials.cab_material(f"cab thing{k}", colour, 0.8)
-        if "dots" in thing:
-            obj = dot_board(f"cab thing{k}", thing["dots"], shade)
-        else:
-            x0, x1, z0, z1, y0, y1 = thing["box"]
-            obj = box(f"cab thing{k}", x0, x1, y0, y1, z0, z1, shade, bevel=thing.get("bevel", 0.0))
-        per_view(obj, thing)
+    cabin(face)
     x = front + 1.15
     # As far to the side as the room is wide there, all the way up the seat.
     half = min(wall(x_, z) for x_ in np.linspace(x - 0.25, x + 0.37, 4) for z in np.linspace(top - 0.45, top + 0.52, 5))
