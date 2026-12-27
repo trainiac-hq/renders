@@ -541,7 +541,7 @@ def clear_screen(name="glass", tint=(0.74, 0.81, 0.80), roughness=0.0, mirror=1.
     through.inputs["Color"].default_value = (*tint, 1)
     wave = g.node("ShaderNodeBump")
     wave.inputs["Strength"].default_value = 1.0
-    wave.inputs["Distance"].default_value = 0.0012
+    wave.inputs["Distance"].default_value = 0.0 if FEATURES["face"].get("glassFlat") else 0.0012
     g.link(g.math("ADD", g.noise(1.0, detail=0.4), g.math("MULTIPLY", g.noise(2.6, detail=0.0), 0.14)), wave.inputs["Height"])
     sharp = g.node("ShaderNodeBsdfGlossy")
     sharp.inputs["Roughness"].default_value = roughness
@@ -1172,6 +1172,11 @@ class Palette:
         if name.startswith("matte:"):
             if name not in self._paints:
                 self._paints[name] = matte(name, srgb(name[len("matte:"):]))
+            return self._paints[name]
+        if name.startswith("tint:"):
+            # Tinted glass with nothing behind it: one surface, mirroring less than a windscreen.
+            if name not in self._paints:
+                self._paints[name] = plain(name, srgb(name[len("tint:"):]), roughness=0.03, specular=0.25)
             return self._paints[name]
         if name.startswith("satin:"):
             # Rubber that takes a soft line of light along its rounded face, as a window's seal does.

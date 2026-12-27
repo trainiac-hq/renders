@@ -355,8 +355,9 @@ export function decals(art: ClassArt, form: Form, paints: Livery): Decals | null
     else addBand(offset(glass, 0.04), glass, ORDER.frame, 'frame');
     // One cut through the nose and glazed (body.py) is a hole in the skin.
     if (k < (front.clearScreens ?? 0)) holes.push(glass);
-    else addFill(glass, ORDER.glass, 'glass');
+    else addFill(glass, ORDER.glass, front.screenTint ? `tint:${front.screenTint}` : 'glass');
   }
+  for (const band of front.screenBands ?? []) addFill(fitting(band, a.fromFront, 0.01, 'windscreen band'), ORDER.bar, front.screenTint ? 'matte:#050607' : 'black');
   for (const pane of art.nose.glazing ?? []) {
     for (const glass of bothSides(fitting(pane, a.fromSide, RADIUS.window, 'cab window'))) {
       const parent = flankDarks.find((d) => inside(d, centroid(glass)));
@@ -364,7 +365,7 @@ export function decals(art: ClassArt, form: Form, paints: Livery): Decals | null
       const outer = offset(glass, thin ?? 0.035);
       if (parent) contain(outer, parent, MARGIN.window / 2, 'cab window');
       addBand(outer, glass, ORDER.frame, thin ? 'black' : 'frame');
-      addFill(glass, ORDER.glass, 'glass');
+      addFill(glass, ORDER.glass, form.side?.windowTint ? `tint:${form.side.windowTint}` : 'glass');
     }
   }
   // Glazing bars across those windows.

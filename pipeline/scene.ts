@@ -423,6 +423,7 @@ export function features(art: ClassArt, form: Form, livery: Livery): Features {
       ...((face ?? form.front)?.glazedTail ? { glazedTail: (face ?? form.front)?.glazedTail } : {}),
       ...((face ?? form.front)?.glazedLens ? { glazedLens: (face ?? form.front)?.glazedLens } : {}),
       ...((face ?? form.front)?.glassDirt !== undefined ? { glassDirt: (face ?? form.front)?.glassDirt } : {}),
+      ...((face ?? form.front)?.glassFlat ? { glassFlat: true } : {}),
       ...((face ?? form.front)?.cabin ? { cabin: (face ?? form.front)?.cabin } : {}),
       ...((face ?? form.front)?.panelGaps ? { panelGaps: true } : {}),
       ...(face?.screenDepth !== undefined ? { screenDepth: face.screenDepth } : {}),

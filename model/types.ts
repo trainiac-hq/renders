@@ -98,6 +98,8 @@ export type Face = {
     door?: number;
   };
   screens: Pt[][];
+  /** Black printed on a laid-on screen's glass, inside its edge. */
+  screenBands?: Pt[][];
   /**
    * On a long nose, whose screens are otherwise laid on as dark glass: how
    * many of the first `screens` are cut through the nose and glazed, so the
@@ -234,6 +236,10 @@ export type Face = {
   glazedTail?: 'red';
   /** How dirty a clear windscreen is, 1 as most are and 0 wiped clean. */
   glassDirt?: number;
+  /** Its clear glass is true, so what it mirrors doesn't swim. */
+  glassFlat?: boolean;
+  /** A windscreen laid on rather than cut is one dark surface of this colour (a hex). */
+  screenTint?: string;
   /** The `grooves` are gaps between panels, not rubber seals: their walls are the paint of the front round them. */
   panelGaps?: boolean;
   /** What a clear windscreen shows beyond the cab's desk and seat: boxes [x0, x1, y0, y1, z0, z1] placed as a fitting's, z across from one side to the other. */
@@ -786,6 +792,8 @@ export type Form = {
     seams?: Pt[][];
     /** A black frame this wide round the nose's own windows, in place of the usual broader one. */
     windowFrame?: number;
+    /** The nose's own windows as one tinted surface of this colour (a hex), where there's no cab to see behind them. */
+    windowTint?: string;
     /** Glazing bars across the nose's own windows. */
     bars?: Pt[][];
   };

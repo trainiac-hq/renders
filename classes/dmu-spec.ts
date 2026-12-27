@@ -74,9 +74,13 @@ export type FaceSpec = {
   lampGlow?: Face['lampGlow'];
   lampColour?: Face['lampColour'];
   screenColour?: Face['screenColour'];
+  screenTint?: string;
+  glassDirt?: number;
+  glassFlat?: boolean;
   cabLining?: Face['cabLining'];
   lampDim?: boolean;
   screenRoughness?: number;
+  screenBands?: FaceItem[];
 };
 
 type CarSpecIn = Omit<CarSpec, 'doors' | 'hoppers'> & {
@@ -274,6 +278,10 @@ function faceOf(f: FaceSpec, livery?: LiverySpec): Face {
     ...(f.cabLining ? { cabLining: f.cabLining } : {}),
     ...(f.lampDim ? { lampDim: true } : {}),
     ...(f.screenRoughness ? { screenRoughness: f.screenRoughness } : {}),
+    ...(f.screenBands ? { screenBands: all(f.screenBands) } : {}),
+    ...(f.screenTint ? { screenTint: f.screenTint } : {}),
+    ...(f.glassDirt !== undefined ? { glassDirt: f.glassDirt } : {}),
+    ...(f.glassFlat ? { glassFlat: true } : {}),
   };
 }
 
