@@ -93,6 +93,8 @@ export type ModelSpec = {
   form?: Form;
   face: FaceSpec;
   plough?: ClassArt['plough'];
+  /** Steel pressed into ribs, as `ClassArt.flutes`: a loco's stainless coach. */
+  flutes?: ClassArt['flutes'];
   variants?: Record<string, Partial<ModelSpec>>;
 };
 
@@ -132,6 +134,8 @@ export type LiverySpec = {
   spots?: number;
   /** The unit number where this operator puts it, over the face's (text, place or colour). */
   number?: Partial<NonNullable<FaceSpec['number']>>;
+  /** The colours that are bare stainless steel, as `Livery.steel`. */
+  steel?: Livery['steel'];
 };
 
 export type DmuSpec = { class: string; model: ModelSpec; liveries: Record<string, LiverySpec> };
@@ -307,6 +311,7 @@ function artOf(m: ModelSpec, family: Family, livery?: LiverySpec): Omit<ClassArt
     ...besides(m),
     ...(m.windowRadius !== undefined ? { windowRadius: m.windowRadius } : {}),
     ...(m.endRadius !== undefined ? { endRadius: m.endRadius } : {}),
+    ...(m.flutes ? { flutes: m.flutes } : {}),
     cab: car(m.cab),
     next: car(m.next),
     ...(m.form ? { form: m.form } : {}),
@@ -354,7 +359,7 @@ export function liveryFromSpec(spec: DmuSpec, op: string): Livery {
     ...(s.dotFade ? { dotFade: s.dotFade } : {}),
     ...(s.radius !== undefined ? { radius: s.radius } : {}),
   }));
-  const keys = ['roofKit', 'coupler', 'doors', 'windowBand', 'windowBandFrom', 'ribbon', 'panel', 'face', 'gangway', 'surround', 'under', 'dome', 'domeFrom', 'chin', 'sill', 'glass', 'saloon', 'mirror', 'doorStripes', 'branding', 'numbers', 'coat', 'brakeDust', 'spots'] as const;
+  const keys = ['roofKit', 'coupler', 'doors', 'windowBand', 'windowBandFrom', 'ribbon', 'panel', 'face', 'gangway', 'surround', 'under', 'dome', 'domeFrom', 'chin', 'sill', 'glass', 'saloon', 'mirror', 'doorStripes', 'branding', 'numbers', 'coat', 'brakeDust', 'spots', 'steel'] as const;
   return {
     body: l.body,
     roof: l.roof,

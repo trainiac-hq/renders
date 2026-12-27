@@ -34,6 +34,7 @@ import { TM } from './TM';
 import { BA, CCJPA, LIRR, MBTA, MNR, MUNI, NYCT, SMART, VTA } from './america';
 import { SJ } from './SJ';
 import { DSB } from './DSB';
+import { AMTK } from './AMTK';
 import { SKANETRAFIKEN } from './SKANETRAFIKEN';
 import { LOKALTOG } from './LOKALTOG';
 import specGeneric from '../classes/generic/spec.json';
@@ -45,7 +46,7 @@ import { liveryFromSpec, type DmuSpec } from '../classes/dmu-spec';
 // leading car are in metres from the nose tip. Each is read from photos
 // of the train as running in 2026: see SOURCES.md.
 
-const named: Record<string, Record<string, Livery>> = { GW, GR, VT, XC, TP, NT, SN, TL, GN, SE, SW, LE, CC, CH, EM, XR, SR, AW, ME, LO, GX, HX, GC, HT, LD, CS, LM, IL, CT, LT, DL, TM, SJ, BA, MUNI, NYCT, MBTA, MNR, LIRR, SMART, VTA, CCJPA, DSB, SKANETRAFIKEN, LOKALTOG };
+const named: Record<string, Record<string, Livery>> = { GW, GR, VT, XC, TP, NT, SN, TL, GN, SE, SW, LE, CC, CH, EM, XR, SR, AW, ME, LO, GX, HX, GC, HT, LD, CS, LM, IL, CT, LT, DL, TM, SJ, BA, MUNI, NYCT, MBTA, MNR, LIRR, SMART, VTA, CCJPA, AMTK, DSB, SKANETRAFIKEN, LOKALTOG };
 
 const generic = specGeneric as unknown as DmuSpec;
 
