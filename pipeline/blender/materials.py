@@ -371,7 +371,7 @@ def sheets(g):
     h = g.math("ADD", h, g.math("ADD", waves, g.math("MULTIPLY", ripples, body_side)))
     bump = g.node("ShaderNodeBump")
     bump.inputs["Strength"].default_value = 1.0
-    bump.inputs["Distance"].default_value = 1.0
+    bump.inputs["Distance"].default_value = SCENE["features"].get("sheetWaves", 1.0)
     g.link(h, bump.inputs["Height"])
     return bump.outputs["Normal"]
 

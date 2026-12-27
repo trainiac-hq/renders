@@ -774,6 +774,8 @@ export type Form = {
    * the gloss over them is uneven too: what's mirrored in the paint breaks up. Lettering, glass and underframe don't.
    */
   uneven?: number;
+  /** How much of the slow waves and ripples every side has its paint shows, 1 unless said. */
+  sheetWaves?: number;
   /**
    * Its separate panels, so each has its own unevenness, changing at the joint round it: outlines in metres seen head-on,
    * [out from the centre line, y], or from the side, [back from the tip, y]. Later ones lie over earlier ones.
