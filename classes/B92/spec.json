@@ -12529,6 +12529,72 @@
        3.01
       ]
      ]
+    },
+    {
+     "rod": [
+      [
+       0.3341,
+       2.956,
+       0.0
+      ],
+      [
+       0.3341,
+       2.956,
+       0.09
+      ],
+      [
+       0.3341,
+       2.956,
+       0.18
+      ],
+      [
+       0.3324,
+       2.9464,
+       0.216
+      ],
+      [
+       0.3277,
+       2.92,
+       0.2424
+      ],
+      [
+       0.3212,
+       2.884,
+       0.252
+      ],
+      [
+       0.2346,
+       2.4,
+       0.252
+      ],
+      [
+       0.1351,
+       1.847,
+       0.252
+      ],
+      [
+       0.1286,
+       1.811,
+       0.2424
+      ],
+      [
+       0.1239,
+       1.7846,
+       0.216
+      ],
+      [
+       0.1222,
+       1.775,
+       0.18
+      ],
+      [
+       0.1222,
+       1.775,
+       0.0
+      ]
+     ],
+     "r": 0.008,
+     "color": "satin:#1D1F22"
     }
    ],
    "pockets": [
@@ -24184,7 +24250,7 @@
       1.789,
       0.2385,
       2.942,
-      0.02
+      0.06
      ]
     },
     {
@@ -24238,6 +24304,39 @@
       [
        1.018,
        1.737,
+       1
+      ]
+     ],
+     "mirror": true
+    },
+    {
+     "poly": [
+      [
+       0.318,
+       1.748,
+       1
+      ],
+      [
+       0.318,
+       3.0,
+       1
+      ],
+      [
+       0.948,
+       3.0,
+       1
+      ],
+      [
+       0.969,
+       2.6
+      ],
+      [
+       0.994,
+       2.1
+      ],
+      [
+       1.011,
+       1.748,
        1
       ]
      ],
@@ -24337,7 +24436,7 @@
      "color": "#0B0B0C"
     }
    ],
-   "cabLining": "#1C1E20",
+   "cabLining": "#0C0D0F",
    "glassDirt": 0,
    "cabin": [
     {
@@ -24349,7 +24448,7 @@
       0.5,
       0.9
      ],
-     "color": "cab:#6E6452",
+     "color": "cab:#121316",
      "bevel": 0.14
     },
     {
@@ -24373,7 +24472,7 @@
       -0.9,
       -0.5
      ],
-     "color": "cab:#6E6452",
+     "color": "cab:#121316",
      "bevel": 0.14
     },
     {
@@ -24390,6 +24489,28 @@
     },
     {
      "box": [
+      1.66,
+      1.7,
+      1.0,
+      3.1,
+      -1.05,
+      1.05
+     ],
+     "color": "cab:#0A0B0D"
+    },
+    {
+     "box": [
+      0.55,
+      1.66,
+      1.0,
+      3.1,
+      -0.012,
+      0.012
+     ],
+     "color": "cab:#0A0B0D"
+    },
+    {
+     "box": [
       0.4,
       1.65,
       1.75,
@@ -24397,17 +24518,29 @@
       1.06,
       1.09
      ],
-     "color": "cab:#15181C"
+     "color": "cab:#0A0B0D"
+    },
+    {
+     "box": [
+      0.4,
+      1.65,
+      1.75,
+      3.02,
+      -1.09,
+      -1.06
+     ],
+     "color": "cab:#0A0B0D"
     }
    ],
-   "screenMirror": 0.3,
+   "screenMirror": 0.55,
    "number": {
     "text": "A",
     "m": 1.045,
     "y": 0.945,
     "height": 0.065,
     "color": "#E8E6DE"
-   }
+   },
+   "screenDepth": 0.004
   }
  },
  "livery": {
@@ -25077,7 +25210,8 @@
   "face.number": "The cab end's letter, under the right-hand end of the bumper (A on cars 45, 50 and 86).",
   "gear.head.box": "The box over the coupler is 0.44 m wide on cars 45, 85 and 86.",
   "heights.skirt": "photos from cameras solved on the rails and the wheels: the skirt ends 0.52 up (lay: 0.495) and the gap over it is at 0.83.",
-  "face.top": "The face's black runs to the top edge and turns each corner once, with a ledge over the windscreens (cars 45, 61 and 77)."
+  "face.top": "The face's black runs to the top edge and turns each corner once, with a ledge over the windscreens (cars 45, 61 and 77).",
+  "face.screens": "The whole front is one black (car 77, which has little glare). Each windscreen is a flush pane from the door to the frame; the cab behind is kept dark."
  },
  "views": {
   "look": {
