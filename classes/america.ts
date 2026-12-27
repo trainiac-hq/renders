@@ -6,6 +6,7 @@ import specACS64 from './ACS64/spec.json';
 import specAmfleet1 from './AMFLEET1/spec.json';
 import specAmfleet2 from './AMFLEET2/spec.json';
 import specViewliner2 from './VIEWLINER2/spec.json';
+import specP42DC from './P42DC/spec.json';
 import spec0700 from './0700/spec.json';
 import spec1400 from './1400/spec.json';
 import spec1700 from './1700/spec.json';
@@ -116,3 +117,6 @@ export const classAmfleet2: ClassArt = artFromSpec(specAmfleet2 as unknown as Dm
 
 /** CAF's Viewliner II, as two of its baggage cars, the end of the first leading. */
 export const classViewliner2: ClassArt = artFromSpec(specViewliner2 as unknown as DmuSpec, 'other', 'AMTK');
+
+/** GE's P42DC Genesis, with an Amfleet II behind. */
+export const classP42DC: ClassArt = artFromSpec(specP42DC as unknown as DmuSpec, 'loco', 'AMTK');

@@ -4,6 +4,7 @@ import specACS64 from '../classes/ACS64/spec.json';
 import specAmfleet1 from '../classes/AMFLEET1/spec.json';
 import specAmfleet2 from '../classes/AMFLEET2/spec.json';
 import specViewliner2 from '../classes/VIEWLINER2/spec.json';
+import specP42DC from '../classes/P42DC/spec.json';
 import { liveryFromSpec, type DmuSpec } from '../classes/dmu-spec';
 
 // Amtrak, by its reporting marks: longer than two letters, as America's are. No train carries its name or its logo.
@@ -18,4 +19,6 @@ export const AMTK: Record<string, Livery> = {
   AMFLEET2: liveryFromSpec(specAmfleet2 as unknown as DmuSpec, 'AMTK'),
   // Stainless with red, white and blue stripes, as delivered (classes/VIEWLINER2/spec.json).
   VIEWLINER2: liveryFromSpec(specViewliner2 as unknown as DmuSpec, 'AMTK'),
+  // Phase VII, as on the Charger (classes/P42DC/spec.json).
+  P42DC: liveryFromSpec(specP42DC as unknown as DmuSpec, 'AMTK'),
 };

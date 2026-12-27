@@ -150,7 +150,7 @@ const TYPES: Record<string, Gear> = {
   ...each('390', { skirts: true }),
   ...each('43 67 68 73', { under: 'diesel' }),
   // Amtrak's: AAR knuckle couplers.
-  ...each('ALC42', { coupler: 'tightlock', under: 'diesel' }),
+  ...each('ALC42 P42DC', { coupler: 'tightlock', under: 'diesel' }),
   ...each('ACS64 AMFLEET1 AMFLEET2 VIEWLINER2', { coupler: 'tightlock' }),
   ...each('57', { bogie: 'three-axle', under: 'diesel' }),
   ...each('92', { bogie: 'three-axle' }),
