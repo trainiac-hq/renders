@@ -18,6 +18,8 @@ Read README.md and CONTRIBUTING.md first. This adds how to build a model so that
 - Work in this order, each right before the next, as reshaping the body moves everything on it:
   cross-sections at a few points (cab, a door, mid-car) and the roof units, compared with photos;
   panels and gaps; doors and windows; small parts; paint and lettering.
+  No section or roof unit may pass the loading gauge of its lines, or the train's own cleared outline
+  where that applies: use published figures, not copied drawings. Fitting inside proves no shape right.
 
 ## Build
 
