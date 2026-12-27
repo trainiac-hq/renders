@@ -1,0 +1,8 @@
+{
+  "operators": ["LNER"],
+  "builder": "model.py",
+  "length": 21.65,
+  "width": 2.74,
+  "heights": { "bottom": 1.28, "cantrail": 3.6, "roof": 4.0, "window": [2.72, 3.38], "floor": 1.28 },
+  "lightness": 0.2
+}
