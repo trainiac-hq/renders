@@ -22,3 +22,15 @@ Status: `todo`, `partial`, `done`.
 
 The hard line along the roof covers is the studio reflected in the paint, not the shape, and `livery.coat` wouldn't reach the render
 anyway: `liveries/drawn.ts` drops it.
+
+## Look at later
+
+- Front: dark greys where the one black `#17181A` should be: bumper (`#26282B`, `#2E3033`), corner blocks (`#1F2022`, `#27282A`), lamp plate frames and handle brackets (`#2E3033`), lamp housing backs (`#2A2B2C`).
+- Head lamps: cooler and darker than unit 148's; size not re-measured.
+- Red pillars: 4 to 6 cm a side broader than unit 123's between 1.7 and 2.9 m; narrowing them means moving the cab glazing.
+- Black face: about 4 cm a side narrow at bumper height against unit 123 head on, though unit 120 disagrees.
+- Joins: not all placed round the cab window and on unit 123's cab side.
+- Cab window: a stray sliver by its top corner.
+- Red outline: checked against one angled photo only.
+- Bumper: the step's depth is judged from one photo.
+- Cab glass: flatter and blacker than in the earlier render.
