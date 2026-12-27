@@ -42,6 +42,9 @@ from a few smooth curves with few control points, never point by point, and reve
 where two photos show it. Check with `bun scripts/render-all.ts --only <code> --stripes` (pictures in
 `out/stripes/`): stripes should run even and flowing. A pinch, kink or wobble where the train has no
 edge is a fault: fix it with fewer, cleaner sections, not local smoothing.
+A painted line along the body is a contour of it: if ours dips or kinks where the real one doesn't,
+the body is wrong, not the line. A door frame's edge against a ruled line, on an undistorted photo,
+shows the cross-section: straight where the side is flat, bending where it curves.
 
 **Designed lines.** Panel gaps, pipes, handrails, lining and paint edges are each a few arcs and
 straights with clean corners, even 1 to 2 cm off the trace, never a run through dense traced points.
