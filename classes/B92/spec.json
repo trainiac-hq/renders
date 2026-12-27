@@ -24103,50 +24103,18 @@
     {
      "poly": [
       [
-       1.068,
+       1.1009,
        1.85,
        1
       ],
       [
-       1.052,
-       2.1
-      ],
-      [
-       1.031,
-       2.5
-      ],
-      [
-       1.011,
-       2.9
-      ],
-      [
-       0.999,
-       3.14
-      ],
-      [
-       1.0,
-       3.155
-      ],
-      [
-       0.9849,
-       3.2405
-      ],
-      [
-       0.9415,
-       3.3157
-      ],
-      [
-       0.9005,
-       3.3547
-      ],
-      [
-       0.86,
-       3.375,
+       1.0225,
+       3.4,
        1
       ],
       [
        1.3,
-       3.375,
+       3.4,
        1
       ],
       [
@@ -24162,43 +24130,23 @@
     {
      "poly": [
       [
-       1.3,
+       1.1413,
        1.05,
        1
       ],
       [
-       0.99,
-       1.05,
-       1
-      ],
-      [
-       0.99,
-       1.16
-      ],
-      [
-       1.04,
-       1.21
-      ],
-      [
-       1.074,
-       1.28
-      ],
-      [
-       1.088,
-       1.377
-      ],
-      [
-       1.085,
-       1.55
-      ],
-      [
-       1.068,
+       1.1009,
        1.85,
        1
       ],
       [
        1.3,
        1.85,
+       1
+      ],
+      [
+       1.3,
+       1.05,
        1
       ]
      ],
@@ -25222,7 +25170,8 @@
   "gear.head.box": "The box over the coupler is 0.44 m wide on cars 45, 85 and 86.",
   "heights.skirt": "photos from cameras solved on the rails and the wheels: the skirt ends 0.52 up (lay: 0.495) and the gap over it is at 0.83.",
   "face.top": "The face's black runs to the top edge and turns each corner once, with a ledge over the windscreens (cars 45, 61 and 77).",
-  "face.screens": "The whole front is one black (car 77, which has little glare). Each windscreen is a flush pane from the door to the frame; the cab behind is kept dark."
+  "face.screens": "The whole front is one black (car 77, which has little glare). Each windscreen is a flush pane from the door to the frame; the cab behind is kept dark.",
+  "face.shapes": "The black runs past the frame to a straight edge from the roof shoulder to the bumper ledge (cars 45, 61, 77, 86 and 98)."
  },
  "views": {
   "look": {
