@@ -10,6 +10,7 @@
 import { spawn } from 'node:child_process';
 
 import { artFor, combinations } from '../resolve';
+import { ownTrain, prepareOwn } from './own';
 import { prepare } from './scene';
 
 /** `prepare` for the train named `key`, run in a child process. */
@@ -24,11 +25,15 @@ export function prepareIsolated(key: string, dir: string): Promise<void> {
 
 if (import.meta.main) {
   const [key, dir] = process.argv.slice(2);
-  const train = combinations().find((c) => c.key === key);
+  const own = ownTrain(key ?? '');
+  const train = own ?? combinations().find((c) => c.key === key);
   if (!train || !dir) {
     console.error(`usage: bun pipeline/isolated.ts <key> <dir> (no train ${key})`);
     process.exit(2);
   }
-  const { art, livery } = artFor(train.classCode, train.operator);
-  prepare(art, livery, dir);
+  if (own) prepareOwn(own, dir);
+  else {
+    const { art, livery } = artFor(train.classCode, train.operator);
+    prepare(art, livery, dir);
+  }
 }

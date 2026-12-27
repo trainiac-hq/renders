@@ -20,6 +20,7 @@ again instead of building (blender/redraw.py). TRAIN_CROP=x0,y0,x1,y1
 renders only that part of each view, to <out-prefix>-<view>-crop.png.
 """
 
+import importlib.util
 import os
 import sys
 import time
@@ -114,7 +115,22 @@ def still_exists(obj):
         return False
 
 
+def build_own():
+    """A class with a builder of its own (own.ts)."""
+    stage("building the model")
+    path = SCENE["builder"]
+    spec = importlib.util.spec_from_file_location("builder", path)
+    builder = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(builder)
+    low = builder.build()
+    studio.ground()
+    studio.lights(low)
+
+
 def build():
+    if SCENE.get("builder"):
+        build_own()
+        return
     stage("building the model")
     palette = Palette()
     body.build(palette)

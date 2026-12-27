@@ -54,6 +54,16 @@
    bun scripts/render-all.ts --only 397-TP --views hero,plate,close,face,side
    ```
 
+## A class the car pipeline can't draw
+
+A steam locomotive, say, brings a builder of its own instead of steps 2 to 5's
+spec and wiring. `classes/<code>/own.json` names its operators and builder and
+gives its `length`, `width`, `heights` and `lightness`; the builder is a Python
+file with a `build()` that makes the whole train in Blender and returns the
+objects the studio should light. `classes/A4/` is the worked example. Such a
+train is rendered only when named with `--only`, has no `--quick` redraw (it is
+rebuilt each time) and has none of the pipeline's checks, so look at it.
+
 ## Measuring a class (the accuracy method)
 
 Eyeballing a whole photo misses things; one feature at a time, measured,

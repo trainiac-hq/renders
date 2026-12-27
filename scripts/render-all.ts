@@ -23,6 +23,7 @@ import { basename, join, resolve } from 'node:path';
 import { artFor, combinations } from '../resolve';
 import { mark } from '../liveries/marks';
 import { prepareIsolated } from '../pipeline/isolated';
+import { ownInputs, ownTrain } from '../pipeline/own';
 import { builtFrom, changed, redrawn } from '../pipeline/redraw';
 import { look } from '../validate/look';
 
@@ -77,7 +78,8 @@ const machinery = (() => {
   return hash.digest('hex');
 })();
 
-const todo = combinations()
+const own = (only ?? []).map(ownTrain).filter((c) => c !== undefined);
+const todo = [...combinations(), ...own]
   .map(({ classCode, operator, key }) => ({ classCode, operator, name: key }))
   .filter((c) => !only || only.includes(c.name))
   .filter((c) => quick || body || force || !views.every((v) => existsSync(join(out, `${c.name}-${v}.png`))) || stale(c));
@@ -92,6 +94,8 @@ function stale(c: { classCode: string | null; operator: string | null; name: str
   return !existsSync(path) || readFileSync(path, 'utf8') !== inputsOf(c);
 }
 function inputsOf(c: { classCode: string | null; operator: string | null }) {
+  const mine = ownTrain(`${c.classCode}-${c.operator}`);
+  if (mine) return createHash('sha256').update(JSON.stringify({ own: ownInputs(mine), track, machinery })).digest('hex');
   const { art, livery } = artFor(c.classCode, c.operator);
   const artwork = (livery.branding ?? []).map((b) => mark(b.logo) ?? '');
   return createHash('sha256').update(JSON.stringify({ art, livery, track, artwork, machinery })).digest('hex');
@@ -133,7 +137,8 @@ async function blender(dir: string, prefix: string, { classCode, operator }: { c
   const lit = (v: string) => (own[v] as { lamps?: string } | undefined)?.lamps === 'on';
   const off = these.filter((v) => !lit(v));
   const on = these.filter(lit);
-  const render = (these: string[], extra: Record<string, string>) => (quick ? runKept(prefix, these, own, extra, artFor(classCode, operator)) : run(dir, prefix, these, own, extra));
+  const redraws = quick && !ownTrain(basename(prefix));
+  const render = (these: string[], extra: Record<string, string>) => (redraws ? runKept(prefix, these, own, extra, artFor(classCode, operator)) : run(dir, prefix, these, own, extra));
   if (off.length || !on.length) await render(off, {});
   if (on.length) await render(on, { TRAIN_HEADLAMPS: 'on' });
 }
@@ -204,7 +209,7 @@ async function worker() {
     rmSync(`${prefix}-validate.json`, { force: true });
     try {
       // In a child process: resvg's memory is only handed back when it exits.
-      if (!quick) await prepareIsolated(job.name, dir);
+      if (!quick || ownTrain(job.name)) await prepareIsolated(job.name, dir);
       await blender(dir, prefix, job);
       if (!quick) writeFileSync(`${prefix}.inputs`, inputsOf(job));
     } catch (e) {
