@@ -1108,6 +1108,16 @@ export function shell(art: ClassArt, form: Form, car: ShellCar, firstWheel: numb
       if (along > 0.02 && along < car.length - 0.02) turning.push(along);
     }
   }
+  // And close ones over a near-upright step in the car's own roof line, or it comes out ragged.
+  const crown = car.crown ?? [];
+  for (let k = 1; k < crown.length; k++) {
+    const [[a, p], [b, q]] = [crown[k - 1], crown[k]];
+    if (Math.abs(q - p) <= 3 * (b - a)) continue;
+    for (const x of run(a - 0.01, b + 0.01, () => 0.004)) {
+      const along = ((x - bandStart) * car.length) / (bandEnd - bandStart);
+      if (along > 0.003) turning.push(along);
+    }
+  }
   const clearOf = (all: number[], x: number) => all.every((e) => Math.abs(e - x) > 0.0025);
   const stations = turning.reduce((all, x) => (clearOf(all, x) ? [...all, x] : all), even).sort((p, q) => p - q);
   const span = car.length;

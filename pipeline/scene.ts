@@ -150,7 +150,7 @@ export type Features = {
     /** Wipers as parked, pivot to tip, [z, y]. */
     wipers: { pivot: [number, number]; tip: [number, number]; blade?: [[number, number], [number, number]]; elbow?: [number, number]; pantograph?: boolean; heavy?: number; washer?: number; hose?: [number, number][] }[];
     handles: { from: [number, number]; to: [number, number]; out: number }[];
-    screws: { at: [number, number]; r: number; color?: string; flat?: boolean }[];
+    screws: { at: [number, number]; r: number; color?: string; flat?: boolean; socket?: boolean }[];
     raised: { outline: [number, number][]; depth: number; color?: string; lift?: number }[];
     hairlines: [number, number][][];
     trims: { outline: [number, number][]; proud: number }[];
@@ -175,10 +175,11 @@ export type Features = {
     screenMirror?: number;
     glazedTail?: 'red';
     glazedLens?: 'frosted';
-    ledPattern?: 'rings';
-    headLens?: 'frosted' | 'clear' | 'domed' | 'ringed';
+    ledPattern?: 'rings' | 'fine';
+    headLens?: 'frosted' | 'clear' | 'domed' | 'ringed' | 'silver';
     lampMargin?: number;
     lampBand?: { width: number; proud: number };
+    lampLip?: boolean;
     cabLining: string;
     gangwayMount: 'surround' | 'flush';
     /** The front's middle set back between its sides, where that's cut (Form.hollow): half its width and its depth, row by row from its foot. */
@@ -313,7 +314,7 @@ export function features(art: ClassArt, form: Form, livery: Livery): Features {
             const q: [number, number] = [x + g.r * Math.cos(a), y + g.r * Math.sin(a)];
             if (!inside(flat, q)) throw new Error(`${name}: its ${g.kind} lamp runs outside the housing`);
           }
-          return { kind: g.kind, x, y, r: g.r, ...((g as LampSpot).lit ? { lit: true } : {}) };
+          return { kind: g.kind, x, y, r: g.r, ...((g as LampSpot).lit ? { lit: true } : {}), ...((g as LampSpot).deep ? { deep: (g as LampSpot).deep } : {}) };
         })
       : fitLamps(flat, across, 0.012, name, order);
     lampShapes.push(
@@ -401,7 +402,7 @@ export function features(art: ClassArt, form: Form, livery: Livery): Features {
       ...(face?.lenses ? { lenses: face.lenses.map((l) => ({ ...l, at: [(l.at[0] - 0.5) * 2 * faceWidth(l.at[1]), l.at[1]] as [number, number], leds: [...l.leds] as [number, number, number][] })) } : {}),
       ...(face?.bands ? { bands: face.bands.map((b) => ({ line: b.line.map(([u, y]): [number, number] => [(u - 0.5) * 2 * faceWidth(y), y]), width: b.width, proud: b.proud })) } : {}),
       raised: (face?.raised ?? []).map((r) => ({ outline: frontShape(r.outline, faceWidth, RADIUS.fitting, 'raised panel'), depth: r.depth, ...(r.color ? { color: r.color } : {}), ...(r.lift ? { lift: r.lift } : {}) })),
-      screws: ((face ?? form.front)?.screws ?? []).map((s) => ({ at: [(s.at[0] - 0.5) * 2 * faceWidth(s.at[1]), s.at[1]] as [number, number], r: s.r ?? 0.012, ...(s.color ? { color: s.color } : {}), ...(s.flat ? { flat: true } : {}) })),
+      screws: ((face ?? form.front)?.screws ?? []).map((s) => ({ at: [(s.at[0] - 0.5) * 2 * faceWidth(s.at[1]), s.at[1]] as [number, number], r: s.r ?? 0.012, ...(s.color ? { color: s.color } : {}), ...(s.flat ? { flat: true } : {}), ...(s.socket ? { socket: true } : {}) })),
       roofLamps: ((face ?? form.front)?.roofLamps ?? []).map((l) => ({ at: [(l.at[0] - 0.5) * 2 * faceWidth(l.at[1]), l.at[1]] as [number, number], r: l.r, rim: l.rim ?? 0.03, out: l.out ?? 0.045, ...(l.lens ? { lens: l.lens } : {}), ...(l.housing ? { housing: l.housing } : {}), ...(l.color ? { color: l.color } : {}), ...(l.square ? { square: true } : {}) })),
       handles: ((face ?? form.front)?.handles ?? []).map((h) => {
         const at = ([u, y]: readonly [number, number]): [number, number] => [(u - 0.5) * 2 * faceWidth(y), y];
@@ -432,6 +433,7 @@ export function features(art: ClassArt, form: Form, livery: Livery): Features {
       ...((face ?? form.front)?.headLens ? { headLens: (face ?? form.front)?.headLens } : {}),
       ...((face ?? form.front)?.lampMargin ? { lampMargin: (face ?? form.front)?.lampMargin } : {}),
       ...((face ?? form.front)?.lampBand ? { lampBand: (face ?? form.front)?.lampBand } : {}),
+      ...((face ?? form.front)?.lampLip === false ? { lampLip: false } : {}),
       cabLining: (face ?? form.front)?.cabLining ?? '#5E6163',
       gangwayMount: face?.gangwayMount ?? 'surround',
       ...(art.blackParts ? { blackParts: art.blackParts } : {}),

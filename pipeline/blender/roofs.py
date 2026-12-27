@@ -11,6 +11,7 @@ from body import box, link, lofted, sphere
 from built import ragged
 from common import H, HALF, SCENE, half_width
 from forms import joined, pin, plate, softened, turned
+from shapes import made
 from solid import Shape, baked, evened, faults, fit, weld
 
 
@@ -246,6 +247,41 @@ class Roof:
                     rows.append(box("pod louvre", a + 0.1, a + w - 0.1, y - 0.012, y + 0.012, z - 0.008, z + 0.012, p.roof_grille, bevel=0))
                 self.put(joined("pod louvre", rows))
 
+    def rounded_cover(self, x0, x1, top, profile, slots, grilles, seams=()):
+        """A casing of one half profile (model/types.ts RoofItem.profile), mirrored and run along the roof."""
+        p = self.p
+        half = [(float(y), top + z) for y, z in profile]
+        wide, foot = half[-1][0], min(half[-1][1], roof_height(half[-1][0], top)) - 0.05
+        ring = [(wide, foot), *half[::-1], *((-y, z) for y, z in half[1:]), (-wide, foot)]
+        cuts = sorted({x0, x1, *(q + d for q in seams for d in (0.0, 0.012))})
+        n = len(ring)
+        verts = [(x, y, z) for x in cuts for y, z in ring]
+        faces = [(i * n + j, i * n + (j + 1) % n, (i + 1) * n + (j + 1) % n, (i + 1) * n + j) for i in range(len(cuts) - 1) for j in range(n)]
+        which = [1 if cuts[i] in seams else 0 for i in range(len(cuts) - 1) for _ in range(n)]
+        faces += [tuple(range(n))[::-1], tuple(range((len(cuts) - 1) * n, len(cuts) * n))]
+        self.put(made("cover", verts, faces, [p.kit, p.roof_grille], which + [0, 0]))
+        ys, zs = [y for y, _ in half], [z for _, z in half]
+
+        def patch(a, b, y0, y1):
+            across_ = [y0 + (y1 - y0) * k / 8 for k in range(9)]
+            upper = [(x, y, float(np.interp(abs(y), ys, zs)) + 0.004) for x in (a, b) for y in across_]
+            sheet = upper + [(x, y, z - 0.02) for x, y, z in upper]
+            m, k = len(upper), len(across_)
+            f = [(j, k + j, k + j + 1, j + 1) for j in range(k - 1)]
+            f += [tuple(m + v for v in face[::-1]) for face in f]
+            edge = [*range(k), *range(m - 1, k - 1, -1)]
+            f += [(b_, a_, m + a_, m + b_) for a_, b_ in zip(edge, edge[1:] + edge[:1])]
+            self.put(made("cover patch", sheet, f, [p.roof_grille]))
+
+        for a, b in grilles:
+            patch(a, b, -wide * 0.4, wide * 0.4)
+        for a, b in slots:
+            count = max(1, round((b - a) / 0.36))
+            w = (b - a) / count
+            for i in range(count):
+                for side in (-1, 1):
+                    patch(a + i * w + 0.04, a + (i + 1) * w - 0.04, *sorted((side * wide * 0.7, side * wide * 0.86)))
+
     def cover(self, x0, x1, top, height, slots, grilles, sag=0.1, round_=None, seams=()):
         """A casing along the middle of the roof, out to where the roof has fallen `sag` below its crown."""
         p = self.p
@@ -273,6 +309,18 @@ class Roof:
             else:
                 r = item["w"] / 2
                 self.put(turned("roof drum", (x, y, foot - 0.05), (x, y, foot + item["h"]), softened([(0, r), (item["h"] + 0.05, r)], min(0.01, r / 4)), paint), single)
+            return
+        if item.get("laid"):
+            (za, zb), n = item["laid"], 24
+            rows = max(2, math.ceil((x1 - x0) / 0.04))
+            at = [(x0 + (x1 - x0) * i / rows, (za + (zb - za) * i / rows) * (2 * j / n - 1)) for i in range(rows + 1) for j in range(n + 1)]
+            top, m = [(x, z, self.b.roof(x, z) + item["h"]) for x, z in at], len(at)
+            faces = [(k, k + 1, k + n + 2, k + n + 1) for i in range(rows) for k in range(i * (n + 1), i * (n + 1) + n)]
+            faces += [tuple(m + v for v in face[::-1]) for face in faces]
+            # Closed round its edge, its underside let into the roof.
+            edge = [*range(n + 1), *range(2 * n + 1, m, n + 1), *range(m - 2, m - n - 2, -1), *range(m - 2 * n - 2, 0, -(n + 1))]
+            faces += [(b_, a_, m + a_, m + b_) for a_, b_ in zip(edge, edge[1:] + edge[:1])]
+            self.put(made("roof sheet", top + [(x, y, z - 0.02) for x, y, z in top], faces, [paint]), True)
             return
         if item.get("y"):
             # Where the roof falls to each height.
@@ -390,7 +438,9 @@ def build(p, built):
             item = {**item, "x": item["x"] + 0.0004 * (k % 7), "w": item["w"] - 0.0009 * (k % 7)}
         top, x0, x1 = item.get("top", H["roof"]), item["x"], item["x"] + item.get("w", 0)
         r.top = top
-        if item["kind"] == "cover":
+        if item["kind"] == "cover" and item.get("profile"):
+            r.rounded_cover(x0, x1, top, item["profile"], item.get("slots", []), item.get("grilles", []), seams=item.get("seams", []))
+        elif item["kind"] == "cover":
             r.cover(x0, x1, top, item["h"], item.get("slots", []), item.get("grilles", []), round_=item.get("round"), seams=item.get("seams", []))
         elif item["kind"] in ("plate", "block", "drum"):
             r.lump(item, top)

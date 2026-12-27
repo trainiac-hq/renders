@@ -135,7 +135,10 @@ def build(spec, p, body, tree, cutters):
         spec = {**spec, "rise": {**spec["rise"], "outline": loosened(spec["rise"]["outline"], 1.2 * spec["rise"]["ramp"])}}
     skin(surface, *flat(spec, surface, body), spec, p)
     for k, joint in enumerate(spec["joints"]):
-        cut_joint(f"nose joint{k}", surface, joint, spec["joint"], p.seam, cutters)
+        if joint.get("bead"):
+            bead(f"nose bead{k}", surface, joint, p.named(f"paint:{joint['bead']}"))
+        else:
+            cut_joint(f"nose joint{k}", surface, joint, joint.get("width") or spec["joint"], joint.get("depth") or JOINT_DEPTH, p.seam, cutters)
     report("surface", "a nose's skin laid on the body", not surface.missed, f"{surface.missed} of its points found no body under them")
 
 
@@ -144,14 +147,16 @@ def closed_joint(joint, width):
     return spaced(loosened(joint["line"], 0.75 * width), PITCH)
 
 
-def strip(line, width):
-    """The two sides of a line so wide, with no points nearer each other than that."""
+def strip(line, width, swell=None):
+    """The two sides of a line so wide (or swelling to `swell` half way along), with no points nearer each other than that."""
     kept = [line[0]]
     for q in line[1:-1]:
         if min(math.dist(q, kept[-1]), math.dist(q, line[-1])) > width:
             kept.append(q)
     line, sides = [*kept, line[-1]], ([], [])
-    for i, (x, y) in enumerate(line):
+    along = np.concatenate([[0], np.cumsum([math.dist(a, b) for a, b in zip(line, line[1:])])])
+    widths = width + ((swell or width) - width) * np.sin(math.pi * along / (along[-1] or 1)) ** 2
+    for i, ((x, y), width) in enumerate(zip(line, widths.tolist())):
         a, b = line[max(0, i - 1)], line[min(len(line) - 1, i + 1)]
         d = math.dist(a, b) or 1
         nx, ny = -(b[1] - a[1]) / d * width / 2, (b[0] - a[0]) / d * width / 2
@@ -174,12 +179,15 @@ def flat(spec, surface, body):
         nothing.add(len(lines))
         lines.append(hole)
     for joint in spec["joints"]:
+        if joint.get("bead"):
+            continue
+        wide = joint.get("width") or spec["joint"]
         if joint["closed"]:
             joints.append((len(lines), len(lines) + 1))
-            lines += [moved(closed_joint(joint, spec["joint"]), d * spec["joint"] / 2) for d in (1, -1)]
+            lines += [moved(closed_joint(joint, wide), d * wide / 2) for d in (1, -1)]
         else:
             joints.append((len(lines), None))
-            left, right = strip(joint["line"], spec["joint"])
+            left, right = strip(joint["line"], wide, joint.get("swell"))
             lines.append(left + right[::-1])
     lines = [surface.close(spaced(line, PITCH, 0.0002, 0.004)) for line in lines]
     lines = [line if _area(line) > 0 else line[::-1] for line in lines]
@@ -358,12 +366,24 @@ def _own_normals(f, normal, facing, some):
     return out / np.maximum(np.linalg.norm(out, axis=2, keepdims=True), 1e-12)
 
 
-def cut_joint(name, surface, joint, width, material, cutters):
+def bead(name, surface, joint, material):
+    """A rounded edge standing half out of the skin along a line."""
+    at, out, _ = surface.lay(joint["line"])
+    along = np.gradient(at, axis=0)
+    along /= np.linalg.norm(along, axis=1, keepdims=True)
+    side = np.cross(along, out)
+    r, turns, n = joint["width"] / 2, 8, len(at)
+    loops = [at + out * FACE + r * (math.cos(a) * side + math.sin(a) * out) for a in np.linspace(0, 2 * math.pi, turns, endpoint=False)]
+    faces = [(k * n + i, k * n + i + 1, (k + 1) % turns * n + i + 1, (k + 1) % turns * n + i) for k in range(turns) for i in range(n - 1)]
+    made(name, np.concatenate(loops).tolist(), faces, [material])
+
+
+def cut_joint(name, surface, joint, width, depth, material, cutters):
     """What cuts a joint into the body."""
     line = closed_joint(joint, width) if joint["closed"] else joint["line"]
-    sides = [moved(line, width / 2), moved(line, -width / 2)] if joint["closed"] else strip(line, width)
+    sides = [moved(line, width / 2), moved(line, -width / 2)] if joint["closed"] else strip(line, width, joint.get("swell"))
     (a, out_a, _), (b, out_b, _) = (surface.lay(side) for side in sides)
-    loops = [a + out_a * 0.02, a - out_a * JOINT_DEPTH, b - out_b * JOINT_DEPTH, b + out_b * 0.02]
+    loops = [a + out_a * 0.02, a - out_a * depth, b - out_b * depth, b + out_b * 0.02]
     n = len(a)
     faces = [(k * n + i, k * n + (i + 1) % n, (k + 1) % 4 * n + (i + 1) % n, (k + 1) % 4 * n + i) for k in range(4) for i in range(n if joint["closed"] else n - 1)]
     if not joint["closed"]:

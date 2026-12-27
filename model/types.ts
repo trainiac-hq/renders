@@ -63,7 +63,7 @@ export type Face = {
   /** A gangway door set in the face: in a raised rubber surround (the default), or flush, only its seam showing. */
   gangwayMount?: 'surround' | 'flush';
   /** Openings cut back into a flat face (a coupler pocket between bumper blocks, a doorway), `depth` metres deep, dark inside unless they've a colour (`Part`'s). */
-  pockets?: { outline: Pt[]; depth: number; color?: string }[];
+  pockets?: { outline: Pt[]; depth: number; color?: string; /** On a long nose, the skin runs right to its edge, with none of the body showing round it. */ flush?: boolean }[];
   /**
    * Blocks standing `depth` metres out ahead of the face: anticlimbers
    * (black rubber, with `ribs` raised ribs across them), or in another
@@ -172,6 +172,8 @@ export type Face = {
    * set to meet the line along the bodysides exactly.
    */
   cantrailLine?: Pt[];
+  /** Where the line stops and starts again, as at a corner between two panels' stripes. */
+  cantrailBreaks?: Pt[];
   /**
    * Other painted areas: a colour, or a livery's part by name for the one it has ('under', 'doors').
    * `radius`: its sharp corners' rounding (metres), where the livery's usual
@@ -194,6 +196,13 @@ export type Face = {
   raised?: { outline: Pt[]; depth: number; color?: string; lift?: number }[];
   /** Joints too fine to show as more than a line: round a panel let flush into the face. */
   hairlines?: Pt[][];
+  /**
+   * On a long nose, joints of their own width and depth (metres): the gaps between panels that come off. With `bead`,
+   * a rounded edge of that colour standing on the skin along the path instead, `width` across, which catches the light.
+   * `flank` carries the path on down the side of the nose, as [metres back from the tip, y], where head-on can't place
+   * it, and `tail` brings it back onto the front. With no `pts`, it's all flank and on both sides.
+   */
+  gaps?: { pts: Pt[]; flank?: Pt[]; tail?: Pt[]; width: number; /** Its width half way along, where it's wider there. */ swell?: number; depth?: number; bead?: string }[];
   /** Bright metal strips laid on the face, `proud` metres out: the trim along an Aventra's bumper top. */
   trims?: { outline: Pt[]; proud: number }[];
   /** Polished strips `width` wide along a line on the face, `proud` metres out: they mirror what's round them. */
@@ -205,7 +214,7 @@ export type Face = {
   /** Rounded edges standing `rise` proud round a plate laid on the face, `width` wide, outside its outline. */
   lips?: { outline: Pt[]; width: number; rise: number; color: string }[];
   /** Screw heads on the face, domed, `r` across (default 0.012). */
-  screws?: { at: readonly [number, number]; r?: number; color?: string; /** Lying flat on the skin, not pointing ahead. */ flat?: boolean }[];
+  screws?: { at: readonly [number, number]; r?: number; color?: string; /** Lying flat on the skin, not pointing ahead. */ flat?: boolean; /** A flat one with the dark recess a bit goes in. */ socket?: boolean }[];
   roofLamps?: { at: readonly [number, number]; r: number; lens?: readonly [number, number]; rim?: number; housing?: readonly [number, number]; out?: number; color?: string; /** A housing with square sides and rounded corners, not round. */ square?: boolean }[];
   /** Grab handles across the face, from end to end as [u, y], each on a post at its ends standing `out` metres off the face (0.06 if not said). */
   handles?: { from: readonly [number, number]; to: readonly [number, number]; out?: number }[];
@@ -253,7 +262,7 @@ export type Face = {
   /** The face grooves' width and depth (m), where they aren't the usual 12 mm square. */
   grooveSize?: readonly [number, number];
   /** With the glazed style: the tail lamp's LEDs in two rings round a dark middle on a dark board, lit one by one rather than the whole board glowing (717023), not a honeycomb. */
-  ledPattern?: 'rings';
+  ledPattern?: 'rings' | 'fine';
   /** Each glazed lamp behind a frosted lens of its own, all alike when off. */
   glazedLens?: 'frosted';
   /** How much of the usual glow a lit head lamp has round it, where it's dimmer than most in photos (1 by default). */
@@ -274,13 +283,15 @@ export type Face = {
   screenMirror?: number;
   /**
    * The headlamp behind a lens of its own: `frosted` reads pale and even when it's off (the 345's frosted lenses'
-   * look, materials.lens_off); `clear` is clear glass over a bright, finely faceted reflector, as a Pendolino's is.
-   * By default it's a bare chrome bowl with its bulb; `ringed` is a ribbed ring round a dark
-   * middle with a small faceted lens at its centre.
+   * look, materials.lens_off); `clear` is clear glass over a bright, finely faceted reflector, as a Pendolino's is;
+   * `silver` is a bright polished bowl in a chrome bezel. By default it's a bare chrome bowl with its bulb; `ringed`
+   * is a ribbed ring round a dark middle with a small faceted lens at its centre.
    */
-  headLens?: 'frosted' | 'clear' | 'domed' | 'ringed';
+  headLens?: 'frosted' | 'clear' | 'domed' | 'ringed' | 'silver';
   /** How far, at most, a lamp's hole is cut outside its drawn housing; 12 mm unless said. */
   lampMargin?: number;
+  /** false: a glazed lamp's glass meets the body with no raised lip or joint round it. */
+  lampLip?: boolean;
   /** The cab's walls and ceiling seen through the windscreen: pale grey (#B4B4B0) unless this says otherwise. */
   cabLining?: string;
   /**
@@ -301,8 +312,9 @@ export type Face = {
 };
 
 /** A measured lamp on a face: [u, y] head-on, radius r (metres). */
+/** `deep`: metres in from the skin the lamp stands, where that's further than its housing would put it. */
 /** `lit`: burning as the train is run, whatever TRAIN_HEADLAMPS says. */
-export type LampSpot = { kind: 'head' | 'tail' | 'marker'; at: readonly [number, number]; r: number; lit?: boolean };
+export type LampSpot = { kind: 'head' | 'tail' | 'marker'; at: readonly [number, number]; r: number; lit?: boolean; deep?: number };
 
 export type Door = {
   /** Centre of the opening. */
@@ -364,9 +376,10 @@ export type RoofItem =
   /** `x` is its front edge; `h` how far it stands above the roof's line (0.17 m unless measured). */
   | { kind: 'pod' | 'exhaust' | 'dome'; x: number; w: number; h?: number }
   /** A casing along the middle of the roof, `h` over its crown, with rows of slots low on its sides and grilles flush with its top, each [from, to] along the car. */
-  | { kind: 'cover'; x: number; w: number; h: number; slots?: (readonly [number, number])[]; grilles?: (readonly [number, number])[]; /** How far its long top edges are rounded over. */ round?: number; /** Joints between lengths of it, at these places. */ seams?: number[] }
+  | { kind: 'cover'; x: number; w: number; h: number; slots?: (readonly [number, number])[]; grilles?: (readonly [number, number])[]; /** How far its long top edges are rounded over. */ round?: number; /** Joints between lengths of it, at these places. */ seams?: number[]; /** Its half section instead of a box: [out from the centre line, above the roof under it], from the middle out to its foot. */ profile?: (readonly [number, number])[] }
   /** A plate lying on the roof's curve, from `z[0]` to `z[1]` out from the centre line (or between the heights `y`, on its shoulder), `h` thick; on both sides unless `near`. */
-  | { kind: 'plate'; x: number; w: number; z?: readonly [number, number]; y?: readonly [number, number]; h: number; color?: string; near?: boolean }
+  /** `laid`: a sheet lying on the body as it's built, right across it, to these half-widths at its front and back: a cover over a dome. */
+  | { kind: 'plate'; x: number; w: number; z?: readonly [number, number]; y?: readonly [number, number]; h: number; color?: string; near?: boolean; laid?: readonly [number, number] }
   /** A box there, its top `h` above the crown (below it, where `h` is less than nothing), its ends leaning in by `lean`, or each by its own (`ends`). */
   | { kind: 'block'; x: number; w: number; z: readonly [number, number]; h: number; color?: string; near?: boolean; lean?: number; ends?: readonly [number, number] }
   /** A round one (a ventilator, an aerial's foot), `w` across, `z` out from the centre line on the near side, its top `h` above the roof beneath it; `ribbed`, an insulator. */

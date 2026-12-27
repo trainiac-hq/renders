@@ -176,7 +176,7 @@ export type Decals = {
   /** Where there's none of it: the lamps' recesses. */
   holes: P2[][];
   /** The joints in it, and in the body under it: the middle of each, how wide they are, and which of them go all the way round. */
-  joints: { line: P2[]; closed: boolean }[];
+  joints: { line: P2[]; closed: boolean; width?: number; swell?: number; depth?: number; bead?: string }[];
   joint: number;
   /** A panel that stands proud, how far, and over how long it rises to that from its edge. */
   rise: { outline: P2[]; by: number; ramp: number } | null;
@@ -266,7 +266,7 @@ export function decals(art: ClassArt, form: Form, paints: Livery): Decals | null
   for (const lamp of front.lights ?? []) holes.push(recess(fitting(lamp, a.fromFront, RADIUS.fitting, 'lamp recess')));
   for (const lamp of form.side?.lights ?? []) holes.push(...bothSides(fitting(lamp, a.fromSide, RADIUS.fitting, 'flank lamp recess')).map(recess));
   // Openings cut back into the nose, such as a coupler's: a little larger too.
-  for (const pocket of front.pockets ?? []) holes.push(offset(fitting(pocket.outline, a.fromFront, RADIUS.door, 'opening'), 0.004));
+  for (const pocket of front.pockets ?? []) holes.push(offset(fitting(pocket.outline, a.fromFront, RADIUS.door, 'opening'), pocket.flush ? 0 : 0.004));
   // Nor over the blocks that stand ahead of it.
   for (const b of front.blocks ?? []) holes.push(offset(frontShape(b.outline, halfWidth, RADIUS.door, 'face block'), 0.001).map(([z, y]) => a.fromFront([z / (2 * halfWidth(y)) + 0.5, y])));
 
@@ -318,6 +318,16 @@ export function decals(art: ClassArt, form: Form, paints: Livery): Decals | null
   const visible = (p: P2) => !!panelOutline && inside(panelOutline, p) && !holes.some((h) => inside(h, p));
   for (const line of front.edgeLines ?? []) lines.push(toEdges(unwrapLine(line, 'edge joint'), visible, panelOutline ? [panelOutline, ...holes] : [], lines, JOINT));
   joints.push(...lines.map((line) => ({ line, closed: false })));
+  for (const g of front.gaps ?? []) {
+    const head = g.pts.map(([u, y]) => a.fromFront([u, y]));
+    // one that is all flank is drawn on both sides
+    for (const way of head.length ? [Math.sign(head[head.length - 1][0]) || 1] : [1, -1]) {
+      const flank = (g.flank ?? []).map(([x, y]): P2 => [way * Math.abs(a.fromSide([x, y])[0]), y]);
+      // One curve through them all, or it kinks where one kind of point hands over to the next.
+      const line = check(fair(fillet(sample([...head, ...flank, ...(g.tail ?? []).map(([u, y]) => a.fromFront([u, y]))], 16), RADIUS.livery, false), 0.01, 40, false), 'gap', false);
+      joints.push({ line, closed: false, width: g.width, swell: g.swell, depth: g.depth, bead: g.bead });
+    }
+  }
   if (process.env.DECALS_DUMP) writeFileSync(process.env.DECALS_DUMP, JSON.stringify({ panel: panelOutline, holes, joints: lines }));
   if (panelOutline && panelShown) checkJointEnds(lines, front.edgeLines?.length ?? 0, [panelOutline, ...holes], visible, JOINT);
   // The cantrail line over the nose: the livery's own colour and width,
@@ -332,7 +342,15 @@ export function decals(art: ClassArt, form: Form, paints: Livery): Decals | null
     const [first, last] = [path[0], path[path.length - 1]];
     const run = (p: P2): P2[] => [0.01, 0.02, 0.03].map((d) => [p[0] + Math.sign(p[0]) * d, y]);
     const whole = [...run(first).reverse(), ...path, ...run(last)];
-    addStripe(whole, width, ORDER.stripe, `paint:${line.color}`);
+    const breaks = (front.cantrailBreaks ?? []).map(([u, at]) => a.fromFront([u, at]));
+    let piece: P2[] = [];
+    for (const p of [...(breaks.length ? densify(whole, 0.004, false) : whole), null]) {
+      if (p && breaks.every((b) => Math.hypot(p[0] - b[0], p[1] - b[1]) > 0.027)) piece.push(p);
+      else if (piece.length) {
+        if (piece.length > 1) addStripe(piece, width, ORDER.stripe, `paint:${line.color}`);
+        piece = [];
+      }
+    }
     // Where it meets the bodyside: same height, same width, level.
     for (const [end, next] of [[first, path[1]], [last, path[path.length - 2]]] as const) {
       const dy = Math.abs(end[1] - y);

@@ -2143,7 +2143,7 @@ def front_fittings(face, p):
         at = tuple(s["at"])
         metal = p.named(f"paint:{s['color']}") if s.get("color") else p.steel
         if s.get("flat"):
-            screw_head(f"screw{k}", at, s["r"], metal)
+            screw_head(f"screw{k}", at, s["r"], metal, p.black if s.get("socket") else None)
             continue
         x = face_x(*at)
         # A flat round head on the face: standing_on puts its back on the skin, however it curves there.
@@ -2165,14 +2165,28 @@ def standing_on():
     return foot
 
 
-def screw_head(name, at, r, metal):
+def screw_head(name, at, r, metal, recess=None):
     """A head lying flat on the skin whichever way that faces, not one pointing ahead along the train."""
     foot = standing_on()
     here, across, up = (foot(Vector((0, at[0] + dy, at[1] + dz))) for dy, dz in ((0, 0), (0.004, 0), (0, 0.004)))
     normal = (across - here).cross(up - here).normalized()
     if normal.x > 0:
         normal.negate()
-    bar(name, [here + normal * 0.0012, here - normal * 0.004], r, metal, sides=16)
+    if not recess:
+        bar(name, [here + normal * 0.0012, here - normal * 0.004], r, metal, sides=16)
+        return
+    # Its face with a chamfer down into a hex socket: (radius as a share of r, metres out from the skin, hex).
+    profile = [(1.0, -0.004, False), (1.0, 0.0009, False), (0.88, 0.0013, False), (0.54, 0.0013, True), (0.45, 0.0006, True), (0.42, 0.0002, True)]
+    side = normal.orthogonal().normalized()
+    other, n = normal.cross(side), 12
+    hexed = lambda a: math.cos(math.pi / 6) / math.cos(a % (math.pi / 3) - math.pi / 6)
+    verts = [here + (side * math.cos(a) + other * math.sin(a)) * (r * s * (hexed(a) if flat else 1.0)) + normal * out
+             for s, out, flat in profile for a in (math.tau * i / n for i in range(n))]
+    faces = [(j * n + i, j * n + (i + 1) % n, (j + 1) * n + (i + 1) % n, (j + 1) * n + i) for j in range(len(profile) - 1) for i in range(n)]
+    mats = [0 if j < 3 else 1 for j in range(len(profile) - 1) for _ in range(n)]
+    faces.append(tuple(range((len(profile) - 1) * n, len(profile) * n)))
+    faces.append(tuple(reversed(range(n))))
+    made(name, verts, faces, [metal, recess], [*mats, 1, 0])
 
 
 def roof_lamp(k, l, p):
@@ -2349,6 +2363,7 @@ def lamp_plan(face, k):
     units = [(kind, c, min([r, *(r * (math.dist(c, at) - 0.002) / (r + other) for _, at, other in units if at != c)])) for kind, c, r in units]
     off = [ring_of(c, r) for _, c, r in units]
     ins = [max(0.0, *o) + GLASS_IN + GLASS_THICK + LAMP_BACK[style] for o in off]
+    ins = [max(t, u.get("deep", 0)) for t, u in zip(ins, face["lampUnits"][k])]
     depth = max([LAMP_DEPTH[style], *(t - min(o) + max(r * DISH_DEPTH + DISH_THICK, r * LED_SIZE + LENS) + 0.01 for t, o, (_, _, r) in zip(ins, off, units))])
     out = []
     for (kind, c, r), o, t in zip(units, off, ins):
@@ -2388,7 +2403,7 @@ def lamp_cut(face, k, p, collection):
         seat.modifiers.clear()
         seat.hide_render, seat.display_type = True, "WIRE"
         collection.objects.link(seat)
-    if face.get("lampStyle") == "glazed":
+    if face.get("lampStyle") == "glazed" and face.get("lampLip", True):
         # The joint round the lip, where the lamp's moulding meets the body.
         front_groove(f"lamp joint{k}", spread(housing, LIP_WIDTH + 0.004), 0.004, 0.006, painted(p, "lampJoint", p.seam), collection)
 
@@ -2426,11 +2441,13 @@ def lamp(face, k, p):
             front_lit = kind == "tail" and face.get("tailLit")
             # `ledPattern` rings: two rings of LEDs round a dark middle on a dark board, no chrome, the board not lit.
             rings = kind == "tail" and face.get("ledPattern") == "rings"
-            (led_rings if rings else leds)(f"leds{n}", c, r, board - CLEAR, p.tail_lit if lit else p.lit_red if front_lit else p.tail if red else p.led_red if kind == "tail" and face.get("tailLens") == "led" else p.led_dot)
+            fine = face.get("ledPattern") == "fine"
+            (led_rings if rings else functools.partial(leds, pitch=0.19, size=0.058, edge=0.97) if fine else leds)(f"leds{n}", c, r, board - CLEAR, p.tail_lit if lit else p.lit_red if front_lit else p.tail if red else p.led_red if kind == "tail" and face.get("tailLens") == "led" else p.led_dot)
             disc(f"led board{n}", c, r * 0.93, board, board + 0.004, p.tail_glow if lit and not rings else p.led_board)
             if red:
                 disc(f"tail lens{n}", c, r, x, x + 0.003, p.red_lens, p.unseen)
-            body, material, x = "led ring", p.led_board if rings else p.chrome, board + 0.004
+            # A cluster stood well back has a long body, which is seen from beside and is dark on the real ones.
+            body, material, x = "led ring", p.led_board if rings or face["lampUnits"][k][i].get("deep") else p.chrome, board + 0.004
         else:
             # A round LED cluster or a small white marker, unlit, or a tail lamp's lens.
             front = p.led_red if kind == "tail" and face.get("tailLens") == "led" else p.led if style == "flush" or kind == "marker" else p.diffuser if face.get("tailLens") == "clear" else p.tail
@@ -2442,7 +2459,7 @@ def lamp(face, k, p):
     glass = p.lamp_glass if style == "glazed" else p.cover
     if face.get("headLens") != "domed":
         cover(f"lamp cover{k}", moved(housing, -GLASS_EDGE), into_lamp(face, k), GLASS_IN, GLASS_IN + GLASS_THICK, glass, p.unseen)
-    if style == "glazed":
+    if style == "glazed" and face.get("lampLip", True):
         # A thin raised lip round it, of the body's colour, or black where its rim is (it's in a black mask).
         turns = [math.radians(15 * a) for a in range(7)]
         profile = [(CLEAR, -CLEAR), *((CLEAR + LIP_RISE * (1 - math.cos(a)), -LIP_RISE * math.sin(a)) for a in turns[1:]),
@@ -2464,7 +2481,10 @@ def head_lamp(n, c, r, rim, p, lens=None, lit=False):
         lathe(f"head lens{n}", c, [(r * 0.45 * t, rim + 0.004 + deep * 0.7 * t * t) for t in (j / 6 for j in range(7))] + [(0.0, rim + deep)], [p.reflector_grey])
     bowl = [(r * t, rim + deep * (1 - t * t)) for t in (j / 8 for j in range(9))]
     if lens != "ringed":
-        lathe(f"reflector{n}", c, [*bowl, (r, rim + deep + DISH_THICK), (0.0, rim + deep + DISH_THICK)], [p.faceted if lens == "clear" else p.chrome])
+        lathe(f"reflector{n}", c, [*bowl, (r, rim + deep + DISH_THICK), (0.0, rim + deep + DISH_THICK)], [p.faceted if lens == "clear" else p.lens if lens == "silver" else p.chrome])
+    if lens == "silver":
+        # A polished bowl in a bright ring.
+        lathe(f"head bezel{n}", c, [(r * 0.8, rim - 0.006), (r, rim - 0.006), (r, rim - CLEAR), (r * 0.8, rim - CLEAR), (r * 0.8, rim - 0.006)], [p.chrome])
     if lens == "domed":
         # A lens bulging ahead of the bowl, in a thin rubber seal.
         cap = [(r * t, rim - CLEAR - DOME * r * (1 - t * t)) for t in (j / 8 for j in range(9))]
@@ -2482,7 +2502,7 @@ def head_lamp(n, c, r, rim, p, lens=None, lit=False):
         return
     if NOSE_AT[0] or not (HEADLAMPS_ON or lit):
         # Off, as most photos have them: the bulb is only a pale thing at the middle of the chrome.
-        disc(f"bulb{n}", c, r * BEAM, max(rim, seat - 0.003), seat, p.led)
+        disc(f"bulb{n}", c, r * BEAM, max(rim, seat - 0.003), seat, p.lens if lens == "silver" else p.led)
         return
     dim = SCENE["features"]["face"]["lampDim"] and not lit
     # One seen lit by day is white right out to the rim, not a point in a bowl.
@@ -2516,16 +2536,16 @@ def disc(name, c, r, x0, x1, material, back=None):
     return lathe(name, c, [(0.0, x0), (r, x0), (r, x1), (0.0, x1)], [material, back or material], [0, 1, 1])
 
 
-def leds(name, centre, r, x0, material):
+def leds(name, centre, r, x0, material, pitch=LED_PITCH, size=LED_SIZE, edge=LED_EDGE):
     """The emitters of a round LED cluster, a honeycomb of small domes on its board, as one mesh."""
-    pitch, size, n = LED_PITCH * r, LED_SIZE * r, 10
+    spacing, size, n = pitch * r, size * r, 10
     verts, faces = [], []
-    rows = int(LED_EDGE / LED_PITCH / 0.866) + 1
+    rows = int(edge / pitch / 0.866) + 1
     for j in range(-rows, rows + 1):
-        b = j * pitch * 0.866
+        b = j * spacing * 0.866
         for i in range(-rows - 1, rows + 2):
-            a = i * pitch + (pitch / 2 if j % 2 else 0.0)
-            if math.hypot(a, b) > LED_EDGE * r - size:
+            a = i * spacing + (spacing / 2 if j % 2 else 0.0)
+            if math.hypot(a, b) > edge * r - size:
                 continue
             k, mid = len(verts), (centre[0] + a, centre[1] + b)
             verts += [Vector((x0, *q)) for q in circle(mid, size, n)] + [Vector((x0 - size * 0.6, *mid))]
