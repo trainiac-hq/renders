@@ -25,6 +25,7 @@ export function prepareOwn({ classCode }: Own, dir: string): void {
     width: number;
     heights: Record<string, number | number[]>;
     lightness: number;
+    body?: string[];
   };
   // What the studio and the materials read of a car train, where there's none.
   const scene = {
@@ -32,6 +33,7 @@ export function prepareOwn({ classCode }: Own, dir: string): void {
     heights: own.heights,
     width: own.width,
     lightness: own.lightness,
+    body: own.body ?? ['body'],
     extent: [0, own.length],
     cars: [{ x0: 0, length: own.length, squeeze: 1, mesh: 'body' }],
     noseLength: 0,
@@ -42,6 +44,14 @@ export function prepareOwn({ classCode }: Own, dir: string): void {
   };
   mkdirSync(dir, { recursive: true });
   writeFileSync(join(dir, 'scene.json'), JSON.stringify(scene, null, 1));
+}
+
+/** A class's first train, if it brings a builder of its own. */
+export function firstOwn(classCode: string): string | undefined {
+  const path = join(root, classCode, 'own.json');
+  if (!existsSync(path)) return;
+  const { operators } = JSON.parse(readFileSync(path, 'utf8')) as { operators: string[] };
+  return `${classCode}-${operators[0]}`;
 }
 
 /** What an own train's renders are made from, to tell when they're stale. */

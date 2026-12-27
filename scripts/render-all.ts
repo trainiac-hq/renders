@@ -1,6 +1,6 @@
 // Renders the trains in 3D with Blender:
 //
-//   bun scripts/render-all.ts [--only 800-GW,390-VT] [--out out/renders] [--views hero,plate] [--track] [--force] [--threads 4] [--scale 3] [--grey [--body]] [--quick] [--crop 0,0,0.5,1]
+//   bun scripts/render-all.ts [--only 800-GW,390-VT] [--out out/renders] [--views hero,plate] [--track] [--force] [--threads 4] [--scale 3] [--grey [--body]] [--stripes] [--quick] [--crop 0,0,0.5,1]
 //
 // Views: hero, plate, close, corner, side, face, top, elevation (the flat
 // side the accuracy checks measure) and any a class's spec.json adds.
@@ -9,6 +9,9 @@
 // once, keeps the scene, then draws only what has changed into it, at low
 // quality, in out/quick. --grey --body builds the body alone and draws it in
 // grey, in out/body. With either, --crop x0,y0,x1,y1 renders that part of each view.
+// --stripes draws the body's surfaces alone in reflection stripes, to judge how
+// smooth they are, from the side and close views, in out/stripes; --only then
+// takes class codes too.
 //
 // For each class and operator it writes the scene (shells, textures,
 // scene.json) to a work directory, then runs Blender headless on it.
@@ -23,7 +26,7 @@ import { basename, join, resolve } from 'node:path';
 import { artFor, combinations } from '../resolve';
 import { mark } from '../liveries/marks';
 import { prepareIsolated } from '../pipeline/isolated';
-import { ownInputs, ownTrain } from '../pipeline/own';
+import { firstOwn, ownInputs, ownTrain } from '../pipeline/own';
 import { builtFrom, changed, redrawn } from '../pipeline/redraw';
 import { look } from '../validate/look';
 
@@ -37,11 +40,14 @@ function arg(name: string): string | undefined {
 // Every view this many times its usual size, for looking at closely: not the app's files, so in a folder of their own.
 const scale = arg('scale') ?? '1';
 process.env.TRAIN_SCALE = scale;
+// Reflection stripes are of the body alone, as --grey --body is.
+const stripes = process.argv.includes('--stripes');
+if (stripes) process.env.TRAIN_STRIPES = '1';
 // The shape alone, in one grey: in a folder of its own, so it's never taken for a render.
-const grey = process.argv.includes('--grey');
+const grey = stripes || process.argv.includes('--grey');
 if (grey) Object.assign(process.env, { TRAIN_GREY: '1', TRAIN_QUICK: '1' });
 // The body without what's put on it, to try its shape.
-const body = process.argv.includes('--body');
+const body = stripes || process.argv.includes('--body');
 if (body) {
   if (!grey) throw new Error('--body needs --grey');
   process.env.TRAIN_BODY = '1';
@@ -58,10 +64,13 @@ if (quick) {
   process.env.TRAIN_SUPERSAMPLE ??= '1';
 } else if (crop && !body) throw new Error('--crop needs --quick or --body');
 if (crop) process.env.TRAIN_CROP = crop;
-const out = resolve(arg('out') ?? join(import.meta.dir, '..', 'out', quick ? 'quick' : body ? 'body' : grey ? 'grey' : scale === '1' ? 'renders' : 'large'));
+const out = resolve(arg('out') ?? join(import.meta.dir, '..', 'out', quick ? 'quick' : stripes ? 'stripes' : body ? 'body' : grey ? 'grey' : scale === '1' ? 'renders' : 'large'));
 const force = process.argv.includes('--force');
-const only = arg('only')?.split(',');
-const views = (arg('views') ?? 'hero,plate').split(',');
+// A class code alone means its first train, for stripes: liveries don't come into them.
+const only = arg('only')
+  ?.split(',')
+  .map((name) => (stripes && !name.includes('-') ? (combinations().find((c) => c.classCode === name)?.key ?? firstOwn(name) ?? name) : name));
+const views = (arg('views') ?? (stripes ? 'side,close' : 'hero,plate')).split(',');
 // Stand the trains on a short length of track rather than on their shadow alone.
 const track = process.argv.includes('--track');
 const jobs = Number(arg('jobs') ?? Math.max(1, Math.floor(availableParallelism() / 6)));

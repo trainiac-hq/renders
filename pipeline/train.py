@@ -9,7 +9,7 @@ transparent background and a soft contact shadow, and beside it
 TRAIN_TRACK=track stands the train on a short length of track;
 TRAIN_SAMPLES sets the sample count; TRAIN_QUICK leaves out the checks that
 take a render of their own; TRAIN_GREY renders in one grey with no paint; TRAIN_BODY builds the body with nothing put
-on it; TRAIN_VIEWS adds views (a class's spec.json `views`); TRAIN_BLEND=<path> saves the built train there instead of
+on it; TRAIN_STRIPES renders only the body's surfaces, uncut, in reflection stripes; TRAIN_VIEWS adds views (a class's spec.json `views`); TRAIN_BLEND=<path> saves the built train there instead of
 rendering it. The parts are in blender/; logos and wordmarks
 (blender/branding.py) are added after the ID check, since the body
 showing between their letters is meant.
@@ -36,6 +36,7 @@ import components  # noqa: E402
 import gear  # noqa: E402
 import parts  # noqa: E402
 import redraw  # noqa: E402
+import stripes  # noqa: E402
 import studio  # noqa: E402
 import json  # noqa: E402
 
@@ -43,6 +44,7 @@ from common import OUT, REPORT, SAMPLES, SCENE, VIEWS  # noqa: E402
 from materials import Palette  # noqa: E402
 
 REDRAW = os.environ.get("TRAIN_REDRAW")
+STRIPES = os.environ.get("TRAIN_STRIPES")
 CROP = [float(v) for v in os.environ["TRAIN_CROP"].split(",")] if os.environ.get("TRAIN_CROP") else None
 scene = bpy.context.scene
 if not REDRAW:
@@ -123,6 +125,11 @@ def build_own():
     builder = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(builder)
     low = builder.build()
+    if STRIPES:
+        for obj in bpy.context.scene.objects:
+            # Without the number Blender adds to a second object of one name.
+            obj.hide_render = obj.hide_render or obj.name.split(".")[0] not in SCENE["body"]
+        return
     studio.ground()
     studio.lights(low)
 
@@ -133,6 +140,10 @@ def build():
         return
     stage("building the model")
     palette = Palette()
+    if STRIPES:
+        # Without their openings, whose edges would break up the stripes.
+        narrow_cars([body.load_shell(car, palette.body) for car in SCENE["cars"]], set())
+        return
     body.build(palette)
     if os.environ.get("TRAIN_BODY"):
         body.shade_cuts()
@@ -192,6 +203,10 @@ for view in VIEWS:
         if "views" in obj or "notViews" in obj:
             obj.hide_render = ("views" in obj and view not in obj["views"].split(",")) or view in obj.get("notViews", "").split(",")
     cam = studio.camera(view)
+    if STRIPES:
+        with studio.cropped(CROP):
+            stripes.render(f"{OUT}-{view}{'-crop' if CROP else ''}.png")
+        continue
     if os.environ.get("TRAIN_GREY"):
         studio.write_camera(cam, f"{OUT}-{view}.camera.json")
         with studio.cropped(CROP):
