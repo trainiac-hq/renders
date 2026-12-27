@@ -69,6 +69,8 @@ match the one you're modelling.
   pale or shiny paint only a change of shading.
 - Look up the coupler type, count the wipers, see which way lamps face; model nothing no photo shows.
 - Don't copy dirt, wet, sun or reflections into shape or paint: take colours from a clean unit in shade.
+  Black in light photographs as grey: judge it where least lit or beside a known black, and neighbouring
+  panels that differ only by glare are one colour.
 
 ## Cameras and comparing
 
