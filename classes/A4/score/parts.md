@@ -4,10 +4,10 @@
 | front cheeks | right | Bittern-7074671851 | |
 | boiler casing and lining | right | Hugh-llewelyn-4464-6883896782 | |
 | casing joints, rivets and hatches | right | A-comparison-of-Streaks | positions on the right side taken from the left |
-| chimney | right | Hugh-llewelyn-4464-6883892268 | saddle and louvres simpler |
+| chimney | right | Hugh-llewelyn-4464-6883896782 | outline traced from both sides; its width at the tail is not seen in any photo |
 | whistle | right | Bittern-7074671851 | |
 | handrails and casing pipe | right | Bittern-7074671851 | |
-| nameplate, numbers and lettering | right | Hugh-llewelyn-4464-6883896782 | typeface is not the LNER's Gill Sans |
+| nameplate, numbers and lettering | right | Hugh-llewelyn-4464-6883896782 | CLASS and the nameplate are not in the LNER's Gill Sans |
 | driving wheels | right | A-comparison-of-Streaks | bosses and balance weights plainer |
 | bogie wheels | right | A-comparison-of-Streaks | |
 | rods and valve gear | right | A-comparison-of-Streaks | what the casing hides is guessed |

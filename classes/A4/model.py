@@ -6,6 +6,7 @@ studio looks at, is negative), z up from the rail head. Sizes are read off solve
 import math
 import os
 
+import bmesh
 import bpy
 from mathutils import Vector
 
@@ -36,32 +37,63 @@ def curve(table):
 
 # --- The casing: boiler, wedge front and cab in one sweep -------------------------------------
 
-FRONT, CAB_BACK = 0.47, 13.45
-TOP = curve([(0.47, 1.22), (0.475, 1.50), (0.52, 1.76), (0.73, 2.20), (1.17, 2.77), (1.56, 3.13), (1.94, 3.36), (2.17, 3.49), (2.7, 3.70), (3.4, 3.88),
-             (4.8, 3.93), (7.4, 4.03), (10.4, 3.98), (11.2, 3.95), (11.9, 3.94), (13.45, 3.82)])
-WIDE = curve([(0.47, 0.60), (0.7, 0.70), (1.0, 0.82), (1.5, 0.97), (2.0, 1.08), (3.0, 1.23), (4.5, 1.31), (10.0, 1.31), (13.45, 1.34)])
+FRONT, CAB_BACK = 0.42, 13.45
+
+
+def swept(z0, slopes, x1):
+    """A curve given by its slope, which only ever falls, so the curve bends one way all along."""
+    slope, x0 = curve(slopes), slopes[0][0]
+    xs = [x0 + (x1 - x0) * (i / 1500) ** 2 for i in range(1501)]
+    vs = [z0]
+    for a, b in zip(xs, xs[1:]):
+        vs.append(vs[-1] + (slope(a) + slope(b)) / 2 * (b - a))
+
+    def at(x):
+        x = min(max(x, x0), x1)
+        i = min(int(1500 * math.sqrt((x - x0) / (x1 - x0))), 1499)
+        return vs[i] + (vs[i + 1] - vs[i]) * (x - xs[i]) / (xs[i + 1] - xs[i])
+
+    return at
+
+
+# The roofline and the half width in plan, traced from the side and front photos.
+TOP = swept(1.8, [(0.42, 1.444), (0.55, 1.444), (0.75, 1.325), (1.17, 1.088), (1.56, 0.732), (2.0, 0.53), (2.7, 0.31),
+                  (3.6, 0.09), (4.8, 0.051), (7.4, 0.008), (10.4, -0.032), (11.9, -0.042), (13.45, -0.082)], CAB_BACK)
+WIDE = swept(0.712, [(0.42, 0.191), (0.90, 0.191), (1.41, 0.156), (2.26, 0.113), (3.11, 0.084), (4.81, 0.049), (7.36, 0.002), (13.45, 0.0)], CAB_BACK)
 # The casing's foot, which is the top of the skirt: the crease that sweeps back along the side.
 FOOT = curve([(0.47, 1.22), (0.68, 1.55), (1.31, 1.74), (2.03, 1.86), (3.0, 1.96), (4.0, 1.98), (7.0, 1.96), (8.57, 1.91), (10.4, 1.72), (11.64, 1.54), (13.45, 1.45)])
-# The wedge's front sheet is nearly flat across, curved only along the engine, and turns into each side
-# over a tight radius that opens out beside the chimney into the boiler casing's rounded top.
-FLAT = curve([(0.47, 0.50), (1.2, 0.58), (2.2, 0.70), (3.0, 0.52), (3.8, 0.22), (4.6, 0.0), (11.0, 0.0), (11.9, 0.55), (13.45, 0.55)])
-DROP = curve([(0.47, 0.18), (1.2, 0.26), (2.2, 0.29), (3.0, 0.52), (4.6, 0.82), (10.5, 0.80), (11.8, 0.45), (13.45, 0.40)])
-# How square the turn is: 2 is round.
-TURN = 2.5
+
+
+def easing(x0, x1, v0, v1):
+    """A change from v0 to v1 with no kink in the reflections at either end."""
+    def at(x):
+        t = min(1.0, max(0.0, (x - x0) / (x1 - x0)))
+        return v0 + (v1 - v0) * t**3 * (10 - 15 * t + 6 * t * t)
+
+    return at
+
+
+# Where the side starts turning over, its own curve so the reflections along it run one way, and how square the turn
+# is (2 is an ellipse): the front sheet is squarer than the boiler casing.
+SHOULDER_RUN = swept(1.76, [(0.47, 1.3), (1.1, 0.65), (2.0, 0.17), (3.0, 0.06), (4.6, 0.03), (8.0, 0.01), (13.45, 0.0)], CAB_BACK)
+TAIL_RISE = easing(8.6, 13.2, 0.0, 0.42)
+SHOULDER = lambda X: SHOULDER_RUN(X) + TAIL_RISE(X)
+NOSE_TURN, TAIL_TURN = easing(0.9, 4.8, 1 / 5.5, 0.5), easing(9.4, 13.0, 0.0, 1.4)
+TURN = lambda X: 1 / NOSE_TURN(X) + TAIL_TURN(X)
+# The half width of the front sheet's door at each height.
+DOOR = curve([(1.76, 0.575), (2.19, 0.64), (2.65, 0.705), (3.24, 0.81)])
 
 
 def section(X):
-    """(foot, where the turn starts, top at the middle, half width, flat half width, crown)."""
+    """(foot, where the turn starts, top at the middle, half width, squareness of the turn)."""
     zl, zt, w = FOOT(X) - 0.06, TOP(X), WIDE(X)
-    yf = min(FLAT(X), w - 0.05)
-    crown = 0.025 * min(1.0, yf / 0.4)
-    zs = min(max(zt - crown - DROP(X), zl + 0.05), zt - crown - 0.05)
-    return zl, zs, zt, w, yf, crown
+    zs = min(max(SHOULDER(X), zl + 0.05), zt - 0.05)
+    return zl, zs, zt, w, TURN(X)
 
 
 def flare(X, z):
     """The casing's side turns out a little into the ledge over the skirt."""
-    return 0.045 * max(0.0, 1 - (z - FOOT(X)) / 0.22) ** 2 if X > 2 else 0.0
+    return 0.045 * max(0.0, 1 - (z - FOOT(X)) / 0.22) ** 2 * ease(X - 2.0)
 
 
 # The cab front is angled in plan: above the window sill the casing draws in ahead of the cab and runs out
@@ -81,8 +113,11 @@ def ease(t):
 # The cab front is a flat, upright plate either side, turned well towards the front: in plan it runs from the
 # cab side at CAB_CORNER inwards and forwards along CAB_FACE, and the boiler casing narrows to meet it.
 CAB_CORNER, CAB_HALF, CAB_FACE = 11.86, 1.31, (-0.616, -0.788)
-# How far the boiler casing is drawn in by the time it meets that plate, at each height.
-DRAWN = curve([(1.7, 0.0), (2.2, 0.03), (2.5, 0.09), (2.96, 0.30), (3.5, 0.53)])
+
+
+def drawn_in(z):
+    """How far the boiler casing is drawn in by the time it meets that plate, at each height."""
+    return 0.53 * (min(max(z - 1.7, 0.0), 1.8) / 1.8) ** 2.2
 
 
 def cab_shape(X, y, z):
@@ -90,7 +125,7 @@ def cab_shape(X, y, z):
     if not 7.0 < X < CAB_CORNER:
         return y
     # Squared, so the side stays convex all the way to the plate and can't dish.
-    drawn = y * (1 - DRAWN(z) / CAB_HALF * ((X - 7.0) / (CAB_CORNER - 7.0)) ** 2)
+    drawn = y * (1 - drawn_in(z) / CAB_HALF * ((X - 7.0) / (CAB_CORNER - 7.0)) ** 2)
     plate = min(y, CAB_HALF + (X - CAB_CORNER) * CAB_FACE[1] / CAB_FACE[0])
     # Rounded a little where they meet so the mesh shows no saw edge.
     k = 0.045
@@ -103,13 +138,11 @@ def casing_y(X, z):
 
 
 def round_y(X, z):
-    zl, zs, zt, w, yf, crown = section(X)
+    zl, zs, zt, w, n = section(X)
     if z <= zs:
         return w + flare(X, z)
-    if z <= zt - crown:
-        k = min(1.0, (z - zs) / (zt - crown - zs))
-        return yf + (w - yf) * (1 - k**TURN) ** (1 / TURN)
-    return yf * math.sqrt(max(0.0, (zt - z) / crown)) if crown else 0.0
+    k = min(1.0, (z - zs) / (zt - zs))
+    return w * (1 - k**n) ** (1 / n)
 
 
 def smooth(points, n=8):
@@ -124,34 +157,71 @@ def smooth(points, n=8):
     return out + [p[-1]]
 
 
+def casing_top(X, y):
+    """The casing's height at y out from the centre line."""
+    lo, hi = section(X)[1], TOP(X)
+    for _ in range(24):
+        mid = (lo + hi) / 2
+        lo, hi = (mid, hi) if casing_y(X, mid) > abs(y) else (lo, mid)
+    return lo
+
+
 # The blue panel's edge, along which the lining runs: ahead of it and under it is black.
-EDGE = [(4.2, 1.86), (3.6, 1.95), (3.0, 1.96), (2.45, 1.96), (1.98, 1.97), (1.70, 2.02), (1.54, 2.13), (1.475, 2.30), (1.50, 2.46),
-        (1.62, 2.69), (1.80, 2.93), (2.0, 3.17), (2.28, 3.41), (3.04, 3.78), (3.3, 3.96), (3.5, 4.6)]
-EDGE = [(v.x, v.y) for v in smooth([Vector((x, z, 0)) for x, z in EDGE], 6)]
+def panel_edge():
+    """The white runs flat along the foot and turns up round three arcs, fitted to both side photos; the black starts
+    .038 outside it, on the same centres."""
+    x, z, heading, out = 2.0, 2.095, math.radians(179.0), 0.038
+    run = [(x, z - out)]
+    for radius, turn in ((1.544, 16.6), (0.24, 102.1), (1.721, 20.3)):
+        cx, cz = x + radius * math.sin(heading), z - radius * math.cos(heading)
+        for i in range(1, 17):
+            a = heading - math.radians(turn) * i / 16
+            run.append((cx - (radius + out) * math.sin(a), cz + (radius + out) * math.cos(a)))
+        heading -= math.radians(turn)
+        x, z = cx - radius * math.sin(heading), cz + radius * math.cos(heading)
+    # Behind, the skirt's top rises to meet it, and it only dips at the panel joint.
+    return [(4.2, 1.86), (3.74, 1.93), (3.67, 2.025), (3.56, 2.057), (3.0, 2.057), (2.45, 2.057)] + run
 
 
-def girth(X, z):
-    """z, but measured along the casing where it turns over, so the lining keeps its width there."""
-    if z <= 3.0:
-        return z
-    X = min(max(X, FRONT), CAB_BACK)
-    top = min(z, TOP(X) - 0.005)
-    over = max(0.0, z - top)
-    at = [3.0 + (top - 3.0) * i / 12 for i in range(13)]
-    return 3.0 + sum(math.hypot(b - a, casing_y(X, b) - casing_y(X, a)) for a, b in zip(at, at[1:])) + over if top > 3.0 else z
+EDGE = panel_edge()
 
 
-EDGE_ON = [(x, girth(x, z)) for x, z in EDGE]
+def lining_y(x):
+    """Over the top the edge is drawn in plan: the casing is so flat there that a curve drawn from the side comes out wavy from above."""
+    u = x - 1.8
+    return 0.95 + 0.134 * u - 0.59 * u**2 + 0.2445 * u**3 - 0.0345 * u**5
+
+
+def lining_over(x1=2.7):
+    """The edge from the top of the side curve to where the plan takes over, as one curve from the side: up there the casing
+    is still so near upright that a hair's error in plan is a step in height."""
+    (xa, za), (x0, z0) = EDGE[-2:]
+    top = lambda x: casing_top(x, lining_y(x))
+    h, z1 = x1 - x0, top(x1)
+    s0, s1 = (z0 - za) / (x0 - xa), (top(x1 + 0.02) - top(x1 - 0.02)) / 0.04
+    over = []
+    for i in range(1, 16):
+        t = i / 15
+        over.append((x0 + h * t, (2 * t**3 - 3 * t**2 + 1) * z0 + (t**3 - 2 * t**2 + t) * h * s0 + (-2 * t**3 + 3 * t**2) * z1 + (t**3 - t**2) * h * s1))
+    return over
+
+
+EDGE += lining_over()
+EDGE += [(x, casing_top(x, max(lining_y(x), 0.0))) for x in (2.7 + 0.04 * i for i in range(1, 22))]
+# Distances are taken on the casing itself, so the lining keeps its width where the surface turns over; the last point is past
+# the middle, so the two sides' lines cross under the chimney's tail instead of rounding off behind it.
+EDGE_ON = [Vector((x, casing_y(x, min(z, TOP(x))), min(z, TOP(x)))) for x, z in EDGE] + [Vector((3.68, -0.14, TOP(3.68)))]
+EDGE += [(3.62, 4.6)]
 
 
 def edge_distance(X, z):
     """How far inside the blue panel (X, z) is, on the side; negative outside it."""
+    p = Vector((X, casing_y(X, min(z, TOP(X))), z))
     best = 1e9
-    v = girth(X, z)
-    for (x0, z0), (x1, z1) in zip(EDGE_ON, EDGE_ON[1:]):
-        dx, dz = x1 - x0, z1 - z0
-        t = min(1.0, max(0.0, ((X - x0) * dx + (v - z0) * dz) / (dx * dx + dz * dz)))
-        best = min(best, math.hypot(X - x0 - t * dx, v - z0 - t * dz))
+    for a, b in zip(EDGE_ON, EDGE_ON[1:]):
+        d = b - a
+        t = min(1.0, max(0.0, (p - a).dot(d) / max(d.dot(d), 1e-12)))
+        best = min(best, (p - a - d * t).length)
     poly = EDGE + [(40, 4.6), (40, 0), (4.2, 0)]
     inside = False
     for (x0, z0), (x1, z1) in zip(poly, poly[1:] + poly[:1]):
@@ -166,11 +236,13 @@ def casing_paint():
     d = attr("edge")
     above = lambda v: g.math("GREATER_THAN", d, v)
     colour = g.mix(srgb(BLACK), srgb(RED), above(0.0))
-    colour = g.mix(colour, srgb(BLUE), above(0.022))
-    colour = g.mix(colour, srgb(WHITE), g.math("MULTIPLY", above(0.04), g.math("SUBTRACT", 1.0, above(0.052))))
+    colour = g.mix(colour, srgb(BLUE), above(0.012))
+    colour = g.mix(colour, srgb(WHITE), g.math("MULTIPLY", above(0.032), g.math("SUBTRACT", 1.0, above(0.044))))
     # The cab's roof is weathered matt sheet, and a lacquered one glints along the cab front's edge.
     matt = g.math("GREATER_THAN", attr("roof"), 0.0)
     colour = g.mix(colour, srgb("#292B2D"), matt)
+    # So, fading out, is the sooty top round the chimney and whistle.
+    matt = g.math("MAXIMUM", matt, attr("soot"))
     albedo_of(g, colour)
     base, dirt = weathered(g, colour, g.position()["Z"], amount=0.5)
     coat = lacquer(g, dirt)
@@ -180,22 +252,50 @@ def casing_paint():
     return m
 
 
+def cheek_paint():
+    m, g = new_material("front cheeks")
+    colour = g.mix(srgb(BLACK), srgb(BLUE), g.math("GREATER_THAN", g.node("ShaderNodeAttribute", attribute_name="clear").outputs["Fac"], 0.0))
+    albedo_of(g, colour)
+    base, dirt = weathered(g, colour, g.position()["Z"], amount=0.5)
+    output(g, principled(g, **{"Base Color": as_paint(g, base), "Roughness": 0.5, "Specular IOR Level": 0.2, **lacquer(g, dirt)}).outputs[0])
+    return m
+
+
 def steps(a, b, by):
     n = max(1, round((b - a) / by))
     return [a + (b - a) * i / n for i in range(n)]
+
+
+def quarter(n, wide, high, count):
+    """A quarter of the section's turn as `count` steps of one length: by angle they bunch and gape where it's square,
+    and the reflections kink."""
+    fine = [(max(0.0, math.cos(t)) ** (2 / n), math.sin(t) ** (2 / n)) for t in (math.pi / 2 * (i / 700) for i in range(701))]
+    run = [0.0]
+    for (ya, za), (yb, zb) in zip(fine, fine[1:]):
+        run.append(run[-1] + math.hypot((yb - ya) * wide, (zb - za) * high))
+    points, i = [], 0
+    for k in range(count + 1):
+        at = run[-1] * k / count
+        while i < 699 and run[i + 1] < at:
+            i += 1
+        f = (at - run[i]) / max(run[i + 1] - run[i], 1e-12)
+        points.append(tuple(a + (b - a) * min(1.0, f) for a, b in zip(fine[i], fine[i + 1])))
+    return points
 
 
 def casing(material):
     xs = [FRONT + 0.4 * (i / 40) ** 2 for i in range(40)] + steps(FRONT + 0.4, 4.6, 0.02) + steps(4.6, 8.6, 0.12) + steps(8.6, 10.8, 0.035) + steps(10.8, 11.95, 0.006) + steps(11.95, CAB_BACK, 0.05) + [CAB_BACK]
     loops = []
     for X in xs:
-        zl, zs, zt, w, yf, crown = section(X)
-        side = [zl + (zs - zl) * i / 40 for i in range(40)]
-        left = [(-(w + flare(X, z)), z) for z in side]
-        arc = [math.radians(90 * i / 30) for i in range(31)]
-        turn_ = [(-(yf + (w - yf) * math.cos(t) ** (2 / TURN)), zs + (zt - crown - zs) * math.sin(t) ** (2 / TURN)) for t in arc]
-        flat = [(-yf * (1 - i / 10), zt - crown * (1 - i / 10) ** 2) for i in range(1, 11)]
-        half = left + turn_ + flat
+        zl, zs, zt, w, n = section(X)
+        # At the front the casing runs on down between the cheeks, drawing in with the black's edge.
+        zb = 0.83 + (zl - 0.83) * ease((X - 0.7) / 0.7)
+        side = [zb + (zs - zb) * i / 40 for i in range(40)]
+        # Its edge round the front is eased, above the cheeks: down beside them a rounded one glints.
+        eased = 0.07 * (1 - math.sqrt(max(0.0, 1 - max(0.0, 1 - (X - FRONT) / 0.07) ** 2)))
+        over = lambda z: eased * ease((z - 1.5) / 0.3)
+        left = [(-(w + flare(X, z) - 0.27 * max(0.0, zl - z) - over(z)), z) for z in side]
+        half = left + [(-(w - over(zs)) * y, zs + (zt - zs) * z) for y, z in quarter(n, w, zt - zs, 140)]
         half = [(-cab_shape(X, -y, z), z) for y, z in half]
         loop = half + [(-y, z) for y, z in half[-2::-1]]
         loops.append([(X, y, z) for y, z in loop])
@@ -203,9 +303,11 @@ def casing(material):
     me = obj.data
     edge = me.attributes.new("edge", "FLOAT", "POINT")
     roof = me.attributes.new("roof", "FLOAT", "POINT")
+    soot = me.attributes.new("soot", "FLOAT", "POINT")
     for v in me.vertices:
         X, y, z = v.co
         edge.data[v.index].value = max(-0.2, min(0.2, edge_distance(X, z)))
+        soot.data[v.index].value = max(0.0, min(1.0, 2.5 * (1 - math.hypot((X - 1.85) / 0.75, y / 0.6)))) if edge_distance(X, z) < 0 else 0.0
         roof.data[v.index].value = max(-0.2, min(0.2, X - 10.6, z - between(X, [(10.2, 3.9), (11.06, 3.8), (11.5, 3.62), (CAB_CORNER, 3.28)])))
     return obj
 
@@ -213,8 +315,12 @@ def casing(material):
 # --- Skirts: the plates from the front cheeks back to the cab -----------------------------------
 
 SKIRT_WIDE = curve([(0.42, 1.24), (1.2, 1.30), (2.0, 1.355), (3.0, 1.37), (13.45, 1.37)])
-SKIRT_TOP = curve([(0.42, 1.72), (0.68, 1.78), (1.31, 1.92), (2.03, 2.00), (3.0, 2.01), (7.0, 1.97), (8.57, 1.93), (10.4, 1.74), (11.64, 1.56), (13.45, 1.46)])
-SKIRT_FOOT = curve([(0.42, 0.92), (1.98, 0.89), (2.83, 0.87), (3.14, 0.99), (3.56, 1.28), (13.45, 1.28)])
+SKIRT_TOP = curve([(0.42, 1.72), (0.68, 1.78), (1.31, 1.92), (2.03, 2.00), (3.0, 2.062), (4.3, 2.09), (6.0, 2.05), (7.0, 2.01), (8.57, 1.93), (10.4, 1.74), (11.64, 1.56), (13.45, 1.46)])
+SKIRT_FOOT = curve([(0.41, 0.85), (1.0, 0.80), (1.7, 0.805), (2.3, 0.735), (2.65, 0.72), (2.92, 0.905), (3.11, 1.07),
+                    (3.31, 1.205), (3.56, 1.285), (13.45, 1.285)])
+# How far the skirt's front leans back at each height: upright behind the casing's face as far up as the black goes, so
+# it takes no light the casing doesn't.
+SKIRT_NOSE = curve([(0.85, 0.012), (1.35, 0.012), (1.55, 0.18), (1.75, 0.47)])
 
 
 def turn(cy, cz, r, a0, a1, n=8):
@@ -233,27 +339,34 @@ def treads(mats):
 
 def nose(X, over):
     """1 aft of `over` past the front, falling to 0 at the very front as a quarter circle does."""
-    k = max(0.0, 1 - (X - 0.42) / over)
+    k = max(0.0, 1 - (X - 0.41) / over)
     return math.sqrt(max(0.0, 1 - k * k))
 
 
 def skirt(material):
     """The front cheeks are pressed round: in plan, over the top and under."""
-    xs = [0.42 + 0.45 * (i / 30) ** 2 for i in range(30)] + steps(0.87, 4.0, 0.035) + steps(4.0, 13.45, 0.15) + [13.45]
+    xs = [0.41 + 0.45 * (i / 30) ** 2 for i in range(30)] + steps(0.86, 4.0, 0.035) + steps(4.0, 13.45, 0.15) + [13.45]
     for side in (-1, 1):
         loops = []
         for X in xs:
             ws, zt, zb = SKIRT_WIDE(X), SKIRT_TOP(X), SKIRT_FOOT(X)
-            ws = 0.74 + (ws - 0.74) * nose(X, 0.55)
+            ws = 0.74 + (ws - 0.74) * nose(X, 0.41)
             zt -= 0.16 * (1 - nose(X, 0.45))
-            zb += 0.34 * (1 - nose(X, 0.85))
+            zb += 0.05 * (1 - nose(X, 0.21))
             inner = 0.60 if X < 3.4 else 1.22
             tall = zt - zb
             rt = min(curve([(0.4, 0.16), (1.4, 0.10), (2.4, 0.06), (13.45, 0.06)])(X), ws - inner - 0.02, tall / 3)
-            rb = min(curve([(0.4, 0.36), (2.6, 0.30), (3.6, 0.05), (13.45, 0.05)])(X), ws - inner - 0.02, tall / 2)
+            rb = min(curve([(0.4, 0.02), (0.9, 0.17), (2.6, 0.30), (3.6, 0.05), (13.45, 0.05)])(X), ws - inner - 0.02, tall / 2)
             loop = [(inner, zt), *turn(ws - rt, zt - rt, rt, 90, 0), *turn(ws - rb, zb + rb, rb, 0, -90), (inner, zb)]
-            loops.append([(X, side * y, z) for y, z in loop])
-        lofted("skirt", loops, material)
+            lean = max(0.0, 1 - (X - 0.41) / 0.9) ** 2
+            loops.append([(X + SKIRT_NOSE(z) * lean, side * y, z) for y, z in loop])
+        # The casing draws in above its foot, which would leave a slot down past the ledge.
+        lip = [[(X, side * y, SKIRT_TOP(X) - d) for y, d in ((1.05, 0.02), (1.25, 0.02), (1.25, 0.001), (1.05, 0.001))] for X in xs if 3.38 <= X <= 11.6]
+        # The black carries on out from the front to a straight, sloping edge on each cheek.
+        for obj in (lofted("skirt", loops, material), lofted("skirt", lip, material)):
+            clear = obj.data.attributes.new("clear", "FLOAT", "POINT")
+            for v in obj.data.vertices:
+                clear.data[v.index].value = min(0.2, abs(v.co.y) - 0.62 - 0.27 * (v.co.z - 0.83) + max(0.0, v.co.x - 1.4))
 
 
 # --- Parts --------------------------------------------------------------------------------------
@@ -565,7 +678,7 @@ def front(mats):
         bar("buffer shank", [at(0.6), at(0.2)], 0.115, blue)
         bar("buffer spindle", [at(0.22), at(0.06)], 0.085, steel)
         buffer_head((0.0, s * 0.875, 1.09), 0.183, steel)
-        bar("lamp iron", [(0.55, s * 0.78, 1.55), (0.5, s * 0.8, 1.8)], (0.03, 0.01), blue, sides=8, across=(0, 1, 0))
+        bar("lamp iron", [(0.55, s * 0.78, 1.55), (0.5, s * 0.8, 1.8)], (0.03, 0.01), black, sides=8, across=(0, 1, 0))
     # The hoses and cocks hang on the engine's right of the coupling.
     hose([(0.52, 0.5, 1.06), (0.3, 0.5, 1.1), (0.24, 0.52, 0.85), (0.27, 0.48, 0.55), (0.42, 0.36, 0.5)], mats)
     hose([(0.52, 0.3, 0.92), (0.34, 0.31, 0.86), (0.25, 0.34, 0.62), (0.34, 0.26, 0.46), (0.5, 0.18, 0.56)], mats)
@@ -585,81 +698,84 @@ def on_front(z, y, proud=0.0):
     lo, hi = FRONT, 3.4
     for _ in range(30):
         mid = (lo + hi) / 2
-        lo, hi = (mid, hi) if TOP(mid) < z else (lo, mid)
+        lo, hi = (mid, hi) if casing_top(mid, y) < z else (lo, mid)
     return (lo - proud, y, z)
 
 
 def door(mats):
     """The front sheet's door and the plate under it: flush joints, hinges, rivets and lamp irons."""
     black, iron = mats["black"], mats["frame"]
-    half = lambda z: section(on_front(z, 0)[0])[4]
 
     def stud(z, y):
         at = on_front(z, y)
         rivet((at[0] - 0.001, at[1], at[2]), (-1, 0, 0), black, 0.011)
 
-    for z in (1.77, 2.2, 3.25):
-        w = half(z) - 0.045
-        bar("seam", [on_front(z, -w + 2 * w * i / 12, -0.0022) for i in range(13)], 0.0028, iron, sides=6)
+    for z in (1.76, 2.19, 3.24):
+        bar("seam", [on_front(z, DOOR(z) * (i / 12 - 1), -0.0022) for i in range(25)], 0.0028, iron, sides=6)
     for side in (-1, 1):
-        bar("seam", [on_front(z, side * (half(z) - 0.045), -0.0022) for z in (1.77 + 1.48 * i / 40 for i in range(41))], 0.0028, iron, sides=6)
-    for y in (-0.34, 0.0, 0.34):
-        bar("hinge", [on_front(1.77, y - 0.07, 0.012), on_front(1.77, y + 0.07, 0.012)], 0.018, iron, sides=10)
-    for y in (-1, 1):
-        for z, dy in ((3.19, 0.12), (3.19, 0.18), (3.13, 0.12), (3.13, 0.18), (3.02, 0.08), (2.9, 0.08)):
-            stud(z, y * (half(z) - dy))
-        for z in (1.31 + 0.072 * i for i in range(6)):
-            for dy in (0.04, 0.1):
-                stud(z, y * (half(z) - dy))
-    for z in (1.71, 3.33):
-        for i in range(9):
-            stud(z, (half(z) - 0.1) * (i / 4 - 1))
+        bar("seam", [on_front(z, side * DOOR(z), -0.0022) for z in (1.76 + 1.48 * i / 40 for i in range(41))], 0.0028, iron, sides=6)
+        for y in (0.448, 0.0):
+            bar("hinge", [on_front(1.763, side * y - 0.055, 0.012), on_front(1.763, side * y + 0.055, 0.012)], 0.018, iron, sides=10)
+        for y in (0.58, 0.0):
+            bar("hinge", [on_front(3.24, side * y - 0.04, 0.008), on_front(3.24, side * y + 0.04, 0.008)], 0.01, iron, sides=8)
+        for z in (0.96 + 0.074 * i for i in range(11)):
+            for y in (0.52, 0.575):
+                stud(z, side * y)
+        for i in range(5):
+            stud(1.718, side * 0.125 * i)
+            stud(3.31, side * 0.19 * i)
+        for z in (3.16, 3.04, 2.92):
+            stud(z, side * (DOOR(z) - 0.04))
     for z in (1.62, 2.95):
         at = Vector(on_front(z, 0, 0.04))
-        bar("lamp iron", [at + Vector((0, 0, -0.11)), at + Vector((0, 0, 0.11))], (0.028, 0.012), iron, sides=8, across=(0, 1, 0))
-
-
-def casing_top(X, y):
-    """The casing's height at y out from the centre line."""
-    lo, hi = section(X)[1], TOP(X)
-    for _ in range(24):
-        mid = (lo + hi) / 2
-        lo, hi = (mid, hi) if casing_y(X, mid) > abs(y) else (lo, mid)
-    return lo
+        bar("lamp iron", [at + Vector((0, 0, -0.11)), at + Vector((0, 0, 0.11))], (0.028, 0.012), black, sides=8, across=(0, 1, 0))
 
 
 def chimney(mats):
-    """The double chimney's casing: rounded ahead, broader behind, its foot swept out into the casing."""
-    black = mats["black"]
-    front_r, back_r, x0, x1, fillet = 0.22, 0.29, 2.05, 3.56, 0.14
-    top = lambda x: 4.04 - 0.17 * max(0.0, x - 2.55)
+    """The double chimney's casing: level on top, rounded ahead, its foot swept out into the casing and its tail dropping into it."""
+    # Satin, as the soot leaves it: gloss would mirror the brass whistle like loose parts at its foot.
+    black = mats["soot"]
+    front_r, back_r, x0, x1, flare_out, flare_up = 0.255, 0.18, 1.99, 3.63, 0.105, 0.16
+    top = curve([(1.99, 4.012), (2.1, 4.026), (2.6, 4.032), (3.0, 4.035), (3.2, 4.008), (3.36, 3.996), (3.47, 3.992), (3.495, 3.982), (3.507, 3.958), (3.525, 3.932), (3.555, 3.905), (3.59, 3.889), (3.63, 3.882)])
 
     def outline(grow):
+        # The sweep belongs to the front: the tail's sides are nearly flat, or their slats would be buried in it.
+        at = lambda x: grow * (1 - 0.85 * ease((x - 2.4) / 0.5))
         a, b = x0 + front_r, x1 - back_r
         pts = [(a + (front_r + grow) * math.cos(math.radians(v)), (front_r + grow) * math.sin(math.radians(v))) for v in range(270, 89, -10)]
-        pts += [(a + (b - a) * i / 10, front_r + grow + (back_r - front_r) * i / 10) for i in range(1, 10)]
+        pts += [(a + (b - a) * i / 14, front_r + grow + (back_r - front_r) * i / 14) for i in range(1, 14)]
         pts += [(b + (back_r + grow) * math.sin(math.radians(v)), (back_r + grow) * math.cos(math.radians(v))) for v in range(0, 181, 10)]
-        pts += [(b - (b - a) * i / 10, -(back_r + (front_r - back_r) * i / 10 + grow)) for i in range(1, 10)]
-        return pts
+        pts += [(b - (b - a) * i / 14, -(back_r + (front_r - back_r) * i / 14 + grow)) for i in range(1, 14)]
+        return [(x, y - math.copysign(grow - at(x), y) if abs(y) > 1e-6 else y) for x, y in pts]
 
-    loops = [[(x, y, casing_top(x, y) - 0.05) for x, y in outline(fillet + 0.01)]]
-    for i in range(7):
-        t = math.radians(15 * i)
-        loops.append([(x, y, min(casing_top(x, y) - 0.012 + fillet * (1 - math.cos(t)), top(x) - 0.05 + 0.004 * i)) for x, y in outline(fillet * (1 - math.sin(t)))])
-    for grow, dz in ((0.0, -0.035), (0.014, -0.02), (0.014, -0.008), (0.0, 0.0), (-0.035, 0.002)):
+    # The foot is one hollow curve that leaves the casing tangentially.
+    loops = []
+    for i in range(19):
+        t = math.radians(5 * i)
+        loops.append([(x, y, min(casing_top(x, y) - 0.004 + flare_up * (1 - math.cos(t)), top(x) - 0.04 + 0.001 * i)) for x, y in outline(flare_out * (1 - math.sin(t)))])
+    for grow, dz in ((0.0, -0.016), (0.008, -0.01), (0.008, -0.003), (0.0, 0.0), (-0.025, 0.001)):
         loops.append([(x, y, top(x) + dz) for x, y in outline(grow)])
     lofted("chimney", loops, black)
-    for x in (2.45, 3.12):
-        bar("chimney bore", [(x, 0, top(x) - 0.01), (x, 0, top(x) + 0.004)], 0.17, mats["hole"], sides=32)
-    # Louvres in the sides of the tail.
+    # The edge of the plate its foot is riveted down by.
+    for x in (2.36, 2.94):
+        # Laid on the sloping top, or a level lid would stand proud of it and show from below.
+        ring = [(x + 0.17 * math.cos(t), 0.17 * math.sin(t)) for t in (math.tau * i / 32 for i in range(32))]
+        made("chimney bore", [(u, v, top(u) + 0.006) for u, v in ring], [tuple(range(32))], [mats["hole"]])
+    # Seven upright slots high in each side of the tail, their heads leaning a little forward, each with a lip that catches
+    # the light.
     for s in (-1, 1):
-        for drop in (0.045, 0.08, 0.115):
-            run = [(x, s * (front_r + (back_r - front_r) * (x - x0 - front_r) / (x1 - back_r - x0 - front_r) + 0.008), top(x) - drop) for x in (2.72, 2.9, 3.08)]
-            bar("chimney louvre", run, 0.009, mats["dark steel"], sides=8)
+        for x in (2.945 + 0.045 * i for i in range(7)):
+            y = s * (front_r + (back_r - front_r) * (x - x0 - front_r) / (x1 - back_r - x0 - front_r) - 0.0082)
+            for dx, r, m in ((0.0, 0.009, mats["hole"]), (0.016, 0.0035, mats["slot lip"])):
+                bar("chimney slot", [(x + dx - 0.008, y, top(x) - 0.045), (x + dx, y, top(x) - 0.15)], r, m, sides=8)
     brass = mats["brass"]
-    bar("whistle stem", [(1.83, 0, 3.22), (1.83, 0, 3.48)], 0.024, mats["dark steel"], sides=12)
-    bar("whistle valve", [(1.83, 0, 3.33), (1.83, 0, 3.41)], 0.045, mats["dark steel"], sides=12)
-    bar("whistle bell", [(1.83, 0, 3.46), (1.83, 0, 3.66)], 0.062, brass, sides=20, domed=True)
+    bar("whistle stem", [(1.83, 0, 3.22), (1.83, 0, 3.49)], 0.022, mats["dark steel"], sides=12)
+    bar("whistle valve", [(1.83, 0, 3.34), (1.83, 0, 3.42)], 0.04, mats["dark steel"], sides=12)
+    bar("whistle cup", [(1.83, 0, 3.465), (1.83, 0, 3.505)], 0.058, brass, sides=20)
+    bar("whistle neck", [(1.83, 0, 3.50), (1.83, 0, 3.53)], 0.022, mats["hole"], sides=12)
+    bar("whistle bell", [(1.83, 0, 3.525), (1.83, 0, 3.70)], 0.053, brass, sides=20)
+    bar("whistle cap", [(1.83, 0, 3.70), (1.83, 0, 3.715)], 0.06, brass, sides=20)
+    bar("whistle finial", [(1.83, 0, 3.715), (1.83, 0, 3.75)], 0.012, mats["dark steel"], sides=8)
 
 
 # The front window, on the cab front: (distance in from the corner along the plate, z), traced from two photos.
@@ -796,78 +912,237 @@ def tender(mats):
 # --- Lettering, plates and rails on the casing --------------------------------------------------
 
 
-def words(text, x0, x1, z0, z1, surface, side, material, proud=0.004, shade=None):
-    """Capitals filling the box [x0, x1] x [z0, z1] on a side, laid on `surface(x, z)`; reads rightly from that side."""
-    if shade:
-        words(text, x0 - side * 0.025, x1 - side * 0.025, z0 - 0.025, z1 - 0.025, surface, side, shade, proud - 0.0015)
-    font = bpy.data.curves.new("words", "FONT")
-    font.body, font.offset = text, 0.012
-    obj = bpy.data.objects.new("words", font)
+def ring(cx, cy, rx, ry, a0=0, a1=360, n=24):
+    return [(cx + rx * math.cos(math.radians(a0 + (a1 - a0) * i / n)), cy + ry * math.sin(math.radians(a0 + (a1 - a0) * i / n))) for i in range(n + (abs(a1 - a0) < 360))]
+
+
+# The engine's own figures, which no font here has: (width, outlines), in units of the figures' height.
+FIGURES = {
+    "№": (1.8, [[(0, 0), (0.26, 0), (0.26, 0.66), (0.82, 0), (1.08, 0), (1.08, 1), (0.84, 1), (0.84, 0.36), (0.28, 1), (0, 1)],
+                ring(1.545, 0.69, 0.255, 0.31), ring(1.545, 0.69, 0.11, 0.14), [(1.47, 0), (1.76, 0), (1.76, 0.24), (1.47, 0.24)]]),
+    "4": (0.95, [[(0.48, 0), (0.79, 0), (0.79, 0.25), (0.95, 0.25), (0.95, 0.48), (0.79, 0.48), (0.79, 1), (0.47, 1), (0, 0.48), (0, 0.25), (0.48, 0.25)],
+                  [(0.24, 0.48), (0.48, 0.75), (0.48, 0.48)]]),
+    "6": (0.9, [[*ring(0.45, 0.59, 0.45, 0.41, 35, 180), *ring(0.45, 0.33, 0.45, 0.33, 180, 450), (0.27, 0.6), *ring(0.46, 0.58, 0.22, 0.24, 170, 40)],
+                 ring(0.46, 0.32, 0.21, 0.15)]),
+    "A": (1.05, [[(0, 0), (0.27, 0), (0.34, 0.22), (0.71, 0.22), (0.78, 0), (1.05, 0), (0.67, 1), (0.38, 1)], [(0.41, 0.41), (0.525, 0.75), (0.64, 0.41)]]),
+    "L": (0.86, [[(0, 0), (0.86, 0), (0.86, 0.18), (0.22, 0.18), (0.22, 1), (0, 1)]]),
+    "N": (0.85, [[(0, 0), (0.21, 0), (0.21, 0.66), (0.64, 0), (0.85, 0), (0.85, 1), (0.64, 1), (0.64, 0.34), (0.22, 1), (0, 1)]]),
+    "E": (0.86, [[(0, 0), (0.86, 0), (0.86, 0.18), (0.22, 0.18), (0.22, 0.41), (0.6, 0.41), (0.6, 0.6), (0.22, 0.6), (0.22, 0.81), (0.86, 0.81), (0.86, 1), (0, 1)]]),
+    "R": (0.92, [[(0, 0), (0.22, 0), (0.22, 0.43), (0.42, 0.43), (0.66, 0), (0.92, 0), (0.66, 0.45), *ring(0.55, 0.715, 0.3, 0.285, -70, 90), (0, 1)],
+                  [(0.22, 0.6), *ring(0.53, 0.715, 0.09, 0.11, -90, 90), (0.22, 0.825)]]),
+}
+
+
+def mesh_of(curve_data):
+    obj = bpy.data.objects.new("words", curve_data)
     bpy.context.scene.collection.objects.link(obj)
     me = bpy.data.meshes.new_from_object(obj.evaluated_get(bpy.context.evaluated_depsgraph_get()))
     bpy.data.objects.remove(obj)
-    xs, ys = [v.co.x for v in me.vertices], [v.co.y for v in me.vertices]
+    return me
+
+
+def figures(text, height, width):
+    """The engine's own lettering `height` high from (0, 0): its outlines, and its width, the gaps giving way to make
+    it `width` wide."""
+    own = sum(FIGURES[c][0] for c in text) * height
+    gap = (width - own) / (len(text) - 1) if len(text) > 1 else 0.0
+    outlines, at = [], 0.0
+    for c in text:
+        outlines += [[(at + u * height, v * height) for u, v in outline] for outline in FIGURES[c][1]]
+        at += FIGURES[c][0] * height + gap
+    return outlines, width if len(text) > 1 else own
+
+
+def filled(outlines):
+    data = bpy.data.curves.new("words", "CURVE")
+    data.dimensions, data.fill_mode = "2D", "BOTH"
+    for outline in outlines:
+        spline = data.splines.new("POLY")
+        spline.points.add(len(outline) - 1)
+        for point, (u, v) in zip(spline.points, outline):
+            point.co = (u, v, 0, 1)
+        spline.use_cyclic_u = True
+    return mesh_of(data)
+
+
+def inside(p, outline):
+    crossings = 0
+    for (xa, ya), (xb, yb) in zip(outline, outline[1:] + outline[:1]):
+        if (ya > p[1]) != (yb > p[1]) and p[0] < xa + (xb - xa) * (p[1] - ya) / (yb - ya):
+            crossings += 1
+    return crossings % 2 == 1
+
+
+def lettering(name, text, height, width, at, face, side_shade, under_shade, deep):
+    """Signwriter's block lettering: a face with a pale line round it, and the sides of a solid block running down to the
+    right of it, `deep` each way. `at(u, v, proud)` places a point of the flat lettering."""
+    outlines, wide = figures(text, height, width)
+
+    def piece(points, proud, material):
+        made(name, [at(u, v, proud, wide) for u, v in points], [tuple(range(len(points)))], [material])
+
+    lay = 0
+    for k, outline in enumerate(outlines):
+        hole = sum(inside(outline[0], other) for m, other in enumerate(outlines) if m != k) % 2
+        turn = sum(xa * yb - xb * ya for (xa, ya), (xb, yb) in zip(outline, outline[1:] + outline[:1]))
+        way = -1 if (turn > 0) == bool(hole) else 1
+        for (xa, ya), (xb, yb) in zip(outline, outline[1:] + outline[:1]):
+            # The outward normal, and whether the block's side shows along this edge.
+            nx, ny = way * (yb - ya), -way * (xb - xa)
+            long = math.hypot(nx, ny)
+            if long < 1e-9:
+                continue
+            nx, ny, lay = nx / long, ny / long, lay + 1
+            if nx - ny > 1e-6:
+                piece([(xa, ya), (xb, yb), (xb + deep, yb - deep), (xa + deep, ya - deep)], lay * 1e-5, side_shade if nx > -ny else under_shade)
+            line = 0.018 * height
+            piece([(xa + nx * line, ya + ny * line), (xb + nx * line, yb + ny * line), (xb, yb), (xa, ya)], 0.0025 + lay * 1e-6, face[1])
+    me = filled(outlines)
     for v in me.vertices:
-        u = (v.co.x - min(xs)) / (max(xs) - min(xs))
-        z = z0 + (z1 - z0) * (v.co.y - min(ys)) / (max(ys) - min(ys))
-        x = x0 + (x1 - x0) * u if side < 0 else x1 - (x1 - x0) * u
-        v.co = (x, side * (surface(x, z) + proud), z)
-    me.materials.append(material)
+        v.co = at(v.co.x, v.co.y, 0.0035, wide)
+    me.materials.append(face[0])
+    bpy.context.scene.collection.objects.link(bpy.data.objects.new(name, me))
+
+
+def drawn(text, height, width):
+    """Flat lettering `height` high from (0, 0), and its width: scaled the same both ways, only its spacing giving
+    way to make it `width` wide."""
+    if all(c in FIGURES for c in text):
+        outlines, wide = figures(text, height, width)
+        return filled(outlines), wide
+
+    def set_at(spacing):
+        font = bpy.data.curves.new("words", "FONT")
+        font.body, font.offset, font.space_character = text, 0.012, spacing
+        me = mesh_of(font)
+        xs, ys = [v.co.x for v in me.vertices], [v.co.y for v in me.vertices]
+        k = height / (max(ys) - min(ys))
+        for v in me.vertices:
+            v.co.x, v.co.y = (v.co.x - min(xs)) * k, (v.co.y - min(ys)) * k
+        return me, (max(xs) - min(xs)) * k
+
+    spacing = 1.0
+    if len(text) > 1:
+        narrow, wide = set_at(1.0)[1], set_at(1.5)[1]
+        spacing = max(0.85, 1.0 + 0.5 * (width - narrow) / (wide - narrow))
+    return set_at(spacing)
+
+
+def words(text, x0, x1, z0, z1, surface, side, material, proud=0.004, deep=0.0, edge=None):
+    """Capitals or figures as high as [z0, z1] and centred on [x0, x1] on a side, laid on `surface(x, z)`; reads rightly
+    from that side."""
+    me, wide = drawn(text, z1 - z0, x1 - x0)
+    if deep:
+        bm = bmesh.new()
+        bm.from_mesh(me)
+        raised = bmesh.ops.extrude_face_region(bm, geom=list(bm.faces))["geom"]
+        bmesh.ops.translate(bm, verts=[v for v in raised if isinstance(v, bmesh.types.BMVert)], vec=(0, 0, 1))
+        bm.to_mesh(me)
+        bm.free()
+        me.shade_flat()
+        if edge:
+            me.materials.append(material)
+            me.materials.append(edge)
+            me.update()
+            for face in me.polygons:
+                face.material_index = int(abs(face.normal.z) < 0.5)
+    for v in me.vertices:
+        u = v.co.x - wide / 2
+        x, z = (x0 + x1) / 2 - side * u, z0 + v.co.y
+        v.co = (x, side * (surface(x, z) + proud - (1 - v.co.z) * deep), z)
+    if not me.materials:
+        me.materials.append(material)
     out = bpy.data.objects.new("words " + text, me)
+    bpy.context.scene.collection.objects.link(out)
+
+
+def shaded(text, x0, x1, z0, z1, surface, side, mats):
+    """A side's block lettering, placed as `words` places it."""
+
+    def at(u, v, proud, wide):
+        x, z = (x0 + x1) / 2 - side * (u - wide / 2), z0 + v
+        return (x, side * (surface(x, z) + 0.002 + proud), z)
+
+    lettering("words " + text, text, z1 - z0, x1 - x0, at, (mats["cream"], mats["white"]), mats["red"], mats["black"], 0.17 * (z1 - z0))
+
+
+def nameplate(surface, side, edge, ground, rim):
+    """A raised rim round a recessed ground, black down its outside."""
+    me = bpy.data.meshes.new("nameplate")
+    verts = [(x, side * (surface(x, z) + off), z)
+             for inset, off in ((0.0, -0.03), (0.0, 0.011), (0.016, 0.011), (0.016, 0.005))
+             for x, z in ((2.19 + inset, 2.69 + inset), (3.23 - inset, 2.69 + inset), (3.23 - inset, 2.89 - inset), (2.19 + inset, 2.89 - inset))]
+    faces = [(3, 2, 1, 0), (12, 13, 14, 15)]
+    for ring in (0, 4, 8):
+        faces += [(ring + i, ring + (i + 1) % 4, ring + 4 + (i + 1) % 4, ring + 4 + i) for i in range(4)]
+    me.from_pydata(verts, [], faces if side < 0 else [f[::-1] for f in faces])
+    for m in (edge, ground, rim):
+        me.materials.append(m)
+    for face, m in zip(me.polygons, (0, 1, *[0] * 4, *[2] * 4, *[1] * 4)):
+        face.material_index = m
+    out = bpy.data.objects.new("nameplate", me)
     bpy.context.scene.collection.objects.link(out)
 
 
 def letters(mats):
     cream, shade, black = mats["cream"], mats["red"], mats["black"]
+    # Unrippled, so the plate's flat faces shade evenly.
+    plate_red, brass_paint = plain("plate red", srgb(RED), roughness=0.55, specular=0.2), plain("plate brass", srgb("#C6AE7A"), roughness=0.45, specular=0.3)
     tender_side = lambda x, z: 1.34
     for s in (-1, 1):
-        for i, c in enumerate("LNER"):
-            x = 14.7 + (i if s < 0 else 3 - i) * 1.18
-            words(c, x - s * 0.05, x + 0.36 - s * 0.05, 1.87, 2.22, tender_side, s, black, proud=0.002)
-            words(c, x, x + 0.36, 1.92, 2.27, tender_side, s, cream, shade=shade)
-        words("4464", 12.025, 13.275, 1.945, 2.275, casing_y, s, black, proud=0.002)
-        words("4464", 12.05, 13.30, 1.97, 2.30, casing_y, s, cream, shade=shade)
-        # The nameplate: a red plate in a cream rim, its letters on it.
-        for x0, x1, z0, z1, proud, m in ((2.14, 3.14, 2.61, 2.83, 0.012, cream), (2.16, 3.12, 2.63, 2.81, 0.018, shade)):
-            xs = [x0 + (x1 - x0) * i / 12 for i in range(13)]
-            lofted("nameplate", [[(x, s * (casing_y(x, z) + off), z) for z, off in ((z0, -0.01), (z0, proud), (z1, proud), (z1, -0.01))] for x in xs], m)
-        words("BITTERN", 2.23, 3.05, 2.655, 2.785, casing_y, s, cream, proud=0.022)
+        for c, x in zip("LNER"[::-s], (15.27, 16.56, 17.70, 18.85)):
+            half = 0.135 if c == "R" else 0.125
+            shaded(c, x - half, x + half, 2.10, 2.39, tender_side, s, mats)
+        shaded("4464", 12.015, 13.335, 2.025, 2.325, casing_y, s, mats)
+        # One flat casting: the colours are paint, so no face of one lies over another.
+        lean, rake = (casing_y(3.23, 2.79) - casing_y(2.19, 2.79)) / 1.04, (casing_y(2.71, 2.89) - casing_y(2.71, 2.69)) / 0.2
+        base = max(casing_y(x, z) - lean * x - rake * z for x in (2.19 + 0.104 * i for i in range(11)) for z in (2.69, 2.79, 2.89))
+        flat = lambda x, z: base + lean * x + rake * z
+        nameplate(flat, s, mats["black"], plate_red, brass_paint)
+        words("BITTERN", 2.27, 3.15, 2.73, 2.85, flat, s, brass_paint, proud=0.011, deep=0.006, edge=plate_red)
         # The works plate under the number.
         y = casing_y(12.7, 1.72)
         oval = [(12.7 + 0.13 * math.cos(a), 1.72 + 0.085 * math.sin(a)) for a in (math.tau * k / 24 for k in range(24))]
         lofted("works plate", [[(x, s * (y + d), z) for x, z in oval] for d in (-0.005, 0.012)], mats["brass"])
-        # The long handrail, from under the front window down the nose onto the black, with a knob at each end.
-        path = [(11.05, 3.06), (9.0, 3.22), (6.2, 3.27), (4.3, 3.31), (2.75, 3.33), (2.12, 3.26), (1.88, 3.09), (1.66, 2.87), (1.38, 2.64), (1.22, 2.45)]
-        way = [(v.x, v.y) for v in smooth([Vector((x, z, 0)) for x, z in path], 10)]
+        # The long handrail: level along the boiler, one bend at the front and a straight run down onto the black.
+        bend = [(2.47 + 1.21 * math.cos(math.radians(a)), 2.12 + 1.21 * math.sin(math.radians(a))) for a in (130.7 - 40.7 * i / 8 for i in range(9))]
+        legs = [(1.24, 2.66), *bend, (8.4, 3.33), (8.7, 3.322), (11.0, 3.2)]
+        way = [legs[0]]
+        for (xa, za), (xb, zb) in zip(legs, legs[1:]):
+            n = max(1, round(math.hypot(xb - xa, zb - za) / 0.08))
+            way += [(xa + (xb - xa) * i / n, za + (zb - za) * i / n) for i in range(1, n + 1)]
+        way.reverse()
         rail = lambda X, z: (X, s * (casing_y(X, z) + 0.075), z)
         first = next(i for i, (x, z) in enumerate(way) if edge_distance(x, z) < 0.03)
         for part, m in ((way[:first + 1], mats["skirt"]), (way[first:], mats["dark steel"])):
-            bar("handrail", [rail(x, z) for x, z in part], 0.021, m, sides=10)
+            bar("handrail", [rail(x, z) for x, z in part], 0.021, m, sides=20)
         for (X, z), m in ((way[0], mats["skirt"]), (way[-1], mats["dark steel"])):
             bar("handrail knob", [(X, s * (casing_y(X, z) - 0.005), z), rail(X, z)], 0.02, m, sides=10)
             bar("handrail knob", [rail(X, z), (X, s * (casing_y(X, z) + 0.12), z)], 0.04, m, sides=14, domed=True)
-        for X in (1.7, 2.7, 4.1, 5.5, 6.9, 8.3, 9.7):
+        for X in (1.7, 2.9, 4.4, 5.7, 7.05, 8.4, 9.75):
             z = min(way, key=lambda p: abs(p[0] - X))[1]
             m = mats["skirt"] if edge_distance(X, z) >= 0.03 else mats["dark steel"]
-            bar("handrail post", [(X, s * (casing_y(X, z) - 0.005), z), rail(X, z)], 0.015, m, sides=8)
+            bar("handrail post", [(X, s * (casing_y(X, z) - 0.005), z), rail(X, z)], 0.015, m, sides=12)
+            bar("handrail collar", [rail(X - 0.022, z), rail(X + 0.022, z)], 0.029, m, sides=20)
     # On the smokebox door.
     face = lambda y, z: on_front(z, y, 0.006)[0]
-    for text, y0, y1, z0, z1, mat, sh in (("Nº4464", -0.45, 0.45, 1.28, 1.44, cream, shade), ("CLASS", 0.2, 0.44, 1.15, 1.21, mats["white"], None), ("A4", -0.42, -0.3, 1.15, 1.21, mats["white"], None)):
-        for dy, dz, m, off in (((0.012, -0.012, sh, 0.0),) if sh else ()) + ((0.0, 0.0, mat, 0.003),):
-            font = bpy.data.curves.new("words", "FONT")
-            font.body, font.offset = text, 0.012
-            obj = bpy.data.objects.new("words", font)
-            bpy.context.scene.collection.objects.link(obj)
-            me = bpy.data.meshes.new_from_object(obj.evaluated_get(bpy.context.evaluated_depsgraph_get()))
-            bpy.data.objects.remove(obj)
-            xs, ys = [v.co.x for v in me.vertices], [v.co.y for v in me.vertices]
-            for v in me.vertices:
-                # Read from ahead, so it runs from the engine's right to its left: +y to -y.
-                y = y1 - (y1 - y0) * (v.co.x - min(xs)) / (max(xs) - min(xs)) + dy
-                z = z0 + (z1 - z0) * (v.co.y - min(ys)) / (max(ys) - min(ys)) + dz
-                v.co = (face(y, z) - off, y, z)
-            me.materials.append(m)
-            bpy.context.scene.collection.objects.link(bpy.data.objects.new("words " + text, me))
+    # Heights and places from a front photo of this engine; the figures keep their own proportions.
+    number = (("№", 0.439), ("4", 0.166), ("4", 0.007), ("6", -0.159), ("4", -0.311))
+    for c, left in number:
+
+        def at(u, v, proud, wide, left=left):
+            # Read from ahead, so it runs from the engine's right to its left: +y to -y.
+            y, z = left - u, 1.24 + v
+            return (face(y, z) - 0.001 - proud, y, z)
+
+        lettering("number", c, 0.122, 0.0, at, (cream, mats["white"]), shade, shade, 0.0125)
+    for text, left, width in (("CLASS", 0.384, 0.17), ("A4", -0.336, 0.082)):
+        me, _ = drawn(text, 0.039, width)
+        for v in me.vertices:
+            y, z = left - v.co.x, 1.143 + v.co.y
+            v.co = (face(y, z) - 0.003, y, z)
+        me.materials.append(mats["white"])
+        bpy.context.scene.collection.objects.link(bpy.data.objects.new("words " + text, me))
 
 
 # --- What breaks up the plates -----------------------------------------------------------------
@@ -881,20 +1156,32 @@ def rivet(at, way, material, radius=0.011):
     bar("rivet", [at - way * 0.01, at + way * 0.008], radius, material, sides=8, domed=False)
 
 
-def hatch(x0, x1, z0, z1, surface, s, material):
+def hatch(x0, x1, z0, z1, surface, s, material, r=0.06):
     """A small door's gap, flush with the plate it's in."""
-    r = 0.06
     pts = []
     for cx, cz, a in ((x1 - r, z1 - r, 0), (x0 + r, z1 - r, 90), (x0 + r, z0 + r, 180), (x1 - r, z0 + r, 270)):
         pts += [(cx + r * math.cos(math.radians(a + d)), cz + r * math.sin(math.radians(a + d))) for d in (0, 30, 60, 90)]
     fine = []
     for (xa, za), (xb, zb) in zip(pts, pts[1:] + pts[:1]):
-        fine += [(xa + (xb - xa) * i / 4, za + (zb - za) * i / 4) for i in range(4)]
-    bar("hatch", [(x, s * (surface(x, z) - 0.0008), z) for x, z in fine + fine[:2]], 0.0022, material, sides=6)
+        n = max(1, round(math.hypot(xb - xa, zb - za) / 0.03))
+        fine += [(xa + (xb - xa) * i / n, za + (zb - za) * i / n) for i in range(n)]
+    bar("hatch", [(x, s * (surface(x, z) - 0.0003), z) for x, z in fine + fine[:2]], 0.0024, material, sides=8)
+
+
+def bent(points, radius):
+    """A pipe's run: straight between `points`, with a bend of about `radius` at each."""
+    p = [Vector(q) for q in points]
+    way = [p[0]]
+    for a, b, c in zip(p, p[1:], p[2:]):
+        in_, out = b + (a - b).normalized() * min(radius, (a - b).length / 2), b + (c - b).normalized() * min(radius, (c - b).length / 2)
+        way += [in_.lerp(b, i / 8).lerp(b.lerp(out, i / 8), i / 8) for i in range(9)]
+    way.append(p[-1])
+    # Points that fall together would leave the pipe no way to run.
+    return [q for i, q in enumerate(way) if not i or (q - way[i - 1]).length > 1e-4]
 
 
 def plates(mats):
-    blue, seam, iron = mats["skirt"], mats["seam"], mats["frame"]
+    blue, seam = mats["skirt"], mats["seam"]
     skirt_y = lambda x, z: SKIRT_WIDE(x)
     for s in (-1, 1):
         for X in CASING_JOINTS:
@@ -916,20 +1203,74 @@ def plates(mats):
             rivet((X, s * SKIRT_WIDE(X), SKIRT_TOP(X) - 0.1), (0, s, 0), blue)
             if X > 3.7:
                 rivet((X, s * SKIRT_WIDE(X), SKIRT_FOOT(X) + 0.07), (0, s, 0), blue)
-        for x0, x1, z0, z1 in ((1.97, 2.72, 2.34, 2.54), (5.76, 6.34, 2.35, 2.64), (7.71, 8.39, 2.24, 2.53)):
-            hatch(x0, x1, z0, z1, casing_y, s, seam)
+        # The casing's hinged doors, each with where its hinges run.
+        doors = (
+            ((1.94, 2.71, 2.27, 2.47), ((1.95, 2.12), (2.25, 2.42), (2.55, 2.71)), 2.32),
+            ((3.77, 4.36, 2.37, 2.65), ((3.77, 3.95), (4.18, 4.36)), 4.06),
+            ((5.75, 6.36, 2.32, 2.61), ((5.75, 5.94), (6.17, 6.36)), 6.06),
+            ((7.72, 8.41, 2.2, 2.49), ((7.72, 7.9), (8.23, 8.41)), 8.06),
+        )
+        on = lambda x, z, out: (x, s * (casing_y(x, z) + out), z)
+        for (x0, x1, z0, z1), hinges, X in doors:
+            hatch(x0, x1, z0, z1, casing_y, s, seam, r=0.02)
+            for a, b in hinges:
+                bar("hinge", [on(a, z1, 0.004), on((a + b) / 2, z1, 0.004), on(b, z1, 0.004)], 0.008, blue, sides=10)
+                for x in (a + 0.025, (a + b) / 2, b - 0.025):
+                    rivet(on(x, z1 - 0.032, 0), (0, s, 0), blue, 0.009)
+                for x in (a + 0.035, b - 0.035):
+                    rivet(on(x, z1 + 0.03, 0), (0, s, 0), blue, 0.009)
+            top = z0 + 0.09
+            bar("handle", [on(X, top, 0), on(X, top + 0.008, 0.028), on(X - 0.006, top - 0.02, 0.036), on(X - 0.03, z0 - 0.01, 0.028), on(X - 0.045, z0 - 0.06, 0.016)], 0.009, blue, sides=10)
+        hatch(3.36, 3.56, 2.35, 2.49, casing_y, s, seam, r=0.015)
+        for z in (2.375, 2.465):
+            rivet(on(3.46, z, 0), (0, s, 0), blue, 0.009)
         for x0, x1, z0, z1 in ((3.14, 3.61, 1.67, 2.0), (3.6, 4.08, 1.43, 1.56), (5.14, 5.61, 1.49, 1.88)):
             hatch(x0, x1, z0, z1, skirt_y, s, seam)
-        for X, z in ((2.32, 2.41), (4.02, 2.51), (6.03, 2.42), (8.02, 2.32)):
-            y = casing_y(X, z)
-            bar("handle", [(X, s * y, z + 0.05), (X, s * (y + 0.018), z + 0.04), (X, s * (y + 0.018), z - 0.03), (X - 0.03, s * (y + 0.008), z - 0.05)], 0.006, blue, sides=8)
-        pipe = [2.5 + 0.4 * i for i in range(20)]
-        across = lambda x: s * (casing_y(x, 2.98) + 0.07)
-        bar("casing pipe", [(x, across(x), 2.98) for x in pipe], 0.042, blue, sides=12)
-        for x in pipe[1::3]:
-            bar("pipe clip", [(x - 0.03, across(x), 2.98), (x + 0.03, across(x), 2.98)], 0.052, blue, sides=12)
-        elbow = casing_y(2.5, 2.98)
-        bar("pipe elbow", [(2.52, s * (elbow + 0.07), 2.98), (2.4, s * (elbow + 0.06), 2.98), (2.38, s * (elbow - 0.02), 2.98)], 0.05, iron, sides=12)
+        # Only the left side carries this pipe.
+        if s < 0:
+            z = 3.11
+            out = lambda x, off: (x, s * (casing_y(x, z) + off), z)
+            run = [2.74 + (11.0 - 2.74) * i / 100 for i in range(101)]
+            bar("casing pipe", [out(x, 0.1) for x in run], 0.042, blue, sides=32)
+            for x in (4.4, 5.7, 7.05, 8.4, 9.7):
+                bar("pipe clip", [out(x - 0.02, 0.1), out(x + 0.02, 0.1)], 0.052, blue, sides=20)
+                bar("pipe stay", [out(x, -0.005), out(x, 0.1)], 0.018, blue, sides=12)
+            # A cast elbow from a round flange bolted to the casing.
+            cast = plain("cast grey", srgb("#4B4A49"), roughness=0.75, specular=0.25)
+            start, bend = 2.6, 0.075
+            wall = casing_y(start, z)
+            reach = casing_y(2.74, z) + 0.1 - wall
+            turn = [(start + bend * (1 - math.cos(a)), s * (wall + reach - bend + bend * math.sin(a)), z) for a in (math.pi / 2 * i / 8 for i in range(9))]
+            bar("pipe elbow", [(start, s * (wall - 0.005), z), *turn, (2.74, s * (wall + reach), z)], 0.047, cast, sides=40)
+            bar("pipe union", [out(2.715, 0.1), out(2.765, 0.1)], 0.06, cast, sides=40)
+            bar("pipe flange", [(start, s * (wall - 0.02), z), (start, s * (wall + 0.024), z)], 0.082, cast, sides=40)
+            for i in range(6):
+                a = math.tau * (i + 0.25) / 6
+                x, h = start + 0.062 * math.cos(a), z + 0.062 * math.sin(a)
+                bar("flange bolt", [(x, s * (wall + 0.02), h), (x, s * (wall + 0.034), h)], 0.012, cast, sides=6)
+            # The thin pipe over the nameplate: out from its union in a curl standing off the side, and a U up into the valve.
+            arc = lambda cx, cz, a, b: [(cx + 0.045 * math.cos(math.radians(a + (b - a) * i / 16)), cz + 0.045 * math.sin(math.radians(a + (b - a) * i / 16)), 0.045) for i in range(17)]
+            curl = [(1.868, 2.93, 0.0), (1.872, 2.915, 0.112), (1.945, 2.895, 0.112), (1.965, 2.89, 0.045)]
+            thin = [*curl, (2.05, 2.895, 0.045), *arc(3.62, 2.94, -90, 90), (3.49, 2.985, 0.045)]
+            bar("thin pipe", bent([on(x, h, off) for x, h, off in thin], 0.045), 0.009, cast, sides=24)
+            lofted("thin pipe plate", [[on(x, h, off) for x, h in rounded(1.846, 1.89, 2.898, 2.962, 0.008)] for off in (-0.005, 0.009)], cast)
+            for h in (2.908, 2.952):
+                rivet(on(1.868, h, 0.009), (0, s, 0), cast, 0.008)
+            lofted("valve plate", [[on(x, h, off) for x, h in rounded(3.38, 3.48, 2.915, 3.05, 0.03)] for off in (-0.005, 0.014)], cast)
+            brass = mats["brass"]
+            bar("valve body", [on(3.385, 2.975, 0.045), on(3.5, 2.975, 0.045)], 0.022, brass, sides=32)
+            bar("valve collar", [on(3.43, 2.975, 0.045), on(3.455, 2.975, 0.045)], 0.03, brass, sides=32)
+            # The end of it: a stepped round cap ringed with small lobes, and its hub.
+            bar("valve cap", [on(3.362, 2.975, 0.045), on(3.388, 2.975, 0.045)], 0.027, brass, sides=32)
+            bar("valve hub", [on(3.35, 2.975, 0.045), on(3.364, 2.975, 0.045)], 0.012, brass, sides=32, domed=True)
+            for i in range(6):
+                a = math.tau * i / 6
+                lobe = lambda x: on(x, 2.975 + 0.027 * math.sin(a), 0.045 + 0.027 * math.cos(a))
+                bar("valve lobe", [lobe(3.362), lobe(3.376)], 0.007, brass, sides=20)
+            bar("valve neck", [on(3.415, 2.975, 0.042), on(3.415, 3.028, 0.042)], 0.012, cast, sides=24)
+            bar("valve head", [on(3.385, 3.028, 0.04), on(3.46, 3.028, 0.04)], 0.018, cast, sides=32)
+            for x in (3.4, 3.46):
+                rivet(on(x, 2.935, 0.014), (0, s, 0), cast, 0.008)
         for i in range(7):
             X = 5.52 + 0.066 * i
             bar("vent", [(X, s * (SKIRT_WIDE(X) - 0.006), 1.85), (X, s * (SKIRT_WIDE(X) - 0.001), 1.91)], 0.01, mats["hole"], sides=8)
@@ -965,6 +1306,8 @@ def materials():
         "cock yellow": paint("cock yellow", srgb("#D8A516")),
         "wood": plain("varnished wood", srgb("#6A2A18"), roughness=0.3),
         "roof": plain("roof grey", srgb("#1E2022"), roughness=0.45),
+        "soot": plain("sooty black", srgb("#161718"), roughness=0.55),
+        "slot lip": plain("slot lip", srgb("#55585B"), roughness=0.4),
         "coal": plain("coal", srgb("#0B0B0C"), roughness=0.25, specular=0.6),
         "rust": plain("rusty steel", srgb("#3A2A20"), roughness=0.6, metallic=0.4),
     }
@@ -973,7 +1316,7 @@ def materials():
 def build():
     mats = materials()
     casing(casing_paint())
-    skirt(mats["skirt"])
+    skirt(cheek_paint())
     door(mats)
     treads(mats)
     chimney(mats)
