@@ -54,13 +54,10 @@ frame, recess, separate piece or the surface changing shape, and how far it stan
 carry that over from another class. Paint, glass and brackets differ between trains of one class:
 match the one you're modelling.
 
-- Build each panel as a separate part, meeting its neighbours at the real gap: a narrow square-edged
-  slot, no bevel or lip, running until it meets another line or edge, never stopping in mid air. An own
-  builder can do this but still rebuilds the whole train; in the shared pipeline the body is one shell,
-  and only panels added as `cab.components` are redrawn alone by `--quick`. Uneven paint is each
-  panel's own, none running across a gap; glass stays smooth.
-- Build anything that opens (nose, doors, hatches) as separate parts from the start, joined where the
-  real ones are.
+- The body is one piece with its panel gaps cut in: narrow, square-edged, no bevel or lip, each running
+  until it meets another line or edge, never stopping in mid air. Uneven paint is each panel's own, none
+  running across a gap; glass stays smooth. Only parts that move (nose, doors, hatches) are built
+  separately, from the start, joined where the real ones are.
 - A change of colour is usually paint, which has no thickness: colours, patterns, stripes and most
   lettering lie on the surface of their part. Give something its own thickness or edge only if the real
   one has it, as raised cast letters. Let shape cast the shadows.
