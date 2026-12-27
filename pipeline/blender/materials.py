@@ -234,6 +234,7 @@ def body(head_on=False):
     normal_out = bump.outputs["Normal"]
 
     coat = lacquer(g, dirt)
+    black = None
     if BLACK_GLASS:
         # What's black on a nose is mostly black glass, or as glossy as glass (the train cards' crossrail.glass_black): no
         # light comes back out of it, and it mirrors with hard edges.
@@ -259,6 +260,7 @@ def body(head_on=False):
         rubbery = g.math("SUBTRACT", 1.0, g.smoothstep(pos["X"], SCENE["features"]["moulding"] - 0.004, SCENE["features"]["moulding"] + 0.004))
         coat["Coat Weight"] = g.math("MULTIPLY", coat["Coat Weight"], g.math("SUBTRACT", 1.0, rubbery))
         rough = g.mixf(rough, 0.7, rubbery)
+    coat = uneven(g, coat, black)
     colour = dust(g, colour, pos["Z"])
     paint = principled(g, **{"Base Color": as_paint(g, colour), "Roughness": rough, "Specular IOR Level": shine, "Normal": normal_out, **coat})
     if SCENE.get("steel"):
@@ -313,7 +315,7 @@ def as_paint(g, colour):
     return join.outputs[0]
 
 
-def paint(name, colour):
+def paint(name, colour, painted=False):
     """Plain satin paint in one colour, weathered like the body."""
     m, g = new_material(name)
     pos = g.position()
@@ -321,7 +323,7 @@ def paint(name, colour):
     base, dirt = weathered(g, colour, pos["Z"])
     rough = g.math("ADD", 0.56, g.math("MULTIPLY", g.math("SUBTRACT", g.noise(0.8, detail=2), 0.5), 0.1))
     rough = g.math("ADD", rough, g.math("MULTIPLY", dirt, 0.25), clamp=True)
-    output(g, principled(g, **{"Base Color": as_paint(g, base), "Roughness": rough, "Specular IOR Level": 0.2, **lacquer(g, dirt)}).outputs[0])
+    output(g, principled(g, **{"Base Color": as_paint(g, base), "Roughness": rough, "Specular IOR Level": 0.2, **(uneven(g, lacquer(g, dirt)) if painted else lacquer(g, dirt))}).outputs[0])
     return m
 
 
@@ -408,6 +410,88 @@ def lacquer(g, dirt):
         normal, rough = ripple.outputs["Normal"], COAT_ROUGH
     return {"Coat Weight": g.math("SUBTRACT", COAT, dull, clamp=True), "Coat Roughness": g.math("ADD", rough, g.math("MULTIPLY", dull, 0.4)), "Coat IOR": COAT_IOR,
             "Coat Normal": normal}
+
+
+# Over what a panel map runs (m): back from the tip for a side's, out to each side for the front's, and up.
+PANEL_MAPS = {"side": (0.0, 56.0), "front": (0.0, 1.5)}
+PANEL_HEIGHT, PANEL_STEP = 4.0, 0.008
+
+
+def panel_map(view):
+    """An image of which panel is where: each outline filled with its number."""
+    name = f"panels {view}"
+    if name in bpy.data.images:
+        return bpy.data.images[name]
+    lo, hi = PANEL_MAPS[view]
+    w, h = round((hi - lo) / PANEL_STEP), round(PANEL_HEIGHT / PANEL_STEP)
+    ids = np.zeros((h, w), np.float32)
+    for k, panel in enumerate(SCENE["features"].get("unevenPanels", []), 1):
+        ring = panel.get(view)
+        if not ring:
+            continue
+        x, y = np.array(ring, float).T
+        for row in range(max(0, int(y.min() / PANEL_STEP)), min(h, int(y.max() / PANEL_STEP) + 1)):
+            at = (row + 0.5) * PANEL_STEP
+            x1, y1 = np.roll(x, -1), np.roll(y, -1)
+            cross = (y > at) != (y1 > at)
+            for a, b in np.sort(x[cross] + (at - y[cross]) / (y1[cross] - y[cross]) * (x1[cross] - x[cross])).reshape(-1, 2):
+                ids[row, max(0, round((a - lo) / PANEL_STEP)) : max(0, round((b - lo) / PANEL_STEP))] = k
+    image = bpy.data.images.new(name, w, h, float_buffer=True, is_data=True)
+    image.pixels.foreach_set(np.dstack([ids, ids, ids, np.ones_like(ids)]).ravel())
+    image.pack()
+    return image
+
+
+def panel_place(g):
+    """Where to read a panel's noise, turned and shifted its own way, and how strong it is: the two sides differ too."""
+    pos = g.position()
+    found = []
+    for view, along in (("side", pos["X"]), ("front", g.math("ABSOLUTE", pos["Y"]))):
+        lo, hi = PANEL_MAPS[view]
+        uv = g.node("ShaderNodeCombineXYZ")
+        g.link(g.math("DIVIDE", g.math("SUBTRACT", along, lo), hi - lo), uv.inputs[0])
+        g.link(g.math("DIVIDE", pos["Z"], PANEL_HEIGHT), uv.inputs[1])
+        read = g.node("ShaderNodeTexImage", image=panel_map(view), interpolation="Closest", extension="EXTEND")
+        g.link(uv.outputs[0], read.inputs["Vector"])
+        split = g.node("ShaderNodeSeparateColor")
+        g.link(read.outputs["Color"], split.inputs[0])
+        found.append(split.outputs[0])
+    side, front = found
+    # A front's outlines hold only over the nose.
+    ahead = g.math("MULTIPLY", g.math("GREATER_THAN", front, 0.5), g.math("LESS_THAN", pos["X"], 4.2))
+    code = g.math("ADD", g.math("MULTIPLY", g.mixf(side, front, ahead), 2.0), g.math("GREATER_THAN", pos["Y"], 0.0))
+    rnd = g.node("ShaderNodeTexWhiteNoise", noise_dimensions="1D")
+    g.link(code, rnd.inputs["W"])
+    own = g.node("ShaderNodeSeparateColor")
+    g.link(rnd.outputs["Color"], own.inputs[0])
+    turned = g.node("ShaderNodeVectorRotate", rotation_type="Y_AXIS")
+    g.link(g.node("ShaderNodeNewGeometry").outputs["Position"], turned.inputs["Vector"])
+    g.link(g.math("MULTIPLY", g.math("SUBTRACT", own.outputs[0], 0.5), 0.8), turned.inputs["Angle"])
+    shifted = g.node("ShaderNodeVectorMath", operation="MULTIPLY_ADD")
+    g.link(rnd.outputs["Color"], shifted.inputs[0])
+    shifted.inputs[1].default_value = (37.0, 37.0, 37.0)
+    g.link(turned.outputs[0], shifted.inputs[2])
+    return shifted.outputs[0], g.math("ADD", 0.75, g.math("MULTIPLY", own.outputs[1], 0.5))
+
+
+def uneven(g, coat, smooth=None):
+    """A painted panel that isn't flat (Form.uneven), wherever it isn't `smooth`."""
+    high = SCENE["features"].get("uneven")
+    if not high:
+        return coat
+    where, strength = panel_place(g)
+    much = g.math("SUBTRACT", 1.0, smooth) if smooth is not None else 1.0
+    normal = coat["Coat Normal"]
+    for scale, share in ((28.0, 0.2), (7.0, 0.45), (2.2, 1.0)):
+        waved = g.node("ShaderNodeBump")
+        g.set(waved.inputs["Strength"], much)
+        g.link(g.math("MULTIPLY", strength, high * share), waved.inputs["Distance"])
+        g.link(g.noise(scale, vector=where, detail=1.5), waved.inputs["Height"])
+        g.link(normal, waved.inputs["Normal"])
+        normal = waved.outputs["Normal"]
+    gloss = g.math("MULTIPLY", g.math("MULTIPLY", g.math("SUBTRACT", g.noise(5.0, vector=where, detail=4), 0.5), 4.0), much)
+    rough = g.math("MULTIPLY", coat["Coat Roughness"], g.math("ADD", 1.0, gloss), clamp=True)
+    return {**coat, "Coat Normal": normal, "Coat Roughness": rough}
 
 
 def glass_shader(g, normal=None, colour=None, roughness=0.015):
@@ -946,7 +1030,7 @@ class Palette:
         self._front = None
         self.glass = glass()
         self.pane = pane()
-        self.panel = paint("panel", srgb(c["panel"]))
+        self.panel = paint("panel", srgb(c["panel"]), painted=True)
         self.rubber = plain("rubber", srgb("#121314"), roughness=0.85, specular=0.25)
         # Between the cars, lit only by what finds its way in.
         self.corridor = plain("corridor bellows", srgb("#2B2C2E"), roughness=0.8, specular=0.3)
@@ -1018,7 +1102,7 @@ class Palette:
         # A glazed tail lamp's own red lens over its LEDs (Face.glazedTail 'red').
         self.red_lens = clear_glass("glazed tail lens", tint=(0.85, 0.06, 0.05, 1), reflect=0.5)
         self.bellows = plain("bellows", srgb("#2C2D2F"), roughness=0.8, specular=0.3)
-        self.gangway_door = paint("gangway door", srgb(c["gangway"]))
+        self.gangway_door = paint("gangway door", srgb(c["gangway"]), painted=True)
         self._paints = {}
 
     def face_grille_at(self, z, y):
@@ -1110,6 +1194,6 @@ class Palette:
             if colour == "under":
                 colour = SCENE["colours"]["under"]
             if colour not in self._paints:
-                self._paints[colour] = paint(f"paint {colour}", srgb(colour))
+                self._paints[colour] = paint(f"paint {colour}", srgb(colour), painted=True)
             return self._paints[colour]
         raise KeyError(f"no material named {name}")

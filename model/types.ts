@@ -750,6 +750,16 @@ export type Form = {
   clearSaloon?: boolean;
   /** Its sides are long aluminium extrusions running the car's length, not sheets on frames: what they mirror runs straight along them, with only long gentle waves. */
   extruded?: boolean;
+  /**
+   * Its painted panels stand this far off flat (m) over half a metre or so, with lesser ripples at shorter lengths, and
+   * the gloss over them is uneven too: what's mirrored in the paint breaks up. Lettering, glass and underframe don't.
+   */
+  uneven?: number;
+  /**
+   * Its separate panels, so each has its own unevenness, changing at the joint round it: outlines in metres seen head-on,
+   * [out from the centre line, y], or from the side, [back from the tip, y]. Later ones lie over earlier ones.
+   */
+  unevenPanels?: { front?: Pt[]; side?: Pt[] }[];
   /** Windows set in metal frames (aluminium, say) instead of rubber: the frame's colour and how wide it shows (metres). */
   frame?: { color: string; width: number };
   /**

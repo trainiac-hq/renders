@@ -445,6 +445,8 @@ export function features(art: ClassArt, form: Form, livery: Livery): Features {
     nose: { y0: lowest, z0: -W, step: FIELD_STEP, ny, nz, x },
     halfWidth: { y0: lowest, step: 0.01, w: widths },
     ...(form.moulding ? { moulding: form.moulding } : {}),
+    ...(form.uneven ? { uneven: form.uneven } : {}),
+    ...(form.unevenPanels ? { unevenPanels: form.unevenPanels } : {}),
     ...(livery.saloon !== undefined ? { saloon: livery.saloon } : {}),
     ...(livery.mirror !== undefined ? { mirror: livery.mirror } : {}),
     leaf: form.leaf ? leafWidths(form.leaf) : null,
