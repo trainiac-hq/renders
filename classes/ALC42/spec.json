@@ -919,6 +919,7 @@
     "hi": 1.91,
     "pitch": 0.07,
     "depth": 0.008,
+    "doors": true,
     "short": [
      30.0,
      1.4
@@ -929,6 +930,7 @@
     "hi": 3.35,
     "pitch": 0.07,
     "depth": 0.008,
+    "doors": true,
     "short": [
      30.0,
      1.4

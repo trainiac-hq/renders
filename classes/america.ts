@@ -2,6 +2,7 @@ import type { ClassArt } from '../model/types';
 import { tube, type TubeSpec } from './tube';
 import { artFromSpec, type DmuSpec } from './dmu-spec';
 import specALC42 from './ALC42/spec.json';
+import specACS64 from './ACS64/spec.json';
 import spec0700 from './0700/spec.json';
 import spec1400 from './1400/spec.json';
 import spec1700 from './1700/spec.json';
@@ -102,3 +103,6 @@ export const classM9 = from(specM9);
 
 /** The Siemens ALC-42 Charger, with an Amfleet II behind. */
 export const classALC42: ClassArt = artFromSpec(specALC42 as unknown as DmuSpec, 'loco', 'AMTK');
+
+/** The Siemens ACS-64, with an Amfleet I behind. */
+export const classACS64: ClassArt = artFromSpec(specACS64 as unknown as DmuSpec, 'loco', 'AMTK');
