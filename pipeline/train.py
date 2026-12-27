@@ -195,6 +195,8 @@ if os.environ.get("TRAIN_BLEND"):
 if os.environ.get("TRAIN_KEEP"):
     stage("keeping the scene")
     redraw.keep(os.environ["TRAIN_KEEP"])
+if STRIPES:
+    print(stripes.symmetry(), flush=True)
 for view in VIEWS:
     stage(f"rendering {view}")
     for obj in surroundings:
@@ -204,8 +206,10 @@ for view in VIEWS:
             obj.hide_render = ("views" in obj and view not in obj["views"].split(",")) or view in obj.get("notViews", "").split(",")
     cam = studio.camera(view)
     if STRIPES:
+        if view == "face":
+            stripes.square_on(cam)
         with studio.cropped(CROP):
-            stripes.render(f"{OUT}-{view}{'-crop' if CROP else ''}.png")
+            stripes.render(f"{OUT}-{view}{'-crop' if CROP else ''}.png", view in ("face", "plan"))
         continue
     if os.environ.get("TRAIN_GREY"):
         studio.write_camera(cam, f"{OUT}-{view}.camera.json")

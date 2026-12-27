@@ -844,7 +844,7 @@ def shadow_edge_check(view, path, train):
 # --- Cameras --------------------------------------------------------------------------------
 
 # Render sizes, 3x what publish.ts calls their size.
-SIZES = {"hero": (1554, 336), "plate": (672, 378), "close": (900, 700), "corner": (900, 900), "side": (1200, 420), "face": (600, 700), "top": (900, 400)}
+SIZES = {"hero": (1554, 336), "plate": (672, 378), "close": (900, 700), "corner": (900, 900), "side": (1200, 420), "face": (600, 700), "top": (900, 400), "plan": (900, 400)}
 
 # The azimuth of the camera from straight ahead (90 is side on), its
 # elevation, the lens, and how far back from the nose the frame reaches;
@@ -861,6 +861,8 @@ VIEW = {
     "side": {"azimuth": 90, "elevation": 0, "lens": None, "frame": 7},
     "face": {"azimuth": 0, "elevation": 0, "lens": None, "frame": 12},
     "top": {"azimuth": 90, "elevation": 89, "lens": None, "frame": 7},
+    # Square on from above, where `top` leans a degree and would show one side more than the other.
+    "plan": {"azimuth": 90, "elevation": 90, "lens": None, "frame": 7},
 }
 
 # The flat side elevation the accuracy checks measure: orthographic, the

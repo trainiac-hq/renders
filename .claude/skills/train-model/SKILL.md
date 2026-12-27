@@ -40,8 +40,9 @@ bend in one photo alone may be dirt or the camera. Check how it's made on two un
 **Few clean curves.** Trains are streamlined: a surface usually curves one way, out or in. Loft it
 from a few smooth curves with few control points, never point by point, and reverse the curve only
 where two photos show it. Check with `bun scripts/render-all.ts --only <code> --stripes` (pictures in
-`out/stripes/`): stripes should run even and flowing. A pinch, kink or wobble where the train has no
-edge is a fault: fix it with fewer, cleaner sections, not local smoothing.
+`out/stripes/`): the stripes and the blue lines across them should run even and flowing, left mirroring
+right. A pinch, kink or wobble where the train has no edge is a fault: fix it with fewer, cleaner
+sections, not local smoothing.
 A door frame's edge against a ruled line, on an undistorted photo, shows the cross-section: straight
 where the side is flat, bending where it curves.
 

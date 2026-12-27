@@ -2,7 +2,7 @@
 //
 //   bun scripts/render-all.ts [--only 800-GW,390-VT] [--out out/renders] [--views hero,plate] [--track] [--force] [--threads 4] [--scale 3] [--grey [--body]] [--stripes] [--quick] [--crop 0,0,0.5,1]
 //
-// Views: hero, plate, close, corner, side, face, top, elevation (the flat
+// Views: hero, plate, close, corner, side, face, top, plan, elevation (the flat
 // side the accuracy checks measure) and any a class's spec.json adds.
 //
 // --quick is for trying changes (CONTRIBUTING.md): it builds each --only train
@@ -10,8 +10,9 @@
 // quality, in out/quick. --grey --body builds the body alone and draws it in
 // grey, in out/body. With either, --crop x0,y0,x1,y1 renders that part of each view.
 // --stripes draws the body's surfaces alone in reflection stripes, to judge how
-// smooth they are, from the side and close views, in out/stripes; --only then
-// takes class codes too.
+// smooth and symmetrical they are, head-on, from straight above (plan), side on
+// and three-quarter (close), in out/stripes; it says how far left and right
+// differ, and --only then takes class codes too.
 //
 // For each class and operator it writes the scene (shells, textures,
 // scene.json) to a work directory, then runs Blender headless on it.
@@ -70,7 +71,7 @@ const force = process.argv.includes('--force');
 const only = arg('only')
   ?.split(',')
   .map((name) => (stripes && !name.includes('-') ? (combinations().find((c) => c.classCode === name)?.key ?? firstOwn(name) ?? name) : name));
-const views = (arg('views') ?? (stripes ? 'side,close' : 'hero,plate')).split(',');
+const views = (arg('views') ?? (stripes ? 'face,plan,side,close' : 'hero,plate')).split(',');
 // Stand the trains on a short length of track rather than on their shadow alone.
 const track = process.argv.includes('--track');
 const jobs = Number(arg('jobs') ?? Math.max(1, Math.floor(availableParallelism() / 6)));
@@ -119,7 +120,7 @@ function specViews(classCode: string | null): Record<string, unknown> {
   return (JSON.parse(readFileSync(path, 'utf8')) as { views?: Record<string, unknown> }).views ?? {};
 }
 
-const BUILT_IN = new Set(['hero', 'plate', 'close', 'corner', 'side', 'face', 'top', 'elevation']);
+const BUILT_IN = new Set(['hero', 'plate', 'close', 'corner', 'side', 'face', 'top', 'plan', 'elevation']);
 // A spec's `match-…` views are written by scripts/accuracy/match.py from the solved camera of a photo.
 
 /**
@@ -201,6 +202,8 @@ function run(dir: string, prefix: string, these: string[], own: Record<string, u
       if (process.stderr.isTTY) process.stderr.write('\r\x1b[K');
       // blender/redraw.py's own refusal, of what only the scene shows.
       const refused = log.match(/^needs a full build.*$/m)?.[0];
+      const note = log.match(/^stripes: (.*)$/m)?.[1];
+      if (note) console.log(`${basename(prefix)}: ${note}`);
       code === 0 ? done() : fail(new Error(refused ? `Error: ${basename(prefix)} ${refused}` : `blender failed for ${prefix}:\n${log.slice(-4000)}`));
     });
   });
