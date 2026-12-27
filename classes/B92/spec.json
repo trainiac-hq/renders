@@ -24324,7 +24324,14 @@
      "color": "cab:#15181C"
     }
    ],
-   "screenMirror": 0.3
+   "screenMirror": 0.3,
+   "number": {
+    "text": "A",
+    "m": 1.045,
+    "y": 0.945,
+    "height": 0.065,
+    "color": "#E8E6DE"
+   }
   }
  },
  "livery": {
@@ -24990,7 +24997,8 @@
   "fleet": "bto, 21 November 2026: 36 of the B92, 16 of the B90 and 20 of the B2K are left (each kind all but alike outside); they go as the B23 comes",
   "heroReach": "the hero is framed on 25 m of train, as a class with 20 m cars is",
   "notFound": "the bogies and the equipment between them but for their outline; how the cover over the middle curves.",
-  "face.frame": "The frame round the front and the lamp surrounds are painted as the face is (cars 45, 52, 56 and 73, dry; car 86's look grey because it is wet), so they show by standing proud and catching the light."
+  "face.frame": "The frame round the front and the lamp surrounds are painted as the face is (cars 45, 52, 56 and 73, dry; car 86's look grey because it is wet), so they show by standing proud and catching the light.",
+  "face.number": "The cab end's letter, under the right-hand end of the bumper (A on cars 45, 50 and 86)."
  },
  "views": {
   "look": {
