@@ -9,7 +9,7 @@ import daylight
 import roofs
 import under
 from built import Web, train
-from common import H
+from common import H, SCENE
 
 
 def rounded(pts, radius, steps=5):
@@ -44,7 +44,7 @@ def build(p):
     under.build(p, built)
     daylight.shut_out(p, built, 0.08)
     roofs.build(p, built)
-    built.hold((), p.under)
+    built.hold([o for o in bpy.data.objects if SCENE["gear"].get("drawbar") and o.name.startswith("coupler")], p.under)
     # A lifeguard behind a skirt has nothing left to hang from, and wouldn't be seen.
     for obj in {n[0].obj for lot in Web(built, ()).loose() for n in lot if n[0].obj.name.startswith("lifeguard")}:
         built.shapes = [q for q in built.shapes if q.obj is not obj]

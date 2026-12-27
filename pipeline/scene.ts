@@ -91,7 +91,7 @@ export type SceneFile = {
   /** Logos and wordmarks, their SVGs beside scene.json (branding.ts). */
   branding: BrandingPlace[];
   /** Bogie, coupler and underframe types (model/gear.ts), how far out the bogie's axle-end covers stand, and third-rail shoes. */
-  gear: { bogie: BogieType; coupler: CouplerType; axlebox: number; under: UnderType; shoes: boolean; skirts: boolean; unguarded: boolean; electrical: boolean; electricalAbove: boolean; coil: 'left' | 'right' | null; coilUpright: boolean; caseColour: string | null; couplerColour: string | null; head: CouplerHead | null };
+  gear: { bogie: BogieType; coupler: CouplerType; axlebox: number; under: UnderType; shoes: boolean; skirts: boolean; unguarded: boolean; electrical: boolean; electricalAbove: boolean; coil: 'left' | 'right' | null; coilUpright: boolean; drawbar: boolean; caseColour: string | null; couplerColour: string | null; head: CouplerHead | null };
   /** Fittings (model/types.ts Part), x along the train. */
   parts: Part[];
   /** A snowplough (model/types.ts Plough), its x from the nose tip and colour resolved; null for none. */
@@ -725,6 +725,7 @@ export function prepare(art: ClassArt, livery: Livery, dir: string): SceneFile {
       electricalAbove: art.gear?.electricalAbove ?? false,
       coil: art.gear?.coil ?? null,
       coilUpright: art.gear?.coilUpright ?? false,
+      drawbar: art.gear?.drawbar ?? false,
       caseColour: art.gear?.caseColour ?? null,
       head: headOf(art.gear),
     },

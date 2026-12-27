@@ -108,6 +108,8 @@ export type Gear = {
   electrical?: boolean;
   /** The electrical head rides over the mechanical one, not under it, as on Siemens' Desiro City (700121, 700142). */
   electricalAbove?: boolean;
+  /** Its coupler's drawbar is behind it, out of sight, so no bracket is drawn to hold it. */
+  drawbar?: boolean;
   /** A coiled spring across one side of the recess, from its wall to the coupler's head (a Desiro City's): on the viewer's left or right, facing the front. */
   coil?: 'left' | 'right';
   /** The coil hanging from the recess's roof down to the head's side rather than across at its height (717023). */

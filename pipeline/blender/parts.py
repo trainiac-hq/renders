@@ -868,7 +868,8 @@ def build(p):
     seen = {s.obj for s in built.shapes}
     for obj in [o for o in there if o.name in bpy.context.scene.objects and o.type == "MESH" and not o.hide_render and o not in seen] + made:
         built.add(obj)
-    stays = built.hold((), p.under, name="part bracket", only=set(made))
+    drawbar = [s.obj for s in built.shapes if SCENE["gear"].get("drawbar") and s.obj.name.startswith("coupler")]
+    stays = built.hold(drawbar, p.under, name="part bracket", only=set(made))
     # One that only one side needs is on one side.
     boxes = [(Shape(o).lo, Shape(o).hi) for o in stays]
     for obj, (lo, hi) in zip(stays, boxes):
