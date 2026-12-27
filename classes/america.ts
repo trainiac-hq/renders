@@ -3,6 +3,8 @@ import { tube, type TubeSpec } from './tube';
 import { artFromSpec, type DmuSpec } from './dmu-spec';
 import specALC42 from './ALC42/spec.json';
 import specACS64 from './ACS64/spec.json';
+import specAmfleet1 from './AMFLEET1/spec.json';
+import specAmfleet2 from './AMFLEET2/spec.json';
 import spec0700 from './0700/spec.json';
 import spec1400 from './1400/spec.json';
 import spec1700 from './1700/spec.json';
@@ -106,3 +108,7 @@ export const classALC42: ClassArt = artFromSpec(specALC42 as unknown as DmuSpec,
 
 /** The Siemens ACS-64, with an Amfleet I behind. */
 export const classACS64: ClassArt = artFromSpec(specACS64 as unknown as DmuSpec, 'loco', 'AMTK');
+
+/** Budd's Amfleet coaches, two together, the end of the first leading: the I, with a door at each end, and the II, with one. */
+export const classAmfleet1: ClassArt = artFromSpec(specAmfleet1 as unknown as DmuSpec, 'other', 'AMTK');
+export const classAmfleet2: ClassArt = artFromSpec(specAmfleet2 as unknown as DmuSpec, 'other', 'AMTK');

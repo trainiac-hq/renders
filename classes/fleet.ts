@@ -171,6 +171,8 @@ export const fleet: Record<string, ClassArt> = {
   // Amtrak's (AMTK).
   ALC42: runs(america.classALC42, ['AMTK']),
   ACS64: runs(america.classACS64, ['AMTK']),
+  AMFLEET1: runs(america.classAmfleet1, ['AMTK']),
+  AMFLEET2: runs(america.classAmfleet2, ['AMTK']),
   // Denmark's: DSB's S-tog.
   EB: runs(danish.classEB, ['DSB']),
   ER: runs(danish.classER, ['DSB']),
