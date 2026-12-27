@@ -45,11 +45,15 @@ edge is a fault: fix it with fewer, cleaner sections, not local smoothing.
 A door frame's edge against a ruled line, on an undistorted photo, shows the cross-section: straight
 where the side is flat, bending where it curves.
 
-**Designed lines.** Panel gaps, pipes, handrails, lining and paint edges are each a few arcs and
-straights with clean corners, even 1 to 2 cm off the trace, never a run through dense traced points.
-Lines that meet at one point on the real train share that point. Build parallel edges, or a line that
-follows a panel's edge, as a fixed offset from one of them. A closed outline may be two curves meeting
-at a soft corner: find it first.
+**Designed lines.** Before tracing, look at the part and decide what shape or path it should end up as
+(straight, arc, bent rod, one smooth sweep, flat panel with a soft corner), and from that how many
+points it needs; the trace only places them. A wiper rod is a bent rod: three points and a bend radius.
+This holds for panel gaps, pipes, handrails, stripes, lining and paint edges too: a clean line 2 to
+3 cm off beats a wobbly one closer to the trace. A long list of points for one line or edge in the spec
+or code means the trace was copied: refit it before rendering. Lines that meet at one point on the real
+train share that point. Build parallel edges, paired rods, or a line that follows a panel's edge, as a
+fixed offset from one of them. A closed outline may be two curves meeting at a soft corner: find it
+first.
 
 **As the real one is made.** This is what goes wrong most. Decide whether each part is glass, seal,
 frame, recess, separate piece or the surface changing shape, and how far it stands out or in; don't
