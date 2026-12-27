@@ -11,6 +11,7 @@ read and the photographs looked at and measured.
 | [Dlr b23 pontoon dock day one.jpg](https://commons.wikimedia.org/wiki/File:Dlr_b23_pontoon_dock_day_one.jpg) | Tyxcho | CC BY-SA 4.0 | camera solved: the face square on |
 | [New DLR stock 01.jpg](https://commons.wikimedia.org/wiki/File:New_DLR_stock_01.jpg) | HJ Mitchell | CC BY 4.0 | camera solved: the face and the moulding round it |
 | [New DLR stock 07.jpg](https://commons.wikimedia.org/wiki/File:New_DLR_stock_07.jpg) | HJ Mitchell | CC BY 4.0 | camera solved: the nose's side, the number |
+| [New DLR stock 02.jpg](https://commons.wikimedia.org/wiki/File:New_DLR_stock_02.jpg) | HJ Mitchell | CC BY 4.0 | camera solved: the side of the front corner panel |
 | [Docklands Light Railway type B23 at Corella, Spain 05.jpg](https://commons.wikimedia.org/wiki/File:Docklands_Light_Railway_type_B23_at_Corella,_Spain_05.jpg) | tompagenet | CC BY-SA 2.0 | camera solved: the face |
 | [Docklands Light Railway type B23 at Corella, Spain 03.jpg](https://commons.wikimedia.org/wiki/File:Docklands_Light_Railway_type_B23_at_Corella,_Spain_03.jpg) | tompagenet | CC BY-SA 2.0 | camera solved: the first car's side square on |
 | [DLR B23 at Pontoon Dock.jpg](https://commons.wikimedia.org/wiki/File:DLR_B23_at_Pontoon_Dock.jpg) | Tyxcho | CC BY-SA 4.0 | camera solved: the face and the far side |
@@ -27,3 +28,8 @@ read and the photographs looked at and measured.
 | [B23 stock B23231 at Poplar station 2026-03-28.jpg](https://commons.wikimedia.org/wiki/File:B23_stock_B23231_at_Poplar_station_2026-03-28.jpg) | Tom Page | CC BY-SA 4.0 | colours, windows, the join (231) |
 | [B23 stock B23238 at Canning Town station 2026-04-19 - 03.jpg](https://commons.wikimedia.org/wiki/File:B23_stock_B23238_at_Canning_Town_station_2026-04-19_-_03.jpg) | Tom Page | CC BY-SA 4.0 | colours, windows, the join (238) |
 | [B23 stock B23238 at Canning Town station 2026-04-19 - 06.jpg](https://commons.wikimedia.org/wiki/File:B23_stock_B23238_at_Canning_Town_station_2026-04-19_-_06.jpg) | Tom Page | CC BY-SA 4.0 | the connector's colour, the small lamps, the moulding's lower ends (238) |
+| [DLR Unit 201 at Stratford in September 2025 08.jpg](https://commons.wikimedia.org/wiki/File:DLR_Unit_201_at_Stratford_in_September_2025_08.jpg) | Sunil060902 | CC BY-SA 4.0 | camera solved: the soft edge on the corner panel, its strength (201) |
+| [DLR B23 Unit 209 at Stratford in October 2025 05.jpg](https://commons.wikimedia.org/wiki/File:DLR_B23_Unit_209_at_Stratford_in_October_2025_05.jpg) | Sunil060902 | CC BY-SA 4.0 | where the soft edge runs (209) |
+| [Docklands Light Railway B23 Stock 02.jpg](https://commons.wikimedia.org/wiki/File:Docklands_Light_Railway_B23_Stock_02.jpg) | Tom Page | CC BY-SA 2.0 | where the soft edge runs |
+| [Docklands Light Railway B23 Stock 11.jpg](https://commons.wikimedia.org/wiki/File:Docklands_Light_Railway_B23_Stock_11.jpg) | Tom Page | CC BY-SA 2.0 | the corner panel close up |
+| [B23 stock B23238 at Canning Town station 2026-04-19 - 01.jpg](https://commons.wikimedia.org/wiki/File:B23_stock_B23238_at_Canning_Town_station_2026-04-19_-_01.jpg) | Tom Page | CC BY-SA 4.0 | where the soft edge runs (238) |
