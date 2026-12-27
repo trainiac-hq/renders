@@ -2141,11 +2141,14 @@ def front_fittings(face, p):
         roof_lamp(k, l, p)
     for k, s in enumerate(face.get("screws") or []):
         at = tuple(s["at"])
+        metal = p.named(f"paint:{s['color']}") if s.get("color") else p.steel
+        if s.get("flat"):
+            screw_head(f"screw{k}", at, s["r"], metal)
+            continue
         x = face_x(*at)
         # A flat round head on the face: standing_on puts its back on the skin, however it curves there.
         # Its front stands clear of the skin all round even where that slopes, and its back reaches the skin.
         rise = max(abs(face_x(at[0], at[1] + d) - x) for d in (-s["r"], s["r"]))
-        metal = p.named(f"paint:{s['color']}") if s.get("color") else p.steel
         bar(f"screw{k}", [Vector((x + 0.004 + 2 * rise, *at)), Vector((x - 0.004 - rise, *at))], s["r"], metal, sides=16, start=standing_on())
 
 
@@ -2160,6 +2163,16 @@ def standing_on():
         return Vector((x - CLEAR, v.y, v.z))
 
     return foot
+
+
+def screw_head(name, at, r, metal):
+    """A head lying flat on the skin whichever way that faces, not one pointing ahead along the train."""
+    foot = standing_on()
+    here, across, up = (foot(Vector((0, at[0] + dy, at[1] + dz))) for dy, dz in ((0, 0), (0.004, 0), (0, 0.004)))
+    normal = (across - here).cross(up - here).normalized()
+    if normal.x > 0:
+        normal.negate()
+    bar(name, [here + normal * 0.0012, here - normal * 0.004], r, metal, sides=16)
 
 
 def roof_lamp(k, l, p):

@@ -14,7 +14,7 @@ from forms import joined, pin, plate, softened, turned
 from solid import Shape, baked, evened, faults, fit, weld
 
 
-def frustum(name, x0, x1, y0, y1, z0, z1, inset, material, bevel=0.03, sides=None, ends=None):
+def frustum(name, x0, x1, y0, y1, z0, z1, inset, material, bevel=0.03, sides=None, ends=None, joints=(), joint=None):
     """A box whose top is `inset` smaller all round than its foot (`sides` at its sides, `ends` at its two ends, where those differ), its edges eased: a roof unit's casing."""
     bm = bmesh.new()
     # As far as it can be without meeting in the middle.
@@ -35,10 +35,19 @@ def frustum(name, x0, x1, y0, y1, z0, z1, inset, material, bevel=0.03, sides=Non
         turns = [math.degrees(e.calc_face_angle(0.0)) for e in edges]
         steps = next((n for n in (7, 8, 9, 10, 11, 12, 13, 14, 6, 5) if not any(2.6 < t / n < 4.0 for t in turns)), 7)
         bmesh.ops.bevel(bm, geom=edges, offset=by, segments=steps, profile=0.5, affect="EDGES", clamp_overlap=True)
+    # Joints are painted on its own surface, so they can't stand proud of it.
+    for q in joints:
+        for x in (q, q + 0.012):
+            bmesh.ops.bisect_plane(bm, geom=[*bm.verts, *bm.edges, *bm.faces], plane_co=(x, 0, 0), plane_no=(1, 0, 0))
+        for f in bm.faces:
+            if q < f.calc_center_median().x < q + 0.012:
+                f.material_index = 1
     me = bpy.data.meshes.new(name)
     bm.to_mesh(me)
     bm.free()
     me.materials.append(material)
+    if joints:
+        me.materials.append(joint)
     return evened(link(bpy.data.objects.new(name, me)))
 
 
@@ -237,11 +246,11 @@ class Roof:
                     rows.append(box("pod louvre", a + 0.1, a + w - 0.1, y - 0.012, y + 0.012, z - 0.008, z + 0.012, p.roof_grille, bevel=0))
                 self.put(joined("pod louvre", rows))
 
-    def cover(self, x0, x1, top, height, slots, grilles, sag=0.1):
+    def cover(self, x0, x1, top, height, slots, grilles, sag=0.1, round_=None, seams=()):
         """A casing along the middle of the roof, out to where the roof has fallen `sag` below its crown."""
         p = self.p
         wide = next(z / 100 for z in range(1, 140) if roof_height(z / 100, top) < top - sag)
-        self.put(frustum("cover", x0, x1, -wide - 0.05, wide + 0.05, top - sag - 0.04, top + height, 0.05, p.kit, bevel=0.02))
+        self.put(frustum("cover", x0, x1, -wide - 0.05, wide + 0.05, top - sag - 0.04, top + height, round_ or 0.05, p.kit, bevel=round_ or 0.02, ends=(0.02, 0.02) if round_ else None, joints=seams, joint=p.roof_grille))
         for a, b in grilles:
             self.put(box("cover grille", a, b, -wide * 0.75, wide * 0.75, top + height, top + height + 0.006, p.roof_grille, bevel=0.002))
         for a, b in slots:
@@ -382,7 +391,7 @@ def build(p, built):
         top, x0, x1 = item.get("top", H["roof"]), item["x"], item["x"] + item.get("w", 0)
         r.top = top
         if item["kind"] == "cover":
-            r.cover(x0, x1, top, item["h"], item.get("slots", []), item.get("grilles", []))
+            r.cover(x0, x1, top, item["h"], item.get("slots", []), item.get("grilles", []), round_=item.get("round"), seams=item.get("seams", []))
         elif item["kind"] in ("plate", "block", "drum"):
             r.lump(item, top)
         elif item["kind"] == "wire":

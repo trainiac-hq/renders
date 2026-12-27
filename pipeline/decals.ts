@@ -305,6 +305,9 @@ export function decals(art: ClassArt, form: Form, paints: Livery): Decals | null
   for (const line of form.side?.lines ?? []) {
     for (const l of bothSides(check(densify(fillet(curvePolyline(line, 16).map(a.fromSide), RADIUS.door), 0.006), 'flank joint'))) joints.push({ line: l, closed: true });
   }
+  for (const line of form.side?.seams ?? []) {
+    for (const l of bothSides(check(densify(fillet(sample(line, 16).map(a.fromSide), RADIUS.door, false), 0.006, false), 'flank seam', false))) joints.push({ line: l, closed: false });
+  }
   // Panel joints: thin dark lines (a coupler cover's edge and middle). One that ends where it starts goes all the way round.
   const goesRound = (line: Pt[]) => Math.hypot(line[0][0] - line[line.length - 1][0], line[0][1] - line[line.length - 1][1]) < 1e-6;
   for (const line of (front.lines ?? []).filter(goesRound)) joints.push({ line: check(densify(fillet(curvePolyline(line.slice(0, -1), 16).map(a.fromFront), RADIUS.door), 0.006), 'joint'), closed: true });
@@ -357,8 +360,10 @@ export function decals(art: ClassArt, form: Form, paints: Livery): Decals | null
   for (const pane of art.nose.glazing ?? []) {
     for (const glass of bothSides(fitting(pane, a.fromSide, RADIUS.window, 'cab window'))) {
       const parent = flankDarks.find((d) => inside(d, centroid(glass)));
-      if (parent) contain(offset(glass, 0.035), parent, MARGIN.window / 2, 'cab window');
-      addBand(offset(glass, 0.035), glass, ORDER.frame, 'frame');
+      const thin = form.side?.windowFrame;
+      const outer = offset(glass, thin ?? 0.035);
+      if (parent) contain(outer, parent, MARGIN.window / 2, 'cab window');
+      addBand(outer, glass, ORDER.frame, thin ? 'black' : 'frame');
       addFill(glass, ORDER.glass, 'glass');
     }
   }

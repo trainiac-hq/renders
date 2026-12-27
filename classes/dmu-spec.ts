@@ -54,10 +54,15 @@ export type FaceSpec = {
   /** Openings cut back into the face (the one the coupler stands in). */
   recesses?: (FaceItem & { depth: number })[];
   shapes?: FaceItem[];
+  /** The livery's line at the cantrail over a long nose, [m, y] from one side to the other (`Face.cantrailLine`). */
+  cantrailLine?: Coords;
+  grillesInPaint?: Face['grillesInPaint'];
   number?: { text: string; m: number; y: number; height: number; color?: string; both?: boolean; weight?: 'regular' | 'light' | 'bold' };
   wipers?: { pivot: readonly [number, number]; tip: readonly [number, number]; blade?: readonly [readonly [number, number], readonly [number, number]]; elbow?: readonly [number, number]; pantograph?: boolean; heavy?: number; mirror?: boolean }[];
   /** Marker lamps standing proud of the dome, [m, y] (`Face.roofLamps`). */
   roofLamps?: { m: number; y: number; r: number; color?: string }[];
+  /** Screw heads on the face, [m, y] (`Face.screws`). */
+  screws?: { m: number; y: number; r?: number; color?: string; flat?: boolean }[];
   /** Grab handles across the face, [m, y] at each end, and the other side's the same mirrored with `mirror`. */
   handles?: { from: readonly [number, number]; to: readonly [number, number]; mirror?: boolean; out?: number }[];
   lampRim?: Face['lampRim'];
@@ -227,6 +232,7 @@ function faceOf(f: FaceSpec, livery?: LiverySpec): Face {
     return w.mirror ? [one(1), one(-1)] : [one(1)];
   });
   const roofLamps = (f.roofLamps ?? []).map((l) => ({ at: u([[l.m, l.y]])[0] as [number, number], r: l.r, ...(l.color ? { color: l.color } : {}) }));
+  const screws = (f.screws ?? []).map((l) => ({ at: u([[l.m, l.y]])[0] as [number, number], ...(l.r ? { r: l.r } : {}), ...(l.color ? { color: colour(l.color) } : {}), ...(l.flat ? { flat: true } : {}) }));
   const handles = (f.handles ?? []).flatMap((h) => {
     const one = (s: number) => ({ from: u([[s * h.from[0], h.from[1]]])[0] as [number, number], to: u([[s * h.to[0], h.to[1]]])[0] as [number, number], ...(h.out ? { out: h.out } : {}) });
     return h.mirror ? [one(1), one(-1)] : [one(1)];
@@ -248,11 +254,14 @@ function faceOf(f: FaceSpec, livery?: LiverySpec): Face {
     lines: (f.lines ?? []).flatMap((l) => (l.pts ? (l.mirror ? [pts(l.pts), mirror(pts(l.pts))] : [pts(l.pts)]).map(u) : outlines(l).map((p) => u(closed(p))))),
     ...(f.blocks ? { blocks: f.blocks.flatMap((b) => outlines(b).map((p) => ({ outline: u(p), depth: b.depth, ...(b.ribs !== undefined ? { ribs: b.ribs } : {}), ...(b.follow ? { follow: true } : {}), ...(b.color ? { color: b.color } : {}) }))) } : {}),
     ...(f.grilles ? { grilles: all(f.grilles) } : {}),
+    ...(f.grillesInPaint ? { grillesInPaint: f.grillesInPaint } : {}),
     ...(f.recesses ? { recesses: f.recesses.flatMap((r) => outlines(r).map((p) => ({ outline: u(p), depth: r.depth }))) } : {}),
     ...(shapes.length ? { shapes } : {}),
+    ...(f.cantrailLine ? { cantrailLine: u(pts(f.cantrailLine)) } : {}),
     ...(wipers.length ? { wipers } : {}),
     ...(handles.length ? { handles } : {}),
     ...(roofLamps.length ? { roofLamps } : {}),
+    ...(screws.length ? { screws } : {}),
     ...(number ? { number: { text: number.text, at: u([[number.m, number.y]])[0] as [number, number], height: number.height, color: number.color, both: number.both, ...(number.weight ? { weight: number.weight } : {}) } } : {}),
     ...(f.lampRim ? { lampRim: f.lampRim } : {}),
     ...(f.lampStyle ? { lampStyle: f.lampStyle } : {}),

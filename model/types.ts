@@ -203,7 +203,7 @@ export type Face = {
   /** Rounded edges standing `rise` proud round a plate laid on the face, `width` wide, outside its outline. */
   lips?: { outline: Pt[]; width: number; rise: number; color: string }[];
   /** Screw heads on the face, domed, `r` across (default 0.012). */
-  screws?: { at: readonly [number, number]; r?: number; color?: string }[];
+  screws?: { at: readonly [number, number]; r?: number; color?: string; /** Lying flat on the skin, not pointing ahead. */ flat?: boolean }[];
   roofLamps?: { at: readonly [number, number]; r: number; lens?: readonly [number, number]; rim?: number; housing?: readonly [number, number]; out?: number; color?: string; /** A housing with square sides and rounded corners, not round. */ square?: boolean }[];
   /** Grab handles across the face, from end to end as [u, y], each on a post at its ends standing `out` metres off the face (0.06 if not said). */
   handles?: { from: readonly [number, number]; to: readonly [number, number]; out?: number }[];
@@ -358,7 +358,7 @@ export type RoofItem =
   /** `x` is its front edge; `h` how far it stands above the roof's line (0.17 m unless measured). */
   | { kind: 'pod' | 'exhaust' | 'dome'; x: number; w: number; h?: number }
   /** A casing along the middle of the roof, `h` over its crown, with rows of slots low on its sides and grilles flush with its top, each [from, to] along the car. */
-  | { kind: 'cover'; x: number; w: number; h: number; slots?: (readonly [number, number])[]; grilles?: (readonly [number, number])[] }
+  | { kind: 'cover'; x: number; w: number; h: number; slots?: (readonly [number, number])[]; grilles?: (readonly [number, number])[]; /** How far its long top edges are rounded over. */ round?: number; /** Joints between lengths of it, at these places. */ seams?: number[] }
   /** A plate lying on the roof's curve, from `z[0]` to `z[1]` out from the centre line (or between the heights `y`, on its shoulder), `h` thick; on both sides unless `near`. */
   | { kind: 'plate'; x: number; w: number; z?: readonly [number, number]; y?: readonly [number, number]; h: number; color?: string; near?: boolean }
   /** A box there, its top `h` above the crown (below it, where `h` is less than nothing), its ends leaning in by `lean`, or each by its own (`ends`). */
@@ -772,6 +772,10 @@ export type Form = {
     lampUnits?: { kind: 'head' | 'tail' | 'marker'; at: readonly [number, number]; r: number; lit?: boolean }[];
     /** Panel joints: an access hatch's outline. */
     lines?: Pt[][];
+    /** Joints that stop at their ends rather than closing on themselves. */
+    seams?: Pt[][];
+    /** A black frame this wide round the nose's own windows, in place of the usual broader one. */
+    windowFrame?: number;
     /** Glazing bars across the nose's own windows. */
     bars?: Pt[][];
   };
