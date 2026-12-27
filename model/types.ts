@@ -194,6 +194,10 @@ export type Face = {
   hairlines?: Pt[][];
   /** Bright metal strips laid on the face, `proud` metres out: the trim along an Aventra's bumper top. */
   trims?: { outline: Pt[]; proud: number }[];
+  /** Polished strips `width` wide along a line on the face, `proud` metres out: they mirror what's round them. */
+  bands?: { line: Pt[]; width: number; proud: number }[];
+  /** Small round lamps set on the face, unlit: a reflector and its emitters ([across, up, r] from the middle) under domed tinted glass, `out` metres ahead of the face. */
+  lenses?: { at: readonly [number, number]; r: number; out: number; plate?: number; leds: (readonly [number, number, number])[] }[];
   /** Rounded edges standing `rise` proud round a plate laid on the face, `width` wide, outside its outline. */
   lips?: { outline: Pt[]; width: number; rise: number; color: string }[];
   /** Screw heads on the face, domed, `r` across (default 0.012). */
@@ -495,6 +499,8 @@ export type Car = {
   wells?: (readonly [number, number])[];
   /** The roof's height along the car where it rises and falls along its length (a nose's hump, a casing that is one skin with the roof): a smooth line through [x, y], from its front to its end. It takes the place of `wells`. */
   crown?: readonly (readonly [number, number])[];
+  /** Soft convex edges in the shell of its cab, on both sides: along each `line` of [x from the nose's tip, height, how far it stands out], the skin swells to it from `reach` away, rounded over `soft`. */
+  corners?: { line: (readonly [number, number, number])[]; reach: number; soft: number }[];
   /**
    * Rounded housings standing out of both sides (a door camera's, say): the
    * middle of each, how long, high and far out, and its colour, a hex or a

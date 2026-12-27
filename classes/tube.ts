@@ -53,6 +53,8 @@ type FaceSpec = {
   grooves?: Shape[];
   hairlines?: Shape[];
   lines?: number[][][];
+  bands?: { line: number[][]; width: number; proud: number }[];
+  lenses?: { at: number[]; r: number; out: number; plate?: number; leds: [number, number, number][]; mirror?: boolean }[];
   grilles?: Shape[];
   pockets?: (Shape & { depth: number; color?: string })[];
   blocks?: (Shape & { depth: number; ribs?: number })[];
@@ -82,7 +84,7 @@ type FaceSpec = {
   headlamps?: Face['headlamps'];
 };
 
-type CarSpec = Pick<Car, 'gap' | 'cabAt' | 'cutaways' | 'slots' | 'hoppers' | 'pockets' | 'fittings' | 'buttons' | 'handrails' | 'blisters' | 'bare' | 'open' | 'hung' | 'wells' | 'crown' | 'crownFrom' | 'crisp' | 'folds' | 'components'> & {
+type CarSpec = Pick<Car, 'gap' | 'cabAt' | 'cutaways' | 'slots' | 'hoppers' | 'pockets' | 'fittings' | 'buttons' | 'handrails' | 'blisters' | 'bare' | 'open' | 'hung' | 'wells' | 'crown' | 'crownFrom' | 'corners' | 'crisp' | 'folds' | 'components'> & {
   length: number;
   doors: (Omit<Door, 'x'> & { x: number })[];
   /** Window glass, [from, to] along the car, or with heights of its own. */
@@ -201,6 +203,8 @@ function faceOf(f: FaceSpec, across: ReturnType<typeof acrossFace>): Face {
     ...(f.hairlines ? { hairlines: all(f.hairlines) } : {}),
     grilles: all(f.grilles),
     lines: (f.lines ?? []).map((l) => across.line(l.map(toPt))),
+    ...(f.lenses ? { lenses: f.lenses.flatMap((l) => sides(l.mirror, (s) => ({ at: at([s * l.at[0], l.at[1]]), r: l.r, out: l.out, ...(l.plate ? { plate: l.plate } : {}), leds: l.leds.map(([m, y, r]): [number, number, number] => [s * m, y, r]) }))) } : {}),
+    ...(f.bands ? { bands: f.bands.map((b) => ({ line: across.line(b.line.map(toPt)), width: b.width, proud: b.proud })) } : {}),
     pockets: (f.pockets ?? []).flatMap((k) => outlines(k).map((pts) => ({ outline: u(pts), depth: k.depth, ...(k.color ? { color: k.color } : {}) }))),
     raised: (f.raised ?? []).flatMap((k) => outlines(k).map((pts) => ({ outline: u(pts), depth: k.depth, ...(k.color ? { color: k.color } : {}), ...(k.lift ? { lift: k.lift } : {}) }))),
     screws: (f.screws ?? []).map((s) => ({ at: at(s.at), ...(s.r !== undefined ? { r: s.r } : {}), ...(s.color ? { color: s.color } : {}) })),

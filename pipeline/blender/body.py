@@ -524,10 +524,67 @@ def load_shell(car, material):
         obj.data.set_sharp_from_angle(angle=math.radians(14 if car.get("crisp") else 50))
     if folds:
         sharpen(obj.data, folds, car["mesh"])
+    for c in car.get("corners", []):
+        corner(obj.data, car["x0"] if car["nose"] else car["x0"] + car["length"], 1 if car["nose"] else -1, c)
     if car.get("cuts"):
         UNCUT[car["mesh"]] = obj.data.copy()
         slice_off(obj.data, car["cuts"], car["x0"], car["mesh"])
     return link(obj)
+
+
+def finer(me, near):
+    """Cuts the shell's edges short enough to turn a tight curve, where `near` says."""
+    bm = bmesh.new()
+    bm.from_mesh(me)
+    for _ in range(2):
+        long = [e for e in bm.edges if e.calc_length() > 0.016 and near((e.verts[0].co + e.verts[1].co) / 2)]
+        bmesh.ops.subdivide_edges(bm, edges=long, cuts=1, use_grid_fill=True)
+    bm.to_mesh(me)
+    bm.free()
+
+
+def corner(me, x0, way, c):
+    """Turns a soft convex edge along a line on both sides of the nose (Car.corners)."""
+    reach, soft, line = c["reach"], c["soft"], c["line"]
+    xs, zs = [x0 + way * q[0] for q in line], [q[1] for q in line]
+    near = lambda v: min(xs) - reach - 0.05 < v.x < max(xs) + reach + 0.05 and min(zs) - reach < v.z < max(zs) + reach and abs(v.y) > 0.6
+    finer(me, near)
+    bm = bmesh.new()
+    bm.from_mesh(me)
+    shell = BVHTree.FromBMesh(bm)
+    bm.free()
+    moves = []
+    for side in (-1.0, 1.0):
+        on = []
+        for x, z, rise in line:
+            hit = shell.ray_cast(Vector((x0 + way * x, 3.0 * side, z)), Vector((0.0, -side, 0.0)))[0]
+            if hit:
+                on.append((hit, rise))
+        points = []
+        for (a, ra), (b, rb) in zip(on, on[1:]):
+            n = max(1, math.ceil((b - a).length / 0.005))
+            points += [(a.lerp(b, i / n), ra + (rb - ra) * i / n) for i in range(n)]
+        points.append(on[-1])
+        tree = KDTree(len(points))
+        for i, (q, _) in enumerate(points):
+            tree.insert(q, i)
+        tree.balance()
+        for vertex in me.vertices:
+            v, out = vertex.co, vertex.normal
+            if v.y * side <= 0.0 or not near(v):
+                continue
+            _, i, away = tree.find(v)
+            q = math.sqrt(away * away + soft * soft) - soft
+            if q >= reach:
+                continue
+            # Only the outer skin: nothing set inside the shell moves with it.
+            hit = shell.ray_cast(v + out * 0.3, -out)[3]
+            if hit is None or abs(hit - 0.3) > 0.005:
+                continue
+            moves.append((vertex, out * (points[i][1] * (1 - q / reach) ** 2)))
+    for vertex, shift in moves:
+        vertex.co += shift
+    me.update()
 
 
 # The furthest a cut may stand inside the skin it takes off (metres): more, and a number in it is wrong.
@@ -1705,6 +1762,10 @@ def front_details(face, p, collection):
         # A strip of bright metal laid on the skin, following it.
         # Let in, so it stands its own height proud wherever the skin there isn't quite the face's surface.
         let_in(cover(f"trim{k}", spaced(t["outline"], 0.03), on_face, -t["proud"], 0.006, p.steel_bright), collection)
+    for k, l in enumerate(face.get("lenses") or []):
+        lens_lamp(f"lens{k}", l, p)
+    for k, b in enumerate(face.get("bands") or []):
+        band(f"band{k}", b, p.bright_strip)
     # Recesses cut back into the face (the coupler's, between the skirts).
     for k, r in enumerate(face.get("recesses") or []):
         # A plain dark grey inside, untinted, as the castings and the recess's own primer are, not the paint's black.
@@ -2625,6 +2686,47 @@ def square_to_face(q, t):
     """Places [z, y] on the front as it's built, `t` metres in from it and square to it."""
     dz, dy = surface_slope(q[1], q[0])
     return on_face(q, 0.0) + Vector((1.0, -dz, -dy)).normalized() * t
+
+
+def lens_lamp(name, l, p):
+    """A small unlit lamp behind domed tinted glass (Face.lenses)."""
+    (z, y), r = l["at"], l["r"]
+    x = face_x(z, y) - l["out"]
+    disc(f"{name} reflector", (z, y), r, x, x + 0.004, p.reflector_grey)
+    if l.get("plate"):
+        disc(f"{name} plate", (z, y), l["plate"], x - 0.002, x, p.chrome)
+    for i, (dz, dy, q) in enumerate(l["leds"]):
+        disc(f"{name} led{i}", (z + dz, y + dy), q, x - 0.004, x - 0.002, p.led_dot)
+    bar(f"{name} glass", [Vector((x - 0.005, z, y)), Vector((x - 0.006, z, y))], r, p.smoked, sides=40, domed=True)
+
+
+def band(name, b, material):
+    """A polished strip inlaid along a line on the front (Face.bands)."""
+    line = [np.array(q) for q in spaced_open(b["line"], 0.015)]
+    across = 6
+    verts = []
+    for i, q in enumerate(line):
+        d = line[min(i + 1, len(line) - 1)] - line[max(i - 1, 0)]
+        side = np.array((-d[1], d[0])) / max(np.linalg.norm(d), 1e-9)
+        for k in range(across + 1):
+            s = 2 * k / across - 1
+            verts.append(on_face(tuple(q + side * b["width"] * s / 2), -b["proud"]))
+    row = across + 1
+    faces = [(i * row + k, i * row + k + 1, (i + 1) * row + k + 1, (i + 1) * row + k) for i in range(len(line) - 1) for k in range(across)]
+    obj = mesh_from(name, verts, faces, [material])
+    # Out of the face, whichever way the line ran.
+    if obj.data.polygons[len(faces) // 2].normal.x > 0:
+        obj.data.flip_normals()
+    return link(obj)
+
+
+def spaced_open(line, pitch):
+    """An open line's points, no further apart than `pitch`."""
+    out = [tuple(line[0])]
+    for a, b in zip(line, line[1:]):
+        n = max(1, math.ceil(math.dist(a, b) / pitch))
+        out += [(a[0] + (b[0] - a[0]) * i / n, a[1] + (b[1] - a[1]) * i / n) for i in range(1, n + 1)]
+    return out
 
 
 def cover(name, outline, place, over, under, material, back=None, rings=10):

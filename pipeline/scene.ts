@@ -29,7 +29,7 @@ export type SceneFile = {
   wheelbase: number;
   /** The bogies, those of one kind together: a locomotive's coach has its own. */
   bogieSets: { centres: number[]; wheel: number; wheelbase: number; bogie: BogieType; shape: BogieShape | null }[];
-  cars: { x0: number; length: number; nose: boolean; tail: boolean; /** Its front has facets (Form.facets), shaded crisply. */ crisp?: boolean; /** Car.folds. */ folds?: Car['folds']; /** Car.cuts. */ cuts?: Car['cuts']; /** Car.pockets. */ pockets?: Car['pockets']; /** Nothing is seen below its sides. */ bare: boolean; /** One sees through beside what hangs there. */ open: boolean; /** How much it's drawn in across once built (Car.width); 1 as a rule. */ squeeze: number; mesh: string; vertices: number; quads: number; tris: number }[];
+  cars: { x0: number; length: number; nose: boolean; tail: boolean; /** Its front has facets (Form.facets), shaded crisply. */ crisp?: boolean; /** Car.folds. */ folds?: Car['folds']; /** Car.cuts. */ cuts?: Car['cuts']; /** Car.pockets. */ pockets?: Car['pockets']; /** Car.corners. */ corners?: Car['corners']; /** Nothing is seen below its sides. */ bare: boolean; /** One sees through beside what hangs there. */ open: boolean; /** How much it's drawn in across once built (Car.width); 1 as a rule. */ squeeze: number; mesh: string; vertices: number; quads: number; tris: number }[];
   bogies: number[];
   /** How high the floor over the bogies is. */
   floor: number;
@@ -154,6 +154,8 @@ export type Features = {
     raised: { outline: [number, number][]; depth: number; color?: string; lift?: number }[];
     hairlines: [number, number][][];
     trims: { outline: [number, number][]; proud: number }[];
+    bands?: { line: [number, number][]; width: number; proud: number }[];
+    lenses?: { at: [number, number]; r: number; out: number; plate?: number; leds: [number, number, number][] }[];
     lips: { outline: [number, number][]; width: number; rise: number; color: string }[];
     roofLamps: { at: [number, number]; r: number; lens?: readonly [number, number]; rim: number; housing?: readonly [number, number]; out: number; color?: string; square?: boolean }[];
     /** Whether the glass is laid on the nose (a long nose) rather than set into it. */
@@ -395,6 +397,8 @@ export function features(art: ClassArt, form: Form, livery: Livery): Features {
       wipers: wipers(face ?? form.front, faceWidth),
       lips: (face?.lips ?? []).map((l) => ({ outline: frontShape(l.outline, faceWidth, RADIUS.fitting, 'plate edge'), width: l.width, rise: l.rise, color: l.color })),
       trims: (face?.trims ?? []).map((r) => ({ outline: frontShape(r.outline, faceWidth, RADIUS.fitting, 'trim'), proud: r.proud })),
+      ...(face?.lenses ? { lenses: face.lenses.map((l) => ({ ...l, at: [(l.at[0] - 0.5) * 2 * faceWidth(l.at[1]), l.at[1]] as [number, number], leds: [...l.leds] as [number, number, number][] })) } : {}),
+      ...(face?.bands ? { bands: face.bands.map((b) => ({ line: b.line.map(([u, y]): [number, number] => [(u - 0.5) * 2 * faceWidth(y), y]), width: b.width, proud: b.proud })) } : {}),
       raised: (face?.raised ?? []).map((r) => ({ outline: frontShape(r.outline, faceWidth, RADIUS.fitting, 'raised panel'), depth: r.depth, ...(r.color ? { color: r.color } : {}), ...(r.lift ? { lift: r.lift } : {}) })),
       screws: ((face ?? form.front)?.screws ?? []).map((s) => ({ at: [(s.at[0] - 0.5) * 2 * faceWidth(s.at[1]), s.at[1]] as [number, number], r: s.r ?? 0.012, ...(s.color ? { color: s.color } : {}) })),
       roofLamps: ((face ?? form.front)?.roofLamps ?? []).map((l) => ({ at: [(l.at[0] - 0.5) * 2 * faceWidth(l.at[1]), l.at[1]] as [number, number], r: l.r, rim: l.rim ?? 0.03, out: l.out ?? 0.045, ...(l.lens ? { lens: l.lens } : {}), ...(l.housing ? { housing: l.housing } : {}), ...(l.color ? { color: l.color } : {}), ...(l.square ? { square: true } : {}) })),
@@ -548,7 +552,7 @@ export function prepare(art: ClassArt, livery: Livery, dir: string): SceneFile {
     checkFaces(mesh, name);
     writeMesh(join(dir, name), mesh);
     const { width } = all[i][0];
-    return { ...car, ...((form.facets && form.facets.crisp !== false && (car.nose || car.tail)) || all[i][0].crisp ? { crisp: true } : {}), ...(all[i][0].folds ? { folds: all[i][0].folds } : {}), ...(all[i][0].cuts ? { cuts: all[i][0].cuts } : {}), ...(all[i][0].pockets ? { pockets: all[i][0].pockets } : {}), squeeze: width ? width / form.width : 1, mesh: name, vertices: mesh.vertices.length / 3, quads: mesh.quads.length / 4, tris: mesh.tris.length / 3 };
+    return { ...car, ...((form.facets && form.facets.crisp !== false && (car.nose || car.tail)) || all[i][0].crisp ? { crisp: true } : {}), ...(all[i][0].folds ? { folds: all[i][0].folds } : {}), ...(all[i][0].cuts ? { cuts: all[i][0].cuts } : {}), ...(all[i][0].pockets ? { pockets: all[i][0].pockets } : {}), ...(all[i][0].corners ? { corners: all[i][0].corners } : {}), squeeze: width ? width / form.width : 1, mesh: name, vertices: mesh.vertices.length / 3, quads: mesh.quads.length / 4, tris: mesh.tris.length / 3 };
   });
 
   checkBodyside(art, form);
