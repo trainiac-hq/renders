@@ -1,0 +1,7 @@
+{
+ "class": "ALC42",
+ "refs": {
+  "newt": {"file": "refs/Amtrak-Lake-Shore-Limited-passing-Newtonville-station-November-2026.jpg", "commons": "https://commons.wikimedia.org/wiki/File:Amtrak_Lake_Shore_Limited_passing_Newtonville_station_November_2026.jpg", "author": "4300streetcar", "licence": "CC BY 4.0", "unit": "374", "view": "front three-quarter, near side"},
+  "fram": {"file": "refs/Siemens-ALC-42-on-Lake-Shore-Limited-at-Framingham-June-2026.jpg", "commons": "https://commons.wikimedia.org/wiki/File:Siemens_ALC-42_on_Lake_Shore_Limited_at_Framingham_June_2026.jpg", "author": "4300streetcar", "licence": "CC BY 4.0", "unit": "374", "view": "nearly head-on"}
+ }
+}

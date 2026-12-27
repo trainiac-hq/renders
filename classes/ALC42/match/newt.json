@@ -1,0 +1,140 @@
+{
+ "ref": "newt",
+ "side": "near",
+ "focalPx": "exif",
+ "exif": {
+  "focal35mm": 50,
+  "width": 8171,
+  "height": 5447
+ },
+ "points": {
+  "lamp1-head": [
+   1383,
+   1124
+  ],
+  "lamp2-head": [
+   1308,
+   1124
+  ],
+  "lamp0-head": [
+   1578,
+   1262
+  ],
+  "lamp0-tail": [
+   1517,
+   1287
+  ],
+  "lamp3-head": [
+   1080,
+   1265
+  ],
+  "lamp3-tail": [
+   1128,
+   1287
+  ],
+  "screen0-top-near": [
+   1640,
+   872
+  ],
+  "screen0-bottom-near": [
+   1625,
+   1085
+  ],
+  "screen0-top-far": [
+   1407,
+   872
+  ],
+  "screen0-bottom-far": [
+   1405,
+   1085
+  ],
+  "screen1-top-near": [
+   1392,
+   872
+  ],
+  "screen1-bottom-near": [
+   1392,
+   1085
+  ],
+  "screen1-top-far": [
+   1200,
+   875
+  ],
+  "screen1-bottom-far": [
+   1160,
+   1090
+  ],
+  "door0-front-top": [
+   1855,
+   990
+  ],
+  "door0-front-bottom": [
+   1858,
+   1440
+  ],
+  "sweep-bottom": [
+   2075,
+   1450
+  ],
+  "sweep-top": [
+   2245,
+   1030
+  ],
+  "rear-bottom": [
+   2462,
+   1450
+  ],
+  "rear-top": [
+   2460,
+   1080
+  ],
+  "grille-front-bottom": [
+   2045,
+   1360
+  ],
+  "grille-front-top": [
+   2045,
+   1055
+  ]
+ },
+ "model": {
+  "sweep-bottom": [
+   8.35,
+   1.44
+  ],
+  "sweep-top": [
+   12.5,
+   3.85
+  ],
+  "rear-bottom": [
+   21.2,
+   1.44
+  ],
+  "rear-top": [
+   21.2,
+   3.62
+  ],
+  "grille-front-bottom": [
+   5.44,
+   1.56
+  ],
+  "grille-front-top": [
+   5.44,
+   3.36
+  ]
+ },
+ "holdout": [
+  "screen0-top-near",
+  "screen0-top-far",
+  "screen1-top-near",
+  "screen1-top-far",
+  "lamp1-head",
+  "lamp2-head"
+ ],
+ "readings": {
+  "door0-front-top": "the door's front seam, behind the mirror",
+  "sweep-bottom": "the white sweep's front edge at the white line",
+  "rear-bottom": "the body's rear end at the white line, where the second unit's red begins",
+  "grille-front-top": "the grille behind the door"
+ }
+}
