@@ -5,7 +5,13 @@ import specAmfleet1 from '../classes/AMFLEET1/spec.json';
 import specAmfleet2 from '../classes/AMFLEET2/spec.json';
 import specViewliner2 from '../classes/VIEWLINER2/spec.json';
 import specP42DC from '../classes/P42DC/spec.json';
+import specSuperliner from '../classes/SUPERLINER/spec.json';
+import specAvelia from '../classes/AVELIA/spec.json';
+import specVenture from '../classes/VENTURE/spec.json';
+import specHorizon from '../classes/HORIZON/spec.json';
+import specSurfliner from '../classes/SURFLINER/spec.json';
 import { liveryFromSpec, type DmuSpec } from '../classes/dmu-spec';
+import { worn } from './america';
 
 // Amtrak, by its reporting marks: longer than two letters, as America's are. No train carries its name or its logo.
 
@@ -21,4 +27,14 @@ export const AMTK: Record<string, Livery> = {
   VIEWLINER2: liveryFromSpec(specViewliner2 as unknown as DmuSpec, 'AMTK'),
   // Phase VII, as on the Charger (classes/P42DC/spec.json).
   P42DC: liveryFromSpec(specP42DC as unknown as DmuSpec, 'AMTK'),
+  // Stainless, red, white and blue stripes under the upper windows (classes/SUPERLINER/spec.json).
+  SUPERLINER: worn(specSuperliner),
+  // Blue over white, red along the foot, blue squares breaking up at the back (classes/AVELIA/spec.json).
+  AVELIA: worn(specAvelia),
+  // Amtrak Midwest: silver, a navy window band breaking into stars, a red band low (classes/VENTURE/spec.json).
+  VENTURE: worn(specVenture),
+  // Phase VII: a navy window band, a green wedge (classes/HORIZON/spec.json).
+  HORIZON: worn(specHorizon),
+  // Pacific Surfliner: blue above, silver below (classes/SURFLINER/spec.json).
+  SURFLINER: worn(specSurfliner),
 };

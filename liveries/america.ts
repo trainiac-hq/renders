@@ -44,7 +44,7 @@ import { drawn, type DrawnSpec } from './drawn';
 type Spec = { livery: { marks: unknown[]; numbers?: unknown[] } };
 
 /** A livery drawn in its class's spec, with the marks and numbers the spec places. */
-const worn = (spec: Spec): Livery => ({
+export const worn = (spec: Spec): Livery => ({
   ...drawn({ ...spec, livery: { ...spec.livery, marks: [] } } as unknown as DrawnSpec),
   branding: spec.livery.marks as Branding[],
   ...(spec.livery.numbers ? { numbers: spec.livery.numbers as Livery['numbers'] } : {}),
@@ -76,3 +76,4 @@ export const MNR: Record<string, Livery> = { M7A: worn(specM7A), M8: worn(specM8
 
 /** The Long Island Rail Road. */
 export const LIRR: Record<string, Livery> = { M7: worn(specM7), M9: worn(specM9), C3: worn(specC3) };
+

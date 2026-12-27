@@ -1,12 +1,18 @@
 import type { ClassArt } from '../model/types';
 import { tube, type TubeSpec } from './tube';
 import { artFromSpec, type DmuSpec } from './dmu-spec';
+import { longNose } from './longnose';
 import specALC42 from './ALC42/spec.json';
 import specACS64 from './ACS64/spec.json';
 import specAmfleet1 from './AMFLEET1/spec.json';
 import specAmfleet2 from './AMFLEET2/spec.json';
 import specViewliner2 from './VIEWLINER2/spec.json';
 import specP42DC from './P42DC/spec.json';
+import specSuperliner from './SUPERLINER/spec.json';
+import specAvelia from './AVELIA/spec.json';
+import specVenture from './VENTURE/spec.json';
+import specHorizon from './HORIZON/spec.json';
+import specSurfliner from './SURFLINER/spec.json';
 import spec0700 from './0700/spec.json';
 import spec1400 from './1400/spec.json';
 import spec1700 from './1700/spec.json';
@@ -120,3 +126,19 @@ export const classViewliner2: ClassArt = artFromSpec(specViewliner2 as unknown a
 
 /** GE's P42DC Genesis, with an Amfleet II behind. */
 export const classP42DC: ClassArt = artFromSpec(specP42DC as unknown as DmuSpec, 'loco', 'AMTK');
+
+/** The Superliner: Amtrak's double-deck long-distance cars, seen from the end of the train. */
+export const classSuperliner = from(specSuperliner);
+
+/** The Avelia Liberty, the new Acela: a long nose, as the 810's is built (longnose.ts). */
+export const classAvelia = longNose(specAvelia.model, 'other', ['AMTK'], 'AMTK');
+
+/** Amtrak Midwest's Siemens Venture coaches, seen from the end of the train. */
+export const classVenture = from(specVenture);
+
+/** The Horizon coaches, seen from the end of the train. */
+export const classHorizon = from(specHorizon);
+
+/** The Pacific Surfliner's cab car: the California Car's body in the Surfliner's paint. */
+export const classSurfliner = from(specSurfliner);
+

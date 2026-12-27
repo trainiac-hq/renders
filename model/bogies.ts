@@ -21,6 +21,7 @@ import bt41 from './bogies/bt41.json';
 import cable from './bogies/cable.json';
 import caf from './bogies/caf.json';
 import calcar from './bogies/calcar.json';
+import superliner from './bogies/superliner.json';
 import civity from './bogies/civity.json';
 import coradia from './bogies/coradia.json';
 import d78484 from './bogies/d78-484.json';
@@ -89,7 +90,7 @@ export type BogieShape = {
 };
 
 /** Each with the classes that run on it and what it was measured from. */
-const MEASURED = [b323, b333, b57, b67, b68, b73, b91, b92, at200, at300, bart, b5005, bp10, bt10Sleeper, bt10, bt13NoShoes, bt13, bt38, bt41, cable, caf, calcar, civity, coradia, d78484, d78, flexxEco701, flexxEco, flexx, flirtWales, flirt, juniper458, juniper, kiss, lrv4, networker, nyctChevron, nyctEqualizer, nyct, p323, p325378, p325NoYaw, p325, p4, pendolino, sf5000, sf7000, turbo, voyagerTilt] as unknown as (BogieShape & { classes: string[]; trace: string })[];
+const MEASURED = [b323, b333, b57, b67, b68, b73, b91, b92, at200, at300, bart, b5005, bp10, bt10Sleeper, bt10, bt13NoShoes, bt13, bt38, bt41, cable, caf, calcar, civity, coradia, d78484, d78, flexxEco701, flexxEco, flexx, flirtWales, flirt, juniper458, juniper, kiss, lrv4, networker, nyctChevron, nyctEqualizer, nyct, p323, p325378, p325NoYaw, p325, p4, pendolino, sf5000, sf7000, superliner, turbo, voyagerTilt] as unknown as (BogieShape & { classes: string[]; trace: string })[];
 
 const byClass = (pick: (code: string) => string | null): Record<string, BogieShape> =>
   Object.fromEntries(

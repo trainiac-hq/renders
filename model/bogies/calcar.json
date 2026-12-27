@@ -1,5 +1,5 @@
 {
- "classes": ["CALCAR"],
+ "classes": ["CALCAR", "SURFLINER"],
  "trace": "New York's subway's truck (nyct.json), drawn out to a California Car's wheels and in its blue: File:Cab car 8312 at Hayward station, July 2018.JPG",
  "wheelbase": 2.083,
  "wheel": 0.864,

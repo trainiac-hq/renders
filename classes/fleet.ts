@@ -175,6 +175,11 @@ export const fleet: Record<string, ClassArt> = {
   AMFLEET2: runs(america.classAmfleet2, ['AMTK']),
   VIEWLINER2: runs(america.classViewliner2, ['AMTK']),
   P42DC: runs(america.classP42DC, ['AMTK']),
+  SUPERLINER: runs(america.classSuperliner, ['AMTK']),
+  AVELIA: runs(america.classAvelia, ['AMTK']),
+  VENTURE: runs(america.classVenture, ['AMTK']),
+  HORIZON: runs(america.classHorizon, ['AMTK']),
+  SURFLINER: runs(america.classSurfliner, ['AMTK']),
   // Denmark's: DSB's S-tog.
   EB: runs(danish.classEB, ['DSB']),
   ER: runs(danish.classER, ['DSB']),
