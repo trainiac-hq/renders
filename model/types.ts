@@ -410,6 +410,8 @@ export type Part = { color: string; sides?: 'both' | 'near' | 'far' | 'across' }
    * `radius` rounds its corners.
    */
   | { prism: (readonly [number, number])[]; axis: 'x' | 'y' | 'z'; from: number; to: number; radius?: number; bevel?: number }
+  /** A skin through cross-sections of as many points each, one after the other: a thin curved plate, smooth along its length. */
+  | { loft: (readonly [x: number, y: number, z: number])[][] }
   /** The solid stretched round these points: a fairing whose every face leans. */
   | { hull: (readonly [x: number, y: number, z: number])[]; bevel?: number }
   /** A panel lying on the car's skin, `out` proud of it: its outline [x, y] as the side sees it, every level crossing it twice; `radius` rounds its corners. */

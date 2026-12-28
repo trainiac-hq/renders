@@ -611,6 +611,8 @@ def fitting(p, name, part, s):
         over = [(a, b) for a, b, _ in wells() if a < x1 and b > x0] if s == 0 and y0 < max(H["bottom"], 1.0) else []
         hood = [lambda: hooded(name, (x0, x1, y0, y1, z1), over, mat, by)] if over else []
         return tidy(by, lambda: block(name, x0, x1, *across, y0, y1, mat, by), lambda: box(name, x0, x1, *sorted(across), y0, y1, mat, bevel=by if by >= 0.004 else 0), lambda: block(name, x0, x1, *across, y0, y1, mat, 0.0), *hood)
+    if "loft" in part:
+        return lofted(name, [[(x, g * z, y) for x, y, z in ring] for ring in part["loft"]], mat)
     if "hull" in part:
         return stretched(name, [(x, g * z, y) for x, y, z in rounder(part["hull"])], mat, part.get("bevel", 0.0))
     if "prism" in part:

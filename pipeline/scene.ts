@@ -481,6 +481,7 @@ function along(part: Part, dx: number): Part {
   }
   if ('sheet' in part) return { ...part, sheet: part.sheet.map(([x, y]) => [x + dx, y] as const) };
   if ('rod' in part) return { ...part, rod: part.rod.map(([x, y, z]) => [x + dx, y, z] as const) };
+  if ('loft' in part) return { ...part, loft: part.loft.map((s) => s.map(([x, y, z]) => [x + dx, y, z] as const)) };
   if ('hull' in part) return { ...part, hull: part.hull.map(([x, y, z]) => [x + dx, y, z] as const) };
   if ('prism' in part) return part.axis === 'x' ? { ...part, from: part.from + dx, to: part.to + dx } : { ...part, prism: part.prism.map(([x, v]) => [x + dx, v] as const) };
   if ('text' in part) return { ...part, at: [part.at[0] + dx, part.at[1], part.at[2]] };
