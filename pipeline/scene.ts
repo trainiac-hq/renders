@@ -748,6 +748,7 @@ export function prepare(art: ClassArt, livery: Livery, dir: string): SceneFile {
       caseColour: art.gear?.caseColour ?? null,
       head: headOf(art.gear),
     },
+    ...(form.joints ? { joints: form.joints } : {}),
     antenna: form.antenna === undefined ? null : typeof form.antenna === 'number' ? { at: form.antenna, r: 0.09, lamp: false } : { at: form.antenna.at, r: form.antenna.r ?? 0.09, lamp: !!form.antenna.lamp },
   };
   writeFileSync(join(dir, 'scene.json'), JSON.stringify(scene, null, 1));

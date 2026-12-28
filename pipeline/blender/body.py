@@ -762,6 +762,46 @@ def side_plate(*args, **more):
     return side_plated(*args, **more)[1]
 
 
+def cut_joints(shells):
+    """Cuts each joint (Form.joints) flat through the skin, as a painted slot."""
+    spec = SCENE.get("joints")
+    if not spec:
+        return
+    black = materials.unlit("body joint", srgb(spec["color"]))
+    half = spec["width"] / 2
+    for shell, car in zip(shells, SCENE["cars"]):
+        ends = ([(car["x0"], 1)] if car["nose"] else []) + ([(car["x0"] + car["length"], -1)] if car["tail"] else [])
+        if not ends:
+            continue
+        shell.data.materials.append(black)
+        bm = bmesh.new()
+        bm.from_mesh(shell.data)
+        for tip, way in ends:
+            for line in spec["lines"]:
+                for i, ((ax, ay), (bx, by)) in enumerate(zip(line["at"], line["at"][1:])):
+                    long = math.hypot(bx - ax, by - ay)
+                    along, over = ((bx - ax) / long, (by - ay) / long), ((ay - by) / long, (bx - ax) / long)
+
+                    # Past a bend as well, or the two strips leave a notch on its outer side.
+                    lead, tail = (half if i else 0), (half if i < len(line["at"]) - 2 else 0)
+
+                    def on(face, reach, lead=0.0, tail=0.0):
+                        c = face.calc_center_median()
+                        x, h = (c.x - tip) * way - ax, c.z - ay
+                        return abs(c.y) >= line["across"] and -reach - lead <= x * along[0] + h * along[1] <= long + reach + tail and abs(x * over[0] + h * over[1]) <= max(reach, half - 1e-4)
+
+                    for side in (-half, half):
+                        faces = [f for f in bm.faces if on(f, 0.15)]
+                        geom = list({*faces, *(e for f in faces for e in f.edges), *(v for f in faces for v in f.verts)})
+                        at = (tip + way * (ax + over[0] * side), 0, ay + over[1] * side)
+                        bmesh.ops.bisect_plane(bm, geom=geom, plane_co=at, plane_no=(way * over[0], 0, over[1]), dist=1e-5)
+                    for face in bm.faces:
+                        if on(face, 0.0, lead, tail):
+                            face.material_index = len(shell.data.materials) - 1
+        bm.to_mesh(shell.data)
+        bm.free()
+
+
 def car_of(x):
     """Which car is at x."""
     cars = SCENE["cars"]
@@ -775,6 +815,7 @@ def build(p):
     cuts = [bpy.data.collections.new(f"cuts{i}") for i in range(len(shells))]
     for c in cuts:
         bpy.context.scene.collection.children.link(c)
+    cut_joints(shells)
     glazing(p, cuts)
     doors(p, cuts)
     for i, (car, shell) in enumerate(zip(SCENE["cars"], shells)):

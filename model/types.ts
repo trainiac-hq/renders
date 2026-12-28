@@ -779,6 +779,12 @@ export type Form = {
    */
   facets?: { creases: (readonly (readonly [number, number, number])[])[]; edge: (readonly [number, number])[]; round: number; tab?: { x: (readonly [number, number])[]; half: (readonly [number, number])[] }; crisp?: false };
   /**
+   * Thin joints in a nose's skin, drawn as seen from the side: lines of
+   * [x from the tip, height], `width` across, on what's further out than
+   * `across`. Each stretch is cut flat through the skin.
+   */
+  joints?: { width: number; color: string; lines: { at: (readonly [number, number])[]; across: number }[] };
+  /**
    * The front's middle set back between its sides (a panel between two
    * bumpers): how deep and how far out from the centre line, by height, as
    * [y, metres], with walls `ease` metres wide. `cut`: the walls are too
