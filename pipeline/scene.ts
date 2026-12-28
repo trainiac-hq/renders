@@ -155,7 +155,7 @@ export type Features = {
     hairlines: [number, number][][];
     trims: { outline: [number, number][]; proud: number }[];
     bands?: { line: [number, number][]; width: number; proud: number }[];
-    lenses?: { at: [number, number]; r: number; out: number; plate?: number; leds: [number, number, number][] }[];
+    lenses?: { at: [number, number]; r: number; deep: number; plate?: number; dim?: boolean; leds: [number, number, number][] }[];
     lips: { outline: [number, number][]; width: number; rise: number; color: string }[];
     roofLamps: { at: [number, number]; r: number; lens?: readonly [number, number]; rim: number; housing?: readonly [number, number]; out: number; color?: string; square?: boolean }[];
     /** Whether the glass is laid on the nose (a long nose) rather than set into it. */
@@ -176,8 +176,9 @@ export type Features = {
     glazedTail?: 'red';
     glazedLens?: 'frosted';
     ledPattern?: 'rings';
-    headLens?: 'frosted' | 'clear' | 'domed';
+    headLens?: 'frosted' | 'clear' | 'domed' | 'ringed';
     lampMargin?: number;
+    lampBand?: { width: number; proud: number };
     cabLining: string;
     gangwayMount: 'surround' | 'flush';
     /** The front's middle set back between its sides, where that's cut (Form.hollow): half its width and its depth, row by row from its foot. */
@@ -429,6 +430,7 @@ export function features(art: ClassArt, form: Form, livery: Livery): Features {
       ...((face ?? form.front)?.ledPattern ? { ledPattern: (face ?? form.front)?.ledPattern } : {}),
       ...((face ?? form.front)?.headLens ? { headLens: (face ?? form.front)?.headLens } : {}),
       ...((face ?? form.front)?.lampMargin ? { lampMargin: (face ?? form.front)?.lampMargin } : {}),
+      ...((face ?? form.front)?.lampBand ? { lampBand: (face ?? form.front)?.lampBand } : {}),
       cabLining: (face ?? form.front)?.cabLining ?? '#5E6163',
       gangwayMount: face?.gangwayMount ?? 'surround',
       ...(art.blackParts ? { blackParts: art.blackParts } : {}),

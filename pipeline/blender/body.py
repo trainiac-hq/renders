@@ -1763,7 +1763,7 @@ def front_details(face, p, collection):
         # Let in, so it stands its own height proud wherever the skin there isn't quite the face's surface.
         let_in(cover(f"trim{k}", spaced(t["outline"], 0.03), on_face, -t["proud"], 0.006, p.steel_bright), collection)
     for k, l in enumerate(face.get("lenses") or []):
-        lens_lamp(f"lens{k}", l, p)
+        lens_lamp(f"lens{k}", l, p, collection)
     for k, b in enumerate(face.get("bands") or []):
         band(f"band{k}", b, p.bright_strip)
     # Recesses cut back into the face (the coupler's, between the skirts).
@@ -1778,6 +1778,8 @@ def front_details(face, p, collection):
     # Lamp clusters: a housing cut straight back into the body, for what `lamp` puts in it.
     for k in range(len(face["lamps"])):
         lamp_cut(face, k, p, collection)
+        if face.get("lampBand"):
+            lamp_band(f"lamp band{k}", face["lamps"][k], face["lampBand"], p.satin)
 
     # Pockets cut back into the face: a coupler's opening between bumper blocks.
     for k, pocket in enumerate(face.get("pockets") or []):
@@ -2219,6 +2221,30 @@ def lamp_housing(face, k):
     return [(side * z, y) for z, y in line]
 
 
+def lamp_band(name, outline, spec, material):
+    """A flat band laid on the face, `proud` of it (Face.lampBand): a stadium filling a lamp cluster's drawn outline, and inside it the same `width` in."""
+    zs, ys = zip(*outline)
+    y, r = (min(ys) + max(ys)) / 2, (max(ys) - min(ys)) / 2
+    ends = (max(zs) - r, 1.0), (min(zs) + r, -1.0)
+
+    def loop(r):
+        return [(z + way * r * math.sin(math.pi * i / 48), y - way * r * math.cos(math.pi * i / 48)) for z, way in ends for i in range(49)]
+
+    # The straights cut too, so they follow the face.
+    def cut(line):
+        return [(a[0] + (c[0] - a[0]) * i / n, a[1] + (c[1] - a[1]) * i / n) for k, (a, c) in enumerate(zip(line, line[1:] + line[:1])) for n in [12 if k % 49 == 48 else 1] for i in range(n)]
+
+    outer, inner = cut(loop(r)), cut(loop(r - spec["width"]))
+    across, n = 4, len(outer)
+    verts = [on_face((a[0] + (c[0] - a[0]) * k / across, a[1] + (c[1] - a[1]) * k / across), -spec["proud"]) for a, c in zip(outer, inner) for k in range(across + 1)]
+    row = across + 1
+    faces = [(i * row + k, i * row + k + 1, (i + 1) % n * row + k + 1, (i + 1) % n * row + k) for i in range(n) for k in range(across)]
+    obj = mesh_from(name, verts, faces, [material])
+    if obj.data.polygons[0].normal.x > 0:
+        obj.data.flip_normals()
+    return link(obj)
+
+
 def rim(name, outline, width, rise, material):
     """A rounded lip standing `rise` proud of the face round an opening's mouth, `width` wide, from its edge out."""
     turns = [math.radians(15 * a) for a in range(7)]
@@ -2384,8 +2410,15 @@ def head_lamp(n, c, r, rim, p, lens=None, lit=False):
     `lens` "frosted": behind a lens of its own across its rim that reads pale and even when off, as the 345's frosted
     lenses do; "clear": behind clear glass, its bowl faceted so it catches the light from all round (materials.faceted)."""
     deep = r * DISH_DEPTH
+    if lens == "ringed":
+        # A ribbed ring round a dark middle, and the small faceted lens at its centre.
+        inner = r * 0.76
+        lathe(f"ring{n}", c, [(inner, rim + 0.002), (r, rim + 0.002), (r, rim + 0.008), (inner, rim + 0.008), (inner, rim + 0.002)], [p.ribbed])
+        disc(f"reflector{n}", c, r, rim + deep, rim + deep + DISH_THICK, p.black)
+        lathe(f"head lens{n}", c, [(r * 0.45 * t, rim + 0.004 + deep * 0.7 * t * t) for t in (j / 6 for j in range(7))] + [(0.0, rim + deep)], [p.reflector_grey])
     bowl = [(r * t, rim + deep * (1 - t * t)) for t in (j / 8 for j in range(9))]
-    lathe(f"reflector{n}", c, [*bowl, (r, rim + deep + DISH_THICK), (0.0, rim + deep + DISH_THICK)], [p.faceted if lens == "clear" else p.chrome])
+    if lens != "ringed":
+        lathe(f"reflector{n}", c, [*bowl, (r, rim + deep + DISH_THICK), (0.0, rim + deep + DISH_THICK)], [p.faceted if lens == "clear" else p.chrome])
     if lens == "domed":
         # A lens bulging ahead of the bowl, in a thin rubber seal.
         cap = [(r * t, rim - CLEAR - DOME * r * (1 - t * t)) for t in (j / 8 for j in range(9))]
@@ -2399,6 +2432,8 @@ def head_lamp(n, c, r, rim, p, lens=None, lit=False):
         disc(f"head lens{n}", c, r * LENS_OF_BOWL, rim - LENS - CLEAR, rim - CLEAR, p.lens_off)
         return
     seat = rim + deep * (1 - BEAM * BEAM) - CLEAR
+    if lens == "ringed" and (NOSE_AT[0] or not (HEADLAMPS_ON or lit)):
+        return
     if NOSE_AT[0] or not (HEADLAMPS_ON or lit):
         # Off, as most photos have them: the bulb is only a pale thing at the middle of the chrome.
         disc(f"bulb{n}", c, r * BEAM, max(rim, seat - 0.003), seat, p.led)
@@ -2688,16 +2723,27 @@ def square_to_face(q, t):
     return on_face(q, 0.0) + Vector((1.0, -dz, -dy)).normalized() * t
 
 
-def lens_lamp(name, l, p):
-    """A small unlit lamp behind domed tinted glass (Face.lenses)."""
-    (z, y), r = l["at"], l["r"]
-    x = face_x(z, y) - l["out"]
-    disc(f"{name} reflector", (z, y), r, x, x + 0.004, p.reflector_grey)
+def lens_lamp(name, l, p, collection):
+    """A small unlit lamp behind a round window in the front's glass (Face.lenses): the face unbroken over it, and its emitters set `deep` behind, square to the face."""
+    (z, y), r, deep = l["at"], l["r"], l["deep"]
+    cutter(name, circle((z, y), r), on_face, deep + 0.01, p.black, p.black, collection)
+    cover(f"{name} window", circle((z, y), r - GLASS_EDGE), on_face, GLASS_IN, GLASS_IN + GLASS_THICK, p.cover, p.unseen, rings=4)
+    x = face_x(z, y) + deep
+    objs = []
     if l.get("plate"):
-        disc(f"{name} plate", (z, y), l["plate"], x - 0.002, x, p.chrome)
+        # A shallow silver bowl behind the emitters.
+        dish = l["plate"]
+        bowl = [(dish * k / 8, x + 0.018 * (1 - (k / 8) ** 2)) for k in range(9)]
+        objs.append(lathe(f"{name} plate", (z, y), [*bowl, (dish, x + 0.022), (0.0, x + 0.022)], [p.reflector_grey if l.get("dim") else p.satin]))
     for i, (dz, dy, q) in enumerate(l["leds"]):
-        disc(f"{name} led{i}", (z + dz, y + dy), q, x - 0.004, x - 0.002, p.led_dot)
-    bar(f"{name} glass", [Vector((x - 0.005, z, y)), Vector((x - 0.006, z, y))], r, p.smoked, sides=40, domed=True)
+        # Each a small clear lens, domed.
+        dome = [(q * k / 4, x - 0.002 - 0.6 * q * (1 - (k / 4) ** 2)) for k in range(5)]
+        objs.append(lathe(f"{name} led{i}", (z + dz, y + dy), [*dome, (q, x), (0.0, x)], [p.chrome]))
+    at = on_face((z, y), deep)
+    turn = Vector((1.0, 0.0, 0.0)).rotation_difference(square_to_face((z, y), deep + 1.0) - at).to_matrix()
+    for obj in objs:
+        for v in obj.data.vertices:
+            v.co = at + turn @ (v.co - at)
 
 
 def band(name, b, material):

@@ -830,6 +830,18 @@ def side_lens(name, colour):
     return m
 
 
+def ribbed(name):
+    """Clear plastic finely ribbed up and down, as round a headlamp's lens: pale and darker stripes 8 mm apart."""
+    m, g = new_material(name)
+    place = g.node("ShaderNodeSeparateXYZ")
+    g.link(g.node("ShaderNodeNewGeometry").outputs["Position"], place.inputs["Vector"])
+    stripe = g.smoothstep(g.math("FRACT", g.math("MULTIPLY", place.outputs["Y"], 125.0)), 0.35, 0.6)
+    colour = g.mix(srgb("#4E545C"), srgb("#C4C9CF"), stripe)
+    albedo_of(g, colour)
+    output(g, principled(g, **{"Base Color": colour, "Roughness": 0.2, "Specular IOR Level": 0.6}).outputs[0])
+    return m
+
+
 def led_cluster(name, board="#202326", lit="#E8E2D6"):
     """A round LED cluster seen unlit through its cover: a dark disc packed
     with small emitters in a honeycomb, pale unless `lit` says."""
@@ -996,6 +1008,10 @@ class Palette:
         self.led_red = led_cluster("red led cluster", "#3A0A0C", "#E8303A")
         # A glazed lamp's parts (body.glazed_lamp).
         self.recess = plain("lamp recess", srgb("#3C444C"), roughness=0.5)
+        # Matt, so that a pair of unlit lamps looks alike with the sun to one side.
+        self.led_pale = plain("pale led", srgb("#A4ABB4"), roughness=0.65, specular=0.3)
+        self.satin = plain("satin silver", (0.6, 0.62, 0.65, 1), roughness=0.38, metallic=0.85)
+        self.ribbed = ribbed("ribbed ring")
         self.led_board = plain("led board", srgb("#3E4246"), roughness=0.45, metallic=0.3)
         self.led_dot = led_dot("led emitter")
         self.lamp_glass = clear_glass("glazed lamp glass", tint=(0.93, 0.95, 0.97, 1), reflect=0.6)

@@ -196,8 +196,10 @@ export type Face = {
   trims?: { outline: Pt[]; proud: number }[];
   /** Polished strips `width` wide along a line on the face, `proud` metres out: they mirror what's round them. */
   bands?: { line: Pt[]; width: number; proud: number }[];
-  /** Small round lamps set on the face, unlit: a reflector and its emitters ([across, up, r] from the middle) under domed tinted glass, `out` metres ahead of the face. */
-  lenses?: { at: readonly [number, number]; r: number; out: number; plate?: number; leds: (readonly [number, number, number])[] }[];
+  /** Small unlit lamps, each behind a round window `r` across in the face's glass: its emitters ([across, up, r] from the middle), and a silver dish `plate` across where it has one, `deep` behind. */
+  lenses?: { at: readonly [number, number]; r: number; deep: number; plate?: number; /** Its bowl is dark glass, not silvered. */ dim?: boolean; leds: (readonly [number, number, number])[] }[];
+  /** A flat satin band round each lamp cluster, laid on the face `proud` of it: `width` wide, inside the housing as drawn. */
+  lampBand?: { width: number; proud: number };
   /** Rounded edges standing `rise` proud round a plate laid on the face, `width` wide, outside its outline. */
   lips?: { outline: Pt[]; width: number; rise: number; color: string }[];
   /** Screw heads on the face, domed, `r` across (default 0.012). */
@@ -267,9 +269,10 @@ export type Face = {
   /**
    * The headlamp behind a lens of its own: `frosted` reads pale and even when it's off (the 345's frosted lenses'
    * look, materials.lens_off); `clear` is clear glass over a bright, finely faceted reflector, as a Pendolino's is.
-   * By default it's a bare chrome bowl with its bulb.
+   * By default it's a bare chrome bowl with its bulb; `ringed` is a ribbed ring round a dark
+   * middle with a small faceted lens at its centre.
    */
-  headLens?: 'frosted' | 'clear' | 'domed';
+  headLens?: 'frosted' | 'clear' | 'domed' | 'ringed';
   /** How far, at most, a lamp's hole is cut outside its drawn housing; 12 mm unless said. */
   lampMargin?: number;
   /** The cab's walls and ceiling seen through the windscreen: pale grey (#B4B4B0) unless this says otherwise. */
