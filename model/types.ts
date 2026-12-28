@@ -688,6 +688,8 @@ export type Form = {
   tuck?: (readonly [number, number])[];
   /** How far in the sides of the nose come at heights near its foot, as [y, metres], the last entry 0; and how far back they're out to the car's own again. */
   foot?: { in: (readonly [number, number])[]; to: number };
+  /** A nose reaching below the skirt's foot takes its section there by a stretch with no corner in it, not a straight one. */
+  easedFoot?: boolean;
   /** The roof across, cantrail to crown: 2 (the default) an ellipse; higher, flatter on top with tighter shoulders. */
   roofSquareness?: number;
   /**

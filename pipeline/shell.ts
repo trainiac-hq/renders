@@ -81,6 +81,36 @@ export function noseSection(art: ClassArt, form: Form): Section {
   return sectionOf(art, form, form.mask?.section ?? form.section);
 }
 
+/**
+ * Where a height on a nose that reaches below the skirt's foot falls on its section (`down`), and back (`up`). Drawn
+ * out straight, or with Form.easedFoot by a stretch that starts at none, so no section has a corner at one height.
+ */
+function footStretch(h: Heights, form: Form, lowest: number): { down: (y: number) => number; up: (y: number) => number; most: number } {
+  const top = h.bottom + FOOT_BAND;
+  const long = top - lowest;
+  if (lowest >= h.bottom) return { down: (y) => y, up: (y) => y, most: 1 };
+  if (!form.easedFoot || long < FOOT_BAND * 1.001) {
+    // Worked from the bottom up: rounding decides which way some quads are split, so other trains' meshes stay as they were.
+    return {
+      down: (y) => (y >= top ? y : h.bottom + ((y - lowest) * FOOT_BAND) / long),
+      up: (y) => (y >= top ? y : lowest + ((y - h.bottom) / FOOT_BAND) * long),
+      most: long / FOOT_BAND,
+    };
+  }
+  // c(1 - exp(-long / c)) = FOOT_BAND, found by halving.
+  let [a, b] = [FOOT_BAND, 100];
+  for (let i = 0; i < 60; i++) {
+    const c = (a + b) / 2;
+    [a, b] = c * (1 - Math.exp(-long / c)) < FOOT_BAND ? [c, b] : [a, c];
+  }
+  const c = a;
+  return {
+    down: (y) => (y >= top ? y : top - c * (1 - Math.exp(-(top - y) / c))),
+    up: (y) => (y >= top ? y : top + c * Math.log(1 - Math.min(top - y, FOOT_BAND) / c)),
+    most: Math.min(8, Math.exp(long / c)),
+  };
+}
+
 type Line = [number, number][];
 
 function sectionOf(art: ClassArt, form: Form, curve: Pt[] | undefined): Section {
@@ -94,7 +124,8 @@ function sectionOf(art: ClassArt, form: Form, curve: Pt[] | undefined): Section 
     const from = h.cantrail - WELL_BAND;
     const turn = CUT.turn * Math.min(1, ((h.well ?? h.roof) - from) / (h.roof - from));
     const { bends, lowest } = noseOf(art, form);
-    const drawnOut = Math.max(1, (h.bottom + FOOT_BAND - lowest) / FOOT_BAND);
+    const stretch = footStretch(h, form, lowest);
+    const drawnOut = Math.max(1, stretch.most);
     /** How long a piece of it may be: shorter at a ledge, where the nose's foot is drawn out, and on the floor under a nose whose corners are drawn. */
     const pitch = (y: number, z: number) => {
       if (ledge && y > ledge[0] - 0.3 && y < ledge[1] + 0.35) return CUT.pitch / CUT.ledge;
@@ -107,7 +138,7 @@ function sectionOf(art: ClassArt, form: Form, curve: Pt[] | undefined): Section 
     const own = read(curve);
     const [ys, zs] = [0, 1].map((k) => lookUp(own.along, own.pts.map((p) => p[k])));
     // And up the sides wherever the nose bends, so that there's a row along the car from each end of that.
-    const heights = bends.map((y) => (y >= h.bottom + FOOT_BAND || lowest >= h.bottom ? y : h.bottom + ((y - lowest) * FOOT_BAND) / (h.bottom + FOOT_BAND - lowest)));
+    const heights = bends.map(stretch.down);
     const sides = base.pts.flatMap(([y, z], i) => (z > form.width / 4 ? [{ y, along: base.along[i] }] : []));
     const rows = heights.flatMap((y) => {
       const i = sides.findIndex((p, k) => k > 0 && sides[k - 1].y <= y && p.y > y);
@@ -642,8 +673,8 @@ export function noseHalfWidth(art: ClassArt, form: Form): (y: number) => number 
   const h = art.heights;
   // noseOf's `lowest`, without building the rest of the nose: the classes call this as they load.
   const lowest = Math.min(h.bottom, ...climb(art.nose.profile, 64).map((p) => p[1]));
-  return (y) =>
-    sec.halfWidth(y >= h.bottom + FOOT_BAND || lowest >= h.bottom ? y : h.bottom + ((y - lowest) * FOOT_BAND) / (h.bottom + FOOT_BAND - lowest));
+  const { down } = footStretch(h, form, lowest);
+  return (y) => sec.halfWidth(down(y));
 }
 
 /** How much of its width a nose's side comes in by at a height (Form.foot). */
@@ -867,12 +898,9 @@ export function shell(art: ClassArt, form: Form, car: ShellCar, firstWheel: numb
   // Under the nose the shell can come lower than the skirt (a fairing or
   // the valance over the coupler); it rises back to the skirt before the
   // first wheel. Heights near the bottom are stretched down to meet it.
-  const remapBottom = (y: number, bottom: number) => {
-    if (y >= h.bottom + FOOT_BAND || bottom >= h.bottom) return y;
-    return bottom + ((y - h.bottom) / FOOT_BAND) * (h.bottom + FOOT_BAND - bottom);
-  };
+  const remapBottom = (y: number, bottom: number) => footStretch(h, form, bottom).up(y);
   /** The height that's drawn down to this one on a nose. */
-  const unmapBottom = (y: number) => (y >= h.bottom + FOOT_BAND || n.lowest >= h.bottom ? y : h.bottom + ((y - n.lowest) * FOOT_BAND) / (h.bottom + FOOT_BAND - n.lowest));
+  const unmapBottom = footStretch(h, form, n.lowest).down;
   // Over a well the roof comes down, and over a hump up: heights from just under the cantrail up are pressed or drawn out to meet it.
   const inBand = (y: number) => y > h.cantrail - WELL_BAND;
   let noseEnd: number | null = null;
