@@ -2385,7 +2385,7 @@ def lamp_materials(face, p):
     if own:
         return own, own
     if style == "glazed":
-        back = p.named(f"paint:{face['lampBack']}") if face.get("lampBack") else p.recess
+        back = p.black if face.get("lampBack") == "black" else p.named(f"paint:{face['lampBack']}") if face.get("lampBack") else p.recess
         return back, back
     if style == "flush":
         return p.black, p.black
