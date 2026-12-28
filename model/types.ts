@@ -921,6 +921,8 @@ export type Livery = {
   steel?: readonly string[];
   /** How rough its clear coat is, where that isn't the usual 0.03: a fleet that is washed and polished often mirrors more sharply. */
   coat?: number;
+  /** How much clear coat what's black on a nose has, 0 to 1, where black glass mirrors the sky too hard. */
+  blackCoat?: number;
   /** The colour of the brake dust over its running gear, where it isn't the usual grey brown: rust brown on a fleet whose discs shed it. */
   brakeDust?: string;
   /** How many pale spots dried rain has left on its nose, 0 to 1, as a photo shows them. */

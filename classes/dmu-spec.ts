@@ -149,6 +149,7 @@ export type LiverySpec = {
   numbers?: Livery['numbers'];
   /** As `Livery.coat`, `Livery.brakeDust` and `Livery.spots`. */
   coat?: number;
+  blackCoat?: Livery['blackCoat'];
   brakeDust?: string;
   spots?: number;
   /** The unit number where this operator puts it, over the face's (text, place or colour). */
@@ -394,7 +395,7 @@ export function liveryFromSpec(spec: DmuSpec, op: string): Livery {
     ...(s.dotFade ? { dotFade: s.dotFade } : {}),
     ...(s.radius !== undefined ? { radius: s.radius } : {}),
   }));
-  const keys = ['roofKit', 'coupler', 'doors', 'windowBand', 'windowBandFrom', 'ribbon', 'panel', 'face', 'gangway', 'surround', 'under', 'dome', 'domeFrom', 'chin', 'sill', 'glass', 'saloon', 'mirror', 'doorStripes', 'branding', 'numbers', 'coat', 'brakeDust', 'spots', 'steel'] as const;
+  const keys = ['roofKit', 'coupler', 'doors', 'windowBand', 'windowBandFrom', 'ribbon', 'panel', 'face', 'gangway', 'surround', 'under', 'dome', 'domeFrom', 'chin', 'sill', 'glass', 'saloon', 'mirror', 'doorStripes', 'branding', 'numbers', 'coat', 'blackCoat', 'brakeDust', 'spots', 'steel'] as const;
   return {
     body: l.body,
     roof: l.roof,

@@ -76,6 +76,7 @@ export type SceneFile = {
   steel: { ribs: number } | null;
   /** How rough its paint's clear coat is (Livery.coat), where that isn't the usual. */
   coat: number | null;
+  blackCoat: number | null;
   /** The colour of the brake dust over its running gear (Livery.brakeDust), where it isn't the usual. */
   brakeDust: string | null;
   /** Its sides are long extrusions (Form.extruded). */
@@ -690,6 +691,7 @@ export function prepare(art: ClassArt, livery: Livery, dir: string): SceneFile {
     lightness: textures.lightness,
     steel: livery.steel ? { ribs: Math.max(0, ...(art.flutes ?? []).map((f) => f.depth ?? 0.006)) } : null,
     coat: livery.coat ?? null,
+    blackCoat: livery.blackCoat ?? null,
     brakeDust: livery.brakeDust ?? null,
     extruded: form?.extruded ?? false,
     spots: livery.spots ?? 0,

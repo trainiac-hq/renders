@@ -253,6 +253,10 @@ def body(head_on=False):
         coat["Coat Roughness"] = g.mixf(coat["Coat Roughness"], 0.012, black)
         # Only its smooth face mirrors: under it there's nothing that shines, or the bright sky's blur would make it grey.
         shine = g.mixf(0.2, 0.0, black)
+        if SCENE.get("blackCoat") is not None:
+            coat["Coat Weight"] = g.mixf(coat["Coat Weight"], SCENE["blackCoat"], black)
+            coat["Coat Roughness"] = g.mixf(coat["Coat Roughness"], 0.08, black)
+            rough = g.mixf(rough, 0.6, black)
     else:
         shine = 0.2
     if SCENE["features"].get("moulding"):
