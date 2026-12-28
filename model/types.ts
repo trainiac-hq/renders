@@ -314,7 +314,15 @@ export type Face = {
 /** A measured lamp on a face: [u, y] head-on, radius r (metres). */
 /** `deep`: metres in from the skin the lamp stands, where that's further than its housing would put it. */
 /** `lit`: burning as the train is run, whatever TRAIN_HEADLAMPS says. */
-export type LampSpot = { kind: 'head' | 'tail' | 'marker'; at: readonly [number, number]; r: number; lit?: boolean; deep?: number };
+export type LampSpot = {
+  kind: 'head' | 'tail' | 'marker';
+  at: readonly [number, number];
+  r: number;
+  lit?: boolean;
+  deep?: number;
+  /** A lamp on an upright face in a box of its own, behind a pane on a roof's slope: the housing goes straight back, and its emitters are the full-sized honeycomb. */
+  box?: boolean;
+};
 
 export type Door = {
   /** Centre of the opening. */

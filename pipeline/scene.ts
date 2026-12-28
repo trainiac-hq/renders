@@ -315,7 +315,7 @@ export function features(art: ClassArt, form: Form, livery: Livery): Features {
             const q: [number, number] = [x + g.r * Math.cos(a), y + g.r * Math.sin(a)];
             if (!inside(flat, q)) throw new Error(`${name}: its ${g.kind} lamp runs outside the housing`);
           }
-          return { kind: g.kind, x, y, r: g.r, ...((g as LampSpot).lit ? { lit: true } : {}), ...((g as LampSpot).deep ? { deep: (g as LampSpot).deep } : {}) };
+          return { kind: g.kind, x, y, r: g.r, ...((g as LampSpot).lit ? { lit: true } : {}), ...((g as LampSpot).deep ? { deep: (g as LampSpot).deep } : {}), ...((g as LampSpot).box ? { box: true } : {}) };
         })
       : fitLamps(flat, across, 0.012, name, order);
     lampShapes.push(
