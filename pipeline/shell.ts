@@ -929,11 +929,13 @@ export function shell(art: ClassArt, form: Form, car: ShellCar, firstWheel: numb
   };
   const lowerFront = Math.max(...cap.outline.filter(([y]) => y < h.bottom + FOOT_BAND).map(([y, z]) => front(y, z)));
   const flat = !!art.nose.face;
-  const chinEnd = form.chin?.to ?? Math.max(lowerFront + 0.3, Math.min(lowerFront + (flat ? 0.8 : 1.5), firstWheel));
+  const chinLine = form.chin?.line;
+  const chinEnd = chinLine?.[chinLine.length - 1][0] ?? form.chin?.to ?? Math.max(lowerFront + 0.3, Math.min(lowerFront + (flat ? 0.8 : 1.5), firstWheel));
   // A long nose's valance ends under the nose itself, ahead of the lower front's corners, and so does a face's whose corners are deep.
   const corners = flat && !!form.chin && form.chin.to < lowerFront + 0.2;
   const chinX = (flat && !corners) || !form.chin ? lowerFront : 0;
-  const chinStart = Math.max(chinX, chinEnd - (form.chin?.ramp ?? (flat ? 0.3 : Infinity)));
+  const chinStart = chinLine?.[0][0] ?? Math.max(chinX, chinEnd - (form.chin?.ramp ?? (flat ? 0.3 : Infinity)));
+  const drawn = chinLine && smoothTable(chinLine);
   // Or one whose underside is all but level as far as that.
   const level = !flat && !!form.chin && n.P(n.lowest) > chinStart - 0.01 && n.P(n.lowest) - n.P(n.lowest + 0.1) > 0.6;
   const deep = !!car.nose && (corners || level);
@@ -942,6 +944,7 @@ export function shell(art: ClassArt, form: Form, car: ShellCar, firstWheel: numb
   const bottomAt = (x: number) => {
     if (maskEnd !== null) return x <= maskEnd ? n.lowest : h.bottom;
     if (!car.nose || n.lowest >= h.bottom || x <= chinStart) return car.nose ? n.lowest : h.bottom;
+    if (drawn) return Math.max(n.lowest, Math.min(h.bottom, drawn(Math.min(x, chinEnd))));
     const t = Math.min(1, (x - chinStart) / (chinEnd - chinStart));
     return n.lowest + (h.bottom - n.lowest) * t * t * (3 - 2 * t);
   };
