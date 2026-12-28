@@ -1,6 +1,6 @@
 // Renders the trains in 3D with Blender:
 //
-//   bun scripts/render-all.ts [--only 800-GW,390-VT] [--out out/renders] [--views hero,plate] [--track] [--force] [--threads 4] [--scale 3] [--grey [--body]] [--stripes] [--quick] [--crop 0,0,0.5,1]
+//   bun scripts/render-all.ts [--only 800-GW,390-VT] [--out out/renders] [--views hero,plate] [--track] [--force] [--threads 4] [--scale 3] [--grey [--body]] [--stripes] [--checker 1] [--quick] [--crop 0,0,0.5,1]
 //
 // Views: hero, plate, close, corner, side, face, top, plan, elevation (the flat
 // side the accuracy checks measure) and any a class's spec.json adds.
@@ -13,6 +13,9 @@
 // smooth and symmetrical they are, head-on, from straight above (plan), side on
 // and three-quarter (close), in out/stripes; it says how far left and right
 // differ, and --only then takes class codes too.
+// --checker draws the train in a 3D checkerboard of cubes that many cm a side,
+// joints left dark, in out/checker: the squares' edges are contour lines along
+// all three axes.
 //
 // For each class and operator it writes the scene (shells, textures,
 // scene.json) to a work directory, then runs Blender headless on it.
@@ -44,8 +47,13 @@ process.env.TRAIN_SCALE = scale;
 // Reflection stripes are of the body alone, as --grey --body is.
 const stripes = process.argv.includes('--stripes');
 if (stripes) process.env.TRAIN_STRIPES = '1';
+const checker = arg('checker');
+if (checker) {
+  if (!(Number(checker) > 0)) throw new Error('--checker takes the side of a cube in cm');
+  process.env.TRAIN_CHECKER = checker;
+}
 // The shape alone, in one grey: in a folder of its own, so it's never taken for a render.
-const grey = stripes || process.argv.includes('--grey');
+const grey = stripes || !!checker || process.argv.includes('--grey');
 if (grey) Object.assign(process.env, { TRAIN_GREY: '1', TRAIN_QUICK: '1' });
 // The body without what's put on it, to try its shape.
 const body = stripes || process.argv.includes('--body');
@@ -65,7 +73,7 @@ if (quick) {
   process.env.TRAIN_SUPERSAMPLE ??= '1';
 } else if (crop && !body) throw new Error('--crop needs --quick or --body');
 if (crop) process.env.TRAIN_CROP = crop;
-const out = resolve(arg('out') ?? join(import.meta.dir, '..', 'out', quick ? 'quick' : stripes ? 'stripes' : body ? 'body' : grey ? 'grey' : scale === '1' ? 'renders' : 'large'));
+const out = resolve(arg('out') ?? join(import.meta.dir, '..', 'out', quick ? 'quick' : stripes ? 'stripes' : checker ? 'checker' : body ? 'body' : grey ? 'grey' : scale === '1' ? 'renders' : 'large'));
 const force = process.argv.includes('--force');
 // A class code alone means its first train, for stripes: liveries don't come into them.
 const only = arg('only')
@@ -81,7 +89,7 @@ const threads = arg('threads') ?? process.env.BLENDER_THREADS;
 /** Everything a render is made with, whatever the train: the pipeline's own code and the samples. */
 const machinery = (() => {
   const root = join(import.meta.dir, '..');
-  const hash = createHash('sha256').update(`${process.env.TRAIN_SAMPLES ?? ''} ${process.env.TRAIN_SCALE}${grey ? ' grey' : ''}${body ? ' body' : ''}`);
+  const hash = createHash('sha256').update(`${process.env.TRAIN_SAMPLES ?? ''} ${process.env.TRAIN_SCALE}${grey ? ' grey' : ''}${body ? ' body' : ''}${checker ? ` checker ${checker}` : ''}`);
   for (const pattern of ['pipeline/**/*.ts', 'pipeline/**/*.py', 'model/*.ts']) {
     for (const file of [...new Bun.Glob(pattern).scanSync(root)].filter((f) => !f.endsWith('.test.ts')).sort()) hash.update(file).update(readFileSync(join(root, file)));
   }

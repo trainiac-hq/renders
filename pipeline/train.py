@@ -8,7 +8,7 @@ transparent background and a soft contact shadow, and beside it
 `elevation` view is the flat, unlit side the accuracy checks measure.
 TRAIN_TRACK=track stands the train on a short length of track;
 TRAIN_SAMPLES sets the sample count; TRAIN_QUICK leaves out the checks that
-take a render of their own; TRAIN_GREY renders in one grey with no paint; TRAIN_BODY builds the body with nothing put
+take a render of their own; TRAIN_GREY renders in one grey with no paint; TRAIN_CHECKER renders in a 3D checkerboard; TRAIN_BODY builds the body with nothing put
 on it; TRAIN_STRIPES renders only the body's surfaces, uncut, in reflection stripes; TRAIN_VIEWS adds views (a class's spec.json `views`); TRAIN_BLEND=<path> saves the built train there instead of
 rendering it. The parts are in blender/; logos and wordmarks
 (blender/branding.py) are added after the ID check, since the body
@@ -32,6 +32,7 @@ from mathutils import Matrix, Vector  # noqa: E402
 
 import body  # noqa: E402
 import branding  # noqa: E402
+import checker  # noqa: E402
 import components  # noqa: E402
 import gear  # noqa: E402
 import parts  # noqa: E402
@@ -45,6 +46,7 @@ from materials import Palette  # noqa: E402
 
 REDRAW = os.environ.get("TRAIN_REDRAW")
 STRIPES = os.environ.get("TRAIN_STRIPES")
+CHECKER = os.environ.get("TRAIN_CHECKER")
 CROP = [float(v) for v in os.environ["TRAIN_CROP"].split(",")] if os.environ.get("TRAIN_CROP") else None
 scene = bpy.context.scene
 if not REDRAW:
@@ -197,6 +199,8 @@ if os.environ.get("TRAIN_KEEP"):
     redraw.keep(os.environ["TRAIN_KEEP"])
 if STRIPES:
     print(stripes.symmetry(), flush=True)
+if CHECKER:
+    checker.apply(float(CHECKER) / 100)
 for view in VIEWS:
     stage(f"rendering {view}")
     for obj in surroundings:
@@ -210,6 +214,12 @@ for view in VIEWS:
             stripes.square_on(cam)
         with studio.cropped(CROP):
             stripes.render(f"{OUT}-{view}{'-crop' if CROP else ''}.png", view in ("face", "plan"))
+        continue
+    if CHECKER:
+        studio.write_camera(cam, f"{OUT}-{view}.camera.json")
+        with studio.cropped(CROP):
+            scene.render.filepath = f"{OUT}-{view}{'-crop' if CROP else ''}.png"
+            bpy.ops.render.render(write_still=True)
         continue
     if os.environ.get("TRAIN_GREY"):
         studio.write_camera(cam, f"{OUT}-{view}.camera.json")
