@@ -1740,6 +1740,16 @@ def pillar(spec, p, ahead=0.0):
     return link(obj)
 
 
+def screen_glass(face, p, backed=False):
+    """A windscreen's pane, or where it's `backed` with black on its inside."""
+    rough = face["screenRoughness"]
+    mirror = face.get("screenMirror", 1)
+    # Still "glass" by name where only its mirror is weaker: the sky bank is aimed at it and the cab is looked for through it.
+    if backed:
+        return materials.glass("glass.screen.band", rough, mirror, through=0.0)
+    return materials.glass("glass.screen", rough, mirror) if mirror != 1 else materials.glass("windscreen", rough) if rough else p.glass
+
+
 def front_details(face, p, collection):
     own = face.get("pillar")
     set_in = None
@@ -1753,10 +1763,7 @@ def front_details(face, p, collection):
 
     # Windscreens and the gangway door's window, set in gaskets, with wipers.
     round_it = face.get("bowed") or any(bowed(q, on_face) for q in face["screens"])
-    rough = face["screenRoughness"]
-    mirror = face.get("screenMirror", 1)
-    # Still "glass" by name where only its mirror is weaker: the sky bank is aimed at it and the cab is looked for through it.
-    pane = materials.glass("glass.screen", rough, mirror) if mirror != 1 else materials.glass("windscreen", rough) if rough else p.glass
+    pane = screen_glass(face, p)
     for k, screen in enumerate(face["screens"]):
         place, cuts = target(screen)
         cut = cutter_grid if round_it and place is on_face else cutter

@@ -534,13 +534,14 @@ def mirrors(g, normal):
     return g.math("DIVIDE", g.math("MULTIPLY", f, 2.0), g.math("ADD", f, 1.0), clamp=True)
 
 
-def clear_screen(name="glass", tint=(0.74, 0.81, 0.80), roughness=0.0, mirror=1.0):
+def clear_screen(name="glass", tint=(0.74, 0.81, 0.80), roughness=0.0, mirror=1.0, through_share=1.0):
     """A windscreen as the train cards have it: thin clear glass, a little green, that mirrors with hard edges over what's
     behind it. It isn't quite flat, so what it mirrors swims a little, and there's a thin film of dirt on it in clouds.
     `roughness` spreads what it mirrors, where a photo shows a windscreen's reflections soft; `mirror` is how much of
     that it has, where one shows them weak."""
     m, g = new_material(name)
     dirt = FEATURES["face"].get("glassDirt", 1.0)
+    tint = tuple(t * through_share for t in tint)
     through = g.node("ShaderNodeBsdfTransparent")
     through.inputs["Color"].default_value = (*tint, 1)
     wave = g.node("ShaderNodeBump")
@@ -572,17 +573,19 @@ def clear_screen(name="glass", tint=(0.74, 0.81, 0.80), roughness=0.0, mirror=1.
     # A thin haze all over, as on the train cards, and the smear is a film of dirt too, in streaks that are milky where
     # the sun is on them. Much more than this and the glass goes pale, and the cab can't be seen through it.
     film_much = g.math("ADD", g.math("MULTIPLY", g.math("ADD", 0.35, cloud), HAZE), g.math("MULTIPLY", smeared_where, FILM))
-    g.link(g.math("MULTIPLY", film_much, dirt), last.inputs[0])
+    # Black printed behind the glass has to read black, which the film's grey over it wouldn't let it.
+    g.link(g.math("MULTIPLY", film_much, 0.0 if through_share == 0 else dirt), last.inputs[0])
     g.link(mix.outputs[0], last.inputs[1])
     g.link(film.outputs[0], last.inputs[2])
     output(g, last.outputs[0])
     return m
 
 
-def glass(name="glass", roughness=None, mirror=1.0):
-    """A windscreen's glass; `roughness`, where it's given, spreads what it mirrors, and `mirror` weakens it."""
+def glass(name="glass", roughness=None, mirror=1.0, through=1.0):
+    """A windscreen's glass; `roughness`, where it's given, spreads what it mirrors, `mirror` weakens it, and `through`
+    is how much of what's behind it shows."""
     if GLASS == "clear":
-        return clear_screen(name, roughness=roughness or 0.0, mirror=mirror)
+        return clear_screen(name, roughness=roughness or 0.0, mirror=mirror, through_share=through)
     m, g = new_material(name)
     output(g, glass_shader(g, roughness=roughness or 0.015).outputs[0])
     return m
