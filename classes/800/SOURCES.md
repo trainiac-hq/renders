@@ -43,3 +43,22 @@ redistribution; the rest are listed for reference only.
 | [805 005 Chester-Euston drone Cathiron 270426.jpg](https://commons.wikimedia.org/wiki/File:805_005_Chester-Euston_drone_Cathiron_270426.jpg) | kitmasterbloke | CC BY 4.0 | no |
 | [Duddeston Flyover with Avanti Class 805.jpg](https://commons.wikimedia.org/wiki/File:Duddeston_Flyover_with_Avanti_Class_805.jpg) | kitmasterbloke | CC BY 4.0 | no |
 | [GWR 802018 (831018 bogie and door detail).JPG](https://commons.wikimedia.org/wiki/File:GWR_802018_(831018_bogie_and_door_detail).JPG) | Geof Sheppard | CC BY-SA 4.0 | no |
+| [800 304 and 802 002 GWR IEP units at Exeter 170826.jpg](https://commons.wikimedia.org/wiki/File:800_304_and_802_002_GWR_IEP_units_at_Exeter_170826.jpg) | kitmasterbloke | CC BY 4.0 | yes |
+| [Class 800, Paddington Station, London.jpg](https://commons.wikimedia.org/wiki/File:Class_800,_Paddington_Station,_London.jpg) | orangeaurochs | CC BY 2.0 | yes |
+| [Great Western Railway 800013 2024-08-08 Paddington London.jpg](https://commons.wikimedia.org/wiki/File:Great_Western_Railway_800013_2024-08-08_Paddington_London.jpg) | Mark Fischer | CC BY-SA 2.0 | yes |
+| [800 320 and 800 304 GWR IEP units at Exeter 170826.jpg](https://commons.wikimedia.org/wiki/File:800_320_and_800_304_GWR_IEP_units_at_Exeter_170826.jpg) | kitmasterbloke | CC BY 4.0 | yes |
+| [Penzance - GWR 802003+802013 (835003+831013).JPG](https://commons.wikimedia.org/wiki/File:Penzance_-_GWR_802003%2B802013_(835003%2B831013).JPG) | Geof Sheppard | CC BY-SA 4.0 | yes |
+| [GWR 802006 'Harry Billinge' at Newport.jpg](https://commons.wikimedia.org/wiki/File:GWR_802006_%27Harry_Billinge%27_at_Newport.jpg) | Jaggery | CC BY-SA 2.0 | yes |
+| [800003 at Old Oak Common 111 depot open day - 36245104343.jpg](https://commons.wikimedia.org/wiki/File:800003_at_Old_Oak_Common_111_depot_open_day_-_36245104343.jpg) | train_photos | CC BY-SA 2.0 | yes |
+
+## Drawings
+
+| What | Author, date | Licence | Why it may be used | Checked against |
+|---|---|---|---|---|
+| [GWR Class 800 0 revised.png](https://commons.wikimedia.org/wiki/File:GWR_Class_800_0_revised.png), side elevation of the set | WestRail642fan, 2026-04-24 | CC BY-SA 4.0 | stated on its Commons page, the author's own work | the side photo of 800 008 at Paddington: stretched upwards, so only its order and spacing along the cars are read, never a height |
+
+No freely licensed front or general arrangement drawing was found. RAIB report 13/2020 (Neville Hill) has a dimensioned end section, but the report doesn't license that figure, so nothing is taken from it.
+
+## Cameras
+
+`match/073`, `216`, `349` and `524.solved.json` come from one solve of all the photographs' cameras together, from points picked along the side and the focal length in EXIF, so they have no pick files beside them.

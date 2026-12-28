@@ -4,6 +4,7 @@ import spec175 from '../classes/175/spec.json';
 import spec43 from '../classes/43/spec.json';
 import type { Livery } from '../model/types';
 import spec800 from '../classes/800/spec.json';
+import specAT300 from '../classes/800/at300.json';
 import { numbered } from './shared';
 import spec387 from '../classes/387/spec.json';
 import { electrostarLivery, type SpecLivery } from './electrostar';
@@ -18,9 +19,9 @@ import spec769 from '../classes/769/spec.json';
 // Great Western Railway: dark green; a pale green line under the windows
 // of its diesel units, a gold one at the cantrail of its electrics
 export const GW: Record<string, Livery> = {
-  // The 800 and 802 as measured on the 800's body (classes/800/spec.json, liveries.GW).
+  // The 800 as measured (classes/800/spec.json); the 802 is still on the shared AT300 (at300.json).
   '800': liveryFromSpec(spec800 as unknown as DmuSpec, 'GW'),
-  '802': numbered(liveryFromSpec(spec800 as unknown as DmuSpec, 'GW'), '802 101'),
+  '802': numbered(liveryFromSpec(specAT300 as unknown as DmuSpec, 'GW'), '802 101'),
   // The 57/6 as measured (classes/57/spec.json, liveries.GW).
   '57': liveryFromSpec(spec57 as unknown as DmuSpec, 'GW'),
   // The HST's power car, from a drawing (classes/43/spec.json, liveries.GW).

@@ -1,4 +1,4 @@
-import spec800 from '../classes/800/spec.json';
+import spec800 from '../classes/800/at300.json';
 import type { Livery, Pt, Swoosh } from '../model/types';
 import { liveryFromSpec, type DmuSpec } from '../classes/dmu-spec';
 import { liveryOf } from '../classes/bremu';
@@ -72,7 +72,7 @@ function avanti390(): Livery {
 export const VT: Record<string, Livery> = {
   // The 221 as measured (classes/221/spec.json, liveries.VT), as it ran until December 2024.
   '221': liveryOf(spec221, 'VT'),
-  // The Everos as measured on the 800's body (classes/800/spec.json, liveries.VT).
+  // The Everos as measured on the 800's body (classes/800/at300.json, liveries.VT).
   '805': liveryFromSpec(spec800 as unknown as DmuSpec, 'VT'),
   '807': numbered(liveryFromSpec(spec800 as unknown as DmuSpec, 'VT'), '807 003'),
   voyager: {

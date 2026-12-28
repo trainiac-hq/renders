@@ -1,4 +1,4 @@
-import spec800 from '../classes/800/spec.json';
+import spec800 from '../classes/800/at300.json';
 import type { Livery, Pt, Swoosh } from '../model/types';
 import { liveryFromSpec, type DmuSpec } from '../classes/dmu-spec';
 import { fracOf } from '../model/spec';
@@ -70,7 +70,7 @@ function tpe397(): Livery {
 
 // TransPennine Express: teal, a navy nose
 export const TP: Record<string, Livery> = {
-  // The 802 as measured on the 800's body (classes/800/spec.json, liveries.TP).
+  // The 802 as measured on the 800's body (classes/800/at300.json, liveries.TP).
   '802': liveryFromSpec(spec800 as unknown as DmuSpec, 'TP'),
   '185': tpe185(),
   '397': tpe397(),

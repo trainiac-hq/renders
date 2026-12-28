@@ -89,6 +89,94 @@
    "unit": "800 (GWR)",
    "view": "head-on from above, coupler cover open",
    "light": "overcast"
+  },
+  "exeside": {
+   "file": "refs/800-304-and-802-002-GWR-IEP-units-at-Exeter-170826.jpg",
+   "commons": "https://commons.wikimedia.org/wiki/File:800_304_and_802_002_GWR_IEP_units_at_Exeter_170826.jpg",
+   "author": "kitmasterbloke",
+   "licence": "CC BY 4.0",
+   "date": "2026-08-17",
+   "kind": "photo",
+   "unit": "800 304",
+   "view": "cab side, close",
+   "light": "sun, low"
+  },
+  "padside": {
+   "file": "refs/Class-800-Paddington-Station-London.jpg",
+   "commons": "https://commons.wikimedia.org/wiki/File:Class_800,_Paddington_Station,_London.jpg",
+   "author": "orangeaurochs",
+   "licence": "CC BY 2.0",
+   "date": "2018-04-03",
+   "kind": "photo",
+   "unit": "800 008",
+   "view": "side on, leading car",
+   "light": "station roof, soft"
+  },
+  "padfront": {
+   "file": "refs/Great-Western-Railway-800013-2024-08-08-Paddington-London.jpg",
+   "commons": "https://commons.wikimedia.org/wiki/File:Great_Western_Railway_800013_2024-08-08_Paddington_London.jpg",
+   "author": "Mark Fischer",
+   "licence": "CC BY-SA 2.0",
+   "date": "2024-08-08",
+   "kind": "photo",
+   "unit": "800 013",
+   "view": "front three-quarter",
+   "light": "station roof"
+  },
+  "basing": {
+   "file": "refs/GWR-800-311-Basingstoke.jpg",
+   "commons": "https://commons.wikimedia.org/wiki/File:GWR_800_311_@_Basingstoke.jpg",
+   "author": "Skye Haynes",
+   "licence": "CC BY-SA 4.0",
+   "date": "2025-07-28",
+   "kind": "photo",
+   "unit": "800 311",
+   "view": "front, long lens",
+   "light": "sun"
+  },
+  "exefront": {
+   "file": "refs/800-320-and-800-304-GWR-IEP-units-at-Exeter-170826.jpg",
+   "commons": "https://commons.wikimedia.org/wiki/File:800_320_and_800_304_GWR_IEP_units_at_Exeter_170826.jpg",
+   "author": "kitmasterbloke",
+   "licence": "CC BY 4.0",
+   "date": "2026-08-17",
+   "kind": "photo",
+   "unit": "800 320 and 800 304",
+   "view": "front, long lens",
+   "light": "sun"
+  },
+  "penzance": {
+   "file": "refs/Penzance-GWR-802003-802013-835003-831013-.jpg",
+   "commons": "https://commons.wikimedia.org/wiki/File:Penzance_-_GWR_802003%2B802013_(835003%2B831013).JPG",
+   "author": "Geof Sheppard",
+   "licence": "CC BY-SA 4.0",
+   "date": "2018-11-27",
+   "kind": "photo",
+   "unit": "802 003 and 802 013",
+   "view": "from above, two cabs",
+   "light": "overcast, rain"
+  },
+  "newport": {
+   "file": "refs/GWR-802006-Harry-Billinge-at-Newport.jpg",
+   "commons": "https://commons.wikimedia.org/wiki/File:GWR_802006_%27Harry_Billinge%27_at_Newport.jpg",
+   "author": "Jaggery",
+   "licence": "CC BY-SA 2.0",
+   "date": "2025-09-03",
+   "kind": "photo",
+   "unit": "802 006",
+   "view": "side of a cab",
+   "light": "overcast"
+  },
+  "oldoak": {
+   "file": "refs/800003-at-Old-Oak-Common-111-depot-open-day-36245104343.jpg",
+   "commons": "https://commons.wikimedia.org/wiki/File:800003_at_Old_Oak_Common_111_depot_open_day_-_36245104343.jpg",
+   "author": "train_photos",
+   "licence": "CC BY-SA 2.0",
+   "date": "2017",
+   "kind": "photo",
+   "unit": "800 003",
+   "view": "front three-quarter, close",
+   "light": "overcast"
   }
  },
  "crops": [

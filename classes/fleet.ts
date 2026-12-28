@@ -115,7 +115,7 @@ export const fleet: Record<string, ClassArt> = {
   '769': runs(bremu.class769, ['NT'], { AW: '2023-05-19', GW: '2023-04' }),
   '777': runs(emu.class777, ['ME']),
 
-  '800': runs(hitachi.class800, ['GW', 'GR']),
+  '800': runs(hitachi.gwr800, ['GW', 'GR']),
   '801': runs(hitachi.class800, ['GR']),
   '802': runs(hitachi.class800, ['GW', 'TP', 'HT']),
   '803': runs(hitachi.class800, ['LD']),
