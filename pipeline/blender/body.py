@@ -1772,6 +1772,8 @@ def hung_door(k, door, p, cutters):
     rubber = door.get("rubber") or {}
     trail, meet = rubber.get("trailing", 0.0), rubber.get("meeting", 0.0)
     pair = door["leaves"] == 2
+    # Cut this much wider than the livery paints the leaves, so no paint of theirs is left on the body's edge.
+    margin = door.get("margin", 0.0)
     # As round as the rubber at its edges.
     edges = [(w - CLEAR) / 2 if w else r for w in (trail if pair else rubber.get("leading", trail), trail)]
     spans = [(door["x"] - half, door["x"] - LEAF_GAP / 2, -1), (door["x"] + LEAF_GAP / 2, door["x"] + half, 1)] if pair else [(door["x"] - half, door["x"] + half, 0)]
@@ -1780,13 +1782,13 @@ def hung_door(k, door, p, cutters):
         place = surface(side)
         square = square_to_leaf(side) if own else place
         # The body's cut once, for all of it, and for what's over its edges.
-        room = let_in(slab("room", door["x"] - half, door["x"] + half, door["lo"], door["hi"], min(r, *edges), stand + 0.03, square, sealed(p), back, 0.0), cutters)
+        room = let_in(slab("room", door["x"] - half - margin, door["x"] + half + margin, door["lo"], door["hi"], min(r, *edges), stand + 0.03, square, sealed(p), back, 0.0), cutters)
         bpy.data.objects.remove(room, do_unlink=True)
         for i, (x0, x1, dirn) in enumerate(spans):
             # Which of the leaf's edges trail (slide away from the opening) and which meet its pair.
             left, right = (trail, meet) if dirn < 0 else (meet, trail) if dirn > 0 else (rubber.get("leading", trail), trail)
             leaf = slab(f"leaf{k}{i}", x0 + left, x1 - right, door["lo"], door["hi"], r, stand, square, p.body, back)
-            for a, b in ((x0, x0 + left - CLEAR), (x1 - right + CLEAR, x1)):
+            for a, b in ((x0 - (margin if dirn <= 0 else 0), x0 + left - CLEAR), (x1 - right + CLEAR, x1 + (margin if dirn >= 0 else 0))):
                 if b > a:
                     slab(f"leaf rubber{k}{i}", a, b, door["lo"], door["hi"], min(r, (b - a) / 2), stand - 0.003, square, sealed(p), back)
             cuts = bpy.data.collections.new(f"leaf cuts{k}{i}")
