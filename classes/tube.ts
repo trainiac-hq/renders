@@ -39,6 +39,8 @@ type Shape = {
   /** Two circles joined, [m, y, r] each, pinched in between them by `waist`. */
   joined?: { a: [number, number, number]; b: [number, number, number]; waist: number };
   mirror?: boolean;
+  /** How wide the panel gap round it is, as a groove or an exposed pane, where that isn't the face's `gap`. */
+  gap?: number;
 };
 type Painted = Shape & { color: string; radius?: number; wraps?: boolean };
 /** An exposed pane: its edge, and how wide the black inside it is along each side; `inner`, towards the centre line, is `outer` unless given. */
@@ -50,6 +52,8 @@ type FaceSpec = {
   dark?: Shape[];
   screens: Shape[];
   screenPanes?: Pane[];
+  /** How wide the face's panel gaps are, grooves and exposed panes alike, where they aren't the usual 12 mm. */
+  gap?: number;
   shapes?: Painted[];
   panels?: Shape[];
   lamps: { housing: Shape; units: Lamp[]; mirror?: boolean }[];
@@ -215,6 +219,7 @@ function faceOf(f: FaceSpec, across: ReturnType<typeof acrossFace>): Face {
       lampUnits.push(l.units.map((x) => ({ kind: x.kind, at: at([s * x.m, x.y]), r: x.r, ...(x.lit ? { lit: true } : {}) })));
     }
   }
+  const gaps = (shapes: Shape[] | undefined) => (shapes ?? []).flatMap((s) => outlines(s).map(() => s.gap ?? f.gap!));
   const panes = (f.screenPanes ?? []).flatMap((pane) => {
     const [edge] = outlines({ ...pane, mirror: false });
     const clear = clearOf(edge, pane.black);
@@ -229,6 +234,7 @@ function faceOf(f: FaceSpec, across: ReturnType<typeof acrossFace>): Face {
     dark: all(f.dark),
     screens: [...all(f.screens), ...panes.map((p) => p.clear)],
     ...(panes.length ? { screenPanes: panes.map((p) => p.edge) } : {}),
+    ...(f.gap ? { grooveWidths: gaps(f.grooves), ...(panes.length ? { paneGaps: gaps(f.screenPanes) } : {}) } : {}),
     lights,
     lampUnits,
     shapes: (f.shapes ?? []).flatMap((s) => outlines(s).map((pts) => ({ pts: u(pts), color: s.color, ...(s.radius !== undefined ? { radius: s.radius } : {}), ...(s.wraps ? { wraps: true } : {}) }))),

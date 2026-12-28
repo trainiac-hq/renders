@@ -103,6 +103,9 @@ export type Face = {
    * black on its inside as far as the screen's outline, and a narrow square-edged gap (`grooveSize`) to the body round it.
    */
   screenPanes?: Pt[][];
+  /** The gap round each of `screenPanes`, and each groove's width, where the class gives them. */
+  paneGaps?: number[];
+  grooveWidths?: number[];
   /** Black printed on a laid-on screen's glass, inside its edge. */
   screenBands?: Pt[][];
   /**

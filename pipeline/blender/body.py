@@ -1759,10 +1759,10 @@ PANE_GAP_DEPTH = 0.01
 CLEAR_CORNER = 0.02
 
 
-def screen_pane(name, edge, screen, gap, black, glass, backed, collection):
+def screen_pane(name, edge, screen, width, black, glass, backed, collection):
     """Cuts an exposed pane into the front: its face level with the skin out to `edge`, black on its inside round what's
-    clear (`screen`), and a square-edged `gap`, [width, depth], to the body round it."""
-    width, depth = gap[0], PANE_GAP_DEPTH
+    clear (`screen`), and a square-edged gap `width` wide to the body round it."""
+    depth = PANE_GAP_DEPTH
     edge = spaced(edge, 0.03, pitch=0.004)
     outer, clear = moved(edge, width), spaced(loosened(screen, CLEAR_CORNER), 0.03, pitch=0.004)
     verts, faces, mats, index = [], [], [], {}
@@ -1836,8 +1836,9 @@ def panes_bare(face, shell):
                 over.append(tuple(round(c, 2) for c in q))
     report("body", "nothing of the front is left over an exposed pane", not over, f"{len(over)} of {looked} places show something else, at {over[:3]}")
     looked, holes = 0, []
-    for edge in face["screenPanes"]:
-        for q in spaced(moved(edge, face.get("grooveSize", (0.012, 0.012))[0] / 2), 0.01, pitch=0.004):
+    widths = face.get("paneGaps") or [face.get("grooveSize", (0.012, 0.012))[0]] * len(face["screenPanes"])
+    for edge, width in zip(face["screenPanes"], widths):
+        for q in spaced(moved(edge, width / 2), 0.01, pitch=0.004):
             hit = tree.ray_cast(Vector((NOSE_AT[0] - 3, *q)), Vector((1.0, 0.0, 0.0)))[2]
             looked += 1
             if hit is None or names[shell.data.polygons[hit].material_index].startswith(("glass back", "cab")):
@@ -1864,7 +1865,8 @@ def front_details(face, p, collection):
         backed = screen_glass(face, p, backed=True)
     for k, edge in enumerate(paned):
         clear = next(screen for screen in face["screens"] if holds(edge, screen))
-        screen_pane(f"screen pane{k}", edge, clear, face.get("grooveSize", (0.012, 0.012)), p.rubber, pane, backed, collection)
+        width = face["paneGaps"][k] if face.get("paneGaps") else face.get("grooveSize", (0.012, 0.012))[0]
+        screen_pane(f"screen pane{k}", edge, clear, width, p.rubber, pane, backed, collection)
     for k, screen in enumerate(face["screens"]):
         if any(holds(edge, screen) for edge in paned):
             continue
@@ -1880,6 +1882,8 @@ def front_details(face, p, collection):
         # The front view's paint alone: a gap's walls face sideways, and would take the side's where the front is painted differently.
         if face.get("panelGaps"):
             depth, inside = 0.03, p.front
+        if face.get("grooveWidths"):
+            width = face["grooveWidths"][k]
         groove(f"face groove{k}", g, place, width, depth, inside, cuts)
     for k, g in enumerate(face.get("hairlines") or []):
         place, cuts = target(g)
