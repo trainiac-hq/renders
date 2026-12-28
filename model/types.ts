@@ -397,7 +397,7 @@ export type Door = {
   /** Corner radius of a hung leaf, or of a set-in one's opening (0.03 m unless measured). */
   leafRadius?: number;
   /** Black rubber on a hung leaf: how wide down its trailing edge (a single leaf's rear, `leading` its front), and where a pair meets (a set-in pair too). */
-  rubber?: { trailing?: number; meeting?: number; leading?: number };
+  rubber?: { trailing?: number; meeting?: number; leading?: number; color?: string };
   /** How much wider than a hung pair the body is cut, clear of the leaves' paint (m). */
   margin?: number;
   /** A push button on each leaf of a hung door: how far from the door's centre line, its height above the rail and its radius. */

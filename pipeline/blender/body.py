@@ -1776,6 +1776,8 @@ def hung_door(k, door, p, cutters):
     margin = door.get("margin", 0.0)
     # As round as the rubber at its edges.
     edges = [(w - CLEAR) / 2 if w else r for w in (trail if pair else rubber.get("leading", trail), trail)]
+    # Rubber as dark as the windows', where the livery's own seal is paler.
+    dark = p.rubbery(rubber["color"]) if rubber.get("color") else sealed(p)
     spans = [(door["x"] - half, door["x"] - LEAF_GAP / 2, -1), (door["x"] + LEAF_GAP / 2, door["x"] + half, 1)] if pair else [(door["x"] - half, door["x"] + half, 0)]
     glazed = []
     for side in (-1, 1):
@@ -1790,7 +1792,7 @@ def hung_door(k, door, p, cutters):
             leaf = slab(f"leaf{k}{i}", x0 + left, x1 - right, door["lo"], door["hi"], r, stand, square, p.body, back)
             for a, b in ((x0 - (margin if dirn <= 0 else 0), x0 + left - CLEAR), (x1 - right + CLEAR, x1 + (margin if dirn >= 0 else 0))):
                 if b > a:
-                    slab(f"leaf rubber{k}{i}", a, b, door["lo"], door["hi"], min(r, (b - a) / 2), stand - 0.003, square, sealed(p), back)
+                    slab(f"leaf rubber{k}{i}", a, b, door["lo"], door["hi"], min(r, (b - a) / 2), stand - 0.003, square, dark, back)
             cuts = bpy.data.collections.new(f"leaf cuts{k}{i}")
             bpy.context.scene.collection.children.link(cuts)
             for j, pane in enumerate(FEATURES["panes"]):
@@ -1812,7 +1814,7 @@ def hung_door(k, door, p, cutters):
                 bar(f"door button face{k}{i}", [place(at, -stand - 0.008 - CLEAR), place(at, -stand - 0.011)], b["r"] * 0.62, p.black, sides=32)
         if pair:
             # The rubber the pair closes on, just inside their faces.
-            slab(f"leaf seal{k}", door["x"] - LEAF_GAP / 2 + CLEAR, door["x"] + LEAF_GAP / 2 - CLEAR, door["lo"] + 0.004, door["hi"] - 0.004, 0.002, stand - 0.012, square, sealed(p), back)
+            slab(f"leaf seal{k}", door["x"] - LEAF_GAP / 2 + CLEAR, door["x"] + LEAF_GAP / 2 - CLEAR, door["lo"] + 0.004, door["hi"] - 0.004, 0.002, stand - 0.012, square, dark, back)
     fitted.baked(glazed)
     for leaf in glazed:
         fitted.evened(leaf, LEAF_EDGE)
