@@ -548,8 +548,8 @@ export type Car = {
   crown?: readonly (readonly [number, number])[];
   /** A fine groove cut right across the roof in one plane, where two parts of the shell meet: `x` from the nose's tip, `half` how far out it runs each side. */
   crownJoint?: { x: number; width: number; depth: number; half: number };
-  /** Soft convex edges in the shell of its cab, on both sides: along each `line`, one Bézier curve whose control points are [x from the nose's tip, height, how far it stands out], the skin swells to it from `reach` away, rounded over `soft`. */
-  corners?: { line: (readonly [number, number, number])[]; reach: number; soft: number }[];
+  /** Soft convex edges in the shell of its cab, on both sides: along each `line`, one Bézier curve whose control points are [x from the nose's tip, height, how far it stands out], the skin swells to it from `reach` away, rounded over `soft`. `then`: further curves that carry the same line on. `sunk`: the line is instead the upper and front edge of a panel under it, leaning in from nothing there to `depth` ([x, metres in] at two places, even between them) `reach` below it, and coming out again on a slant over the last `back` along. */
+  corners?: { line: (readonly [number, number, number])[]; then?: (readonly [number, number, number])[][]; reach: number; soft: number; sunk?: { depth: readonly [readonly [number, number], readonly [number, number]]; back: number } }[];
   /**
    * Rounded housings standing out of both sides (a door camera's, say): the
    * middle of each, how long, high and far out, and its colour, a hex or a

@@ -532,12 +532,12 @@ def load_shell(car, material):
     return link(obj)
 
 
-def finer(me, near):
+def finer(me, near, length=0.012):
     """Cuts the shell's edges short enough to turn a tight curve, where `near` says."""
     bm = bmesh.new()
     bm.from_mesh(me)
     for _ in range(4):
-        long = [e for e in bm.edges if e.calc_length() > 0.012 and near((e.verts[0].co + e.verts[1].co) / 2)]
+        long = [e for e in bm.edges if e.calc_length() > length and near((e.verts[0].co + e.verts[1].co) / 2)]
         bmesh.ops.subdivide_edges(bm, edges=long, cuts=1, use_grid_fill=True)
     bm.to_mesh(me)
     bm.free()
@@ -552,7 +552,10 @@ def corner(me, x0, way, c):
             points = [[a + (b - a) * t for a, b in zip(p, q)] for p, q in zip(points, points[1:])]
         return points[0]
 
-    line = [along(c["line"], i / 100) for i in range(101)]
+    line = [along(curve, i / 100) for curve in (c["line"], *c.get("then", [])) for i in range(101)]
+    if "sunk" in c:
+        sunk_panel(me, x0, way, line, c)
+        return
     xs, zs = [x0 + way * q[0] for q in line], [q[1] for q in line]
     near = lambda v: min(xs) - reach - 0.05 < v.x < max(xs) + reach + 0.05 and min(zs) - reach < v.z < max(zs) + reach and abs(v.y) > 0.6
     finer(me, near)
@@ -591,6 +594,73 @@ def corner(me, x0, way, c):
             if hit is None or abs(hit - 0.3) > 0.008:
                 continue
             moves.append((vertex, out * (rise * (1 - q / reach) ** 2)))
+    for vertex, shift in moves:
+        vertex.co += shift
+    me.update()
+
+
+def sunk_panel(me, x0, way, line, c):
+    """Leans in the skin under a line (Car.corners, `sunk`), on both sides: a panel with that line for its edge."""
+    sunk, reach, soft = c["sunk"], c["reach"], c["soft"]
+    back, top = max(q[0] for q in line), max(q[1] for q in line)
+    foot = top - reach
+    edge = [(q[0], q[1]) for q in line]
+    loop = edge + [(edge[-1][0], foot - 0.1), (back, foot - 0.1)]
+    (ax, ad), (bx, bd) = sunk["depth"]
+    xs = [x0 + way * q[0] for q in edge]
+    near = lambda v: min(xs) - 0.05 < v.x < max(xs) + 0.05 and foot - 0.12 < v.z < top + 0.04 and abs(v.y) > 0.6
+
+    # Even rows along the level edge and small faces round its bends, or a reflection across it comes out ragged.
+    bm = bmesh.new()
+    bm.from_mesh(me)
+    for row in (-3, -2, -1, 0, 1):
+        faces = [f for f in bm.faces if near(f.calc_center_median())]
+        geom = list({*faces, *(e for f in faces for e in f.edges), *(v for f in faces for v in f.verts)})
+        bmesh.ops.bisect_plane(bm, geom=geom, plane_co=(0, 0, top + row * soft), plane_no=(0, 0, 1), dist=1e-5)
+    bm.to_mesh(me)
+    bm.free()
+    finer(me, near)
+    bend = [x0 + way * q[0] for q in edge if q[1] < top - 0.002]
+    finer(me, lambda v: near(v) and min(bend) - 0.05 < v.x < max(bend) + 0.1, 0.006)
+
+    tree = KDTree(400 * (len(edge) - 1))
+    for i, ((px, py), (qx, qy)) in enumerate(zip(edge, edge[1:])):
+        for k in range(400):
+            tree.insert((px + (qx - px) * k / 400, py + (qy - py) * k / 400, 0), 400 * i + k)
+    tree.balance()
+
+    def inside(x, h):
+        hits = False
+        for (px, py), (qx, qy) in zip(loop, loop[1:] + loop[:1]):
+            if (py > h) != (qy > h) and x < px + (qx - px) * (h - py) / (qy - py):
+                hits = not hits
+        return hits
+
+    bm = bmesh.new()
+    bm.from_mesh(me)
+    shell = BVHTree.FromBMesh(bm)
+    bm.free()
+    moves = []
+    for vertex in me.vertices:
+        v = vertex.co
+        if not near(v):
+            continue
+        x, h = (v.x - x0) * way, v.z
+        if not inside(x, h):
+            continue
+        s = math.sqrt(tree.find((x, h, 0))[2] ** 2 + soft * soft) - soft
+        d = (ad + (bd - ad) * min(1.0, max(0.0, (x - ax) / (bx - ax)))) * min(1.0, s / reach)
+        # At the back it comes out again on a slant: from the line's end to `back` further forward at its foot.
+        from_end = sunk["back"] * min(1.0, max(0.0, (top - h) / reach))
+        if x > back - from_end:
+            d *= max(0.0, back - x) / max(from_end, 1e-6)
+        if h < foot:
+            d *= max(0.0, (h - foot + 0.1) / 0.1)
+        out = Vector((0.0, 1.0 if v.y > 0 else -1.0, 0.0))
+        # Only the outer skin: nothing set inside the shell moves with it.
+        hit = shell.ray_cast(v + out * 0.3, -out)[3]
+        if d > 0 and hit is not None and abs(hit - 0.3) <= 0.008:
+            moves.append((vertex, -out * d))
     for vertex, shift in moves:
         vertex.co += shift
     me.update()
