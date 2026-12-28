@@ -2,7 +2,7 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { sample } from '../model/curve';
-import type { Car, ClassArt, Face, Form, Hung, LampSpot, Livery, Part, Pt, Plough, RoofItem } from '../model/types';
+import type { Car, ClassArt, Face, Form, Hung, LampSpot, Linkage, Livery, Part, Pt, Plough, RoofItem } from '../model/types';
 import { bodyside, curvePolyline, type DoorPlace } from './layout';
 import { check, checked, contain, densify, fillet, findings, fitLamps, frontShape, inside, type LampUnit, MAX_TURN, paintEdges, type Poly, RADIUS, roundRect, shape, WOBBLE } from './outline';
 import { atlas, decals, type Decals } from './decals';
@@ -153,7 +153,7 @@ export type Features = {
     /** The lamps in each housing, fitted inside it. */
     lampUnits: LampUnit[][];
     /** Wipers as parked, pivot to tip, [z, y]. */
-    wipers: { pivot: [number, number]; tip: [number, number]; blade?: [[number, number], [number, number]]; elbow?: [number, number]; pantograph?: boolean; heavy?: number; washer?: number; hose?: [number, number][] }[];
+    wipers: { pivot: [number, number]; tip: [number, number]; blade?: [[number, number], [number, number]]; elbow?: [number, number]; pantograph?: boolean; heavy?: number; washer?: number; hose?: [number, number][]; linkage?: Linkage<readonly [number, number]> }[];
     handles: { from: [number, number]; to: [number, number]; out: number }[];
     screws: { at: [number, number]; r: number; color?: string; flat?: boolean; socket?: boolean }[];
     raised: { outline: [number, number][]; depth: number; color?: string; lift?: number }[];
@@ -222,7 +222,7 @@ const area = (pts: Poly) => Math.abs(pts.reduce((t, p, i) => t + p[0] * pts[(i +
 function wipers(view: Face | undefined, halfWidth: (y: number) => number): Features['face']['wipers'] {
   if (!view) return [];
   const at = ([u, y]: readonly [number, number]): [number, number] => [(u - 0.5) * 2 * halfWidth(y), y];
-  if (view.wipers) return view.wipers.map((w) => ({ pivot: at(w.pivot), tip: at(w.tip), ...(w.blade ? { blade: [at(w.blade[0]), at(w.blade[1])] as [[number, number], [number, number]] } : {}), ...(w.elbow ? { elbow: at(w.elbow) } : {}), ...(w.pantograph ? { pantograph: true } : {}), ...(w.heavy ? { heavy: w.heavy } : {}), ...(w.washer !== undefined ? { washer: w.washer } : {}), ...(w.hose ? { hose: w.hose.map(at) } : {}) }));
+  if (view.wipers) return view.wipers.map((w) => ({ pivot: at(w.pivot), tip: at(w.tip), ...(w.blade ? { blade: [at(w.blade[0]), at(w.blade[1])] as [[number, number], [number, number]] } : {}), ...(w.elbow ? { elbow: at(w.elbow) } : {}), ...(w.pantograph ? { pantograph: true } : {}), ...(w.heavy ? { heavy: w.heavy } : {}), ...(w.washer !== undefined ? { washer: w.washer } : {}), ...(w.hose ? { hose: w.hose.map(at) } : {}), ...(w.linkage ? { linkage: { ...w.linkage, bends: w.linkage.bends.map(at), ...(w.linkage.hose ? { hose: [at(w.linkage.hose[0]), at(w.linkage.hose[1]), at(w.linkage.hose[2])] as const } : {}) } } : {}) }));
   const out: Features['face']['wipers'] = [];
   for (const screen of view.screens) {
     const us = screen.map((p) => p[0]);

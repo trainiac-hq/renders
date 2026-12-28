@@ -1,4 +1,4 @@
-import type { Car, ClassArt, Door, Face, Form, LampSpot, Part, Pt, RoofItem, Windows } from '../model/types';
+import type { Car, ClassArt, Door, Face, Form, LampSpot, Linkage, Part, Pt, RoofItem, Windows } from '../model/types';
 import { existsSync, readFileSync } from 'node:fs';
 import { sample } from '../model/curve';
 import { peanut, rrect } from '../model/shapes';
@@ -77,7 +77,7 @@ type FaceSpec = {
   pillar?: { outline: Shape; front: [number, number][] };
   swell?: Face['swell'];
   valance?: Face['valance'];
-  wipers?: { pivot: number[]; tip: number[]; blade?: number[][]; mirror?: boolean }[];
+  wipers?: { pivot: number[]; tip: number[]; blade?: number[][]; linkage?: Linkage<number[]>; mirror?: boolean }[];
   number?: { text: string; m: number; y: number; height: number; color?: string; weight?: 'regular' | 'light' | 'bold' };
   lampStyle?: Face['lampStyle'];
   lampRim?: Face['lampRim'];
@@ -226,6 +226,9 @@ function acrossFace(art: ClassArt, form: Form): { point: (p: readonly number[]) 
   return { point, outline: (pts) => cutFine(pts, true).map(point), line: (pts) => cutFine(pts, false).map(point) };
 }
 
+/** A wiper's linkage with its places put through `f`. */
+const linkageOn = <Q>({ bends, hose, ...rest }: Linkage<number[]>, f: (p: number[]) => Q): Linkage<Q> => ({ ...rest, bends: bends.map(f), ...(hose ? { hose: [f(hose[0]), f(hose[1]), f(hose[2])] as const } : {}) });
+
 function faceOf(f: FaceSpec, across: ReturnType<typeof acrossFace>): Face {
   const u = across.outline;
   const all = (shapes: Shape[] | undefined) => (shapes ?? []).flatMap(outlines).map(u);
@@ -280,7 +283,7 @@ function faceOf(f: FaceSpec, across: ReturnType<typeof acrossFace>): Face {
     wipers: (f.wipers ?? []).flatMap((w) =>
       sides(w.mirror, (s) => {
         const over = (p: number[]) => at([s * p[0], p[1]]);
-        return { pivot: over(w.pivot), tip: over(w.tip), ...(w.blade ? { blade: [over(w.blade[0]), over(w.blade[1])] as const } : {}) };
+        return { pivot: over(w.pivot), tip: over(w.tip), ...(w.blade ? { blade: [over(w.blade[0]), over(w.blade[1])] as const } : {}), ...(w.linkage ? { linkage: linkageOn(w.linkage, over) } : {}) };
       }),
     ),
     ...(f.number ? { number: { text: f.number.text, at: at([f.number.m, f.number.y]), height: f.number.height, ...(f.number.color ? { color: f.number.color } : {}), ...(f.number.weight ? { weight: f.number.weight } : {}) } } : {}),

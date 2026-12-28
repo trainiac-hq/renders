@@ -1052,6 +1052,8 @@ class Palette:
         self.studded = studded("gangway surround", srgb("#161718"))
         self.black = plain("black plastic", srgb("#16181A"), roughness=0.5)
         self.metal = plain("metal", srgb("#2C2E31"), roughness=0.4, metallic=0.7)
+        self.wiper = plain("wiper black", srgb("#24272A"), roughness=0.28, metallic=0.55)
+        self.wiper_metal = plain("wiper metal", srgb("#585B5E"), roughness=0.55, metallic=0.52)
         self.coupler = plain("coupler face", srgb("#A9ABAC"), roughness=0.5, metallic=0.35, grime=0.3)
         self.chrome = plain("reflector", (0.8, 0.8, 0.82, 1), roughness=0.12, metallic=1.0)
         self.reflector_grey = plain("dim reflector", (0.22, 0.23, 0.25, 1), roughness=0.25, metallic=1.0)

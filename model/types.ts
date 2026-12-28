@@ -47,6 +47,14 @@ export type Nose = {
   lines?: Pt[][];
 };
 
+/**
+ * A wiper's arm as two rods of bent tube side by side, in place of `elbow` and `pantograph`, from `pivot`
+ * to a six-sided head at `tip`: `bends`, where the straight lengths would meet; `radius`, the bend's; `spacing`,
+ * between the rods; `r`, their own radius; `sleeve`, the radius and length of the fatter part at each one's foot;
+ * `head`, how wide and high the block is; `hose`, a washer's, as three places on one arc. All in metres.
+ */
+export type Linkage<P> = { bends: P[]; radius: number; spacing: number; r: number; sleeve: readonly [number, number]; head: readonly [number, number]; hose?: readonly [P, P, P] };
+
 export type Face = {
   /** How wide the face draws, in metres along the train. */
   depth: number;
@@ -204,7 +212,7 @@ export type Face = {
    */
   shapes?: { pts: Pt[]; color: string; radius?: number; wraps?: boolean; over?: boolean }[];
   /** Wipers as parked, pivot to tip; by default one up each screen's outer edge. The blade, where it doesn't lie along the arm; the arm's elbow, where it's bent on its way from the pivot to the tip; `pantograph` where it's two rods side by side; `heavy` makes the arm, boss and blade that many times as thick; `washer`, how far along its blade a washer's box sits; `hose`, the places [u, y] its washer hose lies over on its way from the boss to where it goes into the face. */
-  wipers?: { pivot: readonly [number, number]; tip: readonly [number, number]; blade?: readonly [readonly [number, number], readonly [number, number]]; elbow?: readonly [number, number]; pantograph?: boolean; heavy?: number; washer?: number; hose?: (readonly [number, number])[] }[];
+  wipers?: { pivot: readonly [number, number]; tip: readonly [number, number]; blade?: readonly [readonly [number, number], readonly [number, number]]; elbow?: readonly [number, number]; pantograph?: boolean; heavy?: number; washer?: number; hose?: (readonly [number, number])[]; linkage?: Linkage<readonly [number, number]> }[];
   /**
    * Marker lamps standing proud of the face or the dome over it, its middle at [u, y]: a round lens of radius r,
    * or an oblong one `lens` wide and high, in a housing `rim` wider (0.03 if not said) or as wide and high as

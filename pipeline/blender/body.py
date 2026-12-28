@@ -2448,7 +2448,7 @@ def front_fittings(face, p):
     if face["wipers"]:
         met = caster(lambda o: abs(first_x(o) - NOSE_AT[0]) < 3)
         for k, w in enumerate(face["wipers"]):
-            parts = wiper(k, w["pivot"], w["tip"], w.get("blade"), face["screens"], met, p, elbow=w.get("elbow"), pantograph=w.get("pantograph", False), heavy=w.get("heavy", 1.0), washer=w.get("washer"), hose=w.get("hose"))
+            parts = wiper(k, w["pivot"], w["tip"], w.get("blade"), face["screens"], met, p, elbow=w.get("elbow"), pantograph=w.get("pantograph", False), heavy=w.get("heavy", 1.0), washer=w.get("washer"), hose=w.get("hose"), linkage=w.get("linkage"))
             mirrored = lambda v: all(abs(a[0] + b[0]) < 0.003 and abs(a[1] - b[1]) < 0.003 for a, b in ((v["pivot"], w["pivot"]), (v["tip"], w["tip"])))
             if not any(mirrored(v) for v in face["wipers"]):
                 for obj in parts:
@@ -3280,10 +3280,11 @@ HOSE, HOSE_BEND = 0.0045, 0.05
 PANTOGRAPH = 0.035  # How far apart a pantograph wiper's two rods are (m): 345042 close up.
 
 
-def wiper(k, pivot, tip, blade, screens, met, p, steps=24, elbow=None, pantograph=False, heavy=1.0, washer=None, hose=None):
+def wiper(k, pivot, tip, blade, screens, met, p, steps=24, elbow=None, pantograph=False, heavy=1.0, washer=None, hose=None, linkage=None):
     """A parked wiper: the boss that it turns on, an arm from that over whatever's
     in the way, bent at its `elbow` where it has one, and a blade on the glass,
-    along the arm unless it's given. `met` says what's first met on the way to the front."""
+    along the arm unless it's given. `met` says what's first met on the way to the front. With `linkage`, see
+    linkage_arm in place of the arm and boss."""
     arm_r, boss_r, boss_high = ARM * heavy, BOSS * heavy, BOSS_HIGH * heavy
     section = [(a * heavy, b * heavy) for a, b in BLADE]
     pivot, tip = Vector(pivot), Vector(tip)
@@ -3320,43 +3321,46 @@ def wiper(k, pivot, tip, blade, screens, met, p, steps=24, elbow=None, pantograp
             taut.append(max(range(i + 1, steps + 1), key=lambda j: ((glass[j] - glass[i]) / (j - i), j)))
         glass = [float(g) for g in np.interp(range(steps + 1), taut, [glass[i] for i in taut])]
     line, glass = line[a : b + 1], [g + CLEAR for g in glass[a : b + 1]]
-    rubber = swept(f"wiper blade{k}", [on_front_normal(q, -g) for q, g in zip(line, glass)], [on_front_normal(q, -1) - on_front_normal(q, 0) for q in line], section, p.rubber)
+    rubber = swept(f"wiper blade{k}", [on_front_normal(q, -g) for q, g in zip(line, glass)], [on_front_normal(q, -1) - on_front_normal(q, 0) for q in line], section, p.wiper if linkage else p.rubber)
+    if linkage:
+        parts = linkage_arm(pivot, tip, linkage, line, glass, section[4][1], over, p)
 
-    # The arm, to the blade's middle, or where it's given.
-    end = min(range(len(line)), key=lambda i: (line[i] - (tip if blade else line[len(line) // 2])).length)
-    if elbow:
-        # As many points on each of its two lengths as they are long, the elbow one of them.
-        bend = Vector(elbow)
-        first = round(steps * (bend - pivot).length / ((bend - pivot).length + (line[end] - bend).length))
-        first = min(max(first, 2), steps - 2)
-        way = [pivot.lerp(bend, i / first) for i in range(first)] + [bend.lerp(line[end], i / (steps - first)) for i in range(steps - first + 1)]
-    else:
-        way = [pivot.lerp(line[end], i / steps) for i in range(steps + 1)]
-    highest = []
-    for q in way:
-        near = min(range(len(line)), key=lambda i: (line[i] - q).length)
-        on = glass[near] + section[4][1] if (line[near] - q).length < 0.02 else -1.0
-        highest.append(max(over(q, arm_r + 0.002), on) + arm_r + 0.001)
-    foot = over(pivot, boss_r) + CLEAR
-    highest[0] = max(highest[0], foot + boss_high)
-    # Straight from the top of one thing to the top of the next.
-    taut = [0]
-    while taut[-1] < steps:
-        i = taut[-1]
-        taut.append(max(range(i + 1, steps + 1), key=lambda j: ((highest[j] - highest[i]) / (j - i), j)))
-    out = np.interp(range(steps + 1), taut, [highest[i] for i in taut])
-    arm = bar("arm", [on_front_normal(q, -float(t)) for q, t in zip(way, out)], arm_r, p.metal, sides=20)
-    boss = bar("boss", [on_front_normal(pivot, -foot), on_front_normal(pivot, -(float(out[0]) + arm_r + 0.003))], boss_r, p.metal, sides=32)
-    parts = [arm, boss]
-    if pantograph:
-        # A second rod beside the first, on its own pivot, that meets it at the blade's carrier.
-        bent_at = first if elbow else 0
-        along = ((Vector(elbow) if elbow else line[end]) - pivot).normalized()
-        aside = Vector((-along.y, along.x)) * PANTOGRAPH
-        aside = aside if (pivot + aside - line[end]).length > (pivot - aside - line[end]).length else -aside
-        twin = [q + aside * (1 - max(0.0, i - bent_at) / (steps - bent_at)) for i, q in enumerate(way)]
-        parts.append(bar("arm", [on_front_normal(q, -float(t)) for q, t in zip(twin, out)], arm_r, p.metal, sides=20))
-        parts.append(bar("boss", [on_front_normal(twin[0], -foot), on_front_normal(twin[0], -(float(out[0]) + arm_r + 0.003))], boss_r * 0.8, p.metal, sides=32))
+    if not linkage:
+        # The arm, to the blade's middle, or where it's given.
+        end = min(range(len(line)), key=lambda i: (line[i] - (tip if blade else line[len(line) // 2])).length)
+        if elbow:
+            # As many points on each of its two lengths as they are long, the elbow one of them.
+            bend = Vector(elbow)
+            first = round(steps * (bend - pivot).length / ((bend - pivot).length + (line[end] - bend).length))
+            first = min(max(first, 2), steps - 2)
+            way = [pivot.lerp(bend, i / first) for i in range(first)] + [bend.lerp(line[end], i / (steps - first)) for i in range(steps - first + 1)]
+        else:
+            way = [pivot.lerp(line[end], i / steps) for i in range(steps + 1)]
+        highest = []
+        for q in way:
+            near = min(range(len(line)), key=lambda i: (line[i] - q).length)
+            on = glass[near] + section[4][1] if (line[near] - q).length < 0.02 else -1.0
+            highest.append(max(over(q, arm_r + 0.002), on) + arm_r + 0.001)
+        foot = over(pivot, boss_r) + CLEAR
+        highest[0] = max(highest[0], foot + boss_high)
+        # Straight from the top of one thing to the top of the next.
+        taut = [0]
+        while taut[-1] < steps:
+            i = taut[-1]
+            taut.append(max(range(i + 1, steps + 1), key=lambda j: ((highest[j] - highest[i]) / (j - i), j)))
+        out = np.interp(range(steps + 1), taut, [highest[i] for i in taut])
+        arm = bar("arm", [on_front_normal(q, -float(t)) for q, t in zip(way, out)], arm_r, p.metal, sides=20)
+        boss = bar("boss", [on_front_normal(pivot, -foot), on_front_normal(pivot, -(float(out[0]) + arm_r + 0.003))], boss_r, p.metal, sides=32)
+        parts = [arm, boss]
+        if pantograph:
+            # A second rod beside the first, on its own pivot, that meets it at the blade's carrier.
+            bent_at = first if elbow else 0
+            along = ((Vector(elbow) if elbow else line[end]) - pivot).normalized()
+            aside = Vector((-along.y, along.x)) * PANTOGRAPH
+            aside = aside if (pivot + aside - line[end]).length > (pivot - aside - line[end]).length else -aside
+            twin = [q + aside * (1 - max(0.0, i - bent_at) / (steps - bent_at)) for i, q in enumerate(way)]
+            parts.append(bar("arm", [on_front_normal(q, -float(t)) for q, t in zip(twin, out)], arm_r, p.metal, sides=20))
+            parts.append(bar("boss", [on_front_normal(twin[0], -foot), on_front_normal(twin[0], -(float(out[0]) + arm_r + 0.003))], boss_r * 0.8, p.metal, sides=32))
     if washer is not None:
         # The washer's box on the blade's carrier, `washer` of the way along it: WASHER long, standing on the blade.
         i = round(washer * (len(line) - 1))
@@ -3376,6 +3380,72 @@ def wiper(k, pivot, tip, blade, screens, met, p, steps=24, elbow=None, pantograp
             lift[i] = max(lift[i], lift[0] + (lift[min(6, len(lift) - 1)] - lift[0]) * i / 6)
         parts.append(bar("hose", bent([on_front_normal(q, -h) for q, h in zip(dense, lift)], HOSE_BEND), HOSE, p.rubber, sides=12))
     return [fitted.tidied(rubber), fitted.tidied(weld(f"wiper arm{k}", parts))]
+
+
+def linkage_arm(pivot, tip, linkage, blade, glass, blade_high, over, p):
+    """A wiper's two rods of bent tube, `spacing` apart, from their pivots just clear of what's under them, by the
+    `bends`, to a six-sided head at `tip` that takes both; a fatter sleeve at the foot of each, a cap on each pivot
+    and a washer's hose in one arc. Returns the parts."""
+    r, (sleeve_r, sleeve_long) = linkage["r"], linkage["sleeve"]
+    corners = [pivot, *(Vector(q) for q in linkage["bends"]), tip]
+    ways = [(b - a).normalized() for a, b in zip(corners, corners[1:])]
+    aside = [Vector((-w.y, w.x)) for w in ways]
+    # Across each corner along its mitre, so the two rods stay parallel.
+    mitres = [aside[0], *((a + b) / (1 + a.dot(b)) for a, b in zip(aside, aside[1:])), aside[-1]]
+
+    def need(q):
+        near = min(range(len(blade)), key=lambda i: (blade[i] - q).length)
+        on = glass[near] + blade_high if (blade[near] - q).length < 0.02 else -1.0
+        return max(over(q, r + 0.002), on) + r + 0.003
+
+    parts, top_most = [], []
+    for side in (1, -1):
+        way = [c + m * side * linkage["spacing"] / 2 for c, m in zip(corners, mitres)]
+        foot = over(way[0], BOSS) + CLEAR
+        stand = [on_front_normal(q, -need(q)) for q in way]
+        stand[0] = on_front_normal(way[0], -max(need(way[0]), foot + BOSS_HIGH))
+        # A tube is straight from bend to bend, so where the glass stands out under a leg its ends come out with it.
+        for i, (a, b) in enumerate(zip(way, way[1:])):
+            short = max(stand[i].lerp(stand[i + 1], t).x - on_front_normal(a.lerp(b, t), -need(a.lerp(b, t))).x for t in (k / 24 for k in range(1, 24)))
+            if short > 0:
+                for j in (i, i + 1):
+                    stand[j] = stand[j] - Vector((short, 0, 0))
+        path = bent(stand, linkage["radius"], step=3.0)
+        parts.append(bar("arm", path, r, p.wiper, sides=16))
+        along = (path[1] - path[0]).normalized()
+        parts.append(bar("sleeve", [path[0], path[0] + along * sleeve_long], sleeve_r, p.wiper, sides=20))
+        up = on_front_normal(way[0], -1) - on_front_normal(way[0], 0)
+        parts.append(bar("boss", [on_front_normal(way[0], -foot), stand[0] + up * sleeve_r], BOSS * 0.9, p.wiper, sides=24))
+        parts.append(bar("cap", [stand[0] + up * (sleeve_r - 0.002), stand[0] + up * (sleeve_r + 0.01)], 0.012, p.wiper_metal, sides=24, domed=True))
+        top_most.append(-stand[-1].x + on_front_normal(tip, 0).x)
+    w, h = linkage["head"]
+    block_at = [tip + Vector(q) for q in ((-w / 2, 0.0), (-w / 4, -h / 2), (w / 4, -h / 2), (w / 2, 0.0), (w / 4, h / 2), (-w / 4, h / 2))]
+    under, top = max(over(q, 0.004) for q in block_at) + CLEAR, max(top_most) + r + 0.004
+    verts = [on_front_normal(q, -t) for t in (under, top) for q in block_at]
+    faces = [tuple(range(6))[::-1], tuple(range(6, 12))] + [(i, (i + 1) % 6, (i + 1) % 6 + 6, i + 6) for i in range(6)]
+    head = made("head", verts, faces, [p.wiper])
+    # Turned outwards whichever way the face runs.
+    bm = bmesh.new()
+    bm.from_mesh(head.data)
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    bm.to_mesh(head.data)
+    bm.free()
+    for q in (block_at[1], block_at[2], block_at[4], block_at[5]):
+        near = tip.lerp(q, 0.7)
+        parts.append(bar("bolt", [on_front_normal(near, -top), on_front_normal(near, -(top + 0.003))], 0.004, p.wiper_metal, sides=10))
+    if linkage.get("hose"):
+        a, b, c = (Vector(q) for q in linkage["hose"])
+        # The one circle through the three places.
+        d = 2 * ((b - a).x * (c - a).y - (b - a).y * (c - a).x)
+        u, v = (b - a).length_squared, (c - a).length_squared
+        centre = a + Vector(((c - a).y * u - (b - a).y * v, (b - a).x * v - (c - a).x * u)) / d
+        turn = lambda q: math.atan2(q.y - centre.y, q.x - centre.x)
+        sweep = (turn(c) - turn(a)) % math.tau
+        if (turn(b) - turn(a)) % math.tau > sweep:
+            sweep -= math.tau
+        arc = [centre + Vector((math.cos(turn(a) + sweep * k / 16), math.sin(turn(a) + sweep * k / 16))) * (a - centre).length for k in range(17)]
+        parts.append(bar("hose", [on_front_normal(q, -need(q)) for q in arc], HOSE, p.wiper, sides=12))
+    return parts + [head]
 
 
 def swept(name, path, ups, section, material):
