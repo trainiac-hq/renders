@@ -541,7 +541,8 @@ def clear_screen(name="glass", tint=(0.74, 0.81, 0.80), roughness=0.0, mirror=1.
     that it has, where one shows them weak."""
     m, g = new_material(name)
     dirt = FEATURES["face"].get("glassDirt", 1.0)
-    tint = tuple(t * through_share for t in tint)
+    share = through_share * FEATURES["face"].get("screenThrough", 1.0)
+    tint = tuple(t * share for t in tint)
     through = g.node("ShaderNodeBsdfTransparent")
     through.inputs["Color"].default_value = (*tint, 1)
     wave = g.node("ShaderNodeBump")

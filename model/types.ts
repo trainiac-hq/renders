@@ -130,6 +130,15 @@ export type Face = {
    */
   pillar?: { outline: Pt[]; front: (readonly [number, number])[] };
   /**
+   * A broad rise in the face about its centre line, in metres: at each
+   * height `rows` gives [y, how far out its crown is flat, where it has died
+   * away, how proud of the face it stands]; its side
+   * is a flat face from there down to where it has died away. Below `door`'s top it leaves
+   * `door`'s half-width clear: [half, top]. `folds` are heights it creases
+   * across at.
+   */
+  swell?: { rows: (readonly [y: number, crown: number, foot: number, proud: number])[]; door?: readonly [half: number, top: number]; folds?: number[] };
+  /**
    * A moulding under the face on each side of the coupler, as the block its
    * plan makes: `plan` runs from its inner end round the corner to its back
    * on the side, [x back from the tip, z out from the centre line]. It
@@ -291,6 +300,8 @@ export type Face = {
   screenRoughness?: number;
   /** How much of the usual the windscreen mirrors, where photos show it dark with little of the sky in it (1 by default). */
   screenMirror?: number;
+  /** How much of the usual the windscreen lets through, where photos show it near black (1 by default). */
+  screenThrough?: number;
   /**
    * The headlamp behind a lens of its own: `frosted` reads pale and even when it's off (the 345's frosted lenses'
    * look, materials.lens_off); `clear` is clear glass over a bright, finely faceted reflector, as a Pendolino's is;

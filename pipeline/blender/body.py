@@ -1998,6 +1998,51 @@ def panes_bare(face, shell):
     report("body", "the gap round an exposed pane has no hole into the cab", not holes, f"{len(holes)} of {looked} places go through, at {holes[:3]}")
 
 
+def swell(spec, p):
+    """A broad rise in the face itself (model/types.ts Face.swell): the face's own surface brought forward,
+    its side flat from the crown to where it dies away."""
+    ys, crown, foot, proud = (np.array([row[i] for row in spec["rows"]], float) for i in range(4))
+    half, top = spec.get("door", (0.0, 0.0))
+    folds = spec.get("folds", [])
+
+    def at(y, z):
+        a, b = np.interp(y, ys, crown), np.interp(y, ys, foot)
+        t = min(max((b - abs(z)) / (b - a), 0.0), 1.0)
+        # Its edge is just inside the face, so where the two meet is a clean line.
+        return Vector((nose_x_clamped(y, z) - float(np.interp(y, ys, proud)) * t + 0.001, z, y))
+
+    def patch(y0, y1, span):
+        """One smooth piece between creases, its shading taken from inside it alone."""
+        down, across = max(2, int((y1 - y0) / 0.01)), 24
+        verts, normals = [], []
+        for i in range(down + 1):
+            y = y0 + (y1 - y0) * i / down
+            z0, z1 = span(y)
+            for j in range(across + 1):
+                z = z0 + (z1 - z0) * j / across
+                e = 0.001
+                za, zb = max(z - e, z0), min(z + e, z1)
+                ya, yb = max(y - e, y0), min(y + e, y1)
+                n = (at(y, zb) - at(y, za)).cross(at(yb, z) - at(ya, z)).normalized()
+                verts.append(at(y, z))
+                normals.append(-n if n.x > 0 else n)
+        faces = []
+        for i in range(down):
+            for j in range(across):
+                k = i * (across + 1) + j
+                faces.append((k, k + across + 1, k + across + 2, k + 1))
+        link(mesh_from("swell", verts, faces, [p.body], normals=normals))
+
+    over = lambda row: (lambda y: float(np.interp(y, ys, row)))
+    a, b = over(crown), over(foot)
+    cuts = sorted({float(ys[0]), float(ys[-1]), *folds, *([top] if top > ys[0] else [])})
+    for y0, y1 in zip(cuts, cuts[1:]):
+        inner = half if y1 <= top else 0.0
+        for side in (-1, 1):
+            patch(y0, y1, lambda y, side=side: (side * inner, side * a(y)) if inner else (0.0, side * a(y)))
+            patch(y0, y1, lambda y, side=side: (side * a(y), side * b(y)))
+
+
 def front_details(face, p, collection):
     own = face.get("pillar")
     set_in = None
@@ -2053,6 +2098,8 @@ def front_details(face, p, collection):
             cut.material_mode = "TRANSFER"
         fitted.baked([obj])
         fitted.evened(obj, LEAF_EDGE)
+    if face.get("swell"):
+        swell(face["swell"], p)
     # Grilles on a flat face: a perforated panel just proud of the paint.
     for k, gr in enumerate(face.get("grilles") or []):
         bars = p.face_grille_at(sum(q[0] for q in gr) / len(gr), sum(q[1] for q in gr) / len(gr))

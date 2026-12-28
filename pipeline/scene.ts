@@ -178,6 +178,7 @@ export type Features = {
     tailLit: boolean;
     screenRoughness: number | null;
     screenMirror?: number;
+    screenThrough?: number;
     glazedTail?: 'red';
     glazedLens?: 'frosted';
     ledPattern?: 'rings' | 'fine';
@@ -197,6 +198,7 @@ export type Features = {
     grooves: [number, number][][];
     /** A part of the face standing ahead of it: its outline ([z, y]) and its front, [y, x]. */
     pillar: { outline: [number, number][]; front: [number, number][] } | null;
+    swell?: Face['swell'];
     valance: NonNullable<Face['valance']> | null;
   };
   /** The nose surface: x at (y, z) on a grid, null outside the body. */
@@ -430,6 +432,7 @@ export function features(art: ClassArt, form: Form, livery: Livery): Features {
       tailLit: (face ?? form.front)?.tailLit ?? false,
       screenRoughness: (face ?? form.front)?.screenRoughness ?? null,
       ...((face ?? form.front)?.screenMirror !== undefined ? { screenMirror: (face ?? form.front)?.screenMirror } : {}),
+      ...((face ?? form.front)?.screenThrough !== undefined ? { screenThrough: (face ?? form.front)?.screenThrough } : {}),
       ...((face ?? form.front)?.glazedTail ? { glazedTail: (face ?? form.front)?.glazedTail } : {}),
       ...((face ?? form.front)?.glazedLens ? { glazedLens: (face ?? form.front)?.glazedLens } : {}),
       ...((face ?? form.front)?.glassDirt !== undefined ? { glassDirt: (face ?? form.front)?.glassDirt } : {}),
@@ -451,6 +454,7 @@ export function features(art: ClassArt, form: Form, livery: Livery): Features {
       blocks: ((face ?? form.front)?.blocks ?? []).map((b) => ({ outline: frontShape(b.outline, faceWidth, RADIUS.door, 'face block'), depth: b.depth, ribs: b.ribs ?? 0, follow: b.follow ?? false, color: b.color ?? null })),
       grooves: (face?.grooves ?? []).map((g) => frontShape(g, faceWidth, RADIUS.door, 'face groove')),
       hairlines: (face?.hairlines ?? []).map((g) => frontShape(g, faceWidth, RADIUS.door, 'face hairline')),
+      ...(face?.swell ? { swell: face.swell } : {}),
       pillar: face?.pillar ? { outline: frontShape(face.pillar.outline, faceWidth, RADIUS.livery, 'face pillar'), front: face.pillar.front.map(([y, x]) => [y, x] as [number, number]) } : null,
       valance: face?.valance ?? null,
     },

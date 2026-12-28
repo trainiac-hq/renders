@@ -75,6 +75,7 @@ type FaceSpec = {
   raised?: (Shape & { depth: number; color?: string; lift?: number })[];
   screws?: { at: number[]; r?: number; color?: string }[];
   pillar?: { outline: Shape; front: [number, number][] };
+  swell?: Face['swell'];
   valance?: Face['valance'];
   wipers?: { pivot: number[]; tip: number[]; blade?: number[][]; mirror?: boolean }[];
   number?: { text: string; m: number; y: number; height: number; color?: string; weight?: 'regular' | 'light' | 'bold' };
@@ -83,6 +84,7 @@ type FaceSpec = {
   lampBack?: string;
   cabLining?: Face['cabLining'];
   screenMirror?: Face['screenMirror'];
+  screenThrough?: Face['screenThrough'];
   lampMargin?: number;
   lampBand?: Face['lampBand'];
   lampGlow?: number;
@@ -274,6 +276,7 @@ function faceOf(f: FaceSpec, across: ReturnType<typeof acrossFace>): Face {
     blocks: (f.blocks ?? []).flatMap((b) => outlines(b).map((pts) => ({ outline: u(pts), depth: b.depth, ...(b.ribs ? { ribs: b.ribs } : {}) }))),
     ...(f.pillar ? { pillar: { outline: u(outlines(f.pillar.outline)[0]), front: f.pillar.front } } : {}),
     ...(f.valance ? { valance: f.valance } : {}),
+    ...(f.swell ? { swell: f.swell } : {}),
     wipers: (f.wipers ?? []).flatMap((w) =>
       sides(w.mirror, (s) => {
         const over = (p: number[]) => at([s * p[0], p[1]]);
@@ -283,6 +286,7 @@ function faceOf(f: FaceSpec, across: ReturnType<typeof acrossFace>): Face {
     ...(f.number ? { number: { text: f.number.text, at: at([f.number.m, f.number.y]), height: f.number.height, ...(f.number.color ? { color: f.number.color } : {}), ...(f.number.weight ? { weight: f.number.weight } : {}) } } : {}),
     ...(f.cabLining ? { cabLining: f.cabLining } : {}),
     ...(f.screenMirror !== undefined ? { screenMirror: f.screenMirror } : {}),
+    ...(f.screenThrough !== undefined ? { screenThrough: f.screenThrough } : {}),
     ...(f.lampStyle ? { lampStyle: f.lampStyle } : {}),
     ...(f.lampRim ? { lampRim: f.lampRim } : {}),
     ...(f.lampBack ? { lampBack: f.lampBack } : {}),
