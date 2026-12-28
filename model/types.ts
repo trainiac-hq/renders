@@ -98,6 +98,11 @@ export type Face = {
     door?: number;
   };
   screens: Pt[][];
+  /**
+   * The edges of exposed panes, one round each screen it holds: the glass's face level with the front out to its edge,
+   * black on its inside as far as the screen's outline, and a narrow square-edged gap (`grooveSize`) to the body round it.
+   */
+  screenPanes?: Pt[][];
   /** Black printed on a laid-on screen's glass, inside its edge. */
   screenBands?: Pt[][];
   /**

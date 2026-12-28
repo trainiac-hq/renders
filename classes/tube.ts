@@ -41,12 +41,15 @@ type Shape = {
   mirror?: boolean;
 };
 type Painted = Shape & { color: string; radius?: number; wraps?: boolean };
+/** An exposed pane: its edge, and how wide the black inside it is along each side; `inner`, towards the centre line, is `outer` unless given. */
+type Pane = Shape & { black: { top: number; bottom: number; outer: number; inner?: number } };
 type Lamp = { kind: 'head' | 'tail' | 'marker'; m: number; y: number; r: number; lit?: boolean };
 
 type FaceSpec = {
   /** Black and dark parts: windscreen surrounds, bezels, the destination display. */
   dark?: Shape[];
   screens: Shape[];
+  screenPanes?: Pane[];
   shapes?: Painted[];
   panels?: Shape[];
   lamps: { housing: Shape; units: Lamp[]; mirror?: boolean }[];
@@ -150,6 +153,29 @@ function outlines(s: Shape): Pt[][] {
   return s.mirror ? [pts, mirror(pts)] : [pts];
 }
 
+/** What's clear through a pane: each edge of the pane moved in by the black's width on that side. */
+function clearOf(edge: Pt[], black: Pane['black']): Pt[] {
+  const middle = [0, 1].map((k) => (Math.min(...edge.map((p) => p[k] as number)) + Math.max(...edge.map((p) => p[k] as number))) / 2);
+  const turn = Math.sign(edge.reduce((area, [x, y], i) => area + x * edge[(i + 1) % edge.length][1] - edge[(i + 1) % edge.length][0] * y, 0));
+  const sides = edge.map(([x, y], i) => {
+    const [x1, y1] = edge[(i + 1) % edge.length];
+    const [dx, dy] = [x1 - x, y1 - y];
+    const width = Math.abs(dx) > Math.abs(dy) ? ((y + y1) / 2 > middle[1] ? black.top : black.bottom) : Math.abs(x + x1) / 2 > Math.abs(middle[0]) ? black.outer : black.inner ?? black.outer;
+    const long = Math.hypot(dx, dy);
+    const [nx, ny] = [(-dy / long) * turn, (dx / long) * turn];
+    return { x: x + nx * width, y: y + ny * width, dx, dy, nx, ny, width };
+  });
+  return edge.map((p, i): Pt => {
+    const a = sides[(i + sides.length - 1) % sides.length];
+    const b = sides[i];
+    const cross = a.dx * b.dy - a.dy * b.dx;
+    const k = ((b.x - a.x) * b.dy - (b.y - a.y) * b.dx) / cross;
+    // Two pieces of one straight side have no crossing to take.
+    const [x, y] = Math.abs(cross) < 1e-6 ? [p[0] + b.nx * b.width, p[1] + b.ny * b.width] : [a.x + k * a.dx, a.y + k * a.dy];
+    return p.length === 3 ? [x, y, 1] : [x, y];
+  });
+}
+
 /** How finely a face's outlines are cut, in metres. */
 const FINE = 0.02;
 
@@ -189,6 +215,11 @@ function faceOf(f: FaceSpec, across: ReturnType<typeof acrossFace>): Face {
       lampUnits.push(l.units.map((x) => ({ kind: x.kind, at: at([s * x.m, x.y]), r: x.r, ...(x.lit ? { lit: true } : {}) })));
     }
   }
+  const panes = (f.screenPanes ?? []).flatMap((pane) => {
+    const [edge] = outlines({ ...pane, mirror: false });
+    const clear = clearOf(edge, pane.black);
+    return sides(pane.mirror, (s) => ({ edge: u(s > 0 ? edge : mirror(edge)), clear: u(s > 0 ? clear : mirror(clear)) }));
+  });
   // Dropped as on main, where nothing reads them: passing them on would change the VARIO's build.
   void [f.screenDepth, f.grooveSize];
   return {
@@ -196,7 +227,8 @@ function faceOf(f: FaceSpec, across: ReturnType<typeof acrossFace>): Face {
     bottom: 0.4,
     panels: all(f.panels),
     dark: all(f.dark),
-    screens: all(f.screens),
+    screens: [...all(f.screens), ...panes.map((p) => p.clear)],
+    ...(panes.length ? { screenPanes: panes.map((p) => p.edge) } : {}),
     lights,
     lampUnits,
     shapes: (f.shapes ?? []).flatMap((s) => outlines(s).map((pts) => ({ pts: u(pts), color: s.color, ...(s.radius !== undefined ? { radius: s.radius } : {}), ...(s.wraps ? { wraps: true } : {}) }))),

@@ -801,7 +801,7 @@ def build(p):
 
     face = FEATURES["face"]
     if face:
-        face = {**face, **{what: alike(face[what]) for what in ("screens", "lamps", "grilles") if face.get(what)}}
+        face = {**face, **{what: alike(face[what]) for what in ("screens", "screenPanes", "lamps", "grilles") if face.get(what)}}
     if face and face.get("hollow"):
         hollow_cutter(face["hollow"], p, cuts[0])
     # The same front again, on a tram coupled behind the first: its lamps off, and no number.
@@ -831,6 +831,7 @@ def build(p):
         if materials.GLASS == "clear":
             cab_inside(view)
             cab_seen(view, shells[car])
+        panes_bare(view, shells[car])
     NOSE_AT[:] = 0.0, 0
     return shells
 
@@ -1750,6 +1751,100 @@ def screen_glass(face, p, backed=False):
     return materials.glass("glass.screen", rough, mirror) if mirror != 1 else materials.glass("windscreen", rough) if rough else p.glass
 
 
+# How far under the skin an exposed pane's face is: level to the eye, and clear of where the cut and the skin differ.
+PANE_LEVEL = 0.004
+# A groove's 12 mm would break through the skin over the cab's room at the outer edges.
+PANE_GAP_DEPTH = 0.01
+# The corners of what's clear through a pane printed round its edge.
+CLEAR_CORNER = 0.02
+
+
+def screen_pane(name, edge, screen, gap, black, glass, backed, collection):
+    """Cuts an exposed pane into the front: its face level with the skin out to `edge`, black on its inside round what's
+    clear (`screen`), and a square-edged `gap`, [width, depth], to the body round it."""
+    width, depth = gap[0], PANE_GAP_DEPTH
+    edge = spaced(edge, 0.03, pitch=0.004)
+    outer, clear = moved(edge, width), spaced(loosened(screen, CLEAR_CORNER), 0.03, pitch=0.004)
+    verts, faces, mats, index = [], [], [], {}
+
+    def at(q, t):
+        key = (round(q[0], 5), round(q[1], 5), t)
+        if key not in index:
+            index[key] = len(verts)
+            verts.append(on_face((q[0], q[1]), t))
+        return index[key]
+
+    def sheet(lines, t, material):
+        points = [q for line in lines for q in line]
+        starts = itertools.accumulate((len(line) for line in lines), initial=0)
+        ends = [(s + i, s + (i + 1) % len(line)) for s, line in zip(starts, lines) for i in range(len(line))]
+        x0, x1, y0, y1 = bounds(lines[0])
+        grid = np.stack(np.meshgrid(np.arange(x0, x1, 0.03), np.arange(y0, y1, 0.03)), axis=2).reshape(-1, 2)
+        grid = grid[within(grid, moved(lines[0], -0.012))]
+        for line in lines[1:]:
+            grid = grid[~(within(grid, moved(line, 0.012)) & ~within(grid, moved(line, -0.012)))]
+        got, _, three, *_ = delaunay_2d_cdt([Vector(q) for q in (*points, *grid)], ends, [], 0, 1e-6, False)
+        middles = np.array([sum((got[v] for v in f), Vector((0, 0))) / 3 for f in three])
+        seen = within(middles, clear)
+        for f, inside, through in zip(three, within(middles, lines[0]), seen):
+            # A triangle of three points on one straight edge has no area, and leaves the cutter open.
+            u, v = got[f[1]] - got[f[0]], got[f[2]] - got[f[0]]
+            if inside and abs(u.x * v.y - u.y * v.x) > 1e-7:
+                faces.append([at(got[v], t) for v in f])
+                mats.append(material(through))
+
+    def wall(line, t0, t1):
+        for a, b in zip(line, line[1:] + line[:1]):
+            faces.append([at(a, t0), at(b, t0), at(b, t1), at(a, t1)])
+            mats.append(0)
+
+    sheet([outer], -0.04, lambda through: 0)
+    wall(outer, -0.04, depth)
+    for i in range(len(edge)):
+        j = (i + 1) % len(edge)
+        faces.append([at(outer[i], depth), at(outer[j], depth), at(edge[j], depth), at(edge[i], depth)])
+        mats.append(0)
+    wall(edge, depth, PANE_LEVEL)
+    sheet([edge, clear], PANE_LEVEL, lambda through: 1 if through else 2)
+    obj = mesh_from(name, verts, faces, [black, glass, backed], mats, smooth=False)
+    bm = bmesh.new()
+    bm.from_mesh(obj.data)
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    bm.to_mesh(obj.data)
+    bm.free()
+    obj.hide_render = True
+    obj.display_type = "WIRE"
+    # An open cutter moves every cut of the car to the exact solver, which spoils windows far from this one.
+    report("body", f"{name}'s cutter is closed", closed(obj), "it has open edges")
+    return link(obj, collection)
+
+
+def panes_bare(face, shell):
+    """Checks that each exposed pane is all there is of the front inside its edge."""
+    if not face.get("screenPanes"):
+        return
+    tree = skin(NOSE_AT[1], cut=True)
+    names = [m.name if m else "" for m in shell.data.materials]
+    looked, over = 0, []
+    for edge in face["screenPanes"]:
+        x0, x1, y0, y1 = bounds(edge)
+        places = np.stack(np.meshgrid(np.linspace(x0, x1, 30), np.linspace(y0, y1, 50)), axis=2).reshape(-1, 2)
+        for q in places[within(places, moved(edge, -0.004))].tolist():
+            hit = tree.ray_cast(Vector((NOSE_AT[0] - 3, *q)), Vector((1.0, 0.0, 0.0)))[2]
+            looked += 1
+            if hit is None or not names[shell.data.polygons[hit].material_index].startswith("glass"):
+                over.append(tuple(round(c, 2) for c in q))
+    report("body", "nothing of the front is left over an exposed pane", not over, f"{len(over)} of {looked} places show something else, at {over[:3]}")
+    looked, holes = 0, []
+    for edge in face["screenPanes"]:
+        for q in spaced(moved(edge, face.get("grooveSize", (0.012, 0.012))[0] / 2), 0.01, pitch=0.004):
+            hit = tree.ray_cast(Vector((NOSE_AT[0] - 3, *q)), Vector((1.0, 0.0, 0.0)))[2]
+            looked += 1
+            if hit is None or names[shell.data.polygons[hit].material_index].startswith(("glass back", "cab")):
+                holes.append(tuple(round(c, 3) for c in q))
+    report("body", "the gap round an exposed pane has no hole into the cab", not holes, f"{len(holes)} of {looked} places go through, at {holes[:3]}")
+
+
 def front_details(face, p, collection):
     own = face.get("pillar")
     set_in = None
@@ -1764,7 +1859,15 @@ def front_details(face, p, collection):
     # Windscreens and the gangway door's window, set in gaskets, with wipers.
     round_it = face.get("bowed") or any(bowed(q, on_face) for q in face["screens"])
     pane = screen_glass(face, p)
+    paned = face.get("screenPanes") or []
+    if paned:
+        backed = screen_glass(face, p, backed=True)
+    for k, edge in enumerate(paned):
+        clear = next(screen for screen in face["screens"] if holds(edge, screen))
+        screen_pane(f"screen pane{k}", edge, clear, face.get("grooveSize", (0.012, 0.012)), p.rubber, pane, backed, collection)
     for k, screen in enumerate(face["screens"]):
+        if any(holds(edge, screen) for edge in paned):
+            continue
         place, cuts = target(screen)
         cut = cutter_grid if round_it and place is on_face else cutter
         cut(f"screen{k}", screen, place, face.get("screenDepth", PANE_DEPTH), pane, sealed(p, p.rubber if GASKET else p.black), cuts)
