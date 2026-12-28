@@ -955,6 +955,13 @@ def emissive(name, colour, strength):
     return m
 
 
+def unlit(name, colour):
+    """A surface one brightness wherever it is: it reflects nothing, so no sun or shadow shows on it."""
+    m, g = new_material(name)
+    output(g, principled(g, **{"Base Color": (0.0, 0.0, 0.0, 1.0), "Specular IOR Level": 0.0, "Emission Color": colour, "Emission Strength": 1.0}).outputs[0])
+    return m
+
+
 def led_dot(name):
     """An unlit LED emitter: a small pale dome, warm amber-white, faintly glowing."""
     m, g = new_material(name)

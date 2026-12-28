@@ -2174,7 +2174,10 @@ def cabin(face):
     """A class's own things in the cab (Face.cabin). A fitting can't stand here: it would be cut away as inside the body."""
     for k, thing in enumerate(face.get("cabin") or []):
         kind, colour, *strength = ["", thing["color"]] if thing["color"].startswith("#") else thing["color"].split(":")
-        shade = materials.emissive(f"cab glow{k}", srgb(colour), float(strength[0])) if kind == "glow" else materials.cab_material(f"cab thing{k}", colour, 0.8)
+        if kind == "flat":
+            shade = materials.unlit(f"cab flat{k}", srgb(colour))
+        else:
+            shade = materials.emissive(f"cab glow{k}", srgb(colour), float(strength[0])) if kind == "glow" else materials.cab_material(f"cab thing{k}", colour, 0.8)
         if "dots" in thing:
             obj = dot_board(f"cab thing{k}", thing["dots"], shade)
         else:
