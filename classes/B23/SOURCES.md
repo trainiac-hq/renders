@@ -33,3 +33,7 @@ read and the photographs looked at and measured.
 | [Docklands Light Railway B23 Stock 02.jpg](https://commons.wikimedia.org/wiki/File:Docklands_Light_Railway_B23_Stock_02.jpg) | Tom Page | CC BY-SA 2.0 | where the soft edge runs |
 | [Docklands Light Railway B23 Stock 11.jpg](https://commons.wikimedia.org/wiki/File:Docklands_Light_Railway_B23_Stock_11.jpg) | Tom Page | CC BY-SA 2.0 | the corner panel close up |
 | [B23 stock B23238 at Canning Town station 2026-04-19 - 01.jpg](https://commons.wikimedia.org/wiki/File:B23_stock_B23238_at_Canning_Town_station_2026-04-19_-_01.jpg) | Tom Page | CC BY-SA 4.0 | where the soft edge runs (238) |
+| [Docklands Light Railway type B23 at Corella, Spain 07.jpg](https://commons.wikimedia.org/wiki/File:Docklands_Light_Railway_type_B23_at_Corella,_Spain_07.jpg) | tompagenet | CC BY-SA 2.0 | the front head-on against the rails (204): the roof's shoulders, the top lamps, the headlamps |
+
+The pillar's crease is traced from New DLR stock 01 and 07 and unit 209 (06). Unit 204 sits about 7 cm low in the
+factory yard against units in service, so take the front's heights from it only against its own lamps.
