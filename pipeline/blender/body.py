@@ -762,6 +762,46 @@ def side_plate(*args, **more):
     return side_plated(*args, **more)[1]
 
 
+def sink_roof(p, shells):
+    """Lowers the roof between the rails (Form.roofWell) to the profile of their inner sides."""
+    spec = SCENE.get("roofWell")
+    if not spec:
+        return
+    profile = spec["profile"]
+    inner, floor = profile[0]
+    outer = profile[-1][0]
+
+    def ceiling(across):
+        for (a, low), (b, high) in zip(profile, profile[1:]):
+            if across <= b:
+                return low + (high - low) * max(0.0, across - a) / (b - a)
+        return math.inf
+
+    grey = p.named(f"paint:{spec['floor']}")
+    for shell in shells:
+        shell.data.materials.append(grey)
+        bm = bmesh.new()
+        bm.from_mesh(shell.data)
+        cuts = [((0, z * side, 0), (0, 1, 0)) for z, _ in profile for side in (-1, 1)] + [((0, 0, floor), (0, 0, 1))]
+        for co, no in cuts:
+            faces = [f for f in bm.faces if f.calc_center_median().z > floor - 0.15 and abs(f.calc_center_median().y) < outer + 0.15]
+            geom = list({*faces, *(e for f in faces for e in f.edges), *(v for f in faces for v in f.verts)})
+            bmesh.ops.bisect_plane(bm, geom=geom, plane_co=co, plane_no=no, dist=1e-5)
+        flat = [f for f in bm.faces if min(v.co.z for v in f.verts) > floor - 1e-4 and abs(f.calc_center_median().y) < inner]
+        for v in bm.verts:
+            if v.co.z > floor:
+                v.co.z = min(v.co.z, ceiling(abs(v.co.y)))
+        for f in flat:
+            f.material_index = len(shell.data.materials) - 1
+        # An end's faces above the floor are flattened to nothing, and would shade whatever's beside them.
+        bmesh.ops.dissolve_degenerate(bm, dist=2e-4, edges=[e for e in bm.edges if min(v.co.z for v in e.verts) > floor - 1e-3])
+        for f in bm.faces:
+            if min(v.co.z for v in f.verts) > floor - 1e-3 and max(v.co.z for v in f.verts) < floor + 1e-3:
+                f.smooth = False
+        bm.to_mesh(shell.data)
+        bm.free()
+
+
 def cut_joints(shells):
     """Cuts each joint (Form.joints) flat through the skin, as a painted slot."""
     spec = SCENE.get("joints")
@@ -815,6 +855,7 @@ def build(p):
     cuts = [bpy.data.collections.new(f"cuts{i}") for i in range(len(shells))]
     for c in cuts:
         bpy.context.scene.collection.children.link(c)
+    sink_roof(p, shells)
     cut_joints(shells)
     glazing(p, cuts)
     doors(p, cuts)

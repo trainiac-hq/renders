@@ -785,6 +785,12 @@ export type Form = {
    */
   joints?: { width: number; color: string; lines: { at: (readonly [number, number])[]; across: number }[] };
   /**
+   * A roof sunk between the two shoulders of the section, which stand above it
+   * as rails: `profile` is [across, height] from the floor's edge, up the rail's
+   * inner side, to where the section's own roof carries on.
+   */
+  roofWell?: { profile: (readonly [number, number])[]; floor: string };
+  /**
    * The front's middle set back between its sides (a panel between two
    * bumpers): how deep and how far out from the centre line, by height, as
    * [y, metres], with walls `ease` metres wide. `cut`: the walls are too
