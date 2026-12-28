@@ -1859,6 +1859,8 @@ def front_details(face, p, collection):
 
     # Windscreens and the gangway door's window, set in gaskets, with wipers.
     round_it = face.get("bowed") or any(bowed(q, on_face) for q in face["screens"])
+    # A gap's walls face every way, and lit they'd show as a pale edging beside it.
+    gap = materials.unlit("panel gap", srgb(face["gapColor"])) if face.get("gapColor") else p.rubber
     pane = screen_glass(face, p)
     paned = face.get("screenPanes") or []
     if paned:
@@ -1866,7 +1868,7 @@ def front_details(face, p, collection):
     for k, edge in enumerate(paned):
         clear = next(screen for screen in face["screens"] if holds(edge, screen))
         width = face["paneGaps"][k] if face.get("paneGaps") else face.get("grooveSize", (0.012, 0.012))[0]
-        screen_pane(f"screen pane{k}", edge, clear, width, p.rubber, pane, backed, collection)
+        screen_pane(f"screen pane{k}", edge, clear, width, gap, pane, backed, collection)
     for k, screen in enumerate(face["screens"]):
         if any(holds(edge, screen) for edge in paned):
             continue
@@ -1878,7 +1880,7 @@ def front_details(face, p, collection):
     for k, g in enumerate(face.get("grooves") or []):
         place, cuts = target(g)
         width, depth = face.get("grooveSize", (0.012, 0.012))
-        inside = p.rubber
+        inside = gap
         # The front view's paint alone: a gap's walls face sideways, and would take the side's where the front is painted differently.
         if face.get("panelGaps"):
             depth, inside = 0.03, p.front

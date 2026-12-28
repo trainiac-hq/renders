@@ -140,6 +140,7 @@ export type Features = {
     screenPanes?: [number, number][][];
     paneGaps?: number[];
     grooveWidths?: number[];
+    gapColor?: string;
     lamps: [number, number][][];
     gangway: [number, number][] | null;
     /** Openings sunk into the face: each one's outline ([z, y]) and how deep it goes. */
@@ -392,6 +393,7 @@ export function features(art: ClassArt, form: Form, livery: Livery): Features {
       ...(face?.screenPanes ? { screenPanes: face.screenPanes.map((p) => frontShape(p, faceWidth, RADIUS.fitting, 'windscreen pane')) } : {}),
       ...(face?.paneGaps ? { paneGaps: face.paneGaps } : {}),
       ...(face?.grooveWidths ? { grooveWidths: face.grooveWidths } : {}),
+      ...(face?.gapColor ? { gapColor: face.gapColor } : {}),
       lamps: lampShapes,
       lampUnits,
       number: (face ?? form.front)?.number ? { ...(face ?? form.front)!.number!, ...(livery.frontNumber ? { text: livery.frontNumber } : {}), at: across([[(face ?? form.front)!.number!.at[0], (face ?? form.front)!.number!.at[1]]])[0] } : null,

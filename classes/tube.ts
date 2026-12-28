@@ -58,6 +58,8 @@ type FaceSpec = {
   gap?: number;
   /** Where its black ends and the body's paint starts: half the width, [height, metres], that a shape's runs follow. */
   edge?: [number, number][];
+  /** A colour the panel gaps are all through, unlit, where they aren't rubber. */
+  gapColor?: string;
   shapes?: Painted[];
   panels?: Shape[];
   lamps: { housing: Shape; units: Lamp[]; mirror?: boolean }[];
@@ -254,6 +256,7 @@ function faceOf(f: FaceSpec, across: ReturnType<typeof acrossFace>): Face {
     dark: all(f.dark),
     screens: [...all(f.screens), ...panes.map((p) => p.clear)],
     ...(panes.length ? { screenPanes: panes.map((p) => p.edge) } : {}),
+    ...(f.gapColor ? { gapColor: f.gapColor } : {}),
     ...(f.gap ? { grooveWidths: gaps(f.grooves), ...(panes.length ? { paneGaps: gaps(f.screenPanes) } : {}) } : {}),
     lights,
     lampUnits,

@@ -106,6 +106,8 @@ export type Face = {
   /** The gap round each of `screenPanes`, and each groove's width, where the class gives them. */
   paneGaps?: number[];
   grooveWidths?: number[];
+  /** The panel gaps' walls and floor are this colour, unlit, not rubber. */
+  gapColor?: string;
   /** Black printed on a laid-on screen's glass, inside its edge. */
   screenBands?: Pt[][];
   /**
