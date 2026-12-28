@@ -502,7 +502,9 @@ export type Car = {
   wells?: (readonly [number, number])[];
   /** The roof's height along the car where it rises and falls along its length (a nose's hump, a casing that is one skin with the roof): a smooth line through [x, y], from its front to its end. It takes the place of `wells`. */
   crown?: readonly (readonly [number, number])[];
-  /** Soft convex edges in the shell of its cab, on both sides: along each `line` of [x from the nose's tip, height, how far it stands out], the skin swells to it from `reach` away, rounded over `soft`. */
+  /** A fine groove cut right across the roof in one plane, where two parts of the shell meet: `x` from the nose's tip, `half` how far out it runs each side. */
+  crownJoint?: { x: number; width: number; depth: number; half: number };
+  /** Soft convex edges in the shell of its cab, on both sides: along each `line`, one Bézier curve whose control points are [x from the nose's tip, height, how far it stands out], the skin swells to it from `reach` away, rounded over `soft`. */
   corners?: { line: (readonly [number, number, number])[]; reach: number; soft: number }[];
   /**
    * Rounded housings standing out of both sides (a door camera's, say): the
@@ -687,6 +689,8 @@ export type Form = {
     to: number;
     /** Its section at its rear edge, where it widens towards it. */
     rear?: Pt[];
+    /** `rear` is reached by `to`, not only where the face's lowest corners end: for a joint there that shows its shape. */
+    rearByTo?: boolean;
   };
   /**
    * The outer faces of doors hung outside the body, where they don't stand

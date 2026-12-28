@@ -826,7 +826,7 @@ export function shell(art: ClassArt, form: Form, car: ShellCar, firstWheel: numb
   // The front cap's section: the cab's own, where its mask is wider than the
   // car behind it, or at a plain end the moulding round it; and the rear cap's.
   const rim = form.rim ? { ...sectionOf(art, form, form.rim.section), to: form.rim.length } : null;
-  const mask = form.mask ? { ...noseSection(art, form), to: form.mask.to, rear: form.mask.rear ? sectionOf(art, form, form.mask.rear).outline : null } : null;
+  const mask = form.mask ? { ...noseSection(art, form), to: form.mask.to, rearByTo: form.mask.rearByTo, rear: form.mask.rear ? sectionOf(art, form, form.mask.rear).outline : null } : null;
   const own = car.nose ? mask : rim;
   const cap = own ?? sec;
   const tail = rim ?? sec;
@@ -1127,8 +1127,9 @@ export function shell(art: ClassArt, form: Form, car: ShellCar, firstWheel: numb
     // Rows just short of the step and just past it, so that its edges shade within a few millimetres.
     for (const t of [0.2, 0.4, 0.6, 0.8, 1])
       step((i) => {
-        const f = t * Math.max(0.8, 1 - STEP_EDGE / (ends - startX[i]));
-        const x = startX[i] + (ends - startX[i]) * f;
+        const reached = car.nose && mask?.rearByTo ? Math.min(ends, Math.max(mask.to, startX[i] + 0.05)) : ends;
+        const f = t * Math.max(0.8, 1 - STEP_EDGE / (reached - startX[i]));
+        const x = startX[i] + (reached - startX[i]) * f;
         const [a, b] = [cap.outline[i], last[i]];
         return [x, a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f];
       });

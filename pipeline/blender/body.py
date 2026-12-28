@@ -536,8 +536,8 @@ def finer(me, near):
     """Cuts the shell's edges short enough to turn a tight curve, where `near` says."""
     bm = bmesh.new()
     bm.from_mesh(me)
-    for _ in range(2):
-        long = [e for e in bm.edges if e.calc_length() > 0.016 and near((e.verts[0].co + e.verts[1].co) / 2)]
+    for _ in range(4):
+        long = [e for e in bm.edges if e.calc_length() > 0.012 and near((e.verts[0].co + e.verts[1].co) / 2)]
         bmesh.ops.subdivide_edges(bm, edges=long, cuts=1, use_grid_fill=True)
     bm.to_mesh(me)
     bm.free()
@@ -545,7 +545,14 @@ def finer(me, near):
 
 def corner(me, x0, way, c):
     """Turns a soft convex edge along a line on both sides of the nose (Car.corners)."""
-    reach, soft, line = c["reach"], c["soft"], c["line"]
+    reach, soft = c["reach"], c["soft"]
+
+    def along(points, t):
+        while len(points) > 1:
+            points = [[a + (b - a) * t for a, b in zip(p, q)] for p, q in zip(points, points[1:])]
+        return points[0]
+
+    line = [along(c["line"], i / 100) for i in range(101)]
     xs, zs = [x0 + way * q[0] for q in line], [q[1] for q in line]
     near = lambda v: min(xs) - reach - 0.05 < v.x < max(xs) + reach + 0.05 and min(zs) - reach < v.z < max(zs) + reach and abs(v.y) > 0.6
     finer(me, near)
@@ -557,31 +564,33 @@ def corner(me, x0, way, c):
     for side in (-1.0, 1.0):
         on = []
         for x, z, rise in line:
-            hit = shell.ray_cast(Vector((x0 + way * x, 3.0 * side, z)), Vector((0.0, -side, 0.0)))[0]
+            hit, normal, *_ = shell.ray_cast(Vector((x0 + way * x, 3.0 * side, z)), Vector((0.0, -side, 0.0)))
             if hit:
-                on.append((hit, rise))
+                on.append((hit, normal, rise))
+        # One direction eased along the line, not each vertex's own, which jitters with the facets and dents the skin.
+        eased = [sum((n for _, n, _ in on[max(0, i - 8) : i + 9]), Vector()).normalized() for i in range(len(on))]
         points = []
-        for (a, ra), (b, rb) in zip(on, on[1:]):
-            n = max(1, math.ceil((b - a).length / 0.005))
-            points += [(a.lerp(b, i / n), ra + (rb - ra) * i / n) for i in range(n)]
-        points.append(on[-1])
+        for ((a, _, ra), (b, _, rb)), na, nb in zip(zip(on, on[1:]), eased, eased[1:]):
+            n = max(1, math.ceil((b - a).length / 0.002))
+            points += [(a.lerp(b, i / n), na.lerp(nb, i / n).normalized(), ra + (rb - ra) * i / n) for i in range(n)]
         tree = KDTree(len(points))
-        for i, (q, _) in enumerate(points):
+        for i, (q, *_) in enumerate(points):
             tree.insert(q, i)
         tree.balance()
         for vertex in me.vertices:
-            v, out = vertex.co, vertex.normal
+            v = vertex.co
             if v.y * side <= 0.0 or not near(v):
                 continue
             _, i, away = tree.find(v)
             q = math.sqrt(away * away + soft * soft) - soft
             if q >= reach:
                 continue
+            _, out, rise = points[i]
             # Only the outer skin: nothing set inside the shell moves with it.
             hit = shell.ray_cast(v + out * 0.3, -out)[3]
-            if hit is None or abs(hit - 0.3) > 0.005:
+            if hit is None or abs(hit - 0.3) > 0.008:
                 continue
-            moves.append((vertex, out * (points[i][1] * (1 - q / reach) ** 2)))
+            moves.append((vertex, out * (rise * (1 - q / reach) ** 2)))
     for vertex, shift in moves:
         vertex.co += shift
     me.update()
@@ -768,6 +777,9 @@ def build(p):
         bpy.context.scene.collection.children.link(c)
     glazing(p, cuts)
     doors(p, cuts)
+    for i, (car, shell) in enumerate(zip(SCENE["cars"], shells)):
+        if car.get("crownJoint"):
+            crown_joint(car, shell, p, cuts[i])
     if FEATURES.get("clearSaloon"):
         saloon_inside()
     for k, rail in enumerate(FEATURES.get("handrails", [])):
@@ -1047,6 +1059,27 @@ def window_bars(edges, material):
         there.append((x0, x1, y0, y1))
         for side in (-1, 1):
             plate(f"window bar{k}", oblong(x0, x1, y0, y1), on_side(side), over, deep - CLEAR, material, ease=0.004)
+
+
+def crown_joint(car, shell, p, collection):
+    """The groove across the roof (Car.crownJoint): a slab laid along the roof as it's built, cut into it."""
+    j = car["crownJoint"]
+    x = car["x0"] + j["x"] if car["nose"] else car["x0"] + car["length"] - j["x"]
+    tree = BVHTree.FromObject(shell, bpy.context.evaluated_depsgraph_get())
+    ys = [j["half"] * (k / 100 - 1) for k in range(201)]
+    tops = [tree.ray_cast(Vector((x, y, 9.0)), Vector((0.0, 0.0, -1.0)))[0] for y in ys]
+    loops = [[Vector((x + dx, y, hit.z + up)) for y, hit in zip(ys, tops)] for dx, up in ((-j["width"] / 2, -j["depth"]), (j["width"] / 2, -j["depth"]), (j["width"] / 2, 0.05), (-j["width"] / 2, 0.05))]
+    n = len(ys)
+    faces = [(k * n + i, k * n + i + 1, (k + 1) % 4 * n + i + 1, (k + 1) % 4 * n + i) for k in range(4) for i in range(n - 1)]
+    faces += [tuple(k * n for k in range(4)), tuple(k * n + n - 1 for k in (3, 2, 1, 0))]
+    obj = mesh_from("crown joint", [v for loop in loops for v in loop], faces, [p.body], smooth=False)
+    bm = bmesh.new()
+    bm.from_mesh(obj.data)
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    bm.to_mesh(obj.data)
+    bm.free()
+    obj.hide_render, obj.display_type = True, "WIRE"
+    link(obj, collection)
 
 
 # How far apart the rows are of a floor that follows the side.
