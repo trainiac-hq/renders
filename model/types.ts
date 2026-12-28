@@ -820,7 +820,7 @@ export type Form = {
    * skirt there. By default a flat front's is short with a steep rear edge
    * and a long nose's sweeps up to the first wheel.
    */
-  chin?: { to: number; ramp: number; /** Its lower edge as [x, height] in place of the even rise, where something else is fitted up to it. */ line?: (readonly [number, number])[] };
+  chin?: { to: number; ramp: number; /** Its lower edge as [x, height] in place of the even rise, where something else is fitted up to it. */ line?: (readonly [number, number])[]; /** The front stays one rounded surface down to its foot, as a deep-cornered face does: the floor isn't drawn in under it, which creases a rounded nose. */ deep?: boolean };
   /** The cab end is a rubber moulding this far back from the tip: satin, with no clear coat to mirror the studio. */
   moulding?: number;
   /**

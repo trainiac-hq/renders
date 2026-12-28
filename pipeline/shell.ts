@@ -938,7 +938,7 @@ export function shell(art: ClassArt, form: Form, car: ShellCar, firstWheel: numb
   const drawn = chinLine && smoothTable(chinLine);
   // Or one whose underside is all but level as far as that.
   const level = !flat && !!form.chin && n.P(n.lowest) > chinStart - 0.01 && n.P(n.lowest) - n.P(n.lowest + 0.1) > 0.6;
-  const deep = !!car.nose && (corners || level);
+  const deep = !!car.nose && (corners || level || !!form.chin?.deep);
   // A mask comes down to its own foot, and ends there.
   const maskEnd = mask && car.nose ? Math.max(mask.to, ...cap.outline.map(([y, z]) => front(y, z))) + 1e-3 : null;
   const bottomAt = (x: number) => {
