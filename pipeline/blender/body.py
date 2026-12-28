@@ -2775,6 +2775,8 @@ def lamp(face, k, p):
             if kind == "tail" and TAILLAMPS_ON and not NOSE_AT[0]:
                 front = p.tail_lit
             disc(f"{'led cluster' if front is p.led else 'tail lamp'}{n}", c, r, x, x + LENS, front)
+            if front is p.diffuser and face.get("headLens") == "barred":
+                leds(f"leds{n}", c, r, x - CLEAR, p.led_dot)
             body, material, x = "lamp body", lamp_materials(face, p)[0], x + LENS
         disc(f"{body}{n}", c, r, x + CLEAR, back - CLEAR, material)
     glass = p.lamp_glass if style == "glazed" else p.cover
@@ -2792,7 +2794,16 @@ def lamp(face, k, p):
 def head_lamp(n, c, r, rim, p, lens=None, lit=False):
     """A head lamp: a shallow chrome bowl with the bulb at its middle, lit if HEADLAMPS_ON or `lit`, and then only the leading cab's.
     `lens` "frosted": behind a lens of its own across its rim that reads pale and even when off, as the 345's frosted
-    lenses do; "clear": behind clear glass, its bowl faceted so it catches the light from all round (materials.faceted)."""
+    lenses do; "clear": behind clear glass, its bowl faceted so it catches the light from all round (materials.faceted);
+    "dark": the same with a dark bowl and no bulb to be seen when off;
+    "barred": see barred_lamp, but a small lamp is a little lens in a dark bowl."""
+    if lens == "barred":
+        if r >= BARRED_FROM:
+            barred_lamp(n, c, r, rim, p, lit)
+            return
+        lens = "dark"
+        # The small lens seen in the middle of it.
+        disc(f"head eye{n}", c, r * 0.36, rim, rim + 0.004, p.lamp_bar)
     deep = r * DISH_DEPTH
     if lens == "ringed":
         # A ribbed ring round a dark middle, and the small faceted lens at its centre.
@@ -2802,7 +2813,7 @@ def head_lamp(n, c, r, rim, p, lens=None, lit=False):
         lathe(f"head lens{n}", c, [(r * 0.45 * t, rim + 0.004 + deep * 0.7 * t * t) for t in (j / 6 for j in range(7))] + [(0.0, rim + deep)], [p.reflector_grey])
     bowl = [(r * t, rim + deep * (1 - t * t)) for t in (j / 8 for j in range(9))]
     if lens != "ringed":
-        lathe(f"reflector{n}", c, [*bowl, (r, rim + deep + DISH_THICK), (0.0, rim + deep + DISH_THICK)], [p.faceted if lens == "clear" else p.lens if lens == "silver" else p.chrome])
+        lathe(f"reflector{n}", c, [*bowl, (r, rim + deep + DISH_THICK), (0.0, rim + deep + DISH_THICK)], [p.faceted if lens == "clear" else p.lens if lens == "silver" else p.faceted_dark if lens == "dark" else p.chrome])
     if lens == "silver":
         # A polished bowl in a bright ring.
         lathe(f"head bezel{n}", c, [(r * 0.8, rim - 0.006), (r, rim - 0.006), (r, rim - CLEAR), (r * 0.8, rim - CLEAR), (r * 0.8, rim - 0.006)], [p.chrome])
@@ -2811,7 +2822,7 @@ def head_lamp(n, c, r, rim, p, lens=None, lit=False):
         cap = [(r * t, rim - CLEAR - DOME * r * (1 - t * t)) for t in (j / 8 for j in range(9))]
         lathe(f"head lens{n}", c, [*cap, *((q, x + 0.0015) for q, x in reversed(cap))], [p.lamp_glass])
         lathe(f"head seal{n}", c, [(r, rim - 0.006), (r + 0.0035, rim - 0.005), (r + 0.0035, rim), (r, rim), (r, rim - 0.006)], [p.black])
-    if lens == "clear":
+    if lens in ("clear", "dark"):
         # The glass sits just ahead of the bowl's rim.
         disc(f"head lens{n}", c, r, rim - LENS - CLEAR, rim - CLEAR, p.lamp_glass)
     if lens == "frosted" and (NOSE_AT[0] or not (HEADLAMPS_ON or lit)):
@@ -2823,7 +2834,8 @@ def head_lamp(n, c, r, rim, p, lens=None, lit=False):
         return
     if NOSE_AT[0] or not (HEADLAMPS_ON or lit):
         # Off, as most photos have them: the bulb is only a pale thing at the middle of the chrome.
-        disc(f"bulb{n}", c, r * BEAM, max(rim, seat - 0.003), seat, p.lens if lens == "silver" else p.led)
+        if lens != "dark":
+            disc(f"bulb{n}", c, r * BEAM, max(rim, seat - 0.003), seat, p.lens if lens == "silver" else p.led)
         return
     dim = SCENE["features"]["face"]["lampDim"] and not lit
     # One seen lit by day is white right out to the rim, not a point in a bowl.
@@ -2835,6 +2847,36 @@ def head_lamp(n, c, r, rim, p, lens=None, lit=False):
     glass, inside = on_front_normal(c, 0.0), on_front_normal(c, 0.05)
     # The glow is drawn in lamp radii (studio.glows), so a dimmer lamp is given a smaller one.
     HEADS.append((Vector((rim, *c)), glass, (glass - inside).normalized(), r * SCENE["features"]["face"]["lampGlow"]))
+
+
+# The bars of a barred head lamp, from and to (of its radius above its middle), and the rows of emitters over them.
+BARS = ((-0.8, -0.6), (-0.52, -0.3), (-0.22, 0.02), (0.1, 0.36))
+EMITTER_ROWS = (0.5, 0.64, 0.78)
+BARRED_FROM = 0.06
+
+
+def barred_lamp(n, c, r, rim, p, lit=False):
+    """A head lamp that's a round module behind clear glass: a grey reflector, clear prismatic bars across it and
+    rows of small prisms over them. Lit as head_lamp's are, by its bars."""
+    on = (HEADLAMPS_ON or lit) and not NOSE_AT[0]
+    dim = SCENE["features"]["face"]["lampDim"] and not lit
+    disc(f"reflector{n}", c, r * 0.95, rim + 0.004, rim + 0.012, p.lamp_silver)
+    for k, (lo, hi) in enumerate(BARS):
+        ends = lambda h: math.sqrt((0.9 * r) ** 2 - (h * r) ** 2)
+        up = [lo + (hi - lo) * i / 6 for i in range(7)]
+        outline = [(c[0] + ends(h), c[1] + h * r) for h in up] + [(c[0] - ends(h), c[1] + h * r) for h in reversed(up)]
+        bar_of = (p.lit_low if dim else p.lit_in(SCENE["features"]["face"].get("lampColour"))) if on else p.lamp_prism
+        prism(f"lamp bar{n}{k}", outline, rim - 0.003, rim + 0.005, bar_of, 0.002)
+    for j, h in enumerate(EMITTER_ROWS):
+        pitch = 0.19 * r
+        count = int((math.sqrt(0.82 - h * h) * r) // pitch)
+        for i in range(-count, count + 1):
+            a = (i + 0.5 * (j % 2)) * pitch
+            if math.hypot(a, h * r) < 0.86 * r:
+                disc(f"lamp chip{n}{j}{i}", (c[0] + a, c[1] + h * r), 0.085 * r, rim + 0.001, rim + 0.004, p.lamp_dot)
+    if on and not dim:
+        glass, inside = on_front_normal(c, 0.0), on_front_normal(c, 0.05)
+        HEADS.append((Vector((rim, *c)), glass, (glass - inside).normalized(), r * SCENE["features"]["face"]["lampGlow"]))
 
 
 def lathe(name, c, profile, materials, which=None, segments=48):

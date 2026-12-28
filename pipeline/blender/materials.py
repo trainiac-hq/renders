@@ -873,7 +873,7 @@ def grille(name, bars="#7A7F85", scale=70.0, painted=False, staggered=False):
     return m
 
 
-def faceted(name):
+def faceted(name, colour=(0.93, 0.93, 0.94, 1)):
     """A headlamp's reflector of many small facets: bright metal whose facets each catch the light from somewhere
     else, so the bowl reads bright all over rather than mirroring what's right in front of it."""
     m, g = new_material(name)
@@ -883,7 +883,7 @@ def faceted(name):
     bump = g.node("ShaderNodeBump")
     bump.inputs["Strength"].default_value = 0.5
     g.link(cells.outputs["Distance"], bump.inputs["Height"])
-    output(g, principled(g, **{"Base Color": (0.93, 0.93, 0.94, 1), "Metallic": 1.0, "Roughness": 0.2, "Normal": bump.outputs["Normal"]}).outputs[0])
+    output(g, principled(g, **{"Base Color": colour, "Metallic": 1.0, "Roughness": 0.2, "Normal": bump.outputs["Normal"]}).outputs[0])
     return m
 
 
@@ -1058,6 +1058,7 @@ class Palette:
         self.bright_strip = plain("bright strip", (0.62, 0.65, 0.69, 1), roughness=0.18, metallic=0.65)
         self.smoked = clear_glass("smoked lamp glass", tint=(0.6, 0.65, 0.72, 1), reflect=0.8)
         self.faceted = faceted("faceted reflector")
+        self.faceted_dark = faceted("dark faceted reflector", (0.2, 0.21, 0.23, 1))
         self.under = plain("under", srgb(c["under"]), roughness=0.6, specular=0.4, grime=0.6)
         self.lid = plain("under lid", srgb(c["under"]), roughness=0.55, specular=0.4, grime=0.4)
         self.frame = plain("bogie", srgb("#2E2E2E"), roughness=0.55, specular=0.4, grime=0.6)
@@ -1086,6 +1087,11 @@ class Palette:
         self.cover = clear_glass("lamp glass")
         self.unseen = unseen("glass back")
         self.lens = lens("lamp lens")
+        self.lamp_silver = plain("lamp silver", srgb("#B4BAC0"), roughness=0.3, metallic=0.3)
+        self.lamp_bar = emissive("lamp bars", srgb("#E4E8EC"), 0.2)
+        # Unlit, a barred lamp's prisms are only clear glass over its grey reflector.
+        self.lamp_prism = plain("lamp prisms", srgb("#E3E7EA"), roughness=0.15, metallic=0.25)
+        self.lamp_dot = plain("lamp small prisms", srgb("#F2F4F5"), roughness=0.12, metallic=0.3)
         self.module = lamp_module("lamp module")
         self.grille = grille("grille")
         # A flat face's mesh grille is painted as the face round it is (black on a 345, orange on a 710): face_grille_at.

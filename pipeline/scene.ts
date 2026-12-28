@@ -182,7 +182,7 @@ export type Features = {
     glazedTail?: 'red';
     glazedLens?: 'frosted';
     ledPattern?: 'rings' | 'fine';
-    headLens?: 'frosted' | 'clear' | 'domed' | 'ringed' | 'silver';
+    headLens?: 'frosted' | 'clear' | 'domed' | 'ringed' | 'silver' | 'barred';
     lampMargin?: number;
     lampBand?: { width: number; proud: number };
     lampLip?: boolean;

@@ -305,10 +305,12 @@ export type Face = {
   /**
    * The headlamp behind a lens of its own: `frosted` reads pale and even when it's off (the 345's frosted lenses'
    * look, materials.lens_off); `clear` is clear glass over a bright, finely faceted reflector, as a Pendolino's is;
-   * `silver` is a bright polished bowl in a chrome bezel. By default it's a bare chrome bowl with its bulb; `ringed`
-   * is a ribbed ring round a dark middle with a small faceted lens at its centre.
+   * `silver` is a bright polished bowl in a chrome bezel; `barred` is a round module of bright
+   * bars under rows of emitters, on silver (S Stock's).
+   * By default it's a bare chrome bowl with its bulb; `ringed` is a ribbed ring round a dark
+   * middle with a small faceted lens at its centre.
    */
-  headLens?: 'frosted' | 'clear' | 'domed' | 'ringed' | 'silver';
+  headLens?: 'frosted' | 'clear' | 'domed' | 'ringed' | 'silver' | 'barred';
   /** How far, at most, a lamp's hole is cut outside its drawn housing; 12 mm unless said. */
   lampMargin?: number;
   /** false: a glazed lamp's glass meets the body with no raised lip or joint round it. */
