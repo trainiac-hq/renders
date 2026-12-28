@@ -5,7 +5,7 @@ import { peanut, rrect } from '../model/shapes';
 import { besides, mirror } from '../model/spec';
 import { curvePolyline } from '../pipeline/layout';
 import { densify } from '../pipeline/outline';
-import { noseHalfWidth } from '../pipeline/shell';
+import { noseHalfWidth, smoothTable } from '../pipeline/shell';
 import spec1972 from './1972/spec.json';
 import spec1973 from './1973/spec.json';
 import spec1992 from './1992/spec.json';
@@ -30,9 +30,11 @@ import specS8 from './S8/spec.json';
 // the right as seen head-on (the near side, the one the hero view sees),
 // and y up from the rail.
 
+/** A stretch of a shape's `poly`, [side, from, to]: along one side (1 or -1) of the face's `edge` curve, between two heights, `inset` inside it. */
+type Run = { edge: number[]; inset: number };
 /** A shape on a face: a polygon (a third element of 1 is a sharp corner), a rounded rectangle, a circle or two circles joined; on both sides with `mirror`. */
 type Shape = {
-  poly?: number[][];
+  poly?: (number[] | Run)[];
   /** [m0, lo, m1, hi, radius] or one radius a corner: bottom-left, top-left, top-right, bottom-right. */
   box?: [number, number, number, number, (number | number[])?];
   circle?: [number, number, number];
@@ -54,6 +56,8 @@ type FaceSpec = {
   screenPanes?: Pane[];
   /** How wide the face's panel gaps are, grooves and exposed panes alike, where they aren't the usual 12 mm. */
   gap?: number;
+  /** Where its black ends and the body's paint starts: half the width, [height, metres], that a shape's runs follow. */
+  edge?: [number, number][];
   shapes?: Painted[];
   panels?: Shape[];
   lamps: { housing: Shape; units: Lamp[]; mirror?: boolean }[];
@@ -137,10 +141,26 @@ export type TubeSpec = {
 
 const toPt = (p: number[]): Pt => (p[2] === 1 ? [p[0], p[1], 1] : [p[0], p[1]]);
 
+/** A face's shapes with each run along its `edge` written out as points, its two ends corners. */
+function alongEdge(f: FaceSpec): FaceSpec {
+  const at = f.edge && smoothTable(f.edge);
+  const point = (p: number[] | Run): number[][] => {
+    if (Array.isArray(p)) return [p];
+    const [side, from, to] = p.edge;
+    const n = Math.ceil(Math.abs(to - from) / 0.1);
+    return Array.from({ length: n + 1 }, (_, i) => {
+      const y = from + ((to - from) * i) / n;
+      return [side * (at!(y) - p.inset), y, ...(i === 0 || i === n ? [1] : [])];
+    });
+  };
+  const shape = <T extends Shape>(s: T): T => (s.poly ? { ...s, poly: s.poly.flatMap(point) } : s);
+  return { ...f, ...(f.dark ? { dark: f.dark.map(shape) } : {}), ...(f.screenPanes ? { screenPanes: f.screenPanes.map(shape) } : {}), ...(f.grooves ? { grooves: f.grooves.map(shape) } : {}), ...(f.pockets ? { pockets: f.pockets.map(shape) } : {}) };
+}
+
 /** A face shape as outlines in metres, one a side it's on. */
 function outlines(s: Shape): Pt[][] {
   const one = (): Pt[] => {
-    if (s.poly) return s.poly.map(toPt);
+    if (s.poly) return (s.poly as number[][]).map(toPt);
     if (s.box) {
       const [m0, lo, m1, hi, r = 0] = s.box;
       const [bl, tl, tr, br] = Array.isArray(r) ? r : [r, r, r, r];
@@ -342,7 +362,7 @@ function assembled(m: TubeSpec, family: ClassArt['family']): ClassArt {
     ...(m.more ? { more: m.more.map(carOf) } : {}),
     form: m.form,
   };
-  return { ...body, nose: { ...body.nose, face: faceOf(m.face, acrossFace(body, m.form)) } };
+  return { ...body, nose: { ...body.nose, face: faceOf(alongEdge(m.face), acrossFace(body, m.form)) } };
 }
 
 /** The Bakerloo line's 1972 Stock (classes/1972/spec.json). */
