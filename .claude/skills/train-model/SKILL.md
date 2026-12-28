@@ -7,6 +7,14 @@ description: Make or improve a 3D train model in this repo until it matches phot
 
 Read README.md and CONTRIBUTING.md first. This adds how to build a model so that it comes out right.
 
+## Axes and views
+
+Use these names in talk and labels: x is across the train, y is up, z is along it, the way the rails
+run. The front view is xy, the side view yz, the view from above xz.
+
+The code is named differently and stays so: in `spec.json` x is along the train, y up and z across;
+in Blender x is along the train, y across and z up.
+
 ## Start
 
 - Take a class whose `spec.json` needs bringing up to the photos (an old `done` in its
@@ -43,6 +51,9 @@ where two photos show it. Check with `bun scripts/render-all.ts --only <code> --
 `out/stripes/`): the stripes and the blue lines across them should run even and flowing, left mirroring
 right. A pinch, kink or wobble where the train has no edge is a fault: fix it with fewer, cleaner
 sections, not local smoothing.
+Where a shape is wrong, change or replace the curve that defines it; never add a correction on top. If
+a fix would stack one correction on another, stop and redefine the base curve: stacked ones on the
+S7's front made ripples, wavy sides and a corner in a smooth ridge, each fix breaking another part.
 A door frame's edge against a ruled line, on an undistorted photo, shows the cross-section: straight
 where the side is flat, bending where it curves.
 
@@ -52,9 +63,9 @@ points it needs; the trace only places them. A wiper rod is a bent rod: three po
 This holds for panel gaps, pipes, handrails, stripes, lining and paint edges too: a clean line 2 to
 3 cm off beats a wobbly one closer to the trace. A long list of points for one line or edge in the spec
 or code means the trace was copied: refit it before rendering. Lines that meet at one point on the real
-train share that point. Build parallel edges, paired rods, or a line that follows a panel's edge, as a
-fixed offset from one of them. A closed outline may be two curves meeting at a soft corner: find it
-first.
+train share that point. Related edges (an opening, its black band, glass and ridge), paired rods and a
+line following a panel's edge hang off one parent curve at constant offsets. A closed outline may be
+two curves meeting at a soft corner: find it first.
 
 **As the real one is made.** This is what goes wrong most. Decide whether each part is glass, seal,
 frame, recess, separate piece or the surface changing shape, and how far it stands out or in; don't
@@ -97,6 +108,9 @@ match the one you're modelling.
 Two or three fixes, a low-resolution render of just the view that shows them (`--quick`, or `--grey
 --body` for shape, with `--crop`), then for the reviewer: real | before | now, numbered arrows on what
 changed, and what the render leaves out. Full quality at the end.
+
+Show a shape as soon as it builds, as a quick plain grey picture beside the photo; colour and full
+comparison sheets come after the shape is agreed.
 
 Before showing it, look once at the whole train beside a photo, going round by part: nose, lights,
 windscreen, doors, roof, underneath. One look, not a list of checks.
