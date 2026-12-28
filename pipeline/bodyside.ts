@@ -41,6 +41,9 @@ export function sideFeatures(art: ClassArt): SideFeature[] {
   return out;
 }
 
+// A round nose's plan only nears its full width, so by here the side is as good as flat.
+const FLAT = 0.003;
+
 /** Where the flat bodyside starts behind the nose, at a height. */
 export function flatStart(art: ClassArt, form: Form): (y: number) => number {
   const n = noseOf(art, form);
@@ -64,7 +67,8 @@ function endsOf(art: ClassArt, form: Form): (y: number) => number {
  * any does.
  */
 export function checkBodyside(art: ClassArt, form: Form) {
-  const start = flatStart(art, form);
+  const nose = noseOf(art, form);
+  const start = (y: number) => nose.P(y) + nose.Q(y) * nose.plan(1 - FLAT / (form.width / 2), y);
   const cars = carsOf(art);
   const corner = endsOf(art, form);
   const bad: string[] = [];
