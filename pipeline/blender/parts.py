@@ -16,7 +16,7 @@ from mathutils.kdtree import KDTree
 import fitted
 import forms
 from forms import mirrored
-from body import WHOLE, box, cut_out, link, mesh_from, on_skin, rows_of
+from body import WHOLE, box, cut_out, face_x, link, mesh_from, on_skin, rows_of
 from built import flush, ragged, squared, train
 from common import FEATURES, H, SCENE, nose_x_clamped, per_view, report
 from materials import emissive, srgb
@@ -573,11 +573,24 @@ def fittings(p):
                 obj = draw(f"part{k}", parts[k:done], s or 1, material(p, part["color"]))
             else:
                 obj = fitting(p, f"part{k}", part, s)
+            if part.get("onFace") and "rod" not in part:
+                on_front(obj)
             if want in ("near", "far"):
                 obj["one side"] = True
             per_view(obj, part)
             made.append(obj)
     return made
+
+
+def on_front(obj):
+    """Sets a part, its x written from the front's skin, on the front, and any other way there is of making it."""
+    for mesh in (obj.data, obj.get("plain")):
+        if mesh:
+            for v in mesh.vertices:
+                v.co.x += face_x(v.co.y, v.co.z)
+            mesh.update()
+    AGAIN[obj] = [lambda make=make: on_front(make()) for make in AGAIN.get(obj, ())]
+    return obj
 
 
 def words(name, part, side, mat):
@@ -625,10 +638,18 @@ def fitting(p, name, part, s):
         return sheet(name, part["sheet"], s, part["out"], mat, part.get("radius", 0.0))
     if "rod" in part:
         r, path = part["r"], [(x, g * z, y) for x, y, z in part["rod"]]
+        def laid(line):
+            if not part.get("onFace"):
+                return line
+            # Places along its straights too, so they follow the face's rake.
+            line = [Vector(q) for q in line]
+            line = [a.lerp(b, i / 8) for a, b in zip(line, line[1:]) for i in range(8)] + [line[-1]]
+            return [Vector((q.x + face_x(q.y, q.z), q.y, q.z)) for q in line]
+
         # One that comes back to where it started, or goes on past it, is a ring.
         round_ = next((m for m in range(1, 4) if len(path) > m + 3 and all(math.dist(path[i], path[i - m]) < 1e-3 for i in range(m))), 0)
         loop = path[: len(path) - round_ + 1] if round_ else None
-        rod = (lambda q: looped(name, loop, q, mat, lip=part.get("lip"), band=part.get("band"))) if loop else (lambda q: bar(name, bent(path, 2.5 * q) if roomy(path, q) else curved_by(path), q, mat, sides=20))
+        rod = (lambda q: looped(name, loop, q, mat, lip=part.get("lip"), band=part.get("band"))) if loop else (lambda q: bar(name, laid(bent(path, 2.5 * q) if roomy(path, q) else curved_by(path)), q, mat, sides=20))
         obj = rod(r)
         AGAIN[obj] = [lambda: rod(r * 1.02), lambda: rod(r * 0.97)]
         return obj

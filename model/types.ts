@@ -413,7 +413,12 @@ export type RoofItem =
 /** For what a train carries in one photo and not another: the only render views it's in, or those it's left out of. */
 export type PerView = { views?: string[]; notViews?: string[] };
 
-export type Part = { color: string; sides?: 'both' | 'near' | 'far' | 'across' } & PerView & (
+export type Part = {
+  color: string;
+  sides?: 'both' | 'near' | 'far' | 'across';
+  /** Its x is measured from the skin of the cab's front instead (negative stands proud), so it follows the face: a wiper, a grab handle. */
+  onFace?: boolean;
+} & PerView & (
   | { box: readonly [x0: number, x1: number, y0: number, y1: number, z0: number, z1: number]; bevel?: number }
   /** A rail or pipe of radius r along points, its bends rounded. */
   | { rod: (readonly [x: number, y: number, z: number])[]; r: number; /** A closed rod along a side as a window's seal: inside, it comes down to the glass `reach` in, `rise` above its line. */ lip?: readonly [reach: number, rise: number]; /** A closed rod on the front or a side as a flat plate instead, `r` to each side of its line and this proud. */ band?: number }
