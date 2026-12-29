@@ -20,7 +20,6 @@ import specB92 from './B92/spec.json';
 import specCR4000 from './CR4000/spec.json';
 import specVario from './VARIO/spec.json';
 import specS7 from './S7/spec.json';
-import specS8 from './S8/spec.json';
 
 // London's trains that aren't on the National Rail network: the Tube, the
 // DLR and the trams. Each is built from its measured spec
@@ -419,5 +418,5 @@ export const classB07: ClassArt = tube(kept('B07', specB07.model), 'other');
 /** The Circle, District and Hammersmith & City lines' S7 as measured (classes/S7/spec.json). */
 export const classS7: ClassArt = tube(kept('S7', specS7.model), 'tube');
 
-/** The Metropolitan line's S8: the S7 outside, with a car more (classes/S8/spec.json). */
-export const classS8: ClassArt = tube(kept('S8', specS8.model), 'tube');
+/** The Metropolitan line's S8 is the S7 outside, so it's built from the S7's model. */
+export const classS8: ClassArt = tube(kept('S7', specS7.model), 'tube');
