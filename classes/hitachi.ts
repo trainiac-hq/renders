@@ -16,5 +16,9 @@ export const class800: ClassArt = longNose(spec800.model, 'iet', AT300_OPS, 'GW'
 const { byOperator: at300Ops, ...at300 } = class800;
 export const gwr800: ClassArt = { ...artFromSpec(withSkin(iet800) as unknown as DmuSpec, 'iet', 'GW'), byOperator: { GR: { ...at300, ...at300Ops?.GR } } };
 
+/** Clears every key `art` lacks, or the shared AT300's would show through under it. */
+const instead = ({ byOperator: _, ...art }: ClassArt): Partial<ClassArt> => ({ ...Object.fromEntries(Object.keys(at300).map((k) => [k, undefined])), ...art });
+export const class802: ClassArt = { ...class800, byOperator: { ...at300Ops, GW: instead(gwr800) } };
+
 /** EMR's Aurora, from six photographs solved together (classes/810/spec.json): 24 m cars and a shorter, steeper nose. */
 export const aurora: ClassArt = longNose(spec810.model, 'iet', ['EM'], 'EM');
