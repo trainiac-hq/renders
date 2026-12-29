@@ -23370,6 +23370,16 @@
      ],
      "height": 0.1,
      "color": "#DFE3E2"
+    },
+    {
+     "text": "8",
+     "at": [
+      3.11,
+      1.17
+     ],
+     "height": 0.065,
+     "color": "#DFE3E2",
+     "on": "flank"
     }
    ],
    "shapes": [
@@ -23885,7 +23895,8 @@
   "liveries.GW": "Colours picked by eye from the photographs, none from a calibrated source. Along the side the black stops at the windscreen's frame, as the owner's front-corner photograph has it; head-on it still runs up over the dome. Gloss, uneven panels and sheet waves are chosen by eye.",
   "livery.branding": "GWR's artwork as logos/SOURCES.md has it. Where the logos and number sit and how tall they are was set by eye early on and has no traceable source.",
   "views": "The match-* cameras were solved from points picked in the photograph each is named for.",
-  "liveries.GW.doors": "GWR's rule: passenger doors light grey, staff doors green. The four drawn leaves are all passenger doors: at this end of the unit, with windows behind the cab, as on 802 018 and 800 307. The cab's own door stays green."
+  "liveries.GW.doors": "GWR's rule: passenger doors light grey, staff doors green. The four drawn leaves are all passenger doors: at this end of the unit, with windows behind the cab, as on 802 018 and 800 307. The cab's own door stays green.",
+  "liveries.GW.numbers \"8\"": "Its place and size from 802 006 side on (camera match-073)."
  },
  "views": {
   "match-073": {
