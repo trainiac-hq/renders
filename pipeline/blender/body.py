@@ -524,6 +524,8 @@ def load_shell(car, material):
         obj.data.set_sharp_from_angle(angle=math.radians(14 if car.get("crisp") else 50))
     if folds:
         sharpen(obj.data, folds, car["mesh"])
+    if car.get("creases"):
+        crease(obj.data, car["x0"], car["creases"])
     for c in car.get("corners", []):
         corner(obj.data, car["x0"] if car["nose"] else car["x0"] + car["length"], 1 if car["nose"] else -1, c)
     if car.get("cuts"):
@@ -721,6 +723,30 @@ def sharpen(me, folds, name):
             raise ValueError(f"{name}: no edges to fold along {what}")
         for i in found:
             me.edges[i].use_edge_sharp = True
+
+
+def crease(me, x0, lines):
+    """Leaves the edges along lines seen from ahead sharp, on the nose (shell.ts `creasesOf`)."""
+    co = column(me.vertices, "co", np.float32, 3)
+    ends = column(me.edges, "vertices", np.int32, 2)
+    at = np.stack([np.abs(co[:, 1]), co[:, 2]], axis=1)
+    near = co[:, 0] < x0 + 1.5
+    mid = np.zeros(len(ends), bool)
+    between = (at[ends[:, 0]] + at[ends[:, 1]]) / 2
+    for line in lines:
+        a = np.array(line)
+        ab = np.roll(a, -1, axis=0) - a
+
+        def far(p):
+            t = np.clip(((p[:, None] - a) * ab).sum(2) / np.maximum((ab**2).sum(1), 1e-12), 0, 1)
+            return np.linalg.norm(p[:, None] - a - t[..., None] * ab, axis=2).min(1)
+
+        here = np.zeros(len(co), bool)
+        here[near] = far(at[near]) < 3e-4
+        both = np.nonzero(here[ends].all(1))[0]
+        mid[both[far(between[both]) < 0.002]] = True
+    sharp = column(me.edges, "use_edge_sharp", bool) | mid
+    me.edges.foreach_set("use_edge_sharp", sharp)
 
 
 def halved(verts, quads):
@@ -950,6 +976,17 @@ def build(p):
 
     if SCENE["antenna"] is not None:
         antenna(SCENE["antenna"], p)
+
+    if (FEATURES["face"] or {}).get("recess"):
+        import recess
+
+        face = FEATURES["face"]
+        cuts_into = bpy.data.collections.new("front glass")
+        bpy.context.scene.collection.children.link(cuts_into)
+        recess.cut(face["recess"], p, shells[0], 0, cuts_into, screen_glass(face, p), screen_glass(face, p, backed=True), face.get("swell"))
+        WHOLE[shells[0].name] = shells[0].data
+        # Anything asked for before now stood on the front without it.
+        skin.cache_clear()
 
     face = FEATURES["face"]
     if face:
@@ -1349,11 +1386,11 @@ def skin(car, cut=False, uncut=False):
     return BVHTree.FromPolygons([v.co[:] for v in me.vertices], [f.vertices[:] for f in me.polygons])
 
 
-def cut_out(shell, cutters, paint):
+def cut_out(shell, cutters, paint, operation="DIFFERENCE"):
     """Cuts the openings out of a shell, what's left of it shaded as it was whole."""
     whole = Faces(shell.data)
     cut = shell.modifiers.new("cut", "BOOLEAN")
-    cut.operation = "DIFFERENCE"
+    cut.operation = operation
     cut.operand_type = "COLLECTION"
     cut.collection = cutters
     # Manifold is ~150x faster (0.4 s vs 65 s a train) but needs closed meshes; exact otherwise.
@@ -2002,51 +2039,6 @@ def panes_bare(face, shell):
     report("body", "the gap round an exposed pane has no hole into the cab", not holes, f"{len(holes)} of {looked} places go through, at {holes[:3]}")
 
 
-def swell(spec, p):
-    """A broad rise in the face itself (model/types.ts Face.swell): the face's own surface brought forward,
-    its side flat from the crown to where it dies away."""
-    ys, crown, foot, proud = (np.array([row[i] for row in spec["rows"]], float) for i in range(4))
-    half, top = spec.get("door", (0.0, 0.0))
-    folds = spec.get("folds", [])
-
-    def at(y, z):
-        a, b = np.interp(y, ys, crown), np.interp(y, ys, foot)
-        t = min(max((b - abs(z)) / (b - a), 0.0), 1.0)
-        # Its edge is just inside the face, so where the two meet is a clean line.
-        return Vector((nose_x_clamped(y, z) - float(np.interp(y, ys, proud)) * t + 0.001, z, y))
-
-    def patch(y0, y1, span):
-        """One smooth piece between creases, its shading taken from inside it alone."""
-        down, across = max(2, int((y1 - y0) / 0.01)), 24
-        verts, normals = [], []
-        for i in range(down + 1):
-            y = y0 + (y1 - y0) * i / down
-            z0, z1 = span(y)
-            for j in range(across + 1):
-                z = z0 + (z1 - z0) * j / across
-                e = 0.001
-                za, zb = max(z - e, z0), min(z + e, z1)
-                ya, yb = max(y - e, y0), min(y + e, y1)
-                n = (at(y, zb) - at(y, za)).cross(at(yb, z) - at(ya, z)).normalized()
-                verts.append(at(y, z))
-                normals.append(-n if n.x > 0 else n)
-        faces = []
-        for i in range(down):
-            for j in range(across):
-                k = i * (across + 1) + j
-                faces.append((k, k + across + 1, k + across + 2, k + 1))
-        link(mesh_from("swell", verts, faces, [p.body], normals=normals))
-
-    over = lambda row: (lambda y: float(np.interp(y, ys, row)))
-    a, b = over(crown), over(foot)
-    cuts = sorted({float(ys[0]), float(ys[-1]), *folds, *([top] if top > ys[0] else [])})
-    for y0, y1 in zip(cuts, cuts[1:]):
-        inner = half if y1 <= top else 0.0
-        for side in (-1, 1):
-            patch(y0, y1, lambda y, side=side: (side * inner, side * a(y)) if inner else (0.0, side * a(y)))
-            patch(y0, y1, lambda y, side=side: (side * a(y), side * b(y)))
-
-
 def front_details(face, p, collection):
     own = face.get("pillar")
     set_in = None
@@ -2059,7 +2051,7 @@ def front_details(face, p, collection):
         return (on_pillar(own["front"]), set_in) if own and holds(own["outline"], pts) else (on_face, collection)
 
     # Windscreens and the gangway door's window, set in gaskets, with wipers.
-    round_it = face.get("bowed") or any(bowed(q, on_face) for q in face["screens"])
+    round_it = face.get("bowed") or face.get("recess") or any(bowed(q, on_face) for q in face["screens"])
     # A gap's walls face every way, and lit they'd show as a pale edging beside it.
     gap = materials.unlit("panel gap", srgb(face["gapColor"])) if face.get("gapColor") else p.rubber
     pane = screen_glass(face, p)
@@ -2102,8 +2094,6 @@ def front_details(face, p, collection):
             cut.material_mode = "TRANSFER"
         fitted.baked([obj])
         fitted.evened(obj, LEAF_EDGE)
-    if face.get("swell"):
-        swell(face["swell"], p)
     # Grilles on a flat face: a perforated panel just proud of the paint.
     for k, gr in enumerate(face.get("grilles") or []):
         bars = p.face_grille_at(sum(q[0] for q in gr) / len(gr), sum(q[1] for q in gr) / len(gr))

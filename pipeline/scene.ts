@@ -16,7 +16,7 @@ import { carsOf, nextStartOf, otherCabs } from './layout';
 import { colourOf } from './colour';
 import { type Fitting, fittings } from './fittings';
 import { type Domain, paint } from './paint';
-import { defaultForm, hollowRows, noseField, noseHalfWidth, roofAt, section, shell, thinnestFace, type Mesh } from './shell';
+import { creasesOf, defaultForm, hollowRows, noseField, noseHalfWidth, noseOf, roofAt, section, shell, thinnestFace, type Mesh } from './shell';
 
 // Everything Blender needs to render one train, written to a directory:
 // the shells as raw meshes, the textures, and scene.json describing the
@@ -213,6 +213,19 @@ export type Features = {
 const FIELD_STEP = 0.02;
 
 const area = (pts: Poly) => Math.abs(pts.reduce((t, p, i) => t + p[0] * pts[(i + 1) % pts.length][1] - pts[(i + 1) % pts.length][0] * p[1], 0) / 2);
+
+/** The curve the floor of the face's recess (Face.recess) follows: the pane's own sweep (Form.sweep.glass), tabled by height for Blender. */
+function recessFloor(art: ClassArt, form: Form) {
+  const { from, foot, top, bend, power } = form.sweep!.glass;
+  const { lowest } = noseOf(art, form);
+  const [wide, deep] = foot.outer;
+  const out = (deep - foot.door) / (wide - from) ** power;
+  const rows = Array.from({ length: Math.round((art.heights.roof - lowest) / 0.02) + 1 }, (_, i) => {
+    const y = lowest + i * 0.02;
+    return [y, foot.door + (top.door - foot.door) * Math.max(0, (y - foot.y) / (top.y - foot.y)) ** bend, out];
+  });
+  return { rows, from, by: 1, power };
+}
 
 /**
  * Where the wipers park: as the class says, or one up the outer edge of
@@ -441,6 +454,7 @@ export function features(art: ClassArt, form: Form, livery: Livery): Features {
       ...((face ?? form.front)?.panelGaps ? { panelGaps: true } : {}),
       ...(face?.screenDepth !== undefined ? { screenDepth: face.screenDepth } : {}),
       ...(face?.grooveSize ? { grooveSize: face.grooveSize } : {}),
+      ...(face?.recess ? { recess: { ...face.recess, floor: recessFloor(art, form) } } : {}),
       ...((face ?? form.front)?.ledPattern ? { ledPattern: (face ?? form.front)?.ledPattern } : {}),
       ...((face ?? form.front)?.headLens ? { headLens: (face ?? form.front)?.headLens } : {}),
       ...((face ?? form.front)?.lampMargin ? { lampMargin: (face ?? form.front)?.lampMargin } : {}),
@@ -574,7 +588,7 @@ export function prepare(art: ClassArt, livery: Livery, dir: string): SceneFile {
     checkFaces(mesh, name);
     writeMesh(join(dir, name), mesh);
     const { width } = all[i][0];
-    return { ...car, ...((form.facets && form.facets.crisp !== false && (car.nose || car.tail)) || all[i][0].crisp ? { crisp: true } : {}), ...(all[i][0].folds ? { folds: all[i][0].folds } : {}), ...(all[i][0].cuts ? { cuts: all[i][0].cuts } : {}), ...(all[i][0].pockets ? { pockets: all[i][0].pockets } : {}), ...(all[i][0].corners ? { corners: all[i][0].corners } : {}), ...(all[i][0].crownJoint ? { crownJoint: all[i][0].crownJoint } : {}), squeeze: width ? width / form.width : 1, mesh: name, vertices: mesh.vertices.length / 3, quads: mesh.quads.length / 4, tris: mesh.tris.length / 3 };
+    return { ...car, ...((form.facets && form.facets.crisp !== false && (car.nose || car.tail)) || all[i][0].crisp ? { crisp: true } : {}), ...(car.nose && creasesOf(art).length ? { creases: creasesOf(art) } : {}), ...(all[i][0].folds ? { folds: all[i][0].folds } : {}), ...(all[i][0].cuts ? { cuts: all[i][0].cuts } : {}), ...(all[i][0].pockets ? { pockets: all[i][0].pockets } : {}), ...(all[i][0].corners ? { corners: all[i][0].corners } : {}), ...(all[i][0].crownJoint ? { crownJoint: all[i][0].crownJoint } : {}), squeeze: width ? width / form.width : 1, mesh: name, vertices: mesh.vertices.length / 3, quads: mesh.quads.length / 4, tris: mesh.tris.length / 3 };
   });
 
   checkBodyside(art, form);

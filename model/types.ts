@@ -138,14 +138,25 @@ export type Face = {
    */
   pillar?: { outline: Pt[]; front: (readonly [number, number])[] };
   /**
-   * A broad rise in the face about its centre line, in metres: at each
-   * height `rows` gives [y, how far out its crown is flat, where it has died
-   * away, how proud of the face it stands]; its side
-   * is a flat face from there down to where it has died away. Below `door`'s top it leaves
-   * `door`'s half-width clear: [half, top]. `folds` are heights it creases
-   * across at.
+   * A broad rise in the face about its centre line, in metres: the destination
+   * panel. `sides` gives [y, how far out its crown is flat, where it has died
+   * away]; its side hollows from one to the other. Below `door`'s top it leaves
+   * `door`'s half-width clear: [half, top].
    */
-  swell?: { rows: (readonly [y: number, crown: number, foot: number, proud: number])[]; door?: readonly [half: number, top: number]; folds?: number[] };
+  swell?: {
+    /** In side view, the one straight line from the bend above the door to the panel's top edge, [y, x]. */
+    face: readonly [readonly [number, number], readonly [number, number]];
+    /** The curve from that edge back into the roof: its control point and its end. */
+    top: readonly [readonly [number, number], readonly [number, number]];
+    /** Below the bend it dies away, down to this height. */
+    dies: number;
+    /** Its top edge seen from ahead: how far its arc comes down by the sides, how much further at the corners, and over what width they round off. */
+    arc: readonly [sag: number, corner: number, radius: number];
+    /** How far either side of where the top meets the roof it's rounded over (m, measured along the train). */
+    blend: number;
+    sides: (readonly [y: number, crown: number, foot: number])[];
+    door?: readonly [half: number, top: number];
+  };
   /**
    * A moulding under the face on each side of the coupler, as the block its
    * plan makes: `plan` runs from its inner end round the corner to its back
@@ -286,6 +297,24 @@ export type Face = {
   )[];
   /** How far a clear windscreen sits behind the skin (m), where it isn't the usual. */
   screenDepth?: number;
+  /** A recess in each side of the face (`outline`, seen from ahead, mirrored). Its floor is the glass's own curve (Form.sweep); a station's section where the outline passes `at`, blended to the next, puts the sharp edge
+   * on the skin `w` out from the outline, and runs straight from it to the floor `red` in from the edge, both as seen from ahead.
+   * Above `paneFoot` the floor is the pane, a `gap` wide, `gapDepth` deep channel round it; below, it's `grey`. `band` is the black
+   * printed on the pane's inside, `width` wide (`foot` along its bottom); what's inside it is seen dimly through (`color`, `glow`).
+   * Between `corner`'s `from`, along the top, and `to`, down the inner
+   * side, the edge instead turns up in one curve (`lead` of it straight, m)
+   * into the side at `apex`. */
+  recess?: {
+    outline: (readonly [number, number])[];
+    stations: { at: readonly [number, number]; w: number; red: number }[];
+    corner?: { from: readonly [number, number]; to: readonly [number, number]; apex: readonly [number, number]; lead: number };
+    gap: number;
+    gapDepth: number;
+    paneFoot: number;
+    paneRadius: number;
+    paint: { red: string; grey: string };
+    band?: { width: number; foot?: number; color: string; glow: number };
+  };
   /** The face grooves' width and depth (m), where they aren't the usual 12 mm square. */
   grooveSize?: readonly [number, number];
   /** With the glazed style: the tail lamp's LEDs in two rings round a dark middle on a dark board, lit one by one rather than the whole board glowing (717023), not a honeycomb. */
@@ -780,6 +809,26 @@ export type Form = {
   setback: (readonly [number, number])[];
   /** The plan between centre line and sides: 2 is round, more is a flatter front with tighter corners. One for the whole nose, or by height as [y, squareness]: a flat face under a round dome. */
   squareness: number | (readonly [number, number])[];
+  /**
+   * Windscreens swept round from the door pillar: `edge` is their red edge as
+   * one line up the side, `out` metres from the centre line by height and
+   * `line.back` metres behind the nose tip at height `line.at`, coming forward
+   * either way by [k, p] as k times the distance to the power p; `under` is its
+   * lower run as [metres out, height], below which the red is one surface down
+   * to the nose as drawn at the skirt, and `depth` is how far back part of that
+   * run stands, [metres out, x], its ends on the surface. The side's curve
+   * (`plan`) is read so that the skin stands on it.
+   *
+   * `glass` is the pane's own curve, convex both ways and taken from neither
+   * the nose nor the edge (x back from the nose tip). By the door it stands at
+   * `foot.door` up to `foot.y`, then leans back as the `bend` power of the
+   * height, passing `top.door` at `top.y`; outward from `from` it falls back as
+   * the `power` of the distance, through `foot.outer`, [metres out, x].
+   */
+  sweep?: {
+    glass: { from: number; foot: { y: number; door: number; outer: readonly [number, number] }; top: { y: number; door: number }; bend: number; power: number };
+    edge: { line: { back: number; at: number; below: [number, number]; above: [number, number] }; out: (readonly [number, number])[]; under: (readonly [number, number])[]; depth: (readonly [number, number])[]; as: number };
+  };
   /** How far out from the centre line a pointed plan (squareness under 2) is rounded off, as a fraction of the half-width: without it the front has a crease down its middle. */
   centre?: number;
   /**

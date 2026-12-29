@@ -1,5 +1,5 @@
 import { climb, frontOf, sample } from '../model/curve';
-import type { ClassArt, Form, Heights, Pt } from '../model/types';
+import type { ClassArt, Face, Form, Heights, Pt } from '../model/types';
 
 // The body shells as meshes. A car is one closed surface: a cross-section
 // (the loading gauge's flat sides, tumblehome and roof curve) carried
@@ -473,6 +473,37 @@ const SETTLE = (() => {
   return { reach: 0.2, most: 0.35, steps, weights: bells.map((b) => b / total) };
 })();
 
+const smoother = (t: number) => {
+  const u = Math.min(1, Math.max(0, t));
+  return u * u * u * (u * (u * 6 - 15) + 10);
+};
+
+/** The one line of a swept front's red edge (Form.sweep.edge): at a height, how far out it is, and how far back from the nose tip. */
+export function redEdge({ line, out, under, depth }: NonNullable<Form['sweep']>['edge']) {
+  const across = smoothTable(out);
+  const [widest] = out.reduce((a, b) => (b[1] > a[1] ? b : a));
+  return {
+    across,
+    /** The height of the edge's lower run, round the corner and under the lamps, by metres out. */
+    under: smoothTable(under),
+    /** How far back the lower run is, by metres out, over the stretch it's given for. */
+    depth: ((t) => (a: number) => (a > depth[0][0] && a < depth[depth.length - 1][0] ? t(a) : null))(smoothTable(depth)),
+    /** How far out the skin is read at: below its widest the edge turns in under the lamps, over a side that carries straight on down to the skirt. */
+    side: (y: number) => across(Math.max(y, widest)),
+    back: (y: number) => line.back - (y < line.at ? line.below[0] * (line.at - y) ** line.below[1] : line.above[0] * (y - line.at) ** line.above[1]),
+  };
+}
+
+/** A swept front's side curve as read, kept by form: the nose is asked for over and over, and reading it is slow. */
+const swept = new WeakMap<
+  Form,
+  {
+    readings: Map<number, (u: number) => number>;
+    inverses: Map<number, number[]>;
+    lower: { widest: readonly [number, number]; points: { a: number; y: number; off: number }[] } | null;
+  }
+>();
+
 /** The nose function's parts for a class: its centre line and setback, by height. */
 export function noseOf(art: ClassArt, form: Form) {
   const profile = art.nose.profile;
@@ -498,7 +529,91 @@ export function noseOf(art: ClassArt, form: Form) {
   const rounded = (u: number) => (c ? (Math.sqrt(u * u + c * c) - c) / norm : u);
   const unrounded = (r: number) => (c ? Math.sqrt((r * norm + c) ** 2 - c * c) : r);
   const power = (f: number, y: number) => unrounded(Math.max(0, 1 - (1 - Math.min(1, Math.max(0, f))) ** 2) ** (1 / m(y)));
-  const across = plan?.across ?? power;
+  const { sweep } = form;
+  const drawnAt = plan?.at ?? ((u: number, y: number) => 1 - Math.sqrt(Math.max(0, 1 - rounded(Math.min(1, u)) ** m(y))));
+  const edge = sweep && redEdge(sweep.edge);
+  const halfAt = sweep && noseHalfWidth(art, form);
+  // Read at each height as far along as puts the skin on the red edge's depth.
+  let kept = swept.get(form);
+  if (!kept) swept.set(form, (kept = { readings: new Map(), inverses: new Map(), lower: null }));
+  const { readings, inverses } = kept;
+  const read = (u: number, y: number) => {
+    let table = readings.get(y);
+    if (!table) {
+      const { as } = sweep!.edge;
+      const wanted = Math.min(0.98, Math.max(0.02, (edge!.back(y) - P(y)) / Q(y)));
+      let [low, high] = [0, 1];
+      for (let i = 0; i < 30; i++) {
+        const mid = (low + high) / 2;
+        if (drawnAt(mid, y) < wanted) low = mid;
+        else high = mid;
+      }
+      const held = smoother((3.45 - y) / 0.35);
+      const from = as + (edge!.side(y) / halfAt!(y) - as) * held;
+      const to = as + (low - as) * held;
+      readings.set(y, (table = smoothTable([[0, 0], [from * 0.7, from * 0.7 + (to - from) * 0.5], [from, to], [1, 1]])));
+    }
+    return table(u);
+  };
+  // Below the edge the red is one surface from it to the skirt: the drawn nose, moved back by what the edge stands behind it.
+  const skirt = Math.min(lo, art.heights.bottom);
+  const drawnX = (a: number, y: number) => P(y) + Q(y) * drawnAt(Math.min(1, a / halfAt!(y)), y);
+  const lowerRun = () => {
+    const widest = sweep!.edge.under[sweep!.edge.under.length - 1];
+    const points = Array.from({ length: 129 }, (_, i) => {
+      // Closer together towards the side, where the run turns up.
+      const a = widest[0] * (1 - (1 - i / 128) ** 2);
+      const y = edge!.under(a);
+      const deep = edge!.depth(a) ?? (i < 128 ? drawnX(a, y) : P(y) + Q(y) * drawnAt(read(a / halfAt!(y), y), y));
+      return { a, y, off: deep - drawnX(a, y) };
+    });
+    return { widest, points };
+  };
+  /** How far the red stands behind the drawn nose, `a` metres out and under the edge's widest. */
+  const behind = (a: number, y: number) => {
+    const { widest, points } = (kept.lower ??= lowerRun());
+    const [out, top] = widest;
+    const eased = (t: number) => t * t * (3 - 2 * t);
+    const rise = Math.max(0, y - skirt);
+    // Outside the edge's widest it goes as at the widest, dying away as the side above does.
+    const side = (w: number) => Q(top) * (drawnAt(read(w / halfAt!(top), top), top) - drawnAt(w / halfAt!(top), top));
+    const beyond = a > out ? side(a) / side(out) : 1;
+    a = Math.min(a, out);
+    let [near, off] = [Infinity, 0];
+    for (let i = 1; i < points.length; i++) {
+      const [p, q] = [points[i - 1], points[i]];
+      const [da, dy] = [q.a - p.a, q.y - p.y];
+      const k = Math.min(1, Math.max(0, ((a - p.a) * da + (y - p.y) * dy) / (da * da + dy * dy || 1)));
+      const gap = Math.hypot(a - p.a - k * da, y - p.y - k * dy);
+      if (gap < near) [near, off] = [gap, p.off + (q.off - p.off) * k];
+    }
+    // Above the edge there's only the recess, hung off the edge.
+    return beyond * (y >= edge!.under(a) ? off : off * eased(rise / (rise + near || 1)));
+  };
+  const at = !sweep
+    ? drawnAt
+    : (u: number, y: number) => {
+        const v = Math.min(1, u);
+        if (y >= sweep.edge.under[sweep.edge.under.length - 1][1]) return drawnAt(read(v, y), y);
+        return drawnAt(v, y) + behind(v * halfAt!(y), y) / Q(y);
+      };
+  const across = !sweep
+    ? (plan?.across ?? power)
+    : (f: number, y: number) => {
+        // Closer together towards the side, where the curve turns fastest.
+        const u = (i: number) => 1 - (1 - i / 256) ** 2;
+        const key = Math.round(y * 2000);
+        let row = inverses.get(key);
+        if (!row) inverses.set(key, (row = Array.from({ length: 257 }, (_, i) => at(u(i), key / 2000))));
+        let [low, high] = [0, 256];
+        while (high - low > 1) {
+          const mid = (low + high) >> 1;
+          if (row[mid] < f) low = mid;
+          else high = mid;
+        }
+        const t = Math.min(1, Math.max(0, (f - row[low]) / Math.max(1e-9, row[high] - row[low])));
+        return u(low) + (u(high) - u(low)) * t;
+      };
   const facets = facetsOf(form, P);
   return {
     P,
@@ -526,7 +641,7 @@ export function noseOf(art: ClassArt, form: Form) {
     edges: hollow && hollow.ease < 0.1 ? [0, 0.15, 0.3, 0.5, 0.7, 0.85, 1].map((t) => t * hollow.ease) : [],
     lowest: Math.min(lo, art.heights.bottom),
     /** How far back from the centre line the front is, as a fraction of Q, at u across from it, at a height. */
-    plan: plan?.at ?? ((u: number, y: number) => 1 - Math.sqrt(Math.max(0, 1 - rounded(Math.min(1, u)) ** m(y)))),
+    plan: at,
     /** The inverse: how far across a point is that stands `f` of Q back. */
     across,
     /** Where its plan bends. */
@@ -636,6 +751,70 @@ function plansOf(drawn: { y: number; plan: Pt[] }[], width: number, setback: (y:
   };
 }
 
+/** How wide the step is from a raised face down to the doorway in it (m). */
+const DOOR_STEP = 0.003;
+
+/**
+ * A broad rise in a front (Face.swell): how far it brings the surface forward
+ * at (y, z), given the surface without it, and the lines it creases along.
+ */
+function swellOf(swell: NonNullable<Face['swell']>, base: (y: number, z: number) => number) {
+  const { sides, dies, blend, door } = swell;
+  const [[y0, x0], [y1, x1]] = swell.face;
+  const [[cy, cx], [y2, x2]] = swell.top;
+  const [sag, corner, radius] = swell.arc;
+  const crown = sides.map(([y, a]) => [y, a] as const);
+  const foot = sides.map(([y, , b]) => [y, b] as const);
+  const widest = sides[sides.length - 1][1];
+  const clamped = (v: number) => Math.min(1, Math.max(0, v));
+  const drop = (z: number) => sag * Math.min(Math.abs(z) / widest, 1) ** 2 + corner * clamped((Math.abs(z) - widest + radius) / radius) ** 2;
+  const edge = (z: number) => y1 - drop(z);
+  const top = Array.from({ length: 101 }, (_, i) => {
+    const u = i / 100;
+    const [p, q, r] = [(1 - u) ** 2, 2 * u * (1 - u), u ** 2];
+    return [p * y1 + q * cy + r * y2, p * x1 + q * cx + r * x2] as const;
+  });
+  const line = (y: number) => x0 + ((x1 - x0) * (y - y0)) / (y1 - y0);
+  const lead = base(y0, 0) - x0;
+  const raised = (y: number, z: number): number => {
+    if (y <= dies || y >= y2) return 0;
+    const [a, b] = [straight(crown, y), straight(foot, y)];
+    const t = 1 - clamped((Math.abs(z) - a) / (b - a));
+    if (t === 0) return 0;
+    let proud: number;
+    if (y < y0) proud = (lead * (y - dies)) / (y0 - dies);
+    else {
+      const inner = Math.min(a, Math.abs(z));
+      const crest = edge(inner);
+      const wanted = y <= crest ? line(y) : straight(top, y + drop(inner)) + line(crest) - x1;
+      proud = base(y, inner) - wanted;
+      // Rounded into the roof where its top comes down to it.
+      if (y > crest && Math.abs(proud) < blend) proud = (proud + blend) ** 2 / (4 * blend);
+      proud = Math.max(proud, 0);
+    }
+    if (door) proud *= Math.max(clamped((Math.abs(z) - door[0]) / DOOR_STEP), clamped((y - door[1]) / DOOR_STEP + 1));
+    // A narrow side is flat across: curved, it'd have nothing but the mesh's odd points to be curved through.
+    return proud * t ** (1 + clamped((b - a - 0.03) / 0.03));
+  };
+  // Closed lines in [across, y] on one side, running over the centre line where they cross it.
+  const across = -0.5;
+  const up = Array.from({ length: 60 }, (_, i) => dies + ((edge(widest) - dies) * i) / 59);
+  const over = Array.from({ length: 40 }, (_, i) => (straight(crown, edge(widest)) * (39 - i)) / 39);
+  const lines: [number, number][][] = [[[across, dies], ...up.map((y): [number, number] => [straight(crown, y), y]), ...over.map((z): [number, number] => [z, edge(z)]), [across, y1]]];
+  // And the foot of its sides where they're steep, or the mesh's own rows would cross them raggedly; higher up they're broad, and a line there folds the roof.
+  const bend = sides[sides.length - 2][0];
+  const flank = Array.from({ length: 30 }, (_, i) => dies + ((bend - dies) * i) / 29);
+  lines.push([[across, dies], ...flank.map((y): [number, number] => [straight(foot, y), y]), [across, bend]]);
+  if (door) {
+    const [half, high] = door;
+    for (const [w, h] of [[half, high - DOOR_STEP], [half + DOOR_STEP, high]]) lines.push([[across, dies - 0.05], [w, dies - 0.05], [w, h], [across, h]]);
+  }
+  return { raised, lines };
+}
+
+/** The lines seen from ahead that a front's surface creases along, to be shaded sharp. */
+export const creasesOf = (art: ClassArt) => (art.nose.face?.swell ? swellOf(art.nose.face.swell, () => 0).lines : []);
+
 /**
  * The leading car's nose as a field: for a point (y, z) on the front, how
  * far back from the nose tip the surface is there, or null outside the
@@ -644,11 +823,16 @@ function plansOf(drawn: { y: number; plan: Pt[] }[], width: number, setback: (y:
 export function noseField(art: ClassArt, form: Form): (y: number, z: number) => number | null {
   const n = noseOf(art, form);
   const [halfWidth, footIn] = [noseHalfWidth(art, form), footOf(form)];
+  const base = (y: number, z: number) => {
+    const hw = halfWidth(y) * (1 - footIn(y));
+    return n.P(y) + n.Q(y) * n.plan(Math.abs(z) / Math.max(1e-4, hw), y) + n.hollow(y, z);
+  };
+  const swell = art.nose.face?.swell ? swellOf(art.nose.face.swell, base) : null;
   return (y, z) => {
     if (y < n.lowest || y > art.heights.roof) return null;
     const hw = halfWidth(y) * (1 - footIn(y));
     if (Math.abs(z) > hw) return null;
-    return n.P(y) + n.Q(y) * n.plan(Math.abs(z) / Math.max(1e-4, hw), y) + n.hollow(y, z);
+    return base(y, z) - (swell?.raised(y, z) ?? 0);
   };
 }
 
@@ -925,8 +1109,9 @@ export function shell(art: ClassArt, form: Form, car: ShellCar, firstWheel: numb
   const front = (y: number, z: number) => {
     if (!car.nose) return end(y, z, cap);
     const yy = remapBottom(y, n.lowest);
-    return n.P(yy) + n.Q(yy) * n.plan(acrossAt(y, z), yy) + n.hollow(yy, z);
+    return n.P(yy) + n.Q(yy) * n.plan(acrossAt(y, z), yy) + n.hollow(yy, z) - (swell?.raised(yy, z) ?? 0);
   };
+  const swell = car.nose && art.nose.face?.swell ? swellOf(art.nose.face.swell, (y, z) => n.P(y) + n.Q(y) * n.plan(acrossAt(y, z), y) + n.hollow(y, z)) : null;
   const lowerFront = Math.max(...cap.outline.filter(([y]) => y < h.bottom + FOOT_BAND).map(([y, z]) => front(y, z)));
   const flat = !!art.nose.face;
   const chinLine = form.chin?.line;
@@ -1226,6 +1411,11 @@ export function shell(art: ClassArt, form: Form, car: ShellCar, firstWheel: numb
   const back = add(rear(centre, 0)[0], centre, 0);
   for (let i = 0; i < P; i++) tris.push(back, prev[i], prev[(i + 1) % P]);
 
+  /** Where a place on the front cap is seen from ahead, as [across, up]. */
+  const inFrontView = (y: number, z: number): [number, number] => {
+    const [x, at] = capAt(y, z);
+    return [Math.abs(z) * settled(x, at) * slim(x, at), remapTop(at, topAt(x))];
+  };
   // A nose is cut level where it bends, and either end where its section has a corner, which runs on over the corner of the end; and a nose along the edge of what's hollowed out of it.
   const cutEnd = (mesh: Mesh, corners: Map<number, Corner>, nose: boolean | undefined, at: Section) => {
     const levels = [...(nose ? n.bends : []), ...at.corners.map((y) => (nose ? remapBottom(y, n.lowest) : y))].sort((p, q) => p - q);
@@ -1235,10 +1425,77 @@ export function shell(art: ClassArt, form: Form, car: ShellCar, firstWheel: numb
       // Just under its crown they run out to its edge.
       level = levelled(level, corners, (y, z) => measure(acrossAt(y, z), capAt(y, z)[1]) - 2 * Math.max(0, y - (h.roof - 0.045)), across);
     }
+    if (nose) for (const smooth of swell?.lines ?? []) {
+      const measure = (y: number, z: number) => inside(smooth, ...inFrontView(y, z));
+      level = followed(levelled(level, corners, measure, [0]), corners, measure);
+    }
     if (nose) for (const { measure, levels: at } of n.facets?.cuts ?? []) level = levelled(level, corners, (y, z) => measure(capAt(y, z)[1], z), at);
     return nose && n.edges.length ? levelled(level, corners, (y, z) => n.hollowed(capAt(y, z)[1], z), n.edges) : level;
   };
   return withoutSlivers(tidied(cutEnd(cutEnd(tidied({ vertices, quads, tris }), ends[0], car.nose, cap), ends[1], car.tail, tail)));
+}
+
+/** How far a mesh's edges along a line may cut across its curve (m), and how near a corner is to count as on it. */
+const FOLLOW = { off: 0.0001, on: 2e-4 };
+
+/** Halves the edges along where `measure` is 0 until they lie on the curve, however tightly it turns. */
+function followed({ vertices, quads, tris }: Mesh, corners: Map<number, Corner>, measure: (y: number, z: number) => number): Mesh {
+  const out = [...vertices];
+  let faces = [...inGroups(quads, 4), ...inGroups(tris, 3)];
+  const on = new Set([...corners].filter(([, c]) => Math.abs(measure(c.y, c.z)) < FOLLOW.on).map(([v]) => v));
+  const key = (a: number, b: number) => (a < b ? `${a} ${b}` : `${b} ${a}`);
+  for (let pass = 0; pass < 6; pass++) {
+    const added = new Map<string, number | null>();
+    const middle = (a: number, b: number): number | null => {
+      const [p, q] = [corners.get(a)!, corners.get(b)!];
+      let [y, z] = [(p.y + q.y) / 2, (p.z + q.z) / 2];
+      // Not a piece of the line, just an edge from one side of a bend in it to the other.
+      if (Math.abs(measure(y, z)) > 0.004) return null;
+      for (let k = 0; k < 6; k++) {
+        const [d, e] = [measure(y, z), 1e-5];
+        const [gy, gz] = [(measure(y + e, z) - d) / e, (measure(y, z + e) - d) / e];
+        const g = gy * gy + gz * gz || 1;
+        [y, z] = [y - (d * gy) / g, z - (d * gz) / g];
+      }
+      if (Math.abs(measure(y, z)) > FOLLOW.on || Math.hypot(y - (p.y + q.y) / 2, z - (p.z + q.z) / 2) < FOLLOW.off) return null;
+      const c: Corner = { ...p, line: -1, y, z };
+      const v = out.length / 3;
+      out.push(...c.place(y, z));
+      corners.set(v, c);
+      on.add(v);
+      return v;
+    };
+    faces = faces.flatMap((f) => {
+      const g = f.flatMap((v, i) => {
+        const w = f[(i + 1) % f.length];
+        if (!on.has(v) || !on.has(w)) return [v];
+        const k = key(v, w);
+        if (!added.has(k)) added.set(k, middle(v, w));
+        const m = added.get(k)!;
+        return m === null ? [v] : [v, m];
+      });
+      if (g.length === f.length) return [f];
+      // Fanned from a new corner, which is the one out of line with the rest.
+      const from = g.findIndex((v) => !f.includes(v));
+      return Array.from({ length: g.length - 2 }, (_, i) => [g[from], g[(from + i + 1) % g.length], g[(from + i + 2) % g.length]]);
+    });
+    if (![...added.values()].some((v) => v !== null)) break;
+  }
+  return { vertices: out, quads: faces.filter((f) => f.length === 4).flat(), tris: faces.filter((f) => f.length === 3).flat() };
+}
+
+/** How far (z, y) is inside a closed line: negative outside it. */
+function inside(line: readonly (readonly [number, number])[], z: number, y: number): number {
+  let nearest = Infinity;
+  let within = false;
+  line.forEach(([az, ay], i) => {
+    const [bz, by] = line[(i + 1) % line.length];
+    const [dz, dy] = [bz - az, by - ay];
+    const t = Math.min(1, Math.max(0, ((z - az) * dz + (y - ay) * dy) / (dz * dz + dy * dy || 1)));
+    nearest = Math.min(nearest, Math.hypot(z - az - t * dz, y - ay - t * dy));
+    if (ay > y !== by > y && z < az + ((y - ay) / dy) * dz) within = !within;
+  });
+  return within ? nearest : -nearest;
 }
 
 /** How high a triangle is that's as good as flat. */

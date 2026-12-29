@@ -76,6 +76,7 @@ type FaceSpec = {
   screws?: { at: number[]; r?: number; color?: string }[];
   pillar?: { outline: Shape; front: [number, number][] };
   swell?: Face['swell'];
+  recess?: Face['recess'];
   valance?: Face['valance'];
   wipers?: { pivot: number[]; tip: number[]; blade?: number[][]; linkage?: Linkage<number[]>; mirror?: boolean }[];
   number?: { text: string; m: number; y: number; height: number; color?: string; weight?: 'regular' | 'light' | 'bold' };
@@ -280,6 +281,7 @@ function faceOf(f: FaceSpec, across: ReturnType<typeof acrossFace>): Face {
     ...(f.pillar ? { pillar: { outline: u(outlines(f.pillar.outline)[0]), front: f.pillar.front } } : {}),
     ...(f.valance ? { valance: f.valance } : {}),
     ...(f.swell ? { swell: f.swell } : {}),
+    ...(f.recess ? { recess: f.recess } : {}),
     wipers: (f.wipers ?? []).flatMap((w) =>
       sides(w.mirror, (s) => {
         const over = (p: number[]) => at([s * p[0], p[1]]);
