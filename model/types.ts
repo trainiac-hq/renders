@@ -315,6 +315,8 @@ export type Face = {
     paneFoot: number;
     paneRadius: number;
     paint: { red: string; grey: string };
+    /** How far the floor may stand ahead of the sharp edge (m), where it isn't the usual 2 mm. */
+    proud?: number;
     band?: { width: number; foot?: number; color: string; glow: number };
   };
   /** The face grooves' width and depth (m), where they aren't the usual 12 mm square. */

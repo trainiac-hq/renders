@@ -343,7 +343,8 @@ def cut(spec, p, shell, car, collection, pane, backed, swell=None):
     tree = BVHTree.FromPolygons([v.co for v in me.vertices], [f.vertices[:] for f in me.polygons])
     hits = [tree.ray_cast(Vector((-3.0, *q)), Vector((1.0, 0.0, 0.0)))[2] for q, _ in glass_at]
     over = sum(f is None or me.materials[me.polygons[f].material_index] not in (pane, backed) for f in hits)
-    report("body", "the sharp edge stands ahead of the flare's foot", max(behind_edge) < 0.002, f"{sum(v >= 0.002 for v in behind_edge)} of {len(behind_edge)} sections run back from it, by up to {max(behind_edge) * 1000:.0f} mm")
+    proud = spec.get("proud", 0.002)
+    report("body", "the sharp edge stands ahead of the flare's foot", max(behind_edge) < proud, f"{sum(v >= proud for v in behind_edge)} of {len(behind_edge)} sections run back from it, by up to {max(behind_edge) * 1000:.0f} mm")
     report("body", "nothing of the front is left over the recessed pane", not over, f"{over} of {len(hits)} places on it show something else")
 
 
