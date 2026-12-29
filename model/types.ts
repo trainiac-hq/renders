@@ -446,6 +446,8 @@ export type Part = {
   sides?: 'both' | 'near' | 'far' | 'across';
   /** Its x is measured from the skin of the cab's front instead (negative stands proud), so it follows the face: a wiper, a grab handle. */
   onFace?: boolean;
+  /** Hung off the body: its x measured from the front's skin where it stands, or (a disc) its distance across from the side's. */
+  on?: 'face' | 'side';
 } & PerView & (
   | { box: readonly [x0: number, x1: number, y0: number, y1: number, z0: number, z1: number]; bevel?: number }
   /** A rail or pipe of radius r along points, its bends rounded. */

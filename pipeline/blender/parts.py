@@ -16,7 +16,7 @@ from mathutils.kdtree import KDTree
 import fitted
 import forms
 from forms import mirrored
-from body import WHOLE, box, cut_out, face_x, link, mesh_from, on_skin, rows_of
+from body import NOSE_AT, WHOLE, box, cut_out, face_x, link, mesh_from, on_skin, rows_of, skin
 from built import flush, ragged, squared, train
 from common import FEATURES, H, SCENE, nose_x_clamped, per_view, report
 from materials import emissive, srgb
@@ -615,8 +615,30 @@ def words(name, part, side, mat):
     link(obj)
 
 
+def hung(part, s):
+    """A part drawn from the body's surface (Part.on) put where that is."""
+    g = s or 1
+    if part["on"] == "side":
+        x, y, out = part["disc"]
+        hit = skin(NOSE_AT[1]).ray_cast(Vector((x, g * 3, y)), Vector((0, -g, 0)))[0]
+        return {**part, "disc": [x, y, abs(hit.y) + out]}
+    if "rod" in part:
+        return {**part, "rod": [[x + face_x(g * z, y), y, z] for x, y, z in part["rod"]]}
+    if "box" in part:
+        x0, x1, y0, y1, z0, z1 = part["box"]
+        by = face_x(s * (z0 + z1) / 2, (y0 + y1) / 2)
+        return {**part, "box": [x0 + by, x1 + by, y0, y1, z0, z1]}
+    if "disc" in part:
+        x, y, z = part["disc"]
+        return {**part, "disc": [x + face_x(g * z, y), y, z]}
+    # An outline in side view, extruded across.
+    by = face_x(g * (part["from"] + part["to"]) / 2, sum(y for _, y in part["prism"]) / len(part["prism"]))
+    return {**part, "prism": [[x + by, y] for x, y in part["prism"]]}
+
+
 def fitting(p, name, part, s):
     """One of a class's own fittings, on a side or (s of 0) across."""
+    part = hung(part, s) if part.get("on") else part
     mat, g = material(p, part["color"]), s or 1
     if "box" in part:
         x0, x1, y0, y1, z0, z1 = part["box"]
