@@ -39,6 +39,11 @@ import { builtFrom, changed, redrawn } from '../pipeline/redraw';
 import { look } from '../validate/look';
 
 const BLENDER = process.env.BLENDER ?? '/Applications/Blender.app/Contents/MacOS/Blender';
+// A spawn that never starts has no 'exit' to wait for.
+if (!Bun.which(BLENDER)) {
+  console.error(`No Blender at ${BLENDER}: set BLENDER to the path of its executable.`);
+  process.exit(1);
+}
 
 function arg(name: string): string | undefined {
   const i = process.argv.indexOf(`--${name}`);
