@@ -5,6 +5,9 @@
 // Views: hero, plate, close, corner, side, face, top, plan, elevation (the flat
 // side the accuracy checks measure) and any a class's spec.json adds.
 //
+// --scale 3 renders every view larger, in out/large, and cuts each into crops
+// that can be looked at whole, for going over every join.
+//
 // --quick is for trying changes (CONTRIBUTING.md): it builds each --only train
 // once, keeps the scene, then draws only what has changed into it, at low
 // quality, in out/quick. --grey --body builds the body alone and draws it in
@@ -23,7 +26,7 @@
 
 import { spawn } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { appendFileSync, existsSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { appendFileSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { availableParallelism } from 'node:os';
 import { basename, join, resolve } from 'node:path';
 
@@ -31,6 +34,7 @@ import { artFor, combinations } from '../resolve';
 import { mark } from '../liveries/marks';
 import { prepareIsolated } from '../pipeline/isolated';
 import { firstOwn, ownInputs, ownTrain } from '../pipeline/own';
+import { decodePng, encodePng } from '../pipeline/png';
 import { builtFrom, changed, redrawn } from '../pipeline/redraw';
 import { look } from '../validate/look';
 
@@ -221,6 +225,27 @@ function run(dir: string, prefix: string, these: string[], own: Record<string, u
   });
 }
 
+/** A large view cut into pieces, but for those with next to no train in them. */
+function cut(path: string) {
+  const SIZE = 800;
+  const { width, height, rgba } = decodePng(readFileSync(path));
+  const dir = path.replace(/\.png$/, '-crops');
+  rmSync(dir, { recursive: true, force: true });
+  mkdirSync(dir);
+  // Overlapping, so a join on one crop's edge is whole in the next.
+  const from = (length: number) => Array.from({ length: Math.ceil(Math.max(0, length - SIZE) / (SIZE * 0.85)) + 1 }, (_, i) => Math.max(0, Math.min(length - SIZE, Math.round(i * SIZE * 0.85))));
+  for (const [j, y] of from(height).entries()) {
+    for (const [i, x] of from(width).entries()) {
+      const [w, h] = [Math.min(SIZE, width), Math.min(SIZE, height)];
+      const piece = new Uint8Array(w * h * 4);
+      for (let row = 0; row < h; row++) piece.set(rgba.subarray(((y + row) * width + x) * 4, ((y + row) * width + x + w) * 4), row * w * 4);
+      let solid = 0;
+      for (let p = 3; p < piece.length; p += 4) if (piece[p] > 250) solid++;
+      if (solid > 0.05 * w * h) writeFileSync(join(dir, `${j}-${i}.png`), encodePng(w, h, 4, piece));
+    }
+  }
+}
+
 // The work directories (meshes, textures) are large: kept only with --keep.
 const keep = process.argv.includes('--keep');
 const failures: string[] = [];
@@ -235,6 +260,7 @@ async function worker() {
       // In a child process: resvg's memory is only handed back when it exits.
       if (!quick || ownTrain(job.name)) await prepareIsolated(job.name, dir);
       await blender(dir, prefix, job);
+      if (Number(scale) > 1) for (const view of views) if (existsSync(`${prefix}-${view}.png`)) cut(`${prefix}-${view}.png`);
       if (!quick) writeFileSync(`${prefix}.inputs`, inputsOf(job));
     } catch (e) {
       failures.push(job.name);

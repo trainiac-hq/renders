@@ -15,6 +15,7 @@
 - `--views hero,plate` picks the views. `hero` and `plate` are the ones the app shows, and `close`, `corner`, `side`, `face` and `top` are for checking.
 - `--threads N` or `BLENDER_THREADS` caps Blender's CPU threads, `--track` stands the train on track, `--grey` renders its shape in one grey to `out/grey/`, and `--stripes` its body in reflection stripes to `out/stripes/`.
 - `--quick` keeps a built scene and draws only what you've changed into it, for trying things in about a minute (CONTRIBUTING.md).
+- `--scale 3` renders every view that many times larger to `out/large/`, and cuts each into crops in `out/large/<train>-<view>-crops/`, for looking closely.
 - `TRAIN_SAMPLES` (64 by default) and `TRAIN_SUPERSAMPLE` (2 by default) set the quality, and `TRAIN_QUICK=1` skips the slower checks.
 - `bun scripts/publish.ts` turns `out/renders/*.png` into WebP files in `out/publish/`.
 - `bun scripts/contact-sheet.ts` puts every hero on one page in `out/contact-sheet-hero.png`.
