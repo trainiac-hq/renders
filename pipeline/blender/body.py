@@ -2246,6 +2246,9 @@ def cab_hollow(face, p, collection):
     rings = []
     for x, low in stations:
         mid = (low + highest(x)) / 2
+        # A ring whose very middle is too near can't be shrunk to fit: its cap comes through the door's window.
+        if face.get("recess") and not rings and face_x(0.0, mid) + CAB_WALL > x:
+            continue
         ring = []
         for a in angles:
             d = Vector((0.0, math.cos(a), math.sin(a)))
