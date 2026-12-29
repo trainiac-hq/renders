@@ -82,6 +82,7 @@ type FaceSpec = {
   number?: { text: string; m: number; y: number; height: number; color?: string; weight?: 'regular' | 'light' | 'bold' };
   lampStyle?: Face['lampStyle'];
   lampRim?: Face['lampRim'];
+  lampRake?: Face['lampRake'];
   lampBack?: string;
   cabLining?: Face['cabLining'];
   screenMirror?: Face['screenMirror'];
@@ -294,6 +295,7 @@ function faceOf(f: FaceSpec, across: ReturnType<typeof acrossFace>): Face {
     ...(f.screenThrough !== undefined ? { screenThrough: f.screenThrough } : {}),
     ...(f.lampStyle ? { lampStyle: f.lampStyle } : {}),
     ...(f.lampRim ? { lampRim: f.lampRim } : {}),
+    ...(f.lampRake ? { lampRake: true } : {}),
     ...(f.lampBack ? { lampBack: f.lampBack } : {}),
     ...(f.headLens ? { headLens: f.headLens } : {}),
     ...(f.lampMargin !== undefined ? { lampMargin: f.lampMargin } : {}),

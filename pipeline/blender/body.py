@@ -2657,6 +2657,26 @@ def into_lamp(face, k):
     return place
 
 
+def lamp_tilt(face, c, r):
+    """How the front falls back across and up over a lamp that lies along it (Face.lampRake)."""
+    if not face.get("lampRake"):
+        return 0.0, 0.0
+    h = 0.7 * r
+    return tuple((face_x(c[0] + h * u, c[1] + h * v) - face_x(c[0] - h * u, c[1] - h * v)) / (2 * h) for u, v in ((1, 0), (0, 1)))
+
+
+def lie_along(face, k, i, at, r, objs):
+    """Leans what's made of a lamp, square to the train about `at`, to lie as the front does there."""
+    if not face.get("lampRake"):
+        return
+    u = face["lampUnits"][k][i]
+    a, b = lamp_tilt(face, (u["x"], u["y"]), r)
+    lean = Matrix(((1, a, b, -a * at[0] - b * at[1]), (0, 1, 0, 0), (0, 0, 1, 0), (0, 0, 0, 1)))
+    bpy.context.view_layer.update()
+    for obj in objs:
+        obj.data.transform(obj.matrix_world.inverted() @ lean @ obj.matrix_world)
+
+
 def lamp_plan(face, k):
     """How a lamp cluster's made: how deep its housing is, and each lamp's kind, the middle of its rim, its radius and how far back its body goes. Lamps look straight ahead, so the more the front leans the deeper they stand. Each is no bigger than the housing holds, and clear of the next."""
     style, edge, place = face.get("lampStyle") or "recessed", lamp_housing(face, k), into_lamp(face, k)
@@ -2669,6 +2689,12 @@ def lamp_plan(face, k):
     def ring_of(c, r):
         return [to_skin(v) for v in (on_face(c, 0.0) + Vector((0.0, r * math.cos(a), r * math.sin(a))) for a in (math.tau * i / 24 for i in range(24)))]
 
+    def behind(c, r):
+        """The ring's places past the lamp's own face, which leans with the front where it lies along it."""
+        a, b = lamp_tilt(face, c, r)
+        lean = place.way.x - a * place.way.y - b * place.way.z
+        return [o - r * (a * math.cos(t) + b * math.sin(t)) / lean for o, t in zip(ring_of(c, r), (math.tau * i / 24 for i in range(24)))]
+
     def holds_lamp(c, r):
         over = [(v + place.way * t).yz for v, t in zip((on_face(c, 0.0) + Vector((0.0, *q)) for q in circle((0.0, 0.0), r, 24)), ring_of(c, r))]
         return all(holds(edge, [q]) and min(_to_segment(q, edge[i - 1], edge[i]) for i in range(len(edge))) > 0.003 for q in over)
@@ -2679,8 +2705,9 @@ def lamp_plan(face, k):
         r = next((u["r"] * f for f in np.linspace(1, 0.4, 25) if holds_lamp(c, u["r"] * f)), u["r"] * 0.4)
         units.append((u["kind"], c, float(r)))
     units = [(kind, c, min([r, *(r * (math.dist(c, at) - 0.002) / (r + other) for _, at, other in units if at != c)])) for kind, c, r in units]
-    off = [ring_of(c, r) for _, c, r in units]
-    ins = [max(0.0, *o) + GLASS_IN + GLASS_THICK + LAMP_BACK[style] for o in off]
+    off = [behind(c, r) for _, c, r in units]
+    # One lying along the front is just under its glass.
+    ins = [max(0.0, *o) + GLASS_IN + GLASS_THICK + (0.006 if face.get("lampRake") else LAMP_BACK[style]) for o in off]
     ins = [max(t, u.get("deep", 0)) for t, u in zip(ins, face["lampUnits"][k])]
     depth = max([LAMP_DEPTH[style], *(t - min(o) + max(r * DISH_DEPTH + DISH_THICK, r * LED_SIZE + LENS) + 0.01 for t, o, (_, _, r) in zip(ins, off, units))])
     out = []
@@ -2721,6 +2748,7 @@ def lamp_cut(face, k, p, collection):
         seat.modifiers.clear()
         seat.hide_render, seat.display_type = True, "WIRE"
         collection.objects.link(seat)
+        lie_along(face, k, i, rim.yz, r, [seat])
     if face.get("lampStyle") == "glazed" and face.get("lampLip", True):
         # The joint round the lip, where the lamp's moulding meets the body.
         front_groove(f"lamp joint{k}", spread(housing, LIP_WIDTH + 0.004), 0.004, 0.006, painted(p, "lampJoint", p.seam), collection)
@@ -2735,6 +2763,7 @@ def lamp(face, k, p):
     style, housing = face.get("lampStyle") or "recessed", lamp_housing(face, k)
     for i, (kind, rim, r, back) in enumerate(lamp_plan(face, k)[1]):
         n, c, x = f"{k}{i}", rim.yz, rim.x
+        stood = set(bpy.data.objects)
         if style == "glazed" and face.get("glazedLens") == "frosted":
             # Behind a frosted lens of its own, each alike when they're off: nothing inside shows through (345042).
             # The lens is a little smaller than its bowl, so the bowl's black shows round it as a dark ring.
@@ -2776,6 +2805,7 @@ def lamp(face, k, p):
                 leds(f"leds{n}", c, r, x - CLEAR, p.led_dot)
             body, material, x = "lamp body", lamp_materials(face, p)[0], x + LENS
         disc(f"{body}{n}", c, r, x + CLEAR, back - CLEAR, material)
+        lie_along(face, k, i, c, r, set(bpy.data.objects) - stood)
     glass = p.lamp_glass if style == "glazed" else p.cover
     if face.get("headLens") != "domed":
         cover(f"lamp cover{k}", moved(housing, -GLASS_EDGE), into_lamp(face, k), GLASS_IN, GLASS_IN + GLASS_THICK, glass, p.unseen)

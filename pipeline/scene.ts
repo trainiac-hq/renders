@@ -168,6 +168,7 @@ export type Features = {
     /** Whether the front is bowed more at some heights than at others (Form.plans), and its glass with it. */
     bowed: boolean;
     lampRim: 'chrome' | 'black';
+    lampRake?: boolean;
     tailLens: 'red' | 'clear' | 'led';
     lampStyle: 'recessed' | 'flush' | 'glazed';
     lampBack: string | null;
@@ -435,6 +436,7 @@ export function features(art: ClassArt, form: Form, livery: Livery): Features {
       laidOn: !face && !!form.front,
       bowed: !!form.plans,
       lampRim: (face ?? form.front)?.lampRim ?? 'chrome',
+      ...(face?.lampRake ? { lampRake: true } : {}),
       tailLens: (face ?? form.front)?.tailLens ?? 'red',
       lampStyle: (face ?? form.front)?.lampStyle ?? 'recessed',
       lampBack: (face ?? form.front)?.lampBack ?? null,
