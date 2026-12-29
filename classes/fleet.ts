@@ -117,7 +117,7 @@ export const fleet: Record<string, ClassArt> = {
 
   '800': runs(hitachi.gwr800, ['GW', 'GR']),
   '801': runs(hitachi.class800, ['GR']),
-  '802': runs(hitachi.class800, ['GW', 'TP', 'HT']),
+  '802': runs(hitachi.class802, ['GW', 'TP', 'HT']),
   '803': runs(hitachi.class800, ['LD']),
   '805': runs(hitachi.class800, ['VT']),
   '807': runs(hitachi.class800, ['VT']),

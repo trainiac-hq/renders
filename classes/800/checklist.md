@@ -1,7 +1,12 @@
 # 800: checklist
 
+GWR's 802 is drawn from the same spec and livery, numbered 802 101.
+
 ## Look at later
 
+- 802: the second car's roof brake resistors (a meshed bank, on 802 009 and 802 108) aren't modelled; `hero` and `plate` don't show that roof.
+- 802: our drawn end of 802 101 has glazed windows where the unit has three blank panels behind the door (20250410 GWR 802101.jpg).
+- Unit names and their lettering (802 006's "Harry Billinge").
 - Cab to side corner below the body's lower edge: one level edge at 0.98 m, two small grey boxes each side, the guard iron near upright at 2.6 m, the door-step mount as a stepped bracket with a dark step and yellow label, a thin pipe behind.
 - Debris deflector: five screws a side and the mesh vent on the train's left.
 - Driver's door: leaf in a round-cornered opening with silver rim, rails in slots cut in the body, two pockets with lever handles and a keyhole, bare metal sill, rain strip.

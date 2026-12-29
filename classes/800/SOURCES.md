@@ -50,6 +50,11 @@ redistribution; the rest are listed for reference only.
 | [Penzance - GWR 802003+802013 (835003+831013).JPG](https://commons.wikimedia.org/wiki/File:Penzance_-_GWR_802003%2B802013_(835003%2B831013).JPG) | Geof Sheppard | CC BY-SA 4.0 | yes |
 | [GWR 802006 'Harry Billinge' at Newport.jpg](https://commons.wikimedia.org/wiki/File:GWR_802006_%27Harry_Billinge%27_at_Newport.jpg) | Jaggery | CC BY-SA 2.0 | yes |
 | [800003 at Old Oak Common 111 depot open day - 36245104343.jpg](https://commons.wikimedia.org/wiki/File:800003_at_Old_Oak_Common_111_depot_open_day_-_36245104343.jpg) | train_photos | CC BY-SA 2.0 | yes |
+| [20250410 GWR 802101.jpg](https://commons.wikimedia.org/wiki/File:20250410_GWR_802101.jpg) | Alex Noble | CC0 | no |
+| [20250410 GWR 802018.jpg](https://commons.wikimedia.org/wiki/File:20250410_GWR_802018.jpg) | Alex Noble | CC0 | no |
+| [802005 1C82 1303 London Paddington to Plymouth Moreton's Crossing.jpg](https://commons.wikimedia.org/wiki/File:802005_1C82_1303_London_Paddington_to_Plymouth_Moreton%27s_Crossing.jpg) | kitmasterbloke | CC BY 4.0 | no |
+| [Stapleton Road 802 009.jpg](https://commons.wikimedia.org/wiki/File:Stapleton_Road_802_009.jpg) | Hugh Llewelyn | CC BY-SA 2.0 | no |
+| [GWR 802108 (838108) and 800307 (828007 roof detail).jpg](https://commons.wikimedia.org/wiki/File:GWR_802108_(838108)_and_800307_(828007_roof_detail).jpg) | Geof Sheppard | CC BY-SA 4.0 | no |
 
 ## Drawings
 
