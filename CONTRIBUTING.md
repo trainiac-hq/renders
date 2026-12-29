@@ -2,9 +2,9 @@
 
 ## Adding a class
 
-1. **Reference photos.** Find a few on Wikimedia Commons: one head-on or
-   three-quarter of the cab end, one side-on. Fetch them with their
-   attribution:
+1. **Reference photos.** Find several on Wikimedia Commons, from different
+   angles, and take the shape from them first ("Measure from photos", below).
+   Fetch those to keep with their attribution:
 
    ```sh
    bun scripts/fetch-ref.ts 397 "File:Some photo of a 397.jpg" "File:Another.jpg"
@@ -65,6 +65,126 @@ objects the studio should light. `body` names the objects `--stripes` draws
 train is rendered only when named with `--only`, has no `--quick` redraw (it is
 rebuilt each time) and has none of the pipeline's checks, so look at it.
 
+## Measure from photos
+
+The first step for a train's shape. `scripts/accuracy/bundle.py` works out, from
+several photos alone, where each camera stood and where each marked point is
+in 3D. Nothing from our model goes in, so the result can check the model. It
+needs NumPy, SciPy, OpenCV and Pillow (`pip install numpy scipy
+opencv-python-headless pillow`).
+
+1. **Photos.** Six or more, at least one nearly head-on. Fetch each at full
+   size, with its EXIF:
+
+   ```sh
+   bun scripts/fetch-ref.ts --original 397 "File:Some photo of a 397.jpg"
+   ```
+
+   It lands in `out/photos/397/`, which stays out of the repository (the
+   credit goes in `SOURCES.md`). The marks are what gets committed.
+
+2. **Marks.** First say what each name means (which corner, which edge), under
+   `"means"` in the file, so every photo is marked alike. Read rough pixel
+   positions off `grid.py`, then place each on a zoomed panel:
+
+   ```sh
+   python3 scripts/accuracy/grid.py out/photos/397/a.jpg out/grid.png --step 200
+   python3 scripts/accuracy/pick.py out/photos/397/a.jpg out/pick.png door_t=1812,930 door_b=1801,2410
+   ```
+
+   Both even out a photo's brightness, to see into dark fronts and washed-out
+   roofs (`--raw` doesn't). Colours are still taken from the original.
+
+3. **The file**, `classes/397/points.json`:
+
+   ```jsonc
+   { "means": { "door_t": "top corners of the end door leaf, at the gap round it" },
+     "front": {
+       "reference": "a",            // the most head-on photo
+       "width": ["door_t", 0.8],    // a point it shows both sides of, and about how far apart: a start, not the scale
+       "zero": "door_b",            // depth is measured from this point, so mark it wherever it shows
+       "zero_x": 0.0,               // metres it is back from the model's nose tip, if "model" doesn't name its place
+       "side_points": { "cwin_tf": [1.3, 2.7, -1.1] }  // rough x, y, z of points the reference doesn't show
+     },
+     "photos": { "a": { "file": "Some-photo-of-a-397.jpg", "author": "…", "licence": "CC BY-SA 4.0",
+                        "size": [6000, 4000], "f35": 75 } },
+     "points": [["a", "door_t", "L", 1812.0, 930.0, 4]],   // photo, name, side, u, v, pixels you could be out
+     "rails":  [["a", "L", 1053, 2461, 8]],                // photo, side, u, v: along the top of a rail head
+     "priors": [["blue_f", 0, 1.3145, 0.01]],              // a published size: point, axis (x y z as 0 1 2), metres, how sure
+     "fits":   { "gutter": { "along": "x", "ends": ["scr_in", "scr_out"], "through": true },
+                 "cut": { "along": "x", "ends": ["turn_t", "turn_b"], "degree": 1, "model": "dark" } },
+     "model":  { "door_t": "groove top-outer", "head": "lamp-head" },   // check: what a mark is on our model
+     "curves": [["a", "gutter", "R", 2100, 1210, 4]] }     // pixels traced along a fitted edge
+   ```
+
+   - x is across (positive to the right as you face the front), y up from the
+     rail head, z forward out of the front. So side `L` and `R` are your left
+     and right facing the front, in every photo, and `C` is the centre line. An
+     `L` point is solved as the mirror of the `R` one, so give anything on one
+     side only a name of its own.
+   - `size` is the file's, in pixels. `f35` is its focal length as a 35 mm
+     equivalent, from the Commons page; without it a solve can get the zoom,
+     and so the train's size, wrong. A cropped photo also gives `native`, the
+     camera's full size. A phone's digital zoom is read from the file and
+     counted on top (`"zoom": 1` if its `f35` already includes it). `from`, the
+     degrees the camera stood off head-on (positive towards `R`), stops a long
+     lens solving mirrored.
+   - A `fits` edge is a smooth curve with no point to match (a gutter, a paint
+     edge): how its other two coordinates vary `along` one axis, between two
+     marked points, `through` them if it meets them. `degree` is 2 unless said.
+   - Scale comes from the rails (standard gauge) and `priors`, never from our
+     model.
+
+4. **Solve.**
+
+   ```sh
+   python3 scripts/accuracy/bundle.py solve 397 --between door_t.L door_t.R
+   ```
+
+   Run it with `--once` until the marks are right: a worst pick far above the
+   median is usually a wrong mark, and a camera's height and distance should be
+   where a person could have stood. Then without `--once`, which also leaves
+   each photo out in turn and gives how far every number moves. Quote that with
+   the number. Heights move together with the rails each run stands on, so for
+   a size ask `--between`. `--drop-point` tries without a doubtful point. `WEAK` is a point
+   in under three photos, or all from much the same angle.
+
+5. **Overlay** the model on photos, from their solved cameras:
+
+   ```sh
+   python3 scripts/accuracy/bundle.py overlay 397 a b --train 397-TP
+   ```
+
+   It renders the train (so give it `BLENDER` and the memory a build takes) and
+   writes `out/photo/397-a.png`: the model's edges in cyan and your marks in
+   yellow on the photo, with how much of the train is clipped to white or
+   black. Swap a badly clipped photo for a better one.
+
+6. **Check** the finished model:
+
+   ```sh
+   python3 scripts/accuracy/bundle.py check 397 --train 397-TP   # --tolerance 2, in cm
+   ```
+
+   Nothing is judged without a real size: put a published body width, or a
+   length between door centres or the like, in `priors`, on marks seen from
+   well apart (a width point every photo sees from much the same angle
+   leaves everything "can't tell"). On the B07 the final check judged
+   nothing because its photos were too alike, so take photos from clearly
+   different sides. Each mark named under `"model"` gets a line: how far the
+   model is from the photos, and pass, FAIL (over the tolerance and over the
+   range as each photo is left out) or can't tell (the photos don't fix it
+   that well). Across and up are judged. Depth is only listed unless views
+   45 degrees apart or more hold it within the tolerance, and never compared
+   for what is sunk behind the skin (lamps, glass). `check.py` lists the
+   names. Heights are compared from the `zero` mark, whose own height above
+   the rails has its own line, judged only with rails picked on two photos
+   or more. A straight edge is a `fits` entry of `degree` 1 with a `model`
+   kind, traced in `curves` at three points or more on a photo, so a curve
+   where there should be a line shows even when the corners match. It is a
+   list to read, not a score to tune: change the curve that defines the
+   shape, or leave it and write it down.
+
 ## Measuring a class (the accuracy method)
 
 Eyeballing a whole photo misses things; one feature at a time, measured,
@@ -110,13 +230,20 @@ does not. The 377, 323 and 800 were done this way, and every class should be.
    (the cab corner and first door, three-quarter): a door wrapped round
    the corner measures right from the side and only shows there. Update
    the checklist with what was compared.
-7. **Camera match.** For two or three photos (the leading car, straight
+7. **Camera match.** This poses one photo on points taken from our model, so
+   it finds a camera to render from but can't show the model's shape is wrong
+   (for that, "Measure from photos"). For two or three photos (the leading car, straight
    track), pick 8-12 well-spread points whose place on the model is exact
    (`landmarks.py` lists them: door corners, lamp centres, windscreen
    corners, gangway frame, axles; a match file can add spec points such as
    a livery corner). Place each with `pick.py`, one zoomed panel per point,
    and write them to `classes/<code>/match/<photo>.json` with two or three
-   held out. Then:
+   held out, the front's among them, and fix the focal length
+   (`"focalPx": "exif"`): a solve can say `ok` with the front far out.
+   Solve on fixed points that don't depend on the part in doubt (rails,
+   buffers, screws, plate corners), along the whole side, some off its flat
+   (axle boxes, bogie frames). With the focal length fixed `match.py` fits no
+   lens distortion, so undistort a photo that bows. Then:
 
    ```sh
    python3 scripts/accuracy/match.py solve 323 p214 --train 323-LM     # camera, held-out error in cm

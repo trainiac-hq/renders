@@ -121,11 +121,15 @@ function inputsOf(c: { classCode: string | null; operator: string | null }) {
 
 type Finding = { check: string; name: string; ok: boolean; detail: string };
 
+// Cameras solved from photos (scripts/accuracy/bundle.py), as views of their own for this run.
+const cameras = arg('cameras');
+const solved = cameras ? (JSON.parse(readFileSync(cameras, 'utf8')) as Record<string, unknown>) : {};
+
 /** The views a class's spec adds, matching the cameras of its reference photos. */
 function specViews(classCode: string | null): Record<string, unknown> {
   const path = join(import.meta.dir, '..', 'classes', classCode ?? '', 'spec.json');
-  if (!classCode || !existsSync(path)) return {};
-  return (JSON.parse(readFileSync(path, 'utf8')) as { views?: Record<string, unknown> }).views ?? {};
+  if (!classCode || !existsSync(path)) return solved;
+  return { ...(JSON.parse(readFileSync(path, 'utf8')) as { views?: Record<string, unknown> }).views, ...solved };
 }
 
 const BUILT_IN = new Set(['hero', 'plate', 'close', 'corner', 'side', 'face', 'top', 'plan', 'elevation']);

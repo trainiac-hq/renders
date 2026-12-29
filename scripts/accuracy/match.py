@@ -209,7 +209,7 @@ def exif_focal(path, w, h, given=None):
     try:
         ex = _Image.open(path).getexif()
         sub = ex.get_ifd(0x8769)
-        info = {"focal35mm": sub.get(0xA405), "focalMm": sub.get(0x920A), "width": sub.get(0xA002), "height": sub.get(0xA003),
+        info = {"zoom": sub.get(0xA404), "focal35mm": sub.get(0xA405), "focalMm": sub.get(0x920A), "width": sub.get(0xA002), "height": sub.get(0xA003),
                 "planeRes": sub.get(0xA20E), "planeUnit": sub.get(0xA210)}
     except Exception:
         pass
@@ -224,6 +224,11 @@ def exif_focal(path, w, h, given=None):
     if info.get("focal35mm"):
         f = float(info["focal35mm"]) * np.hypot(W, H) / np.hypot(36.0, 24.0)
         how = f"{info['focal35mm']} mm (35 mm equivalent)"
+        # A phone's digital zoom narrows the view past what its lens length says
+        zoom = float(info.get("zoom") or 0)
+        if zoom > 1:
+            f *= zoom
+            how += f" x {zoom:g} digital zoom"
     elif info.get("focalMm") and info.get("planeRes"):
         mm = {2: 25.4, 3: 10.0, 4: 1.0}.get(int(info.get("planeUnit") or 2), 25.4)
         f = float(info["focalMm"]) * float(info["planeRes"]) / mm
@@ -399,6 +404,21 @@ def solve(code, photo, train):
     return result
 
 
+def edges(flat):
+    """Where a flat render's paint colour changes or the train ends, and where the train is."""
+    rgb, alpha = flat[:, :, :3], flat[:, :, 3] > 128
+    edge = np.zeros(alpha.shape, bool)
+    for axis in (0, 1):
+        d = np.abs(np.diff(rgb, axis=axis)).max(axis=2) > 14
+        da = np.diff(alpha.astype(np.int8), axis=axis) != 0
+        e = d | da
+        if axis == 0:
+            edge[1:, :] |= e
+        else:
+            edge[:, 1:] |= e
+    return edge, alpha
+
+
 def overlay(code, photo, prefix, outdir, raw=False):
     base = class_dir(code)
     m = json.load(open(os.path.join(base, "match", f"{photo}.json")))
@@ -419,17 +439,7 @@ def overlay(code, photo, prefix, outdir, raw=False):
         photo_img = even.evened(photo_img)
     render = Image.open(f"{prefix}-match-{photo}.png").convert("RGBA").resize((rw, rh), Image.LANCZOS)
     flat = np.asarray(Image.open(f"{prefix}-match-{photo}-flat.png").convert("RGBA").resize((rw, rh), Image.NEAREST)).astype(np.int32)
-    # Edges: where the paint colour changes, or the train ends.
-    rgb, alpha = flat[:, :, :3], flat[:, :, 3] > 128
-    edge = np.zeros(alpha.shape, bool)
-    for axis in (0, 1):
-        d = np.abs(np.diff(rgb, axis=axis)).max(axis=2) > 14
-        da = np.diff(alpha.astype(np.int8), axis=axis) != 0
-        e = d | da
-        if axis == 0:
-            edge[1:, :] |= e
-        else:
-            edge[:, 1:] |= e
+    edge, _ = edges(flat)
     outline = np.asarray(photo_img).copy()
     outline[edge] = (0, 255, 255)
     os.makedirs(outdir, exist_ok=True)
