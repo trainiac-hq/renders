@@ -254,15 +254,17 @@ export function decals(art: ClassArt, form: Form, paints: Livery): Decals | null
   // [z, y]), so the paint runs right up to the lamp's cover.
   // Round a glazed one there's the lip.
   const flush = front.lampStyle === 'flush' || front.lampStyle === 'glazed';
-  const housing = (lamp: P2[]): P2[] => {
+  const housing = (lamp: P2[], grow = 0.012): P2[] => {
     const face = lamp.map((p) => {
       const [, y, z] = a.toSurface(p);
       return [z, y] as P2;
     });
     const even = resample(face, Math.max(8, Math.floor(perimeter(face) / 0.004)));
-    return offset(even, 0.012).map(([z, y]) => a.fromFront([z / (2 * halfWidth(y)) + 0.5, y]));
+    return offset(even, grow).map(([z, y]) => a.fromFront([z / (2 * halfWidth(y)) + 0.5, y]));
   };
-  const recess = (lamp: P2[]) => (flush ? offset(housing(lamp), front.lampStyle === 'glazed' ? LIP : 0.0005) : offset(lamp, 0.016));
+  // With no lip the hole runs a little inside the cut, whose corners are rounded, or the body shows round it.
+  const bare = front.lampStyle === 'glazed' && front.lampLip === false;
+  const recess = (lamp: P2[]) => (bare ? housing(lamp, (front.lampMargin ?? 0.012) - 0.006) : flush ? offset(housing(lamp), front.lampStyle === 'glazed' ? LIP : 0.0005) : offset(lamp, 0.016));
   for (const lamp of front.lights ?? []) holes.push(recess(fitting(lamp, a.fromFront, RADIUS.fitting, 'lamp recess')));
   for (const lamp of form.side?.lights ?? []) holes.push(...bothSides(fitting(lamp, a.fromSide, RADIUS.fitting, 'flank lamp recess')).map(recess));
   // Openings cut back into the nose, such as a coupler's: a little larger too.
