@@ -8,6 +8,8 @@ Staff doors are green and passenger doors have light grey leaves, neither with a
 
 ## Look at later
 
+- The black over the dome: seen from above, its finish differs slightly either side of the joint across it (the screen's satin surround ahead, black paint behind).
+- The joint up each side of the black: where it turns into the joint across the dome isn't clear in any photograph; drawn as one line into it.
 - 802: the second car's roof brake resistors (a meshed bank, on 802 009 and 802 108) aren't modelled; `hero` and `plate` don't show that roof.
 - 802: our drawn end of 802 101 has glazed windows where the unit has three blank panels behind the door (20250410 GWR 802101.jpg).
 - Unit names and their lettering (802 006's "Harry Billinge").

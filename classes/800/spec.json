@@ -11893,6 +11893,57 @@
      "color": "#5A5E62"
     },
     {
+     "rod": [
+      [
+       3.85,
+       3.664,
+       -0.65
+      ],
+      [
+       3.85,
+       3.711,
+       -0.5
+      ],
+      [
+       3.85,
+       3.733,
+       -0.4
+      ],
+      [
+       3.85,
+       3.75,
+       -0.2
+      ],
+      [
+       3.85,
+       3.755,
+       0
+      ],
+      [
+       3.85,
+       3.75,
+       0.2
+      ],
+      [
+       3.85,
+       3.733,
+       0.4
+      ],
+      [
+       3.85,
+       3.711,
+       0.5
+      ],
+      [
+       3.85,
+       3.664,
+       0.65
+      ]
+     ],
+     "r": 0.005,
+     "color": "#050607"
+    },
+    {
      "prism": [
       [
        -0.685,
@@ -17012,22 +17063,30 @@
      "pts": [
       [
        0,
-       3.77
-      ],
-      [
-       0.3,
        3.755
       ],
       [
+       0.3,
+       3.74
+      ],
+      [
        0.52,
-       3.69
+       3.705
       ],
       [
-       0.68,
-       3.6
+       0.66,
+       3.668
       ],
       [
-       0.8,
+       0.76,
+       3.63
+      ],
+      [
+       0.83,
+       3.575
+      ],
+      [
+       0.85,
        3.47
       ],
       [
@@ -17175,20 +17234,28 @@
        3.3
       ],
       [
-       -0.8,
+       -0.85,
        3.47
       ],
       [
-       -0.68,
-       3.6
+       -0.83,
+       3.575
+      ],
+      [
+       -0.76,
+       3.63
+      ],
+      [
+       -0.66,
+       3.668
       ],
       [
        -0.52,
-       3.69
+       3.705
       ],
       [
        -0.3,
-       3.755
+       3.74
       ]
      ],
      "r": 0.02
@@ -18483,65 +18550,6 @@
      ],
      "r": 0.012,
      "color": "#E8C21C"
-    },
-    {
-     "pts": [
-      [
-       0,
-       3.77
-      ],
-      [
-       0.3,
-       3.755
-      ],
-      [
-       0.52,
-       3.69
-      ],
-      [
-       0.68,
-       3.6
-      ],
-      [
-       0.8,
-       3.47
-      ],
-      [
-       0.86,
-       3.3
-      ],
-      [
-       0.86,
-       3.12
-      ],
-      [
-       -0.86,
-       3.12
-      ],
-      [
-       -0.86,
-       3.3
-      ],
-      [
-       -0.8,
-       3.47
-      ],
-      [
-       -0.68,
-       3.6
-      ],
-      [
-       -0.52,
-       3.69
-      ],
-      [
-       -0.3,
-       3.755
-      ]
-     ],
-     "color": "#0F1113",
-     "over": true,
-     "r": 0.04
     }
    ],
    "screws": [
@@ -18872,124 +18880,124 @@
        3.13
       ],
       [
-       0.8637,
-       3.1626
+       0.8625,
+       3.1464
       ],
       [
-       0.868,
-       3.2139
+       0.8633,
+       3.17
       ],
       [
-       0.8696,
-       3.2487
+       0.8639,
+       3.1961
       ],
       [
-       0.8683,
-       3.2831
+       0.864,
+       3.22
       ],
       [
-       0.866,
+       0.8636,
+       3.2386
+      ],
+      [
+       0.8627,
+       3.255
+      ],
+      [
+       0.8616,
+       3.2739
+      ],
+      [
+       0.86,
        3.3
       ],
       [
-       0.8625,
+       0.8591,
        3.3174
       ],
       [
-       0.8583,
-       3.335
+       0.8582,
+       3.3377
       ],
       [
-       0.8532,
-       3.3527
+       0.8571,
+       3.36
       ],
       [
-       0.8474,
-       3.3703
+       0.856,
+       3.3834
       ],
       [
-       0.841,
-       3.3878
+       0.8547,
+       3.4071
       ],
       [
-       0.8339,
-       3.4051
+       0.8533,
+       3.43
       ],
       [
-       0.8262,
-       3.422
+       0.8518,
+       3.4512
       ],
       [
-       0.8179,
-       3.4385
-      ],
-      [
-       0.8,
+       0.85,
        3.47
       ],
       [
-       0.7801,
-       3.499
+       0.8474,
+       3.496
       ],
       [
-       0.7692,
-       3.513
+       0.8451,
+       3.5191
       ],
       [
-       0.7577,
-       3.5267
+       0.8421,
+       3.5397
       ],
       [
-       0.7457,
-       3.5399
+       0.8374,
+       3.5582
       ],
       [
-       0.7333,
-       3.5528
+       0.83,
+       3.575
       ],
       [
-       0.7204,
-       3.5652
+       0.8167,
+       3.5927
       ],
       [
-       0.7072,
-       3.5772
+       0.8,
+       3.6067
       ],
       [
-       0.6937,
-       3.5888
+       0.7808,
+       3.6186
       ],
       [
-       0.68,
-       3.6
+       0.76,
+       3.63
       ],
       [
-       0.6656,
-       3.6109
+       0.7403,
+       3.6393
       ],
       [
-       0.6506,
-       3.6212
+       0.7174,
+       3.6482
       ],
       [
-       0.6352,
-       3.6311
+       0.6942,
+       3.6564
       ],
       [
-       0.6193,
-       3.6405
+       0.6741,
+       3.6631
       ],
       [
-       0.6031,
-       3.6495
-      ],
-      [
-       0.5534,
-       3.6746
-      ],
-      [
-       0.52,
-       3.69
+       0.66,
+       3.668
       ]
      ],
      "width": 0.003,
@@ -19002,124 +19010,124 @@
        3.13
       ],
       [
-       -0.8637,
-       3.1626
+       -0.8625,
+       3.1464
       ],
       [
-       -0.868,
-       3.2139
+       -0.8633,
+       3.17
       ],
       [
-       -0.8696,
-       3.2487
+       -0.8639,
+       3.1961
       ],
       [
-       -0.8683,
-       3.2831
+       -0.864,
+       3.22
       ],
       [
-       -0.866,
+       -0.8636,
+       3.2386
+      ],
+      [
+       -0.8627,
+       3.255
+      ],
+      [
+       -0.8616,
+       3.2739
+      ],
+      [
+       -0.86,
        3.3
       ],
       [
-       -0.8625,
+       -0.8591,
        3.3174
       ],
       [
-       -0.8583,
-       3.335
+       -0.8582,
+       3.3377
       ],
       [
-       -0.8532,
-       3.3527
+       -0.8571,
+       3.36
       ],
       [
-       -0.8474,
-       3.3703
+       -0.856,
+       3.3834
       ],
       [
-       -0.841,
-       3.3878
+       -0.8547,
+       3.4071
       ],
       [
-       -0.8339,
-       3.4051
+       -0.8533,
+       3.43
       ],
       [
-       -0.8262,
-       3.422
+       -0.8518,
+       3.4512
       ],
       [
-       -0.8179,
-       3.4385
-      ],
-      [
-       -0.8,
+       -0.85,
        3.47
       ],
       [
-       -0.7801,
-       3.499
+       -0.8474,
+       3.496
       ],
       [
-       -0.7692,
-       3.513
+       -0.8451,
+       3.5191
       ],
       [
-       -0.7577,
-       3.5267
+       -0.8421,
+       3.5397
       ],
       [
-       -0.7457,
-       3.5399
+       -0.8374,
+       3.5582
       ],
       [
-       -0.7333,
-       3.5528
+       -0.83,
+       3.575
       ],
       [
-       -0.7204,
-       3.5652
+       -0.8167,
+       3.5927
       ],
       [
-       -0.7072,
-       3.5772
+       -0.8,
+       3.6067
       ],
       [
-       -0.6937,
-       3.5888
+       -0.7808,
+       3.6186
       ],
       [
-       -0.68,
-       3.6
+       -0.76,
+       3.63
       ],
       [
-       -0.6656,
-       3.6109
+       -0.7403,
+       3.6393
       ],
       [
-       -0.6506,
-       3.6212
+       -0.7174,
+       3.6482
       ],
       [
-       -0.6352,
-       3.6311
+       -0.6942,
+       3.6564
       ],
       [
-       -0.6193,
-       3.6405
+       -0.6741,
+       3.6631
       ],
       [
-       -0.6031,
-       3.6495
-      ],
-      [
-       -0.5534,
-       3.6746
-      ],
-      [
-       -0.52,
-       3.69
+       -0.66,
+       3.668
       ]
      ],
      "width": 0.003,
@@ -23458,6 +23466,16 @@
      "from": 4.0,
      "to": 21.0,
      "car": "next"
+    },
+    {
+     "y": [
+      3.67,
+      3.95
+     ],
+     "color": "#0F1113",
+     "from": 4.44,
+     "to": 4.56,
+     "car": "cab"
     }
    ],
    "branding": [
@@ -23992,12 +24010,63 @@
      ],
      "color": "#161B1C",
      "car": "cab"
+    },
+    {
+     "car": "cab",
+     "layer": "under",
+     "color": "#0F1113",
+     "radius": 0.03,
+     "pts": [
+      [
+       2.45,
+       3.05,
+       1
+      ],
+      [
+       2.6,
+       3.135
+      ],
+      [
+       2.8,
+       3.24
+      ],
+      [
+       3.05,
+       3.36
+      ],
+      [
+       3.45,
+       3.505
+      ],
+      [
+       3.85,
+       3.59
+      ],
+      [
+       4.4,
+       3.665
+      ],
+      [
+       4.56,
+       3.675,
+       1
+      ],
+      [
+       4.56,
+       4.0,
+       1
+      ],
+      [
+       2.45,
+       4.0,
+       1
+      ]
+     ]
     }
    ],
    "blackParts": {
     "lampJoint": "#132B2C"
-   },
-   "blackCoat": 0.25
+   }
   }
  },
  "trace": {
@@ -24021,14 +24090,15 @@
   "model.face.cantrailLine": "Over the windscreen an arc fitted to the owner's close photograph; along the side its height is by eye.",
   "model.cab.parts (deflector)": "The grey skirt under the nose from the owner's Bath photograph and 802 006 side on; its thickness and the boxes behind are estimates.",
   "model.face.wipers, model.face.screws, model.face.pockets": "Wiper as on four units, by eye. Screws round the lamps midway in their frames; keyhole and holes from the close photographs, sizes estimated.",
-  "liveries.GW": "Colours picked by eye from the photographs, none from a calibrated source. Along the side the black stops at the windscreen's frame, as the owner's front-corner photograph has it; head-on it still runs up over the dome. Gloss, uneven panels and sheet waves are chosen by eye.",
+  "liveries.GW": "Colours picked by eye from the photographs, none from a calibrated source. Gloss, uneven panels and sheet waves are chosen by eye.",
+  "liveries.GW.roofKit": "A mid grey: 802 018 in sun shows the casings well darker than a pale grey.",
   "livery.branding": "GWR's artwork as logos/SOURCES.md has it. Where the logos and number sit and how tall they are was set by eye early on and has no traceable source.",
   "views": "The match-* cameras were solved from points picked in the photograph each is named for.",
-  "liveries.GW.doors": "GWR's rule: passenger doors light grey, staff doors green. The four drawn leaves are all passenger doors: at this end of the unit, with windows behind the cab, as on 802 018 and 800 307. The cab's own door stays green.",
-  "liveries.GW.numbers \"8\"": "Its place and size from 802 006 side on (camera match-073).",
-  "liveries.GW.roofKit": "A mid grey: 802 018 in sun shows the casings well darker than a pale grey.",
   "model.cab.crown": "The dome runs level to an upright step where the casings start, then the roof is the well, 3.52: the step at 4.55 and 3.81 high from 802 006 side on (camera match-073), checked against 800 013 (match-216) and 800 311 (match-524).",
-  "model.cab.crownFrom": "The step's face stops at the casings' foot, the shoulder below running smooth into the side: 802 006 side on."
+  "liveries.GW.numbers \"8\"": "Its place and size from 802 006 side on (camera match-073).",
+  "model.cab.crownFrom": "The step's face stops at the casings' foot, the shoulder below running smooth into the side: 802 006 side on.",
+  "liveries.GW.doors": "GWR's rule: passenger doors light grey, staff doors green. The four drawn leaves are all passenger doors: at this end of the unit, with windows behind the cab, as on 802 018 and 800 307. The cab's own door stays green.",
+  "liveries.GW (the dome)": "The windscreen's black carries on over the dome to the step, green down the sides. Its edge is cast onto the body from 802 018 (front corner) and 802 005 (head on), which agree within a few cm: about 0.83 m out from the middle up to 3.6 m high, narrowing to 0.7 m at the step. The joint across the dome is from 802 006; the screen's satin surround ends at it (face.dark) and black paint carries on behind (liveries.GW.shapes). The panel joint up each side (face.gaps) runs with that edge, from the screen's corner (802 005) into the joint across."
  },
  "views": {
   "match-073": {
