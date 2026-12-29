@@ -25,8 +25,9 @@ const patch = (f: (y: number) => number, x0: number, x1: number, y0: number, y1:
   ...(layer ? { layer } : {}),
 });
 
-/** The S7 and S8 as measured (classes/S7/spec.json, S8 the same but for its display). */
-function sStock({ model: m, livery: l }: typeof specS7 | typeof specS8): Livery {
+/** The S7 and S8 as measured (classes/S7/spec.json, S8 the same but for its numbers and display). */
+function sStock(l: typeof specS7.livery | typeof specS8.livery): Livery {
+  const m = specS7.model;
   const f = fracOf(m.heights.bottom, m.heights.cantrail);
   const low = m.heights.bottom - 0.1;
   // The blue stops a hand short of the doors behind it, and starts at the edge of the one ahead.
@@ -38,9 +39,9 @@ function sStock({ model: m, livery: l }: typeof specS7 | typeof specS8): Livery 
     return [...(cab ? [patch(f, cab.x - cab.w / 2, cab.x + cab.w / 2, low, l.blueTop, l.blue, car)] : []), ...starts.map((a, i) => patch(f, a, ends[i], low, l.blueTop, l.blue, car))];
   };
   const roofEdge = (length: number, hatches: number[][], car?: 'next'): Swoosh[] => [
-    patch(f, -0.05, length + 0.05, 3.163, 3.172, l.gutter, car, 'doors'),
-    patch(f, -0.05, length + 0.05, 3.172, 3.214, l.gutterBand, car, 'doors'),
-    patch(f, -0.05, length + 0.05, 3.214, 3.276, l.roofLine, car, 'doors'),
+    patch(f, -0.05, length + 0.05, 3.174, 3.183, l.gutter, car, 'doors'),
+    patch(f, -0.05, length + 0.05, 3.183, 3.24, l.gutterBand, car, 'doors'),
+    patch(f, -0.05, length + 0.05, 3.24, 3.32, l.roofLine, car, 'doors'),
     ...hatches.flat().map((x) => patch(f, x - 0.01, x + 0.01, 3.4, 3.9, l.roofLine, car, 'doors')),
   ];
   return {
@@ -51,6 +52,8 @@ function sStock({ model: m, livery: l }: typeof specS7 | typeof specS8): Livery 
     face: l.red,
     panel: 'none',
     surround: l.dark,
+    mirror: 0.5,
+    ...('saloon' in l ? { saloon: l.saloon } : {}),
     bands: [],
     swooshes: [
       ...blue(m.cab.doors, m.cab.length),
@@ -63,7 +66,7 @@ function sStock({ model: m, livery: l }: typeof specS7 | typeof specS8): Livery 
     ],
     branding: [
       // The destination display (dots drawn here).
-      { logo: l.display, on: 'front', at: [0.5, 3.2995], height: 0.375 },
+      { logo: l.display, on: 'front', at: [0.5, 3.291], height: 0.358 },
       ...marks(l.marks as unknown as Branding[]),
     ],
   };
@@ -153,7 +156,7 @@ function hungDoors({ model: m, livery: l }: HungSpec): Livery {
   };
 }
 
-const s7 = sStock(specS7);
+const s7 = sStock(specS7.livery);
 
 export const LT: Record<string, Livery> = {
   1972: hungDoors(spec1972),
@@ -165,7 +168,7 @@ export const LT: Record<string, Livery> = {
   2009: hungDoors(spec2009),
   2024: hungDoors(spec2024),
   S7: s7,
-  S8: sStock(specS8),
+  S8: sStock(specS8.livery),
   // The generic unit's flat sides catch more light than a Tube train's: a white a little darker keeps its shading.
   default: { body: '#E2E3E3', roof: s7.roof, under: s7.under, doors: s7.doors, panel: 'none', face: s7.face, surround: s7.surround, bands: [{ lo: 0, hi: 0.13, color: specS7.livery.blue }] },
 };
