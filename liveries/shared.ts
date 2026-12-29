@@ -67,3 +67,6 @@ export function soleSeam(sole: { seam: number[]; from: number }, f: (y: number) 
   const seam = { lo: f(sole.seam[0]), hi: f(sole.seam[1]), color: '#17181B' };
   return [{ ...seam, from: sole.from, car: 'cab' }, { ...seam, car: 'next' }];
 }
+
+/** As `numbered`, for the unit's number alone: the first, and not what else is lettered with it. */
+export const renumbered = (l: Livery, text: string): Livery => ({ ...l, numbers: l.numbers?.map((n, i) => (i ? n : { ...n, text })) });
