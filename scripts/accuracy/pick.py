@@ -1,19 +1,24 @@
 """Zoomed crops round rough guesses of points, one panel per point with a
 labelled pixel grid, for placing each correspondence exactly:
 
-    python3 scripts/accuracy/pick.py <image> <out.png> name=x,y [name=x,y ...] [--r 60] [--step 10]
+    python3 scripts/accuracy/pick.py <image> <out.png> name=x,y [name=x,y ...] [--r 60] [--step 10] [--raw]
 
-Look at each panel on its own and read the point off its grid.
+Look at each panel on its own and read the point off its grid. A JPEG's
+brightness is evened out unless --raw.
 """
 
 import sys
 
 from PIL import Image, ImageDraw
 
+from even import open_photo
+
 
 def main(argv):
     opts = {"--r": "60", "--step": "10"}
     args = []
+    raw = "--raw" in argv
+    argv = [a for a in argv if a != "--raw"]
     i = 0
     while i < len(argv):
         if argv[i] in opts:
@@ -22,7 +27,7 @@ def main(argv):
         else:
             args.append(argv[i])
             i += 1
-    img = Image.open(args[0]).convert("RGB")
+    img = open_photo(args[0], raw)
     r, step, zoom = int(opts["--r"]), int(opts["--step"]), 4
     panels = []
     for spec in args[2:]:

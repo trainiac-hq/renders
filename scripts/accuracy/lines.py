@@ -1,6 +1,6 @@
 """Lays lines traced on a photo over renders from the photo's solved camera.
 
-    python3 scripts/accuracy/lines.py <code> <photo> [old=<render.png> new=<render.png>] [--out out/lines]
+    python3 scripts/accuracy/lines.py <code> <photo> [old=<render.png> new=<render.png>] [--out out/lines] [--raw]
 
 `classes/<code>/lines/<photo>.json`, where <photo> is the name of a camera
 solved by match.py:
@@ -16,7 +16,7 @@ solved by match.py:
 The sheet is the photo with the lines, each render with them, and the last
 render without. With no renders it's the photo alone, for checking the trace.
 Where a line has `ours`, how far that is from the line is listed in cm,
-largest first. Needs OpenCV.
+largest first. The photo's brightness is evened out unless --raw. Needs OpenCV.
 """
 
 import json
@@ -26,6 +26,8 @@ import sys
 import cv2
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
+
+from even import open_photo
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..")
 PINK = (255, 0, 200)
@@ -94,13 +96,15 @@ def main(argv):
     if "--out" in argv:
         i = argv.index("--out")
         out, argv = argv[i + 1], argv[:i] + argv[i + 2 :]
+    raw = "--raw" in argv
+    argv = [a for a in argv if a != "--raw"]
     code, name, renders = argv[0], argv[1], [a.split("=", 1) for a in argv[2:]]
     base = os.path.join(ROOT, "classes", code)
     spec = json.load(open(os.path.join(base, "lines", f"{name}.json")))
     solved = json.load(open(os.path.join(base, "match", f"{name}.solved.json")))
     ref = json.load(open(os.path.join(base, "match", f"{name}.json")))["ref"]
     ev = json.load(open(os.path.join(base, "evidence.json")))["refs"][ref]
-    photo = Image.open(os.path.join(base, ev["file"])).convert("RGB")
+    photo = open_photo(os.path.join(base, ev["file"]), raw)
     w, h = photo.size
     crop = spec.get("crop", [0, 0, w, h])
     lines = spec["lines"]
@@ -139,7 +143,7 @@ def main(argv):
         x = i * (size[0] + 8)
         d.text((x + 8, 4), label, fill="black", font=font)
         sheet.paste(panel, (x, head))
-    credit = f"Photo: {ev['author']}, {ev['licence']}.\nCropped, lines added; shared under the photo's licence.\n{ev['commons']}"
+    credit = f"Photo: {ev['author']}, {ev['licence']}.\nCropped, lines added{'' if raw else ', brightness evened'}; shared under the photo's licence.\n{ev['commons']}"
     d.multiline_text((8, head + size[1] + 6), credit, fill="black", font=font)
     os.makedirs(out, exist_ok=True)
     path = os.path.join(out, f"{code}-{name}-lines.png")

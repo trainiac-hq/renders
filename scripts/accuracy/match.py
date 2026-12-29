@@ -3,7 +3,7 @@ place on the model is exactly known, so the model can be rendered from
 that same camera and laid over the photo.
 
     python3 scripts/accuracy/match.py solve <code> <photo id> [--train 377-SN]
-    python3 scripts/accuracy/match.py overlay <code> <photo id> <render prefix> <out dir>
+    python3 scripts/accuracy/match.py overlay <code> <photo id> <render prefix> <out dir> [--raw]
     python3 scripts/accuracy/match.py measure <code> <photo id> --train 377-SN
     python3 scripts/accuracy/match.py surface <code> <photo id> --train 800-GW   # picks in "surface" onto the shell
 
@@ -62,7 +62,8 @@ the EXIF focal can't be used; the solve says so and searches instead.
 
 `overlay` takes the two renders and writes, into the out dir:
 <code>-<photo>-outline.png (the model's edges as thin lines on the photo),
--render.png (photo | render side by side) and -blend.png (half and half).
+-render.png (photo | render side by side) and -blend.png (half and half),
+with the photo's brightness evened out unless --raw.
 """
 
 import json
@@ -75,6 +76,7 @@ import numpy as np
 from PIL import Image, ImageDraw
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import even  # noqa: E402
 from landmarks import Scene, landmarks  # noqa: E402
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..")
@@ -397,7 +399,7 @@ def solve(code, photo, train):
     return result
 
 
-def overlay(code, photo, prefix, outdir):
+def overlay(code, photo, prefix, outdir, raw=False):
     base = class_dir(code)
     m = json.load(open(os.path.join(base, "match", f"{photo}.json")))
     solved = json.load(open(os.path.join(base, "match", f"{photo}.solved.json")))
@@ -413,6 +415,8 @@ def overlay(code, photo, prefix, outdir):
         photo_img = Image.fromarray(a)
     rw, rh = solved["camera"]["size"]
     photo_img = photo_img.resize((rw, rh), Image.LANCZOS)
+    if not raw:
+        photo_img = even.evened(photo_img)
     render = Image.open(f"{prefix}-match-{photo}.png").convert("RGBA").resize((rw, rh), Image.LANCZOS)
     flat = np.asarray(Image.open(f"{prefix}-match-{photo}-flat.png").convert("RGBA").resize((rw, rh), Image.NEAREST)).astype(np.int32)
     # Edges: where the paint colour changes, or the train ends.
@@ -463,7 +467,7 @@ if __name__ == "__main__":
         r = solve(code, photo, train)
         sys.exit(0 if r["ok"] else 1)
     elif cmd == "overlay":
-        overlay(*sys.argv[2:6])
+        overlay(*sys.argv[2:6], raw="--raw" in sys.argv)
     elif cmd not in ("measure", "surface"):
         raise SystemExit(__doc__)
 
