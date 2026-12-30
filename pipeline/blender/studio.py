@@ -880,6 +880,29 @@ for _name, _spec in json.loads(os.environ.get("TRAIN_VIEWS", "{}")).items():
     SIZES[_name] = tuple(_spec.get("size", (900, 700)))
 
 
+def camera_view(cam):
+    """bpy_extras' world_to_camera_view, to the bit, as a function of the place alone: the camera's matrix and frame
+    are worked out once, not again for each of the million places that framing a train asks about."""
+    data = cam.data
+    inverse = cam.matrix_world.normalized().inverted()
+    corners = [v.copy() for v in data.view_frame(scene=bpy.context.scene)[:3]]
+    ortho = data.type == "ORTHO"
+
+    def view(coord):
+        co = inverse @ coord
+        z = -co.z
+        frame = corners
+        if not ortho:
+            if z == 0.0:
+                return Vector((0.5, 0.5, 0.0))
+            frame = [-(v / (v.z / z)) for v in frame]
+        min_x, max_x = frame[2].x, frame[1].x
+        min_y, max_y = frame[1].y, frame[0].y
+        return Vector(((co.x - min_x) / (max_x - min_x), (co.y - min_y) / (max_y - min_y), z))
+
+    return view
+
+
 def outline_points():
     """Points on the train itself, for framing it."""
     pts = []
@@ -1018,12 +1041,11 @@ def settle(cam, data, pts, direction, centre, w, h):
     """A short train fills the frame's height before its width: back off
     until there's room over and under it, then put its nose as far from the
     left as every other train's (a railcar alone goes in the middle)."""
-    from bpy_extras.object_utils import world_to_camera_view
-    scene = bpy.context.scene
 
     def box():
         bpy.context.view_layer.update()
-        seen = [world_to_camera_view(scene, cam, p) for p in pts]
+        view = camera_view(cam)
+        seen = [view(p) for p in pts]
         return min(s.x for s in seen) * w, max(s.x for s in seen) * w, min(s.y for s in seen) * h, max(s.y for s in seen) * h
 
     _, _, low, high = box()
@@ -1040,12 +1062,11 @@ def headroom(cam, data, pts, direction, centre, w, h):
     """Gives room to what stands further back than what's framed and higher (a pantograph on the second car):
     backs off till the frame holds it and the train's foot, then lifts the view to it. The second car still
     runs out of the frame, as every train's does: the nose goes a little further in if it would end in it."""
-    from bpy_extras.object_utils import world_to_camera_view
-    scene = bpy.context.scene
 
     def seen(points):
         bpy.context.view_layer.update()
-        at = [world_to_camera_view(scene, cam, p) for p in points]
+        view = camera_view(cam)
+        at = [view(p) for p in points]
         return [(s.x * w, s.y * h) for s in at]
 
     def top():
@@ -1068,14 +1089,13 @@ def headroom(cam, data, pts, direction, centre, w, h):
 def run_off(cam, data, pts, w, h):
     """Every train of more than one car leaves the picture on the right: goes in closer on one that would end in it, its nose
     and its middle where they were, as far as there's room over and under it."""
-    from bpy_extras.object_utils import world_to_camera_view
-    scene = bpy.context.scene
     if len(SCENE["cars"]) < 2:
         return
 
     def seen(points):
         bpy.context.view_layer.update()
-        return [(s.x * w, s.y * h) for s in (world_to_camera_view(scene, cam, p) for p in points)]
+        view = camera_view(cam)
+        return [(s.x * w, s.y * h) for s in (view(p) for p in points)]
 
     def at(points):
         xs, ys = zip(*seen(points))
