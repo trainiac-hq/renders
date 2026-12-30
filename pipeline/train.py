@@ -14,6 +14,7 @@ rendering it. The parts are in blender/; logos and wordmarks
 (blender/branding.py) are added after the ID check, since the body
 showing between their letters is meant.
 
+TRAIN_WITHOUT=bellows,gear leaves those parts off a quick build.
 TRAIN_KEEP=<path> saves the scene there before rendering it. Run on that
 saved .blend with TRAIN_REDRAW=cab,branding (or none), it draws only those
 again instead of building (blender/redraw.py). TRAIN_CROP=x0,y0,x1,y1
@@ -47,6 +48,10 @@ from materials import Palette  # noqa: E402
 REDRAW = os.environ.get("TRAIN_REDRAW")
 STRIPES = os.environ.get("TRAIN_STRIPES")
 CHECKER = os.environ.get("TRAIN_CHECKER")
+WITHOUT = set(filter(None, os.environ.get("TRAIN_WITHOUT", "").split(",")))
+# Only a quick build, under a name that says so (render-all --without), so it's never taken for the whole train.
+if WITHOUT and not (os.environ.get("TRAIN_QUICK") and "-without-" in os.path.basename(OUT)):
+    raise SystemExit("TRAIN_WITHOUT is for render-all --quick --without alone")
 CROP = [float(v) for v in os.environ["TRAIN_CROP"].split(",")] if os.environ.get("TRAIN_CROP") else None
 scene = bpy.context.scene
 if not REDRAW:
@@ -151,14 +156,16 @@ def build():
         body.shade_cuts()
         narrow_cars(list(bpy.data.objects), set())
         return
-    body.bellows(palette)
+    if "bellows" not in WITHOUT:
+        body.bellows(palette)
     before = set(bpy.data.objects)
     body.coupler(palette)
     body.buffers(palette)
     body.plough(palette)
     low = [o for o in bpy.data.objects if o not in before]
     before = set(bpy.data.objects)
-    low += gear.build(palette)
+    if "gear" not in WITHOUT:
+        low += gear.build(palette)
     bogie_objects = set(bpy.data.objects) - before
     low += parts.build(palette)
     # After the fittings, which are cut to what they meet: a component is left as it's written.

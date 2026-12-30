@@ -481,6 +481,19 @@ in `pipeline/blender/`. It also refuses a cab change where a thing that moved
 or changed is against an outside part, as a build cuts that part round it.
 `--force` builds and keeps the scene afresh.
 
+Changing the body's shape needs a new build each time. `--without` leaves whole
+parts off one, to get to the picture sooner:
+
+```sh
+bun scripts/render-all.ts --only 800-GR --views side --quick --force --without bellows,gear
+```
+
+`bellows` is what joins the cars, and `gear` the running gear, what's under the
+floor and what's on the roof. The pictures, the log and the kept scene take names
+that say so (`800-GR-without-bellows-gear-side.png`). Without its roof kit and
+wheels a train may be framed a little differently in `hero` and `plate`; a
+photo's `match-` view is not.
+
 Quick pictures are only for trying things (24 samples, no supersampling, the
 slow checks left out; `TRAIN_SAMPLES`, `TRAIN_SUPERSAMPLE` and `TRAIN_QUICK`
 still apply). Finished pictures and scores come from a normal full build,

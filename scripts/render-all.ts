@@ -1,6 +1,6 @@
 // Renders the trains in 3D with Blender:
 //
-//   bun scripts/render-all.ts [--only 800-GW,390-VT] [--out out/renders] [--views hero,plate] [--track] [--force] [--threads 4] [--scale 3] [--grey [--body]] [--stripes] [--checker 1] [--quick] [--crop 0,0,0.5,1]
+//   bun scripts/render-all.ts [--only 800-GW,390-VT] [--out out/renders] [--views hero,plate] [--track] [--force] [--threads 4] [--scale 3] [--grey [--body]] [--stripes] [--checker 1] [--quick [--without bellows,gear]] [--crop 0,0,0.5,1]
 //
 // Views: hero, plate, close, corner, side, face, top, plan, elevation (the flat
 // side the accuracy checks measure) and any a class's spec.json adds.
@@ -10,7 +10,8 @@
 //
 // --quick is for trying changes (CONTRIBUTING.md): it builds each --only train
 // once, keeps the scene, then draws only what has changed into it, at low
-// quality, in out/quick. --grey --body builds the body alone and draws it in
+// quality, in out/quick. --without leaves whole parts off a quick build, to get
+// to the body or the cab sooner, and says so in each file's name. --grey --body builds the body alone and draws it in
 // grey, in out/body. With either, --crop x0,y0,x1,y1 renders that part of each view.
 // --stripes draws the body's surfaces alone in reflection stripes, to judge how
 // smooth and symmetrical they are, head-on, from straight above (plan), side on
@@ -82,6 +83,20 @@ if (quick) {
   process.env.TRAIN_SUPERSAMPLE ??= '1';
 } else if (crop && !body) throw new Error('--crop needs --quick or --body');
 if (crop) process.env.TRAIN_CROP = crop;
+// Parts a build can leave off: what's joined between the cars, and the running gear with what's under the floor and on the roof.
+const PARTS = ['bellows', 'gear'];
+const without = arg('without')?.split(',').sort();
+// Only the flag sets it, so that a file's name always says what was left off.
+delete process.env.TRAIN_WITHOUT;
+if (without || process.argv.includes('--without')) {
+  if (!quick) throw new Error('--without needs --quick: a picture with parts left off is only for trying things');
+  if (!without || without.some((part) => !PARTS.includes(part))) throw new Error(`--without takes ${PARTS.join(', ')}`);
+  if (process.env.TRAIN_STRICT === '1' || !process.env.TRAIN_QUICK) throw new Error("--without can't be a strict or checked build");
+  process.env.TRAIN_WITHOUT = without.join(',');
+  // The checks expect a whole train.
+  process.env.TRAIN_STRICT = '0';
+}
+const suffix = without ? `-without-${without.join('-')}` : '';
 const out = resolve(arg('out') ?? join(import.meta.dir, '..', 'out', quick ? 'quick' : stripes ? 'stripes' : checker ? 'checker' : body ? 'body' : grey ? 'grey' : scale === '1' ? 'renders' : 'large'));
 const force = process.argv.includes('--force');
 // A class code alone means its first train, for stripes: liveries don't come into them.
@@ -169,13 +184,13 @@ async function blender(dir: string, prefix: string, { classCode, operator }: { c
   const off = these.filter((v) => !lit(v));
   const on = these.filter(lit);
   const redraws = quick && !ownTrain(basename(prefix));
-  const render = (these: string[], extra: Record<string, string>) => (redraws ? runKept(prefix, these, own, extra, artFor(classCode, operator)) : run(dir, prefix, these, own, extra));
+  const render = (these: string[], extra: Record<string, string>) => (redraws ? runKept(`${classCode}-${operator}`, prefix, these, own, extra, artFor(classCode, operator)) : run(dir, prefix, these, own, extra));
   if (off.length || !on.length) await render(off, {});
   if (on.length) await render(on, { TRAIN_HEADLAMPS: 'on' });
 }
 
 /** A --quick run: in the scene kept for this train, once there is one, drawing again only what has changed. */
-async function runKept(prefix: string, these: string[], own: Record<string, unknown>, extra: Record<string, string>, { art, livery }: ReturnType<typeof artFor>): Promise<void> {
+async function runKept(train: string, prefix: string, these: string[], own: Record<string, unknown>, extra: Record<string, string>, { art, livery }: ReturnType<typeof artFor>): Promise<void> {
   const name = basename(prefix);
   // Head lamps are lit as a train is built, so lit ones are a scene of their own.
   const kept = join(out, 'scenes', extra.TRAIN_HEADLAMPS ? `${name}-lamps` : name);
@@ -194,7 +209,7 @@ async function runKept(prefix: string, these: string[], own: Record<string, unkn
   console.log(`${name}: no scene kept, so building it in full`);
   rmSync(kept, { recursive: true, force: true });
   // The scene reads its textures from here when it's opened again.
-  await prepareIsolated(name, work);
+  await prepareIsolated(train, work);
   await run(work, prefix, these, own, extra, { env: { TRAIN_KEEP: blend } });
   writeFileSync(record, JSON.stringify(now));
 }
@@ -259,10 +274,11 @@ async function worker() {
   for (let job = queue.shift(); job; job = queue.shift()) {
     const dir = join(out, 'work', job.name);
     const started = performance.now();
-    const prefix = join(out, job.name);
+    const prefix = join(out, job.name + suffix);
     rmSync(`${prefix}-validate.json`, { force: true });
     try {
       // In a child process: resvg's memory is only handed back when it exits.
+      if (without && ownTrain(job.name)) throw new Error('Error: --without has nothing to leave off a class with a builder of its own');
       if (!quick || ownTrain(job.name)) await prepareIsolated(job.name, dir);
       await blender(dir, prefix, job);
       if (Number(scale) > 1) for (const view of views) if (existsSync(`${prefix}-${view}.png`)) cut(`${prefix}-${view}.png`);
