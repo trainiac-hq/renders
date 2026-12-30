@@ -77,6 +77,25 @@ edges (an opening, its black band, glass and ridge), paired rods and a line foll
 one parent curve at constant offsets. A closed outline may be two curves meeting at a soft corner: find it
 first.
 
+**Count the pieces.** For a part with corners (a window, a hatch, a frame, a short panel gap),
+`scripts/accuracy/pieces.py` says from dots traced on the photo how many sides it has, which are straight and
+which curved, and how round the corners are (NumPy, SciPy):
+
+```sh
+python3 scripts/accuracy/pieces.py dots.json --closed --noise 2.5 --svg outline.svg
+```
+
+`dots.json` is `[[x, y], ...]` in order, leave out `--closed` for an open line. Give it dense dots snapped to a
+sharp photo's edge, a hundred or so; it has not been tried on a dozen picked by hand. `--noise` is how far a dot may be off, in the
+dots' units: left to itself it comes out low on a large photo, so give 2 to 4 px and believe what stays the
+same. Take the count and the radii as a suggestion and lay the outline over the photo:
+
+- A single gentle sweep can come out as several straights, and an S gets short extra pieces.
+- A small, dim or steeply seen part (a headlamp) gets corners it hasn't got; a small rounded corner can come
+  out sharp.
+- It works in the dots' own flat plane, perspective and all.
+- To check a line you have drawn, look at where its curvature changes sign; this adds little.
+
 **As the real one is made.** This is what goes wrong most. Decide whether each part is glass, seal, frame,
 recess, separate piece or the surface changing shape, and how far it stands out or in; don't carry that over
 from another class. Paint, glass and brackets differ between trains of one class: match the one you're

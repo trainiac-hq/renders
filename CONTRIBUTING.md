@@ -317,6 +317,11 @@ does not. The 377, 323 and 800 were done this way, and every class should be.
    the camera wherever you can; where you can't, use a sheet to see shapes,
    never to measure.
 
+   For a part with corners, `python3 scripts/accuracy/pieces.py dots.json
+   --closed --noise 2.5` splits its traced dots into straight lines, arcs and
+   single curves before they go into a spec, and `--svg` draws the result. The
+   train-model skill says when it helps and where it goes wrong.
+
 Geometry the pipeline checks for every class (`pipeline/bodyside.ts`):
 every door (with a cab door's grab rails) and window must lie on the flat
 of the bodyside, clear of the nose's corner and the car ends; the check
