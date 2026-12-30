@@ -30,7 +30,7 @@ import fitted
 import materials
 from common import FEATURES, H, HALF, NOSE_AT, SCENE, SRC, half_width, leaf_width, leant, nose_x, nose_x_clamped, per_view, report, side_z, srgb
 from shapes import CLEAR, CORNER, bar, bent, block, carried, caster, first_x, lofted as loft, loosened, made, moved, oblong, plate, ring, rounded, shrunk, spaced, tightest, width_at, within
-from solid import cross, free_mesh, evened, fit, weld
+from solid import cross, evened, fit, free_mesh, same_places, weld
 
 GASKET = FEATURES["glazing"] == "gasket"
 # How far the glass sits below the body's surface.
@@ -1416,16 +1416,6 @@ def shade_cuts():
     UNSHADED.clear()
 
 
-def same_places(points):
-    """np.unique's first of each row of `points`, and which each row is, without sorting them as records."""
-    order = np.lexsort(points.T[::-1])
-    new = np.ones(len(points), bool)
-    new[1:] = (points[order[1:]] != points[order[:-1]]).any(1)
-    number = np.empty(len(points), np.int64)
-    number[order] = np.cumsum(new) - 1
-    return order[new], number
-
-
 def mended(me, near=0.0):
     """A cut mesh as triangles, without what a cut can leave: corners nearer each other than rounding can tell apart, or than `near`, pairs of faces back to back, and faces with no height."""
     me.calc_loop_triangles()
@@ -1666,11 +1656,9 @@ def shading_from(whole, cut, skin):
     A face that was left alone has its own. One that was cut, or that a cut
     made, has the normal of the skin there, on its own side of a sharp edge."""
     # Points in one place have one number, and so do faces with the same corners.
-    _, number = np.unique(np.concatenate([whole.points, cut.points]) + 0.0, axis=0, return_inverse=True)
-    number = number.ravel()
+    _, number = same_places(np.concatenate([whole.points, cut.points]))
     before, after = number[whole.corner[whole.four]], number[len(whole.points) :][cut.corner[cut.four]]
-    _, face = np.unique(np.sort(np.concatenate([before, after]), axis=1), axis=0, return_inverse=True)
-    face = face.ravel()
+    _, face = same_places(np.sort(np.concatenate([before, after]), axis=1))
     was = np.full(face.max() + 1, -1)
     was[face[: len(before)]] = np.arange(len(before))
     was = np.where(cut.count <= 4, was[face[len(before) :]], -1)

@@ -144,6 +144,16 @@ def volume(v, f):
     return float(np.einsum("ij,ij->", a, np.cross(b, c)) / 6)
 
 
+def same_places(points):
+    """np.unique's first of each row of `points`, and which each row is, without sorting them as records."""
+    order = np.lexsort(points.T[::-1])
+    new = np.ones(len(points), bool)
+    new[1:] = (points[order[1:]] != points[order[:-1]]).any(1)
+    number = np.empty(len(points), np.int64)
+    number[order] = np.cumsum(new) - 1
+    return order[new], number
+
+
 def faults(me):
     """What's wrong with a mesh as a solid, once corners in the same place are one: how many of its edges aren't between two
     faces that agree which side is out, and how many of its faces go through each other."""
@@ -154,12 +164,13 @@ def faults(me):
     # Here, and where the train's last bogie is: the further along, the less finely a place is told from the next.
     for along in (0.0, 47.130003):
         w = (v + (along, 0.0, 0.0)).astype(np.float32).astype(float)
-        _, first, corner = np.unique(np.round(w, 5), axis=0, return_index=True, return_inverse=True)
-        f = corner.ravel()[whole]
+        first, corner = same_places(np.round(w, 5))
+        f = corner[whole]
         f = f[(f[:, 0] != f[:, 1]) & (f[:, 1] != f[:, 2]) & (f[:, 2] != f[:, 0])]
         edges = np.concatenate([f[:, [0, 1]], f[:, [1, 2]], f[:, [2, 0]]])
-        _, ways = np.unique(edges, axis=0, return_counts=True)
-        _, faces = np.unique(np.sort(edges, axis=1), axis=0, return_counts=True)
+        # Each edge as one number: np.unique sorts rows some twenty times slower than numbers.
+        _, ways = np.unique(edges[:, 0] * len(first) + edges[:, 1], return_counts=True)
+        _, faces = np.unique(edges.min(1) * len(first) + edges.max(1), return_counts=True)
         torn = max(torn, int((ways != 1).sum() + (faces != 2).sum()))
         if not torn:
             own = f.tolist()
@@ -383,8 +394,8 @@ class Shape:
         v, f = triangles(me)
         free_mesh(me)
         # Corners in the same place are one.
-        _, first, back = np.unique(np.round(v, 5), axis=0, return_index=True, return_inverse=True)
-        self.v, f = v[first], back.ravel()[f]
+        first, back = same_places(np.round(v, 5))
+        self.v, f = v[first], back[f]
         self.f = f[(f[:, 0] != f[:, 1]) & (f[:, 1] != f[:, 2]) & (f[:, 2] != f[:, 0])]
         self.lo, self.hi = self.v.min(0), self.v.max(0)
         self._tree = self._piece = None
