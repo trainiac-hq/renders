@@ -205,9 +205,12 @@ def flat(spec, surface, body):
     # But for those that all but touch another: it's a sliver between them that'd fold when it's laid.
     runs = ridges[ok[ridges].all(1)]
     start, way = drawn[runs[:, 0]], drawn[runs[:, 1]] - drawn[runs[:, 0]]
+    # Only the runs whose box a place is in or by can be that near it: measuring to them all takes seconds.
+    lo_run, hi_run = np.minimum(start, start + way) - 0.002, np.maximum(start, start + way) + 0.002
     for k in np.nonzero(ok)[0]:
-        t = np.clip(((drawn[k] - start) * way).sum(1) / np.maximum((way**2).sum(1), 1e-12), 0, 1)
-        ok[k] = not ((np.linalg.norm(drawn[k] - start - t[:, None] * way, axis=1) < 0.001) & (runs != k).all(1)).any()
+        near = np.nonzero(((drawn[k] >= lo_run) & (drawn[k] <= hi_run)).all(1) & (runs != k).all(1))[0]
+        t = np.clip(((drawn[k] - start[near]) * way[near]).sum(1) / np.maximum((way[near] ** 2).sum(1), 1e-12), 0, 1)
+        ok[k] = not (np.linalg.norm(drawn[k] - start[near] - t[:, None] * way[near], axis=1) < 0.001).any()
     number = len(points) + np.cumsum(ok) - 1
     points += map(tuple, drawn[ok].tolist())
     creases += [(int(number[a]), int(number[b])) for a, b in ridges if ok[a] and ok[b]]
@@ -285,8 +288,10 @@ def _risen(spec, q):
         a = np.array(line)
         d = np.roll(a, -1, 0) - a
         for start, way in zip(a, d):
-            t = np.clip((q - start) @ way / max(way @ way, 1e-12), 0, 1)
-            edge = np.minimum(edge, np.linalg.norm(q - start - t[:, None] * way, axis=1))
+            # A place further than the ramp from it is lifted all the way whatever its distance: only those near need it.
+            near = np.nonzero(((q >= np.minimum(start, start + way) - ramp - 0.001) & (q <= np.maximum(start, start + way) + ramp + 0.001)).all(1))[0]
+            t = np.clip((q[near] - start) @ way / max(way @ way, 1e-12), 0, 1)
+            edge[near] = np.minimum(edge[near], np.linalg.norm(q[near] - start - t[:, None] * way, axis=1))
     t = np.clip(edge / ramp, 0, 1) * _inside(outline, q)
     return by * t * t * (3 - 2 * t)
 
