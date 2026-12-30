@@ -20,25 +20,54 @@ in Blender x is along the train, y across and z up.
 - Take a class whose `spec.json` needs bringing up to the photos (an old `done` in its `checklist.md` is not
   checked). Look in `gh pr list` and `git log --all -- classes/<code>`, then tell the team: unpushed work shows in neither.
 - A full build can take 11 GB of memory. Aim at the app's `hero` and `plate` views, one end of the train; interiors matter little.
+- Work from the latest `origin/main` (`git fetch` first), and bring it in again when it gets something you need.
 
 ## Shape: measure from photos first
 
-For every train, curvy too (CONTRIBUTING.md, "Measure from photos"); skip only for lack of photos, and say so.
+For every class and every change of shape, before anything is drawn, not only when something looks wrong
+(CONTRIBUTING.md, "Measure from photos"); skip only for lack of photos, and say so. In this order:
 
-1. **Gather** photos from clearly different sides, some from above; check units match.
-2. **Mark** the same corners, edges and lamp centres on each, the rails, a published width for scale, and
-   three points along any straight edge.
-3. **Solve**, leaving each photo out in turn: change a shape only if the difference keeps its side whichever
-   goes, and give the spread.
-4. **Overlay** the right version of the model, each point at its own distance along the train, never sliding
-   it to fit. Sample colours from the original, never an evened photo.
-5. **Check** the finished model, without tuning to its list: change the curve that defines the shape, or write
-   the difference down.
+1. **Gather** photos from clearly different sides, some from above and some close up; check units match.
+2. **Mark** the same corners, edges and lamp centres across them, the rails, and a published width for scale.
+3. **Place** them with `scripts/accuracy/bundle.py solve`, which finds every camera and mark from the photos alone
+   (a camera `match.py` poses on our model can't show the model wrong). Leaving each photo out in turn, change a
+   shape only if the difference keeps its side whichever goes, and give the spread.
+4. **Fit every outline** (below).
+5. **Overlay and check** the right version of the model, each point at its own distance, never slid to fit or
+   tuned to the list: fix the defining curve, or write down the gap. Take colours from originals, not evened photos.
 
-On smooth curves claim no more than seams, paint edges and the skyline show; points from our model prove
-nothing. Then build the main curves (cab, door, mid-car) and roof units, smooth through few
-points, then panels and gaps, doors and windows, small parts, paint and lettering. No section or roof unit may
-pass the loading gauge or cleared outline (published figures), though fitting proves no shape right.
+On smooth curves claim no more than seams, paint edges and the skyline show. Build the main curves (cab, door,
+mid-car) and roof units first, then panels and gaps, doors and windows, small parts, paint and lettering. No
+section or roof unit may pass the published loading gauge or cleared outline.
+
+## Outlines: fitted, never drawn by eye
+
+Every visible one (paint edges, panel gaps, frames, windows, lamps, hatches, doors): a few points traced by eye
+give the wrong shape. Logos and lettering follow CONTRIBUTING.md, "Adding a livery".
+
+1. **Sample** a hundred or so dots along the real edge, in order and snapped to it, in the closest, squarest,
+   sharpest photo of it, and again in every other photo that shows it.
+2. **Split** each photo's dots into straight lines, single curves and corners (NumPy, SciPy):
+   ```sh
+   python3 scripts/accuracy/pieces.py dots.json --closed --noise 2.5 --out pieces.json --svg outline.svg
+   ```
+   `dots.json` is `[[x, y], ...]` in the photo's pixels; no `--closed` for an open line. Left to itself the noise
+   comes out low on a large photo, so give 2 to 4 px and keep what stays the same.
+3. **Solve one shape:** mark the joins as points, give each piece a `fits` entry between two of them (`along` its
+   longest axis, `degree` 1 straight, 2 curved) with every photo's dots for it in `curves`, and solve again.
+4. **Look** at it over each photo before any render: `outline` in `pieces.json` is in the photo's pixels, and
+   `lines.py` draws it where `match.py` has a camera (CONTRIBUTING.md, "Draw the lines").
+
+Where the split looks wrong, give it better evidence, never your eye:
+- Several straights for one sweep, or extra pieces in an S: raise `--noise`, compare photos, halve the S.
+- Corners a small, dim or steeply seen part (a headlamp) hasn't got, or a small round one come out sharp: use a
+  closer or squarer photo and more dots there, and keep what two photos agree on.
+- It works in the photo's flat plane, perspective and all: take sizes and depth from the solve.
+
+**Designed lines.** Each line, pipe, handrail or stripe is straight or one simple curve with few points (a wiper
+rod: three and a bend radius); a clean one 2 to 3 cm off beats a wobbly one on the dots. A long list of points for
+one in the spec or code was copied: refit. Lines that meet on the real train share that point. Related edges (an
+opening, its black band, glass and ridge), paired rods and a line along a panel's edge run parallel, off one curve.
 
 ## Build
 
@@ -52,9 +81,9 @@ pass the loading gauge or cleared outline (published figures), though fitting pr
 - Make one-sided only what a photo shows so. Fit both sides' photos together; if they seem to
   disagree, suspect a camera.
 
-**Two angles.** Before building anything intricate or 3D, work out its depth and direction from at
-least two: a pipe's bend can go out or down, what seems to hang below it may be only its shadow, and a
-bend in one photo alone may be dirt or the camera. Check how it's made on two units or more.
+**Two angles.** Before building anything intricate or 3D, get its depth and direction from at least two: a pipe's
+bend can go out or down, what seems to hang below it may be its shadow, and a bend in one photo may be dirt or
+the camera. Check how it's made on two units or more.
 
 **Few clean curves.** Trains are streamlined: a surface usually curves one way, out or in. Loft it from a few
 smooth curves with few control points, never point by point, and reverse the curve only where two photos show
@@ -66,35 +95,6 @@ stack one correction on another, stop and redefine the base curve: stacked ones 
 ripples, wavy sides and a corner in a smooth ridge, each fix breaking another part. A door frame's edge
 against a ruled line, on an undistorted photo, shows the cross-section: straight where the side is flat,
 bending where it curves.
-
-**Designed lines.** Before tracing, look at the part and decide what shape or path it should end up as
-(straight, arc, bent rod, one smooth sweep, flat panel with a soft corner), and from that how many points it
-needs; the trace only places them. A wiper rod is a bent rod: three points and a bend radius. This holds for
-panel gaps, pipes, handrails, stripes, lining and paint edges too: a clean line 2 to 3 cm off beats a wobbly
-one closer to the trace. A long list of points for one line or edge in the spec or code means the trace was
-copied: refit it before rendering. Lines that meet at one point on the real train share that point. Related
-edges (an opening, its black band, glass and ridge), paired rods and a line following a panel's edge hang off
-one parent curve at constant offsets. A closed outline may be two curves meeting at a soft corner: find it
-first.
-
-**Count the pieces.** For a part with corners (a window, a hatch, a frame, a short panel gap),
-`scripts/accuracy/pieces.py` says from dots traced on the photo how many sides it has, which are straight and
-which curved, and how round the corners are (NumPy, SciPy):
-
-```sh
-python3 scripts/accuracy/pieces.py dots.json --closed --noise 2.5 --svg outline.svg
-```
-
-`dots.json` is `[[x, y], ...]` in order, leave out `--closed` for an open line. Give it dense dots snapped to a
-sharp photo's edge, a hundred or so; it has not been tried on a dozen picked by hand. `--noise` is how far a dot may be off, in the
-dots' units: left to itself it comes out low on a large photo, so give 2 to 4 px and believe what stays the
-same. Take the count and the radii as a suggestion and lay the outline over the photo:
-
-- A single gentle sweep can come out as several straights, and an S gets short extra pieces.
-- A small, dim or steeply seen part (a headlamp) gets corners it hasn't got; a small rounded corner can come
-  out sharp.
-- It works in the dots' own flat plane, perspective and all.
-- To check a line you have drawn, look at where its curvature changes sign; this adds little.
 
 **As the real one is made.** This is what goes wrong most. Decide whether each part is glass, seal, frame,
 recess, separate piece or the surface changing shape, and how far it stands out or in; don't carry that over

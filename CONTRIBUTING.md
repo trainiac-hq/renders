@@ -67,11 +67,11 @@ rebuilt each time) and has none of the pipeline's checks, so look at it.
 
 ## Measure from photos
 
-The first step for a train's shape. `scripts/accuracy/bundle.py` works out, from
-several photos alone, where each camera stood and where each marked point is
-in 3D. Nothing from our model goes in, so the result can check the model. It
-needs NumPy, SciPy, OpenCV and Pillow (`pip install numpy scipy
-opencv-python-headless pillow`).
+The first step for every class and every change of shape.
+`scripts/accuracy/bundle.py` works out, from several photos alone, where each
+camera stood and where each marked point is in 3D. Nothing from our model goes
+in, so the result can check the model. It needs NumPy, SciPy, OpenCV and
+Pillow (`pip install numpy scipy opencv-python-headless pillow`).
 
 1. **Photos.** Six or more, at least one nearly head-on. Fetch each at full
    size, with its EXIF:
@@ -260,14 +260,16 @@ does not. The 377, 323 and 800 were done this way, and every class should be.
    measuring the face's points with it, separates a face error from a
    side error. `test_match.py` checks the solver on a synthetic camera.
 
-8. **Draw the lines.** Trace on the photo the lines the model has to match,
+8. **Draw the lines.** Lay on the photo the lines the model has to match,
    then lay the same lines over the render. Do it for every shape and crease,
    above all where the photo has no clear edge for the score to compare: a
    crease in one colour of paint, a panel behind glass.
 
-   - Trace outlines, creases, corners, panel gaps, and the tops and bottoms
-     of letters. For anything regular, such as the dots of a destination
-     display, fit its grid to the photo and draw the grid's outline.
+   - Cover outlines, creases, corners, panel gaps, and the tops and bottoms
+     of letters. No outline is drawn by eye: sample dots densely along the
+     real edge and split them with `pieces.py`. For anything regular, such as
+     the dots of a destination display, fit its grid to the photo and draw
+     the grid's outline.
    - Use a sharp, well-lit photo with a solved camera. Zoom in (`pick.py`
      draws a pixel grid) and give points in the photo's own pixels at full
      size. A line is solid where the photo shows the edge and dashed where
@@ -317,10 +319,10 @@ does not. The 377, 323 and 800 were done this way, and every class should be.
    the camera wherever you can; where you can't, use a sheet to see shapes,
    never to measure.
 
-   For a part with corners, `python3 scripts/accuracy/pieces.py dots.json
-   --closed --noise 2.5` splits its traced dots into straight lines, arcs and
-   single curves before they go into a spec, and `--svg` draws the result. The
-   train-model skill says when it helps and where it goes wrong.
+   `python3 scripts/accuracy/pieces.py dots.json --closed --noise 2.5` splits
+   the dots into straight lines, arcs and single curves (`--svg` draws them).
+   The train-model skill says how to fit one shape across photos, and what to
+   do where the split looks wrong.
 
 Geometry the pipeline checks for every class (`pipeline/bodyside.ts`):
 every door (with a cab door's grab rails) and window must lie on the flat
