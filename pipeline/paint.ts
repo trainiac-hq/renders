@@ -483,9 +483,11 @@ export function paint(art: ClassArt, form: Form, livery: Livery): Textures {
   };
   const sideOut = sideMasks.map((m) => m.slice());
   const frontOut = frontMasks.map((m) => m.slice());
+  // A blank mask carries nothing over, and most are blank, on a long nose all of the front's.
+  const drawn = (mask: Uint8Array) => mask.some((v) => v > 0);
   layers.forEach((_, k) => {
-    toSide(frontMasks[k], sideOut[k]);
-    if (!face) toFront(sideMasks[k], frontOut[k]);
+    if (drawn(frontMasks[k])) toSide(frontMasks[k], sideOut[k]);
+    if (!face && drawn(sideMasks[k])) toFront(sideMasks[k], frontOut[k]);
   });
 
   // Where the front view may apply at all: the nose's cap and a flat
