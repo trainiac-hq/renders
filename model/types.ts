@@ -415,6 +415,10 @@ export type Door = {
   span?: readonly [number, number];
   /** Corner radius of the leaf's windows when `panes` gives them, if not the bodyside's (a stadium window's is half its width). */
   paneRadius?: number;
+  /** How far into the car a hung leaf on the doors' own section reaches, where the usual would show inside a cab. */
+  back?: number;
+  /** Its panes are bonded on, level with its face, this wide in black round their edges. */
+  paneBorder?: number;
   /**
    * How far the leaves' outer faces stand out from the bodyside (metres),
    * where they hang on its outside and slide along it, as on most Tube
@@ -559,7 +563,9 @@ export type Car = {
    * Openings sunk into a side, dark inside, such as a vent's between its slats: the outline [x, y] as the side sees
    * it, every level crossing it twice, and how deep it goes at its foot and its top, which slopes its floor.
    */
-  pockets?: { outline: (readonly [number, number])[]; depth: readonly [foot: number, top: number]; sides?: 'both' | 'near' | 'far' }[];
+  pockets?: { outline: (readonly [number, number])[]; depth: readonly [foot: number, top: number]; sides?: 'both' | 'near' | 'far'; /** Its inside's paint; black unless it says. */ color?: string }[];
+  /** A cab's own side windows, glazed as the rest are, on one side only where `sides` says: [from, to] along the car, [foot, top] and their corners' radius. */
+  cabWindows?: { along: readonly [number, number]; heights: readonly [number, number]; radius: number; sides?: 'both' | 'near' | 'far'; /** Bonded on, all but level with the side, this wide in black round its edge. */ border?: number }[];
   /** The height above which `crown` draws the section down; a little under the cantrail otherwise. */
   crownFrom?: number;
   length: number;

@@ -356,6 +356,8 @@ export function paint(art: ClassArt, form: Form, livery: Livery): Textures {
     }
   }
   for (const p of layout.panes) {
+    // The two sides share this paint, and a window on one of them is all cut.
+    if (!Array.isArray(p) && p.sides) continue;
     pane(Array.isArray(p) ? curve(p, RADIUS.window, 'cab window') : rect(p.x0, p.y0, p.x1, p.y1, 'window', Math.max(p.r, 0.03)));
   }
   for (const [car, x0] of cars) {

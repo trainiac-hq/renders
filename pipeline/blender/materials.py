@@ -534,7 +534,7 @@ def mirrors(g, normal):
     return g.math("DIVIDE", g.math("MULTIPLY", f, 2.0), g.math("ADD", f, 1.0), clamp=True)
 
 
-def clear_screen(name="glass", tint=(0.74, 0.81, 0.80), roughness=0.0, mirror=1.0, through_share=1.0):
+def clear_screen(name="glass", tint=(0.74, 0.81, 0.80), roughness=0.0, mirror=1.0, through_share=1.0, behind=None):
     """A windscreen as the train cards have it: thin clear glass, a little green, that mirrors with hard edges over what's
     behind it. It isn't quite flat, so what it mirrors swims a little, and there's a thin film of dirt on it in clouds.
     `roughness` spreads what it mirrors, where a photo shows a windscreen's reflections soft; `mirror` is how much of
@@ -565,7 +565,10 @@ def clear_screen(name="glass", tint=(0.74, 0.81, 0.80), roughness=0.0, mirror=1.
     # A windscreen coated against the sun mirrors more than plain glass (TRAIN_SCREEN_COAT); plain is the default.
     share = g.math("ADD", SCREEN_COAT, g.math("MULTIPLY", mirrors(g, wave.outputs["Normal"]), 1 - SCREEN_COAT))
     g.link(share if mirror == 1 else g.math("MULTIPLY", share, mirror), mix.inputs[0])
-    g.link(through.outputs[0], mix.inputs[1])
+    if behind:
+        dim = g.node("ShaderNodeBsdfDiffuse")
+        dim.inputs["Color"].default_value = behind
+    g.link((dim if behind else through).outputs[0], mix.inputs[1])
     g.link(shine.outputs[0], mix.inputs[2])
     cloud = g.smoothstep(g.noise(3.2, detail=7, roughness=0.7), 0.30, 0.80)
     film = g.node("ShaderNodeBsdfDiffuse")
@@ -582,13 +585,13 @@ def clear_screen(name="glass", tint=(0.74, 0.81, 0.80), roughness=0.0, mirror=1.
     return m
 
 
-def glass(name="glass", roughness=None, mirror=1.0, through=1.0):
+def glass(name="glass", roughness=None, mirror=1.0, through=1.0, behind=None):
     """A windscreen's glass; `roughness`, where it's given, spreads what it mirrors, `mirror` weakens it, and `through`
-    is how much of what's behind it shows."""
+    is how much of what's behind it shows, unless the colour of something dim `behind` it is given."""
     if GLASS == "clear":
-        return clear_screen(name, roughness=roughness or 0.0, mirror=mirror, through_share=through)
+        return clear_screen(name, roughness=roughness or 0.0, mirror=mirror, through_share=0.0 if behind else through, behind=behind)
     m, g = new_material(name)
-    output(g, glass_shader(g, roughness=roughness or 0.015).outputs[0])
+    output(g, glass_shader(g, colour=behind, roughness=roughness or 0.015).outputs[0])
     return m
 
 
@@ -622,7 +625,7 @@ def inside():
     foot, top, saloon = np.full((h, w), H["window"][0], np.float32), np.full((h, w), H["window"][1], np.float32), np.ones((h, w), np.float32)
     # Where the cab's back wall is.
     cab = max([x0 + 1.9] + [d["x"] + d["w"] / 2 + 0.1 for d in FEATURES["doors"] if d.get("cab")])
-    for pane in FEATURES["panes"]:
+    for n, pane in enumerate(FEATURES["panes"]):
         px, py = [q[0] for q in pane], [q[1] for q in pane]
         i0, i1 = max(0, int((min(px) - x0) / FAR_STEP) - 1), min(w, int((max(px) - x0) / FAR_STEP) + 2)
         j0, j1 = max(0, int((min(py) - y0) / FAR_STEP) - 1), min(h, int((max(py) - y0) / FAR_STEP) + 2)
@@ -634,7 +637,9 @@ def inside():
             (ax, ay), (bx, by) = (px[k], py[k]), (px[k - 1], py[k - 1])
             if ay != by:
                 within ^= ((ay > ys) != (by > ys)) & (xs < (bx - ax) * (ys - ay) / (by - ay) + ax)
-        light[j0:j1, i0:i1] = np.maximum(light[j0:j1, i0:i1], within)
+        # Daylight comes through only where the far side has the window too.
+        if "paneSides" not in FEATURES or FEATURES["paneSides"][n] == "both":
+            light[j0:j1, i0:i1] = np.maximum(light[j0:j1, i0:i1], within)
         foot[j0:j1, i0:i1], top[j0:j1, i0:i1], saloon[j0:j1, i0:i1] = min(py), max(py), (min(px) + max(px)) / 2 > cab
     # Two panes of glass soften it.
     for axis in (0, 1):

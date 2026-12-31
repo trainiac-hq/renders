@@ -43,7 +43,7 @@ export function otherCabs(art: ClassArt): { car: number; x: number; way: 1 | -1 
 export const carIndex = (name: CarName | undefined): number => (name === undefined || name === 'cab' ? 0 : name === 'next' ? 1 : name);
 
 /** A rectangle with rounded corners. */
-export type Rounded = { x0: number; y0: number; x1: number; y1: number; r: number };
+export type Rounded = { x0: number; y0: number; x1: number; y1: number; r: number; /** A cab's own (Car.cabWindows), and the one side it's on where it isn't both. */ cab?: true; sides?: 'near' | 'far'; border?: number };
 
 export type DoorPlace = {
   x: number;
@@ -57,6 +57,8 @@ export type DoorPlace = {
   rails: 'proud' | 'recessed' | 'none';
   /** A leaf hung outside the body: how far out, and its corners' radius. */
   hung?: number;
+  /** How far in it reaches, where its class says. */
+  back?: number;
   /** A leaf let into the body: how far in. */
   set?: number;
   leafRadius?: number;
@@ -97,7 +99,7 @@ export function bodyside(art: ClassArt): Bodyside {
         lead: x0 === 0,
         rails: door.cab ? (door.rails ?? rails) : 'none',
         recess: door.cab ? 0 : (art.doorRecess ?? 0),
-        ...(door.hung ? { hung: door.hung, leafRadius: door.leafRadius ?? 0.03 } : {}),
+        ...(door.hung ? { hung: door.hung, leafRadius: door.leafRadius ?? 0.03, ...(door.back ? { back: door.back } : {}) } : {}),
         ...(door.set ? { set: door.set, leafRadius: door.leafRadius ?? 0.03 } : {}),
         ...(door.rubber ? { rubber: door.rubber } : {}),
         ...(door.button ? { button: door.button } : {}),
@@ -110,14 +112,18 @@ export function bodyside(art: ClassArt): Bodyside {
       if (door.panes) {
         const [a, b] = door.panes;
         const r = door.paneRadius ?? art.windowRadius ?? 0.05;
-        panes.push({ x0: place.x - b, y0: wlo, x1: place.x - a, y1: whi, r });
-        if (place.leaves === 2) panes.push({ x0: place.x + a, y0: wlo, x1: place.x + b, y1: whi, r });
+        const edged = door.paneBorder ? { border: door.paneBorder } : {};
+        panes.push({ x0: place.x - b, y0: wlo, x1: place.x - a, y1: whi, r, ...edged });
+        if (place.leaves === 2) panes.push({ x0: place.x + a, y0: wlo, x1: place.x + b, y1: whi, r, ...edged });
       } else if (place.leaves === 2) {
         panes.push({ x0: place.x - half + inset, y0: wlo, x1: place.x - 0.06, y1: whi, r: 0.07 });
         panes.push({ x0: place.x + 0.06, y0: wlo, x1: place.x + half - inset, y1: whi, r: 0.07 });
       } else {
         panes.push({ x0: place.x - half + inset, y0: wlo, x1: place.x + half - inset, y1: whi, r: 0.07 });
       }
+    }
+    for (const { along, heights, radius, sides, border } of car.cabWindows ?? []) {
+      panes.push({ x0: x0 + along[0], y0: heights[0], x1: x0 + along[1], y1: heights[1], r: radius, cab: true, ...(sides && sides !== 'both' ? { sides } : {}), ...(border ? { border } : {}) });
     }
     for (const [a, b] of car.hoppers?.windows ?? []) {
       const { at, split } = car.hoppers!;

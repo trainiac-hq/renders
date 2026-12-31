@@ -374,8 +374,14 @@ A hard edge on a shell comes three ways:
   flat face, so use a cut for each straight run of it.
 
 A vent or other hollow in a side is a car's `pockets`: each an outline the side
-sees, sunk and dark inside, its floor sloped by giving a depth at its foot and
+sees, sunk and dark inside unless it has a `color`, its floor sloped by giving a depth at its foot and
 its top. They're cut with the body's other openings.
+
+A cab's own side window is a car's `cabWindows`, cut and glazed as the other
+side windows are. `sides` puts it, or a pocket, on one side only: `near` is the
+one the hero view sees, `far` the other. A cab window on one side only is
+dark glass, as nothing opposite would show through it. `border` is glass
+bonded onto the side: all but level with it, black that wide round the edge. A door's `paneBorder` does the same for its panes.
 
 ### Depth
 

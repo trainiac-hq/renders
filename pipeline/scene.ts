@@ -120,6 +120,10 @@ export type Features = {
   /** Bars across opening windows ([x0, x1, y0, y1]), and the windows' metal frames, if they have them. */
   bars: [number, number, number, number][];
   frame: { color: string; width: number } | null;
+  /** The sides each pane is cut into, where any of them is on one only. */
+  paneSides?: ('both' | 'near' | 'far')[];
+  /** Each pane's black border, 0 for none, where any has one. */
+  paneBorders?: number[];
   /** Which panes the frames go round. */
   framed: boolean[];
   /** Housings standing out of the sides (Car.blisters), along the train. */
@@ -384,8 +388,10 @@ export function features(art: ClassArt, form: Form, livery: Livery): Features {
     panes: layout.panes.map((p) =>
       Array.isArray(p) ? shape(p, RADIUS.window, 'cab window') : roundRect(p.x0, p.y0, p.x1, p.y1, Math.max(p.r, 0.03), 'window'),
     ),
+    ...(layout.panes.some((p) => !Array.isArray(p) && p.sides) ? { paneSides: layout.panes.map((p) => (!Array.isArray(p) && p.sides) || 'both') } : {}),
+    ...(layout.panes.some((p) => !Array.isArray(p) && p.border) ? { paneBorders: layout.panes.map((p) => (!Array.isArray(p) && p.border) || 0) } : {}),
     // The saloon's windows, which a class's frames go round: not the doors' or the cab's.
-    framed: layout.panes.map((p) => !Array.isArray(p) && !layout.doors.some((d) => Math.abs((p.x0 + p.x1) / 2 - d.x) < d.w / 2)),
+    framed: layout.panes.map((p) => !Array.isArray(p) && !p.cab && !layout.doors.some((d) => Math.abs((p.x0 + p.x1) / 2 - d.x) < d.w / 2)),
     bars: layout.bars,
     frame: form.frame ?? null,
     blisters: cars.flatMap(([car, x0]) => (car.blisters ?? []).map((b) => ({ ...b, x: x0 + b.x, color: `paint:${colourOf(livery, b.color)}` }))),

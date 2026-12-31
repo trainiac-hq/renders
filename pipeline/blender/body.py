@@ -1006,7 +1006,7 @@ def build(p):
 
     for i, car in enumerate(SCENE["cars"]):
         for k, q in enumerate(car.get("pockets", [])):
-            pocket(f"pocket{i}.{k}", car["x0"], q, p.black, cuts[i])
+            pocket(f"pocket{i}.{k}", car["x0"], q, p.named(f"paint:{q['color']}") if q.get("color") else p.black, cuts[i])
 
     for shell, collection in zip(shells, cuts):
         if collection.objects:
@@ -1187,6 +1187,21 @@ def saloon_inside():
                 cylinder(f"inside rail{k}.{way}.{s}", (x, s * out, hand), (x + way * 0.6, s * out, hand), 0.022, pole, 10)
 
 
+# What's dimly behind the clear part of a pane bonded onto the side, and its mirror's share of a windscreen's: a side
+# is upright to the sky, and at a windscreen's strength its black reads grey.
+BONDED_BEHIND, BONDED_MIRROR = "#2B2C2E", 0.45
+
+
+def bonded_pane(name, pane, border, p, place, cut, cuts, sunk=0.0):
+    """A pane in a side that's one sheet level with it, black behind it `border` wide from the opening's edge: the clear
+    part is cut a hair deeper than the black, so that the two are one surface to look at."""
+    rough, mirror = FEATURES["face"]["screenRoughness"], FEATURES["face"].get("screenMirror", 1) * BONDED_MIRROR
+    clear = materials.glass("glass.side.clear", rough, mirror, behind=srgb(BONDED_BEHIND))
+    black = materials.glass("glass.side.band", rough, mirror, through=0.0)
+    cut(name, pane, place, PANE_LEVEL + sunk, black, sealed(p, p.black), cuts)
+    cut(f"{name} clear", moved(pane, -border), place, PANE_LEVEL + sunk + 0.0003, clear, black, cuts)
+
+
 def glazing(p, cuts):
     """The windows in the sides. A hung door's panes are set in its leaves instead."""
     frame = p.named(f"paint:{FEATURES['frame']['color']}") if FEATURES["frame"] else sealed(p)
@@ -1203,14 +1218,19 @@ def glazing(p, cuts):
         # A window in a door that stands in from the side stands in with it.
         inset = max((d["recess"] for d in FEATURES["doors"] if abs(centre - d["x"]) < d["w"] / 2 and d["lo"] < y < d["hi"]), default=0.0)
         framed = FEATURES["frame"] and FEATURES["framed"][k]
+        border = FEATURES["paneBorders"][k] if "paneBorders" in FEATURES else 0.0
         # A cab's side window in front of its door is as clear as its windscreen, so its light gets into the cab.
-        material = p.glass if materials.GLASS == "clear" and car == 0 and max(q[0] for q in pane) < cab_door_front() else p.pane
-        for side in (-1, 1):
+        material = p.glass if materials.GLASS == "clear" and car == 0 and max(q[0] for q in pane) < cab_door_front() and pane_sides(k) == "both" else p.pane
+        sides = pane_sides(k)
+        for side in {"both": (-1, 1), "near": (-1,), "far": (1,)}[sides]:
             place = on_side(side, inset)
             cut = cutter_rows if FEATURES["drawn"] else cutter
             # One on a nose's flank is let into that.
             if not inset and max(abs(on_skin(side)(q, 0.0).y - place(q, 0.0).y) for q in pane[:: max(1, len(pane) // 40)]) > 0.01:
                 place, cut = on_skin(side), cutter_grid
+            if border:
+                bonded_pane(f"pane{k}", pane, border, p, place, cut, cuts[car])
+                continue
             cut(f"pane{k}", pane, place, depth, material, sealed(p, p.rubber if GASKET else p.black), cuts[car])
             lies = place if inset else on_skin(side)
             if framed:
@@ -1220,6 +1240,10 @@ def glazing(p, cuts):
                 edges[k] = 0.011
                 gasket(f"gasket{k}", pane, lies, sealed(p), edges[k])
     window_bars(edges, frame)
+
+
+def pane_sides(k):
+    return FEATURES["paneSides"][k] if "paneSides" in FEATURES else "both"
 
 
 def cab_door_front():
@@ -1791,7 +1815,7 @@ def hung_door(k, door, p, cutters):
     half, proud, r = door["w"] / 2, door["hung"], door.get("leafRadius", 0.03)
     # On the doors' own section, where they have one, the leaf reaches back into the body behind it.
     own = FEATURES["leaf"] is not None
-    stand, back = (0.0, 2 * proud + 0.06) if own else (proud, LEAF_BACK)
+    stand, back = (0.0, door.get("back", 2 * proud + 0.06)) if own else (proud, LEAF_BACK)
     surface = on_leaf if own else on_side
     cut_pane = cutter_rows if FEATURES["drawn"] else cutter
     rubber = door.get("rubber") or {}
@@ -1822,7 +1846,9 @@ def hung_door(k, door, p, cutters):
             bpy.context.scene.collection.children.link(cuts)
             for j, pane in enumerate(FEATURES["panes"]):
                 c = sum(q[0] for q in pane) / len(pane)
-                if x0 < c < x1:
+                if x0 < c < x1 and "paneBorders" in FEATURES and FEATURES["paneBorders"][j]:
+                    bonded_pane(f"leaf pane{k}{i}{j}", pane, FEATURES["paneBorders"][j], p, place, cut_pane, cuts, -stand)
+                elif x0 < c < x1:
                     cut_pane(f"leaf pane{k}{i}{j}", pane, place, PANE_DEPTH - stand, p.pane, sealed(p, p.black), cuts)
             if cuts.objects:
                 cut = leaf.modifiers.new("cut", "BOOLEAN")
@@ -2270,7 +2296,8 @@ def cab_hollow(face, p, collection):
     # The desk and the back wall are pale, as in photos: through the glass they're what shows the cab is there.
     kinds = [materials.cab_material("cab desk", "#6A6F72", 0.6), materials.cab_material("cab floor", "#3A3C3E", 0.8), lining, materials.glass_back(),
              materials.cab_material("cab back wall", "#8E908C", 0.8)]
-    clear_panes = [pane for pane in FEATURES["panes"] if max(q[0] for q in pane) < cab_door_front()]
+    # A window on one side only is dark: clear, it'd show daylight through the windscreen, with nothing opposite it.
+    clear_panes = [pane for k, pane in enumerate(FEATURES["panes"]) if max(q[0] for q in pane) < cab_door_front() and pane_sides(k) == "both"]
     obj = mesh_from("cab hollow", verts, faces, kinds, [2] * len(faces), smooth=False)
     bm = bmesh.new()
     bm.from_mesh(obj.data)
