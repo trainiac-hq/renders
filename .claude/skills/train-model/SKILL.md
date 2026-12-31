@@ -54,7 +54,8 @@ corner tucked in too far.
    published sizes. Settle the coach first, as the cab blends into it; mark what no photo can settle as unknown.
 4. **List** every difference, region by region, biggest first, and fix in this order: body shape; large parts
    missing or wrong, and colours; then details (panels and gaps, doors and windows, small parts, lettering).
-5. **Compare with `origin/main`'s version** from the same camera, so nothing gets worse.
+5. **Compare with `origin/main`'s version** from the same camera, and list what changed since the class's reference
+   (CONTRIBUTING.md, "Nothing gets worse"). The photo judges each change; an older model is never the target.
 
 ## Outlines: fitted, never drawn by eye
 
@@ -80,8 +81,10 @@ Where the split looks wrong, give it better evidence, never your eye:
   closer or squarer photo and more dots there, and keep what two photos agree on.
 - It works in the photo's flat plane, perspective and all: take sizes and depth from the solve.
 
-**Designed lines.** Each line, pipe, handrail or stripe is straight or one simple curve with few points (a wiper
-rod: three and a bend radius); a clean one 2 to 3 cm off beats a wobbly one on the dots. A long list of points for
+**Designed lines.** From one corner to the next, each line, pipe, handrail or stripe is straight or one simple curve
+with few points (a wiper rod: three and a bend radius); a clean run 2 to 3 cm off beats a wobbly one on the dots.
+That is for each run, never a whole outline: a gap round a nose is several runs, not one oval. Find the corners the
+photos show, however subtle, before fitting anything, and keep every one. A long list of points for
 one in the spec or code was copied: refit. Lines that meet on the real train share that point. Related edges (an
 opening, its black band, glass and ridge), paired rods and a line along a panel's edge run parallel, off one curve.
 
@@ -135,8 +138,9 @@ modelling.
 
 ## Work in small rounds
 
-Two or three fixes, a low-resolution render of just the view that shows them (`--quick`, or `--grey --body`
-for shape, with `--crop`), then for the reviewer: real | before | now, numbered arrows on what changed, what
+Two or three fixes, `bun scripts/drift.ts <train>` to see what else they moved, a low-resolution render of just the
+view that shows them (`--quick`, or `--grey --body` for shape, with `--crop`), then for the reviewer: real | before |
+now, each change judged against the photo, numbered arrows on what changed, what
 the render leaves out, and the whole front beside its photo. Full quality at the end. Show a shape as soon as it
 builds, in quick plain grey beside the photo; colour and full comparison sheets come after the shape is agreed.
 

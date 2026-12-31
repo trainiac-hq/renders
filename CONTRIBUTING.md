@@ -267,7 +267,9 @@ does not. The 377, 323 and 800 were done this way, and every class should be.
 
    - Cover outlines, creases, corners, panel gaps, and the tops and bottoms
      of letters. No outline is drawn by eye: sample dots densely along the
-     real edge and split them with `pieces.py`. For anything regular, such as
+     real edge and split them with `pieces.py`. Find its corners first, however
+     subtle: each run between two is straight or one curve, never the whole
+     outline. For anything regular, such as
      the dots of a destination display, fit its grid to the photo and draw
      the grid's outline.
    - Use a sharp, well-lit photo with a solved camera. Zoom in (`pick.py`
@@ -432,6 +434,42 @@ shrunk on the front and among the cars' parts, deliberate changes too, so read
 each line. It reads `spec.json` alone, not the code, and can't see a change of
 colour.
 
+### Nothing gets worse
+
+Comparing each build with the one before lets small losses add up. Every round, list what changed since an older
+version that stays put: the outlines kept in `classes/<code>/reference/<train>.json`, or, for a class that keeps
+none, where the branch left `origin/main`.
+
+```sh
+bun scripts/drift.ts 800-GR                  # or --since <commit|worktree>
+```
+
+No render: it draws both versions' front, side paint and lettering flat, and writes a list and two pictures to
+`out/drift/<train>/`. First come corners gone or added, straights that bow, borders no longer even, edges that turn
+back on themselves, lettering across two paints and places repainted; then what merely moved; then faults both
+versions share. It fails nothing.
+
+The older version only says where to look. The verdict on each change comes from the photo, never from how we drew
+it before:
+
+- Read every line of the first part. Put each in your report with the photo that shows the change is right, or fix
+  it to the photo.
+- Look at what moved for things you didn't mean to touch.
+- A fault in both versions is still a fault if the photos say so.
+
+It doesn't see the body's shape in 3D, roof or underframe parts (`lost-parts.py` lists those that shrank), gloss,
+or anything only Blender draws. A clean list is not a comparison: still look at the pictures.
+
+A class may have no approved version: then the photo is the only standard. A reference's `note` says what it is:
+approved, picked as the closest so far, or provisional. Only Archey's own word makes it either of the first two.
+It holds the outlines themselves, not a commit, so squashing or deleting a branch doesn't lose it. To write one:
+
+```sh
+bun scripts/drift.ts <train> --keep "<what Archey said of it, and when>" --since <commit|worktree>   # without --since, this checkout
+```
+
+A class that keeps references for other trains but not this one says so and compares nothing.
+
 ### Comparison pictures
 
 Put photo, old model and new side by side from the same camera, for at least
@@ -444,7 +482,7 @@ the score's `-comparison.png` (below) does.
 
 - Every difference the photos can show (about 2 cm on a solved photo) is gone,
   or listed with why it stays.
-- Nothing `lost-parts.py` reports is unexplained.
+- Nothing `lost-parts.py` or `drift.ts` reports is unexplained.
 - Nothing looks worse than the old model in the comparison pictures.
 - A photo kept out of all fitting and tracing (the score's `held`) agrees too.
 
@@ -885,6 +923,7 @@ source in `trace` (the 800 is the worked example: `classes/800/spec.json`
 - [ ] `bun run validate` passes for every class
 - [ ] `bun run typecheck` passes
 - [ ] reference photos fetched, SOURCES.md complete
+- [ ] `bun scripts/drift.ts <train>` read, each change to a line shown by a photo
 - [ ] checklist written, items marked honestly
 - [ ] renders of the cab end (`close`) and `hero` attached to the PR, beside a photo
 - [ ] each photo view in `spec.json` checked for test lights or scene changes
