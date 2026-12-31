@@ -168,6 +168,12 @@ paints, seams or parts meet: would this be acceptable on a real train, with real
 
 ## Photos
 
+Also collect photos of the class when new, or just after an overhaul or repaint: our models are clean trains, and
+these show what is design and what is age (clear or cloudy glass, true colours, crisp panel lines, what a leftover
+mark or recess is; the 43's lamp glass, cloudy on worn trains, was clear in 1979). List what has changed since
+(lamps, grilles, doors, livery; prototypes differ from production) and take only what is still the same. The
+licence rules below still apply: unlicensed photos are for looking only.
+
 Outside Commons, take only the licences `scripts/fetch-ref.ts` keeps, checked on the photo's own page,
 and credit them. A contributor's own photos are credited to them and never committed; crop passers-by
 and strip metadata from any sheet you post.
