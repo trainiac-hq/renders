@@ -19,8 +19,8 @@ from mathutils.bvhtree import BVHTree
 from mathutils.geometry import delaunay_2d_cdt, interpolate_bezier
 
 from body import out_at
-from common import FEATURES, SCENE, SRC, half_width, leant, per_view, report
-from materials import paint
+from common import FEATURES, SCENE, SRC, half_width, leaf_width, leant, per_view, report
+from materials import matte, paint
 from common import srgb
 from shapes import CORNER, apart, caster, first_x, made, within
 
@@ -28,6 +28,8 @@ from shapes import CORNER, apart, caster, first_x, made, within
 LIFT = 0.0035
 # Curve resolution: segments per Bezier span of the outlines.
 RESOLUTION = 24
+# Vinyl has no thickness to see: each of its colours is a bare face, only as far off what's under it as keeps the two apart.
+FLAT_LIFT, FLAT_STACK = 0.0003, 0.0001
 # Each shape stands this much further off than the one drawn before it, as
 # the SVG paints them (later over earlier), so a letter on a box is clear
 # of the box: on a side, on the front, and on a nose's flank, where each
@@ -343,15 +345,15 @@ def split(flat, faces, colours, layers, longest=MAX_EDGE):
     return out_f, out_c
 
 
-def materials_for(colours, override):
-    """One satin paint per fill colour, or the one the placement gives."""
+def materials_for(colours, override, vinyl):
+    """One paint per fill colour, or the one the placement gives: satin, or matt for a sticker, whose colour a coat's mirroring would wash out."""
     out, index = [], []
     by = {}
     for c in colours:
         key = override or "#%02X%02X%02X" % tuple(round(max(0.0, min(1.0, v)) ** (1 / 2.2) * 255) for v in c[:3])
         if key not in by:
             by[key] = len(out)
-            out.append(paint(f"branding {key}", srgb(key)))
+            out.append((matte if vinyl else paint)(f"branding {'matt ' if vinyl else ''}{key}", srgb(key)))
         index.append(by[key])
     return out, index
 
@@ -363,6 +365,8 @@ def build():
         on, h = b["on"], b["height"]
         shapes = lettering(b["text"], b["slant"]) if b.get("text") else artwork(os.path.join(SRC, b["file"]))
         edge = EDGE[on]
+        sticker = "-sticker-" in os.path.basename(b.get("file") or "")
+        flat_on = sticker or b.get("flat")
         if on == "side":
             # Shorter where the side curves, so that a shape doesn't cut through what it's on.
             ys = np.linspace(b["at"][1] - h / 2, b["at"][1] + h / 2, 40)
@@ -378,7 +382,9 @@ def build():
             made = meshed(shapes, *size)
         around = joints_in(b) if on == "front" else lamps_in(b, made[3]) if on == "side" and len(b["sides"]) == 1 else []
         flat, faces, colours, width, layers, (pieces, built), corners = meshed(shapes, *size, around) if around else made
-        mats, index = materials_for(colours, b["color"])
+        if flat_on:
+            stack = FLAT_STACK
+        mats, index = materials_for(colours, b["color"], sticker)
         t = math.radians(b["rotate"])
         c, s = math.cos(t), math.sin(t)
         cx, cy = b["at"]
@@ -401,9 +407,11 @@ def build():
             over = there.over(three, 2 * FINEST)
             there.add(three, over + np.array(layers)[np.array(faces)[:, 0]])
             points = lay(b, side, placed)
-            if on == "side" and not any(k in b and b[k] for k in ("sign", "sink", "inset")):
+            if on == "side" and not any(k in b and b[k] for k in ("sign", "sink", "inset", "leaf")):
                 points = rested(points, faces, -1 if side == "near" else 1)
-            obj = film(f"branding {k} {on if on == 'front' else side}", points, [over + layer for layer in layers], stack, faces, mats, index)
+            obj = film(f"branding {k} {on if on == 'front' else side}", points, [over + layer for layer in layers], stack, faces, mats, index, FLAT_LIFT if flat_on else LIFT, solid=not flat_on)
+            if flat_on:
+                obj.visible_shadow = False
             obj["drawn"] = [c for v in corners for c in obj.data.vertices[v].co]
             per_view(obj, b)
             # What reads from left to right on one side isn't what's on the other.
@@ -470,9 +478,11 @@ def even(flat):
     return all(any((round(-x * 25) + i, round(y * 25) + j) in cells for i in (-1, 0, 1) for j in (-1, 0, 1)) for x, y in flat)
 
 
-def film(name, points, layers, stack, faces, mats, index):
-    """Artwork as a solid: its face, its back, and a wall round the edge of every shape. Each of its points is a place on the train and which way is out from there."""
-    out = [at + way * (LIFT + layer * stack) for (at, way), layer in zip(points, layers)]
+def film(name, points, layers, stack, faces, mats, index, lift=LIFT, solid=True):
+    """Artwork as a solid: its face, its back, and a wall round the edge of every shape; or its face alone. Each of its points is a place on the train and which way is out from there."""
+    out = [at + way * (lift + layer * stack) for (at, way), layer in zip(points, layers)]
+    if not solid:
+        return made(name, out, faces, mats, index)
     back = [at - way * stack * FILM for at, (_, way) in zip(out, points)]
     n = len(out)
     sides = collections.Counter(tuple(sorted(e)) for f in faces for e in zip(f, f[1:] + f[:1]))
@@ -487,6 +497,8 @@ def side_at(b, side, points):
     def out(x, y):
         if "sign" in b:
             return b["sign"]
+        if b.get("leaf"):
+            return leaf_width(y)
         return out_at(x, y, sgn, True) if b.get("sink") else leant(x, y, half_width(y)) - (b.get("inset") or 0)
 
     return [(Vector((x, sgn * out(x, y), y)), Vector((0.0, sgn, 0.0))) for x, y in points]

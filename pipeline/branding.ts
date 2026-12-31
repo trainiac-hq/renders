@@ -35,6 +35,7 @@ export type BrandingPlace = {
   sink?: number;
   /** On a door's leaf, how far in from the side that stands. */
   inset?: number;
+  leaf?: boolean;
   /** On a sign of its own, how far out from the centre line its face is. */
   sign?: number;
   /** On the front, how far behind the glass or skin it stands. */
@@ -125,7 +126,7 @@ export function placeBranding(art: ClassArt, form: Form, livery: Livery, dir: st
         if (f.name.startsWith('window') && f.x0 < bx1 && f.x1 > bx0 && f.y0 < by1 && f.y1 > by0) bad.push(`${name} overlaps the ${f.name}`);
       }
       const sides = b.sides === 'near' ? ['near'] : b.sides === 'far' ? ['far'] : ['near', 'far'];
-      out.push({ ...what, on: 'side', inset: door?.recess ?? 0, at: [x0 + b.at[0], b.at[1]], height: b.height, rotate, color: b.color ?? null, sides: sides as ('near' | 'far')[], far: b.far ?? 'reads' });
+      out.push({ ...what, on: 'side', inset: door?.recess ?? 0, ...(door?.hung ? { leaf: true } : {}), at: [x0 + b.at[0], b.at[1]], height: b.height, rotate, color: b.color ?? null, sides: sides as ('near' | 'far')[], far: b.far ?? 'reads' });
     } else if (on === 'side' && b.sign !== undefined) {
       const [, x0] = cars[carIndex(b.car)];
       const sides = b.sides === 'near' ? ['near'] : b.sides === 'far' ? ['far'] : ['near', 'far'];
@@ -159,7 +160,7 @@ export function placeBranding(art: ClassArt, form: Form, livery: Livery, dir: st
       const z = (u - 0.5) * 2 * hw;
       const box = corners(z, y, w, b.height, rotate);
       if (box.some(([zz, yy]) => Math.abs(zz) > halfWidth(Math.min(yy, h.cantrail)) - 0.02)) bad.push(`${name} runs off the front's edge`);
-      out.push({ ...what, on, at: [z, y], height: b.height, rotate, color: b.color ?? null, sides: ['near'], far: 'reads', ...(b.behind ? { behind: b.behind } : {}) });
+      out.push({ ...what, on, at: [z, y], height: b.height, rotate, color: b.color ?? null, sides: ['near'], far: 'reads', ...(b.behind ? { behind: b.behind } : {}), ...(b.flat ? { flat: true } : {}) });
     }
   });
   findings.push({

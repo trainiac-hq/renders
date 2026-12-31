@@ -109,6 +109,12 @@ London's are left off by `TFL_MARKS` in `liveries/tfl.ts`.
 | LT-no-*.svg | the Underground's car numbers, their figures after those on car 205 | drawn by us |
 | LT-line-*.svg | lines' names as their trains carry them (the Jubilee's plate, the Victoria's strip, the Bakerloo's board) | drawn by us |
 | LT-dest-*.svg, LT-set-*.svg | destinations and set numbers in dots, each line as tall, as wide and as thick as on photographs of its train; the Bakerloo's destination in letters | drawn by us |
+| sticker-door-obstruction.svg | the "Obstructing the doors" caution at a door's meeting edge: a person between two closing leaves in a warning triangle over its words, 70 x 153 mm; the design is as carried on the real trains | drawn by us: the words in Hammersmith One (SIL OFL) |
+| sticker-door-teeth-left.svg, sticker-door-teeth-right.svg | the yellow strip with black teeth below it on the left and right leaf, 70 x 453 mm, the teeth pointing at the meeting edge | drawn by us |
+| sticker-door-sliding.svg | "Caution / Sliding doors", 130 x 58 mm (as measured on 1995 and 1996 photos; TfL's general drawing has 52), on a door's wide panel; the words are probable, being too small to read in photographs | drawn by us: the words in Hammersmith One (SIL OFL) |
+| sticker-wheelchair.svg | the white wheelchair symbol on blue, 130 x 150 mm, on the doors of an accessible car | drawn by us |
+| sticker-warning.svg | the general warning sign | symbol from [ISO 7010 W001](https://commons.wikimedia.org/wiki/File:ISO_7010_W001.svg) on Commons, public domain |
+| sticker-electricity.svg | the electricity warning on a yellow label | symbol from [ISO 7010 W012](https://commons.wikimedia.org/wiki/File:ISO_7010_W012.svg) on Commons, public domain |
 | MBTA-*.svg | the car numbers of Boston's trains, some on a plate drawn by us | Inter outlines |
 | ME-bike.svg | the bicycle sign on the 777 | drawn by us |
 | MUNI-dest.svg, MUNI-do-not-pass.svg, MUNI-door.svg | the LRV4's destination in dots, the warning over its bumper, and the shapes on its doors' glass | drawn by us, the warning in Inter outlines |

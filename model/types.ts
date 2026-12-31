@@ -1165,6 +1165,8 @@ export type Branding = PerView & {
    * in metres; on the front, [u across the face 0..1, y up].
    */
   at: readonly [number, number];
+  /** On the front: a sticker, lying on what it's on and casting no shadow. */
+  flat?: boolean;
   /** Its height in metres, upright as the artwork is drawn (before `rotate`). Its width follows: nobody's logo is stretched. */
   height: number;
   /** Turned this many degrees anticlockwise as seen: 90 for lettering reading upwards. */
