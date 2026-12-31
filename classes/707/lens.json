@@ -1,0 +1,31 @@
+{
+ "707022 & 707003, London Bridge, June 6th 2025.jpg": {
+  "source": "Wikimedia Commons file metadata, read 2026-12-31",
+  "size": [
+   1600,
+   1067
+  ],
+  "camera": "Canon Canon EOS R50",
+  "focalMm": 55,
+  "planeRes": [
+   6825.938566552901,
+   25.4
+  ]
+ },
+ "700142, City Thameslink, January 21st 2025.jpg": {
+  "source": "Wikimedia Commons file metadata, read 2026-12-31",
+  "size": [
+   1600,
+   1067
+  ],
+  "camera": "Canon Canon EOS R50",
+  "focalMm": 31,
+  "planeRes": [
+   6825.938566552901,
+   25.4
+  ],
+  "cameras": [
+   "match-p142"
+  ]
+ }
+}

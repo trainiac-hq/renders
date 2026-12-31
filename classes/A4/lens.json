@@ -1,0 +1,68 @@
+{
+ "A comparison of 'Streaks' at Barrow Hill, Chesterfield. - panoramio.jpg": {
+  "source": "Wikimedia Commons file metadata, read 2026-12-31",
+  "size": [
+   3888,
+   2592
+  ],
+  "camera": "Canon Canon EOS 400D DIGITAL",
+  "focalMm": 25,
+  "planeRes": [
+   4433.295454545455,
+   25.4
+  ]
+ },
+ "Bittern (7074671851).jpg": {
+  "source": "Wikimedia Commons file metadata, read 2026-12-31",
+  "size": [
+   4732,
+   3284
+  ],
+  "camera": "Canon Canon EOS 7D",
+  "focalMm": 80,
+  "planeRes": [
+   5715.545755237045,
+   25.4
+  ],
+  "exifSize": [
+   4732,
+   3284
+  ]
+ },
+ "Hugh llewelyn 4464 (6883896782).jpg": {
+  "source": "Wikimedia Commons file metadata, read 2026-12-31",
+  "size": [
+   3872,
+   2592
+  ],
+  "camera": "NIKON CORPORATION NIKON D60",
+  "f35": 27,
+  "focalMm": 18
+ },
+ "Mallard front view.jpg": {
+  "source": "Wikimedia Commons file metadata, read 2026-12-31",
+  "size": [
+   1972,
+   2476
+  ],
+  "camera": "FUJIFILM FinePix F31fd",
+  "focalMm": 8.9,
+  "planeRes": [
+   3703,
+   10
+  ]
+ },
+ "LNER Gresley 5,000 gll corridor tender (6964405556).jpg": {
+  "source": "Wikimedia Commons file metadata, read 2026-12-31",
+  "size": [
+   3872,
+   2592
+  ],
+  "camera": "NIKON CORPORATION NIKON D60",
+  "f35": 52,
+  "focalMm": 35,
+  "cameras": [
+   "match-tender"
+  ]
+ }
+}

@@ -78,4 +78,9 @@ try {
 } finally {
   tidy();
 }
+// Stored photo cameras off their photo's lens only warn: each stays until its class is refitted.
+const lens = join(import.meta.dir, '..', 'scripts', 'accuracy', 'lens.py');
+const codes = [...new Set(todo.flatMap((c) => c.classCode ?? []))];
+if (Bun.which('python3')) Bun.spawnSync(['python3', lens, 'check', ...codes], { stdout: 'inherit', stderr: 'inherit' });
+
 process.exit(failed ? 1 : 0);

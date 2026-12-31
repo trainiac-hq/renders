@@ -1,0 +1,53 @@
+{
+ "350113 at Berkhamsted railway station, September 2025.jpg": {
+  "source": "Wikimedia Commons file metadata, read 2026-12-31",
+  "size": [
+   4032,
+   3024
+  ]
+ },
+ "London Northwestern Railway Class 350 (350120).jpg": {
+  "source": "Wikimedia Commons file metadata, read 2026-12-31",
+  "size": [
+   5672,
+   3338
+  ],
+  "camera": "Canon Canon EOS R5",
+  "focalMm": 85,
+  "planeRes": [
+   5773.079633544749,
+   25.4
+  ]
+ },
+ "450031, Clapham Junction, October 17th 2025.jpg": {
+  "source": "Wikimedia Commons file metadata, read 2026-12-31",
+  "size": [
+   1600,
+   1067
+  ],
+  "camera": "Canon Canon EOS R50",
+  "focalMm": 34,
+  "planeRes": [
+   6825.938566552901,
+   25.4
+  ],
+  "cameras": [
+   "match-p031",
+   "match-p031side"
+  ]
+ },
+ "450028, Fratton Depot, May 20th 2026.jpg": {
+  "source": "Wikimedia Commons file metadata, read 2026-12-31",
+  "size": [
+   1600,
+   1067
+  ],
+  "camera": "Apple iPhone 16 Plus",
+  "f35": 38,
+  "focalMm": 5.960000038146973,
+  "zoom": 1.458134785568414,
+  "cameras": [
+   "match-p028"
+  ]
+ }
+}

@@ -9,6 +9,10 @@ The marks are in classes/<code>/points.json, and CONTRIBUTING.md, "Measure
 from photos", says what goes in it. `solve` also leaves each photo out in
 turn (not with --once) and gives each number's range over those runs.
 `overlay` draws the model's edges over photos from their solved cameras.
+A photo's focal length is its lens data's (lens.py: classes/<code>/lens.json,
+or else the entry's "f35"), held within lens.ALLOWED. A photo with none is
+named, with how uncertain its solved focal length is, and `solve` fails
+unless what it marks reaches lens.LONG_M along the train.
 `check` says, mark by mark, how far the finished model is from the photos
 (check.py says how a mark names its place on the model).
 
@@ -41,6 +45,7 @@ from scipy.optimize import least_squares
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import check  # noqa: E402
 import even  # noqa: E402
+import lens  # noqa: E402
 from match import blender_camera, edges  # noqa: E402
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
@@ -61,8 +66,91 @@ def project(cam, X, size):
 
 
 def focal(ph):
-    """The focal length in pixels that the EXIF claims; a crop keeps the pixels of the full sensor frame."""
+    """The focal length in pixels that the photo's lens data gives, the least it can be where that's a
+    range, or None with no data. A crop keeps the pixels of the full sensor frame."""
+    if "lens" in ph:
+        return ph["lens"][0]
+    if not ph.get("f35"):
+        return None
     return ph["f35"] * ph.get("zoom", 1) * np.hypot(*ph.get("native", ph["size"])) / np.hypot(36, 24)
+
+
+def held(ph):
+    """The range a camera's focal length is held to, in pixels."""
+    least, most = ph["lens"] if "lens" in ph else (focal(ph), focal(ph))
+    if least is None:
+        return 1.0, np.inf
+    return least * (1 - lens.ALLOWED), (most * (1 + lens.ALLOWED) if most else np.inf)
+
+
+def read_lenses(data, code):
+    """Gives each photo's entry the focal length lens.json records for it."""
+    for k, ph in data["photos"].items():
+        _, rec = lens.record(code, ph.get("commons"), ph.get("title"), ph.get("file"))
+        if not rec:
+            continue
+        got = lens.for_copy(rec, ph["size"])
+        if got["f"] is None:
+            continue
+        # A crop listed with its camera's whole frame ("native") isn't a guess
+        if "native" in ph and got["guessed"]:
+            got = lens.for_copy({**rec, "frame": [v * rec["size"][0] / ph["size"][0] for v in ph["native"]]}, ph["size"])
+        said = focal({k: v for k, v in ph.items() if k != "lens"})
+        if said and abs(lens.miss(said, got)) > lens.LIMIT:
+            print(f'WARNING: {k}: the entry\'s "f35" is {lens.miss(said, got):+.0%} off its lens data, which is used', file=sys.stderr)
+        ph["lens"] = [got["f"], got["high"]]
+
+
+def rail_depths(prob, p, k):
+    """The z (m) at which each of a photo's rail picks meets the rail head, and that pick's pixel error."""
+    idx = [i for i, o in enumerate(prob.rails) if o[0] == k]
+    if not idx:
+        return [], []
+    c = prob.cam(p, k)
+    R = cv2.Rodrigues(c[:3])[0]
+    size = prob.photos[k]["size"]
+    rays = (prob.rail_uv[idx] - [size[0] / 2 + c[7], size[1] / 2 + c[8]]) / c[6]
+    rays = np.c_[rays, np.ones(len(rays))] @ R
+    C = centre(c)
+    z = C[2] + (c[11] - C[1]) / rays[:, 1] * rays[:, 2]
+    return list(z), list(np.abs(prob.rail_distance(p)[idx]))
+
+
+def reach(prob, p, k):
+    """How far along the train the points a photo marks reach, in metres."""
+    z = [prob.point(p, o[1])[2] for o in prob.points if o[0] == k]
+    z += [prob.point(p, n)[2] for o in prob.curves if o[0] == k for n in prob.fits[o[1]]["ends"]]
+    z += rail_depths(prob, p, k)[0]
+    return float(np.ptp(z))
+
+
+def front_and_back(prob, p, k):
+    """A photo's pixel errors, of what's on the front and of what runs lens.LONG_M or more back along the train."""
+    nose = max(prob.point(p, n)[2] for n in prob.names)
+    is_back = lambda z: z <= nose - lens.LONG_M
+    e = np.linalg.norm(prob.reprojection(p), axis=1)
+    front, back = [], []
+    for o, d in zip(prob.points, e):
+        if o[0] == k:
+            (back if is_back(prob.point(p, o[1])[2]) else front).append(float(d))
+    for o, d in zip(prob.curves, prob.curve_distance(p) if prob.curves else []):
+        if o[0] == k:
+            fit = prob.fits[o[1]]
+            z = prob.span(p, o[1])[0] if fit.get("along", "x") == "z" else min(prob.point(p, n)[2] for n in fit["ends"])
+            (back if is_back(z) else front).append(float(abs(d)))
+    for z, d in zip(*rail_depths(prob, p, k)):
+        (back if is_back(z) else front).append(float(d))
+    return front, back
+
+
+def focal_sigmas(prob, res):
+    """1 sigma of each camera's focal length, as a fraction, from the fit's covariance."""
+    J = res.jac
+    scale = np.linalg.norm(J, axis=0)
+    scale[scale == 0] = 1
+    spread = max(float(np.median(np.abs(res.fun[:len(prob.pixels(res.x))]))) / 0.6745, 1.0)
+    cov = np.linalg.pinv((J / scale).T @ (J / scale)) / np.outer(scale, scale) * spread ** 2
+    return {k: float(np.sqrt(abs(cov[i, i])) / res.x[i]) for k in prob.cams for i in [NCAM * prob.cams.index(k) + 6]}
 
 
 def centre(c):
@@ -177,8 +265,8 @@ class Problem:
         for j, k in enumerate(self.cams):
             c, ph = self.cam(p, k), self.photos[k]
             w = ph["size"][0]
-            if ph.get("f35"):
-                r.append((c[6] / focal(ph) - 1) / 0.03)
+            if focal(ph):
+                r.append((c[6] / np.clip(c[6], *(np.array(held(ph)) / [1 - lens.ALLOWED, 1 + lens.ALLOWED])) - 1) / 0.03)
             # A crop may have been taken anywhere in the frame, which moves the centre
             off = (np.subtract(ph.get("native", ph["size"]), ph["size"]) / 2 + 0.01 * w)
             r += [c[7] / off[0], c[8] / off[1], c[9] / 0.03]
@@ -304,7 +392,7 @@ class Problem:
                 raise SystemExit(f"{k}: fewer than 4 points marked")
             X = np.array([self.point(p, o[1]) * MIRROR[o[2]] for o in obs])
             uv = np.array([o[3:5] for o in obs], float)
-            guesses = [focal(ph)] if ph.get("f35") else np.geomspace(w, 6 * w, 20 if "from" not in ph else 6)
+            guesses = [focal(ph)] if focal(ph) else np.geomspace(w, 6 * w, 20 if "from" not in ph else 6)
             if "from" in ph:
                 self.cam(p, k)[:] = self.look_at(X, uv, (w, h), guesses, np.radians(ph["from"]), width)
                 continue
@@ -345,8 +433,12 @@ class Problem:
         scale = np.ones(self.n)
         for k in self.cams:
             self.cam(scale, k)[:] = [.05, .05, .05, .2, .2, 1, 100, 20, 20, .01, .01, .01, .002, .002]
-        return least_squares(self.residuals, self.start(), jac=self.jacobian(), loss="soft_l1", f_scale=1.5,
-                             x_scale=scale, max_nfev=200)
+        # A bound, not a prior: many pixel residuals outvote a prior
+        low, high = np.full(self.n, -np.inf), np.full(self.n, np.inf)
+        for k in self.cams:
+            self.cam(low, k)[6], self.cam(high, k)[6] = held(self.photos[k])
+        return least_squares(self.residuals, np.clip(self.start(), low, high), jac=self.jacobian(), loss="soft_l1",
+                             f_scale=1.5, x_scale=scale, bounds=(low, high), max_nfev=200)
 
     def views(self, p, name):
         """How many photos show a point, how many views of it those give with mirrored ones, and the widest angle between two."""
@@ -409,7 +501,7 @@ def solve(data, args):
     print(f"{len(prob.cams)} photos, {len(prob.names)} points, {len(e)} point picks, "
           f"{len(prob.curves)} curve picks, {len(prob.rails)} rail picks")
     print("point picks: median %.1f px, rms %.1f px" % (np.median(e), np.sqrt((e ** 2).mean())))
-    print("camera      height  distance      f px  EXIF says  rms px  clipped  worst pick")
+    print("camera      height  distance      f px  lens data  rms px  clipped  worst pick")
     for k in prob.cams:
         ph, c = prob.photos[k], prob.cam(p, k)
         m = np.array([o[0] == k for o in prob.points])
@@ -420,12 +512,34 @@ def solve(data, args):
             uv = np.array([o[3:5] for o in prob.points if o[0] == k], float)
             image = Image.open(path).crop((*uv.min(0).astype(int), *uv.max(0).astype(int)))
             clip = f"{even.clipped(image):.0%}"
-            if not ph.get("f35") and Image.open(path).getexif().get_ifd(0x8769).get(0xA405):
+            if not focal(ph) and Image.open(path).getexif().get_ifd(0x8769).get(0xA405):
                 print(f'  {k}: its EXIF gives a focal length: add "f35": {Image.open(path).getexif().get_ifd(0x8769)[0xA405]}'
                       " (a digital zoom in the EXIF is applied on top of it)")
-        exif = f"{focal(ph):.0f}" if ph.get("f35") else "-"
+        exif = f"{focal(ph):.0f}" if focal(ph) else "NONE"
         print(f"  {k:8s} {C[1]:7.2f} {np.linalg.norm(C - [0, 1.8, 0]):9.1f}  {c[6]:8.0f}  {exif:>9s}  {np.sqrt((e[m] ** 2).mean()):6.1f}  {clip:>7s}"
               f"  {prob.points[worst][1]}.{prob.points[worst][2]} {e[worst]:.0f}")
+    rms = lambda d: f"{np.sqrt(np.mean(np.square(d))):.1f} px over {len(d)}" if d else "nothing marked"
+    print(f"error by camera, on the front and {lens.LONG_M:.0f} m or more back along the train")
+    unaimed = []
+    for k in prob.cams:
+        front, back = front_and_back(prob, p, k)
+        print(f"  {k:8s} front {rms(front):18s} along the train {rms(back)}")
+        if not back:
+            unaimed.append(k)
+    if unaimed:
+        print(f"WARNING: {', '.join(unaimed)}: nothing marked well back along the train, so nothing holds the aim "
+              "along it, whatever the lens: mark points, or trace lines or rails, further back")
+    sigmas, short = focal_sigmas(prob, res), []
+    for k in prob.cams:
+        ph = prob.photos[k]
+        least, most = ph.get("lens", [focal(ph), focal(ph)])
+        if least and most and most < least * (1 + 2 * lens.ALLOWED):
+            continue
+        far = reach(prob, p, k)
+        print(f"WARNING: {k}: {'NO LENS DATA' if not least else 'its lens data only bounds the focal length'}; "
+              f"solved focal length known to {sigmas[k]:.0%} (1 sigma), from marks reaching {far:.1f} m along the train")
+        if not least and far < lens.LONG_M:
+            short.append(k)
     full = quantities(prob, p, args.between)
     runs, kept = {}, [placed(prob, p)]
     for k in [] if args.once else prob.cams:
@@ -462,6 +576,10 @@ def solve(data, args):
     lost = [n for n in prob.names if prob.views(p, n)[1] < 2]
     if lost:
         print("seen from one view only, so not placed:", ", ".join(lost))
+    if short:
+        print(f"FAIL: {', '.join(short)}: no lens data, and nothing marked {lens.LONG_M:.0f} m or more apart along the train, "
+              "so the focal length is a guess: trace long lines or rails, mark points further back, or use a photo with its lens data")
+    return not short
 
 
 def check_model(data, args):
@@ -519,14 +637,17 @@ def overlay(data, args):
     views, shots = {}, {}
     for k in args.photos:
         ph, c = data["photos"][k], np.array(solved[k])
+        low, high = held(ph)
+        if not low * (1 - lens.LIMIT) <= c[6] <= high * (1 + lens.LIMIT):
+            print(f"WARNING: {k}: its solved focal length is over {lens.LIMIT:.0%} off its lens data: run solve again")
         w, h = ph["size"]
         K = np.array([[c[6], 0, w / 2 + c[7]], [0, c[6], h / 2 + c[8]], [0, 0, 1]])
         R = cv2.Rodrigues(c[:3])[0] @ turn.T
         t = c[3:6] - R @ [zero_x, 0, 0]
-        matrix, lens, shift = blender_camera(K, cv2.Rodrigues(R)[0], t, w, h)
+        matrix, lens_mm, shift = blender_camera(K, cv2.Rodrigues(R)[0], t, w, h)
         rw = min(2400, w)
         size = [rw, round(h * rw / w)]
-        views[f"photo-{k}"] = {"matrix": matrix, "lens": lens, "shift": shift, "size": size, "flat": True}
+        views[f"photo-{k}"] = {"matrix": matrix, "lens": lens_mm, "shift": shift, "size": size, "flat": True}
         shots[k] = (ph, K, c[9], size, c)
     out = os.path.join(ROOT, "out", "photo")
     cameras = os.path.join(out, f"{args.code}-cameras.json")
@@ -574,7 +695,7 @@ def zoomed(data, code):
     """Takes a phone's digital zoom from its file, unless the entry says "zoom" itself."""
     for k, ph in data["photos"].items():
         path = photo_path(code, ph)
-        if "zoom" in ph or not ph.get("f35") or not os.path.exists(path):
+        if "lens" in ph or "zoom" in ph or not ph.get("f35") or not os.path.exists(path):
             continue
         zoom = float(Image.open(path).getexif().get_ifd(0x8769).get(0xA404) or 0)
         if zoom > 1:
@@ -603,9 +724,11 @@ def main():
     else:
         path = os.path.join(ROOT, "classes", args.code, "points.json")
     data = json.load(open(path))
+    read_lenses(data, args.code)
     zoomed(data, args.code)
     if args.command == "solve":
-        solve(data, args)
+        if not solve(data, args):
+            sys.exit(1)
     elif args.command == "check":
         if not args.train:
             ap.error("check needs --train")

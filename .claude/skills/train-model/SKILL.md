@@ -39,8 +39,8 @@ For every class and every change of shape, before anything is drawn, not only wh
 
 **Always use the photo's real lens data** for its camera, for placing, overlaying and matching alike: hold the
 focal length to it, corrected for cropping, resizing and digital zoom, and say so when a photo has none. Fit long
-lines along the train, not only points on the front, which can't tell distance from focal length
-(CONTRIBUTING.md, "Measure from photos").
+lines along the train, not only points on the front, which can't tell distance from focal length, and the rails
+where the track is straight and level: 1435 mm between inner edges (CONTRIBUTING.md, "Measure from photos").
 
 On smooth curves claim no more than seams, paint edges and the skyline show. No section or roof unit may pass
 the published loading gauge or cleared outline.

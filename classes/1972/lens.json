@@ -1,0 +1,40 @@
+{
+ "1972 Stock at Harrow & Wealdstone.jpg": {
+  "source": "Wikimedia Commons file metadata, read 2026-12-31",
+  "size": [
+   5184,
+   3888
+  ],
+  "camera": "Panasonic DC-ZS70",
+  "f35": 84,
+  "focalMm": 15,
+  "cameras": [
+   "match-t72H"
+  ]
+ },
+ "3232 Departs South Kenton.jpg": {
+  "source": "Wikimedia Commons file metadata, read 2026-12-31",
+  "size": [
+   4928,
+   3264
+  ],
+  "camera": "PENTAX PENTAX K-50",
+  "focalMm": 55,
+  "cameras": [
+   "match-t72N"
+  ]
+ },
+ "LU 1972 Stock unit 3248 at Kensal Green 14 12 25 (54998991287).jpg": {
+  "source": "Wikimedia Commons file metadata, read 2026-12-31",
+  "size": [
+   5438,
+   3598
+  ],
+  "camera": "SONY DSC-RX100M7",
+  "f35": 65,
+  "focalMm": 23.86,
+  "cameras": [
+   "match-t72K"
+  ]
+ }
+}

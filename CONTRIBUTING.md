@@ -82,10 +82,29 @@ zoom. Keep the value and its source with the photo's other details, and no GPS
 positions, serial numbers or owners' names. If a photo has no lens data, say so
 wherever its camera is used and how uncertain its focal length is.
 
+`fetch-ref.ts` keeps each photo's lens data in `classes/<code>/lens.json`
+(`--lens` records it alone, for a photo already fetched or only looked at), and
+both `bundle.py` and `match.py` hold their cameras to it. A photo with none has
+to pin its focal length with points or lines 8 m or more apart along the train,
+or the solve fails. The right lens doesn't aim a camera (the 800's, aimed on
+nose points alone, drifted 2 to 2.5 degrees, up to 14 cm on lines along the
+car), so both also warn when nothing they're fitted on is 8 m or more back from
+the front, and give the error there apart from the front's. `python3 scripts/accuracy/lens.py check <code>` lists every
+stored camera more than 5% off its photo's lens (`validate` warns of them
+too): refit one before shaping or measuring from it. An upload smaller than its
+camera's frame may have been resized or cropped, so its lens data is a range;
+where you know which, give the record `frame`, the camera's whole frame in the
+upload's pixels.
+
 Fit long lines along the train, or other known sizes over a long reach, not only
 points on the front: points close together can't tell a near camera with a short
 lens from a far one with a long lens, and the fit won't complain. The 390's
 cameras came out 16 to 18% short that way, and its nose was shaped to suit them.
+
+The rails are a known line too: 1435 mm between their inner edges, parallel to
+the train, at ground height (pick along the middle of each head's top, 1505 mm
+apart). Trace both far back wherever the track in the photo is straight and
+level, which you check first; they help most where a photo has no lens data.
 
 1. **Photos.** Six or more, at least one nearly head-on. Fetch each at full
    size, with its EXIF:
@@ -136,12 +155,12 @@ cameras came out 16 to 18% short that way, and its nose was shaped to suit them.
      and right facing the front, in every photo, and `C` is the centre line. An
      `L` point is solved as the mirror of the `R` one, so give anything on one
      side only a name of its own.
-   - `size` is the file's, in pixels. `f35` is its focal length as a 35 mm
-     equivalent, from the Commons page; without it a solve can get the zoom,
-     and so the train's size, wrong. A cropped photo also gives `native`, the
-     camera's full size. A phone's digital zoom is read from the file and
-     counted on top (`"zoom": 1` if its `f35` already includes it). `from`, the
-     degrees the camera stood off head-on (positive towards `R`), stops a long
+   - `size` is the file's, in pixels. The focal length comes from `lens.json`,
+     found by `file` (or `commons`, its Commons name). `f35`, the 35 mm
+     equivalent, is for a photo with no record there, as a contributor's own. A
+     cropped photo also gives `native`, the camera's full size. A phone's digital
+     zoom is read from the file and counted on top (`"zoom": 1` if its `f35`
+     already includes it). `from`, the degrees the camera stood off head-on (positive towards `R`), stops a long
      lens solving mirrored.
    - A `fits` edge is a smooth curve with no point to match (a gutter, a paint
      edge): how its other two coordinates vary `along` one axis, between two
@@ -252,11 +271,12 @@ does not. The 377, 323 and 800 were done this way, and every class should be.
    corners, gangway frame, axles; a match file can add spec points such as
    a livery corner). Place each with `pick.py`, one zoomed panel per point,
    and write them to `classes/<code>/match/<photo>.json` with two or three
-   held out, the front's among them, and fix the focal length
-   (`"focalPx": "exif"`): a solve can say `ok` with the front far out.
+   held out, the front's among them. The focal length is held to the photo's
+   lens data (above): a solve left to find it can say `ok` with the front far
+   out.
    Solve on fixed points that don't depend on the part in doubt (rails,
    buffers, screws, plate corners), along the whole side, some off its flat
-   (axle boxes, bogie frames). With the focal length fixed `match.py` fits no
+   (axle boxes, bogie frames). With lens data `match.py` fits no
    lens distortion, so undistort a photo that bows. Then:
 
    ```sh

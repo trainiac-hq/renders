@@ -1,0 +1,64 @@
+{
+ "06.06.24 North Acton 91171 (53773740573).jpg": {
+  "source": "Wikimedia Commons file metadata, read 2026-12-31",
+  "size": [
+   6016,
+   4000
+  ],
+  "camera": "NIKON CORPORATION NIKON D3200",
+  "f35": 51,
+  "focalMm": 34
+ },
+ "91305 - SRA.jpg": {
+  "source": "Wikimedia Commons file metadata, read 2026-12-31",
+  "size": [
+   6016,
+   4000
+  ],
+  "camera": "NIKON CORPORATION NIKON D3200",
+  "f35": 82,
+  "focalMm": 55,
+  "cameras": [
+   "match-t92S"
+  ]
+ },
+ "LU 1992 Stock at Epping 25 04 25 (54482182108).jpg": {
+  "source": "Wikimedia Commons file metadata, read 2026-12-31",
+  "size": [
+   5213,
+   3475
+  ],
+  "camera": "SONY DSC-RX100M7",
+  "f35": 33,
+  "focalMm": 12.25,
+  "cameras": [
+   "match-t92E"
+  ]
+ },
+ "LU 1992 Stock at Woodford 25 04 25 (54481054742).jpg": {
+  "source": "Wikimedia Commons file metadata, read 2026-12-31",
+  "size": [
+   5472,
+   3648
+  ],
+  "camera": "SONY DSC-RX100M7",
+  "f35": 66,
+  "focalMm": 24.35,
+  "cameras": [
+   "match-t92F"
+  ]
+ },
+ "LU 1992 Stock at Woodford 25 04 25 (54481897286).jpg": {
+  "source": "Wikimedia Commons file metadata, read 2026-12-31",
+  "size": [
+   5438,
+   3598
+  ],
+  "camera": "SONY DSC-RX100M7",
+  "f35": 48,
+  "focalMm": 18.24,
+  "cameras": [
+   "match-t92W"
+  ]
+ }
+}

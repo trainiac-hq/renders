@@ -1,0 +1,51 @@
+{
+ "2009 Stock Underground Trains.jpg": {
+  "source": "Wikimedia Commons file metadata, read 2026-12-31",
+  "size": [
+   3872,
+   2592
+  ],
+  "camera": "NIKON CORPORATION NIKON D40X",
+  "f35": 27,
+  "focalMm": 18,
+  "cameras": [
+   "match-t09Q"
+  ]
+ },
+ "London Underground 2009 Stock front.jpg": {
+  "source": "Wikimedia Commons file metadata, read 2026-12-31",
+  "size": [
+   4605,
+   3070
+  ],
+  "camera": "Canon Canon EOS 500D",
+  "focalMm": 55,
+  "planeRes": [
+   5315.436241610738,
+   25.4
+  ],
+  "exifSize": [
+   4605,
+   3070
+  ],
+  "cameras": [
+   "match-t09R"
+  ]
+ },
+ "London Underground 2009 Stock.jpg": {
+  "source": "Wikimedia Commons file metadata, read 2026-12-31",
+  "size": [
+   3456,
+   2304
+  ],
+  "camera": "Canon Canon EOS 350D DIGITAL",
+  "focalMm": 18,
+  "planeRes": [
+   3954.233409610984,
+   25.4
+  ],
+  "cameras": [
+   "match-t09P"
+  ]
+ }
+}

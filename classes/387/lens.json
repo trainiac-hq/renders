@@ -1,0 +1,44 @@
+{
+ "387 227 at Victoria, 21 February 2026.jpg": {
+  "source": "Wikimedia Commons file metadata, read 2026-12-31",
+  "size": [
+   4080,
+   3060
+  ],
+  "camera": "samsung Galaxy A14",
+  "f35": 26,
+  "focalMm": 3.98
+ },
+ "387164 at Didcot Parkway.jpg": {
+  "source": "Wikimedia Commons file metadata, read 2026-12-31",
+  "size": [
+   2279,
+   1520
+  ],
+  "camera": "Canon Canon EOS M5",
+  "focalMm": 37
+ },
+ "At London 2025 838.jpg": {
+  "source": "Wikimedia Commons file metadata, read 2026-12-31",
+  "size": [
+   6960,
+   4640
+  ],
+  "camera": "Canon Canon EOS 90D",
+  "focalMm": 23,
+  "planeRes": [
+   3118.9228515625,
+   10
+  ]
+ },
+ "London King's Cross 2024 9.jpg": {
+  "source": "Wikimedia Commons file metadata, read 2026-12-31",
+  "size": [
+   5472,
+   3648
+  ],
+  "camera": "SONY DSC-RX100M6",
+  "f35": 104,
+  "focalMm": 38.13
+ }
+}

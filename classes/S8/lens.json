@@ -1,0 +1,73 @@
+{
+ "21017 Pass West Hampstead.jpg": {
+  "source": "Wikimedia Commons file metadata, read 2026-12-31",
+  "size": [
+   4288,
+   2848
+  ],
+  "camera": "PENTAX              PENTAX K-x",
+  "f35": 82,
+  "focalMm": 55
+ },
+ "21091 S8 Stock To Uxbridge Departing Barbican.jpg": {
+  "source": "Wikimedia Commons file metadata, read 2026-12-31",
+  "size": [
+   5184,
+   3888
+  ],
+  "camera": "Panasonic DC-ZS70",
+  "f35": 135,
+  "focalMm": 24.2,
+  "cameras": [
+   "match-sB"
+  ]
+ },
+ "21334 at Wimbledon.jpg": {
+  "source": "Wikimedia Commons file metadata, read 2026-12-31",
+  "size": [
+   4896,
+   3672
+  ],
+  "camera": "Panasonic DMC-TZ40",
+  "focalMm": 9.7,
+  "cameras": [
+   "match-sA"
+  ]
+ },
+ "21513 at Bromley-by-Bow.jpg": {
+  "source": "Wikimedia Commons file metadata, read 2026-12-31",
+  "size": [
+   6000,
+   4000
+  ],
+  "camera": "Canon Canon EOS R10",
+  "focalMm": 41,
+  "planeRes": [
+   6825.938566552901,
+   25.4
+  ],
+  "cameras": [
+   "match-sC"
+  ]
+ },
+ "London MMB C0 Metropolitan Line S-Stock.jpg": {
+  "source": "Wikimedia Commons file metadata, read 2026-12-31",
+  "size": [
+   3835,
+   2307
+  ],
+  "camera": "PENTAX              PENTAX K-x",
+  "f35": 45,
+  "focalMm": 30
+ },
+ "S Stock at Chalfont and Latimer by interbeat.jpg": {
+  "source": "Wikimedia Commons file metadata, read 2026-12-31",
+  "size": [
+   2880,
+   1623
+  ],
+  "camera": "OLYMPUS IMAGING CORP. XZ-1",
+  "f35": 28,
+  "focalMm": 6
+ }
+}

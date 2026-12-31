@@ -1,0 +1,52 @@
+{
+ "450028, Fratton Depot, May 20th 2026.jpg": {
+  "source": "Wikimedia Commons file metadata, read 2026-12-31",
+  "size": [
+   1600,
+   1067
+  ],
+  "camera": "Apple iPhone 16 Plus",
+  "f35": 38,
+  "focalMm": 5.960000038146973,
+  "zoom": 1.458134785568414
+ },
+ "450031, Clapham Junction, October 17th 2025.jpg": {
+  "source": "Wikimedia Commons file metadata, read 2026-12-31",
+  "size": [
+   1600,
+   1067
+  ],
+  "camera": "Canon Canon EOS R50",
+  "focalMm": 34,
+  "planeRes": [
+   6825.938566552901,
+   25.4
+  ],
+  "cameras": [
+   "match-p031side"
+  ]
+ },
+ "450082, Cosham, March 11th 2025.jpg": {
+  "source": "Wikimedia Commons file metadata, read 2026-12-31",
+  "size": [
+   1600,
+   1067
+  ],
+  "camera": "Canon Canon EOS R50",
+  "focalMm": 42,
+  "planeRes": [
+   6825.938566552901,
+   25.4
+  ]
+ },
+ "450113, Southampton Central, July 14th 2025.jpg": {
+  "source": "Wikimedia Commons file metadata, read 2026-12-31",
+  "size": [
+   1600,
+   1067
+  ],
+  "camera": "Apple iPhone 16 Plus",
+  "f35": 26,
+  "focalMm": 5.960000038146973
+ }
+}

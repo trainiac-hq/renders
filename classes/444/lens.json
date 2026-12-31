@@ -1,0 +1,70 @@
+{
+ "444012, Parkstone, March 27th 2026.jpg": {
+  "source": "Wikimedia Commons file metadata, read 2026-12-31",
+  "size": [
+   1600,
+   1067
+  ],
+  "camera": "Canon Canon EOS R50",
+  "focalMm": 45,
+  "planeRes": [
+   6825.938566552901,
+   25.4
+  ]
+ },
+ "444016, Portsmouth & Southsea, April 6th 2026.jpg": {
+  "source": "Wikimedia Commons file metadata, read 2026-12-31",
+  "size": [
+   1600,
+   1200
+  ],
+  "camera": "Apple iPhone 16 Plus",
+  "f35": 34,
+  "focalMm": 5.960000038146973,
+  "zoom": 1.3304347826086957
+ },
+ "450031, Clapham Junction, October 17th 2025.jpg": {
+  "source": "Wikimedia Commons file metadata, read 2026-12-31",
+  "size": [
+   1600,
+   1067
+  ],
+  "camera": "Canon Canon EOS R50",
+  "focalMm": 34,
+  "planeRes": [
+   6825.938566552901,
+   25.4
+  ],
+  "cameras": [
+   "match-p031",
+   "match-p031side"
+  ]
+ },
+ "450028, Fratton Depot, May 20th 2026.jpg": {
+  "source": "Wikimedia Commons file metadata, read 2026-12-31",
+  "size": [
+   1600,
+   1067
+  ],
+  "camera": "Apple iPhone 16 Plus",
+  "f35": 38,
+  "focalMm": 5.960000038146973,
+  "zoom": 1.458134785568414,
+  "cameras": [
+   "match-p028"
+  ]
+ },
+ "450113, Southampton Central, July 14th 2025.jpg": {
+  "source": "Wikimedia Commons file metadata, read 2026-12-31",
+  "size": [
+   1600,
+   1067
+  ],
+  "camera": "Apple iPhone 16 Plus",
+  "f35": 26,
+  "focalMm": 5.960000038146973,
+  "cameras": [
+   "match-p113"
+  ]
+ }
+}

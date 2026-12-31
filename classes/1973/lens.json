@@ -1,0 +1,41 @@
+{
+ "1973 - Boston Manor.jpg": {
+  "source": "Wikimedia Commons file metadata, read 2026-12-31",
+  "size": [
+   6016,
+   4000
+  ],
+  "camera": "NIKON CORPORATION NIKON D3200",
+  "f35": 60,
+  "focalMm": 40,
+  "cameras": [
+   "match-t73B"
+  ]
+ },
+ "1973 stock - Cockfosters.jpg": {
+  "source": "Wikimedia Commons file metadata, read 2026-12-31",
+  "size": [
+   6016,
+   4000
+  ],
+  "camera": "NIKON CORPORATION NIKON D3200",
+  "f35": 57,
+  "focalMm": 38,
+  "cameras": [
+   "match-t73C"
+  ]
+ },
+ "LU 1973 Stock unit 192 at Acton Town 09 07 23 (53034412274).jpg": {
+  "source": "Wikimedia Commons file metadata, read 2026-12-31",
+  "size": [
+   5472,
+   3648
+  ],
+  "camera": "SONY DSC-RX100M7",
+  "f35": 40,
+  "focalMm": 14.99,
+  "cameras": [
+   "match-t73A"
+  ]
+ }
+}

@@ -1,0 +1,86 @@
+{
+ "06.06.24 Canons Park 96004 123 (53773864164).jpg": {
+  "source": "Wikimedia Commons file metadata, read 2026-12-31",
+  "size": [
+   5884,
+   3858
+  ],
+  "camera": "NIKON CORPORATION NIKON D3200",
+  "f35": 51,
+  "focalMm": 34,
+  "cameras": [
+   "match-t96C"
+  ]
+ },
+ "1996 Stock at Finchley Road.jpg": {
+  "source": "Wikimedia Commons file metadata, read 2026-12-31",
+  "size": [
+   3648,
+   2736
+  ],
+  "camera": "SONY DSC-N2",
+  "focalMm": 7.9
+ },
+ "96073 at Stratford.jpg": {
+  "source": "Wikimedia Commons file metadata, read 2026-12-31",
+  "size": [
+   4240,
+   2776
+  ],
+  "camera": "PENTAX              PENTAX K-x",
+  "f35": 82,
+  "focalMm": 55
+ },
+ "96083+96020 Arrive at West Hampstead.jpg": {
+  "source": "Wikimedia Commons file metadata, read 2026-12-31",
+  "size": [
+   3586,
+   2380
+  ],
+  "camera": "PENTAX              PENTAX K-x",
+  "focalMm": 55,
+  "cameras": [
+   "match-t96H"
+  ]
+ },
+ "STRATFORD-2 150210 CPS (4362710689).jpg": {
+  "source": "Wikimedia Commons file metadata, read 2026-12-31",
+  "size": [
+   3872,
+   2592
+  ],
+  "camera": "SONY  DSLR-A300",
+  "f35": 75,
+  "focalMm": 50,
+  "exifSize": [
+   3872,
+   2592
+  ]
+ },
+ "West Hampstead tube station MMB 01 S Stock 1996 Stock.jpg": {
+  "source": "Wikimedia Commons file metadata, read 2026-12-31",
+  "size": [
+   3969,
+   2767
+  ],
+  "camera": "PENTAX              PENTAX K-x",
+  "f35": 45,
+  "focalMm": 30
+ },
+ "Willesden Green Underground Station (December 2023) 19.jpg": {
+  "source": "Wikimedia Commons file metadata, read 2026-12-31",
+  "size": [
+   6000,
+   4000
+  ],
+  "camera": "Canon Canon EOS R10",
+  "focalMm": 41,
+  "planeRes": [
+   6825.938566552901,
+   25.4
+  ],
+  "cameras": [
+   "match-t96W"
+  ]
+ }
+}

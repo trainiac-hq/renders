@@ -15,11 +15,17 @@ Needs OpenCV (`pip install opencv-python-headless`).
      "points": {"<landmark>": [u, v], ...},       # pixels in the ref image
      "holdout": ["<landmark>", ...],              # kept out of the solve
      "model": {"<name>": [x, y], ...},           # extra bodyside points (spec numbers)
-     "focalPx": 14419 | "exif",                   # optional: focal length fixed (pixels, or from EXIF)
+     "focalPx": 14419,                            # optional, only with no lens data: focal length taken on trust
      "exif": {"focal35mm": 600, "width": 5472, "height": 3648},  # optional: the original's EXIF, over the file's,
                                                   # from its Commons page when the copy has none
      "readings": {"<landmark>": "how it was found"},
-     "centreLine": [[u, v], ...]}                 # optional: pixels of things on the nose's centre line
+     "centreLine": [[u, v], ...],                 # optional: pixels of things on the nose's centre line
+     "rails": {"near": [[u, v], ...], "far": [...]}}  # optional: pixels along the middle of each rail head's top
+
+`rails` are known lines: parallel to the train, at y 0, RAIL_CENTRES apart
+(standard gauge, 1435 mm between inner edges), either side of its centre.
+Trace them far back, and only where the track is straight and level: they aim
+the camera along the train, and say most where there's no lens data.
 
 `centreLine` pins a camera's turn, which bodyside points alone leave loose
 (see Depth): each is a pixel of something on the centre line whose height
@@ -28,7 +34,7 @@ then refined so each falls on the centre-line profile as well as the points
 on their landmarks.
 
 Landmarks are named by landmarks.py, from the scene the train builds.
-`solve` searches the focal length (square pixels, principal point at the
+`solve` takes the focal length from the lens data, or else searches it (square pixels, principal point at the
 image centre, then let free if that helps the held-out points: Commons
 photos are often cropped), solves the pose with every point but the held-out ones,
 checks them with RANSAC, adds one radial distortion term if it helps the
@@ -51,14 +57,15 @@ points are only scored when that is under FACE_SIGMA_CM; otherwise they
 are reported as "not scored" and the solve asks for off-plane points
 (axlebox covers, bogie frame ends, the far side, the face itself).
 
-EXIF: `"focalPx": "exif"` fixes the focal length from the photo's EXIF
-(the file's own, with whatever the match file's `exif` says over it,
-copied from the Commons page): the 35 mm equivalent over the original's
-diagonal, or the focal length over the focal plane resolution, scaled to
-this copy by its width against the original's. A downscaled copy often
-says its own size where the original's was, so give the original's
-`width` and `height` in the match file's `exif`. A copy whose proportions differ from the original's is cropped and
-the EXIF focal can't be used; the solve says so and searches instead.
+Lens data: the focal length is always the photo's own, held within
+lens.ALLOWED of what classes/<code>/lens.json records for the ref's Commons
+file (lens.py), or else of the file's EXIF with whatever the match file's
+`exif` says over it (`focal35mm`, `width`, `height`, the original's: a
+downscaled copy often says its own). A `"focalPx"` number more than
+lens.LIMIT off it is ignored. With none, the solve says so, finds the focal
+length itself (or takes `"focalPx"` on trust), reports how uncertain it is,
+and fails unless the fitted points reach lens.LONG_M along the train and
+pin it to lens.LIMIT.
 
 `overlay` takes the two renders and writes, into the out dir:
 <code>-<photo>-outline.png (the model's edges as thin lines on the photo),
@@ -77,6 +84,7 @@ from PIL import Image, ImageDraw
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import even  # noqa: E402
+import lens  # noqa: E402
 from landmarks import Scene, landmarks  # noqa: E402
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..")
@@ -90,6 +98,8 @@ TOLERANCE_CM = 6.0
 FACE_SIGMA_CM = TOLERANCE_CM / 3
 FACE = ("lamp", "screen", "gangway", "nose")
 RENDER_WIDTH = 1600
+# Between the middles of the two rail heads: standard gauge plus one BS95R head (70 mm)
+RAIL_CENTRES = 1.505
 FLIP = np.diag([1.0, -1.0, -1.0])
 
 
@@ -117,14 +127,15 @@ def pose(obj, img, K, dist=None):
     return rvec, tvec, float(np.sqrt((err ** 2).mean()))
 
 
-def solve_camera(obj, img, w, h):
-    """Focal length by search, then pose; returns (K, dist, rvec, tvec, rms)."""
+def solve_camera(obj, img, w, h, within=None):
+    """Focal length by search (between `within`'s two, when given), then pose; returns (K, dist, rvec, tvec, rms)."""
+    low, high = within or (0.3 * w, 10 * w)
     best = None
-    for f in np.geomspace(0.3 * w, 10 * w, 160):
+    for f in np.geomspace(low, high, 160):
         r = pose(obj, img, camera_matrix(f, w, h))
         if r and (best is None or r[2] < best[1][2]):
             best = (f, r)
-    lo, hi = best[0] / 1.05, best[0] * 1.05
+    lo, hi = max(best[0] / 1.05, low), min(best[0] * 1.05, high)
     for _ in range(40):
         a, b = lo + (hi - lo) * 0.382, lo + (hi - lo) * 0.618
         ra, rb = pose(obj, img, camera_matrix(a, w, h)), pose(obj, img, camera_matrix(b, w, h))
@@ -201,15 +212,14 @@ def blender_camera(K, rvec, tvec, w, h):
 
 
 def exif_focal(path, w, h, given=None):
-    """The focal length in this copy's pixels from EXIF: (px, note), or
-    (None, why not). The 35 mm equivalent is defined on the diagonal."""
-    from PIL import Image as _Image
-
+    """The focal length in this copy's pixels from its own EXIF: (px, note), or
+    (None, why not). For a photo lens.json has no record of."""
     info = {}
     try:
-        ex = _Image.open(path).getexif()
+        ex = Image.open(path).getexif()
         sub = ex.get_ifd(0x8769)
-        info = {"zoom": sub.get(0xA404), "focal35mm": sub.get(0xA405), "focalMm": sub.get(0x920A), "width": sub.get(0xA002), "height": sub.get(0xA003),
+        info = {"camera": f"{ex.get(0x10F, '')} {ex.get(0x110, '')}".strip("\0 "), "zoom": sub.get(0xA404), "focal35mm": sub.get(0xA405),
+                "focalMm": sub.get(0x920A), "width": sub.get(0xA002), "height": sub.get(0xA003),
                 "planeRes": sub.get(0xA20E), "planeUnit": sub.get(0xA210)}
     except Exception:
         pass
@@ -219,28 +229,99 @@ def exif_focal(path, w, h, given=None):
     if not info.get("focal35mm") and not (info.get("focalMm") and info.get("planeRes")):
         return None, "no EXIF in the file or the match file"
     W, H = info.get("width") or w, info.get("height") or h
-    if abs(W / H - w / h) > 0.01 * (w / h):
+    if not lens.same_shape((w, h), (W, H)):
         return None, f"the copy ({w}x{h}) has other proportions than the original ({W}x{H}): cropped"
-    if info.get("focal35mm"):
-        f = float(info["focal35mm"]) * np.hypot(W, H) / np.hypot(36.0, 24.0)
-        how = f"{info['focal35mm']} mm (35 mm equivalent)"
-        # A phone's digital zoom narrows the view past what its lens length says
-        zoom = float(info.get("zoom") or 0)
-        if zoom > 1:
-            f *= zoom
-            how += f" x {zoom:g} digital zoom"
-    elif info.get("focalMm") and info.get("planeRes"):
-        mm = {2: 25.4, 3: 10.0, 4: 1.0}.get(int(info.get("planeUnit") or 2), 25.4)
-        f = float(info["focalMm"]) * float(info["planeRes"]) / mm
-        how = f"{info['focalMm']} mm at {info['planeRes']} px per {mm} mm"
-        if W == w and not (given or {}).get("width"):
-            # The plane resolution is the original's; with no original width it can't be scaled to this copy.
-            sensor = w / float(info["planeRes"]) * mm
-            if sensor < 10.0:
-                return None, f"EXIF {how} makes a {sensor:.1f} mm wide sensor at this copy's {w} px: a downscaled copy; give the original's width in the match file's exif"
-    else:
-        return None, "EXIF has neither a 35 mm equivalent nor a focal plane resolution"
-    return f * w / W, f"EXIF {how}, original {W}x{H}, scaled by {w / W:.4f}"
+    mm = {2: 25.4, 3: 10.0, 4: 1.0}.get(int(info.get("planeUnit") or 2), 25.4)
+    number = lambda k: float(info[k]) if info.get(k) else None
+    rec = {"size": [W, H], "camera": info.get("camera"), "f35": number("focal35mm"), "focalMm": number("focalMm"),
+           "planeRes": [float(info["planeRes"]), mm] if info.get("planeRes") else None, "zoom": number("zoom")}
+    if not rec["f35"] and W == w and not (given or {}).get("width"):
+        # The plane resolution is the original's; with no original width it can't be scaled to this copy.
+        sensor = w / rec["planeRes"][0] * mm
+        if sensor < 10.0:
+            return None, f"EXIF makes a {sensor:.1f} mm wide sensor at this copy's {w} px: a downscaled copy; give the original's width in the match file's exif"
+    got = lens.focal(rec)
+    if got["f"] is None:
+        return None, got["how"]
+    return got["f"] * w / W, f"EXIF {got['how']}, original {W}x{H}, scaled by {w / W:.4f}"
+
+
+def lens_of(code, ref, m, path, w, h):
+    """({f, high, how} from this photo's lens data in the copy's pixels, or None; why none)."""
+    _, rec = lens.record(code, ref.get("commons"), ref.get("file"))
+    why = None
+    if rec:
+        got = lens.for_copy(rec, (w, h))
+        if got["f"]:
+            return got, None
+        why = got["how"]
+    f, note = exif_focal(path, w, h, m.get("exif"))
+    return ({"f": f, "high": f, "how": note}, None) if f else (None, why or note)
+
+
+def rail_miss(rails, K, dist, rvec, tvec):
+    """How far (px) each pick on a rail lies from that rail as the camera sees it."""
+    out = []
+    for side, picks in rails.items():
+        across = RAIL_CENTRES / 2 * (-1 if side == "near" else 1)
+        a, b = cv2.projectPoints(np.array([[1.0, across, 0], [3.0, across, 0]]), rvec, tvec, K, dist)[0].reshape(2, 2)
+        d = (b - a) / np.linalg.norm(b - a)
+        q = np.array(picks, float) - a
+        out += list(d[0] * q[:, 1] - d[1] * q[:, 0])
+    return np.array(out)
+
+
+def rails_reach(rails, K, dist, rvec, tvec):
+    """How far back from the nose tip (m) each rail pick's ray meets the rail head's height."""
+    R = cv2.Rodrigues(rvec)[0]
+    C = -R.T @ tvec.reshape(3)
+    uv = np.array([p for picks in rails.values() for p in picks], float)
+    rays = cv2.undistortPoints(uv.reshape(-1, 1, 2), K, dist).reshape(-1, 2)
+    rays = np.c_[rays, np.ones(len(rays))] @ R
+    return C[0] - C[2] / rays[:, 2] * rays[:, 0]
+
+
+def with_rails(obj, img, rails, K, dist, rvec, tvec, within=None):
+    """The pose refined on the points and the rails together, the focal length too where `within` gives it room."""
+    from scipy.optimize import least_squares
+
+    def camera(q):
+        k = K.copy()
+        if within:
+            k[0, 0] = k[1, 1] = q[6]
+        return k
+
+    def miss(q):
+        k = camera(q)
+        uv = cv2.projectPoints(obj, q[:3], q[3:6], k, dist)[0].reshape(-1, 2)
+        return np.r_[(uv - img).ravel(), rail_miss(rails, k, dist, q[:3], q[3:6])]
+
+    start = np.r_[rvec.reshape(3), tvec.reshape(3)]
+    low, high = np.full(6, -np.inf), np.full(6, np.inf)
+    if within:
+        start = np.r_[start, np.clip(K[0, 0], *within)]
+        low, high = np.r_[low, within[0]], np.r_[high, within[1]]
+    q = least_squares(miss, start, bounds=(low, high), loss="soft_l1", f_scale=3.0,
+                      x_scale=[.05, .05, .05, .2, .2, 1, 100][:len(start)]).x
+    return camera(q), q[:3].reshape(3, 1), q[3:6].reshape(3, 1)
+
+
+def focal_sigma(obj, rms, K, dist, rvec, tvec, rails=None):
+    """1 sigma of the focal length, as a fraction, from the fit's own covariance over pose and focal length."""
+    p = np.concatenate([rvec.reshape(3), tvec.reshape(3), [K[0, 0], K[0, 2], K[1, 2]]])
+    steps = [1e-6] * 3 + [1e-5] * 3 + [K[0, 0] * 1e-6]
+    def seen(p):
+        uv = project_params(obj, p, K, dist)
+        if not rails:
+            return uv
+        k = K.copy()
+        k[0, 0] = k[1, 1] = p[6]
+        return np.r_[uv, rail_miss(rails, k, dist, p[:3], p[3:6])]
+
+    J = np.array([(seen(p + d) - seen(p - d)) / (2 * d[i])
+                  for i, d in ((i, np.eye(9)[i] * s) for i, s in enumerate(steps))]).T
+    cov = max(float(rms), 0.5) ** 2 * np.linalg.pinv(J.T @ J)
+    return float(np.sqrt(cov[6, 6]) / K[0, 0])
 
 
 def project_params(obj, p, K, dist):
@@ -251,6 +332,17 @@ def project_params(obj, p, K, dist):
     k[0, 2], k[1, 2] = p[7], p[8]
     proj, _ = cv2.projectPoints(obj, p[:3], p[3:6], k, dist)
     return proj.reshape(-1)
+
+
+def front_and_back(errs, marks):
+    """The errors (cm) of the points on the front, and of those lens.LONG_M or more back along the train."""
+    back = [v["cm"] for n, v in errs.items() if marks[n][0] >= lens.LONG_M]
+    front = [v["cm"] for n, v in errs.items() if marks[n][0] < lens.LONG_M]
+    return front, back
+
+
+def summary(cm):
+    return f"{len(cm)} points, rms {np.sqrt(np.mean(np.square(cm))):.1f} cm, worst {max(cm):.1f} cm" if cm else "none"
 
 
 def conditioning(fit_obj, rms, K, dist, rvec, tvec, probes, free, side_y):
@@ -290,7 +382,8 @@ def solve(code, photo, train):
     base = class_dir(code)
     m = json.load(open(os.path.join(base, "match", f"{photo}.json")))
     ev = json.load(open(os.path.join(base, "evidence.json")))
-    image = Image.open(os.path.join(base, ev["refs"][m["ref"]]["file"]))
+    ref = ev["refs"][m["ref"]]
+    image = Image.open(os.path.join(base, ref["file"]))
     w, h = image.size
     scene_dir = scene_for(train, os.path.join(ROOT, "out", "match", train))
     marks = landmarks(scene_dir, m.get("side", "near"), m.get("model"), m.get("modelFace"))
@@ -302,22 +395,31 @@ def solve(code, photo, train):
     held = [n for n in names if n in m.get("holdout", [])]
     O = lambda ns: np.array([marks[n] for n in ns], dtype=np.float64)
     I = lambda ns: np.array([m["points"][n] for n in ns], dtype=np.float64)
-    focal = m.get("focalPx")
-    exif_px, exif_note = exif_focal(os.path.join(base, ev["refs"][m["ref"]]["file"]), w, h, m.get("exif"))
-    if focal == "exif":
-        focal = exif_px
-        print(f"  focal from EXIF: {exif_note}" if exif_px else f"  EXIF focal not used: {exif_note}")
-    elif exif_px and not focal:
-        print(f"  EXIF gives {exif_px:.0f} px ({exif_note}); \"focalPx\": \"exif\" would fix it")
-    m["focalPx"] = focal
-    if m.get("focalPx"):
-        # Known from the photo's EXIF (the points alone may not pin it: a
-        # long lens on near-planar points), so only the pose is solved.
-        K = camera_matrix(m["focalPx"], w, h)
+    given = m.get("focalPx")
+    given = None if given == "exif" else given
+    real, why = lens_of(code, ref, m, os.path.join(base, ref["file"]), w, h)
+    if real:
+        high = real["high"] or real["f"] * 10
+        print(f"  lens data: {real['f']:.0f}{f'-{high:.0f}' if high > real['f'] * 1.01 else ''} px ({real['how']})")
+        if given and abs(lens.miss(given, real)) > lens.LIMIT:
+            print(f'  WARNING: "focalPx": {given:.0f} is {lens.miss(given, real):+.0%} off the lens data: ignored')
+        K, dist, rvec, tvec, rms = solve_camera(O(fit), I(fit), w, h, (real["f"] * (1 - lens.ALLOWED), high * (1 + lens.ALLOWED)))
+        if not real["f"] * (1.002 - lens.ALLOWED) < K[0, 0] < high * (0.998 + lens.ALLOWED):
+            print("  WARNING: held at the limit of the lens data, and the points pull past it: check the picks and the model")
+    elif given:
+        print(f'  WARNING: NO LENS DATA ({why}): "focalPx": {given:.0f} is taken on trust')
+        K = camera_matrix(given, w, h)
         dist = np.zeros(5)
         rvec, tvec, rms = pose(O(fit), I(fit), K)
     else:
+        print(f"  WARNING: NO LENS DATA ({why}): the focal length is worked out from the points alone")
         K, dist, rvec, tvec, rms = solve_camera(O(fit), I(fit), w, h)
+    # Only a focal length found from the points may take the principal point and distortion with it
+    searched = not real and not given
+    rails = m.get("rails")
+    # How far the focal length may move as the rails are fitted
+    within = (real["f"] * (1 - lens.ALLOWED), (real["high"] or real["f"] * 10) * (1 + lens.ALLOWED)) if real \
+        else None if given else (0.3 * w, 10 * w)
     result = {"photo": photo, "size": [w, h], "fit": fit, "holdout": held, "rmsFit": round(rms, 2)}
     # RANSAC on the fitted points: anything it calls an outlier is flagged.
     ok, _, _, inliers = cv2.solvePnPRansac(O(fit), I(fit), K, None, reprojectionError=max(4.0, 0.004 * w), iterationsCount=500)
@@ -326,14 +428,14 @@ def solve(code, photo, train):
     # With enough points, let the principal point go free (a cropped photo),
     # kept if it helps the held-out points.
     Kp = None
-    if len(fit) >= 9 and not m.get("focalPx"):
+    if len(fit) >= 9 and searched:
         try:
             Kp, distp, rvecp, tvecp, rmsp = free_principal(O(fit), I(fit), K, w, h)
         except cv2.error as e:
             # OpenCV refuses when the optimum leaves the image: keep it centred.
             print(f"  principal point left at the centre: {str(e).splitlines()[-1][:80]}")
             Kp = None
-    if len(fit) >= 9 and not m.get("focalPx") and Kp is not None:
+    if len(fit) >= 9 and searched and Kp is not None:
         e0 = errors(held, O(held), I(held), K, dist, rvec, tvec)
         ep = errors(held, O(held), I(held), Kp, distp, rvecp, tvecp)
         inside = 0 <= Kp[0, 2] < w and 0 <= Kp[1, 2] < h and Kp[0, 0] > 0
@@ -341,7 +443,7 @@ def solve(code, photo, train):
         if held and inside and max(v["cm"] for v in ep.values()) < max(v["cm"] for v in e0.values()):
             K, dist, rvec, tvec, rms = Kp, distp, rvecp, tvecp, rmsp
             result["principalPoint"] = "free: it improves the held-out points (the photo is likely cropped)"
-    if len(fit) >= 8 and not m.get("focalPx"):
+    if len(fit) >= 8 and searched:
         try:
             K2, dist2, rvec2, tvec2, rms2 = with_distortion(O(fit), I(fit), K, w, h)
         except cv2.error as e:
@@ -352,12 +454,22 @@ def solve(code, photo, train):
         if K2 is not None and held and max(v["cm"] for v in e2.values()) < max(v["cm"] for v in e1.values()) and abs(dist2[0]) < 0.5:
             K, dist, rvec, tvec, rms = K2, dist2, rvec2, tvec2, rms2
             result["distortion"] = "k1 kept: it improves the held-out points"
+    if rails:
+        K, rvec, tvec = with_rails(O(fit), I(fit), rails, K, dist, rvec, tvec, within)
+        proj, _ = cv2.projectPoints(O(fit), rvec, tvec, K, dist)
+        rms = float(np.sqrt((np.linalg.norm(proj.reshape(-1, 2) - I(fit), axis=1) ** 2).mean()))
     if m.get("centreLine"):
         rvec, tvec, off = on_centre_line(scene_dir, m["centreLine"], O(fit), I(fit), K, dist, rvec, tvec)
         proj, _ = cv2.projectPoints(O(fit), rvec, tvec, K, dist)
         rms = float(np.sqrt((np.linalg.norm(proj.reshape(-1, 2) - I(fit), axis=1) ** 2).mean()))
         result["centreLineOff"] = off
         print(f"  on the centre line: {len(off)} picks, off by {off} px")
+    back_rails = 0.0
+    if rails:
+        off = rail_miss(rails, K, dist, rvec, tvec)
+        back_rails = float(rails_reach(rails, K, dist, rvec, tvec).max())
+        result["railRms"] = round(float(np.sqrt((off ** 2).mean())), 2)
+        print(f"  rails: {len(off)} picks, rms {result['railRms']} px, reaching {back_rails:.0f} m back")
     result["rmsFit"] = round(float(rms), 2)
     result["focalPx"] = round(float(K[0, 0]), 1)
     result["principal"] = [round(float(K[0, 2]), 1), round(float(K[1, 2]), 1)]
@@ -367,7 +479,7 @@ def solve(code, photo, train):
     # Depth: can this camera judge the face at all?
     side_y = abs(marks["door0-front-bottom"][1]) if "door0-front-bottom" in marks else 1.35
     probes = {n: v for n, v in marks.items() if n.startswith(FACE) or n in (m.get("modelFace") or {})}
-    free = list(range(6)) + ([] if m.get("focalPx") else [6]) + ([7, 8] if "principalPoint" in result else [])
+    free = list(range(6)) + ([6] if searched else []) + ([7, 8] if "principalPoint" in result else [])
     cond = conditioning(O(fit), rms, K, dist, rvec, tvec, probes, free, side_y)
     worst_face = max(cond["faceSigmaCm"].values(), default=0.0)
     cond["faceScored"] = bool(probes) and bool(worst_face <= FACE_SIGMA_CM)
@@ -377,18 +489,29 @@ def solve(code, photo, train):
     result["notScored"] = [n for n in result["heldOut"] if n not in scored]
     worst = max((v["cm"] for v in scored.values()), default=0.0)
     result["worstHeldOutCm"] = float(worst)
-    result["ok"] = bool(worst <= TOLERANCE_CM)
-    matrix, lens, shift = blender_camera(K, rvec, tvec, w, h)
+    result["lens"] = {"focalPx": round(real["f"], 1), "how": real["how"]} if real else None
+    # A range too wide to hold the fit to is no better than none
+    loose = not real or not real["high"] or real["high"] > real["f"] * (1 + 2 * lens.ALLOWED)
+    short = False
+    if loose:
+        sigma = focal_sigma(O(fit), rms, K, dist, rvec, tvec, rails)
+        reach = float(max(O(fit)[:, 0].max(), back_rails) - O(fit)[:, 0].min())
+        result["focalSigma"] = round(sigma, 3)
+        short = not real and (reach < lens.LONG_M or sigma > lens.LIMIT)
+        print(f"  focal length known to {sigma:.0%} (1 sigma) from points reaching {reach:.1f} m along the train"
+              + (f": NOT ENOUGH, add points {lens.LONG_M:.0f} m or more apart along it" if short else ""))
+    result["ok"] = bool(worst <= TOLERANCE_CM and not short)
+    matrix, lens_mm, shift = blender_camera(K, rvec, tvec, w, h)
     rw = min(RENDER_WIDTH, w)
     rh = round(h * rw / w)
-    result["camera"] = {"matrix": matrix, "lens": lens, "shift": shift, "size": [rw, rh], "k1": float(dist[0])}
+    result["camera"] = {"matrix": matrix, "lens": lens_mm, "shift": shift, "size": [rw, rh], "k1": float(dist[0])}
     json.dump(result, open(os.path.join(base, "match", f"{photo}.solved.json"), "w"), indent=1)
     spec_path = os.path.join(base, "spec.json")
     spec = json.load(open(spec_path))
     views = spec.setdefault("views", {})
     # What else a view says of its photo (its sun, what stood round, a bank of cloud) is kept: only the camera is solved.
-    views[f"match-{photo}"] = {**views.get(f"match-{photo}", {}), "matrix": matrix, "lens": lens, "shift": shift, "size": [rw, rh]}
-    views[f"match-{photo}-flat"] = {**views.get(f"match-{photo}-flat", {}), "matrix": matrix, "lens": lens, "shift": shift, "size": [rw, rh], "flat": True}
+    views[f"match-{photo}"] = {**views.get(f"match-{photo}", {}), "matrix": matrix, "lens": lens_mm, "shift": shift, "size": [rw, rh]}
+    views[f"match-{photo}-flat"] = {**views.get(f"match-{photo}-flat", {}), "matrix": matrix, "lens": lens_mm, "shift": shift, "size": [rw, rh], "flat": True}
     json.dump(spec, open(spec_path, "w"), indent=1)
     print(f"{code} {photo}: focal {result['focalPx']} px, k1 {result['k1']}, fit rms {result['rmsFit']} px over {len(fit)} points")
     if result["outliers"]:
@@ -397,10 +520,17 @@ def solve(code, photo, train):
     print(f"  conditioning: flatness {c['flatness']} (0 = one plane), {c['offPlane']} of {len(fit)} fitted points off the bodyside's plane, "
           f"face 1 sigma up to {max(c['faceSigmaCm'].values(), default=0):.1f} cm (scored under {FACE_SIGMA_CM:.0f} cm): "
           f"{'face scored' if c['faceScored'] else 'face NOT scored: add points off the bodyside plane'}")
+    front, back = front_and_back({**result["fitErrors"], **result["heldOut"]}, marks)
+    print(f"  on the front: {summary(front)}")
+    print(f"  along the train, {lens.LONG_M:.0f} m or more back: {summary(back)}")
+    if not any(marks[n][0] >= lens.LONG_M for n in fit) and back_rails < lens.LONG_M:
+        print(f"  WARNING: every fitted point is on the front, so nothing holds the camera's aim along the train, "
+              f"whatever its lens: add points or trace rails {lens.LONG_M:.0f} m or more back")
     for n, v in result["heldOut"].items():
         tag = "  (not scored: depth unconstrained)" if n in result["notScored"] else ""
         print(f"  held out {n:26s} {v['px']:6.1f} px  {v['cm']:6.1f} cm{tag}")
-    print(f"  {'ok' if result['ok'] else 'FAIL'}: worst held-out {worst} cm (tolerance {TOLERANCE_CM} cm)")
+    print(f"  {'ok' if result['ok'] else 'FAIL'}: worst held-out {worst} cm (tolerance {TOLERANCE_CM} cm)"
+          + (", focal length not pinned" if short else ""))
     return result
 
 
@@ -426,6 +556,10 @@ def overlay(code, photo, prefix, outdir, raw=False):
     ev = json.load(open(os.path.join(base, "evidence.json")))
     photo_img = Image.open(os.path.join(base, ev["refs"][m["ref"]]["file"])).convert("RGB")
     w, h = photo_img.size
+    real, _ = lens_of(code, ev["refs"][m["ref"]], m, os.path.join(base, ev["refs"][m["ref"]]["file"]), w, h)
+    off = lens.miss(solved["focalPx"] * w / solved.get("size", [w])[0], real) if real else 0
+    if abs(off) > lens.LIMIT:
+        print(f"WARNING: {photo}'s camera has a focal length {off:+.0%} off its photo's lens data: solve it again")
     k1 = solved["camera"]["k1"]
     if abs(k1) > 1e-6:
         a = np.asarray(photo_img)
