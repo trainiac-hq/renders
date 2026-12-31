@@ -17,3 +17,8 @@ read and the photographs looked at and measured.
 | [Brent Cross tube station MMB 01 1995 Stock.jpg](https://commons.wikimedia.org/wiki/File:Brent_Cross_tube_station_MMB_01_1995_Stock.jpg) | mattbuck | CC BY-SA 4.0 | looked at |
 | [Brent Cross tube station MMB 04 1995 Stock.jpg](https://commons.wikimedia.org/wiki/File:Brent_Cross_tube_station_MMB_04_1995_Stock.jpg) | mattbuck | CC BY-SA 4.0 | looked at |
 | [Burnt Oak tube station MMB 02 1995 Stock.jpg](https://commons.wikimedia.org/wiki/File:Burnt_Oak_tube_station_MMB_02_1995_Stock.jpg) | mattbuck | CC BY-SA 4.0 | looked at |
+| [1995 stock at High Barnet Platform 3 2020.jpg](https://commons.wikimedia.org/wiki/File:1995_stock_at_High_Barnet_Platform_3_2020.jpg) | TheFrog001 | CC0 | camera solved: the cab's side window |
+| [EAST FINCHLEY-03 240710 CPS (4837113485).jpg](https://commons.wikimedia.org/wiki/File:EAST_FINCHLEY-03_240710_CPS_%284837113485%29.jpg) | Chris Sampson | CC BY 2.0 | camera solved: the handhold |
+| [51533 at High Barnet.jpg](https://commons.wikimedia.org/wiki/File:51533_at_High_Barnet.jpg) | TheJRB | CC BY-SA 2.0 | camera solved: the handhold |
+| [51603 Close Up.jpg](https://commons.wikimedia.org/wiki/File:51603_Close_Up.jpg) | TheJRB | CC BY-SA 2.0 | camera solved: the window's height |
+| [Brent Cross tube station MMB 05 1995 Stock.jpg](https://commons.wikimedia.org/wiki/File:Brent_Cross_tube_station_MMB_05_1995_Stock.jpg) | mattbuck | CC BY-SA 4.0 | camera solved: the face |

@@ -106,8 +106,8 @@ London's are left off by `TFL_MARKS` in `liveries/tfl.ts`.
 | LM-northwestern.svg | London Northwestern Railway's mark as the 350 carries it: the W drawn by us, three lines of lettering | Inter outlines |
 | LM-W.svg | the W alone | drawn by us |
 | LT-roundel.svg, LT-roundel-plain.svg | the Underground's roundel, a ring and a bar with UNDERGROUND on it, to the proportions of the one on car 205 ([line scan by Daniel Lu](https://commons.wikimedia.org/wiki/File:London_Underground_Piccadilly_line_1973_Tube_Stock_line_scan_profiles_01_dllu.jpg)), and without the word as on the 2024's end door | drawn by us |
-| LT-no-*.svg | the Underground's car numbers, their figures after those on car 205 | drawn by us |
-| LT-line-*.svg | lines' names as their trains carry them (the Jubilee's plate, the Victoria's strip, the Bakerloo's board) | drawn by us |
+| LT-no-*.svg | the Underground's car numbers, their figures after those on car 205, the 1995 and 1996 Stock's as strokes and arcs after their own photographs | drawn by us, from no font file |
+| LT-line-*.svg | lines' names as their trains carry them (the Jubilee's plate, the Victoria's strip, the Bakerloo's board; the Northern's plate) | drawn by us; the Jubilee's and Northern's plates path by path after the lettering on photographs, from no font file |
 | LT-dest-*.svg, LT-set-*.svg | destinations and set numbers in dots, each line as tall, as wide and as thick as on photographs of its train; the Bakerloo's destination in letters | drawn by us |
 | sticker-door-obstruction.svg | the "Obstructing the doors" caution at a door's meeting edge: a person between two closing leaves in a warning triangle over its words, 70 x 153 mm; the design is as carried on the real trains | drawn by us: the words in Hammersmith One (SIL OFL) |
 | sticker-door-teeth-left.svg, sticker-door-teeth-right.svg | the yellow strip with black teeth below it on the left and right leaf, 70 x 453 mm, the teeth pointing at the meeting edge | drawn by us |
