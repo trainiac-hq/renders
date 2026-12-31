@@ -268,7 +268,7 @@ export type Face = {
   rise?: number;
   /** The lamp housing's wall: polished (the default) or black, as a moulded bezel is. */
   lampRim?: 'chrome' | 'black';
-  /** On a front raked back from its lamps' line of sight, each lamp's face lies along the surface instead of standing square behind its deepest edge. */
+  /** Leans each lamp to lie along the skin instead of facing ahead: only where photos show the lamps themselves lean, as a raked front alone is no reason. */
   lampRake?: boolean;
   /**
    * How the lamps are set: in a deep recess with reflector bowls (the
