@@ -73,6 +73,20 @@ camera stood and where each marked point is in 3D. Nothing from our model goes
 in, so the result can check the model. It needs NumPy, SciPy, OpenCV and
 Pillow (`pip install numpy scipy opencv-python-headless pillow`).
 
+**Always use real lens data.** Every camera fitted to a photo takes its focal
+length from that photo: the 35 mm equivalent, or the focal length and the
+sensor's size, read from the original file (Wikimedia Commons keeps it, and its
+API gives it without the full download) and corrected for cropping, resizing and
+digital zoom. Hold the fit to it, allowing only a few per cent for rounding and
+zoom. Keep the value and its source with the photo's other details, and no GPS
+positions, serial numbers or owners' names. If a photo has no lens data, say so
+wherever its camera is used and how uncertain its focal length is.
+
+Fit long lines along the train, or other known sizes over a long reach, not only
+points on the front: points close together can't tell a near camera with a short
+lens from a far one with a long lens, and the fit won't complain. The 390's
+cameras came out 16 to 18% short that way, and its nose was shaped to suit them.
+
 1. **Photos.** Six or more, at least one nearly head-on. Fetch each at full
    size, with its EXIF:
 
