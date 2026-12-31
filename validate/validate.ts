@@ -7,7 +7,8 @@
 // meeting, decals on the body), and prints the findings. The checks that
 // need the model itself (decals on the shell, the ID pass) run in
 // Blender as part of every render. What differs from what is published of
-// a class (facts.ts) is said too, but fails nothing.
+// a class (facts.ts), and lamps turned with the skin (lamps.ts), are said
+// too, but fail nothing.
 
 import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { availableParallelism, tmpdir } from 'node:os';
@@ -16,6 +17,7 @@ import { join } from 'node:path';
 import { artFor, combinations } from '../resolve';
 import { prepareIsolated } from '../pipeline/isolated';
 import { carLengths } from './facts';
+import { lampNotes } from './lamps';
 
 const i = process.argv.indexOf('--only');
 const only = i >= 0 ? process.argv[i + 1].split(',') : null;
@@ -55,7 +57,8 @@ async function worker() {
       const bad = report.filter((r) => !r.ok);
       failed += bad.length;
       const { classCode, operator } = todo[n];
-      const notes = classCode ? carLengths(classCode, artFor(classCode, operator).art) : [];
+      const { art, livery } = artFor(classCode, operator);
+      const notes = [...(classCode ? carLengths(classCode, art) : []), ...lampNotes(art, livery)];
       text = [
         `${key}: ${report.length - bad.length}/${report.length} passed`,
         ...bad.map((r) => `  FAILED ${r.check}: ${r.name}: ${r.detail}`),

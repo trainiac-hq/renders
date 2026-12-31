@@ -39,7 +39,7 @@
    shape, windscreen and cab window shapes, lamp layout and order (which
    side the headlamp is) and which way the lamps point (nearly always ahead,
    behind a glass that follows the skin: the train-model skill, "Lamps face
-   forward"), the
+   forward"; `bun validate/lamps.ts` lists those turned off ahead), the
    warning panel's shape, livery bands. Tick an
    item only after comparing the render and a photo from the same view,
    side by side at the same scale, and say what you compared. Judge left
