@@ -75,6 +75,8 @@ function sStock(l: typeof specS7.livery | typeof specS8.livery): Livery {
 type Doors = { x: number; w: number; cab?: boolean }[];
 type HungLivery = Record<'white' | 'red' | 'blue' | 'blueJoint' | 'roof' | 'roofLine' | 'under' | 'dark' | 'display', string> &
   Record<'blueTop' | 'blueGap' | 'roofJoint' | 'maskTo' | 'displayAt' | 'displayHeight', number> & {
+    roofMatt?: boolean;
+    frameMatt?: boolean;
     /** A hairline along the blue, and whether the cab's panel has it too. */
     blueLine?: number;
     cabLine?: boolean;
@@ -85,9 +87,8 @@ type HungLivery = Record<'white' | 'red' | 'blue' | 'blueJoint' | 'roof' | 'roof
     /** Mouldings at the cars' ends, white over the roof and without the blue: how long they are. */
     ends?: number;
     shadow: number[];
-    /** Where the cab's red stops on the roof, and how far back it goes over it, where that isn't as far as down the side. */
-    maskTop?: number;
-    capTo?: number;
+    /** The cab red's rear edge, [x, y] from its foot to above the crown, where it isn't upright at `maskTo`. */
+    maskEdge?: number[][];
     /** The windows' dark frames, [from, to] along each car, and their heights. */
     frame?: string;
     frames?: number[][];
@@ -100,6 +101,10 @@ type HungLivery = Record<'white' | 'red' | 'blue' | 'blueJoint' | 'roof' | 'roof
     setHeight?: number;
     /** Stripes on the doors' leaves: the black between the glass and the meeting edges. */
     doorStripes?: Livery['doorStripes'];
+    /** A display lying flat behind the front's glass, not standing on it. */
+    displayFlat?: boolean;
+    /** False where the line's trains don't yet wear the toothed strips under the door cautions. */
+    doorTeeth?: boolean;
     /** The roundels, numbers and names it wears (Branding). */
     marks: unknown[];
   };
@@ -132,6 +137,8 @@ function hungDoors({ model: m, livery: l }: HungSpec): Livery {
   return {
     body: l.white,
     roof: l.roof,
+    ...(l.roofMatt ? { roofMatt: true } : {}),
+    ...(l.frameMatt ? { frameMatt: true } : {}),
     under: l.under,
     doors: l.red,
     face: l.red,
@@ -143,15 +150,16 @@ function hungDoors({ model: m, livery: l }: HungSpec): Livery {
       ...car(m.cab.doors, m.cab.length, l.frames),
       ...car(m.next.doors, m.next.length, l.nextFrames, 'next'),
       ...(m.more ?? []).flatMap((c, i) => car(c.doors, c.length, l.moreFrames?.[i], i + 2)),
-      patch(f, -1, l.maskTo, 0.3, l.maskTop ?? m.heights.roof + 0.2, l.red, undefined, 'doors'),
-      ...(l.maskTop ? [patch(f, -1, l.capTo!, l.maskTop - 0.02, m.heights.roof + 0.2, l.red, undefined, 'doors')] : []),
+      l.maskEdge
+        ? { points: [[-1, l.maskEdge[0][1]], [-1, l.maskEdge.at(-1)![1]], ...l.maskEdge.toReversed()].map(([x, y]): Pt => [x, f(y), 1]), color: l.red, radius: 0.02, layer: 'doors' as const }
+        : patch(f, -1, l.maskTo, 0.3, m.heights.roof + 0.2, l.red, undefined, 'doors'),
       ...(l.wrap ? [{ points: l.wrap.points.map(([x, y]): Pt => [x, f(y)]), color: l.wrap.color, radius: 0.01, layer: 'doors' as const }] : []),
     ],
     branding: [
       // The destination and the set's number (dots drawn here).
-      { logo: l.display, on: 'front', at: [0.5, l.displayAt], height: l.displayHeight },
+      { logo: l.display, on: 'front', at: [0.5, l.displayAt], height: l.displayHeight, ...(l.displayFlat ? { flat: true } : {}) },
       ...(l.set ? [{ logo: l.set, on: 'front' as const, at: [0.5, l.setAt!] as const, height: l.setHeight! }] : []),
-      ...marks(l.marks as unknown as Branding[]),
+      ...marks((l.marks as unknown as Branding[]).filter((m) => l.doorTeeth !== false || !m.logo.startsWith('sticker-door-teeth'))),
     ],
   };
 }

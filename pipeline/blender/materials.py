@@ -265,6 +265,28 @@ def body(head_on=False):
         coat["Coat Weight"] = g.math("MULTIPLY", coat["Coat Weight"], g.math("SUBTRACT", 1.0, rubbery))
         rough = g.mixf(rough, 0.7, rubbery)
     coat = uneven(g, coat, black)
+    if SCENE.get("roofMatt"):
+        # The roof's grey and the joints drawn on it, but not its red or white.
+        split = g.node("ShaderNodeSeparateColor")
+        g.link(unweathered, split.inputs[0])
+        most = g.math("MAXIMUM", split.outputs[0], g.math("MAXIMUM", split.outputs[1], split.outputs[2]))
+        least = g.math("MINIMUM", split.outputs[0], g.math("MINIMUM", split.outputs[1], split.outputs[2]))
+        dull = g.math("SUBTRACT", 1.0, g.smoothstep(g.math("SUBTRACT", most, least), 0.04, 0.09))
+        dull = g.math("MULTIPLY", dull, g.math("SUBTRACT", 1.0, g.smoothstep(most, 0.36, 0.46)))
+        dull = g.math("MULTIPLY", dull, g.smoothstep(pos["Z"], H["cantrail"] - 0.1, H["cantrail"]))
+        coat["Coat Weight"] = g.math("MULTIPLY", coat["Coat Weight"], g.math("SUBTRACT", 1.0, dull))
+        rough = g.mixf(rough, 0.9, dull)
+        shine = g.mixf(shine, 0.04, dull)
+    if SCENE.get("frameMatt"):
+        # The black painted round a side's windows: its coat would mirror the sky at a glance, and show it grey.
+        split = g.node("ShaderNodeSeparateColor")
+        g.link(unweathered, split.inputs[0])
+        most = g.math("MAXIMUM", split.outputs[0], g.math("MAXIMUM", split.outputs[1], split.outputs[2]))
+        dull = g.math("MULTIPLY", g.math("SUBTRACT", 1.0, g.smoothstep(most, 0.015, 0.03)), g.math("SUBTRACT", 1.0, on_nose))
+        dull = g.math("MULTIPLY", dull, g.math("SUBTRACT", 1.0, g.smoothstep(pos["Z"], H["cantrail"] - 0.2, H["cantrail"] - 0.15)))
+        coat["Coat Weight"] = g.math("MULTIPLY", coat["Coat Weight"], g.math("SUBTRACT", 1.0, dull))
+        rough = g.mixf(rough, 0.6, dull)
+        shine = g.mixf(shine, 0.08, dull)
     colour = dust(g, colour, pos["Z"])
     paint = principled(g, **{"Base Color": as_paint(g, colour), "Roughness": rough, "Specular IOR Level": shine, "Normal": normal_out, **coat})
     if SCENE.get("steel"):

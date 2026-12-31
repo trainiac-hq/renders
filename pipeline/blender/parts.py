@@ -628,6 +628,10 @@ def hung(part, s):
         x0, x1, y0, y1, z0, z1 = part["box"]
         by = face_x(s * (z0 + z1) / 2, (y0 + y1) / 2)
         return {**part, "box": [x0 + by, x1 + by, y0, y1, z0, z1]}
+    if "loft" in part:
+        return {**part, "loft": [[[x + face_x(g * z, y), y, z] for x, y, z in ring] for ring in part["loft"]]}
+    if "hull" in part:
+        return {**part, "hull": [[x + face_x(g * z, y), y, z] for x, y, z in part["hull"]]}
     if "disc" in part:
         x, y, z = part["disc"]
         return {**part, "disc": [x + face_x(g * z, y), y, z]}

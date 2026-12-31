@@ -1808,6 +1808,14 @@ def let_in(obj, cutters):
     return obj
 
 
+def ends_in(obj, material):
+    """The faces round a slab's edge, its two ends and its top, in a material of their own."""
+    obj.data.materials.append(material)
+    for face in obj.data.polygons:
+        if abs(face.normal.x) > 0.7 or face.normal.z > 0.93:
+            face.material_index = len(obj.data.materials) - 1
+
+
 def hung_door(k, door, p, cutters):
     """A door whose leaves hang on the outside of the body and slide along
     it: each leaf a slab of its own with its window cut in, black rubber down
@@ -1820,6 +1828,7 @@ def hung_door(k, door, p, cutters):
     cut_pane = cutter_rows if FEATURES["drawn"] else cutter
     rubber = door.get("rubber") or {}
     trail, meet = rubber.get("trailing", 0.0), rubber.get("meeting", 0.0)
+    flush = bool(rubber.get("flush"))
     pair = door["leaves"] == 2
     # Cut this much wider than the livery paints the leaves, so no paint of theirs is left on the body's edge.
     margin = door.get("margin", 0.0)
@@ -1833,15 +1842,18 @@ def hung_door(k, door, p, cutters):
         place = surface(side)
         square = square_to_leaf(side) if own else place
         # The body's cut once, for all of it, and for what's over its edges.
-        room = let_in(slab("room", door["x"] - half - margin, door["x"] + half + margin, door["lo"], door["hi"], min(r, *edges), stand + 0.03, square, sealed(p), back, 0.0), cutters)
+        room = let_in(slab("room", door["x"] - half - margin, door["x"] + half + margin, door["lo"], door["hi"], min(r, *edges), stand + 0.03, square, dark if flush else sealed(p), back, 0.0), cutters)
         bpy.data.objects.remove(room, do_unlink=True)
         for i, (x0, x1, dirn) in enumerate(spans):
             # Which of the leaf's edges trail (slide away from the opening) and which meet its pair.
             left, right = (trail, meet) if dirn < 0 else (meet, trail) if dirn > 0 else (rubber.get("leading", trail), trail)
             leaf = slab(f"leaf{k}{i}", x0 + left, x1 - right, door["lo"], door["hi"], r, stand, square, p.body, back)
+            # A flush rubber covers the leaf's ends too, or their paint shows as a bright line round it.
+            if flush:
+                ends_in(leaf, dark)
             for a, b in ((x0 - (margin if dirn <= 0 else 0), x0 + left - CLEAR), (x1 - right + CLEAR, x1 + (margin if dirn >= 0 else 0))):
                 if b > a:
-                    slab(f"leaf rubber{k}{i}", a, b, door["lo"], door["hi"], min(r, (b - a) / 2), stand - 0.003, square, dark, back)
+                    slab(f"leaf rubber{k}{i}", a, b, door["lo"], door["hi"], min(r, (b - a) / 2), stand if flush else stand - 0.003, square, dark, back)
             cuts = bpy.data.collections.new(f"leaf cuts{k}{i}")
             bpy.context.scene.collection.children.link(cuts)
             for j, pane in enumerate(FEATURES["panes"]):

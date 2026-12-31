@@ -441,7 +441,14 @@ export type Door = {
   /** Corner radius of a hung leaf, or of a set-in one's opening (0.03 m unless measured). */
   leafRadius?: number;
   /** Black rubber on a hung leaf: how wide down its trailing edge (a single leaf's rear, `leading` its front), and where a pair meets (a set-in pair too). */
-  rubber?: { trailing?: number; meeting?: number; leading?: number; color?: string };
+  rubber?: {
+    trailing?: number;
+    meeting?: number;
+    leading?: number;
+    color?: string;
+    /** The body's cut round the leaves is the rubber's colour too, where photos show them dark grey rather than black. */
+    flush?: boolean;
+  };
   /** How much wider than a hung pair the body is cut, clear of the leaves' paint (m). */
   margin?: number;
   /** A push button on each leaf of a hung door: how far from the door's centre line, its height above the rail and its radius. */
@@ -1049,6 +1056,10 @@ export type Livery = {
   steel?: readonly string[];
   /** How rough its clear coat is, where that isn't the usual 0.03: a fleet that is washed and polished often mirrors more sharply. */
   coat?: number;
+  /** Paint of the `roof` colour has no clear coat and mirrors next to nothing, as a weathered grey roof doesn't. */
+  roofMatt?: boolean;
+  /** The black round its side windows doesn't shine. */
+  frameMatt?: boolean;
   /** How much clear coat what's black on a nose has, 0 to 1, where black glass mirrors the sky too hard. */
   blackCoat?: number;
   /** The colour of the brake dust over its running gear, where it isn't the usual grey brown: rust brown on a fleet whose discs shed it. */

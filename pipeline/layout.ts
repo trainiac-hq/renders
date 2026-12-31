@@ -63,6 +63,7 @@ export type DoorPlace = {
   set?: number;
   leafRadius?: number;
   rubber?: { trailing?: number; meeting?: number; leading?: number };
+  margin?: number;
   button?: { from: number; y: number; r: number };
   /** How far in it stands from the side. */
   recess: number;
@@ -102,6 +103,8 @@ export function bodyside(art: ClassArt): Bodyside {
         ...(door.hung ? { hung: door.hung, leafRadius: door.leafRadius ?? 0.03, ...(door.back ? { back: door.back } : {}) } : {}),
         ...(door.set ? { set: door.set, leafRadius: door.leafRadius ?? 0.03 } : {}),
         ...(door.rubber ? { rubber: door.rubber } : {}),
+        // Only for a flush rubber: other classes that give a margin were approved built without it.
+        ...(door.rubber?.flush && door.margin ? { margin: door.margin } : {}),
         ...(door.button ? { button: door.button } : {}),
       };
       doors.push(place);
