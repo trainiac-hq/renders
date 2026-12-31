@@ -2587,6 +2587,8 @@ LENS = 0.006
 # The lip round a glazed lamp: how wide it is, and how far it stands out.
 LIP_WIDTH = 0.014
 LIP_RISE = 0.003
+# The black left between a lamp cluster's rim and the reflector box in its end.
+DISH_BORDER = 0.016
 # An LED cluster's emitters: a honeycomb, this far apart for a cluster of
 # radius 1, each this big; the outer ring this far in from the edge.
 LED_PITCH = 0.26
@@ -2723,7 +2725,8 @@ def lamp_plan(face, k):
     off = [behind(c, r) for _, c, r in units]
     # One lying along the front is just under its glass.
     ins = [max(0.0, *o) + GLASS_IN + GLASS_THICK + (0.006 if face.get("lampRake") else LAMP_BACK[style]) for o in off]
-    ins = [max(t, u.get("deep", 0)) for t, u in zip(ins, face["lampUnits"][k])]
+    # A lamp in a reflector box stands where its class measured it, which can be nearer the glass than the usual seat.
+    ins = [u["deep"] if u.get("dish") and u.get("deep") else max(t, u.get("deep", 0)) for t, u in zip(ins, face["lampUnits"][k])]
     depth = max([LAMP_DEPTH[style], *(t - min(o) + max(r * DISH_DEPTH + DISH_THICK, r * LED_SIZE + LENS) + 0.01 for t, o, (_, _, r) in zip(ins, off, units))])
     out = []
     for (kind, c, r), o, t in zip(units, off, ins):
@@ -2791,9 +2794,15 @@ def lamp(face, k, p):
                 glass, inside = on_front_normal(c, 0.0), on_front_normal(c, 0.05)
                 HEADS.append((Vector((x, *c)), glass, (glass - inside).normalized(), r * LENS_OF_BOWL * SCENE["features"]["face"]["lampGlow"]))
             body, material, x = "lamp body", painted(p, "lampHousing", p.black), x + LENS
+        elif face["lampUnits"][k][i].get("square"):
+            square_lamp(n, c, r, x, face["lampUnits"][k][i].get("color"), p)
+            body, material, x = "lamp body", p.black, x + LENS
+        elif face["lampUnits"][k][i].get("dish"):
+            reflector_box(n, face, k, c, r, x, face["lampUnits"][k][i]["dish"], p)
+            body, material, x = "lamp body", p.black, x + LENS
         elif kind == "head":
             head_lamp(n, c, r * 0.86 if style == "glazed" else r, x, p, lens=face.get("headLens"), lit=face["lampUnits"][k][i].get("lit"))
-            body, material, x = "lamp body", painted(p, "lampHousing", p.black) if style == "glazed" else lamp_materials(face, p)[0], x + r * DISH_DEPTH + DISH_THICK
+            body, material, x = "lamp body", painted(p, "lampHousing", p.black) if style == "glazed" else lamp_materials(face, p)[0], x + r * DISH_DEPTH * (2 if face.get("headLens") == "bowl" else 1) + DISH_THICK
         elif style == "glazed":
             # A round board of LEDs in a bright ring, behind a red lens of its own where it has one.
             red, board = face.get("glazedTail") == "red", x + r * LED_SIZE + 0.004
@@ -2821,16 +2830,81 @@ def lamp(face, k, p):
             body, material, x = "lamp body", lamp_materials(face, p)[0], x + LENS
         disc(f"{body}{n}", c, r, x + CLEAR, back - CLEAR, material)
         lie_along(face, k, i, c, r, set(bpy.data.objects) - stood)
-    glass = p.lamp_glass if style == "glazed" else p.cover
+    # One glossy clear cover over the whole unit, where its head lamp is a bare polished bowl behind it.
+    glass = p.bowl_cover if face.get("headLens") == "bowl" else p.lamp_glass if style == "glazed" else p.cover
     if face.get("headLens") != "domed":
         cover(f"lamp cover{k}", moved(housing, -GLASS_EDGE), into_lamp(face, k), GLASS_IN, GLASS_IN + GLASS_THICK, glass, p.unseen)
-    if style == "glazed" and face.get("lampLip", True):
-        # A thin raised lip round it, of the body's colour, or black where its rim is (it's in a black mask).
-        turns = [math.radians(15 * a) for a in range(7)]
-        profile = [(CLEAR, -CLEAR), *((CLEAR + LIP_RISE * (1 - math.cos(a)), -LIP_RISE * math.sin(a)) for a in turns[1:]),
-                   *((LIP_WIDTH - LIP_RISE * (1 - math.cos(a)), -LIP_RISE * math.sin(a)) for a in turns[:0:-1]), (LIP_WIDTH, -CLEAR)]
+    lip = face.get("lampLip", style == "glazed")
+    if lip:
+        # A thin raised lip round it, in its own colour if given, else the body's, or black where its rim is (it's in a black mask).
+        wide = face.get("lampLipWidth") or LIP_WIDTH
+        turns, rise = [math.radians(15 * a) for a in range(7)], LIP_RISE * (2 if isinstance(lip, str) and lip != "body" else 1)
+        profile = [(CLEAR, -CLEAR), *((CLEAR + rise * (1 - math.cos(a)), -rise * math.sin(a)) for a in turns[1:]),
+                   *((wide - rise * (1 - math.cos(a)), -rise * math.sin(a)) for a in turns[:0:-1]), (wide, -CLEAR)]
         line = followed(housing, on_face)
-        ring(f"lamp surround{k}", [[square_to_face(q, t) for q in spread(line, d)] for d, t in profile], p.black if face.get("lampRim") == "black" else p.body)
+        ring(f"lamp surround{k}", [[square_to_face(q, t) for q in spread(line, d)] for d, t in profile], p.body if lip == "body" else p.named(f"paint:{lip}") if isinstance(lip, str) else p.black if face.get("lampRim") == "black" else p.body)
+
+
+def reflector_box(n, face, k, c, r, rim, edge, p):
+    """A small lamp's reflector box: the end of its housing beyond a straight upright edge `edge` metres from
+    the lamp towards the cluster's middle, a panel behind a domed lens in a bright ring."""
+    housing, place = lamp_housing(face, k), into_lamp(face, k)
+    side = math.copysign(1, c[0] - sum(z for z, _ in housing) / len(housing))
+    line = offset(housing, -DISH_BORDER) if len(housing) > 2 else housing
+    cut = c[0] - side * edge
+    shape = []
+    for a, b in zip(line, line[1:] + line[:1]):
+        da, db = side * (a[0] - cut), side * (b[0] - cut)
+        if da >= 0:
+            shape.append(tuple(a))
+        if da * db < 0:
+            t = da / (da - db)
+            shape.append((cut, a[1] + (b[1] - a[1]) * t))
+
+    # A flat dark panel just behind the lamp, with its straight edge towards the others.
+    deep = rim - place(c, 0.0).x + LENS + 0.001
+    made(f"lamp dish{n}", [place(q, deep) for q in shape], [tuple(range(len(shape)))], [p.lamp_dish])
+    sheet(f"lamp dish wall{n}", [[place(q, t) for q in shape] for t in (deep, deep + 0.012)], p.black)
+    # One full round lens: a fine bright rim, and a silver dome filling it with a ring moulded round its middle.
+    lathe(f"small ring{n}", c, [(r * 0.9, rim - 0.003), (r, rim - 0.001), (r, rim + LENS), (r * 0.9, rim + LENS), (r * 0.9, rim - 0.003)], [p.chrome])
+    def dome(t):
+        return (r * 0.9 * t, rim - 0.003 - DOME * r * (1 - t * t))
+    lathe(f"small lens{n}", c, [*(dome(j / 10) for j in range(11)), (r * 0.9, rim + LENS), (0.0, rim + LENS)], [p.small_lens])
+    lathe(f"small lens ring{n}", c, [(q, x - 0.0004) for q, x in (dome(t) for t in (0.46, 0.5, 0.54))], [p.lamp_silver])
+
+
+def square_lamp(n, c, r, rim, colour, p):
+    """A square lamp `2r` a side, unlit: a clear moulded lens with sloped sides, over a soft-coloured back ribbed upright."""
+    def square(half, x):
+        k = half * 0.1
+        corners = ((-half + k, -half), (half - k, -half), (half, -half + k), (half, half - k), (half - k, half), (-half + k, half), (-half, half - k), (-half, -half + k))
+        return [Vector((x, c[0] + z, c[1] + y)) for z, y in corners]
+    back, front = rim + LENS - 0.001, rim - 0.012
+    inside = p.named(f"backlit:{colour}")
+    lit = [made(f"square lamp back{n}", square(r, back), [tuple(range(8))], [inside])]
+    for i in range(15):
+        z = c[0] + r * 0.9 * (i / 7 - 1)
+        lit.append(bar(f"square lamp rib{n}.{i}", [Vector((back - 0.001, z, c[1] - r * 0.9)), Vector((back - 0.001, z, c[1] + r * 0.9))], 0.0016, p.named("backlit:#FF8C5E"), sides=8))
+    # Its glow is for the eye: mirrored, it showed as a sliver of orange in the small lamp's ring.
+    for obj in lit:
+        obj.visible_glossy = obj.visible_diffuse = False
+    loops = [square(r, back), square(r, rim - 0.004), square(r * 0.74, front)]
+    sheet(f"square lamp side{n}", loops[:2], p.square_lens)
+    # Each slope its own shade, as the moulding's catch the light on the real one.
+    for k, material in enumerate((p.square_slope, p.square_lens, p.square_slope, p.square_lens)):
+        a, b = loops[1][2 * k], loops[1][2 * k + 1]
+        c_, d = loops[2][2 * k + 1], loops[2][2 * k]
+        made(f"square lamp slope{n}.{k}", [a, b, c_, d], [(0, 1, 2, 3)], [material])
+        e, f = loops[1][(2 * k + 2) % 8], loops[2][(2 * k + 2) % 8]
+        made(f"square lamp corner{n}.{k}", [b, e, f, c_], [(0, 1, 2, 3)], [p.square_lens])
+    made(f"square lamp face{n}", [*loops[-1], *square(r * 0.5, front - 0.002)], [*[(i, (i + 1) % 8, (i + 1) % 8 + 8, i + 8) for i in range(8)], tuple(range(8, 16))], [p.square_lens])
+
+
+def sheet(name, loops, material):
+    """Closed lines of as many points each, joined one to the next and left open at both ends."""
+    n = len(loops[0])
+    faces = [(k * n + i, k * n + (i + 1) % n, (k + 1) * n + (i + 1) % n, (k + 1) * n + i) for k in range(len(loops) - 1) for i in range(n)]
+    return made(name, [v for loop in loops for v in loop], faces, [material])
 
 
 def head_lamp(n, c, r, rim, p, lens=None, lit=False):
@@ -2846,7 +2920,7 @@ def head_lamp(n, c, r, rim, p, lens=None, lit=False):
         lens = "dark"
         # The small lens seen in the middle of it.
         disc(f"head eye{n}", c, r * 0.36, rim, rim + 0.004, p.lamp_bar)
-    deep = r * DISH_DEPTH
+    deep = r * (DISH_DEPTH * 2 if lens == "bowl" else DISH_DEPTH)
     if lens == "ringed":
         # A ribbed ring round a dark middle, and the small faceted lens at its centre.
         inner = r * 0.76
@@ -2854,8 +2928,14 @@ def head_lamp(n, c, r, rim, p, lens=None, lit=False):
         disc(f"reflector{n}", c, r, rim + deep, rim + deep + DISH_THICK, p.black)
         lathe(f"head lens{n}", c, [(r * 0.45 * t, rim + 0.004 + deep * 0.7 * t * t) for t in (j / 6 for j in range(7))] + [(0.0, rim + deep)], [p.reflector_grey])
     bowl = [(r * t, rim + deep * (1 - t * t)) for t in (j / 8 for j in range(9))]
+    if lens == "bowl":
+        # The fine upright lines of its glass.
+        for i in range(1, 16):
+            z = r * (i / 8 - 1)
+            half = math.sqrt(r * r - z * z) * 0.95
+            bar(f"head line{n}.{i}", [Vector((rim - 0.001, c[0] + z, c[1] - half)), Vector((rim - 0.001, c[0] + z, c[1] + half))], 0.0003, p.named("satin:#D9DEE4"), sides=6)
     if lens != "ringed":
-        lathe(f"reflector{n}", c, [*bowl, (r, rim + deep + DISH_THICK), (0.0, rim + deep + DISH_THICK)], [p.faceted if lens == "clear" else p.lens if lens == "silver" else p.faceted_dark if lens == "dark" else p.chrome])
+        lathe(f"reflector{n}", c, [*bowl, (r, rim + deep + DISH_THICK), (0.0, rim + deep + DISH_THICK)], [p.faceted if lens == "clear" else p.lens if lens == "silver" else p.lamp_bowl if lens == "bowl" else p.faceted_dark if lens == "dark" else p.chrome])
     if lens == "silver":
         # A polished bowl in a bright ring.
         lathe(f"head bezel{n}", c, [(r * 0.8, rim - 0.006), (r, rim - 0.006), (r, rim - CLEAR), (r * 0.8, rim - CLEAR), (r * 0.8, rim - 0.006)], [p.chrome])
@@ -2864,6 +2944,14 @@ def head_lamp(n, c, r, rim, p, lens=None, lit=False):
         cap = [(r * t, rim - CLEAR - DOME * r * (1 - t * t)) for t in (j / 8 for j in range(9))]
         lathe(f"head lens{n}", c, [*cap, *((q, x + 0.0015) for q, x in reversed(cap))], [p.lamp_glass])
         lathe(f"head seal{n}", c, [(r, rim - 0.006), (r + 0.0035, rim - 0.005), (r + 0.0035, rim), (r, rim), (r, rim - 0.006)], [p.black])
+    if lens == "bowl":
+        # A polished bowl in a fine bright ring, clear under the unit's cover, with the small blue cap over its bulb.
+        lathe(f"head rim{n}", c, [(r * 0.94, rim - 0.004), (r, rim - 0.004), (r + 0.003, rim), (r + 0.003, rim + 0.004), (r * 0.94, rim + 0.004), (r * 0.94, rim - 0.004)], [p.chrome])
+        half = r * 0.085
+        block(f"bulb cap{n}", rim + deep * 0.45, rim + deep * 0.45 + 0.002, c[0] - half, c[0] + half, c[1] - half, c[1] + half, p.named("satin:#27345C"), ease=0.0004)
+        lathe(f"bulb stem{n}", c, [(0.0, rim + deep * 0.45 + 0.002), (half * 0.8, rim + deep * 0.45 + 0.002), (half * 0.8, rim + deep)], [p.chrome])
+        if NOSE_AT[0] or not (HEADLAMPS_ON or lit):
+            return
     if lens in ("clear", "dark"):
         # The glass sits just ahead of the bowl's rim.
         disc(f"head lens{n}", c, r, rim - LENS - CLEAR, rim - CLEAR, p.lamp_glass)

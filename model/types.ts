@@ -351,11 +351,13 @@ export type Face = {
    * By default it's a bare chrome bowl with its bulb; `ringed` is a ribbed ring round a dark
    * middle with a small faceted lens at its centre.
    */
-  headLens?: 'frosted' | 'clear' | 'domed' | 'ringed' | 'silver' | 'barred';
+  headLens?: 'frosted' | 'clear' | 'domed' | 'ringed' | 'silver' | 'barred' | 'bowl';
   /** How far, at most, a lamp's hole is cut outside its drawn housing; 12 mm unless said. */
   lampMargin?: number;
-  /** false: a glazed lamp's glass meets the body with no raised lip or joint round it. */
-  lampLip?: boolean;
+  /** false: a glazed lamp's glass meets the body with no raised lip or joint round it. A colour: a raised lip painted so round the housing, whatever the lamp's style. */
+  lampLip?: boolean | string;
+  /** How wide that lip is, where it isn't the usual 14 mm; `lampLip: 'body'` paints it as the front round it. */
+  lampLipWidth?: number;
   /** The cab's walls and ceiling seen through the windscreen: pale grey (#B4B4B0) unless this says otherwise. */
   cabLining?: string;
   /**
@@ -384,6 +386,11 @@ export type LampSpot = {
   r: number;
   lit?: boolean;
   deep?: number;
+  /** A small lamp in a reflector box: how far from it the box's straight edge is, towards the middle of its housing. */
+  dish?: number;
+  /** A square lamp `2r` a side, and its lens's colour unlit. */
+  square?: boolean;
+  color?: string;
   /** A lamp on an upright face in a box of its own, behind a pane on a roof's slope: the housing goes straight back, and its emitters are the full-sized honeycomb. */
   box?: boolean;
 };
@@ -923,7 +930,7 @@ export type Form = {
      * at [x, y] in the same side view, of radius r (metres). Otherwise
      * the largest pair that fits is chosen.
      */
-    lampUnits?: { kind: 'head' | 'tail' | 'marker'; at: readonly [number, number]; r: number; lit?: boolean }[];
+    lampUnits?: { kind: 'head' | 'tail' | 'marker'; at: readonly [number, number]; r: number; lit?: boolean; dish?: number; square?: boolean; color?: string }[];
     /** Panel joints: an access hatch's outline. */
     lines?: Pt[][];
     /** Joints that stop at their ends rather than closing on themselves. */

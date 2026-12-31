@@ -187,10 +187,10 @@ export type Features = {
     glazedTail?: 'red';
     glazedLens?: 'frosted';
     ledPattern?: 'rings' | 'fine';
-    headLens?: 'frosted' | 'clear' | 'domed' | 'ringed' | 'silver' | 'barred';
+    headLens?: 'frosted' | 'clear' | 'domed' | 'ringed' | 'silver' | 'barred' | 'bowl';
     lampMargin?: number;
     lampBand?: { width: number; proud: number };
-    lampLip?: boolean;
+    lampLip?: boolean | string;
     cabLining: string;
     gangwayMount: 'surround' | 'flush';
     /** The front's middle set back between its sides, where that's cut (Form.hollow): half its width and its depth, row by row from its foot. */
@@ -339,7 +339,7 @@ export function features(art: ClassArt, form: Form, livery: Livery): Features {
             const q: [number, number] = [x + g.r * Math.cos(a), y + g.r * Math.sin(a)];
             if (!inside(flat, q)) throw new Error(`${name}: its ${g.kind} lamp runs outside the housing`);
           }
-          return { kind: g.kind, x, y, r: g.r, ...((g as LampSpot).lit ? { lit: true } : {}), ...((g as LampSpot).deep ? { deep: (g as LampSpot).deep } : {}), ...((g as LampSpot).box ? { box: true } : {}) };
+          return { kind: g.kind, x, y, r: g.r, ...((g as LampSpot).lit ? { lit: true } : {}), ...((g as LampSpot).deep ? { deep: (g as LampSpot).deep } : {}), ...((g as LampSpot).box ? { box: true } : {}), ...((g as LampSpot).dish ? { dish: (g as LampSpot).dish } : {}), ...((g as LampSpot).square ? { square: true, color: (g as LampSpot).color } : {}) };
         })
       : fitLamps(flat, across, 0.012, name, order);
     lampShapes.push(
@@ -465,9 +465,9 @@ export function features(art: ClassArt, form: Form, livery: Livery): Features {
       ...(face?.recess ? { recess: { ...face.recess, floor: recessFloor(art, form) } } : {}),
       ...((face ?? form.front)?.ledPattern ? { ledPattern: (face ?? form.front)?.ledPattern } : {}),
       ...((face ?? form.front)?.headLens ? { headLens: (face ?? form.front)?.headLens } : {}),
-      ...((face ?? form.front)?.lampMargin ? { lampMargin: (face ?? form.front)?.lampMargin } : {}),
+      ...((face ?? form.front)?.lampMargin !== undefined ? { lampMargin: (face ?? form.front)?.lampMargin } : {}),
       ...((face ?? form.front)?.lampBand ? { lampBand: (face ?? form.front)?.lampBand } : {}),
-      ...((face ?? form.front)?.lampLip === false ? { lampLip: false } : {}),
+      ...((face ?? form.front)?.lampLip === false || typeof (face ?? form.front)?.lampLip === 'string' ? { lampLip: (face ?? form.front)?.lampLip } : {}),
       cabLining: (face ?? form.front)?.cabLining ?? '#5E6163',
       gangwayMount: face?.gangwayMount ?? 'surround',
       ...(art.blackParts ? { blackParts: art.blackParts } : {}),

@@ -954,10 +954,10 @@ def led_cluster(name, board="#202326", lit="#E8E2D6"):
     return m
 
 
-def emissive(name, colour, strength):
+def emissive(name, colour, strength, roughness=0.3, metallic=0.0):
     m, g = new_material(name)
     output(g, principled(g, **{"Base Color": colour, "Emission Color": colour, "Emission Strength": strength,
-                               "Roughness": 0.3}).outputs[0])
+                               "Roughness": roughness, "Metallic": metallic}).outputs[0])
     return m
 
 
@@ -965,6 +965,13 @@ def unlit(name, colour):
     """A surface one brightness wherever it is: it reflects nothing, so no sun or shadow shows on it."""
     m, g = new_material(name)
     output(g, principled(g, **{"Base Color": (0.0, 0.0, 0.0, 1.0), "Specular IOR Level": 0.0, "Emission Color": colour, "Emission Strength": 1.0}).outputs[0])
+    return m
+
+
+def backlit(name, colour, glow):
+    """Something behind a lamp's glass that reads bright though the lamp is off: its own colour, giving off `glow` of it."""
+    m, g = new_material(name)
+    output(g, principled(g, **{"Base Color": colour, "Roughness": 0.4, "Emission Color": colour, "Emission Strength": glow}).outputs[0])
     return m
 
 
@@ -976,10 +983,11 @@ def led_dot(name):
     return m
 
 
-def clear_glass(name, tint=None, reflect=0.45):
+def clear_glass(name, tint=None, reflect=0.45, sheen=0.0, haze_by=0.02):
     """A lamp's clear cover: light passes straight through (so what's
     behind it stays lit), the surface reflects by Fresnel, a touch milky;
-    `tint` colours what passes, `reflect` scales the reflection."""
+    `tint` colours what passes, `reflect` scales the reflection, and
+    `sheen` is the sky it shows in its upper part."""
     m, g = new_material(name)
     through = g.node("ShaderNodeBsdfTransparent")
     if tint is not None:
@@ -987,7 +995,12 @@ def clear_glass(name, tint=None, reflect=0.45):
     milky = g.node("ShaderNodeBsdfDiffuse")
     milky.inputs["Color"].default_value = (0.9, 0.92, 0.95, 1)
     haze = g.node("ShaderNodeMixShader")
-    haze.inputs[0].default_value = 0.02
+    haze.inputs[0].default_value = haze_by
+    if sheen:
+        at = g.node("ShaderNodeSeparateXYZ")
+        g.link(g.node("ShaderNodeTexCoord").outputs["Generated"], at.inputs[0])
+        up = g.math("ADD", at.outputs["Z"], g.math("MULTIPLY", at.outputs["Y"], 0.35))
+        g.link(g.math("ADD", 0.02, g.math("MULTIPLY", g.smoothstep(up, 0.6, 1.1), sheen)), haze.inputs[0])
     g.link(through.outputs[0], haze.inputs[1])
     g.link(milky.outputs[0], haze.inputs[2])
     shine = g.node("ShaderNodeBsdfGlossy")
@@ -1066,6 +1079,10 @@ class Palette:
         self.smoked = clear_glass("smoked lamp glass", tint=(0.6, 0.65, 0.72, 1), reflect=0.8)
         self.faceted = faceted("faceted reflector")
         self.faceted_dark = faceted("dark faceted reflector", (0.2, 0.21, 0.23, 1))
+        self.lamp_bowl = plain("lamp bowl", (0.95, 0.96, 0.98, 1), roughness=0.55, metallic=0.65)
+        # A small clear lamp reads bright by day, more than what it mirrors alone would give.
+        self.small_lens = emissive("small lamp lens", srgb("#E4EAED"), 0.22, roughness=0.08, metallic=0.6)
+        self.lamp_dish = plain("lamp reflector box", (0.045, 0.049, 0.054, 1), roughness=0.5, specular=0.5, grime=0.0)
         self.under = plain("under", srgb(c["under"]), roughness=0.6, specular=0.4, grime=0.6)
         self.lid = plain("under lid", srgb(c["under"]), roughness=0.55, specular=0.4, grime=0.4)
         self.frame = plain("bogie", srgb("#2E2E2E"), roughness=0.55, specular=0.4, grime=0.6)
@@ -1127,6 +1144,9 @@ class Palette:
         self.led_board = plain("led board", srgb("#3E4246"), roughness=0.45, metallic=0.3)
         self.led_dot = led_dot("led emitter")
         self.lamp_glass = clear_glass("glazed lamp glass", tint=(0.93, 0.95, 0.97, 1), reflect=0.6)
+        self.bowl_cover = clear_glass("bowl lamp cover", tint=(0.93, 0.95, 0.97, 1), reflect=0.7, sheen=0.07)
+        self.square_lens = clear_glass("square lamp lens", tint=(0.98, 0.92, 0.88, 1), reflect=0.9, sheen=0.08, haze_by=0.02)
+        self.square_slope = clear_glass("square lamp lit slope", tint=(0.98, 0.92, 0.88, 1), reflect=0.9, haze_by=0.18)
         # A glazed tail lamp's own red lens over its LEDs (Face.glazedTail 'red').
         self.red_lens = clear_glass("glazed tail lens", tint=(0.85, 0.06, 0.05, 1), reflect=0.5)
         self.bellows = plain("bellows", srgb("#2C2D2F"), roughness=0.8, specular=0.3)
@@ -1200,6 +1220,10 @@ class Palette:
         if name.startswith("matte:"):
             if name not in self._paints:
                 self._paints[name] = matte(name, srgb(name[len("matte:"):]))
+            return self._paints[name]
+        if name.startswith("backlit:"):
+            if name not in self._paints:
+                self._paints[name] = backlit(name, srgb(name[len("backlit:"):]), 0.8)
             return self._paints[name]
         if name.startswith("tint:"):
             # Tinted glass with nothing behind it: one surface, mirroring less than a windscreen.

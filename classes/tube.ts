@@ -36,6 +36,8 @@ type Shape = {
   poly?: (number[] | Run)[];
   /** [m0, lo, m1, hi, radius] or one radius a corner: bottom-left, top-left, top-right, bottom-right. */
   box?: [number, number, number, number, (number | number[])?];
+  /** A box's corners as true arcs. */
+  round?: boolean;
   circle?: [number, number, number];
   /** Two circles joined, [m, y, r] each, pinched in between them by `waist`. */
   joined?: { a: [number, number, number]; b: [number, number, number]; waist: number };
@@ -46,7 +48,7 @@ type Shape = {
 type Painted = Shape & { color: string; radius?: number; wraps?: boolean };
 /** An exposed pane: its edge, and how wide the black inside it is along each side; `inner`, towards the centre line, is `outer` unless given. */
 type Pane = Shape & { black: { top: number; bottom: number; outer: number; inner?: number } };
-type Lamp = { kind: 'head' | 'tail' | 'marker'; m: number; y: number; r: number; lit?: boolean };
+type Lamp = { kind: 'head' | 'tail' | 'marker'; m: number; y: number; r: number; lit?: boolean; /** A small lamp in a reflector box: how far from it the box's straight edge is, towards the cluster's middle. */ dish?: number; square?: boolean; color?: string; /** How far behind the front it stands. */ deep?: number };
 
 type FaceSpec = {
   /** Black and dark parts: windscreen surrounds, bezels, the destination display. */
@@ -72,7 +74,7 @@ type FaceSpec = {
   blocks?: (Shape & { depth: number; ribs?: number })[];
   lips?: (Shape & { width: number; rise: number; color: string })[];
   raised?: (Shape & { depth: number; color?: string; lift?: number })[];
-  screws?: { at: number[]; r?: number; color?: string }[];
+  screws?: { at: number[]; r?: number; color?: string; flat?: boolean }[];
   pillar?: { outline: Shape; front: [number, number][] };
   swell?: Face['swell'];
   recess?: Face['recess'];
@@ -82,11 +84,13 @@ type FaceSpec = {
   lampStyle?: Face['lampStyle'];
   lampRim?: Face['lampRim'];
   lampRake?: Face['lampRake'];
+  lampLip?: Face['lampLip'];
   lampBack?: string;
   cabLining?: Face['cabLining'];
   screenMirror?: Face['screenMirror'];
   screenThrough?: Face['screenThrough'];
   lampMargin?: number;
+  lampLipWidth?: number;
   lampBand?: Face['lampBand'];
   lampGlow?: number;
   headLens?: Face['headLens'];
@@ -169,7 +173,10 @@ function outlines(s: Shape): Pt[][] {
     if (s.box) {
       const [m0, lo, m1, hi, r = 0] = s.box;
       const [bl, tl, tr, br] = Array.isArray(r) ? r : [r, r, r, r];
-      return rrect(m0, lo, m1, hi, [bl, tl, tr, br]);
+      if (!s.round) return rrect(m0, lo, m1, hi, [bl, tl, tr, br]);
+      // Every point a corner, so an even radius isn't read as a chamfer.
+      const arc = (cm: number, cy: number, r: number, from: number): Pt[] => Array.from({ length: 10 }, (_, k): Pt => [cm + r * Math.cos(from + (k / 18) * Math.PI), cy + r * Math.sin(from + (k / 18) * Math.PI), 1]);
+      return [...arc(m0 + bl, lo + bl, bl, Math.PI), ...arc(m1 - br, lo + br, br, 1.5 * Math.PI), ...arc(m1 - tr, hi - tr, tr, 0), ...arc(m0 + tl, hi - tl, tl, 0.5 * Math.PI)];
     }
     if (s.circle) {
       const [m, y, r] = s.circle;
@@ -244,7 +251,7 @@ function faceOf(f: FaceSpec, across: ReturnType<typeof acrossFace>): Face {
     for (const s of sides(l.mirror, (side) => side)) {
       const [housing] = outlines({ ...l.housing, mirror: false });
       lights.push(u(s > 0 ? housing : mirror(housing)));
-      lampUnits.push(l.units.map((x) => ({ kind: x.kind, at: at([s * x.m, x.y]), r: x.r, ...(x.lit ? { lit: true } : {}) })));
+      lampUnits.push(l.units.map((x) => ({ kind: x.kind, at: at([s * x.m, x.y]), r: x.r, ...(x.lit ? { lit: true } : {}), ...(x.dish ? { dish: x.dish } : {}), ...(x.deep ? { deep: x.deep } : {}), ...(x.square ? { square: true, color: x.color } : {}) })));
     }
   }
   const gaps = (shapes: Shape[] | undefined) => (shapes ?? []).flatMap((s) => outlines(s).map(() => s.gap ?? f.gap!));
@@ -275,7 +282,7 @@ function faceOf(f: FaceSpec, across: ReturnType<typeof acrossFace>): Face {
     ...(f.bands ? { bands: f.bands.map((b) => ({ line: across.line(b.line.map(toPt)), width: b.width, proud: b.proud })) } : {}),
     pockets: (f.pockets ?? []).flatMap((k) => outlines(k).map((pts) => ({ outline: u(pts), depth: k.depth, ...(k.color ? { color: k.color } : {}) }))),
     raised: (f.raised ?? []).flatMap((k) => outlines(k).map((pts) => ({ outline: u(pts), depth: k.depth, ...(k.color ? { color: k.color } : {}), ...(k.lift ? { lift: k.lift } : {}) }))),
-    screws: (f.screws ?? []).map((s) => ({ at: at(s.at), ...(s.r !== undefined ? { r: s.r } : {}), ...(s.color ? { color: s.color } : {}) })),
+    screws: (f.screws ?? []).map((s) => ({ at: at(s.at), ...(s.r !== undefined ? { r: s.r } : {}), ...(s.color ? { color: s.color } : {}), ...(s.flat ? { flat: true } : {}) })),
     lips: (f.lips ?? []).flatMap((l) => outlines(l).map((pts) => ({ outline: u(pts), width: l.width, rise: l.rise, color: l.color }))),
     blocks: (f.blocks ?? []).flatMap((b) => outlines(b).map((pts) => ({ outline: u(pts), depth: b.depth, ...(b.ribs ? { ribs: b.ribs } : {}) }))),
     ...(f.pillar ? { pillar: { outline: u(outlines(f.pillar.outline)[0]), front: f.pillar.front } } : {}),
@@ -295,9 +302,11 @@ function faceOf(f: FaceSpec, across: ReturnType<typeof acrossFace>): Face {
     ...(f.lampStyle ? { lampStyle: f.lampStyle } : {}),
     ...(f.lampRim ? { lampRim: f.lampRim } : {}),
     ...(f.lampRake ? { lampRake: true } : {}),
+    ...(f.lampLip !== undefined ? { lampLip: f.lampLip } : {}),
     ...(f.lampBack ? { lampBack: f.lampBack } : {}),
     ...(f.headLens ? { headLens: f.headLens } : {}),
     ...(f.lampMargin !== undefined ? { lampMargin: f.lampMargin } : {}),
+    ...(f.lampLipWidth ? { lampLipWidth: f.lampLipWidth } : {}),
     ...(f.lampBand ? { lampBand: f.lampBand } : {}),
     ...(f.lampGlow !== undefined ? { lampGlow: f.lampGlow } : {}),
     ...(f.glassDirt !== undefined ? { glassDirt: f.glassDirt } : {}),
