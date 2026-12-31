@@ -32,13 +32,29 @@ For every class and every change of shape, before anything is drawn, not only wh
 3. **Place** them with `scripts/accuracy/bundle.py solve`, which finds every camera and mark from the photos alone
    (a camera `match.py` poses on our model can't show the model wrong). Leaving each photo out in turn, change a
    shape only if the difference keeps its side whichever goes, and give the spread.
-4. **Fit every outline** (below).
-5. **Overlay and check** the right version of the model, each point at its own distance, never slid to fit or
+4. **Check the whole shape** (below) before any outline or close-up.
+5. **Fit every outline** (below).
+6. **Overlay and check** the right version of the model, each point at its own distance, never slid to fit or
    tuned to the list: fix the defining curve, or write down the gap. Take colours from originals, not evened photos.
 
-On smooth curves claim no more than seams, paint edges and the skyline show. Build the main curves (cab, door,
-mid-car) and roof units first, then panels and gaps, doors and windows, small parts, paint and lettering. No
-section or roof unit may pass the published loading gauge or cleared outline.
+On smooth curves claim no more than seams, paint edges and the skyline show. No section or roof unit may pass
+the published loading gauge or cleared outline.
+
+## The whole shape before any detail
+
+Start as soon as the cameras are placed and there is a body to render: close-ups don't show a low roof or a
+corner tucked in too far.
+
+1. **Whole front.** Take a photo showing front and side together, render from its own camera (`bundle.py
+   overlay`) and put the whole front beside it. Do it again after each round of changes, and show it with every
+   set of close-ups.
+2. **Silhouette.** Lay the real roof, shoulders, corners and bottom over ours, with the gaps in cm. Confirm
+   them on a second photo before moving the body.
+3. **Cross-sections.** Check the passenger coach's, and the cab's at a few places, against head-on photos and
+   published sizes. Settle the coach first, as the cab blends into it; mark what no photo can settle as unknown.
+4. **List** every difference, region by region, biggest first, and fix in this order: body shape; large parts
+   missing or wrong, and colours; then details (panels and gaps, doors and windows, small parts, lettering).
+5. **Compare with `origin/main`'s version** from the same camera, so nothing gets worse.
 
 ## Outlines: fitted, never drawn by eye
 
@@ -120,15 +136,14 @@ modelling.
 ## Work in small rounds
 
 Two or three fixes, a low-resolution render of just the view that shows them (`--quick`, or `--grey --body`
-for shape, with `--crop`), then for the reviewer: real | before | now, numbered arrows on what changed, and
-what the render leaves out. Full quality at the end. Show a shape as soon as it builds, in quick plain grey
-beside the photo; colour and full comparison sheets come after the shape is agreed.
+for shape, with `--crop`), then for the reviewer: real | before | now, numbered arrows on what changed, what
+the render leaves out, and the whole front beside its photo. Full quality at the end. Show a shape as soon as it
+builds, in quick plain grey beside the photo; colour and full comparison sheets come after the shape is agreed.
 
 ## Look at every join
 
-Before showing it, look at the whole train beside a photo: one look, not a list of checks. At the end,
-render `--views face,close,side --scale 2` and go through `out/large/<train>-<view>-crops/` wherever paints,
-seams or parts meet: would this be acceptable on a real train, with real customers?
+At the end, render `--views face,close,side --scale 2` and go through `out/large/<train>-<view>-crops/` wherever
+paints, seams or parts meet: would this be acceptable on a real train, with real customers?
 
 - Paint stopping short of an edge or running past it, a sliver of a third colour, a tip poking through.
 - A line ending at nothing, a part fixed to nothing, something seen through a window or gap that couldn't be.
