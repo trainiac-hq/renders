@@ -109,6 +109,14 @@ opening, its black band, glass and ridge), paired rods and a line along a panel'
 bend can go out or down, what seems to hang below it may be its shadow, and a bend in one photo may be dirt or
 the camera. Check how it's made on two units or more.
 
+**Lamps face forward.** Headlights are generally made so: the glass and its ring follow the slope and curve of
+the skin, and the lamp behind faces straight ahead along the train, set back in its housing, deeper where the
+skin falls away. Never lay the lamp itself on the skin, or put a flat disc at the surface. The photos decide:
+mark points round the lamp's own ring, not the glass's, on several, solve them and take the way their plane
+faces. A round lamp or glass in a sloping skin has an oval opening, so an oval outline is no proof of an oval
+lamp. Look from the side and three-quarters before calling it done, as head-on hides the fault. `Face.lampRake`
+lays lamps along the skin, so set it only where the photos show the lamps themselves lean.
+
 **Few clean curves.** Trains are streamlined: a surface usually curves one way, out or in. Loft it from a few
 smooth curves with few control points, never point by point, and reverse the curve only where two photos show
 it. Check with `bun scripts/render-all.ts --only <code> --stripes` (pictures in `out/stripes/`): the stripes
@@ -136,7 +144,7 @@ modelling.
 - A dark line round a part may be its frame's outer edge, not the glass's: find both. Seals are rounded
   and barely proud, their highlight no second ridge. A real fold or lip is often under 1 cm wide, on
   pale or shiny paint only a change of shading.
-- Look up the coupler type, count the wipers, see which way lamps face; model nothing no photo shows.
+- Look up the coupler type, count the wipers; model nothing no photo shows.
 - Don't copy dirt, wet, sun or reflections into shape or paint: take colours from a clean unit in shade.
   Black in light photographs as grey: judge it where least lit or beside a known black, and neighbouring
   panels that differ only by glare are one colour.

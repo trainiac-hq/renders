@@ -37,7 +37,10 @@
 4. **Checklist.** Write `classes/<code>/checklist.md`: every visible detail
    of the cab end and side, one line each, with its status. At least: nose
    shape, windscreen and cab window shapes, lamp layout and order (which
-   side the headlamp is), the warning panel's shape, livery bands. Tick an
+   side the headlamp is) and which way the lamps point (nearly always ahead,
+   behind a glass that follows the skin: the train-model skill, "Lamps face
+   forward"), the
+   warning panel's shape, livery bands. Tick an
    item only after comparing the render and a photo from the same view,
    side by side at the same scale, and say what you compared. Judge left
    and right on the unmirrored photo.
