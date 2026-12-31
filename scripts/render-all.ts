@@ -214,7 +214,21 @@ async function runKept(train: string, prefix: string, these: string[], own: Reco
   writeFileSync(record, JSON.stringify(now));
 }
 
-function run(dir: string, prefix: string, these: string[], own: Record<string, unknown>, extra: Record<string, string>, scene: { blend?: string; env?: Record<string, string> } = {}): Promise<void> {
+type Scene = { blend?: string; env?: Record<string, string> };
+
+// Cycles only logs a failure, such as the card running out of memory: Blender carries on, exits 0 and saves a black picture.
+async function run(dir: string, prefix: string, these: string[], own: Record<string, unknown>, extra: Record<string, string>, scene: Scene = {}): Promise<void> {
+  const error = await attempt(dir, prefix, these, own, extra, scene);
+  if (!error) return;
+  console.log(`${basename(prefix)}: ${error}\n${basename(prefix)}: drawing again with the denoiser on the CPU`);
+  const again = await attempt(dir, prefix, these, own, extra, { ...scene, env: { ...scene.env, TRAIN_DENOISE: 'cpu' } });
+  if (!again) return;
+  for (const view of these) for (const end of ['', '-crop', '-train']) rmSync(`${prefix}-${view}${end}.png`, { force: true });
+  throw new Error(`Error: ${basename(prefix)}: ${again}`);
+}
+
+/** One Blender run, and the first error Cycles logged in it. */
+function attempt(dir: string, prefix: string, these: string[], own: Record<string, unknown>, extra: Record<string, string>, scene: Scene): Promise<string | undefined> {
   return new Promise((done, fail) => {
     const script = join(import.meta.dir, '..', 'pipeline', 'train.py');
     const child = spawn(BLENDER, ['-b', '--factory-startup', ...(scene.blend ? [scene.blend] : []), '--log', 'render', '--log-level', 'info', ...(threads ? ['-t', threads] : []), '--python-exit-code', '1', '--python', script, '--', dir, prefix, ...these], {
@@ -223,7 +237,7 @@ function run(dir: string, prefix: string, these: string[], own: Record<string, u
     });
     let log = '';
     // Blender's output, as it comes, in <prefix>.log: `tail -f` it to follow a render. A second run (lit lamps) adds to it.
-    if (!Object.keys(extra).length) writeFileSync(`${prefix}.log`, '');
+    if (!Object.keys(extra).length && !scene.env?.TRAIN_DENOISE) writeFileSync(`${prefix}.log`, '');
     let stage = 'starting';
     const take = (d: Buffer) => {
       log += d;
@@ -240,7 +254,10 @@ function run(dir: string, prefix: string, these: string[], own: Record<string, u
       const refused = log.match(/^needs a full build.*$/m)?.[0];
       const note = log.match(/^stripes: (.*)$/m)?.[1];
       if (note) console.log(`${basename(prefix)}: ${note}`);
-      code === 0 ? done() : fail(new Error(refused ? `Error: ${basename(prefix)} ${refused}` : `blender failed for ${prefix}:\n${log.slice(-4000)}`));
+      const warning = log.match(/^warning: .*$/m)?.[0];
+      if (warning) console.log(`${basename(prefix)}: ${warning}`);
+      const error = log.match(/cycles +\| ERROR .*$/m)?.[0];
+      code === 0 || error ? done(error) : fail(new Error(refused ? `Error: ${basename(prefix)} ${refused}` : `blender failed for ${prefix}:\n${log.slice(-4000)}`));
     });
   });
 }

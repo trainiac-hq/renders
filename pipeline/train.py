@@ -64,11 +64,17 @@ prefs.compute_device_type = "METAL" if sys.platform == "darwin" else "OPTIX"
 prefs.get_devices()
 # The kernels as shipped, not recompiled to suit each scene: a render here is too short to earn that back.
 prefs.kernel_optimization_level = "OFF"
+# Cycles falls back to the CPU without a word.
+if not any(d.type == prefs.compute_device_type for d in prefs.devices):
+    print(f"warning: no {prefs.compute_device_type} GPU found, so this renders on the CPU", flush=True)
+# The GPU alone: with the CPU sharing its samples a render takes several times as long.
 for d in prefs.devices:
-    d.use = True
+    d.use = d.type != "CPU"
 scene.cycles.device = "GPU"
 scene.cycles.samples = SAMPLES
 scene.cycles.use_denoising = True
+# Off by default, and on the CPU a large view takes minutes.
+scene.cycles.denoising_use_gpu = os.environ.get("TRAIN_DENOISE") != "cpu"
 scene.cycles.seed = 7
 scene.render.film_transparent = True
 scene.render.filter_size = 1.2
