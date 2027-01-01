@@ -1136,8 +1136,9 @@ class Palette:
         self.lamp_silver = plain("lamp silver", srgb("#B4BAC0"), roughness=0.3, metallic=0.3)
         self.lamp_bar = emissive("lamp bars", srgb("#E4E8EC"), 0.2)
         # Unlit, a barred lamp's prisms are only clear glass over its grey reflector.
-        self.lamp_prism = plain("lamp prisms", srgb("#E3E7EA"), roughness=0.15, metallic=0.25)
-        self.lamp_dot = plain("lamp small prisms", srgb("#F2F4F5"), roughness=0.12, metallic=0.3)
+        self.lamp_prism = plain("lamp prisms", srgb("#B9C4CD"), roughness=0.04, metallic=0.7)
+        self.lamp_dot = plain("lamp small prisms", srgb("#23282E"), roughness=0.2, metallic=0.3)
+        self.lamp_dish_clear = plain("lamp dish behind prisms", srgb("#67717C"), roughness=0.1, metallic=0.7)
         self.module = lamp_module("lamp module")
         self.grille = grille("grille")
         # A flat face's mesh grille is painted as the face round it is (black on a 345, orange on a 710): face_grille_at.

@@ -2924,14 +2924,14 @@ def head_lamp(n, c, r, rim, p, lens=None, lit=False):
     `lens` "frosted": behind a lens of its own across its rim that reads pale and even when off, as the 345's frosted
     lenses do; "clear": behind clear glass, its bowl faceted so it catches the light from all round (materials.faceted);
     "dark": the same with a dark bowl and no bulb to be seen when off;
-    "barred": see barred_lamp, but a small lamp is a little lens in a dark bowl."""
+    "barred": see barred_lamp, but a small lamp is a little lens in a clear one."""
     if lens == "barred":
         if r >= BARRED_FROM:
             barred_lamp(n, c, r, rim, p, lit)
             return
-        lens = "dark"
+        lens = "clear"
         # The small lens seen in the middle of it.
-        disc(f"head eye{n}", c, r * 0.36, rim, rim + 0.004, p.lamp_bar)
+        disc(f"head eye{n}", c, r * 0.6, rim, rim + 0.004, p.lamp_bar)
     deep = r * (DISH_DEPTH * 2 if lens == "bowl" else DISH_DEPTH)
     if lens == "ringed":
         # A ribbed ring round a dark middle, and the small faceted lens at its centre.
@@ -2991,31 +2991,40 @@ def head_lamp(n, c, r, rim, p, lens=None, lit=False):
     HEADS.append((Vector((rim, *c)), glass, (glass - inside).normalized(), r * SCENE["features"]["face"]["lampGlow"]))
 
 
-# The bars of a barred head lamp, from and to (of its radius above its middle), and the rows of emitters over them.
-BARS = ((-0.8, -0.6), (-0.52, -0.3), (-0.22, 0.02), (0.1, 0.36))
-EMITTER_ROWS = (0.5, 0.64, 0.78)
+# The bars of a barred head lamp and the plate over them, from and to (of its radius above its middle), and the rows of holes in the plate.
+BARS = ((-0.82, -0.57), (-0.53, -0.25), (-0.21, 0.08), (0.12, 0.40))
+EMITTER_ROWS = (0.53, 0.68)
+EMITTER_PLATE = (0.44, 0.84)
 BARRED_FROM = 0.06
 
 
 def barred_lamp(n, c, r, rim, p, lit=False):
-    """A head lamp that's a round module behind clear glass: a grey reflector, clear prismatic bars across it and
-    rows of small prisms over them. Lit as head_lamp's are, by its bars."""
+    """A head lamp that's a round module behind clear glass: a dark polished reflector, clear prismatic bars across
+    it and over them a pale plate with rows of small dark holes. Lit as head_lamp's are, by its bars."""
     on = (HEADLAMPS_ON or lit) and not NOSE_AT[0]
     dim = SCENE["features"]["face"]["lampDim"] and not lit
-    disc(f"reflector{n}", c, r * 0.95, rim + 0.004, rim + 0.012, p.lamp_silver)
-    for k, (lo, hi) in enumerate(BARS):
+    disc(f"reflector{n}", c, r * 0.95, rim + 0.004, rim + 0.012, p.lamp_dish_clear)
+    lathe(f"head ring{n}", c, [(r * 0.93, rim - 0.004), (r, rim - 0.004), (r, rim + 0.004), (r * 0.93, rim + 0.004), (r * 0.93, rim - 0.004)], [p.chrome])
+
+    def band(name, lo, hi, x0, x1, material):
         ends = lambda h: math.sqrt((0.9 * r) ** 2 - (h * r) ** 2)
         up = [lo + (hi - lo) * i / 6 for i in range(7)]
         outline = [(c[0] + ends(h), c[1] + h * r) for h in up] + [(c[0] - ends(h), c[1] + h * r) for h in reversed(up)]
+        prism(name, outline, x0, x1, material, 0.002)
+
+    for k, (lo, hi) in enumerate(BARS):
         bar_of = (p.lit_low if dim else p.lit_in(SCENE["features"]["face"].get("lampColour"))) if on else p.lamp_prism
-        prism(f"lamp bar{n}{k}", outline, rim - 0.003, rim + 0.005, bar_of, 0.002)
+        band(f"lamp bar{n}{k}", lo, hi, rim - 0.003, rim + 0.005, bar_of)
+    cap = [(r * 0.93 * t, rim - 0.005 - DOME * r * (1 - t * t)) for t in (j / 8 for j in range(9))]
+    lathe(f"head lens{n}", c, [*cap, *((q, x + 0.0015) for q, x in reversed(cap))], [p.lamp_glass])
+    band(f"lamp plate{n}", *EMITTER_PLATE, rim - 0.001, rim + 0.005, p.lamp_silver)
     for j, h in enumerate(EMITTER_ROWS):
         pitch = 0.19 * r
         count = int((math.sqrt(0.82 - h * h) * r) // pitch)
         for i in range(-count, count + 1):
             a = (i + 0.5 * (j % 2)) * pitch
-            if math.hypot(a, h * r) < 0.86 * r:
-                disc(f"lamp chip{n}{j}{i}", (c[0] + a, c[1] + h * r), 0.085 * r, rim + 0.001, rim + 0.004, p.lamp_dot)
+            if math.hypot(a, h * r) < 0.84 * r:
+                disc(f"lamp chip{n}{j}{i}", (c[0] + a, c[1] + h * r), 0.065 * r, rim - 0.002, rim + 0.001, p.lamp_dot)
     if on and not dim:
         glass, inside = on_front_normal(c, 0.0), on_front_normal(c, 0.05)
         HEADS.append((Vector((rim, *c)), glass, (glass - inside).normalized(), r * SCENE["features"]["face"]["lampGlow"]))
