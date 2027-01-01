@@ -10,9 +10,9 @@ Status: `todo`, `partial`, `done`.
 |---|--------|----------------|--------|
 | 1 | Nose plan and profile | Corners 0.93 m deep, rounded in plan, the door nearly upright, screens leaning back, forehead coming forward over them | done (edges within 2 px on all three) |
 | 2 | Cab mask | Red, level with the doors, 48 mm out from the body, ending 0.93 m back in a black seal | done |
-| 3 | Windscreens | One each side, their outer edges one curve from the top to the grey panel; bare pane in a red surround, see below: no seal stands outward of the glass | done |
-| 4 | Grey panels and lamps | Headlamp outboard and higher, small lamp inboard, one black bezel; round cap inboard of it | done |
-| 5 | Low lamps | Round, black, either side of the door's foot | done |
+| 3 | Windscreens | One each side, their outer edges one curve from the top to the grey panel; bare pane in a red surround, see below: no seal stands outward of the glass. Windscreens and door window dark, mirroring, nothing of the cab seen | done |
+| 4 | Grey panels and lamps | Headlamp outboard and higher, a clear lens over a plate of holes and ribs; red tail lamp inboard, unlit; one black bezel; round cap inboard of it | done |
+| 5 | Low lamps | Round clear lenses in black, either side of the door's foot | done |
 | 6 | End door and pillar | Flush door with its window, a fine groove round it; the pillar stands ahead of the screens at the display | done |
 | 7 | Display and number | Dots, train number over two lines; the number in white under it, drawn here after Johnston | done |
 | 8 | Handrails, lock, wipers | Two long rails, one short; red lock on the far side; three twin-arm wipers | done |
@@ -29,7 +29,7 @@ Status: `todo`, `partial`, `done`.
 | 19 | Roundel | On the bay it is on, at its size | done (drawn here) |
 | 20 | Car number on the sides | At its place and size, drawn here after Johnston | done |
 | 21 | Window and door rubbers | One dark ring round each window, black down the doors' outer edges | done (ring width by eye and a few pixels) |
-| 22 | Roof lids and fixings | Two framed lids on the DM, screws along the roof-edge panel | partial (DM only, from 21334) |
+| 22 | Roof | Flush panels with thin joins, vent grilles, the dark ovals between them, fittings along the sides; two sets on the DM, one over the middle door on the other cars (from the footbridge at Upminster) | done (places to about 0.2 m) |
 | 23 | Cab side flap and cap | Red flap with two screws, round cap under it | done |
 
 ## Agreed: the red edge round the windscreens (don't change without asking)
@@ -80,7 +80,6 @@ So, from the glass outwards: the exposed pane with a bare square edge; a narrow 
 - The curve of the windscreen glass is not measured: the station roof edges reflected in 21334 could not be matched with any plausible pane if taken as straight and along the track. A photograph reflecting something known to be straight would settle it.
 - The windscreen glass stands up to 1.1 cm forward of the red edge at its outer side, 1.9 to 2.7 m up; the strict check allows this class 12 mm for it. Leaning the glass's side back enough to clear it, without it going hollow, deepens the upper corners of the recess by 3 to 4 cm; taking the edge to its measured depth (2 to 3 cm further back) makes it worse.
 - Side on, the grey's lower corner beside the door reads angular where the photo has a smooth curve: it is the recess outline's tight corner between the door's upright and its flat bottom, set from the front photos. The lower edge's depth itself runs smoothly into it; at 0.9 m out it stands about 4 cm behind the measured point.
-- Low lamps are duller than on the real train.
 - The outer head lamp's depth: photographs put its centre 14 cm behind the foot of the door (0.9 cm either way), between the model's cover glass and light bars; which surface was read is unclear.
 - The black band under the glass is about 3 cm narrower than in photographs.
 - The handrails beside the door are about 4 cm longer than in photographs.
@@ -93,10 +92,8 @@ So, from the glass outwards: the exposed pane with a bare square edge; a narrow 
   real train: photographs disagree, so not moved.
 - Lengths, doors, windows, bogies and heights rest on a TfL drawing that is not openly licensed:
   take nothing more from it.
-- Side-on photograph not yet used (Wikimedia Commons): "Liverpool Street station MMB 12".
 - Not yet built at full quality.
 - Roof shoulder, car and cab: the photographs disagree. Side on (DSC00328, heights rescaled by the window and blue band) it agrees to 1.3 cm, the car roof from 21334 to 1 cm, but 21334's far front corner is 4 cm inside and the Chalfont car roof 4 cm out either way, depending on how its height scale is read.
-- Lamp lenses have no prisms or ribs.
 - The brow's crest turns more softly beside the display box than in the photograph from below (21364).
 - Only the grey view shows it: fanned shading at the brow's square corner, and a faint wavy line on the roof just above the brow.
 - A thin red edge shows between the white side and the black rubber at some door edges.
