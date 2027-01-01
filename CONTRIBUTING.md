@@ -893,14 +893,17 @@ then "Danger" as a larger title, then an easter egg as the only other text, at
 the size of the real main text, picked at random for each sticker: "Do not
 lick the train", "May contain a train", "Not to be used as a boat", "Training
 in progress", "This sign is not in use", "Wheels are round", "You have zoomed
-in too far" or "Nothing to see here". Each text has to work under "Danger".
-None is reserved for a particular train, and none should appear twice on one
-train (all its cars, both sides), though repeats are fine where avoiding them
-means extra work, as on a second cab car. Stickers left over once the texts
-run out get the symbol and "Danger". The text needn't be readable in our
-renders but must be in the model up close, for people who use the models
-elsewhere. Write the pick into the class's data, so it's the same in every
-build.
+in too far", "Nothing to see here", "Train will become sad if not patted",
+"Do not shout. Train startles easily", "Train is bigger on the outside",
+"Train may toot if tickled on this side", "Do not feed the train", "No
+unauthorised trains beyond this point" or "Contents may be asleep". Each text
+has to work under "Danger". None is reserved for a particular train, and none
+should appear twice on one train (all its cars, both sides), though repeats
+are fine where avoiding them means extra work, as on a second cab car.
+Stickers left over once the texts run out get the symbol and "Danger". The
+text needn't be readable in our renders but must be in the model up close, for
+people who use the models elsewhere. Write the pick into the class's data, so
+it's the same in every build.
 
 ## Snowploughs
 
