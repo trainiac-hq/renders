@@ -881,6 +881,23 @@ train would see a guess.
 - `model/doors.ts`: how far in from the side the leaves of plug doors and
   pocket doors stand.
 
+### Warning stickers and signs
+
+Model each from photos: its place, size, tilt and shape, its symbol as
+straight and centred as on the real one, and the real wording of its heading
+and main line. Never make up real-looking wording; if no photo can be read,
+say so.
+
+The smallest print on each warning sticker carries an easter egg, picked at
+random for that sticker: "Do not lick the train", "May contain a train",
+"Not to be used as a boat", "Training in progress", "If found on carpet,
+return to track", "Clean me", "This sign is not in use", "Caution: wheels are
+round", "You have zoomed in too far" or "Nothing to see here". None is
+reserved for a particular train, and none appears twice on one train (all its
+cars, both sides): stickers left over once the texts run out get only the
+real wording. Write the pick into the class's data, so it's the same in every
+build.
+
 ## Snowploughs
 
 A class whose units carry a plough under the cab end sets `plough` on its
