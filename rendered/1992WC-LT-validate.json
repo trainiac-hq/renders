@@ -3,13 +3,25 @@
   "check": "corners",
   "name": "every outline",
   "ok": true,
-  "detail": "254 outlines, 46559 points, none turning more than 20° at a point"
+  "detail": "254 outlines, 52440 points, none turning more than 20° at a point"
  },
  {
   "check": "smooth edges",
   "name": "every paint edge",
   "ok": true,
   "detail": "27 paint edges faired; the worst wobble 0.49 mm (limit 0.8), front shape at (0.39, 2.74)"
+ },
+ {
+  "check": "shell",
+  "name": "every face of car0 has an area",
+  "ok": true,
+  "detail": "the thinnest is 30 µm wide (at least 20), at (0.03, 2.79, 0.32)"
+ },
+ {
+  "check": "shell",
+  "name": "every face of car1 has an area",
+  "ok": true,
+  "detail": "the thinnest is 66 µm wide (at least 20), at (16.68, 1.78, 0.00)"
  },
  {
   "check": "bodyside",
@@ -120,10 +132,46 @@
   "detail": "10 placed, each on the flat bodyside clear of doors and windows, or on the front"
  },
  {
-  "check": "z-fighting",
-  "name": "decal layer lifts",
+  "check": "cab",
+  "name": "the cab is what's seen through the windscreen",
   "ok": true,
-  "detail": "layers between 0.6 and 2.7 mm"
+  "detail": "the cab, at all 1350 places looked at"
+ },
+ {
+  "check": "bogies",
+  "name": "3.12 m along",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "bogies",
+  "name": "13.12 m along",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "bogies",
+  "name": "19.80 m along",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "bogies",
+  "name": "29.80 m along",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "shading",
+  "name": "car0 is shaded the way it faces",
+  "ok": true,
+  "detail": "2 faces of its paint are shaded more than 50 degrees off (at most 10) between x=7.68..13.70, y=-0.74..-0.74, z=2.62..2.62"
+ },
+ {
+  "check": "shading",
+  "name": "car1 is shaded the way it faces",
+  "ok": true,
+  "detail": "1 faces of its paint are shaded more than 50 degrees off (at most 10) between x=28.51..28.51, y=-0.80..-0.80, z=2.65..2.65"
  },
  {
   "check": "gaps",
@@ -139,57 +187,81 @@
  },
  {
   "check": "branding",
+  "name": "logo-0-LT-dest-1992WC.svg",
+  "ok": true,
+  "detail": "70 of its 70 pieces on the near side, 0.798 x 0.066 m"
+ },
+ {
+  "check": "branding",
   "name": "logo-1-LT-roundel.svg",
   "ok": true,
-  "detail": "3414 faces on the near and far side, 0.429 x 0.345 m"
+  "detail": "13 of its 13 pieces on the near and far side, 0.429 x 0.345 m"
  },
  {
   "check": "branding",
   "name": "logo-2-LT-roundel.svg",
   "ok": true,
-  "detail": "3414 faces on the near and far side, 0.429 x 0.345 m"
+  "detail": "13 of its 13 pieces on the near and far side, 0.429 x 0.345 m"
  },
  {
   "check": "branding",
   "name": "logo-3-LT-no-65509.svg",
   "ok": true,
-  "detail": "3701 faces on the near and far side, 0.251 x 0.066 m"
+  "detail": "5 of its 5 pieces on the near and far side, 0.251 x 0.066 m"
  },
  {
   "check": "branding",
   "name": "logo-4-LT-no-65509.svg",
   "ok": true,
-  "detail": "3701 faces on the near and far side, 0.251 x 0.066 m"
+  "detail": "5 of its 5 pieces on the near and far side, 0.251 x 0.066 m"
  },
  {
   "check": "branding",
   "name": "logo-5-LT-no-67509.svg",
   "ok": true,
-  "detail": "3376 faces on the near and far side, 0.256 x 0.066 m"
+  "detail": "5 of its 5 pieces on the near and far side, 0.256 x 0.066 m"
  },
  {
   "check": "branding",
   "name": "logo-6-LT-no-67509.svg",
   "ok": true,
-  "detail": "3376 faces on the near and far side, 0.256 x 0.066 m"
+  "detail": "5 of its 5 pieces on the near and far side, 0.256 x 0.066 m"
  },
  {
   "check": "branding",
   "name": "logo-7-LT-no-65509.svg on the front",
   "ok": true,
-  "detail": "453 of 453 points laid on the front, centre at x 0.027, face normal (-0.99, -0.14, 0.0)"
+  "detail": "320 of 320 points laid on the front, centre at x 0.027, face normal (-0.99, -0.14, 0.0)"
+ },
+ {
+  "check": "branding",
+  "name": "logo-7-LT-no-65509.svg",
+  "ok": true,
+  "detail": "5 of its 5 pieces on the near side, 0.285 x 0.075 m"
  },
  {
   "check": "branding",
   "name": "logo-8-LT-line-waterloo.svg on the front",
   "ok": true,
-  "detail": "902 of 902 points laid on the front, centre at x 0.000, face normal (-1.0, 0.0, 0.0)"
+  "detail": "1004 of 1004 points laid on the front, centre at x -0.000, face normal (-1.0, 0.0, 0.0)"
+ },
+ {
+  "check": "branding",
+  "name": "logo-8-LT-line-waterloo.svg",
+  "ok": true,
+  "detail": "15 of its 15 pieces on the near side, 0.510 x 0.090 m"
  },
  {
   "check": "branding",
   "name": "logo-9-LT-set-1992WC.svg on the front",
   "ok": true,
   "detail": "416 of 416 points laid on the front, centre at x 0.087, face normal (-0.99, 0.15, 0.01)"
+ },
+ {
+  "check": "branding",
+  "name": "logo-9-LT-set-1992WC.svg",
+  "ok": true,
+  "detail": "104 of its 104 pieces on the near side, 0.210 x 0.115 m"
  },
  {
   "check": "branding",
@@ -201,30 +273,48 @@
   "check": "shadow edges",
   "name": "hero: the shadow fades out before the frame's edges",
   "ok": true,
-  "detail": "most shadow alpha at each edge (limit 2): top 0, bottom 0, left 0, right 0"
+  "detail": "most shadow alpha at each edge (limit 2): top 1, bottom 1, left 1, right 1"
  },
  {
   "check": "shadow edges",
   "name": "plate: the shadow fades out before the frame's edges",
   "ok": true,
-  "detail": "most shadow alpha at each edge (limit 2): top 0, bottom 0, left 0, right 0"
- },
- {
-  "check": "look",
-  "name": "whites keep their shading",
-  "ok": true,
-  "detail": "4.6% of the train is plain white (limit 8%)"
+  "detail": "most shadow alpha at each edge (limit 2): top 1, bottom 1, left 1, right 1"
  },
  {
   "check": "look",
   "name": "the outline shows on black",
   "ok": true,
-  "detail": "the roofline's median brightness is 179 of 255 (at least 40)"
+  "detail": "the roofline's median brightness is 208 of 255 (at least 40)"
  },
  {
   "check": "look",
   "name": "the train is clear of the frame",
   "ok": true,
-  "detail": "42 px over it, 48 px under it (at least 10)"
+  "detail": "45 px over it, 46 px under it (at least 14)"
+ },
+ {
+  "check": "exposure",
+  "name": "hero: nothing burns out",
+  "ok": true,
+  "detail": "0.07% of the train is white (limit 1.00%)"
+ },
+ {
+  "check": "exposure",
+  "name": "hero: white paint keeps its shading",
+  "ok": true,
+  "detail": "its largest patch of white is 0.02% of the train, 80 px (limit 0.30%)"
+ },
+ {
+  "check": "exposure",
+  "name": "plate: nothing burns out",
+  "ok": true,
+  "detail": "0.06% of the train is white (limit 1.00%)"
+ },
+ {
+  "check": "exposure",
+  "name": "plate: white paint keeps its shading",
+  "ok": true,
+  "detail": "its largest patch of white is 0.01% of the train, 12 px (limit 0.30%)"
  }
 ]

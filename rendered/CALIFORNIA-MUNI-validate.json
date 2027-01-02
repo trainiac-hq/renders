@@ -3,7 +3,7 @@
   "check": "corners",
   "name": "every outline",
   "ok": true,
-  "detail": "37 outlines, 14432 points, none turning more than 20° at a point"
+  "detail": "37 outlines, 14740 points, none turning more than 20° at a point"
  },
  {
   "check": "smooth edges",
@@ -15,7 +15,7 @@
   "check": "shell",
   "name": "every face of car0 has an area",
   "ok": true,
-  "detail": "the thinnest is 150 µm wide (at least 20), at (8.91, 1.69, 0.00)"
+  "detail": "the thinnest is 69 µm wide (at least 20), at (8.91, 1.69, 0.00)"
  },
  {
   "check": "bodyside",
@@ -42,10 +42,16 @@
   "detail": "2 placed, each on the flat bodyside clear of doors and windows, or on the front"
  },
  {
-  "check": "z-fighting",
-  "name": "decal layer lifts",
+  "check": "bogies",
+  "name": "1.50 m along",
   "ok": true,
-  "detail": "layers between 0.6 and 2.7 mm"
+  "detail": ""
+ },
+ {
+  "check": "bogies",
+  "name": "7.41 m along",
+  "ok": true,
+  "detail": ""
  },
  {
   "check": "shading",
@@ -63,13 +69,19 @@
   "check": "branding",
   "name": "logo-0-CABLE-dash52.svg on the front",
   "ok": true,
-  "detail": "23959 of 23959 points laid on the front, centre at x 0.000, face normal (-1.0, -0.0, 0.0)"
+  "detail": "16421 of 16421 points laid on the front, centre at x 0.000, face normal (-1.0, -0.0, 0.0)"
+ },
+ {
+  "check": "branding",
+  "name": "logo-0-CABLE-dash52.svg",
+  "ok": true,
+  "detail": "156 of its 156 pieces on the near side, 1.740 x 0.709 m"
  },
  {
   "check": "branding",
   "name": "logo-1-CABLE-board52.svg",
   "ok": true,
-  "detail": "158915 faces on the near and far side, 6.123 x 0.099 m"
+  "detail": "54 of its 54 pieces on the near and far side, 6.121 x 0.099 m"
  },
  {
   "check": "branding",
@@ -91,20 +103,38 @@
  },
  {
   "check": "look",
-  "name": "whites keep their shading",
-  "ok": true,
-  "detail": "0.0% of the train is plain white (limit 8%)"
- },
- {
-  "check": "look",
   "name": "the outline shows on black",
   "ok": true,
-  "detail": "the roofline's median brightness is 149 of 255 (at least 40)"
+  "detail": "the roofline's median brightness is 138 of 255 (at least 40)"
  },
  {
   "check": "look",
   "name": "the train is clear of the frame",
   "ok": true,
   "detail": "24 px over it, 25 px under it (at least 14)"
+ },
+ {
+  "check": "exposure",
+  "name": "hero: nothing burns out",
+  "ok": true,
+  "detail": "0.00% of the train is white (limit 1.00%)"
+ },
+ {
+  "check": "exposure",
+  "name": "hero: white paint keeps its shading",
+  "ok": true,
+  "detail": "its largest patch of white is 0.00% of the train, 2 px (limit 0.30%)"
+ },
+ {
+  "check": "exposure",
+  "name": "plate: nothing burns out",
+  "ok": true,
+  "detail": "0.00% of the train is white (limit 1.00%)"
+ },
+ {
+  "check": "exposure",
+  "name": "plate: white paint keeps its shading",
+  "ok": true,
+  "detail": "its largest patch of white is 0.00% of the train, 1 px (limit 0.30%)"
  }
 ]

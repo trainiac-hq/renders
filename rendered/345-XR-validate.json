@@ -3,13 +3,25 @@
   "check": "corners",
   "name": "every outline",
   "ok": true,
-  "detail": "350 outlines, 30889 points, none turning more than 20° at a point"
+  "detail": "345 outlines, 41913 points, none turning more than 20° at a point"
  },
  {
   "check": "smooth edges",
   "name": "every paint edge",
   "ok": true,
-  "detail": "11 paint edges faired; the worst wobble 0.15 mm (limit 0.8), livery shape at (46.27, 3.02)"
+  "detail": "12 paint edges faired; the worst wobble 0.19 mm (limit 0.8), livery shape at (1.82, 1.88)"
+ },
+ {
+  "check": "shell",
+  "name": "every face of car0 has an area",
+  "ok": true,
+  "detail": "the thinnest is 79 µm wide (at least 20), at (0.44, 2.36, 0.00)"
+ },
+ {
+  "check": "shell",
+  "name": "every face of car1 has an area",
+  "ok": true,
+  "detail": "the thinnest is 84 µm wide (at least 20), at (24.32, 2.30, -0.05)"
  },
  {
   "check": "bodyside",
@@ -21,7 +33,7 @@
   "check": "containment",
   "name": "windscreen in its frame",
   "ok": true,
-  "detail": "closest 158.0 mm to its parent's edge (margin 8 mm)"
+  "detail": "closest 67.6 mm to its parent's edge (margin 8 mm)"
  },
  {
   "check": "containment",
@@ -108,6 +120,12 @@
   "detail": "3 features, at least 10 mm apart"
  },
  {
+  "check": "front seams",
+  "name": "seams cross no opening and end where something else does",
+  "ok": true,
+  "detail": "3 lines, clear of 4 openings, each end at something"
+ },
+ {
   "check": "corner paint",
   "name": "face paint meets the side paint at the corner",
   "ok": true,
@@ -117,13 +135,49 @@
   "check": "branding",
   "name": "logos and wordmarks placed",
   "ok": true,
-  "detail": "3 placed, each on the flat bodyside clear of doors and windows, or on the front"
+  "detail": "21 placed, each on the flat bodyside clear of doors and windows, or on the front"
  },
  {
-  "check": "z-fighting",
-  "name": "decal layer lifts",
+  "check": "cab",
+  "name": "the cab is what's seen through the windscreen",
   "ok": true,
-  "detail": "layers between 0.6 and 2.7 mm"
+  "detail": "the cab, at all 552 places looked at"
+ },
+ {
+  "check": "bogies",
+  "name": "4.15 m along",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "bogies",
+  "name": "20.40 m along",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "bogies",
+  "name": "27.55 m along",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "bogies",
+  "name": "43.55 m along",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "shading",
+  "name": "car0 is shaded the way it faces",
+  "ok": true,
+  "detail": "0 faces of its paint are shaded more than 50 degrees off (at most 10)"
+ },
+ {
+  "check": "shading",
+  "name": "car1 is shaded the way it faces",
+  "ok": true,
+  "detail": "0 faces of its paint are shaded more than 50 degrees off (at most 10)"
  },
  {
   "check": "gaps",
@@ -135,37 +189,163 @@
   "check": "branding",
   "name": "logo-0-XR.svg on the front",
   "ok": true,
-  "detail": "732 of 732 points laid on the front, centre at x 0.166, face normal (-0.93, -0.0, 0.38)"
+  "detail": "342 of 342 points laid on the front, centre at x 0.035, face normal (-0.95, -0.0, 0.32)"
+ },
+ {
+  "check": "branding",
+  "name": "logo-0-XR.svg",
+  "ok": true,
+  "detail": "15 of its 15 pieces on the near side, 0.135 x 0.110 m"
  },
  {
   "check": "branding",
   "name": "logo-1-XR-345-number.svg on the near flank",
   "ok": true,
-  "detail": "3211 of 3211 points laid on the nose"
+  "detail": "489 of 489 points laid on the nose"
  },
  {
   "check": "branding",
   "name": "logo-1-XR-345-number.svg on the far flank",
   "ok": true,
-  "detail": "3211 of 3211 points laid on the nose"
+  "detail": "489 of 489 points laid on the nose"
+ },
+ {
+  "check": "branding",
+  "name": "logo-1-XR-345-number.svg",
+  "ok": true,
+  "detail": "6 of its 6 pieces on the near and far side, 0.701 x 0.130 m"
  },
  {
   "check": "branding",
   "name": "logo-2-XR-side.svg",
   "ok": true,
-  "detail": "6539 faces on the near and far side, 0.425 x 0.350 m"
+  "detail": "17 of its 17 pieces on the near and far side, 0.425 x 0.350 m"
+ },
+ {
+  "check": "branding",
+  "name": "logo-3-XR-dest.svg on the front",
+  "ok": true,
+  "detail": "3305 of 3305 points laid on the front, centre at x 1.176, face normal (-1.0, 0.0, 0.0)"
+ },
+ {
+  "check": "branding",
+  "name": "logo-3-XR-dest.svg",
+  "ok": true,
+  "detail": "715 of its 715 pieces on the near side, 0.411 x 0.110 m"
+ },
+ {
+  "check": "branding",
+  "name": "logo-4-XR-door-warning.svg",
+  "ok": true,
+  "detail": "14 of its 14 pieces on the near and far side, 0.068 x 0.190 m"
+ },
+ {
+  "check": "branding",
+  "name": "logo-5-XR-door-warning.svg",
+  "ok": true,
+  "detail": "14 of its 14 pieces on the near and far side, 0.068 x 0.190 m"
+ },
+ {
+  "check": "branding",
+  "name": "logo-6-XR-door-warning.svg",
+  "ok": true,
+  "detail": "14 of its 14 pieces on the near and far side, 0.068 x 0.190 m"
+ },
+ {
+  "check": "branding",
+  "name": "logo-7-XR-door-warning.svg",
+  "ok": true,
+  "detail": "14 of its 14 pieces on the near and far side, 0.068 x 0.190 m"
+ },
+ {
+  "check": "branding",
+  "name": "logo-8-XR-door-warning.svg",
+  "ok": true,
+  "detail": "14 of its 14 pieces on the near and far side, 0.068 x 0.190 m"
+ },
+ {
+  "check": "branding",
+  "name": "logo-9-XR-door-warning.svg",
+  "ok": true,
+  "detail": "14 of its 14 pieces on the near and far side, 0.068 x 0.190 m"
+ },
+ {
+  "check": "branding",
+  "name": "logo-10-XR-door-warning.svg",
+  "ok": true,
+  "detail": "14 of its 14 pieces on the near and far side, 0.068 x 0.190 m"
+ },
+ {
+  "check": "branding",
+  "name": "logo-11-XR-door-warning.svg",
+  "ok": true,
+  "detail": "14 of its 14 pieces on the near and far side, 0.068 x 0.190 m"
+ },
+ {
+  "check": "branding",
+  "name": "logo-12-XR-door-warning.svg",
+  "ok": true,
+  "detail": "14 of its 14 pieces on the near and far side, 0.068 x 0.190 m"
+ },
+ {
+  "check": "branding",
+  "name": "logo-13-XR-door-warning.svg",
+  "ok": true,
+  "detail": "14 of its 14 pieces on the near and far side, 0.068 x 0.190 m"
+ },
+ {
+  "check": "branding",
+  "name": "logo-14-XR-door-warning.svg",
+  "ok": true,
+  "detail": "14 of its 14 pieces on the near and far side, 0.068 x 0.190 m"
+ },
+ {
+  "check": "branding",
+  "name": "logo-15-XR-door-warning.svg",
+  "ok": true,
+  "detail": "14 of its 14 pieces on the near and far side, 0.068 x 0.190 m"
+ },
+ {
+  "check": "branding",
+  "name": "logo-16-XR-exit.svg",
+  "ok": true,
+  "detail": "12 of its 12 pieces on the near and far side, 0.240 x 0.050 m"
+ },
+ {
+  "check": "branding",
+  "name": "logo-17-XR-exit.svg",
+  "ok": true,
+  "detail": "12 of its 12 pieces on the near and far side, 0.240 x 0.050 m"
+ },
+ {
+  "check": "branding",
+  "name": "logo-18-XR-handle.svg",
+  "ok": true,
+  "detail": "5 of its 5 pieces on the near and far side, 0.240 x 0.150 m"
+ },
+ {
+  "check": "branding",
+  "name": "logo-19-XR-handle.svg",
+  "ok": true,
+  "detail": "5 of its 5 pieces on the near and far side, 0.240 x 0.150 m"
+ },
+ {
+  "check": "branding",
+  "name": "logo-20-XR-jack.svg",
+  "ok": true,
+  "detail": "4 of its 4 pieces on the near and far side, 0.076 x 0.060 m"
  },
  {
   "check": "branding",
   "name": "marks on the sides show",
   "ok": true,
-  "detail": "2 stand clear of the body"
+  "detail": "36 stand clear of the body"
  },
  {
   "check": "shadow edges",
   "name": "hero: the shadow fades out before the frame's edges",
   "ok": true,
-  "detail": "most shadow alpha at each edge (limit 2): top 0, bottom 0, left 0, right 0"
+  "detail": "most shadow alpha at each edge (limit 2): top 0, bottom 1, left 0, right 0"
  },
  {
   "check": "shadow edges",
@@ -175,20 +355,38 @@
  },
  {
   "check": "look",
-  "name": "whites keep their shading",
-  "ok": true,
-  "detail": "5.8% of the train is plain white (limit 8%)"
- },
- {
-  "check": "look",
   "name": "the outline shows on black",
   "ok": true,
-  "detail": "the roofline's median brightness is 200 of 255 (at least 40)"
+  "detail": "the roofline's median brightness is 233 of 255 (at least 40)"
  },
  {
   "check": "look",
   "name": "the train is clear of the frame",
   "ok": true,
-  "detail": "20 px over it, 23 px under it (at least 10)"
+  "detail": "23 px over it, 24 px under it (at least 14)"
+ },
+ {
+  "check": "exposure",
+  "name": "hero: nothing burns out",
+  "ok": true,
+  "detail": "0.03% of the train is white (limit 1.00%)"
+ },
+ {
+  "check": "exposure",
+  "name": "hero: white paint keeps its shading",
+  "ok": true,
+  "detail": "its largest patch of white is 0.00% of the train, 12 px (limit 0.30%)"
+ },
+ {
+  "check": "exposure",
+  "name": "plate: nothing burns out",
+  "ok": true,
+  "detail": "0.08% of the train is white (limit 1.00%)"
+ },
+ {
+  "check": "exposure",
+  "name": "plate: white paint keeps its shading",
+  "ok": true,
+  "detail": "its largest patch of white is 0.00% of the train, 3 px (limit 0.30%)"
  }
 ]

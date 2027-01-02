@@ -3,13 +3,25 @@
   "check": "corners",
   "name": "every outline",
   "ok": true,
-  "detail": "268 outlines, 45903 points, none turning more than 20° at a point"
+  "detail": "268 outlines, 52431 points, none turning more than 20° at a point"
  },
  {
   "check": "smooth edges",
   "name": "every paint edge",
   "ok": true,
   "detail": "29 paint edges faired; the worst wobble 0.55 mm (limit 0.8), livery shape at (1.59, 3.28)"
+ },
+ {
+  "check": "shell",
+  "name": "every face of car0 has an area",
+  "ok": true,
+  "detail": "the thinnest is 68 µm wide (at least 20), at (0.48, 2.43, 0.00)"
+ },
+ {
+  "check": "shell",
+  "name": "every face of car1 has an area",
+  "ok": true,
+  "detail": "the thinnest is 83 µm wide (at least 20), at (24.80, 2.38, -0.05)"
  },
  {
   "check": "bodyside",
@@ -114,6 +126,12 @@
   "detail": "6 lines inside painted areas, clear of their edges"
  },
  {
+  "check": "front seams",
+  "name": "seams cross no opening and end where something else does",
+  "ok": true,
+  "detail": "6 lines, clear of 7 openings, each end at something"
+ },
+ {
   "check": "corner paint",
   "name": "face paint meets the side paint at the corner",
   "ok": true,
@@ -126,10 +144,46 @@
   "detail": "2 placed, each on the flat bodyside clear of doors and windows, or on the front"
  },
  {
-  "check": "z-fighting",
-  "name": "decal layer lifts",
+  "check": "cab",
+  "name": "the cab is what's seen through the windscreen",
   "ok": true,
-  "detail": "layers between 0.6 and 2.7 mm"
+  "detail": "the cab, at all 550 places looked at"
+ },
+ {
+  "check": "bogies",
+  "name": "4.20 m along",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "bogies",
+  "name": "20.54 m along",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "bogies",
+  "name": "28.52 m along",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "bogies",
+  "name": "44.78 m along",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "shading",
+  "name": "car0 is shaded the way it faces",
+  "ok": true,
+  "detail": "0 faces of its paint are shaded more than 50 degrees off (at most 10)"
+ },
+ {
+  "check": "shading",
+  "name": "car1 is shaded the way it faces",
+  "ok": true,
+  "detail": "0 faces of its paint are shaded more than 50 degrees off (at most 10)"
  },
  {
   "check": "gaps",
@@ -141,13 +195,13 @@
   "check": "branding",
   "name": "logo-0-LE-wordmark.svg",
   "ok": true,
-  "detail": "9411 faces on the near and far side, 1.354 x 0.210 m"
+  "detail": "14 of its 14 pieces on the near and far side, 1.354 x 0.210 m"
  },
  {
   "check": "branding",
   "name": "720 511",
   "ok": true,
-  "detail": "1762 faces on the near and far side, 0.442 x 0.085 m"
+  "detail": "6 of its 6 pieces on the near and far side, 0.424 x 0.085 m"
  },
  {
   "check": "branding",
@@ -159,30 +213,48 @@
   "check": "shadow edges",
   "name": "hero: the shadow fades out before the frame's edges",
   "ok": true,
-  "detail": "most shadow alpha at each edge (limit 2): top 0, bottom 0, left 0, right 0"
+  "detail": "most shadow alpha at each edge (limit 2): top 1, bottom 1, left 0, right 1"
  },
  {
   "check": "shadow edges",
   "name": "plate: the shadow fades out before the frame's edges",
   "ok": true,
-  "detail": "most shadow alpha at each edge (limit 2): top 0, bottom 0, left 0, right 0"
- },
- {
-  "check": "look",
-  "name": "whites keep their shading",
-  "ok": true,
-  "detail": "3.2% of the train is plain white (limit 8%)"
+  "detail": "most shadow alpha at each edge (limit 2): top 0, bottom 1, left 1, right 0"
  },
  {
   "check": "look",
   "name": "the outline shows on black",
   "ok": true,
-  "detail": "the roofline's median brightness is 104 of 255 (at least 40)"
+  "detail": "the roofline's median brightness is 114 of 255 (at least 40)"
  },
  {
   "check": "look",
   "name": "the train is clear of the frame",
   "ok": true,
-  "detail": "34 px over it, 38 px under it (at least 10)"
+  "detail": "27 px over it, 28 px under it (at least 14)"
+ },
+ {
+  "check": "exposure",
+  "name": "hero: nothing burns out",
+  "ok": true,
+  "detail": "0.01% of the train is white (limit 1.00%)"
+ },
+ {
+  "check": "exposure",
+  "name": "hero: white paint keeps its shading",
+  "ok": true,
+  "detail": "its largest patch of white is 0.00% of the train, 4 px (limit 0.30%)"
+ },
+ {
+  "check": "exposure",
+  "name": "plate: nothing burns out",
+  "ok": true,
+  "detail": "0.02% of the train is white (limit 1.00%)"
+ },
+ {
+  "check": "exposure",
+  "name": "plate: white paint keeps its shading",
+  "ok": true,
+  "detail": "its largest patch of white is 0.00% of the train, 8 px (limit 0.30%)"
  }
 ]

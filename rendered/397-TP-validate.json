@@ -3,13 +3,25 @@
   "check": "corners",
   "name": "every outline",
   "ok": true,
-  "detail": "226 outlines, 37871 points, none turning more than 20° at a point"
+  "detail": "231 outlines, 45184 points, none turning more than 20° at a point"
  },
  {
   "check": "smooth edges",
   "name": "every paint edge",
   "ok": true,
   "detail": "20 paint edges faired; the worst wobble 0.56 mm (limit 0.8), painted area at (-1.05, 0.89)"
+ },
+ {
+  "check": "shell",
+  "name": "every face of car0 has an area",
+  "ok": true,
+  "detail": "the thinnest is 51 µm wide (at least 20), at (1.01, 2.37, 0.00)"
+ },
+ {
+  "check": "shell",
+  "name": "every face of car1 has an area",
+  "ok": true,
+  "detail": "the thinnest is 75 µm wide (at least 20), at (24.53, 2.37, 0.00)"
  },
  {
   "check": "bodyside",
@@ -76,6 +88,12 @@
   "name": "nothing set into the front overlaps",
   "ok": true,
   "detail": "3 features, at least 10 mm apart"
+ },
+ {
+  "check": "front seams",
+  "name": "seams cross no opening and end where something else does",
+  "ok": true,
+  "detail": "2 lines, clear of 3 openings, each end at something"
  },
  {
   "check": "on the body",
@@ -228,28 +246,52 @@
   "detail": "5 placed, each on the flat bodyside clear of doors and windows, or on the front"
  },
  {
-  "check": "z-fighting",
-  "name": "decal layer lifts",
+  "check": "surface",
+  "name": "a nose's skin",
   "ok": true,
-  "detail": "layers between 0.6 and 2.7 mm"
+  "detail": "8.15 square metres of it, and 2.55 of one of its areas"
  },
  {
   "check": "surface",
-  "name": "decal vertices laid on the shell",
+  "name": "a nose's skin laid on the body",
   "ok": true,
-  "detail": "0 of 577982 found no shell under them"
+  "detail": "0 of its points found no body under them"
  },
  {
-  "check": "surface",
-  "name": "decal clearance",
+  "check": "bogies",
+  "name": "4.34 m along",
   "ok": true,
-  "detail": "0.89 to 2.40 mm off the body (allowed 0.3 to 3.1); furthest at (1.789, -0.091, 3.072), closest at (0.44, 1.187, 0.716)"
+  "detail": ""
  },
  {
-  "check": "z-fighting",
-  "name": "decal layers",
+  "check": "bogies",
+  "name": "20.38 m along",
   "ok": true,
-  "detail": "layers at 0.90, 1.20, 1.80, 2.10, 2.40 mm"
+  "detail": ""
+ },
+ {
+  "check": "bogies",
+  "name": "27.78 m along",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "bogies",
+  "name": "44.16 m along",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "shading",
+  "name": "car0 is shaded the way it faces",
+  "ok": true,
+  "detail": "0 faces of its paint are shaded more than 50 degrees off (at most 10)"
+ },
+ {
+  "check": "shading",
+  "name": "car1 is shaded the way it faces",
+  "ok": true,
+  "detail": "0 faces of its paint are shaded more than 50 degrees off (at most 10)"
  },
  {
   "check": "gaps",
@@ -261,31 +303,37 @@
   "check": "branding",
   "name": "logo-0-TP-star-white.svg on the front",
   "ok": true,
-  "detail": "74 of 74 points laid on the front, centre at x 0.444, face normal (-0.78, 0.0, 0.62)"
+  "detail": "222 of 222 points laid on the front, centre at x 0.444, face normal (-0.78, -0.0, 0.62)"
+ },
+ {
+  "check": "branding",
+  "name": "logo-0-TP-star-white.svg",
+  "ok": true,
+  "detail": "6 of its 6 pieces on the near side, 0.213 x 0.240 m"
  },
  {
   "check": "branding",
   "name": "logo-1-TP.svg",
   "ok": true,
-  "detail": "2084 faces on the near and far side, 0.957 x 0.475 m"
+  "detail": "25 of its 25 pieces on the near and far side, 0.957 x 0.475 m"
  },
  {
   "check": "branding",
   "name": "logo-2-TP.svg",
   "ok": true,
-  "detail": "2084 faces on the near and far side, 0.906 x 0.450 m"
+  "detail": "25 of its 25 pieces on the near and far side, 0.906 x 0.450 m"
  },
  {
   "check": "branding",
   "name": "logo-3-TP.svg",
   "ok": true,
-  "detail": "2084 faces on the near and far side, 0.906 x 0.450 m"
+  "detail": "25 of its 25 pieces on the near and far side, 0.906 x 0.450 m"
  },
  {
   "check": "branding",
   "name": "397002",
   "ok": true,
-  "detail": "2823 faces on the near and far side, 0.488 x 0.100 m"
+  "detail": "6 of its 6 pieces on the near and far side, 0.488 x 0.100 m"
  },
  {
   "check": "branding",
@@ -307,20 +355,38 @@
  },
  {
   "check": "look",
-  "name": "whites keep their shading",
-  "ok": true,
-  "detail": "0.0% of the train is plain white (limit 8%)"
- },
- {
-  "check": "look",
   "name": "the outline shows on black",
   "ok": true,
-  "detail": "the roofline's median brightness is 107 of 255 (at least 40)"
+  "detail": "the roofline's median brightness is 118 of 255 (at least 40)"
  },
  {
   "check": "look",
   "name": "the train is clear of the frame",
   "ok": true,
-  "detail": "19 px over it, 21 px under it (at least 10)"
+  "detail": "23 px over it, 24 px under it (at least 14)"
+ },
+ {
+  "check": "exposure",
+  "name": "hero: nothing burns out",
+  "ok": true,
+  "detail": "0.01% of the train is white (limit 1.00%)"
+ },
+ {
+  "check": "exposure",
+  "name": "hero: white paint keeps its shading",
+  "ok": true,
+  "detail": "its largest patch of white is 0.00% of the train, 14 px (limit 0.30%)"
+ },
+ {
+  "check": "exposure",
+  "name": "plate: nothing burns out",
+  "ok": true,
+  "detail": "0.02% of the train is white (limit 1.00%)"
+ },
+ {
+  "check": "exposure",
+  "name": "plate: white paint keeps its shading",
+  "ok": true,
+  "detail": "its largest patch of white is 0.01% of the train, 15 px (limit 0.30%)"
  }
 ]

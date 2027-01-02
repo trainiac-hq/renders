@@ -3,7 +3,7 @@
   "check": "corners",
   "name": "every outline",
   "ok": true,
-  "detail": "314 outlines, 92169 points, none turning more than 20° at a point"
+  "detail": "314 outlines, 98310 points, none turning more than 20° at a point"
  },
  {
   "check": "smooth edges",
@@ -15,19 +15,19 @@
   "check": "shell",
   "name": "every face of car0 has an area",
   "ok": true,
-  "detail": "the thinnest is 209 µm wide (at least 20), at (0.21, 1.85, 0.00)"
+  "detail": "the thinnest is 43 µm wide (at least 20), at (0.53, 0.88, 0.97)"
  },
  {
   "check": "shell",
   "name": "every face of car1 has an area",
   "ok": true,
-  "detail": "the thinnest is 209 µm wide (at least 20), at (21.74, 1.80, 0.04)"
+  "detail": "the thinnest is 43 µm wide (at least 20), at (21.41, 0.88, 0.97)"
  },
  {
   "check": "shell",
   "name": "every face of car2 has an area",
   "ok": true,
-  "detail": "the thinnest is 209 µm wide (at least 20), at (23.07, 1.85, 0.00)"
+  "detail": "the thinnest is 43 µm wide (at least 20), at (23.39, 0.88, 0.97)"
  },
  {
   "check": "bodyside",
@@ -120,6 +120,12 @@
   "detail": "6 features, at least 10 mm apart"
  },
  {
+  "check": "front seams",
+  "name": "seams cross no opening and end where something else does",
+  "ok": true,
+  "detail": "2 lines, clear of 6 openings, each end at something"
+ },
+ {
   "check": "corner paint",
   "name": "face paint meets the side paint at the corner",
   "ok": true,
@@ -132,10 +138,40 @@
   "detail": "12 placed, each on the flat bodyside clear of doors and windows, or on the front"
  },
  {
-  "check": "z-fighting",
-  "name": "decal layer lifts",
+  "check": "cab",
+  "name": "the cab is what's seen through the windscreen",
+  "ok": false,
+  "detail": "34 at (-1.26, 1.63) (across, up) shows through the skin left behind it"
+ },
+ {
+  "check": "cab",
+  "name": "the cab is what's seen through the windscreen",
+  "ok": false,
+  "detail": "34 at (-1.26, 1.63) (across, up) shows through the skin left behind it"
+ },
+ {
+  "check": "bogies",
+  "name": "3.72 m along",
   "ok": true,
-  "detail": "layers between 0.6 and 2.7 mm"
+  "detail": ""
+ },
+ {
+  "check": "bogies",
+  "name": "18.22 m along",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "bogies",
+  "name": "10.97 m along",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "bogies",
+  "name": "26.58 m along",
+  "ok": true,
+  "detail": ""
  },
  {
   "check": "shading",
@@ -165,73 +201,91 @@
   "check": "branding",
   "name": "logo-0-MUNI-2138B.svg on the front",
   "ok": true,
-  "detail": "2247 of 2247 points laid on the front, centre at x 0.505, face normal (-0.95, -0.01, 0.31)"
+  "detail": "492 of 492 points laid on the front, centre at x 0.505, face normal (-0.95, -0.0, 0.32)"
+ },
+ {
+  "check": "branding",
+  "name": "logo-0-MUNI-2138B.svg",
+  "ok": true,
+  "detail": "5 of its 5 pieces on the near side, 0.420 x 0.095 m"
  },
  {
   "check": "branding",
   "name": "logo-1-MUNI-dest.svg on the front",
   "ok": true,
-  "detail": "18590 of 18590 points laid on the front, centre at x 0.443, face normal (-0.96, -0.01, 0.27)"
+  "detail": "6298 of 6298 points laid on the front, centre at x 0.443, face normal (-0.96, -0.0, 0.27)"
+ },
+ {
+  "check": "branding",
+  "name": "logo-1-MUNI-dest.svg",
+  "ok": true,
+  "detail": "195 of its 195 pieces on the near side, 1.567 x 0.150 m"
  },
  {
   "check": "branding",
   "name": "logo-2-MUNI-do-not-pass.svg on the front",
   "ok": true,
-  "detail": "3768 of 3768 points laid on the front, centre at x 0.056, face normal (-0.99, -0.03, -0.13)"
+  "detail": "1025 of 1025 points laid on the front, centre at x 0.057, face normal (-0.99, -0.03, -0.16)"
+ },
+ {
+  "check": "branding",
+  "name": "logo-2-MUNI-do-not-pass.svg",
+  "ok": true,
+  "detail": "20 of its 20 pieces on the near side, 0.562 x 0.143 m"
  },
  {
   "check": "branding",
   "name": "logo-3-MUNI-door.svg",
   "ok": true,
-  "detail": "9528 faces on the near and far side, 0.249 x 0.075 m"
+  "detail": "3 of its 3 pieces on the near and far side, 0.249 x 0.075 m"
  },
  {
   "check": "branding",
   "name": "logo-4-MUNI-door.svg",
   "ok": true,
-  "detail": "9528 faces on the near and far side, 0.249 x 0.075 m"
+  "detail": "3 of its 3 pieces on the near and far side, 0.249 x 0.075 m"
  },
  {
   "check": "branding",
   "name": "logo-5-MUNI-door.svg",
   "ok": true,
-  "detail": "9528 faces on the near and far side, 0.249 x 0.075 m"
+  "detail": "3 of its 3 pieces on the near and far side, 0.249 x 0.075 m"
  },
  {
   "check": "branding",
   "name": "logo-6-MUNI-door.svg",
   "ok": true,
-  "detail": "9528 faces on the near and far side, 0.249 x 0.075 m"
+  "detail": "3 of its 3 pieces on the near and far side, 0.249 x 0.075 m"
  },
  {
   "check": "branding",
   "name": "logo-7-MUNI-door.svg",
   "ok": true,
-  "detail": "9528 faces on the near and far side, 0.249 x 0.075 m"
+  "detail": "3 of its 3 pieces on the near and far side, 0.249 x 0.075 m"
  },
  {
   "check": "branding",
   "name": "logo-8-MUNI-door.svg",
   "ok": true,
-  "detail": "9528 faces on the near and far side, 0.249 x 0.075 m"
+  "detail": "3 of its 3 pieces on the near and far side, 0.249 x 0.075 m"
  },
  {
   "check": "branding",
   "name": "logo-9-MUNI-door.svg",
   "ok": true,
-  "detail": "9528 faces on the near and far side, 0.249 x 0.075 m"
+  "detail": "3 of its 3 pieces on the near and far side, 0.249 x 0.075 m"
  },
  {
   "check": "branding",
   "name": "2138B",
   "ok": true,
-  "detail": "2709 faces on the near and far side, 0.385 x 0.095 m"
+  "detail": "5 of its 5 pieces on the near and far side, 0.385 x 0.095 m"
  },
  {
   "check": "branding",
   "name": "2138A",
   "ok": true,
-  "detail": "2430 faces on the near and far side, 0.394 x 0.095 m"
+  "detail": "5 of its 5 pieces on the near and far side, 0.394 x 0.095 m"
  },
  {
   "check": "branding",
@@ -243,7 +297,7 @@
   "check": "shadow edges",
   "name": "hero: the shadow fades out before the frame's edges",
   "ok": true,
-  "detail": "most shadow alpha at each edge (limit 2): top 0, bottom 0, left 0, right 0"
+  "detail": "most shadow alpha at each edge (limit 2): top 1, bottom 1, left 1, right 1"
  },
  {
   "check": "shadow edges",
@@ -253,20 +307,38 @@
  },
  {
   "check": "look",
-  "name": "whites keep their shading",
-  "ok": true,
-  "detail": "0.0% of the train is plain white (limit 8%)"
- },
- {
-  "check": "look",
   "name": "the outline shows on black",
   "ok": true,
-  "detail": "the roofline's median brightness is 133 of 255 (at least 40)"
+  "detail": "the roofline's median brightness is 74 of 255 (at least 40)"
  },
  {
   "check": "look",
   "name": "the train is clear of the frame",
   "ok": true,
-  "detail": "23 px over it, 24 px under it (at least 14)"
+  "detail": "23 px over it, 25 px under it (at least 14)"
+ },
+ {
+  "check": "exposure",
+  "name": "hero: nothing burns out",
+  "ok": true,
+  "detail": "0.00% of the train is white (limit 1.00%)"
+ },
+ {
+  "check": "exposure",
+  "name": "hero: white paint keeps its shading",
+  "ok": true,
+  "detail": "its largest patch of white is 0.00% of the train, 2 px (limit 0.30%)"
+ },
+ {
+  "check": "exposure",
+  "name": "plate: nothing burns out",
+  "ok": true,
+  "detail": "0.01% of the train is white (limit 1.00%)"
+ },
+ {
+  "check": "exposure",
+  "name": "plate: white paint keeps its shading",
+  "ok": true,
+  "detail": "its largest patch of white is 0.00% of the train, 2 px (limit 0.30%)"
  }
 ]

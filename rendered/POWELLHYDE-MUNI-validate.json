@@ -3,7 +3,7 @@
   "check": "corners",
   "name": "every outline",
   "ok": true,
-  "detail": "38 outlines, 15793 points, none turning more than 20° at a point"
+  "detail": "38 outlines, 16113 points, none turning more than 20° at a point"
  },
  {
   "check": "smooth edges",
@@ -15,7 +15,7 @@
   "check": "shell",
   "name": "every face of car0 has an area",
   "ok": true,
-  "detail": "the thinnest is 146 µm wide (at least 20), at (8.20, 1.58, 0.00)"
+  "detail": "the thinnest is 71 µm wide (at least 20), at (8.20, 1.58, 0.00)"
  },
  {
   "check": "bodyside",
@@ -42,10 +42,16 @@
   "detail": "3 placed, each on the flat bodyside clear of doors and windows, or on the front"
  },
  {
-  "check": "z-fighting",
-  "name": "decal layer lifts",
+  "check": "bogies",
+  "name": "1.66 m along",
   "ok": true,
-  "detail": "layers between 0.6 and 2.7 mm"
+  "detail": ""
+ },
+ {
+  "check": "bogies",
+  "name": "5.50 m along",
+  "ok": true,
+  "detail": ""
  },
  {
   "check": "shading",
@@ -63,19 +69,25 @@
   "check": "branding",
   "name": "logo-0-CABLE-hyde23.svg on the front",
   "ok": true,
-  "detail": "13622 of 13622 points laid on the front, centre at x 0.003, face normal (-1.0, -0.0, -0.0)"
+  "detail": "6795 of 6795 points laid on the front, centre at x 0.002, face normal (-1.0, -0.0, 0.0)"
+ },
+ {
+  "check": "branding",
+  "name": "logo-0-CABLE-hyde23.svg",
+  "ok": true,
+  "detail": "70 of its 70 pieces on the near side, 1.710 x 0.620 m"
  },
  {
   "check": "branding",
   "name": "logo-1-CABLE-23.svg",
   "ok": true,
-  "detail": "7153 faces on the near and far side, 0.249 x 0.170 m"
+  "detail": "2 of its 2 pieces on the near and far side, 0.249 x 0.170 m"
  },
  {
   "check": "branding",
   "name": "logo-2-CABLE-hyde.svg",
   "ok": true,
-  "detail": "141771 faces on the near and far side, 3.099 x 0.111 m"
+  "detail": "15 of its 15 pieces on the near and far side, 3.099 x 0.111 m"
  },
  {
   "check": "branding",
@@ -87,7 +99,7 @@
   "check": "shadow edges",
   "name": "hero: the shadow fades out before the frame's edges",
   "ok": true,
-  "detail": "most shadow alpha at each edge (limit 2): top 0, bottom 0, left 0, right 0"
+  "detail": "most shadow alpha at each edge (limit 2): top 1, bottom 1, left 1, right 1"
  },
  {
   "check": "shadow edges",
@@ -97,20 +109,38 @@
  },
  {
   "check": "look",
-  "name": "whites keep their shading",
-  "ok": true,
-  "detail": "0.1% of the train is plain white (limit 8%)"
- },
- {
-  "check": "look",
   "name": "the outline shows on black",
   "ok": true,
-  "detail": "the roofline's median brightness is 158 of 255 (at least 40)"
+  "detail": "the roofline's median brightness is 150 of 255 (at least 40)"
  },
  {
   "check": "look",
   "name": "the train is clear of the frame",
   "ok": true,
-  "detail": "24 px over it, 25 px under it (at least 14)"
+  "detail": "23 px over it, 25 px under it (at least 14)"
+ },
+ {
+  "check": "exposure",
+  "name": "hero: nothing burns out",
+  "ok": true,
+  "detail": "0.00% of the train is white (limit 1.00%)"
+ },
+ {
+  "check": "exposure",
+  "name": "hero: white paint keeps its shading",
+  "ok": true,
+  "detail": "its largest patch of white is 0.00% of the train, 2 px (limit 0.30%)"
+ },
+ {
+  "check": "exposure",
+  "name": "plate: nothing burns out",
+  "ok": true,
+  "detail": "0.00% of the train is white (limit 1.00%)"
+ },
+ {
+  "check": "exposure",
+  "name": "plate: white paint keeps its shading",
+  "ok": true,
+  "detail": "its largest patch of white is 0.00% of the train, 2 px (limit 0.30%)"
  }
 ]

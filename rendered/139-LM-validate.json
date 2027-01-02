@@ -3,13 +3,19 @@
   "check": "corners",
   "name": "every outline",
   "ok": true,
-  "detail": "77 outlines, 22259 points, none turning more than 20° at a point"
+  "detail": "77 outlines, 23073 points, none turning more than 20° at a point"
  },
  {
   "check": "smooth edges",
   "name": "every paint edge",
   "ok": true,
   "detail": "27 paint edges faired; the worst wobble 0.60 mm (limit 0.8), front shape at (0.96, 2.96)"
+ },
+ {
+  "check": "shell",
+  "name": "every face of car0 has an area",
+  "ok": true,
+  "detail": "the thinnest is 75 µm wide (at least 20), at (0.16, 1.63, -0.04)"
  },
  {
   "check": "bodyside",
@@ -66,10 +72,28 @@
   "detail": "3 placed, each on the flat bodyside clear of doors and windows, or on the front"
  },
  {
-  "check": "z-fighting",
-  "name": "decal layer lifts",
+  "check": "cab",
+  "name": "the cab is what's seen through the windscreen",
+  "ok": false,
+  "detail": "8 at (0.68, 2.41) (across, up) shows through the skin left behind it"
+ },
+ {
+  "check": "bogies",
+  "name": "2.74 m along",
   "ok": true,
-  "detail": "layers between 0.6 and 2.7 mm"
+  "detail": ""
+ },
+ {
+  "check": "bogies",
+  "name": "6.86 m along",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "shading",
+  "name": "car0 is shaded the way it faces",
+  "ok": true,
+  "detail": "0 faces of its paint are shaded more than 50 degrees off (at most 10)"
  },
  {
   "check": "gaps",
@@ -81,19 +105,19 @@
   "check": "branding",
   "name": "logo-0-LM-oneline.svg",
   "ok": true,
-  "detail": "14156 faces on the near and far side, 2.600 x 0.250 m"
+  "detail": "28 of its 28 pieces on the near and far side, 2.632 x 0.246 m"
  },
  {
   "check": "branding",
   "name": "Stourbridge Shuttle",
   "ok": true,
-  "detail": "8299 faces on the near and far side, 1.243 x 0.136 m"
+  "detail": "19 of its 19 pieces on the near and far side, 1.243 x 0.136 m"
  },
  {
   "check": "branding",
   "name": "39001",
   "ok": true,
-  "detail": "2370 faces on the near and far side, 0.303 x 0.075 m"
+  "detail": "5 of its 5 pieces on the near and far side, 0.287 x 0.075 m"
  },
  {
   "check": "branding",
@@ -105,7 +129,7 @@
   "check": "shadow edges",
   "name": "hero: the shadow fades out before the frame's edges",
   "ok": true,
-  "detail": "most shadow alpha at each edge (limit 2): top 0, bottom 0, left 0, right 0"
+  "detail": "most shadow alpha at each edge (limit 2): top 1, bottom 0, left 0, right 0"
  },
  {
   "check": "shadow edges",
@@ -115,20 +139,38 @@
  },
  {
   "check": "look",
-  "name": "whites keep their shading",
-  "ok": true,
-  "detail": "3.3% of the train is plain white (limit 8%)"
- },
- {
-  "check": "look",
   "name": "the outline shows on black",
   "ok": true,
-  "detail": "the roofline's median brightness is 189 of 255 (at least 40)"
+  "detail": "the roofline's median brightness is 238 of 255 (at least 40)"
  },
  {
   "check": "look",
   "name": "the train is clear of the frame",
   "ok": true,
-  "detail": "17 px over it, 17 px under it (at least 10)"
+  "detail": "23 px over it, 25 px under it (at least 14)"
+ },
+ {
+  "check": "exposure",
+  "name": "hero: nothing burns out",
+  "ok": true,
+  "detail": "0.01% of the train is white (limit 1.00%)"
+ },
+ {
+  "check": "exposure",
+  "name": "hero: white paint keeps its shading",
+  "ok": true,
+  "detail": "its largest patch of white is 0.00% of the train, 3 px (limit 0.30%)"
+ },
+ {
+  "check": "exposure",
+  "name": "plate: nothing burns out",
+  "ok": true,
+  "detail": "0.01% of the train is white (limit 1.00%)"
+ },
+ {
+  "check": "exposure",
+  "name": "plate: white paint keeps its shading",
+  "ok": true,
+  "detail": "its largest patch of white is 0.00% of the train, 5 px (limit 0.30%)"
  }
 ]

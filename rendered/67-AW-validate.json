@@ -3,13 +3,25 @@
   "check": "corners",
   "name": "every outline",
   "ok": true,
-  "detail": "229 outlines, 107382 points, none turning more than 20° at a point"
+  "detail": "255 outlines, 115343 points, none turning more than 20° at a point"
  },
  {
   "check": "smooth edges",
   "name": "every paint edge",
   "ok": true,
-  "detail": "148 paint edges faired; the worst wobble 0.69 mm (limit 0.8), nose dark at (0.84, 3.34)"
+  "detail": "148 paint edges faired; the worst wobble 0.68 mm (limit 0.8), nose dark at (0.85, 3.34)"
+ },
+ {
+  "check": "shell",
+  "name": "every face of car0 has an area",
+  "ok": true,
+  "detail": "the thinnest is 75 µm wide (at least 20), at (0.51, 2.53, 0.00)"
+ },
+ {
+  "check": "shell",
+  "name": "every face of car1 has an area",
+  "ok": true,
+  "detail": "the thinnest is 74 µm wide (at least 20), at (20.41, 2.53, 0.00)"
  },
  {
   "check": "bodyside",
@@ -40,6 +52,12 @@
   "name": "seams are joints, not paint edges",
   "ok": true,
   "detail": "4 lines inside painted areas, clear of their edges"
+ },
+ {
+  "check": "front seams",
+  "name": "seams cross no opening and end where something else does",
+  "ok": true,
+  "detail": "4 lines, clear of 8 openings, each end at something"
  },
  {
   "check": "on the body",
@@ -213,7 +231,7 @@
   "check": "front lines",
   "name": "joints run to the paint's edge or stop clear of it",
   "ok": true,
-  "detail": "4 joints: every end on the paint's edge, on another joint, or clear of the edge"
+  "detail": "2 joints: every end on the paint's edge, on another joint, or clear of the edge"
  },
  {
   "check": "containment",
@@ -267,7 +285,7 @@
   "check": "slivers",
   "name": "paint:#E2702F left showing",
   "ok": true,
-  "detail": "1 thin tips where edges cross, the longest 12 mm (limit 50)"
+  "detail": "2 thin tips where edges cross, the longest 10 mm (limit 50)"
  },
  {
   "check": "slivers",
@@ -414,34 +432,58 @@
   "detail": "2 placed, each on the flat bodyside clear of doors and windows, or on the front"
  },
  {
-  "check": "z-fighting",
-  "name": "decal layer lifts",
+  "check": "surface",
+  "name": "a nose's skin",
   "ok": true,
-  "detail": "layers between 0.6 and 2.7 mm"
+  "detail": "7.17 square metres of it, and 3.17 of one of its areas"
  },
  {
   "check": "surface",
-  "name": "decal vertices laid on the shell",
+  "name": "a nose's skin laid on the body",
   "ok": true,
-  "detail": "0 of 537324 found no shell under them"
- },
- {
-  "check": "surface",
-  "name": "decal clearance",
-  "ok": true,
-  "detail": "0.50 to 2.40 mm off the body (allowed 0.3 to 3.1); furthest at (0.778, -0.014, 3.077), closest at (0.42, 0.198, 2.346)"
- },
- {
-  "check": "z-fighting",
-  "name": "decal layers",
-  "ok": true,
-  "detail": "layers at 0.60, 0.90, 1.20, 1.80, 2.10, 2.40 mm"
+  "detail": "0 of its points found no body under them"
  },
  {
   "check": "plough",
   "name": "snowplough",
   "ok": true,
   "detail": "2.40 m wide, 0.21-1.28 m up, point -0.58 m ahead of the face"
+ },
+ {
+  "check": "bogies",
+  "name": "4.04 m along",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "bogies",
+  "name": "15.67 m along",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "bogies",
+  "name": "23.61 m along",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "bogies",
+  "name": "39.61 m along",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "shading",
+  "name": "car0 is shaded the way it faces",
+  "ok": true,
+  "detail": "0 faces of its paint are shaded more than 50 degrees off (at most 10)"
+ },
+ {
+  "check": "shading",
+  "name": "car1 is shaded the way it faces",
+  "ok": true,
+  "detail": "0 faces of its paint are shaded more than 50 degrees off (at most 10)"
  },
  {
   "check": "gaps",
@@ -453,25 +495,37 @@
   "check": "branding",
   "name": "logo-0-AW-67025.svg on the near flank",
   "ok": true,
-  "detail": "4624 of 4624 points laid on the nose"
+  "detail": "550 of 550 points laid on the nose"
  },
  {
   "check": "branding",
   "name": "logo-0-AW-67025.svg on the far flank",
   "ok": true,
-  "detail": "4624 of 4624 points laid on the nose"
+  "detail": "550 of 550 points laid on the nose"
+ },
+ {
+  "check": "branding",
+  "name": "logo-0-AW-67025.svg",
+  "ok": true,
+  "detail": "5 of its 5 pieces on the near and far side, 0.590 x 0.167 m"
  },
  {
   "check": "branding",
   "name": "logo-1-AW-67-DB.svg on the front",
   "ok": true,
-  "detail": "3366 of 3366 points laid on the front, centre at x 0.422, face normal (-1.0, 0.0, -0.01)"
+  "detail": "1546 of 1546 points laid on the front, centre at x 0.422, face normal (-1.0, 0.0, -0.01)"
+ },
+ {
+  "check": "branding",
+  "name": "logo-1-AW-67-DB.svg",
+  "ok": true,
+  "detail": "5 of its 5 pieces on the near side, 0.310 x 0.245 m"
  },
  {
   "check": "shadow edges",
   "name": "hero: the shadow fades out before the frame's edges",
   "ok": true,
-  "detail": "most shadow alpha at each edge (limit 2): top 0, bottom 0, left 0, right 0"
+  "detail": "most shadow alpha at each edge (limit 2): top 0, bottom 1, left 0, right 0"
  },
  {
   "check": "shadow edges",
@@ -481,20 +535,38 @@
  },
  {
   "check": "look",
-  "name": "whites keep their shading",
-  "ok": true,
-  "detail": "0.0% of the train is plain white (limit 8%)"
- },
- {
-  "check": "look",
   "name": "the outline shows on black",
   "ok": true,
-  "detail": "the roofline's median brightness is 104 of 255 (at least 40)"
+  "detail": "the roofline's median brightness is 121 of 255 (at least 40)"
  },
  {
   "check": "look",
   "name": "the train is clear of the frame",
   "ok": true,
-  "detail": "18 px over it, 21 px under it (at least 10)"
+  "detail": "24 px over it, 26 px under it (at least 14)"
+ },
+ {
+  "check": "exposure",
+  "name": "hero: nothing burns out",
+  "ok": true,
+  "detail": "0.00% of the train is white (limit 1.00%)"
+ },
+ {
+  "check": "exposure",
+  "name": "hero: white paint keeps its shading",
+  "ok": true,
+  "detail": "its largest patch of white is 0.00% of the train, 1 px (limit 0.30%)"
+ },
+ {
+  "check": "exposure",
+  "name": "plate: nothing burns out",
+  "ok": true,
+  "detail": "0.00% of the train is white (limit 1.00%)"
+ },
+ {
+  "check": "exposure",
+  "name": "plate: white paint keeps its shading",
+  "ok": true,
+  "detail": "its largest patch of white is 0.00% of the train, 2 px (limit 0.30%)"
  }
 ]

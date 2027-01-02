@@ -3,13 +3,25 @@
   "check": "corners",
   "name": "every outline",
   "ok": true,
-  "detail": "170 outlines, 20672 points, none turning more than 20° at a point"
+  "detail": "170 outlines, 25217 points, none turning more than 20° at a point"
  },
  {
   "check": "smooth edges",
   "name": "every paint edge",
   "ok": true,
-  "detail": "14 paint edges faired; the worst wobble 0.46 mm (limit 0.8), livery shape at (18.13, 2.68)"
+  "detail": "11 paint edges faired; the worst wobble 0.46 mm (limit 0.8), livery shape at (18.13, 2.68)"
+ },
+ {
+  "check": "shell",
+  "name": "every face of car0 has an area",
+  "ok": true,
+  "detail": "the thinnest is 59 µm wide (at least 20), at (0.59, 2.36, 0.00)"
+ },
+ {
+  "check": "shell",
+  "name": "every face of car1 has an area",
+  "ok": true,
+  "detail": "the thinnest is 75 µm wide (at least 20), at (24.55, 2.36, 0.00)"
  },
  {
   "check": "bodyside",
@@ -61,24 +73,6 @@
  },
  {
   "check": "on the body",
-  "name": "paint:#131416",
-  "ok": true,
-  "detail": "spans 0.460 to 1.350 m up; the nose runs 0.365 to 3.790"
- },
- {
-  "check": "on the body",
-  "name": "paint:#4A4D50",
-  "ok": true,
-  "detail": "spans 0.820 to 1.120 m up; the nose runs 0.365 to 3.790"
- },
- {
-  "check": "on the body",
-  "name": "paint:#2E3134",
-  "ok": true,
-  "detail": "spans 1.150 to 1.270 m up; the nose runs 0.365 to 3.790"
- },
- {
-  "check": "on the body",
   "name": "dark",
   "ok": true,
   "detail": "spans 2.250 to 3.700 m up; the nose runs 0.365 to 3.790"
@@ -127,24 +121,6 @@
  },
  {
   "check": "slivers",
-  "name": "paint:#131416 left showing",
-  "ok": true,
-  "detail": "0 thin tips where edges cross, the longest 0 mm (limit 50)"
- },
- {
-  "check": "slivers",
-  "name": "paint:#4A4D50 left showing",
-  "ok": true,
-  "detail": "0 thin tips where edges cross, the longest 0 mm (limit 50)"
- },
- {
-  "check": "slivers",
-  "name": "paint:#2E3134 left showing",
-  "ok": true,
-  "detail": "0 thin tips where edges cross, the longest 0 mm (limit 50)"
- },
- {
-  "check": "slivers",
   "name": "dark left showing",
   "ok": true,
   "detail": "0 thin tips where edges cross, the longest 0 mm (limit 50)"
@@ -156,28 +132,52 @@
   "detail": "2 placed, each on the flat bodyside clear of doors and windows, or on the front"
  },
  {
-  "check": "z-fighting",
-  "name": "decal layer lifts",
+  "check": "surface",
+  "name": "a nose's skin",
   "ok": true,
-  "detail": "layers between 0.6 and 2.7 mm"
+  "detail": "6.76 square metres of it, and 4.38 of one of its areas"
  },
  {
   "check": "surface",
-  "name": "decal vertices laid on the shell",
+  "name": "a nose's skin laid on the body",
   "ok": true,
-  "detail": "0 of 379662 found no shell under them"
+  "detail": "0 of its points found no body under them"
  },
  {
-  "check": "surface",
-  "name": "decal clearance",
+  "check": "bogies",
+  "name": "4.28 m along",
   "ok": true,
-  "detail": "0.58 to 2.40 mm off the body (allowed 0.3 to 3.1); furthest at (1.135, -0.328, 2.889), closest at (0.359, 0.295, 2.09)"
+  "detail": ""
  },
  {
-  "check": "z-fighting",
-  "name": "decal layers",
+  "check": "bogies",
+  "name": "20.20 m along",
   "ok": true,
-  "detail": "layers at 0.60, 0.90, 1.20, 2.10, 2.40 mm"
+  "detail": ""
+ },
+ {
+  "check": "bogies",
+  "name": "27.44 m along",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "bogies",
+  "name": "43.56 m along",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "shading",
+  "name": "car0 is shaded the way it faces",
+  "ok": true,
+  "detail": "0 faces of its paint are shaded more than 50 degrees off (at most 10)"
+ },
+ {
+  "check": "shading",
+  "name": "car1 is shaded the way it faces",
+  "ok": true,
+  "detail": "0 faces of its paint are shaded more than 50 degrees off (at most 10)"
  },
  {
   "check": "gaps",
@@ -189,13 +189,19 @@
   "check": "branding",
   "name": "logo-0-LD.svg",
   "ok": true,
-  "detail": "10803 faces on the near and far side, 1.911 x 0.620 m"
+  "detail": "3 of its 3 pieces on the near and far side, 1.911 x 0.620 m"
  },
  {
   "check": "branding",
   "name": "logo-1-LD-222605.svg on the near flank",
   "ok": true,
-  "detail": "9222 of 9222 points laid on the nose"
+  "detail": "551 of 551 points laid on the nose"
+ },
+ {
+  "check": "branding",
+  "name": "logo-1-LD-222605.svg",
+  "ok": true,
+  "detail": "6 of its 6 pieces on the near side, 0.561 x 0.100 m"
  },
  {
   "check": "branding",
@@ -213,24 +219,42 @@
   "check": "shadow edges",
   "name": "plate: the shadow fades out before the frame's edges",
   "ok": true,
-  "detail": "most shadow alpha at each edge (limit 2): top 0, bottom 0, left 0, right 0"
- },
- {
-  "check": "look",
-  "name": "whites keep their shading",
-  "ok": true,
-  "detail": "0.0% of the train is plain white (limit 8%)"
+  "detail": "most shadow alpha at each edge (limit 2): top 0, bottom 1, left 0, right 0"
  },
  {
   "check": "look",
   "name": "the outline shows on black",
   "ok": true,
-  "detail": "the roofline's median brightness is 85 of 255 (at least 40)"
+  "detail": "the roofline's median brightness is 90 of 255 (at least 40)"
  },
  {
   "check": "look",
   "name": "the train is clear of the frame",
   "ok": true,
-  "detail": "31 px over it, 36 px under it (at least 10)"
+  "detail": "25 px over it, 27 px under it (at least 14)"
+ },
+ {
+  "check": "exposure",
+  "name": "hero: nothing burns out",
+  "ok": true,
+  "detail": "0.00% of the train is white (limit 1.00%)"
+ },
+ {
+  "check": "exposure",
+  "name": "hero: white paint keeps its shading",
+  "ok": true,
+  "detail": "its largest patch of white is 0.00% of the train, 2 px (limit 0.30%)"
+ },
+ {
+  "check": "exposure",
+  "name": "plate: nothing burns out",
+  "ok": true,
+  "detail": "0.01% of the train is white (limit 1.00%)"
+ },
+ {
+  "check": "exposure",
+  "name": "plate: white paint keeps its shading",
+  "ok": true,
+  "detail": "its largest patch of white is 0.00% of the train, 8 px (limit 0.30%)"
  }
 ]

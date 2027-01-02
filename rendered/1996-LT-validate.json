@@ -3,37 +3,49 @@
   "check": "corners",
   "name": "every outline",
   "ok": true,
-  "detail": "340 outlines, 51924 points, none turning more than 20° at a point"
+  "detail": "351 outlines, 56953 points, none turning more than 20° at a point"
  },
  {
   "check": "smooth edges",
   "name": "every paint edge",
   "ok": true,
-  "detail": "31 paint edges faired; the worst wobble 0.00 mm (limit 0.8)"
+  "detail": "30 paint edges faired; the worst wobble 0.23 mm (limit 0.8), livery shape at (0.94, 2.59)"
+ },
+ {
+  "check": "shell",
+  "name": "every face of car0 has an area",
+  "ok": true,
+  "detail": "the thinnest is 50 µm wide (at least 20), at (0.06, 2.84, 0.35)"
+ },
+ {
+  "check": "shell",
+  "name": "every face of car1 has an area",
+  "ok": true,
+  "detail": "the thinnest is 66 µm wide (at least 20), at (18.02, 1.79, 0.00)"
  },
  {
   "check": "bodyside",
   "name": "doors and windows on the flat side",
   "ok": true,
-  "detail": "32 features, all clear of the nose's corner and the car ends"
+  "detail": "33 features, all clear of the nose's corner and the car ends"
  },
  {
   "check": "containment",
   "name": "windscreen in its frame",
   "ok": true,
-  "detail": "closest 49.0 mm to its parent's edge (margin 8 mm)"
+  "detail": "closest 39.5 mm to its parent's edge (margin 8 mm)"
  },
  {
   "check": "containment",
   "name": "windscreen in its frame",
   "ok": true,
-  "detail": "closest 49.0 mm to its parent's edge (margin 8 mm)"
+  "detail": "closest 39.5 mm to its parent's edge (margin 8 mm)"
  },
  {
   "check": "containment",
   "name": "windscreen in its frame",
   "ok": true,
-  "detail": "closest 25.0 mm to its parent's edge (margin 8 mm)"
+  "detail": "closest 20.0 mm to its parent's edge (margin 8 mm)"
  },
  {
   "check": "containment",
@@ -123,13 +135,49 @@
   "check": "branding",
   "name": "logos and wordmarks placed",
   "ok": true,
-  "detail": "9 placed, each on the flat bodyside clear of doors and windows, or on the front"
+  "detail": "42 placed, each on the flat bodyside clear of doors and windows, or on the front"
  },
  {
-  "check": "z-fighting",
-  "name": "decal layer lifts",
+  "check": "cab",
+  "name": "the cab is what's seen through the windscreen",
   "ok": true,
-  "detail": "layers between 0.6 and 2.7 mm"
+  "detail": "the cab, at all 1356 places looked at"
+ },
+ {
+  "check": "bogies",
+  "name": "3.33 m along",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "bogies",
+  "name": "14.46 m along",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "bogies",
+  "name": "21.34 m along",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "bogies",
+  "name": "32.47 m along",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "shading",
+  "name": "car0 is shaded the way it faces",
+  "ok": true,
+  "detail": "2 faces of its paint are shaded more than 50 degrees off (at most 10) between x=3.02..13.76, y=-0.90..-0.90, z=2.60..2.60"
+ },
+ {
+  "check": "shading",
+  "name": "car1 is shaded the way it faces",
+  "ok": true,
+  "detail": "5 faces of its paint are shaded more than 50 degrees off (at most 10) between x=21.99..33.94, y=-0.90..-0.85, z=2.57..2.60"
  },
  {
   "check": "gaps",
@@ -141,90 +189,324 @@
   "check": "branding",
   "name": "logo-0-LT-dest-1996.svg on the front",
   "ok": true,
-  "detail": "793 of 793 points laid on the front, centre at x -0.000, face normal (-1.0, 0.0, 0.0)"
+  "detail": "1227 of 1227 points laid on the front, centre at x 0.000, face normal (-1.0, 0.0, 0.01)"
+ },
+ {
+  "check": "branding",
+  "name": "logo-0-LT-dest-1996.svg",
+  "ok": true,
+  "detail": "163 of its 163 pieces on the near side, 0.640 x 0.163 m"
  },
  {
   "check": "branding",
   "name": "logo-1-LT-roundel.svg",
   "ok": true,
-  "detail": "3414 faces on the near and far side, 0.429 x 0.345 m"
+  "detail": "13 of its 13 pieces on the near and far side, 0.429 x 0.345 m"
  },
  {
   "check": "branding",
   "name": "logo-2-LT-roundel.svg",
   "ok": true,
-  "detail": "3414 faces on the near and far side, 0.429 x 0.345 m"
+  "detail": "13 of its 13 pieces on the near and far side, 0.429 x 0.345 m"
  },
  {
   "check": "branding",
-  "name": "logo-3-LT-no-96027.svg",
+  "name": "logo-3-LT-no-96027-side.svg",
   "ok": true,
-  "detail": "3177 faces on the near and far side, 0.300 x 0.077 m"
+  "detail": "5 of its 5 pieces on the near and far side, 0.330 x 0.080 m"
  },
  {
   "check": "branding",
-  "name": "logo-4-LT-no-96027.svg",
+  "name": "logo-4-LT-no-96027-side.svg",
   "ok": true,
-  "detail": "3177 faces on the near and far side, 0.300 x 0.077 m"
+  "detail": "5 of its 5 pieces on the near and far side, 0.330 x 0.080 m"
  },
  {
   "check": "branding",
-  "name": "logo-5-LT-no-96227.svg",
+  "name": "logo-5-LT-no-96227-side.svg",
   "ok": true,
-  "detail": "3020 faces on the near and far side, 0.297 x 0.077 m"
+  "detail": "5 of its 5 pieces on the near and far side, 0.325 x 0.080 m"
  },
  {
   "check": "branding",
-  "name": "logo-6-LT-no-96227.svg",
+  "name": "logo-6-LT-no-96227-side.svg",
   "ok": true,
-  "detail": "3020 faces on the near and far side, 0.297 x 0.077 m"
+  "detail": "5 of its 5 pieces on the near and far side, 0.325 x 0.080 m"
  },
  {
   "check": "branding",
   "name": "logo-7-LT-no-96027.svg on the front",
   "ok": true,
-  "detail": "384 of 384 points laid on the front, centre at x 0.054, face normal (-0.99, -0.12, 0.0)"
+  "detail": "845 of 845 points laid on the front, centre at x 0.058, face normal (-0.98, -0.18, 0.0)"
+ },
+ {
+  "check": "branding",
+  "name": "logo-7-LT-no-96027.svg",
+  "ok": true,
+  "detail": "5 of its 5 pieces on the near side, 0.461 x 0.120 m"
  },
  {
   "check": "branding",
   "name": "logo-8-LT-line-jubilee.svg on the front",
   "ok": true,
-  "detail": "602 of 602 points laid on the front, centre at x -0.004, face normal (-1.0, 0.0, 0.0)"
+  "detail": "515 of 515 points laid on the front, centre at x -0.001, face normal (-1.0, 0.0, 0.0)"
+ },
+ {
+  "check": "branding",
+  "name": "logo-8-LT-line-jubilee.svg",
+  "ok": true,
+  "detail": "13 of its 13 pieces on the near side, 0.325 x 0.049 m"
+ },
+ {
+  "check": "branding",
+  "name": "logo-9-sticker-door-sliding.svg",
+  "ok": true,
+  "detail": "28 of its 28 pieces on the near and far side, 0.130 x 0.058 m"
+ },
+ {
+  "check": "branding",
+  "name": "logo-10-sticker-door-obstruction.svg",
+  "ok": true,
+  "detail": "69 of its 69 pieces on the near and far side, 0.070 x 0.153 m"
+ },
+ {
+  "check": "branding",
+  "name": "logo-11-sticker-door-teeth-left.svg",
+  "ok": true,
+  "detail": "12 of its 12 pieces on the near and far side, 0.070 x 0.453 m"
+ },
+ {
+  "check": "branding",
+  "name": "logo-12-sticker-door-sliding.svg",
+  "ok": true,
+  "detail": "28 of its 28 pieces on the near and far side, 0.130 x 0.058 m"
+ },
+ {
+  "check": "branding",
+  "name": "logo-13-sticker-door-obstruction.svg",
+  "ok": true,
+  "detail": "69 of its 69 pieces on the near and far side, 0.070 x 0.153 m"
+ },
+ {
+  "check": "branding",
+  "name": "logo-14-sticker-door-teeth-right.svg",
+  "ok": true,
+  "detail": "12 of its 12 pieces on the near and far side, 0.070 x 0.453 m"
+ },
+ {
+  "check": "branding",
+  "name": "logo-15-sticker-door-sliding.svg",
+  "ok": true,
+  "detail": "28 of its 28 pieces on the near and far side, 0.130 x 0.058 m"
+ },
+ {
+  "check": "branding",
+  "name": "logo-16-sticker-door-obstruction.svg",
+  "ok": true,
+  "detail": "69 of its 69 pieces on the near and far side, 0.070 x 0.153 m"
+ },
+ {
+  "check": "branding",
+  "name": "logo-17-sticker-door-teeth-left.svg",
+  "ok": true,
+  "detail": "12 of its 12 pieces on the near and far side, 0.070 x 0.453 m"
+ },
+ {
+  "check": "branding",
+  "name": "logo-18-sticker-door-sliding.svg",
+  "ok": true,
+  "detail": "28 of its 28 pieces on the near and far side, 0.130 x 0.058 m"
+ },
+ {
+  "check": "branding",
+  "name": "logo-19-sticker-door-obstruction.svg",
+  "ok": true,
+  "detail": "69 of its 69 pieces on the near and far side, 0.070 x 0.153 m"
+ },
+ {
+  "check": "branding",
+  "name": "logo-20-sticker-door-teeth-right.svg",
+  "ok": true,
+  "detail": "12 of its 12 pieces on the near and far side, 0.070 x 0.453 m"
+ },
+ {
+  "check": "branding",
+  "name": "logo-21-sticker-door-sliding.svg",
+  "ok": true,
+  "detail": "28 of its 28 pieces on the near and far side, 0.130 x 0.058 m"
+ },
+ {
+  "check": "branding",
+  "name": "logo-22-sticker-door-obstruction.svg",
+  "ok": true,
+  "detail": "69 of its 69 pieces on the near and far side, 0.070 x 0.153 m"
+ },
+ {
+  "check": "branding",
+  "name": "logo-23-sticker-door-teeth-left.svg",
+  "ok": true,
+  "detail": "12 of its 12 pieces on the near and far side, 0.070 x 0.453 m"
+ },
+ {
+  "check": "branding",
+  "name": "logo-24-sticker-door-sliding.svg",
+  "ok": true,
+  "detail": "28 of its 28 pieces on the near and far side, 0.130 x 0.058 m"
+ },
+ {
+  "check": "branding",
+  "name": "logo-25-sticker-door-obstruction.svg",
+  "ok": true,
+  "detail": "69 of its 69 pieces on the near and far side, 0.070 x 0.153 m"
+ },
+ {
+  "check": "branding",
+  "name": "logo-26-sticker-door-teeth-left.svg",
+  "ok": true,
+  "detail": "12 of its 12 pieces on the near and far side, 0.070 x 0.453 m"
+ },
+ {
+  "check": "branding",
+  "name": "logo-27-sticker-door-sliding.svg",
+  "ok": true,
+  "detail": "28 of its 28 pieces on the near and far side, 0.130 x 0.058 m"
+ },
+ {
+  "check": "branding",
+  "name": "logo-28-sticker-door-obstruction.svg",
+  "ok": true,
+  "detail": "69 of its 69 pieces on the near and far side, 0.070 x 0.153 m"
+ },
+ {
+  "check": "branding",
+  "name": "logo-29-sticker-door-teeth-right.svg",
+  "ok": true,
+  "detail": "12 of its 12 pieces on the near and far side, 0.070 x 0.453 m"
+ },
+ {
+  "check": "branding",
+  "name": "logo-30-sticker-door-sliding.svg",
+  "ok": true,
+  "detail": "28 of its 28 pieces on the near and far side, 0.130 x 0.058 m"
+ },
+ {
+  "check": "branding",
+  "name": "logo-31-sticker-door-obstruction.svg",
+  "ok": true,
+  "detail": "69 of its 69 pieces on the near and far side, 0.070 x 0.153 m"
+ },
+ {
+  "check": "branding",
+  "name": "logo-32-sticker-door-teeth-left.svg",
+  "ok": true,
+  "detail": "12 of its 12 pieces on the near and far side, 0.070 x 0.453 m"
+ },
+ {
+  "check": "branding",
+  "name": "logo-33-sticker-door-sliding.svg",
+  "ok": true,
+  "detail": "28 of its 28 pieces on the near and far side, 0.130 x 0.058 m"
+ },
+ {
+  "check": "branding",
+  "name": "logo-34-sticker-door-obstruction.svg",
+  "ok": true,
+  "detail": "69 of its 69 pieces on the near and far side, 0.070 x 0.153 m"
+ },
+ {
+  "check": "branding",
+  "name": "logo-35-sticker-door-teeth-right.svg",
+  "ok": true,
+  "detail": "12 of its 12 pieces on the near and far side, 0.070 x 0.453 m"
+ },
+ {
+  "check": "branding",
+  "name": "logo-36-sticker-door-sliding.svg",
+  "ok": true,
+  "detail": "28 of its 28 pieces on the near and far side, 0.130 x 0.058 m"
+ },
+ {
+  "check": "branding",
+  "name": "logo-37-sticker-door-obstruction.svg",
+  "ok": true,
+  "detail": "69 of its 69 pieces on the near and far side, 0.070 x 0.153 m"
+ },
+ {
+  "check": "branding",
+  "name": "logo-38-sticker-door-teeth-right.svg",
+  "ok": true,
+  "detail": "12 of its 12 pieces on the near and far side, 0.070 x 0.453 m"
+ },
+ {
+  "check": "branding",
+  "name": "logo-39-sticker-door-sliding.svg",
+  "ok": true,
+  "detail": "28 of its 28 pieces on the near and far side, 0.130 x 0.058 m"
+ },
+ {
+  "check": "branding",
+  "name": "logo-40-sticker-door-obstruction.svg",
+  "ok": true,
+  "detail": "69 of its 69 pieces on the near and far side, 0.070 x 0.153 m"
+ },
+ {
+  "check": "branding",
+  "name": "logo-41-sticker-door-teeth-left.svg",
+  "ok": true,
+  "detail": "12 of its 12 pieces on the near and far side, 0.070 x 0.453 m"
  },
  {
   "check": "branding",
   "name": "marks on the sides show",
   "ok": true,
-  "detail": "12 stand clear of the body"
+  "detail": "78 stand clear of the body"
  },
  {
   "check": "shadow edges",
   "name": "hero: the shadow fades out before the frame's edges",
   "ok": true,
-  "detail": "most shadow alpha at each edge (limit 2): top 0, bottom 0, left 0, right 0"
+  "detail": "most shadow alpha at each edge (limit 2): top 1, bottom 1, left 1, right 1"
  },
  {
   "check": "shadow edges",
   "name": "plate: the shadow fades out before the frame's edges",
   "ok": true,
-  "detail": "most shadow alpha at each edge (limit 2): top 0, bottom 0, left 0, right 0"
- },
- {
-  "check": "look",
-  "name": "whites keep their shading",
-  "ok": true,
-  "detail": "6.3% of the train is plain white (limit 8%)"
+  "detail": "most shadow alpha at each edge (limit 2): top 1, bottom 1, left 1, right 0"
  },
  {
   "check": "look",
   "name": "the outline shows on black",
   "ok": true,
-  "detail": "the roofline's median brightness is 166 of 255 (at least 40)"
+  "detail": "the roofline's median brightness is 168 of 255 (at least 40)"
  },
  {
   "check": "look",
   "name": "the train is clear of the frame",
   "ok": true,
-  "detail": "42 px over it, 48 px under it (at least 10)"
+  "detail": "46 px over it, 46 px under it (at least 14)"
+ },
+ {
+  "check": "exposure",
+  "name": "hero: nothing burns out",
+  "ok": true,
+  "detail": "0.06% of the train is white (limit 1.00%)"
+ },
+ {
+  "check": "exposure",
+  "name": "hero: white paint keeps its shading",
+  "ok": true,
+  "detail": "its largest patch of white is 0.02% of the train, 92 px (limit 0.30%)"
+ },
+ {
+  "check": "exposure",
+  "name": "plate: nothing burns out",
+  "ok": true,
+  "detail": "0.07% of the train is white (limit 1.00%)"
+ },
+ {
+  "check": "exposure",
+  "name": "plate: white paint keeps its shading",
+  "ok": true,
+  "detail": "its largest patch of white is 0.01% of the train, 17 px (limit 0.30%)"
  }
 ]

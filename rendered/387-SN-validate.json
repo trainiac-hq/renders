@@ -3,13 +3,25 @@
   "check": "corners",
   "name": "every outline",
   "ok": true,
-  "detail": "254 outlines, 35966 points, none turning more than 20° at a point"
+  "detail": "254 outlines, 41910 points, none turning more than 20° at a point"
  },
  {
   "check": "smooth edges",
   "name": "every paint edge",
   "ok": true,
   "detail": "29 paint edges faired; the worst wobble 0.80 mm (limit 0.8), front panel at (1.19, 1.65)"
+ },
+ {
+  "check": "shell",
+  "name": "every face of car0 has an area",
+  "ok": true,
+  "detail": "the thinnest is 74 µm wide (at least 20), at (0.03, 2.40, 0.00)"
+ },
+ {
+  "check": "shell",
+  "name": "every face of car1 has an area",
+  "ok": true,
+  "detail": "the thinnest is 89 µm wide (at least 20), at (21.10, 2.35, -0.05)"
  },
  {
   "check": "bodyside",
@@ -102,10 +114,46 @@
   "detail": "11 placed, each on the flat bodyside clear of doors and windows, or on the front"
  },
  {
-  "check": "z-fighting",
-  "name": "decal layer lifts",
+  "check": "cab",
+  "name": "the cab is what's seen through the windscreen",
   "ok": true,
-  "detail": "layers between 0.6 and 2.7 mm"
+  "detail": "the cab, at all 1054 places looked at"
+ },
+ {
+  "check": "bogies",
+  "name": "3.08 m along",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "bogies",
+  "name": "17.25 m along",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "bogies",
+  "name": "24.01 m along",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "bogies",
+  "name": "38.18 m along",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "shading",
+  "name": "car0 is shaded the way it faces",
+  "ok": true,
+  "detail": "0 faces of its paint are shaded more than 50 degrees off (at most 10)"
+ },
+ {
+  "check": "shading",
+  "name": "car1 is shaded the way it faces",
+  "ok": true,
+  "detail": "0 faces of its paint are shaded more than 50 degrees off (at most 10)"
  },
  {
   "check": "gaps",
@@ -117,67 +165,67 @@
   "check": "branding",
   "name": "logo-0-GX-big-top.svg",
   "ok": true,
-  "detail": "10271 faces on the near side, 3.224 x 0.308 m"
+  "detail": "4 of its 4 pieces on the near side, 3.224 x 0.308 m"
  },
  {
   "check": "branding",
   "name": "logo-1-GX-big-foot.svg",
   "ok": true,
-  "detail": "6911 faces on the near side, 3.280 x 0.410 m"
+  "detail": "4 of its 4 pieces on the near side, 3.280 x 0.410 m"
  },
  {
   "check": "branding",
   "name": "logo-2-GX-text.svg",
   "ok": true,
-  "detail": "12459 faces on the near side, 2.210 x 0.138 m"
+  "detail": "14 of its 14 pieces on the near side, 2.196 x 0.138 m"
  },
  {
   "check": "branding",
   "name": "logo-3-GX.svg",
   "ok": true,
-  "detail": "1876 faces on the far side, 1.090 x 0.376 m"
+  "detail": "6 of its 6 pieces on the far side, 0.770 x 0.402 m"
  },
  {
   "check": "branding",
   "name": "logo-4-GX-text.svg",
   "ok": true,
-  "detail": "12459 faces on the far side, 2.770 x 0.137 m"
+  "detail": "14 of its 14 pieces on the far side, 2.387 x 0.150 m"
  },
  {
   "check": "branding",
   "name": "logo-5-GX-big-top.svg",
   "ok": true,
-  "detail": "10271 faces on the far side, 3.034 x 0.308 m"
+  "detail": "4 of its 4 pieces on the far side, 3.224 x 0.308 m"
  },
  {
   "check": "branding",
   "name": "logo-6-GX-big-foot.svg",
   "ok": true,
-  "detail": "6911 faces on the far side, 3.087 x 0.410 m"
+  "detail": "4 of its 4 pieces on the far side, 3.280 x 0.410 m"
  },
  {
   "check": "branding",
   "name": "logo-7-GX-text.svg",
   "ok": true,
-  "detail": "12459 faces on the far side, 2.630 x 0.138 m"
+  "detail": "14 of its 14 pieces on the far side, 2.387 x 0.150 m"
  },
  {
   "check": "branding",
   "name": "logo-8-GX-big-top.svg",
   "ok": true,
-  "detail": "10271 faces on the near side, 3.224 x 0.308 m"
+  "detail": "4 of its 4 pieces on the near side, 3.224 x 0.308 m"
  },
  {
   "check": "branding",
   "name": "logo-9-GX-big-foot.svg",
   "ok": true,
-  "detail": "6911 faces on the near side, 3.280 x 0.410 m"
+  "detail": "4 of its 4 pieces on the near side, 3.280 x 0.410 m"
  },
  {
   "check": "branding",
   "name": "logo-10-GX-text.svg",
   "ok": true,
-  "detail": "12459 faces on the near side, 2.210 x 0.138 m"
+  "detail": "14 of its 14 pieces on the near side, 2.196 x 0.138 m"
  },
  {
   "check": "branding",
@@ -189,7 +237,7 @@
   "check": "shadow edges",
   "name": "hero: the shadow fades out before the frame's edges",
   "ok": true,
-  "detail": "most shadow alpha at each edge (limit 2): top 0, bottom 0, left 0, right 0"
+  "detail": "most shadow alpha at each edge (limit 2): top 1, bottom 1, left 1, right 1"
  },
  {
   "check": "shadow edges",
@@ -199,20 +247,38 @@
  },
  {
   "check": "look",
-  "name": "whites keep their shading",
-  "ok": true,
-  "detail": "0.3% of the train is plain white (limit 8%)"
- },
- {
-  "check": "look",
   "name": "the outline shows on black",
   "ok": true,
-  "detail": "the roofline's median brightness is 133 of 255 (at least 40)"
+  "detail": "the roofline's median brightness is 155 of 255 (at least 40)"
  },
  {
   "check": "look",
   "name": "the train is clear of the frame",
   "ok": true,
-  "detail": "25 px over it, 28 px under it (at least 10)"
+  "detail": "25 px over it, 26 px under it (at least 14)"
+ },
+ {
+  "check": "exposure",
+  "name": "hero: nothing burns out",
+  "ok": true,
+  "detail": "0.00% of the train is white (limit 1.00%)"
+ },
+ {
+  "check": "exposure",
+  "name": "hero: white paint keeps its shading",
+  "ok": true,
+  "detail": "its largest patch of white is 0.00% of the train, 1 px (limit 0.30%)"
+ },
+ {
+  "check": "exposure",
+  "name": "plate: nothing burns out",
+  "ok": true,
+  "detail": "0.00% of the train is white (limit 1.00%)"
+ },
+ {
+  "check": "exposure",
+  "name": "plate: white paint keeps its shading",
+  "ok": true,
+  "detail": "its largest patch of white is 0.00% of the train, 2 px (limit 0.30%)"
  }
 ]

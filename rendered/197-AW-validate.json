@@ -3,13 +3,25 @@
   "check": "corners",
   "name": "every outline",
   "ok": true,
-  "detail": "273 outlines, 19648 points, none turning more than 20° at a point"
+  "detail": "273 outlines, 26564 points, none turning more than 20° at a point"
  },
  {
   "check": "smooth edges",
   "name": "every paint edge",
   "ok": true,
   "detail": "10 paint edges faired; the worst wobble 0.62 mm (limit 0.8), face dark at (-1.16, 3.16)"
+ },
+ {
+  "check": "shell",
+  "name": "every face of car0 has an area",
+  "ok": true,
+  "detail": "the thinnest is 68 µm wide (at least 20), at (-0.01, 2.38, 0.00)"
+ },
+ {
+  "check": "shell",
+  "name": "every face of car1 has an area",
+  "ok": true,
+  "detail": "the thinnest is 80 µm wide (at least 20), at (24.73, 2.38, 0.00)"
  },
  {
   "check": "bodyside",
@@ -126,16 +138,52 @@
   "detail": "19 placed, each on the flat bodyside clear of doors and windows, or on the front"
  },
  {
-  "check": "z-fighting",
-  "name": "decal layer lifts",
+  "check": "cab",
+  "name": "the cab is what's seen through the windscreen",
   "ok": true,
-  "detail": "layers between 0.6 and 2.7 mm"
+  "detail": "the cab, at all 1046 places looked at"
  },
  {
   "check": "plough",
   "name": "snowplough",
   "ok": true,
   "detail": "2.20 m wide, 0.34-0.70 m up, point 1.25 m ahead of the face"
+ },
+ {
+  "check": "bogies",
+  "name": "4.13 m along",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "bogies",
+  "name": "20.54 m along",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "bogies",
+  "name": "28.20 m along",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "bogies",
+  "name": "44.60 m along",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "shading",
+  "name": "car0 is shaded the way it faces",
+  "ok": true,
+  "detail": "0 faces of its paint are shaded more than 50 degrees off (at most 10)"
+ },
+ {
+  "check": "shading",
+  "name": "car1 is shaded the way it faces",
+  "ok": true,
+  "detail": "0 faces of its paint are shaded more than 50 degrees off (at most 10)"
  },
  {
   "check": "gaps",
@@ -147,115 +195,115 @@
   "check": "branding",
   "name": "logo-0-AW.svg",
   "ok": true,
-  "detail": "4217 faces on the near and far side, 1.538 x 0.300 m"
+  "detail": "91 of its 91 pieces on the near and far side, 1.538 x 0.300 m"
  },
  {
   "check": "branding",
   "name": "logo-1-AW.svg",
   "ok": true,
-  "detail": "4217 faces on the near and far side, 1.435 x 0.280 m"
+  "detail": "91 of its 91 pieces on the near and far side, 1.435 x 0.280 m"
  },
  {
   "check": "branding",
   "name": "logo-2-AW.svg",
   "ok": true,
-  "detail": "4217 faces on the near and far side, 1.435 x 0.280 m"
+  "detail": "91 of its 91 pieces on the near and far side, 1.435 x 0.280 m"
  },
  {
   "check": "branding",
   "name": "Cymru",
   "ok": true,
-  "detail": "2131 faces on the near side, 0.303 x 0.094 m"
+  "detail": "5 of its 5 pieces on the near side, 0.292 x 0.094 m"
  },
  {
   "check": "branding",
   "name": "a'r Go",
   "ok": true,
-  "detail": "2448 faces on the near side, 0.272 x 0.075 m"
+  "detail": "5 of its 5 pieces on the near side, 0.268 x 0.075 m"
  },
  {
   "check": "branding",
   "name": "rorau",
   "ok": true,
-  "detail": "2381 faces on the near side, 0.243 x 0.055 m"
+  "detail": "5 of its 5 pieces on the near side, 0.221 x 0.055 m"
  },
  {
   "check": "branding",
   "name": "Wales",
   "ok": true,
-  "detail": "3434 faces on the near side, 0.262 x 0.071 m"
+  "detail": "5 of its 5 pieces on the near side, 0.267 x 0.071 m"
  },
  {
   "check": "branding",
   "name": "and Bo",
   "ok": true,
-  "detail": "3096 faces on the near side, 0.299 x 0.071 m"
+  "detail": "5 of its 5 pieces on the near side, 0.297 x 0.071 m"
  },
  {
   "check": "branding",
   "name": "rders",
   "ok": true,
-  "detail": "2561 faces on the near side, 0.222 x 0.071 m"
+  "detail": "5 of its 5 pieces on the near side, 0.219 x 0.071 m"
  },
  {
   "check": "branding",
   "name": "www.tr",
   "ok": true,
-  "detail": "2584 faces on the near side, 0.558 x 0.114 m"
+  "detail": "6 of its 6 pieces on the near side, 0.546 x 0.114 m"
  },
  {
   "check": "branding",
   "name": "c.cymru",
   "ok": true,
-  "detail": "3047 faces on the near side, 0.624 x 0.128 m"
+  "detail": "7 of its 7 pieces on the near side, 0.603 x 0.128 m"
  },
  {
   "check": "branding",
   "name": "www.tf",
   "ok": true,
-  "detail": "2399 faces on the near side, 0.539 x 0.125 m"
+  "detail": "6 of its 6 pieces on the near side, 0.535 x 0.125 m"
  },
  {
   "check": "branding",
   "name": "w.wales",
   "ok": true,
-  "detail": "3948 faces on the near side, 0.605 x 0.125 m"
+  "detail": "7 of its 7 pieces on the near side, 0.617 x 0.125 m"
  },
  {
   "check": "branding",
   "name": "Cymru",
   "ok": true,
-  "detail": "2131 faces on the near side, 0.338 x 0.105 m"
+  "detail": "5 of its 5 pieces on the near side, 0.326 x 0.105 m"
  },
  {
   "check": "branding",
   "name": "a'r Go",
   "ok": true,
-  "detail": "2448 faces on the near side, 0.303 x 0.084 m"
+  "detail": "5 of its 5 pieces on the near side, 0.300 x 0.084 m"
  },
  {
   "check": "branding",
   "name": "rorau",
   "ok": true,
-  "detail": "2381 faces on the near side, 0.271 x 0.062 m"
+  "detail": "5 of its 5 pieces on the near side, 0.249 x 0.062 m"
  },
  {
   "check": "branding",
   "name": "Wales",
   "ok": true,
-  "detail": "3434 faces on the near side, 0.293 x 0.080 m"
+  "detail": "5 of its 5 pieces on the near side, 0.300 x 0.080 m"
  },
  {
   "check": "branding",
   "name": "and Bo",
   "ok": true,
-  "detail": "3096 faces on the near side, 0.335 x 0.080 m"
+  "detail": "5 of its 5 pieces on the near side, 0.335 x 0.080 m"
  },
  {
   "check": "branding",
   "name": "rders",
   "ok": true,
-  "detail": "2561 faces on the near side, 0.248 x 0.080 m"
+  "detail": "5 of its 5 pieces on the near side, 0.246 x 0.080 m"
  },
  {
   "check": "branding",
@@ -273,24 +321,42 @@
   "check": "shadow edges",
   "name": "plate: the shadow fades out before the frame's edges",
   "ok": true,
-  "detail": "most shadow alpha at each edge (limit 2): top 0, bottom 0, left 0, right 0"
- },
- {
-  "check": "look",
-  "name": "whites keep their shading",
-  "ok": true,
-  "detail": "0.7% of the train is plain white (limit 8%)"
+  "detail": "most shadow alpha at each edge (limit 2): top 0, bottom 1, left 0, right 0"
  },
  {
   "check": "look",
   "name": "the outline shows on black",
   "ok": true,
-  "detail": "the roofline's median brightness is 104 of 255 (at least 40)"
+  "detail": "the roofline's median brightness is 115 of 255 (at least 40)"
  },
  {
   "check": "look",
   "name": "the train is clear of the frame",
   "ok": true,
-  "detail": "34 px over it, 39 px under it (at least 10)"
+  "detail": "27 px over it, 28 px under it (at least 14)"
+ },
+ {
+  "check": "exposure",
+  "name": "hero: nothing burns out",
+  "ok": true,
+  "detail": "0.01% of the train is white (limit 1.00%)"
+ },
+ {
+  "check": "exposure",
+  "name": "hero: white paint keeps its shading",
+  "ok": true,
+  "detail": "its largest patch of white is 0.00% of the train, 10 px (limit 0.30%)"
+ },
+ {
+  "check": "exposure",
+  "name": "plate: nothing burns out",
+  "ok": true,
+  "detail": "0.03% of the train is white (limit 1.00%)"
+ },
+ {
+  "check": "exposure",
+  "name": "plate: white paint keeps its shading",
+  "ok": true,
+  "detail": "its largest patch of white is 0.01% of the train, 12 px (limit 0.30%)"
  }
 ]

@@ -3,25 +3,25 @@
   "check": "corners",
   "name": "every outline",
   "ok": true,
-  "detail": "399 outlines, 101221 points, none turning more than 20° at a point"
+  "detail": "399 outlines, 119684 points, none turning more than 20° at a point"
  },
  {
   "check": "smooth edges",
   "name": "every paint edge",
   "ok": true,
-  "detail": "130 paint edges faired; the worst wobble 0.79 mm (limit 0.8), livery shape at (20.28, 2.94)"
+  "detail": "130 paint edges faired; the worst wobble 0.69 mm (limit 0.8), livery shape at (1.91, 3.16)"
  },
  {
   "check": "shell",
   "name": "every face of car0 has an area",
   "ok": true,
-  "detail": "the thinnest is 202 µm wide (at least 20), at (0.25, 2.32, 0.00)"
+  "detail": "the thinnest is 71 µm wide (at least 20), at (0.25, 2.32, 0.00)"
  },
  {
   "check": "shell",
   "name": "every face of car1 has an area",
   "ok": true,
-  "detail": "the thinnest is 185 µm wide (at least 20), at (18.60, 2.32, 0.00)"
+  "detail": "the thinnest is 76 µm wide (at least 20), at (18.60, 2.32, 0.00)"
  },
  {
   "check": "bodyside",
@@ -162,10 +162,34 @@
   "detail": "4 placed, each on the flat bodyside clear of doors and windows, or on the front"
  },
  {
-  "check": "z-fighting",
-  "name": "decal layer lifts",
+  "check": "cab",
+  "name": "the cab is what's seen through the windscreen",
   "ok": true,
-  "detail": "layers between 0.6 and 2.7 mm"
+  "detail": "the cab, at all 1334 places looked at"
+ },
+ {
+  "check": "bogies",
+  "name": "2.38 m along",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "bogies",
+  "name": "15.97 m along",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "bogies",
+  "name": "20.82 m along",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "bogies",
+  "name": "34.41 m along",
+  "ok": true,
+  "detail": ""
  },
  {
   "check": "shading",
@@ -189,25 +213,25 @@
   "check": "branding",
   "name": "logo-0-NYCT-4495.svg",
   "ok": true,
-  "detail": "7561 faces on the near and far side, 0.567 x 0.210 m"
+  "detail": "5 of its 5 pieces on the near and far side, 0.567 x 0.210 m"
  },
  {
   "check": "branding",
   "name": "logo-1-NYCT-4495.svg",
   "ok": true,
-  "detail": "7561 faces on the near and far side, 0.540 x 0.200 m"
+  "detail": "5 of its 5 pieces on the near and far side, 0.540 x 0.200 m"
  },
  {
   "check": "branding",
   "name": "logo-2-US-flag.svg",
   "ok": true,
-  "detail": "4834 faces on the near and far side, 0.470 x 0.280 m"
+  "detail": "64 of its 64 pieces on the near and far side, 0.470 x 0.280 m"
  },
  {
   "check": "branding",
   "name": "logo-3-NYCT-4496.svg",
   "ok": true,
-  "detail": "7584 faces on the near and far side, 0.540 x 0.200 m"
+  "detail": "5 of its 5 pieces on the near and far side, 0.540 x 0.200 m"
  },
  {
   "check": "branding",
@@ -219,7 +243,7 @@
   "check": "shadow edges",
   "name": "hero: the shadow fades out before the frame's edges",
   "ok": true,
-  "detail": "most shadow alpha at each edge (limit 2): top 0, bottom 0, left 0, right 0"
+  "detail": "most shadow alpha at each edge (limit 2): top 1, bottom 1, left 0, right 1"
  },
  {
   "check": "shadow edges",
@@ -229,20 +253,38 @@
  },
  {
   "check": "look",
-  "name": "whites keep their shading",
-  "ok": true,
-  "detail": "0.1% of the train is plain white (limit 8%)"
- },
- {
-  "check": "look",
   "name": "the outline shows on black",
   "ok": true,
-  "detail": "the roofline's median brightness is 193 of 255 (at least 40)"
+  "detail": "the roofline's median brightness is 176 of 255 (at least 40)"
  },
  {
   "check": "look",
   "name": "the train is clear of the frame",
   "ok": true,
-  "detail": "25 px over it, 27 px under it (at least 14)"
+  "detail": "25 px over it, 26 px under it (at least 14)"
+ },
+ {
+  "check": "exposure",
+  "name": "hero: nothing burns out",
+  "ok": true,
+  "detail": "0.02% of the train is white (limit 1.00%)"
+ },
+ {
+  "check": "exposure",
+  "name": "hero: white paint keeps its shading",
+  "ok": true,
+  "detail": "its largest patch of white is 0.00% of the train, 4 px (limit 0.30%)"
+ },
+ {
+  "check": "exposure",
+  "name": "plate: nothing burns out",
+  "ok": true,
+  "detail": "0.03% of the train is white (limit 1.00%)"
+ },
+ {
+  "check": "exposure",
+  "name": "plate: white paint keeps its shading",
+  "ok": true,
+  "detail": "its largest patch of white is 0.00% of the train, 6 px (limit 0.30%)"
  }
 ]

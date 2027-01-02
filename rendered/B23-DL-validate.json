@@ -3,13 +3,25 @@
   "check": "corners",
   "name": "every outline",
   "ok": true,
-  "detail": "244 outlines, 58024 points, none turning more than 20° at a point"
+  "detail": "238 outlines, 58456 points, none turning more than 20° at a point"
  },
  {
   "check": "smooth edges",
   "name": "every paint edge",
   "ok": true,
-  "detail": "21 paint edges faired; the worst wobble 0.00 mm (limit 0.8)"
+  "detail": "24 paint edges faired; the worst wobble 0.30 mm (limit 0.8), face dark at (0.47, 0.91)"
+ },
+ {
+  "check": "shell",
+  "name": "every face of car0 has an area",
+  "ok": true,
+  "detail": "the thinnest is 48 µm wide (at least 20), at (0.46, 3.29, 0.85)"
+ },
+ {
+  "check": "shell",
+  "name": "every face of car1 has an area",
+  "ok": true,
+  "detail": "the thinnest is 74 µm wide (at least 20), at (17.48, 2.13, -0.03)"
  },
  {
   "check": "bodyside",
@@ -21,25 +33,19 @@
   "check": "containment",
   "name": "windscreen in its frame",
   "ok": true,
-  "detail": "closest 56.9 mm to its parent's edge (margin 8 mm)"
+  "detail": "closest 57.8 mm to its parent's edge (margin 8 mm)"
  },
  {
   "check": "containment",
   "name": "windscreen in its frame",
   "ok": true,
-  "detail": "closest 56.9 mm to its parent's edge (margin 8 mm)"
+  "detail": "closest 57.8 mm to its parent's edge (margin 8 mm)"
  },
  {
   "check": "containment",
   "name": "windscreen in its frame",
   "ok": true,
-  "detail": "closest 475.5 mm to its parent's edge (margin 8 mm)"
- },
- {
-  "check": "containment",
-  "name": "windscreen in its frame",
-  "ok": true,
-  "detail": "closest 18.9 mm to its parent's edge (margin 8 mm)"
+  "detail": "closest 471.2 mm to its parent's edge (margin 8 mm)"
  },
  {
   "check": "containment",
@@ -105,7 +111,13 @@
   "check": "front features",
   "name": "nothing set into the front overlaps",
   "ok": true,
-  "detail": "8 features, at least 10 mm apart"
+  "detail": "5 features, at least 10 mm apart"
+ },
+ {
+  "check": "front seams",
+  "name": "seams cross no opening and end where something else does",
+  "ok": true,
+  "detail": "1 lines, clear of 5 openings, each end at something"
  },
  {
   "check": "corner paint",
@@ -117,13 +129,49 @@
   "check": "branding",
   "name": "logos and wordmarks placed",
   "ok": true,
-  "detail": "6 placed, each on the flat bodyside clear of doors and windows, or on the front"
+  "detail": "9 placed, each on the flat bodyside clear of doors and windows, or on the front"
  },
  {
-  "check": "z-fighting",
-  "name": "decal layer lifts",
+  "check": "cab",
+  "name": "the cab is what's seen through the windscreen",
   "ok": true,
-  "detail": "layers between 0.6 and 2.7 mm"
+  "detail": "the cab, at all 1358 places looked at"
+ },
+ {
+  "check": "bogies",
+  "name": "3.83 m along",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "bogies",
+  "name": "13.40 m along",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "bogies",
+  "name": "20.08 m along",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "bogies",
+  "name": "31.05 m along",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "shading",
+  "name": "car0 is shaded the way it faces",
+  "ok": true,
+  "detail": "2 faces of its paint are shaded more than 50 degrees off (at most 10) between x=0.42..0.42, y=-0.22..0.22, z=3.39..3.39"
+ },
+ {
+  "check": "shading",
+  "name": "car1 is shaded the way it faces",
+  "ok": true,
+  "detail": "0 faces of its paint are shaded more than 50 degrees off (at most 10)"
  },
  {
   "check": "gaps",
@@ -135,72 +183,126 @@
   "check": "branding",
   "name": "logo-0-DL-roundel-B23.svg",
   "ok": true,
-  "detail": "2506 faces on the near and far side, 0.366 x 0.366 m"
+  "detail": "6 of its 6 pieces on the near and far side, 0.366 x 0.366 m"
  },
  {
   "check": "branding",
   "name": "logo-1-DL-roundel-B23.svg",
   "ok": true,
-  "detail": "2506 faces on the near and far side, 0.366 x 0.366 m"
+  "detail": "6 of its 6 pieces on the near and far side, 0.366 x 0.366 m"
  },
  {
   "check": "branding",
   "name": "logo-2-DL-no-211A.svg",
   "ok": true,
-  "detail": "1475 faces on the near and far side, 0.358 x 0.135 m"
+  "detail": "4 of its 4 pieces on the near and far side, 0.358 x 0.135 m"
  },
  {
   "check": "branding",
-  "name": "logo-3-DL-no-211.svg on the front",
+  "name": "logo-3-DL-no-211A.svg",
   "ok": true,
-  "detail": "107 of 107 points laid on the front, centre at x 0.080, face normal (-0.99, 0.01, 0.17)"
+  "detail": "4 of its 4 pieces on the near and far side, 0.292 x 0.110 m"
  },
  {
   "check": "branding",
-  "name": "logo-4-DL-roundel-plain.svg on the front",
+  "name": "logo-4-DL-no-211B.svg",
   "ok": true,
-  "detail": "397 of 397 points laid on the front, centre at x 0.129, face normal (-0.99, -0.01, 0.15)"
+  "detail": "4 of its 4 pieces on the near and far side, 0.286 x 0.110 m"
  },
  {
   "check": "branding",
-  "name": "logo-5-DL-dest-B23.svg on the front",
+  "name": "logo-5-DL-no-211B.svg",
   "ok": true,
-  "detail": "2817 of 2817 points laid on the front, centre at x 0.434, face normal (-0.98, 0.01, 0.18)"
+  "detail": "4 of its 4 pieces on the near and far side, 0.286 x 0.110 m"
+ },
+ {
+  "check": "branding",
+  "name": "logo-6-DL-no-211.svg on the front",
+  "ok": true,
+  "detail": "196 of 196 points laid on the front, centre at x 0.048, face normal (-0.99, 0.01, 0.16)"
+ },
+ {
+  "check": "branding",
+  "name": "logo-6-DL-no-211.svg",
+  "ok": true,
+  "detail": "3 of its 3 pieces on the near side, 0.197 x 0.126 m"
+ },
+ {
+  "check": "branding",
+  "name": "logo-7-DL-roundel-plain.svg on the front",
+  "ok": true,
+  "detail": "476 of 476 points laid on the front, centre at x 0.097, face normal (-0.99, 0.01, 0.15)"
+ },
+ {
+  "check": "branding",
+  "name": "logo-7-DL-roundel-plain.svg",
+  "ok": true,
+  "detail": "3 of its 3 pieces on the near side, 0.178 x 0.137 m"
+ },
+ {
+  "check": "branding",
+  "name": "logo-8-DL-dest-B23.svg on the front",
+  "ok": true,
+  "detail": "4101 of 4101 points laid on the front, centre at x 0.392, face normal (-0.98, 0.01, 0.21)"
+ },
+ {
+  "check": "branding",
+  "name": "logo-8-DL-dest-B23.svg",
+  "ok": true,
+  "detail": "610 of its 610 pieces on the near side, 1.090 x 0.165 m"
  },
  {
   "check": "branding",
   "name": "marks on the sides show",
   "ok": true,
-  "detail": "6 stand clear of the body"
+  "detail": "12 stand clear of the body"
  },
  {
   "check": "shadow edges",
   "name": "hero: the shadow fades out before the frame's edges",
   "ok": true,
-  "detail": "most shadow alpha at each edge (limit 2): top 0, bottom 0, left 0, right 0"
+  "detail": "most shadow alpha at each edge (limit 2): top 1, bottom 1, left 1, right 1"
  },
  {
   "check": "shadow edges",
   "name": "plate: the shadow fades out before the frame's edges",
   "ok": true,
-  "detail": "most shadow alpha at each edge (limit 2): top 0, bottom 0, left 0, right 0"
- },
- {
-  "check": "look",
-  "name": "whites keep their shading",
-  "ok": true,
-  "detail": "7.9% of the train is plain white (limit 8%)"
+  "detail": "most shadow alpha at each edge (limit 2): top 1, bottom 1, left 1, right 1"
  },
  {
   "check": "look",
   "name": "the outline shows on black",
   "ok": true,
-  "detail": "the roofline's median brightness is 140 of 255 (at least 40)"
+  "detail": "the roofline's median brightness is 177 of 255 (at least 40)"
  },
  {
   "check": "look",
   "name": "the train is clear of the frame",
   "ok": true,
-  "detail": "28 px over it, 32 px under it (at least 10)"
+  "detail": "23 px over it, 25 px under it (at least 14)"
+ },
+ {
+  "check": "exposure",
+  "name": "hero: nothing burns out",
+  "ok": true,
+  "detail": "0.01% of the train is white (limit 1.00%)"
+ },
+ {
+  "check": "exposure",
+  "name": "hero: white paint keeps its shading",
+  "ok": true,
+  "detail": "its largest patch of white is 0.00% of the train, 2 px (limit 0.30%)"
+ },
+ {
+  "check": "exposure",
+  "name": "plate: nothing burns out",
+  "ok": true,
+  "detail": "0.01% of the train is white (limit 1.00%)"
+ },
+ {
+  "check": "exposure",
+  "name": "plate: white paint keeps its shading",
+  "ok": true,
+  "detail": "its largest patch of white is 0.00% of the train, 2 px (limit 0.30%)"
  }
 ]

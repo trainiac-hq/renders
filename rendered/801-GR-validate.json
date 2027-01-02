@@ -3,13 +3,25 @@
   "check": "corners",
   "name": "every outline",
   "ok": true,
-  "detail": "223 outlines, 124431 points, none turning more than 20° at a point"
+  "detail": "234 outlines, 132220 points, none turning more than 20° at a point"
  },
  {
   "check": "smooth edges",
   "name": "every paint edge",
   "ok": true,
-  "detail": "39 paint edges faired; the worst wobble 0.75 mm (limit 0.8), nose dark at (-1.04, 3.28)"
+  "detail": "39 paint edges faired; the worst wobble 0.76 mm (limit 0.8), nose dark at (1.04, 3.27)"
+ },
+ {
+  "check": "shell",
+  "name": "every face of car0 has an area",
+  "ok": true,
+  "detail": "the thinnest is 42 µm wide (at least 20), at (1.19, 2.44, 0.00)"
+ },
+ {
+  "check": "shell",
+  "name": "every face of car1 has an area",
+  "ok": true,
+  "detail": "the thinnest is 87 µm wide (at least 20), at (26.05, 2.43, -0.02)"
  },
  {
   "check": "bodyside",
@@ -57,43 +69,49 @@
   "check": "on the body",
   "name": "panel",
   "ok": true,
-  "detail": "spans 0.552 to 2.176 m up; the nose runs 0.269 to 3.860"
+  "detail": "spans 0.563 to 2.176 m up; the nose runs 0.270 to 3.860"
  },
  {
   "check": "on the body",
   "name": "paint:#4C5358",
   "ok": true,
-  "detail": "spans 0.277 to 0.545 m up; the nose runs 0.269 to 3.860"
+  "detail": "spans 0.277 to 0.545 m up; the nose runs 0.270 to 3.860"
  },
  {
   "check": "on the body",
   "name": "paint:#C4202E",
   "ok": true,
-  "detail": "spans 0.633 to 1.543 m up; the nose runs 0.269 to 3.860"
+  "detail": "spans 0.633 to 1.543 m up; the nose runs 0.270 to 3.860"
  },
  {
   "check": "on the body",
   "name": "paint:#C4202E",
   "ok": true,
-  "detail": "spans 0.633 to 1.543 m up; the nose runs 0.269 to 3.860"
+  "detail": "spans 0.633 to 1.543 m up; the nose runs 0.270 to 3.860"
  },
  {
   "check": "on the body",
   "name": "dark",
   "ok": true,
-  "detail": "spans 2.116 to 3.826 m up; the nose runs 0.269 to 3.860"
+  "detail": "spans 2.116 to 3.838 m up; the nose runs 0.270 to 3.860"
  },
  {
   "check": "on the body",
   "name": "dark",
   "ok": true,
-  "detail": "spans 2.280 to 3.099 m up; the nose runs 0.269 to 3.860"
+  "detail": "spans 2.280 to 3.099 m up; the nose runs 0.270 to 3.860"
  },
  {
   "check": "on the body",
   "name": "dark",
   "ok": true,
-  "detail": "spans 2.280 to 3.099 m up; the nose runs 0.269 to 3.860"
+  "detail": "spans 2.280 to 3.099 m up; the nose runs 0.270 to 3.860"
+ },
+ {
+  "check": "on the body",
+  "name": "grille:0.012:#A3A8A7",
+  "ok": true,
+  "detail": "spans 0.329 to 0.391 m up; the nose runs 0.270 to 3.860"
  },
  {
   "check": "front lines",
@@ -120,22 +138,16 @@
   "detail": "closest 43.1 mm to its parent's edge (margin 20 mm)"
  },
  {
-  "check": "on the body",
-  "name": "glass",
-  "ok": true,
-  "detail": "spans 2.285 to 3.200 m up; the nose runs 0.269 to 3.860"
- },
- {
   "check": "containment",
-  "name": "screen in its panel",
+  "name": "cab window",
   "ok": true,
-  "detail": "closest 301.0 mm to its parent's edge (margin 20 mm)"
+  "detail": "closest 35.3 mm to its parent's edge (margin 10 mm)"
  },
  {
   "check": "on the body",
   "name": "glass",
   "ok": true,
-  "detail": "spans 3.306 to 3.525 m up; the nose runs 0.269 to 3.860"
+  "detail": "spans 2.595 to 2.995 m up; the nose runs 0.270 to 3.860"
  },
  {
   "check": "containment",
@@ -147,31 +159,19 @@
   "check": "on the body",
   "name": "glass",
   "ok": true,
-  "detail": "spans 2.595 to 2.995 m up; the nose runs 0.269 to 3.860"
- },
- {
-  "check": "containment",
-  "name": "cab window",
-  "ok": true,
-  "detail": "closest 35.3 mm to its parent's edge (margin 10 mm)"
- },
- {
-  "check": "on the body",
-  "name": "glass",
-  "ok": true,
-  "detail": "spans 2.595 to 2.995 m up; the nose runs 0.269 to 3.860"
+  "detail": "spans 2.595 to 2.995 m up; the nose runs 0.270 to 3.860"
  },
  {
   "check": "slivers",
   "name": "panel left showing",
   "ok": true,
-  "detail": "3 thin tips where edges cross, the longest 12 mm (limit 50)"
+  "detail": "5 thin tips where edges cross, the longest 12 mm (limit 50)"
  },
  {
   "check": "slivers",
   "name": "paint:#4C5358 left showing",
   "ok": true,
-  "detail": "2 thin tips where edges cross, the longest 12 mm (limit 50)"
+  "detail": "6 thin tips where edges cross, the longest 12 mm (limit 50)"
  },
  {
   "check": "slivers",
@@ -189,7 +189,7 @@
   "check": "slivers",
   "name": "dark left showing",
   "ok": true,
-  "detail": "1 thin tips where edges cross, the longest 10 mm (limit 50)"
+  "detail": "6 thin tips where edges cross, the longest 10 mm (limit 50)"
  },
  {
   "check": "slivers",
@@ -210,28 +210,58 @@
   "detail": "4 placed, each on the flat bodyside clear of doors and windows, or on the front"
  },
  {
-  "check": "z-fighting",
-  "name": "decal layer lifts",
+  "check": "surface",
+  "name": "a nose's skin",
   "ok": true,
-  "detail": "layers between 0.6 and 2.7 mm"
+  "detail": "5.98 square metres of it, and 3.23 of one of its areas"
  },
  {
   "check": "surface",
-  "name": "decal vertices laid on the shell",
+  "name": "a nose's skin laid on the body",
   "ok": true,
-  "detail": "0 of 315286 found no shell under them"
+  "detail": "0 of its points found no body under them"
  },
  {
-  "check": "surface",
-  "name": "decal clearance",
+  "check": "cab",
+  "name": "the cab is what's seen through the windscreen",
   "ok": true,
-  "detail": "0.57 to 2.40 mm off the body (allowed 0.3 to 3.1); furthest at (1.582, 0.122, 2.719), closest at (0.465, 0.215, 0.277)"
+  "detail": "the cab, at all 506 places looked at"
  },
  {
-  "check": "z-fighting",
-  "name": "decal layers",
+  "check": "bogies",
+  "name": "4.56 m along",
   "ok": true,
-  "detail": "layers at 0.60, 0.90, 1.20, 1.80, 2.10, 2.40 mm"
+  "detail": ""
+ },
+ {
+  "check": "bogies",
+  "name": "21.35 m along",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "bogies",
+  "name": "30.05 m along",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "bogies",
+  "name": "47.05 m along",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "shading",
+  "name": "car0 is shaded the way it faces",
+  "ok": true,
+  "detail": "0 faces of its paint are shaded more than 50 degrees off (at most 10)"
+ },
+ {
+  "check": "shading",
+  "name": "car1 is shaded the way it faces",
+  "ok": true,
+  "detail": "0 faces of its paint are shaded more than 50 degrees off (at most 10)"
  },
  {
   "check": "gaps",
@@ -243,25 +273,31 @@
   "check": "branding",
   "name": "logo-0-GR-letters.svg",
   "ok": true,
-  "detail": "2116 faces on the near and far side, 1.400 x 0.555 m"
+  "detail": "4 of its 4 pieces on the near and far side, 1.420 x 0.555 m"
  },
  {
   "check": "branding",
   "name": "logo-1-GR-azuma.svg",
   "ok": true,
-  "detail": "3692 faces on the near and far side, 1.452 x 0.240 m"
+  "detail": "5 of its 5 pieces on the near and far side, 1.452 x 0.240 m"
  },
  {
   "check": "branding",
   "name": "logo-2-GR-azuma.svg on the front",
   "ok": true,
-  "detail": "463 of 463 points laid on the front, centre at x 0.682, face normal (-0.6, 0.0, 0.8)"
+  "detail": "420 of 420 points laid on the front, centre at x 0.681, face normal (-0.61, 0.0, 0.79)"
+ },
+ {
+  "check": "branding",
+  "name": "logo-2-GR-azuma.svg",
+  "ok": true,
+  "detail": "5 of its 5 pieces on the near side, 0.665 x 0.110 m"
  },
  {
   "check": "branding",
   "name": "801 220",
   "ok": true,
-  "detail": "3255 faces on the near and far side, 0.524 x 0.100 m"
+  "detail": "6 of its 6 pieces on the near and far side, 0.524 x 0.100 m"
  },
  {
   "check": "branding",
@@ -273,7 +309,7 @@
   "check": "shadow edges",
   "name": "hero: the shadow fades out before the frame's edges",
   "ok": true,
-  "detail": "most shadow alpha at each edge (limit 2): top 0, bottom 0, left 0, right 0"
+  "detail": "most shadow alpha at each edge (limit 2): top 1, bottom 1, left 1, right 1"
  },
  {
   "check": "shadow edges",
@@ -283,20 +319,38 @@
  },
  {
   "check": "look",
-  "name": "whites keep their shading",
-  "ok": true,
-  "detail": "2.6% of the train is plain white (limit 8%)"
- },
- {
-  "check": "look",
   "name": "the outline shows on black",
   "ok": true,
-  "detail": "the roofline's median brightness is 117 of 255 (at least 40)"
+  "detail": "the roofline's median brightness is 145 of 255 (at least 40)"
  },
  {
   "check": "look",
   "name": "the train is clear of the frame",
   "ok": true,
-  "detail": "30 px over it, 33 px under it (at least 10)"
+  "detail": "23 px over it, 24 px under it (at least 14)"
+ },
+ {
+  "check": "exposure",
+  "name": "hero: nothing burns out",
+  "ok": true,
+  "detail": "0.06% of the train is white (limit 1.00%)"
+ },
+ {
+  "check": "exposure",
+  "name": "hero: white paint keeps its shading",
+  "ok": true,
+  "detail": "its largest patch of white is 0.01% of the train, 24 px (limit 0.30%)"
+ },
+ {
+  "check": "exposure",
+  "name": "plate: nothing burns out",
+  "ok": true,
+  "detail": "0.11% of the train is white (limit 1.00%)"
+ },
+ {
+  "check": "exposure",
+  "name": "plate: white paint keeps its shading",
+  "ok": true,
+  "detail": "its largest patch of white is 0.00% of the train, 3 px (limit 0.30%)"
  }
 ]

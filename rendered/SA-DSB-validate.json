@@ -1,0 +1,422 @@
+[
+ {
+  "check": "corners",
+  "name": "every outline",
+  "ok": true,
+  "detail": "259 outlines, 23726 points, none turning more than 20° at a point"
+ },
+ {
+  "check": "smooth edges",
+  "name": "every paint edge",
+  "ok": true,
+  "detail": "21 paint edges faired; the worst wobble 0.00 mm (limit 0.8)"
+ },
+ {
+  "check": "shell",
+  "name": "every face of car0 has an area",
+  "ok": true,
+  "detail": "the thinnest is 82 µm wide (at least 20), at (0.33, 2.26, 0.00)"
+ },
+ {
+  "check": "shell",
+  "name": "every face of car1 has an area",
+  "ok": true,
+  "detail": "the thinnest is 82 µm wide (at least 20), at (12.30, 2.26, 0.00)"
+ },
+ {
+  "check": "shell",
+  "name": "every face of car2 has an area",
+  "ok": true,
+  "detail": "the thinnest is 82 µm wide (at least 20), at (22.22, 2.26, 0.00)"
+ },
+ {
+  "check": "shell",
+  "name": "every face of car3 has an area",
+  "ok": true,
+  "detail": "the thinnest is 82 µm wide (at least 20), at (32.14, 2.26, 0.00)"
+ },
+ {
+  "check": "bodyside",
+  "name": "doors and windows on the flat side",
+  "ok": true,
+  "detail": "30 features, all clear of the nose's corner and the car ends"
+ },
+ {
+  "check": "containment",
+  "name": "windscreen in its frame",
+  "ok": true,
+  "detail": "closest 40.8 mm to its parent's edge (margin 8 mm)"
+ },
+ {
+  "check": "containment",
+  "name": "door window in its door",
+  "ok": true,
+  "detail": "closest 60.0 mm to its parent's edge (margin 40 mm)"
+ },
+ {
+  "check": "containment",
+  "name": "door window in its door",
+  "ok": true,
+  "detail": "closest 140.0 mm to its parent's edge (margin 40 mm)"
+ },
+ {
+  "check": "containment",
+  "name": "door window in its door",
+  "ok": true,
+  "detail": "closest 140.0 mm to its parent's edge (margin 40 mm)"
+ },
+ {
+  "check": "containment",
+  "name": "door window in its door",
+  "ok": true,
+  "detail": "closest 140.0 mm to its parent's edge (margin 40 mm)"
+ },
+ {
+  "check": "containment",
+  "name": "door window in its door",
+  "ok": true,
+  "detail": "closest 140.0 mm to its parent's edge (margin 40 mm)"
+ },
+ {
+  "check": "containment",
+  "name": "door window in its door",
+  "ok": true,
+  "detail": "closest 140.0 mm to its parent's edge (margin 40 mm)"
+ },
+ {
+  "check": "containment",
+  "name": "door window in its door",
+  "ok": true,
+  "detail": "closest 140.0 mm to its parent's edge (margin 40 mm)"
+ },
+ {
+  "check": "containment",
+  "name": "door window in its door",
+  "ok": true,
+  "detail": "closest 140.0 mm to its parent's edge (margin 40 mm)"
+ },
+ {
+  "check": "containment",
+  "name": "door window in its door",
+  "ok": true,
+  "detail": "closest 140.0 mm to its parent's edge (margin 40 mm)"
+ },
+ {
+  "check": "front features",
+  "name": "nothing set into the front overlaps",
+  "ok": true,
+  "detail": "4 features, at least 10 mm apart"
+ },
+ {
+  "check": "corner paint",
+  "name": "face paint meets the side paint at the corner",
+  "ok": true,
+  "detail": "continuous"
+ },
+ {
+  "check": "branding",
+  "name": "logos and wordmarks placed",
+  "ok": true,
+  "detail": "26 placed, each on the flat bodyside clear of doors and windows, or on the front"
+ },
+ {
+  "check": "cab",
+  "name": "the cab is what's seen through the windscreen",
+  "ok": false,
+  "detail": "552 at (-0.91, 2.05) (across, up) shows through windscreen"
+ },
+ {
+  "check": "bogies",
+  "name": "2.62 m along",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "bogies",
+  "name": "10.12 m along",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "bogies",
+  "name": "19.97 m along",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "bogies",
+  "name": "29.89 m along",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "bogies",
+  "name": "39.81 m along",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "shading",
+  "name": "car0 is shaded the way it faces",
+  "ok": true,
+  "detail": "0 faces of its paint are shaded more than 50 degrees off (at most 10)"
+ },
+ {
+  "check": "shading",
+  "name": "car1 is shaded the way it faces",
+  "ok": true,
+  "detail": "0 faces of its paint are shaded more than 50 degrees off (at most 10)"
+ },
+ {
+  "check": "shading",
+  "name": "car2 is shaded the way it faces",
+  "ok": true,
+  "detail": "0 faces of its paint are shaded more than 50 degrees off (at most 10)"
+ },
+ {
+  "check": "shading",
+  "name": "car3 is shaded the way it faces",
+  "ok": true,
+  "detail": "0 faces of its paint are shaded more than 50 degrees off (at most 10)"
+ },
+ {
+  "check": "gaps",
+  "name": "body colour showing between regions",
+  "ok": true,
+  "detail": "0 pixels in the ID pass at 1800x1400"
+ },
+ {
+  "check": "branding",
+  "name": "logo-0-DSB.svg on the front",
+  "ok": true,
+  "detail": "1340 of 1340 points laid on the front, centre at x 0.180, face normal (-0.96, 0.0, 0.28)"
+ },
+ {
+  "check": "branding",
+  "name": "logo-0-DSB.svg",
+  "ok": true,
+  "detail": "4 of its 4 pieces on the near side, 0.357 x 0.320 m"
+ },
+ {
+  "check": "branding",
+  "name": "logo-1-DSB-S.svg on the front",
+  "ok": true,
+  "detail": "563 of 563 points laid on the front, centre at x 0.783, face normal (-0.95, -0.06, 0.31)"
+ },
+ {
+  "check": "branding",
+  "name": "logo-1-DSB-S.svg",
+  "ok": true,
+  "detail": "2 of its 2 pieces on the near side, 0.256 x 0.230 m"
+ },
+ {
+  "check": "branding",
+  "name": "logo-2-DSB-ringed.svg",
+  "ok": true,
+  "detail": "5 of its 5 pieces on the near side, 0.491 x 0.440 m"
+ },
+ {
+  "check": "branding",
+  "name": "logo-3-DOT.svg",
+  "ok": true,
+  "detail": "4 of its 4 pieces on the near side, 0.856 x 0.230 m"
+ },
+ {
+  "check": "branding",
+  "name": "logo-4-DSB-ringed.svg",
+  "ok": true,
+  "detail": "5 of its 5 pieces on the far side, 0.491 x 0.440 m"
+ },
+ {
+  "check": "branding",
+  "name": "logo-5-DOT.svg",
+  "ok": true,
+  "detail": "4 of its 4 pieces on the far side, 0.856 x 0.230 m"
+ },
+ {
+  "check": "branding",
+  "name": "logo-6-DSB-ringed.svg",
+  "ok": true,
+  "detail": "5 of its 5 pieces on the near side, 0.491 x 0.440 m"
+ },
+ {
+  "check": "branding",
+  "name": "logo-7-DOT.svg",
+  "ok": true,
+  "detail": "4 of its 4 pieces on the near side, 0.856 x 0.230 m"
+ },
+ {
+  "check": "branding",
+  "name": "logo-8-DSB-ringed.svg",
+  "ok": true,
+  "detail": "5 of its 5 pieces on the far side, 0.491 x 0.440 m"
+ },
+ {
+  "check": "branding",
+  "name": "logo-9-DOT.svg",
+  "ok": true,
+  "detail": "4 of its 4 pieces on the far side, 0.856 x 0.230 m"
+ },
+ {
+  "check": "branding",
+  "name": "logo-10-DSB-ringed.svg",
+  "ok": true,
+  "detail": "5 of its 5 pieces on the near side, 0.491 x 0.440 m"
+ },
+ {
+  "check": "branding",
+  "name": "logo-11-DOT.svg",
+  "ok": true,
+  "detail": "4 of its 4 pieces on the near side, 0.856 x 0.230 m"
+ },
+ {
+  "check": "branding",
+  "name": "logo-12-DSB-ringed.svg",
+  "ok": true,
+  "detail": "5 of its 5 pieces on the far side, 0.491 x 0.440 m"
+ },
+ {
+  "check": "branding",
+  "name": "logo-13-DOT.svg",
+  "ok": true,
+  "detail": "4 of its 4 pieces on the far side, 0.856 x 0.230 m"
+ },
+ {
+  "check": "branding",
+  "name": "logo-14-DSB-ringed.svg",
+  "ok": true,
+  "detail": "5 of its 5 pieces on the near side, 0.491 x 0.440 m"
+ },
+ {
+  "check": "branding",
+  "name": "logo-15-DOT.svg",
+  "ok": true,
+  "detail": "4 of its 4 pieces on the near side, 0.856 x 0.230 m"
+ },
+ {
+  "check": "branding",
+  "name": "logo-16-DSB-ringed.svg",
+  "ok": true,
+  "detail": "5 of its 5 pieces on the far side, 0.491 x 0.440 m"
+ },
+ {
+  "check": "branding",
+  "name": "logo-17-DOT.svg",
+  "ok": true,
+  "detail": "4 of its 4 pieces on the far side, 0.856 x 0.230 m"
+ },
+ {
+  "check": "branding",
+  "name": "logo-18-DSB-pram-wheelchair.svg",
+  "ok": true,
+  "detail": "7 of its 7 pieces on the near side, 0.430 x 0.300 m"
+ },
+ {
+  "check": "branding",
+  "name": "logo-19-DSB-pram-wheelchair.svg",
+  "ok": true,
+  "detail": "7 of its 7 pieces on the far side, 0.430 x 0.300 m"
+ },
+ {
+  "check": "branding",
+  "name": "logo-20-ME-bike.svg",
+  "ok": true,
+  "detail": "10 of its 10 pieces on the near and far side, 0.450 x 0.300 m"
+ },
+ {
+  "check": "branding",
+  "name": "logo-21-ME-bike.svg",
+  "ok": true,
+  "detail": "10 of its 10 pieces on the near and far side, 0.450 x 0.300 m"
+ },
+ {
+  "check": "branding",
+  "name": "logo-22-DSB-pram.svg",
+  "ok": true,
+  "detail": "4 of its 4 pieces on the near and far side, 0.226 x 0.270 m"
+ },
+ {
+  "check": "branding",
+  "name": "logo-23-DSB-top-lamp.svg on the front",
+  "ok": true,
+  "detail": "605 of 605 points laid on the front, centre at x 0.775, face normal (-0.95, -0.0, 0.31)"
+ },
+ {
+  "check": "branding",
+  "name": "logo-23-DSB-top-lamp.svg",
+  "ok": true,
+  "detail": "2 of its 2 pieces on the near side, 0.170 x 0.170 m"
+ },
+ {
+  "check": "branding",
+  "name": "logo-24-DSB-line-C.svg on the front",
+  "ok": true,
+  "detail": "1407 of 1407 points laid on the front, centre at x 0.784, face normal (-0.95, 0.07, 0.31)"
+ },
+ {
+  "check": "branding",
+  "name": "logo-24-DSB-line-C.svg",
+  "ok": true,
+  "detail": "2 of its 2 pieces on the near side, 0.351 x 0.270 m"
+ },
+ {
+  "check": "branding",
+  "name": "SA 8132",
+  "ok": true,
+  "detail": "6 of its 6 pieces on the near and far side, 0.578 x 0.110 m"
+ },
+ {
+  "check": "branding",
+  "name": "marks on the sides show",
+  "ok": true,
+  "detail": "26 stand clear of the body"
+ },
+ {
+  "check": "shadow edges",
+  "name": "hero: the shadow fades out before the frame's edges",
+  "ok": true,
+  "detail": "most shadow alpha at each edge (limit 2): top 0, bottom 1, left 0, right 0"
+ },
+ {
+  "check": "shadow edges",
+  "name": "plate: the shadow fades out before the frame's edges",
+  "ok": true,
+  "detail": "most shadow alpha at each edge (limit 2): top 1, bottom 1, left 1, right 0"
+ },
+ {
+  "check": "look",
+  "name": "the outline shows on black",
+  "ok": true,
+  "detail": "the roofline's median brightness is 102 of 255 (at least 40)"
+ },
+ {
+  "check": "look",
+  "name": "the train is clear of the frame",
+  "ok": true,
+  "detail": "15 px over it, 16 px under it (at least 14)"
+ },
+ {
+  "check": "exposure",
+  "name": "hero: nothing burns out",
+  "ok": true,
+  "detail": "0.00% of the train is white (limit 1.00%)"
+ },
+ {
+  "check": "exposure",
+  "name": "hero: white paint keeps its shading",
+  "ok": true,
+  "detail": "its largest patch of white is 0.00% of the train, 1 px (limit 0.30%)"
+ },
+ {
+  "check": "exposure",
+  "name": "plate: nothing burns out",
+  "ok": true,
+  "detail": "0.00% of the train is white (limit 1.00%)"
+ },
+ {
+  "check": "exposure",
+  "name": "plate: white paint keeps its shading",
+  "ok": true,
+  "detail": "its largest patch of white is 0.00% of the train, 1 px (limit 0.30%)"
+ }
+]

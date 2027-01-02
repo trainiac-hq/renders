@@ -3,13 +3,31 @@
   "check": "corners",
   "name": "every outline",
   "ok": true,
-  "detail": "184 outlines, 45497 points, none turning more than 20° at a point"
+  "detail": "200 outlines, 55118 points, none turning more than 20° at a point"
  },
  {
   "check": "smooth edges",
   "name": "every paint edge",
   "ok": true,
-  "detail": "33 paint edges faired; the worst wobble 0.00 mm (limit 0.8)"
+  "detail": "46 paint edges faired; the worst wobble 0.47 mm (limit 0.8), livery shape at (29.73, 0.33)"
+ },
+ {
+  "check": "shell",
+  "name": "every face of car0 has an area",
+  "ok": true,
+  "detail": "the thinnest is 30 µm wide (at least 20), at (0.58, 3.17, 0.95)"
+ },
+ {
+  "check": "shell",
+  "name": "every face of car1 has an area",
+  "ok": true,
+  "detail": "the thinnest is 74 µm wide (at least 20), at (14.56, 1.77, 0.04)"
+ },
+ {
+  "check": "shell",
+  "name": "every face of car2 has an area",
+  "ok": true,
+  "detail": "the thinnest is 30 µm wide (at least 20), at (29.52, 3.17, 0.95)"
  },
  {
   "check": "bodyside",
@@ -21,61 +39,67 @@
   "check": "containment",
   "name": "windscreen in its frame",
   "ok": true,
-  "detail": "closest 35.0 mm to its parent's edge (margin 8 mm)"
+  "detail": "closest 34.0 mm to its parent's edge (margin 8 mm)"
  },
  {
   "check": "containment",
   "name": "door window in its door",
   "ok": true,
-  "detail": "closest 70.0 mm to its parent's edge (margin 40 mm)"
+  "detail": "closest 85.0 mm to its parent's edge (margin 40 mm)"
  },
  {
   "check": "containment",
   "name": "door window in its door",
   "ok": true,
-  "detail": "closest 70.0 mm to its parent's edge (margin 40 mm)"
+  "detail": "closest 85.0 mm to its parent's edge (margin 40 mm)"
  },
  {
   "check": "containment",
   "name": "door window in its door",
   "ok": true,
-  "detail": "closest 70.0 mm to its parent's edge (margin 40 mm)"
+  "detail": "closest 85.0 mm to its parent's edge (margin 40 mm)"
  },
  {
   "check": "containment",
   "name": "door window in its door",
   "ok": true,
-  "detail": "closest 70.0 mm to its parent's edge (margin 40 mm)"
+  "detail": "closest 85.0 mm to its parent's edge (margin 40 mm)"
  },
  {
   "check": "containment",
   "name": "door window in its door",
   "ok": true,
-  "detail": "closest 70.0 mm to its parent's edge (margin 40 mm)"
+  "detail": "closest 85.0 mm to its parent's edge (margin 40 mm)"
  },
  {
   "check": "containment",
   "name": "door window in its door",
   "ok": true,
-  "detail": "closest 70.0 mm to its parent's edge (margin 40 mm)"
+  "detail": "closest 85.0 mm to its parent's edge (margin 40 mm)"
  },
  {
   "check": "containment",
   "name": "door window in its door",
   "ok": true,
-  "detail": "closest 70.0 mm to its parent's edge (margin 40 mm)"
+  "detail": "closest 85.0 mm to its parent's edge (margin 40 mm)"
  },
  {
   "check": "containment",
   "name": "door window in its door",
   "ok": true,
-  "detail": "closest 70.0 mm to its parent's edge (margin 40 mm)"
+  "detail": "closest 85.0 mm to its parent's edge (margin 40 mm)"
  },
  {
   "check": "front features",
   "name": "nothing set into the front overlaps",
   "ok": true,
   "detail": "5 features, at least 10 mm apart"
+ },
+ {
+  "check": "front seams",
+  "name": "seams cross no opening and end where something else does",
+  "ok": true,
+  "detail": "2 lines, clear of 5 openings, each end at something"
  },
  {
   "check": "corner paint",
@@ -87,13 +111,49 @@
   "check": "branding",
   "name": "logos and wordmarks placed",
   "ok": true,
-  "detail": "6 placed, each on the flat bodyside clear of doors and windows, or on the front"
+  "detail": "7 placed, each on the flat bodyside clear of doors and windows, or on the front"
  },
  {
-  "check": "z-fighting",
-  "name": "decal layer lifts",
+  "check": "cab",
+  "name": "the cab is what's seen through the windscreen",
   "ok": true,
-  "detail": "layers between 0.6 and 2.7 mm"
+  "detail": "the cab, at all 546 places looked at"
+ },
+ {
+  "check": "bogies",
+  "name": "3.50 m along",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "bogies",
+  "name": "15.05 m along",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "bogies",
+  "name": "26.60 m along",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "shading",
+  "name": "car0 is shaded the way it faces",
+  "ok": true,
+  "detail": "0 faces of its paint are shaded more than 50 degrees off (at most 10)"
+ },
+ {
+  "check": "shading",
+  "name": "car1 is shaded the way it faces",
+  "ok": true,
+  "detail": "0 faces of its paint are shaded more than 50 degrees off (at most 10)"
+ },
+ {
+  "check": "shading",
+  "name": "car2 is shaded the way it faces",
+  "ok": true,
+  "detail": "0 faces of its paint are shaded more than 50 degrees off (at most 10)"
  },
  {
   "check": "gaps",
@@ -105,43 +165,73 @@
   "check": "branding",
   "name": "logo-0-TM-roundel.svg",
   "ok": true,
-  "detail": "2372 faces on the near and far side, 0.444 x 0.355 m"
+  "detail": "7 of its 7 pieces on the near and far side, 0.444 x 0.355 m"
  },
  {
   "check": "branding",
   "name": "logo-1-TM-roundel.svg",
   "ok": true,
-  "detail": "2372 faces on the near and far side, 0.444 x 0.355 m"
+  "detail": "7 of its 7 pieces on the near and far side, 0.444 x 0.355 m"
  },
  {
   "check": "branding",
   "name": "logo-2-TM-no-2545.svg on the front",
   "ok": true,
-  "detail": "308 of 308 points laid on the front, centre at x -0.000, face normal (-1.0, 0.02, -0.0)"
+  "detail": "450 of 450 points laid on the front, centre at x -0.000, face normal (-1.0, 0.02, -0.0)"
+ },
+ {
+  "check": "branding",
+  "name": "logo-2-TM-no-2545.svg",
+  "ok": true,
+  "detail": "4 of its 4 pieces on the near side, 0.375 x 0.125 m"
  },
  {
   "check": "branding",
   "name": "logo-3-TM-no-2545.svg on the near flank",
   "ok": true,
-  "detail": "1534 of 1534 points laid on the nose"
+  "detail": "223 of 223 points laid on the nose"
  },
  {
   "check": "branding",
   "name": "logo-3-TM-no-2545.svg on the far flank",
   "ok": true,
-  "detail": "1534 of 1534 points laid on the nose"
+  "detail": "223 of 223 points laid on the nose"
  },
  {
   "check": "branding",
-  "name": "logo-4-TM-dest-CR4000.svg on the front",
+  "name": "logo-3-TM-no-2545.svg",
   "ok": true,
-  "detail": "1616 of 1616 points laid on the front, centre at x 0.564, face normal (-0.87, -0.0, 0.5)"
+  "detail": "4 of its 4 pieces on the near and far side, 0.360 x 0.120 m"
+ },
+ {
+  "check": "branding",
+  "name": "logo-4-TM-side-CR4000.svg",
+  "ok": true,
+  "detail": "1 of its 1 pieces on the far side, 1.418 x 0.325 m"
  },
  {
   "check": "branding",
   "name": "logo-5-TM-side-CR4000.svg",
   "ok": true,
-  "detail": "3506 faces on the near and far side, 1.418 x 0.325 m"
+  "detail": "1 of its 1 pieces on the near side, 1.418 x 0.325 m"
+ },
+ {
+  "check": "branding",
+  "name": "logo-6-TM-no-2545.svg on the near flank",
+  "ok": true,
+  "detail": "223 of 223 points laid on the nose"
+ },
+ {
+  "check": "branding",
+  "name": "logo-6-TM-no-2545.svg on the far flank",
+  "ok": true,
+  "detail": "223 of 223 points laid on the nose"
+ },
+ {
+  "check": "branding",
+  "name": "logo-6-TM-no-2545.svg",
+  "ok": true,
+  "detail": "4 of its 4 pieces on the near and far side, 0.360 x 0.120 m"
  },
  {
   "check": "branding",
@@ -153,7 +243,7 @@
   "check": "shadow edges",
   "name": "hero: the shadow fades out before the frame's edges",
   "ok": true,
-  "detail": "most shadow alpha at each edge (limit 2): top 0, bottom 0, left 0, right 1"
+  "detail": "most shadow alpha at each edge (limit 2): top 1, bottom 1, left 1, right 1"
  },
  {
   "check": "shadow edges",
@@ -163,20 +253,38 @@
  },
  {
   "check": "look",
-  "name": "whites keep their shading",
-  "ok": true,
-  "detail": "0.0% of the train is plain white (limit 8%)"
- },
- {
-  "check": "look",
   "name": "the outline shows on black",
   "ok": true,
-  "detail": "the roofline's median brightness is 150 of 255 (at least 40)"
+  "detail": "the roofline's median brightness is 207 of 255 (at least 40)"
  },
  {
   "check": "look",
   "name": "the train is clear of the frame",
   "ok": true,
-  "detail": "20 px over it, 21 px under it (at least 10)"
+  "detail": "15 px over it, 16 px under it (at least 14)"
+ },
+ {
+  "check": "exposure",
+  "name": "hero: nothing burns out",
+  "ok": true,
+  "detail": "0.01% of the train is white (limit 1.00%)"
+ },
+ {
+  "check": "exposure",
+  "name": "hero: white paint keeps its shading",
+  "ok": true,
+  "detail": "its largest patch of white is 0.00% of the train, 5 px (limit 0.30%)"
+ },
+ {
+  "check": "exposure",
+  "name": "plate: nothing burns out",
+  "ok": true,
+  "detail": "0.01% of the train is white (limit 1.00%)"
+ },
+ {
+  "check": "exposure",
+  "name": "plate: white paint keeps its shading",
+  "ok": true,
+  "detail": "its largest patch of white is 0.00% of the train, 7 px (limit 0.30%)"
  }
 ]

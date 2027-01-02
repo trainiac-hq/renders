@@ -3,31 +3,31 @@
   "check": "corners",
   "name": "every outline",
   "ok": true,
-  "detail": "185 outlines, 77733 points, none turning more than 20° at a point"
+  "detail": "185 outlines, 80809 points, none turning more than 20° at a point"
  },
  {
   "check": "smooth edges",
   "name": "every paint edge",
   "ok": true,
-  "detail": "102 paint edges faired; the worst wobble 0.65 mm (limit 0.8), livery shape at (19.99, 2.73)"
+  "detail": "102 paint edges faired; the worst wobble 0.50 mm (limit 0.8), livery shape at (15.74, 1.03)"
  },
  {
   "check": "shell",
   "name": "every face of car0 has an area",
   "ok": true,
-  "detail": "the thinnest is 212 µm wide (at least 20), at (0.07, 1.74, 0.00)"
+  "detail": "the thinnest is 71 µm wide (at least 20), at (0.07, 1.74, 0.00)"
  },
  {
   "check": "shell",
   "name": "every face of car1 has an area",
   "ok": true,
-  "detail": "the thinnest is 211 µm wide (at least 20), at (9.75, 1.74, 0.00)"
+  "detail": "the thinnest is 70 µm wide (at least 20), at (9.75, 1.74, 0.00)"
  },
  {
   "check": "shell",
   "name": "every face of car2 has an area",
   "ok": true,
-  "detail": "the thinnest is 212 µm wide (at least 20), at (21.83, 1.70, 0.04)"
+  "detail": "the thinnest is 71 µm wide (at least 20), at (21.83, 1.71, -0.03)"
  },
  {
   "check": "bodyside",
@@ -84,10 +84,28 @@
   "detail": "continuous"
  },
  {
-  "check": "z-fighting",
-  "name": "decal layer lifts",
+  "check": "cab",
+  "name": "the cab is what's seen through the windscreen",
   "ok": true,
-  "detail": "layers between 0.6 and 2.7 mm"
+  "detail": "the cab, at all 944 places looked at"
+ },
+ {
+  "check": "bogies",
+  "name": "3.85 m along",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "bogies",
+  "name": "10.95 m along",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "bogies",
+  "name": "18.05 m along",
+  "ok": true,
+  "detail": ""
  },
  {
   "check": "shading",
@@ -117,7 +135,7 @@
   "check": "shadow edges",
   "name": "hero: the shadow fades out before the frame's edges",
   "ok": true,
-  "detail": "most shadow alpha at each edge (limit 2): top 0, bottom 0, left 0, right 0"
+  "detail": "most shadow alpha at each edge (limit 2): top 0, bottom 1, left 0, right 0"
  },
  {
   "check": "shadow edges",
@@ -127,20 +145,38 @@
  },
  {
   "check": "look",
-  "name": "whites keep their shading",
-  "ok": true,
-  "detail": "0.0% of the train is plain white (limit 8%)"
- },
- {
-  "check": "look",
   "name": "the outline shows on black",
   "ok": true,
-  "detail": "the roofline's median brightness is 137 of 255 (at least 40)"
+  "detail": "the roofline's median brightness is 121 of 255 (at least 40)"
  },
  {
   "check": "look",
   "name": "the train is clear of the frame",
   "ok": true,
   "detail": "15 px over it, 17 px under it (at least 14)"
+ },
+ {
+  "check": "exposure",
+  "name": "hero: nothing burns out",
+  "ok": true,
+  "detail": "0.02% of the train is white (limit 1.00%)"
+ },
+ {
+  "check": "exposure",
+  "name": "hero: white paint keeps its shading",
+  "ok": true,
+  "detail": "its largest patch of white is 0.01% of the train, 38 px (limit 0.30%)"
+ },
+ {
+  "check": "exposure",
+  "name": "plate: nothing burns out",
+  "ok": true,
+  "detail": "0.06% of the train is white (limit 1.00%)"
+ },
+ {
+  "check": "exposure",
+  "name": "plate: white paint keeps its shading",
+  "ok": true,
+  "detail": "its largest patch of white is 0.01% of the train, 28 px (limit 0.30%)"
  }
 ]
