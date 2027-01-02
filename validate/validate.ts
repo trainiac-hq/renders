@@ -8,14 +8,16 @@
 // need the model itself (decals on the shell, the ID pass) run in
 // Blender as part of every render. What differs from what is published of
 // a class (facts.ts), and lamps turned with the skin (lamps.ts), are said
-// too, but fail nothing.
+// too, but fail nothing. Last, the renders kept in rendered/ are checked for
+// overexposure (exposure.ts), those of the trains asked for with --only.
 
-import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { availableParallelism, tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 import { artFor, combinations } from '../resolve';
 import { prepareIsolated } from '../pipeline/isolated';
+import { exposure } from './exposure';
 import { carLengths } from './facts';
 import { lampNotes } from './lamps';
 
@@ -85,5 +87,17 @@ try {
 const lens = join(import.meta.dir, '..', 'scripts', 'accuracy', 'lens.py');
 const codes = [...new Set(todo.flatMap((c) => c.classCode ?? []))];
 if (Bun.which('python3')) Bun.spawnSync(['python3', lens, 'check', ...codes], { stdout: 'inherit', stderr: 'inherit' });
+
+const rendered = join(import.meta.dir, '..', 'rendered');
+for (const { key } of todo) {
+  for (const view of ['hero', 'plate']) {
+    const png = join(rendered, `${key}-${view}.png`);
+    if (!existsSync(png)) continue;
+    for (const f of exposure(png).filter((f) => !f.ok)) {
+      failed++;
+      console.log(`${key} ${view}: FAILED ${f.check}: ${f.name}: ${f.detail}`);
+    }
+  }
+}
 
 process.exit(failed ? 1 : 0);

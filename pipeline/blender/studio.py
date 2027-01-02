@@ -43,9 +43,11 @@ SKY_LIGHT = float(os.environ.get("TRAIN_SKY_LIGHT", "1.0"))
 # "sun", the default: a clear day, as the train cards' midday.py had it for the 345's photo: a blue sky and the sun, from
 # SUN_AT degrees round from the train's +X towards +Y and SUN_UP over the horizon, SUN times as bright as the sky's
 # scale. Under one overcast sky gloss black mirrors that sky and goes grey, and a windscreen goes pale; in the sun
-# they're black and dark, and the cab shows through, as in photos.
-SUN_AT = float(os.environ.get("TRAIN_SUN_AT", "200"))
-SUN_UP = float(os.environ.get("TRAIN_SUN_UP", "50"))
+# they're black and dark, and the cab shows through, as in photos. The sun stands behind the camera's shoulder, as a
+# photographer would have it, so it falls on the near side rather than along it: from 200 degrees round and 50 up it met
+# the side at a glancing angle, and a dark livery and everything under the floor went nearly black.
+SUN_AT = float(os.environ.get("TRAIN_SUN_AT", "225"))
+SUN_UP = float(os.environ.get("TRAIN_SUN_UP", "45"))
 SUN = float(os.environ.get("TRAIN_SUN", "4.4"))
 SKY_BLUE = float(os.environ.get("TRAIN_SKY_BLUE", "0.5"))
 # How many times brighter clouds are right by the sun than far from it, and over how many degrees that falls off.

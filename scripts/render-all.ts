@@ -37,6 +37,7 @@ import { prepareIsolated } from '../pipeline/isolated';
 import { firstOwn, ownInputs, ownTrain } from '../pipeline/own';
 import { decodePng, encodePng } from '../pipeline/png';
 import { builtFrom, changed, redrawn } from '../pipeline/redraw';
+import { exposure } from '../validate/exposure';
 import { look } from '../validate/look';
 
 const BLENDER = process.env.BLENDER ?? '/Applications/Blender.app/Contents/MacOS/Blender';
@@ -307,7 +308,14 @@ async function worker() {
       // One validation report per train: the checks made here and in Blender.
       const read = (path: string) => (existsSync(path) ? (JSON.parse(readFileSync(path, 'utf8')) as Finding[]) : []);
       const hero = `${prefix}-hero.png`;
-      const report = [...read(join(dir, 'validate.json')), ...read(`${prefix}-validate.json`), ...(!failures.includes(job.name) && views.includes('hero') && !grey && !quick && process.env.TRAIN_SCALE === '1' && existsSync(hero) ? look(hero) : [])];
+      const finished = !failures.includes(job.name) && !grey && !quick && process.env.TRAIN_SCALE === '1';
+      const shown = finished ? (['hero', 'plate'] as const).filter((view) => views.includes(view) && existsSync(`${prefix}-${view}.png`)) : [];
+      const report = [
+        ...read(join(dir, 'validate.json')),
+        ...read(`${prefix}-validate.json`),
+        ...(shown.includes('hero') ? look(hero) : []),
+        ...shown.flatMap((view) => exposure(`${prefix}-${view}.png`).map((f) => ({ ...f, name: `${view}: ${f.name}` }))),
+      ];
       if (report.length) writeFileSync(`${prefix}-validate.json`, JSON.stringify(report, null, 1));
       const failed = report.filter((r) => !r.ok);
       // A --quick run that drew nothing again has no checks to report.
